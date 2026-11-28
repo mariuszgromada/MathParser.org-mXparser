@@ -526,6 +526,8 @@ add_library(MathParserOrgMxParser SHARED
 		org/mariuszgromada/math/mxparser/CalcStepsRegister.hpp
 		org/mariuszgromada/math/mxparser/CloneCache.cpp
 		org/mariuszgromada/math/mxparser/CloneCache.hpp
+		org/mariuszgromada/math/mxparser/EvaluationContext.cpp
+		org/mariuszgromada/math/mxparser/EvaluationContext.hpp
 		org/mariuszgromada/math/mxparser/Constant.cpp
 		org/mariuszgromada/math/mxparser/Constant.hpp
 		org/mariuszgromada/math/mxparser/Expression.hpp

@@ -732,7 +732,7 @@ namespace org.mariuszgromada.math.mxparser {
             License.checkLicense();
             long startTime = mXparser.currentTimeMillis();
 			if (!isVariadic) {
-				value = functionExtension.calculate();
+				value = EvaluationContext.calculateHostCallback(functionExtension.calculate);
 				computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 				return value;
 			}
@@ -742,7 +742,7 @@ namespace org.mariuszgromada.math.mxparser {
 				double[] parameters = new double[n];
 				for (int i = 0; i < n; i++)
 					parameters[i] = paramsList[i];
-				value = functionExtensionVariadic.calculate(parameters);
+				value = EvaluationContext.calculateHostCallback(() => functionExtensionVariadic.calculate(parameters));
 			}
 			computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 			return value;
@@ -800,7 +800,7 @@ namespace org.mariuszgromada.math.mxparser {
 					computingTime = functionExpression.computingTime;
 					return value;
 				}
-				value = functionExtensionVariadic.calculate(parameters);
+				value = EvaluationContext.calculateHostCallback(() => functionExtensionVariadic.calculate(parameters));
 				computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 				return value;
 			}
@@ -821,7 +821,7 @@ namespace org.mariuszgromada.math.mxparser {
 			for (int p = 0; p < parameters.Length; p++)
 				functionExtension.setParameterValue(p, parameters[p]);
 
-			value = functionExtension.calculate();
+			value = EvaluationContext.calculateHostCallback(functionExtension.calculate);
 			computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 			return value;
 		}
@@ -884,7 +884,7 @@ namespace org.mariuszgromada.math.mxparser {
 					computingTime = functionExpression.computingTime;
 					return value;
 				}
-				value = functionExtensionVariadic.calculate(parameters);
+				value = EvaluationContext.calculateHostCallback(() => functionExtensionVariadic.calculate(parameters));
 				computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 				return value;
 			}
@@ -904,7 +904,7 @@ namespace org.mariuszgromada.math.mxparser {
 			for (int p = 0; p < arguments.Length; p++)
 				functionExtension.setParameterValue(p, arguments[p].getArgumentValueWithCancel(cancelId));
 
-			value = functionExtension.calculate();
+			value = EvaluationContext.calculateHostCallback(functionExtension.calculate);
 			computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 			return value;
 		}

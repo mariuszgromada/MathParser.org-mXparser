@@ -217,6 +217,7 @@
  */
 
 #include "org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/Argument.hpp"
 #include "org/mariuszgromada/math/mxparser/NativeNumericConversion.hpp"
@@ -2122,6 +2123,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		return f->calculateWithCancel(cancelId);
 	}
 
+	double MathFunctions::getFunctionValueWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double x0, int cancelId,
+			EvaluationContext& context) {
+		if (x == nullptr) throw std::invalid_argument("MathFunctions.getFunctionValue requires a non-null argument");
+		x->setArgumentValue(x0);
+		if (f == nullptr) throw std::invalid_argument("MathFunctions.getFunctionValue requires a non-null expression");
+		return context.calculateSample(f, cancelId);
+	}
+
 	ArrayPtr<double> API_VISIBLE MathFunctions::getFunctionValues(const ExpressionPtr &f, const ArgumentPtr &index, double from,
 	                                                  double to, double delta) {
 		return getFunctionValuesWithCancel(f, index, from, to, delta, 0);
@@ -2129,6 +2138,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	ArrayPtr<double> API_VISIBLE MathFunctions::getFunctionValuesWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from,
 	                                                  double to, double delta, int cancelId) {
+		if (!EvaluationContext::hasActiveOperation())
+			return EvaluationContext::calculateNumericalValues(f,
+					[&] { return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false); });
 		return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
 	}
 

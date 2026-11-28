@@ -219,6 +219,11 @@
 import {initMxParser, type JavaCCToken, type Token, type Expression} from '@mathparser.org/mxparser';
 
 const mx = await initMxParser();
+mx.mXparser.setMaxAllowedEvaluationDepth(32);
+const evaluationDepth: number = mx.mXparser.getMaxAllowedEvaluationDepth();
+mx.mXparser.setDefaultMaxAllowedEvaluationDepth();
+// @ts-expect-error the native evaluation depth option takes an integer value
+mx.mXparser.setMaxAllowedEvaluationDepth('32');
 mx.mXparser.setMaxAllowedSyntaxNestingDepth(32);
 const syntaxNestingDepth: number = mx.mXparser.getMaxAllowedSyntaxNestingDepth();
 mx.mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
@@ -228,7 +233,7 @@ mx.mXparser.setDefaultMaxAllowedSyntaxDependencyDepth();
 mx.mXparser.setShortSyntaxBufferSize(512);
 const shortSyntaxBufferSize: number = mx.mXparser.getShortSyntaxBufferSize();
 mx.mXparser.setDefaultShortSyntaxBufferSize();
-void [syntaxNestingDepth, syntaxDependencyDepth, shortSyntaxBufferSize];
+void [evaluationDepth, syntaxNestingDepth, syntaxDependencyDepth, shortSyntaxBufferSize];
 // @ts-expect-error the native buffer option takes an integer value
 mx.mXparser.setShortSyntaxBufferSize('512');
 type DerivativeOrderOption = 'DEFAULT_MAX_DERIVATIVE_ORDER' | 'setMaxAllowedDerivativeOrder'

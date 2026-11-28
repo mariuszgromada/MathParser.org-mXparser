@@ -773,7 +773,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if (argumentBodyType == BODY_EXTENDED) {
                 License.checkLicense();
                 long startTime = mXparser.currentTimeMillis();
-				value = argumentExtension.getArgumentValue();
+				value = EvaluationContext.calculateHostCallback(argumentExtension.getArgumentValue);
 				computingTime = (mXparser.currentTimeMillis() - startTime)/1000.0;
 				return value;
 			}
@@ -786,8 +786,11 @@ namespace org.mariuszgromada.math.mxparser {
 				recursionCallsCounter--;
 				return Double.NaN;
 			}
-			value = argumentExpression.calculateWithCancel(calcStepsRegister, cancelId);
-			recursionCallsCounter--;
+			try {
+				value = argumentExpression.calculateWithCancel(calcStepsRegister, cancelId);
+			} finally {
+				recursionCallsCounter--;
+			}
 			computingTime = argumentExpression.computingTime;
 			return value;
         }

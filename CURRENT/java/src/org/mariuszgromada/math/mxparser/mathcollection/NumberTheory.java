@@ -223,6 +223,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.mariuszgromada.math.mxparser.Argument;
+import org.mariuszgromada.math.mxparser.EvaluationContext;
 import org.mariuszgromada.math.mxparser.Expression;
 import org.mariuszgromada.math.mxparser.StringUtils;
 import org.mariuszgromada.math.mxparser.mXparser;
@@ -1864,10 +1865,18 @@ public final class NumberTheory {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double sigmaSummationWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return sigmaSummationWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> sigmaSummationWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double sigmaSummationWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
 			return Double.NaN;
+		EvaluationContext context = EvaluationContext.current();
 		double fval;
 		double i;
 		if (mXparser.checkIfCanonicalRounding()) {
@@ -1875,7 +1884,7 @@ public final class NumberTheory {
 			if ( (to >= from) && (delta > 0) ) {
 				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.add(fval);
 					double next = i + delta;
@@ -1883,14 +1892,14 @@ public final class NumberTheory {
 					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.add(fval);
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
 				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.add(fval);
 					double next = i + delta;
@@ -1898,12 +1907,12 @@ public final class NumberTheory {
 					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.add(fval);
 				}
 			} else if (from == to) {
-				fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId);
+				fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId, context);
 				if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 				result.add(fval);
 			}
@@ -1913,7 +1922,7 @@ public final class NumberTheory {
 			if ( (to >= from) && (delta > 0) ) {
 				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result += fval;
 					double next = i + delta;
@@ -1921,14 +1930,14 @@ public final class NumberTheory {
 					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result += fval;
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
 				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result += fval;
 					double next = i + delta;
@@ -1936,12 +1945,12 @@ public final class NumberTheory {
 					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result += fval;
 				}
 			} else if (from == to) {
-				fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId);
+				fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId, context);
 				if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 				result += fval;
 			}
@@ -2000,6 +2009,13 @@ public final class NumberTheory {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double piProductWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return piProductWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> piProductWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double piProductWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
@@ -2138,6 +2154,13 @@ public final class NumberTheory {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double minWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return minWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> minWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double minWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
@@ -2222,6 +2245,13 @@ public final class NumberTheory {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double maxWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return maxWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> maxWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double maxWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )

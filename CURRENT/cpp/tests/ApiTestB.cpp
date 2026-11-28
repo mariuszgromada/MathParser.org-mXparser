@@ -12233,3 +12233,100 @@ TEST_CASE("testApi0534", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+namespace {
+    class EvaluationDepthProbe final : public FunctionExtension {
+        const ExpressionPtr nested = new_Expression(UTF("2+2"));
+
+    public:
+        int samples = 0;
+        bool receivedNaN = false;
+
+        int getParametersNumber() override { return 1; }
+        StringPtr getParameterName(int index) override { return S(UTF("x")); }
+        void setParameterValue(int index, double value) override {}
+        double calculate() override {
+            samples++;
+            mXparser::setMaxAllowedEvaluationDepth(1);
+            double result = nested->calculate();
+            receivedNaN = Double::isNaN(result);
+            return result;
+        }
+        FunctionExtensionPtr clone() override { return std::make_shared<EvaluationDepthProbe>(); }
+    };
+}
+
+TEST_CASE("testApi0535", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult;
+    std::string testDescr = "Local recursion limit permits the last level and releases the object";
+    TestCommonTools::consolePrintTestApiStart(535, testDescr);
+
+    FunctionPtr f = new_Function(UTF("f(n) = if(n > 0, f(n-1) + 1, 0)"));
+    FunctionPtr g = new_Function(UTF("g(n) = if(n > 0, g(n-1) + 1, 0)"));
+    mXparser::setMaxAllowedRecursionDepth(3);
+    ExpressionPtr atLimit = new_Expression(UTF("f(1) + g(0)"), f, g);
+    testResult = atLimit->calculate() == 1 && atLimit->calculate() == 1;
+
+    ArgumentPtr n = new_Argument(UTF("n"), 2.0);
+    ExpressionPtr fallback = new_Expression(UTF("f(n) ?? 7"), f, n);
+    testResult &= fallback->calculate() == 7 && StringUtils::contains(fallback->getErrorMessage(),
+            StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
+    n->setArgumentValue(1);
+    testResult &= fallback->calculate() == 1 && fallback->calculate() == 1
+            && !StringUtils::contains(fallback->getErrorMessage(), StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
+    mXparser::setDefaultMaxAllowedRecursionDepth();
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0536", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult;
+    std::string testDescr = "Evaluation depth applies to the whole operation and every numerical sample";
+    TestCommonTools::consolePrintTestApiStart(536, testDescr);
+
+    int defaultDepth = mXparser::getMaxAllowedEvaluationDepth();
+    StringPtr reason = StringModel::getStringResources()->EVALUATION_DEPTH_LIMIT_EXCEEDED;
+    ExpressionPtr sums = new_Expression(UTF("sum(i,1,2,sum(j,1,2,i+j)) ?? 7"));
+    mXparser::setMaxAllowedEvaluationDepth(3);
+    mXparser::setMaxAllowedEvaluationDepth(0);
+    testResult = mXparser::getMaxAllowedEvaluationDepth() == 3 && sums->calculate() == 12;
+    mXparser::setMaxAllowedEvaluationDepth(2);
+    testResult &= Double::isNaN(sums->calculate()) && StringUtils::contains(sums->getErrorMessage(), reason);
+    mXparser::setMaxAllowedEvaluationDepth(3);
+    testResult &= sums->calculate() == 12 && !StringUtils::contains(sums->getErrorMessage(), reason);
+
+    ArgumentPtr x = new_Argument(UTF("x"), 0.0);
+    auto probe = std::make_shared<EvaluationDepthProbe>();
+    const FunctionExtensionPtr extension = probe;
+    FunctionPtr sample = new_Function(UTF("depthprobe"), extension);
+    ExpressionPtr integrand = new_Expression(UTF("depthprobe(x)"), sample, x);
+    mXparser::setMaxAllowedEvaluationDepth(2);
+    testResult &= Calculus::integralTrapezoid(integrand, x, 0, 1, 1e-8, 1) == 4;
+    int samples = probe->samples;
+    testResult &= samples > 1 && mXparser::getMaxAllowedEvaluationDepth() == 1;
+    testResult &= Double::isNaN(Calculus::integralTrapezoid(integrand, x, 0, 1, 1e-8, 1))
+            && probe->samples == samples + 1 && probe->receivedNaN && StringUtils::contains(integrand->getErrorMessage(), reason);
+    mXparser::setMaxAllowedEvaluationDepth(2);
+    testResult &= Calculus::integralTrapezoid(integrand, x, 0, 1, 1e-8, 1) == 4
+            && !StringUtils::contains(integrand->getErrorMessage(), reason);
+    samples = probe->samples;
+    mXparser::setMaxAllowedEvaluationDepth(1);
+    testResult &= Double::isNaN(NumberTheory::sigmaSummation(integrand, x, 1, 2, 1))
+            && probe->samples == samples + 1 && StringUtils::contains(integrand->getErrorMessage(), reason);
+    samples = probe->samples;
+    x->setArgumentValue(9);
+    testResult &= Double::isNaN(Calculus::forwardDifference(integrand, 1, x, 0))
+            && probe->samples == samples + 1 && x->getArgumentValue() == 9;
+
+    mXparser::setDefaultMaxAllowedEvaluationDepth();
+    testResult &= mXparser::getMaxAllowedEvaluationDepth() == defaultDepth;
+    mXparser::setMaxAllowedEvaluationDepth(1);
+    mXparser::setDefaultOptions();
+    testResult &= mXparser::getMaxAllowedEvaluationDepth() == defaultDepth;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

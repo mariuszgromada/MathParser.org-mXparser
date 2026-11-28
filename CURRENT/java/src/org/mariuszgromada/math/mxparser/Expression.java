@@ -428,6 +428,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 */
 	double computingTime = 0;
 	private transient boolean skipSampleTiming;
+	/** Private operator bodies are sampled synchronously within their parent calculation. */
+	private transient EvaluationContext sampleEvaluationContext;
 	/**
 	 * if true then new tokenizing is required
 	 * (the initialTokens list needs to be updated)
@@ -478,6 +480,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * Optional message from calculate method
 	 */
 	private String errorMessageCalculate = StringInvariant.EMPTY;
+	private String errorMessageBeforeCalculation;
+	private String errorMessageAfterCalculation;
+	private boolean hasCalculationState;
+	private transient EvaluationContext calculationStateContext;
+	private transient long calculationStateOperation;
 	private static final int ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 5;
 	/**
 	 * Log used internally to mark started recursion
@@ -505,6 +512,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * f.addDefinitions(g);
 	 * g.addDefinitions(f);
 	 */
+	private static final int LOCAL_RECURSION_REJECTED = Integer.MIN_VALUE;
 	private int recursionCallsCounter = 0;
 	/**
 	 * Internal indicator for tokenization process
@@ -890,6 +898,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 		isFullyCompiled = expressionToClone.isFullyCompiled;
 		errorMessage = expressionToClone.errorMessage;
 		errorMessageCalculate = expressionToClone.errorMessageCalculate;
+		errorMessageBeforeCalculation = expressionToClone.errorMessageBeforeCalculation;
+		errorMessageAfterCalculation = expressionToClone.errorMessageAfterCalculation;
+		hasCalculationState = expressionToClone.hasCalculationState;
+		calculationStateContext = expressionToClone.calculationStateContext;
+		calculationStateOperation = expressionToClone.calculationStateOperation;
 		recursionCallPending = expressionToClone.recursionCallPending;
 		recursionCallsCounter = expressionToClone.recursionCallsCounter;
 		parserKeyWordsOnly = expressionToClone.parserKeyWordsOnly;
@@ -2212,10 +2225,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		int tokensListSizeBefore = tokensList.size();
 		Token tokenBefore = tokensList.get(pos);
 		double argumentValue = argument.getArgumentValueWithCancel(calcStepsRegister, activeCancelId);
-		if (forwardErrorMessage && this != argument.argumentExpression) {
-			errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, argument.argumentExpression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, argument.argumentExpression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
-		}
+		forwardCalculationError(argument.argumentExpression);
 		int tokensListSizeAfter = tokensList.size();
 		if (tokensListSizeBefore == tokensListSizeAfter) {
 			Token tokenAfter = tokensList.get(pos);
@@ -2237,7 +2247,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 		Function fun = functionsList.get( tokensList.get(pos).tokenId );
 		if (fun.getRecursiveMode()) {
 			function = fun.clone();
-			function.functionExpression.recursionCallsCounter = recursionCallsCounter;
+			if (recursionCallsCounter == LOCAL_RECURSION_REJECTED)
+				function.functionExpression.rejectLocalRecursion(EvaluationContext.current());
+			else
+				function.functionExpression.recursionCallsCounter = recursionCallsCounter;
 		} else
 			function = fun;
 		function.functionExpression.UDFVariadicParamsAtRunTime = getNumbers(pos);
@@ -2262,16 +2275,17 @@ public class Expression extends PrimitiveElement implements Serializable {
 		double value;
 		try {
 			value = function.calculateWithCancel(calcStepsRegister, activeCancelId);
-		} catch (StackOverflowError soe) {
-			value = Double.NaN;
-			errorMessage = StringUtils.trimNotNull(soe.getMessage());
+		} catch (StackOverflowError e) {
+			EvaluationContext.current().stopAfterStackOverflow();
+			throw e;
 		}
-		if (fun.getRecursiveMode())
-			recursionCallsCounter = function.functionExpression.recursionCallsCounter;
-		if (forwardErrorMessage && this != function.functionExpression) {
-			errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, function.functionExpression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, function.functionExpression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
+		if (fun.getRecursiveMode()) {
+			if (function.functionExpression.recursionCallsCounter == LOCAL_RECURSION_REJECTED)
+				rejectLocalRecursion(EvaluationContext.current());
+			else
+				recursionCallsCounter = function.functionExpression.recursionCallsCounter;
 		}
+		forwardCalculationError(function.functionExpression);
 		int tokensListSizeAfter = tokensList.size();
 		if (tokensListSizeBefore == tokensListSizeAfter) {
 			Token tokenAfter = tokensList.get(pos);
@@ -2311,10 +2325,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		if (verboseMode)
 			argument.setVerboseMode();
 		double result = argument.getArgumentValueWithCancel(index, activeCancelId);
-		if (forwardErrorMessage && this != argument.argumentExpression) {
-			errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, argument.argumentExpression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, argument.argumentExpression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
-		}
+		forwardCalculationError(argument.argumentExpression);
 		f1SetDecreaseRemove(pos, result);
 		if (!argumentVerboseMode)
 			argument.setSilentMode();
@@ -4185,11 +4196,15 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void SUM(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		iterParams.funExp.skipSampleTiming = true;
-		double sigma = NumberTheory.sigmaSummationWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double sigma;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			iterParams.funExp.skipSampleTiming = true;
+			sigma = NumberTheory.sigmaSummationWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, sigma, true);
 	}
 	/**
@@ -4205,10 +4220,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void PROD(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		double product = NumberTheory.piProductWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double product;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			product = NumberTheory.piProductWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, product, true);
 	}
 	/**
@@ -4224,10 +4243,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void MIN(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		double min = NumberTheory.minWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double min;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			min = NumberTheory.minWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, min);
 	}
 	/**
@@ -4243,10 +4266,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void MAX(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		double max = NumberTheory.maxWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double max;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			max = NumberTheory.maxWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, max);
 	}
 	/**
@@ -4262,10 +4289,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void AVG(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		double avg = Statistics.avgWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double avg;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			avg = Statistics.avgWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, avg, true);
 	}
 	/**
@@ -4281,10 +4312,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void VAR(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		double var = Statistics.varWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double var;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			var = Statistics.varWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, var, true);
 	}
 	/**
@@ -4300,10 +4335,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private void STD(int pos) {
 		IterativeOperatorParameters iterParams = new IterativeOperatorParameters( ExpressionUtils.getFunctionParameters(pos, tokensList) );
 		ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-		updateMissingTokens(index, iterParams);
-		evalFromToDeltaParameters(index, iterParams);
-		double std = Statistics.stdWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-		clearParamArgument(index);
+		double std;
+		try {
+			updateMissingTokens(index, iterParams);
+			evalFromToDeltaParameters(index, iterParams);
+			std = Statistics.stdWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+		} finally {
+			clearParamArgument(index);
+		}
 		calcSetDecreaseRemove(pos, std, true);
 	}
 	/**
@@ -4339,66 +4378,69 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 */
 		FunctionParameter xParam = derParams.get(1);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		if (x.presence == Argument.NOT_FOUND) {
-			updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-		}
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		double x0 = Double.NaN;
-
-		/*
-		 * der( f(x), x )
-		 * der( f(x), x, eps, maxsteps )
-		 */
-		if (derParams.size() == 2 || derParams.size() == 4)
-			x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
-		/*
-		 * der( f(x), x, x0 )
-		 * der( f(x), x, x0, eps, maxsteps )
-		 */
-		if (derParams.size() == 3 || derParams.size() == 5) {
-			FunctionParameter x0Param = derParams.get(2);
-			if (x.presence == Argument.NOT_FOUND)
-				updateMissingTokens(x0Param.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			x0 = x0Expr.calculateWithCancel(activeCancelId);
-		}
-		double eps = DEF_EPS;
-		int maxSteps = DEF_MAX_STEPS;
-		/*
-		 * der( f(x), x, eps, maxsteps )
-		 * der( f(x), x, x0, eps, maxsteps )
-		 */
-		if (derParams.size() == 4 || derParams.size() == 5) {
-			FunctionParameter epsParam;
-			FunctionParameter maxStepsParam;
-			if (derParams.size() == 4) {
-				epsParam = derParams.get(2);
-				maxStepsParam = derParams.get(3);
-			} else {
-				epsParam = derParams.get(3);
-				maxStepsParam = derParams.get(4);
-			}
+		try {
 			if (x.presence == Argument.NOT_FOUND) {
-				updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
-			Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			eps = epsExpr.calculateWithCancel(activeCancelId);
-			maxSteps = (int)Math.round(maxStepsExp.calculateWithCancel(activeCancelId));
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			double x0 = Double.NaN;
+
+			/*
+			 * der( f(x), x )
+			 * der( f(x), x, eps, maxsteps )
+			 */
+			if (derParams.size() == 2 || derParams.size() == 4)
+				x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
+			/*
+			 * der( f(x), x, x0 )
+			 * der( f(x), x, x0, eps, maxsteps )
+			 */
+			if (derParams.size() == 3 || derParams.size() == 5) {
+				FunctionParameter x0Param = derParams.get(2);
+				if (x.presence == Argument.NOT_FOUND)
+					updateMissingTokens(x0Param.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				x0 = x0Expr.calculateWithCancel(activeCancelId);
+			}
+			double eps = DEF_EPS;
+			int maxSteps = DEF_MAX_STEPS;
+			/*
+			 * der( f(x), x, eps, maxsteps )
+			 * der( f(x), x, x0, eps, maxsteps )
+			 */
+			if (derParams.size() == 4 || derParams.size() == 5) {
+				FunctionParameter epsParam;
+				FunctionParameter maxStepsParam;
+				if (derParams.size() == 4) {
+					epsParam = derParams.get(2);
+					maxStepsParam = derParams.get(3);
+				} else {
+					epsParam = derParams.get(3);
+					maxStepsParam = derParams.get(4);
+				}
+				if (x.presence == Argument.NOT_FOUND) {
+					updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				}
+				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				eps = epsExpr.calculateWithCancel(activeCancelId);
+				maxSteps = (int)Math.round(maxStepsExp.calculateWithCancel(activeCancelId));
+			}
+			if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
+				double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
+				calcSetDecreaseRemove(pos, general);
+			} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
+				double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
+				calcSetDecreaseRemove(pos, left);
+			} else {
+				double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
+				calcSetDecreaseRemove(pos, right);
+			}
+		} finally {
+			clearParamArgument(x);
 		}
-		if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
-			double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
-			calcSetDecreaseRemove(pos, general);
-		} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
-			double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
-			calcSetDecreaseRemove(pos, left);
-		} else {
-			double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
-			calcSetDecreaseRemove(pos, right);
-		}
-		clearParamArgument(x);
 	}
 	/**
 	 * Function derivative
@@ -4429,96 +4471,98 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 */
 		FunctionParameter xParam = derParams.get(2);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		if (x.presence == Argument.NOT_FOUND) {
-			updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-		}
-		Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		long n = Math.round(nExp.calculateWithCancel(activeCancelId));
-		if (n > mXparser.DEFAULT_MAX_DERIVATIVE_ORDER) {
-			registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
-			calcSetDecreaseRemove(pos, Double.NaN);
-			clearParamArgument(x);
-			return;
-		}
-		String funParamStr;
-		List<Token> funParamTokens = new ArrayList<>();
-
-		if (n <= 1 || funParam.tokens.isEmpty()) {
-			funParamStr = funParam.paramStr;
-			funParamTokens.addAll(funParam.tokens);
-		} else {
-			int wraps = (int)n - 1;
-
-			StringBuilder sb = new StringBuilder();
-
-			for (int i = 0; i < wraps; i++)
-				sb.append(CalculusOperator.DER_STR).append(ParserSymbol.LEFT_PARENTHESES_STR);
-
-			sb.append(funParam.paramStr);
-
-			for (int i = 0; i < wraps; i++)
-				sb.append(ParserSymbol.COMMA_STR).append(xParam.paramStr).append(ParserSymbol.RIGHT_PARENTHESES_STR);
-
-			funParamStr = sb.toString();
-
-			int baseLevel = funParam.tokens.get(0).tokenLevel;
-
-			for (int i = 0; i < wraps; i++) {
-				int derLevel = baseLevel + i;
-				int parenLevel = baseLevel + i + 1;
-				funParamTokens.add(Token.makeDerToken(derLevel));
-				funParamTokens.add(Token.makeLeftParenthesisToken(parenLevel));
-			}
-
-			for (Token t : funParam.tokens) {
-				t.tokenLevel += wraps;
-				funParamTokens.add(t);
-			}
-
-			for (int i = wraps - 1; i >= 0; i--) {
-				int closingLevel = baseLevel + i + 1;
-				double internalEps = DEF_EPS / Math.pow(10.0, 1.0+i);
-				double internalMaxSteps = Math.max(Math.round(DEF_MAX_STEPS * (1.0 + wraps - i) / (2.0 + wraps)), 2);
-				funParamTokens.add(Token.makeCommaToken(closingLevel));
-				funParamTokens.add(Token.makeArgumentToken(xParam.paramStr, x.index, closingLevel, x.initialValue));
-				funParamTokens.add(Token.makeCommaToken(closingLevel));
-				funParamTokens.add(Token.makeNumberToken(internalEps, closingLevel));
-				funParamTokens.add(Token.makeCommaToken(closingLevel));
-				funParamTokens.add(Token.makeNumberToken(internalMaxSteps, closingLevel));
-				funParamTokens.add(Token.makeRightParenthesisToken(closingLevel));
-			}
-		}
-
-		Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-
-		double x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
-		double eps = DEF_EPS;
-		int maxSteps = DEF_MAX_STEPS;
-		if (derParams.size() == 5) {
-			FunctionParameter epsParam = derParams.get(3);
-			FunctionParameter maxStepsParam = derParams.get(4);
+		try {
 			if (x.presence == Argument.NOT_FOUND) {
-				updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
-			Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			eps = epsExpr.calculateWithCancel(activeCancelId);
-			maxSteps = (int)Math.round(maxStepsExp.calculateWithCancel(activeCancelId));
+			Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			long n = Math.round(nExp.calculateWithCancel(activeCancelId));
+			if (n > mXparser.DEFAULT_MAX_DERIVATIVE_ORDER) {
+				registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
+				calcSetDecreaseRemove(pos, Double.NaN);
+				return;
+			}
+			String funParamStr;
+			List<Token> funParamTokens = new ArrayList<>();
+
+			if (n <= 1 || funParam.tokens.isEmpty()) {
+				funParamStr = funParam.paramStr;
+				funParamTokens.addAll(funParam.tokens);
+			} else {
+				int wraps = (int)n - 1;
+
+				StringBuilder sb = new StringBuilder();
+
+				for (int i = 0; i < wraps; i++)
+					sb.append(CalculusOperator.DER_STR).append(ParserSymbol.LEFT_PARENTHESES_STR);
+
+				sb.append(funParam.paramStr);
+
+				for (int i = 0; i < wraps; i++)
+					sb.append(ParserSymbol.COMMA_STR).append(xParam.paramStr).append(ParserSymbol.RIGHT_PARENTHESES_STR);
+
+				funParamStr = sb.toString();
+
+				int baseLevel = funParam.tokens.get(0).tokenLevel;
+
+				for (int i = 0; i < wraps; i++) {
+					int derLevel = baseLevel + i;
+					int parenLevel = baseLevel + i + 1;
+					funParamTokens.add(Token.makeDerToken(derLevel));
+					funParamTokens.add(Token.makeLeftParenthesisToken(parenLevel));
+				}
+
+				for (Token t : funParam.tokens) {
+					t.tokenLevel += wraps;
+					funParamTokens.add(t);
+				}
+
+				for (int i = wraps - 1; i >= 0; i--) {
+					int closingLevel = baseLevel + i + 1;
+					double internalEps = DEF_EPS / Math.pow(10.0, 1.0+i);
+					double internalMaxSteps = Math.max(Math.round(DEF_MAX_STEPS * (1.0 + wraps - i) / (2.0 + wraps)), 2);
+					funParamTokens.add(Token.makeCommaToken(closingLevel));
+					funParamTokens.add(Token.makeArgumentToken(xParam.paramStr, x.index, closingLevel, x.initialValue));
+					funParamTokens.add(Token.makeCommaToken(closingLevel));
+					funParamTokens.add(Token.makeNumberToken(internalEps, closingLevel));
+					funParamTokens.add(Token.makeCommaToken(closingLevel));
+					funParamTokens.add(Token.makeNumberToken(internalMaxSteps, closingLevel));
+					funParamTokens.add(Token.makeRightParenthesisToken(closingLevel));
+				}
+			}
+
+			Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+
+			double x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
+			double eps = DEF_EPS;
+			int maxSteps = DEF_MAX_STEPS;
+			if (derParams.size() == 5) {
+				FunctionParameter epsParam = derParams.get(3);
+				FunctionParameter maxStepsParam = derParams.get(4);
+				if (x.presence == Argument.NOT_FOUND) {
+					updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				}
+				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				eps = epsExpr.calculateWithCancel(activeCancelId);
+				maxSteps = (int)Math.round(maxStepsExp.calculateWithCancel(activeCancelId));
+			}
+			if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
+				double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
+				calcSetDecreaseRemove(pos, general);
+			} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
+				double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
+				calcSetDecreaseRemove(pos, left);
+			} else {
+				double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
+				calcSetDecreaseRemove(pos, right);
+			}
+		} finally {
+			clearParamArgument(x);
 		}
-		if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
-			double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
-			calcSetDecreaseRemove(pos, general);
-		} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
-			double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
-			calcSetDecreaseRemove(pos, left);
-		} else {
-			double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
-			calcSetDecreaseRemove(pos, right);
-		}
-		clearParamArgument(x);
 	}
 	/**
 	 * Function integral
@@ -4552,20 +4596,24 @@ public class Expression extends PrimitiveElement implements Serializable {
 		FunctionParameter aParam = intParams.get(2);
 		FunctionParameter bParam = intParams.get(3);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		if (x.presence == Argument.NOT_FOUND) {
-			updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+		try {
+			if (x.presence == Argument.NOT_FOUND) {
+				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+			}
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			double eps = DEF_EPS;
+			int maxSteps = DEF_MAX_STEPS;
+			funExp.skipSampleTiming = true;
+			funExp.sampleEvaluationContext = EvaluationContext.current();
+			calcSetDecreaseRemove(pos, Calculus.integralTrapezoidWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
+		} finally {
+			clearParamArgument(x);
 		}
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		double eps = DEF_EPS;
-		int maxSteps = DEF_MAX_STEPS;
-		funExp.skipSampleTiming = true;
-		calcSetDecreaseRemove(pos, Calculus.integralTrapezoidWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
-		clearParamArgument(x);
 	}
 	/**
 	 * Function SOLVE
@@ -4599,19 +4647,22 @@ public class Expression extends PrimitiveElement implements Serializable {
 		FunctionParameter aParam = intParams.get(2);
 		FunctionParameter bParam = intParams.get(3);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		if (x.presence == Argument.NOT_FOUND) {
-			updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+		try {
+			if (x.presence == Argument.NOT_FOUND) {
+				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+			}
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			double eps = DEF_EPS;
+			int maxSteps = DEF_MAX_STEPS;
+			calcSetDecreaseRemove(pos, Calculus.solveBrentWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
+		} finally {
+			clearParamArgument(x);
 		}
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		double eps = DEF_EPS;
-		int maxSteps = DEF_MAX_STEPS;
-		calcSetDecreaseRemove(pos, Calculus.solveBrentWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
-		clearParamArgument(x);
 	}
 	/**
 	 * Forward difference operator
@@ -4623,19 +4674,22 @@ public class Expression extends PrimitiveElement implements Serializable {
 		FunctionParameter funParam = params.get(0);
 		FunctionParameter xParam = params.get(1);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		if (verboseMode)
-			funExp.setVerboseMode();
-		double h = 1;
-		if (params.size() == 3) {
-			FunctionParameter hParam = params.get(2);
-			Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		try {
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
-				hExp.setVerboseMode();
-			h = hExp.calculateWithCancel(activeCancelId);
+				funExp.setVerboseMode();
+			double h = 1;
+			if (params.size() == 3) {
+				FunctionParameter hParam = params.get(2);
+				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				if (verboseMode)
+					hExp.setVerboseMode();
+				h = hExp.calculateWithCancel(activeCancelId);
+			}
+			calcSetDecreaseRemove(pos, Calculus.forwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
+		} finally {
+			clearParamArgument(x);
 		}
-		calcSetDecreaseRemove(pos, Calculus.forwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
-		clearParamArgument(x);
 	}
 	/**
 	 * Backward diffrence operator
@@ -4647,19 +4701,22 @@ public class Expression extends PrimitiveElement implements Serializable {
 		FunctionParameter funParam = params.get(0);
 		FunctionParameter xParam = params.get(1);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-		if (verboseMode)
-			funExp.setVerboseMode();
-		double h = 1;
-		if (params.size() == 3) {
-			FunctionParameter hParam = params.get(2);
-			Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		try {
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
-				hExp.setVerboseMode();
-			h = hExp.calculateWithCancel(activeCancelId);
+				funExp.setVerboseMode();
+			double h = 1;
+			if (params.size() == 3) {
+				FunctionParameter hParam = params.get(2);
+				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				if (verboseMode)
+					hExp.setVerboseMode();
+				h = hExp.calculateWithCancel(activeCancelId);
+			}
+			calcSetDecreaseRemove(pos, Calculus.backwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
+		} finally {
+			clearParamArgument(x);
 		}
-		calcSetDecreaseRemove(pos, Calculus.backwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
-		clearParamArgument(x);
 	}
 	/**
 	 * Minimum variadic
@@ -5650,10 +5707,59 @@ public class Expression extends PrimitiveElement implements Serializable {
 	public double calculate() {
 		return calculate(null);
 	}
-	private void registerErrorWhileCalculate(String errorMessageToAdd) {
+
+	private boolean hasCurrentCalculationState(EvaluationContext context) {
+		return calculationStateContext == context && calculationStateOperation == context.operationNumber();
+	}
+
+	private void prepareCalculationState(EvaluationContext context) {
+		if (!hasCalculationState || hasCurrentCalculationState(context)) return;
+		if (recursionCallsCounter == LOCAL_RECURSION_REJECTED) recursionCallsCounter = 0;
+		if (errorMessageBeforeCalculation != null) {
+			if (errorMessage == errorMessageAfterCalculation) errorMessage = errorMessageBeforeCalculation;
+			errorMessageCalculate = StringInvariant.EMPTY;
+			errorMessageBeforeCalculation = null;
+			errorMessageAfterCalculation = null;
+		}
+		calculationStateContext = null;
+		hasCalculationState = false;
+	}
+
+	private void rememberCalculationState(EvaluationContext context) {
+		hasCalculationState = true;
+		calculationStateContext = context;
+		calculationStateOperation = context.operationNumber();
+	}
+
+	private void rejectLocalRecursion(EvaluationContext context) {
+		prepareCalculationState(context);
+		recursionCallsCounter = LOCAL_RECURSION_REJECTED;
+		rememberCalculationState(context);
+	}
+
+	private void beginCalculationDiagnostic(EvaluationContext context) {
+		prepareCalculationState(context);
+		if (errorMessageBeforeCalculation == null || errorMessage != errorMessageAfterCalculation)
+			errorMessageBeforeCalculation = errorMessage == null ? StringInvariant.EMPTY : errorMessage;
+		rememberCalculationState(context);
+	}
+
+	private void forwardCalculationError(Expression expression) {
+		if (!forwardErrorMessage || this == expression || expression.errorMessageCalculate.isEmpty()) return;
+		EvaluationContext context = EvaluationContext.current();
+		if (!expression.hasCurrentCalculationState(context)) return;
+		beginCalculationDiagnostic(context);
+		errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, expression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+		errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, expression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
+		errorMessageAfterCalculation = errorMessage;
+	}
+
+	void registerErrorWhileCalculate(String errorMessageToAdd) {
+		beginCalculationDiagnostic(EvaluationContext.current());
 		String expressionDescription = ExpressionUtils.createExpressionDescription(description, expressionString);
 		errorMessage = StringModel.addErrorMassageNoLevel(errorMessage, errorMessageToAdd, expressionDescription, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
 		errorMessageCalculate = StringModel.addErrorMassageNoLevel(errorMessageCalculate, errorMessageToAdd, expressionDescription, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+		errorMessageAfterCalculation = errorMessage;
 	}
 	/**
 	 * Calculates the expression value
@@ -5699,42 +5805,65 @@ public class Expression extends PrimitiveElement implements Serializable {
 	}
 
 	private double calculateCoreWithCancel(CalcStepsRegister calcStepsRegister, int cancelId) {
-		return calculateCoreWithCancel(calcStepsRegister, cancelId, false);
+		return calculateCoreWithCancel(calcStepsRegister, cancelId, false, sampleEvaluationContext);
 	}
 
 	double calculateArgumentDefinition() {
-		return calculateCoreWithCancel(null, 0, true);
+		return calculateCoreWithCancel(null, 0, true, null);
 	}
 
-	private double calculateCoreWithCancel(CalcStepsRegister calcStepsRegister, int cancelId, boolean argumentDefinition) {
-		int previousCancelId = activeCancelId;
-		activeCancelId = cancelId;
-		activeCalculations++;
+	double calculateCoreWithCancel(CalcStepsRegister calcStepsRegister, int cancelId, boolean argumentDefinition,
+	                               EvaluationContext context) {
+		boolean owner = false;
+		boolean hostEntry = false;
+		if (context == null) {
+			context = EvaluationContext.current();
+			owner = context.beginOperation();
+			hostEntry = context.isHostEntry();
+		}
 		try {
-			License.checkLicense();
-			int recursionCallsCounterBeforeCalculation = recursionCallsCounter;
+			context.enterExpression();
+			int previousCancelId = activeCancelId;
+			activeCancelId = cancelId;
+			activeCalculations++;
 			try {
-				return calculateInternal(calcStepsRegister, argumentDefinition);
-			} catch (Throwable e) {
-				recursionCallsCounter = recursionCallsCounterBeforeCalculation;
-				if (recursionCallsCounterBeforeCalculation == 0)
-					markAsNotFullyCompiled();
-				registerErrorWhileCalculate(
-						StringModel.STRING_RESOURCES.ERROR_WHILE_EXECUTING_THE_CALCULATE
-								+ StringInvariant.SPACE + StringModel.STRING_RESOURCES.EXCEPTION
-								+ StringInvariant.COLON_SPACE
-								+ e.getClass().getSimpleName()
-								+ StringInvariant.COLON_SPACE
-								+ StringUtils.trimNotNull(e.getMessage())
-				);
-				return Double.NaN;
+				License.checkLicense();
+				prepareCalculationState(context);
+				int recursionCallsCounterBeforeCalculation = recursionCallsCounter;
+				try {
+					double result = calculateInternal(calcStepsRegister, argumentDefinition, context);
+					context.checkStopped();
+					return result;
+				} catch (Throwable e) {
+					recursionCallsCounter = recursionCallsCounterBeforeCalculation;
+					if (recursionCallsCounterBeforeCalculation == 0)
+						markAsNotFullyCompiled();
+					if (e instanceof StackOverflowError) context.stopAfterStackOverflow();
+					context.checkStopped();
+					registerErrorWhileCalculate(
+							StringModel.STRING_RESOURCES.ERROR_WHILE_EXECUTING_THE_CALCULATE
+									+ StringInvariant.SPACE + StringModel.STRING_RESOURCES.EXCEPTION
+									+ StringInvariant.COLON_SPACE
+									+ e.getClass().getSimpleName()
+									+ StringInvariant.COLON_SPACE
+									+ StringUtils.trimNotNull(e.getMessage())
+					);
+					return Double.NaN;
+				}
+			} finally {
+				activeCalculations--;
+				activeCancelId = previousCancelId;
+				context.leaveExpression();
 			}
-	
+		} catch (EvaluationContext.Stop stop) {
+			if (!owner && !hostEntry) throw stop;
+			context.reportStop(this);
+			return Double.NaN;
 		} finally {
-			activeCalculations--;
-			activeCancelId = previousCancelId;
+			if (owner) context.endOperation();
 		}
 	}
+
 	private String makeStepDescription() {
 		String stepDescription;
 		if (!description.trim().isEmpty()) stepDescription = description.trim() + StringInvariant.SPACE_EQUAL_SPACE + expressionString.trim();
@@ -6292,7 +6421,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 		return stepsRegisteredCounter;
 	}
-	private double calculateInternal(CalcStepsRegister calcStepsRegister, boolean argumentDefinition) {
+	private double calculateInternal(CalcStepsRegister calcStepsRegister, boolean argumentDefinition,
+	                                 EvaluationContext context) {
 		computingTime = 0;
 		boolean measureTime = !skipSampleTiming || verboseMode || calcStepsRegister != null;
 		long startTime = measureTime ? System.currentTimeMillis() : 0;
@@ -6368,7 +6498,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 * g.addDefinitions(f);
 		 *
 		 */
-		if (recursionCallsCounter >= mXparser.MAX_RECURSION_CALLS) {
+		if (recursionCallsCounter == LOCAL_RECURSION_REJECTED || recursionCallsCounter >= mXparser.MAX_RECURSION_CALLS) {
+			rejectLocalRecursion(context);
 			if (verboseMode)
 				printSystemInfo(StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED + StringInvariant.NEW_LINE, NO_EXP_STR);
 			registerErrorWhileCalculate(StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
@@ -6394,7 +6525,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 			stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription);
 		}
 		if (stepsRegisteredCounter < 0) {
-			recursionCallsCounter--;
+			if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)
+				recursionCallsCounter--;
 			return Double.NaN;
 		}
 
@@ -6408,7 +6540,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			long endTime = System.currentTimeMillis();
 			computingTime = (endTime - startTime)/1000.0;
 		}
-		if (recursionCallsCounter < mXparser.MAX_RECURSION_CALLS)
+		if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)
 			recursionCallsCounter--;
 
 		double result = tokensList.get(0).tokenValue;

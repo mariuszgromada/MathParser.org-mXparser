@@ -218,6 +218,7 @@
 
 #include "org/mariuszgromada/math/mxparser/NativeNumericConversion.hpp"
 #include "org/mariuszgromada/math/mxparser/Expression.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/Argument.hpp"
 #include "org/mariuszgromada/math/mxparser/Constant.hpp"
@@ -296,14 +297,7 @@ namespace org::mariuszgromada::math::mxparser {
 		int tokensListSizeBefore = tokensList->size();
 		TokenPtr tokenBefore = tokensList->getRef(pos);
 		double argumentValue = argument->getArgumentValueWithCancel(calcStepsRegister, activeCancelId);
-		if (forwardErrorMessage && THIS(Expression) != argument->argumentExpression) {
-			errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(
-				errorMessageCalculate, argument->argumentExpression->errorMessageCalculate,
-				ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage,
-			                                                       argument->argumentExpression->errorMessageCalculate,
-			                                                       mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
-		}
+		forwardCalculationError(argument->argumentExpression);
 		int tokensListSizeAfter = tokensList->size();
 		if (tokensListSizeBefore == tokensListSizeAfter) {
 			const TokenPtr& tokenAfter = tokensList->getRef(pos);
@@ -327,7 +321,10 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionPtr& fun = functionsList->get(tokensList->getRef(pos)->tokenId);
 		if (fun->getRecursiveMode()) {
 			function = fun->clone();
-			function->functionExpression->recursionCallsCounter = recursionCallsCounter;
+			if (recursionCallsCounter == LOCAL_RECURSION_REJECTED)
+				function->functionExpression->rejectLocalRecursion(EvaluationContext::current());
+			else
+				function->functionExpression->recursionCallsCounter = recursionCallsCounter;
 		} else {
 			function = fun;
 		}
@@ -360,16 +357,13 @@ namespace org::mariuszgromada::math::mxparser {
 			value = Double::NaN;
 			errorMessage = StringUtils::trimNotNull(S(e.what()));
 		}
-		if (fun->getRecursiveMode())
-			recursionCallsCounter = function->functionExpression->recursionCallsCounter;
-		if (forwardErrorMessage && THIS(Expression) != function->functionExpression) {
-			errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(
-				errorMessageCalculate, function->functionExpression->errorMessageCalculate,
-				ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage,
-			                                                       function->functionExpression->errorMessageCalculate,
-			                                                       mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
+		if (fun->getRecursiveMode()) {
+			if (function->functionExpression->recursionCallsCounter == LOCAL_RECURSION_REJECTED)
+				rejectLocalRecursion(EvaluationContext::current());
+			else
+				recursionCallsCounter = function->functionExpression->recursionCallsCounter;
 		}
+		forwardCalculationError(function->functionExpression);
 		int tokensListSizeAfter = tokensList->size();
 		if (tokensListSizeBefore == tokensListSizeAfter) {
 			const TokenPtr& tokenAfter = tokensList->getRef(pos);
@@ -410,14 +404,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (verboseMode)
 			argument->setVerboseMode();
 		double result = argument->getArgumentValueWithCancel(index, activeCancelId);
-		if (forwardErrorMessage && THIS(Expression) != argument->argumentExpression) {
-			errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(
-				errorMessageCalculate, argument->argumentExpression->errorMessageCalculate,
-				ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage,
-			                                                       argument->argumentExpression->errorMessageCalculate,
-			                                                       mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
-		}
+		forwardCalculationError(argument->argumentExpression);
 		f1SetDecreaseRemove(pos, result);
 		if (!argumentVerboseMode)
 			argument->setSilentMode();
@@ -2330,12 +2317,13 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		iterParams->funExp->skipSampleTiming = true;
 		double sigma = NumberTheory::sigmaSummationWithCancel(iterParams->funExp, index->argument, iterParams->from,
 		                                            iterParams->to, iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, sigma, true);
 	}
 
@@ -2352,11 +2340,12 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		double product = NumberTheory::piProductWithCancel(iterParams->funExp, index->argument, iterParams->from, iterParams->to,
 		                                         iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, product, true);
 	}
 
@@ -2373,11 +2362,12 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		double min = NumberTheory::minWithCancel(iterParams->funExp, index->argument, iterParams->from, iterParams->to,
 		                               iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, min);
 	}
 
@@ -2394,11 +2384,12 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		double max = NumberTheory::maxWithCancel(iterParams->funExp, index->argument, iterParams->from, iterParams->to,
 		                               iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, max);
 	}
 
@@ -2415,11 +2406,12 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		double avg = Statistics::avgWithCancel(iterParams->funExp, index->argument, iterParams->from, iterParams->to,
 		                             iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, avg, true);
 	}
 
@@ -2436,11 +2428,12 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		double var = Statistics::varWithCancel(iterParams->funExp, index->argument, iterParams->from, iterParams->to,
 		                             iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, var, true);
 	}
 
@@ -2457,11 +2450,12 @@ namespace org::mariuszgromada::math::mxparser {
 		IterativeOperatorParametersPtr iterParams = new_IterativeOperatorParameters(
 			ExpressionUtils::getFunctionParameters(pos, tokensList));
 		ArgumentParameterPtr index = getParamArgument(iterParams->indexParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, index};
 		updateMissingTokens(index, iterParams);
 		evalFromToDeltaParameters(index, iterParams);
 		double std = Statistics::stdWithCancel(iterParams->funExp, index->argument, iterParams->from, iterParams->to,
 		                             iterParams->delta, activeCancelId);
-		clearParamArgument(index);
+		restoreArgument.clear();
 		calcSetDecreaseRemove(pos, std, true);
 	}
 
@@ -2497,6 +2491,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		const FunctionParameterPtr& xParam = derParams->getRef(1);
 		ArgumentParameterPtr x = getParamArgument(xParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, x};
 		if (x->presence == Argument::NOT_FOUND) {
 			updateMissingTokens(xParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(funParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
@@ -2563,7 +2558,6 @@ namespace org::mariuszgromada::math::mxparser {
 			double right = Calculus::derivativeWithCancel(funExp, x->argument, x0, Calculus::RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
 			calcSetDecreaseRemove(pos, right);
 		}
-		clearParamArgument(x);
 	}
 
 	/**
@@ -2594,6 +2588,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		const FunctionParameterPtr& xParam = derParams->getRef(2);
 		const ArgumentParameterPtr& x = getParamArgument(xParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, x};
 		if (x->presence == Argument::NOT_FOUND) {
 			updateMissingTokens(xParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(funParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
@@ -2605,7 +2600,6 @@ namespace org::mariuszgromada::math::mxparser {
 		if (n > mXparser::DEFAULT_MAX_DERIVATIVE_ORDER) {
 			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->DERIVATIVE_ORDER_LIMIT_EXCEEDED);
 			calcSetDecreaseRemove(pos, Double::NaN);
-			clearParamArgument(x);
 			return;
 		}
 		StringPtr funParamStr;
@@ -2695,7 +2689,6 @@ namespace org::mariuszgromada::math::mxparser {
 			double right = Calculus::derivativeWithCancel(funExp, x->argument, x0, Calculus::RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
 			calcSetDecreaseRemove(pos, right);
 		}
-		clearParamArgument(x);
 	}
 
 	/**
@@ -2729,6 +2722,7 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& aParam = intParams->getRef(2);
 		const FunctionParameterPtr& bParam = intParams->getRef(3);
 		const ArgumentParameterPtr& x = getParamArgument(xParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, x};
 		if (x->presence == Argument::NOT_FOUND) {
 			updateMissingTokens(xParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(funParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
@@ -2745,9 +2739,10 @@ namespace org::mariuszgromada::math::mxparser {
 		double eps = DEF_EPS;
 		int maxSteps = DEF_MAX_STEPS;
 		funExp->skipSampleTiming = true;
-		calcSetDecreaseRemove(
-			pos, Calculus::integralTrapezoidWithCancel(funExp, x->argument, aExp->calculateWithCancel(activeCancelId), bExp->calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId));
-		clearParamArgument(x);
+		funExp->sampleEvaluationContext = &EvaluationContext::current();
+		double a = aExp->calculateWithCancel(activeCancelId);
+		double b = bExp->calculateWithCancel(activeCancelId);
+		calcSetDecreaseRemove(pos, Calculus::integralTrapezoidWithCancel(funExp, x->argument, a, b, eps, maxSteps, activeCancelId));
 	}
 
 	/**
@@ -2781,6 +2776,7 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& aParam = intParams->getRef(2);
 		const FunctionParameterPtr& bParam = intParams->getRef(3);
 		ArgumentParameterPtr x = getParamArgument(xParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, x};
 		if (x->presence == Argument::NOT_FOUND) {
 			updateMissingTokens(xParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(funParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
@@ -2796,9 +2792,9 @@ namespace org::mariuszgromada::math::mxparser {
 		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double eps = DEF_EPS;
 		int maxSteps = DEF_MAX_STEPS;
-		calcSetDecreaseRemove(
-			pos, Calculus::solveBrentWithCancel(funExp, x->argument, aExp->calculateWithCancel(activeCancelId), bExp->calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId));
-		clearParamArgument(x);
+		double a = aExp->calculateWithCancel(activeCancelId);
+		double b = bExp->calculateWithCancel(activeCancelId);
+		calcSetDecreaseRemove(pos, Calculus::solveBrentWithCancel(funExp, x->argument, a, b, eps, maxSteps, activeCancelId));
 	}
 
 	/**
@@ -2810,6 +2806,7 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& funParam = params->getRef(0);
 		const FunctionParameterPtr& xParam = params->getRef(1);
 		const ArgumentParameterPtr& x = getParamArgument(xParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, x};
 		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
 		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
@@ -2826,7 +2823,6 @@ namespace org::mariuszgromada::math::mxparser {
 			h = hExp->calculateWithCancel(activeCancelId);
 		}
 		calcSetDecreaseRemove(pos, Calculus::forwardDifferenceWithCancel(funExp, h, x->argument, activeCancelId));
-		clearParamArgument(x);
 	}
 
 	/**
@@ -2838,6 +2834,7 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& funParam = params->getRef(0);
 		const FunctionParameterPtr& xParam = params->getRef(1);
 		const ArgumentParameterPtr& x = getParamArgument(xParam->paramStr);
+		RestoreParamArgument restoreArgument{*this, x};
 		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
 		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
@@ -2854,7 +2851,6 @@ namespace org::mariuszgromada::math::mxparser {
 			h = hExp->calculateWithCancel(activeCancelId);
 		}
 		calcSetDecreaseRemove(pos, Calculus::backwardDifferenceWithCancel(funExp, h, x->argument, activeCancelId));
-		clearParamArgument(x);
 	}
 
 	/**

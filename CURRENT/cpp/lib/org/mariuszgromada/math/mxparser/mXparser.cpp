@@ -340,6 +340,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE bool mXparser::canonicalRounding = true;
 	API_VISIBLE bool mXparser::almostIntRounding = true;
 	API_VISIBLE int mXparser::MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
+	API_VISIBLE std::atomic<int> mXparser::MAX_EVALUATION_DEPTH{DEFAULT_MAX_EVALUATION_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_NESTING_DEPTH{DEFAULT_MAX_SYNTAX_NESTING_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
@@ -684,6 +685,16 @@ namespace org::mariuszgromada::math::mxparser {
 		// A cached evaluation may use the old version until the complete configuration is published.
 		optionsChangesetNumber.store(nextOptionsChangesetNumber, std::memory_order_release);
 	}
+	API_VISIBLE void mXparser::setMaxAllowedEvaluationDepth(int maxAllowedEvaluationDepth) {
+		if (maxAllowedEvaluationDepth < 1) return;
+		MAX_EVALUATION_DEPTH.store(maxAllowedEvaluationDepth, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedEvaluationDepth() {
+		MAX_EVALUATION_DEPTH.store(DEFAULT_MAX_EVALUATION_DEPTH, std::memory_order_relaxed);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedEvaluationDepth() {
+		return MAX_EVALUATION_DEPTH.load(std::memory_order_relaxed);
+	}
 	API_VISIBLE void mXparser::setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth) {
 		std::lock_guard<std::mutex> lock(syntaxOptionsLock);
 		if (maxAllowedSyntaxNestingDepth < 1 || maxAllowedSyntaxNestingDepth > DEFAULT_MAX_SYNTAX_NESTING_DEPTH
@@ -932,6 +943,7 @@ namespace org::mariuszgromada::math::mxparser {
 		enableCanonicalRounding();
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
+		setDefaultMaxAllowedEvaluationDepth();
 		{
 			std::lock_guard<std::mutex> lock(syntaxOptionsLock);
 			MAX_SYNTAX_NESTING_DEPTH.store(DEFAULT_MAX_SYNTAX_NESTING_DEPTH, std::memory_order_relaxed);

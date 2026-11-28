@@ -236,11 +236,13 @@
 namespace org::mariuszgromada::math::mxparser {
 
 	class API_VISIBLE Expression;
+	class EvaluationContext;
 
 	USING_FRIENDS_NAMESPACES;
 
 	class API_VISIBLE mXparser {
 		friend struct CancellationTestAccess;
+		friend class EvaluationContext;
 		ADD_FRIENDS_OF(mXparser);
 
 	public:
@@ -834,6 +836,19 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \return Max allowed recursion calls
 		 */
 		static int getMaxAllowedRecursionDepth();
+
+		/**
+		 * \brief Sets the maximum number of simultaneously active expression evaluations in one operation.
+		 * A calculation captures the setting at entry. Choose a limit suitable for the stacks
+		 * of the threads that perform calculations.
+		 * \param maxAllowedEvaluationDepth Positive maximum depth. Other values have no effect.
+		 * \since 6.2.0
+		 */
+		static void setMaxAllowedEvaluationDepth(int maxAllowedEvaluationDepth);
+		/** \brief Restores the default maximum evaluation depth. \since 6.2.0 */
+		static void setDefaultMaxAllowedEvaluationDepth();
+		/** \brief Returns the maximum number of simultaneously active expression evaluations. \since 6.2.0 */
+		static int getMaxAllowedEvaluationDepth();
 
 		/**
 		 * \brief Sets the maximum nesting depth checked before validating expression syntax.
@@ -2431,6 +2446,8 @@ namespace org::mariuszgromada::math::mxparser {
 		 * g->addDefinitions(f);
 		 */
 		static int MAX_RECURSION_CALLS;
+		static constexpr int DEFAULT_MAX_EVALUATION_DEPTH = 256;
+		static std::atomic<int> MAX_EVALUATION_DEPTH;
 		static constexpr int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 		static constexpr int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 		static constexpr int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;

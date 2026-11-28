@@ -341,6 +341,8 @@ public final class mXparser {
 	 * g.addDefinitions(f);
 	 */
 	static volatile int MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
+	static final int DEFAULT_MAX_EVALUATION_DEPTH = 256;
+	static volatile int MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
 	static final int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 	static final int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 	static final int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
@@ -993,6 +995,35 @@ public final class mXparser {
 		return MAX_RECURSION_CALLS;
 	}
 	/**
+	 * Sets the maximum number of simultaneously active expression evaluations in one operation.
+	 * A calculation captures the setting at entry. Choose a limit suitable for the stacks
+	 * of the threads that perform calculations.
+	 *
+	 * @param maxAllowedEvaluationDepth positive maximum depth; other values have no effect
+	 * @since 6.2.0
+	 */
+	public static void setMaxAllowedEvaluationDepth(int maxAllowedEvaluationDepth) {
+		if (maxAllowedEvaluationDepth < 1) return;
+		MAX_EVALUATION_DEPTH = maxAllowedEvaluationDepth;
+	}
+	/**
+	 * Restores the default maximum evaluation depth.
+	 *
+	 * @since 6.2.0
+	 */
+	public static void setDefaultMaxAllowedEvaluationDepth() {
+		MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
+	}
+	/**
+	 * Returns the maximum number of simultaneously active expression evaluations.
+	 *
+	 * @return maximum evaluation depth
+	 * @since 6.2.0
+	 */
+	public static int getMaxAllowedEvaluationDepth() {
+		return MAX_EVALUATION_DEPTH;
+	}
+	/**
 	 * Sets the maximum nesting depth checked before validating expression syntax.
 	 * Opening parentheses inside bracketed unit names also count toward this limit.
 	 *
@@ -1478,6 +1509,7 @@ public final class mXparser {
 		enableCanonicalRounding();
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
+		setDefaultMaxAllowedEvaluationDepth();
 		MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 		MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 		SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;

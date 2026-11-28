@@ -218,6 +218,7 @@
 package org.mariuszgromada.math.mxparser.mathcollection;
 
 import org.mariuszgromada.math.mxparser.Argument;
+import org.mariuszgromada.math.mxparser.EvaluationContext;
 import org.mariuszgromada.math.mxparser.Expression;
 import org.mariuszgromada.math.mxparser.mXparser;
 
@@ -289,6 +290,13 @@ public final class Statistics {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double avgWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return avgWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> avgWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double avgWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
@@ -380,6 +388,13 @@ public final class Statistics {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double varWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return varWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> varWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double varWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
@@ -437,6 +452,13 @@ public final class Statistics {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double stdWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext.hasActiveOperation())
+			return stdWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext.calculateNumerical(f,
+				() -> stdWithCancelInternal(f, index, from, to, delta, cancelId));
+	}
+
+	private static double stdWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )

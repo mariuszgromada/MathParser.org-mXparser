@@ -353,6 +353,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Keeps computing time</summary>
 		internal double computingTime;
 		[NonSerialized] private bool skipSampleTiming;
+		/// <summary>Private operator bodies are sampled synchronously within their parent calculation.</summary>
+		[NonSerialized] private EvaluationContext sampleEvaluationContext;
 		/// <summary>if true then new tokenizing is required
 		/// (the initialTokens list needs to be updated)</summary>
 		internal bool expressionWasModified = false;
@@ -385,6 +387,11 @@ namespace org.mariuszgromada.math.mxparser {
         private String errorMessage = StringInvariant.EMPTY;
         /// <summary>Optional message from calculate method</summary>
         private String errorMessageCalculate = StringInvariant.EMPTY;
+		private String errorMessageBeforeCalculation;
+		private String errorMessageAfterCalculation;
+		private bool hasCalculationState;
+		[NonSerialized] private EvaluationContext calculationStateContext;
+		[NonSerialized] private long calculationStateOperation;
         private const int ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 5;
         /// <summary>Flag used internally to mark started recursion
         /// call on the current object, necessary to
@@ -407,6 +414,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Function g = new Function("g(x) = 2*f(x)");
 		/// f.addDefinitions(g);
 		/// g.addDefinitions(f);</summary>
+		private const int LOCAL_RECURSION_REJECTED = Int32.MinValue;
 		private int recursionCallsCounter = 0;
 		/// <summary>Internal indicator for tokenization process
 		/// if true, then keywords such as constants
@@ -728,6 +736,11 @@ namespace org.mariuszgromada.math.mxparser {
 			isFullyCompiled = expressionToClone.isFullyCompiled;
 			errorMessage = expressionToClone.errorMessage;
 			errorMessageCalculate = expressionToClone.errorMessageCalculate;
+			errorMessageBeforeCalculation = expressionToClone.errorMessageBeforeCalculation;
+			errorMessageAfterCalculation = expressionToClone.errorMessageAfterCalculation;
+			hasCalculationState = expressionToClone.hasCalculationState;
+			calculationStateContext = expressionToClone.calculationStateContext;
+			calculationStateOperation = expressionToClone.calculationStateOperation;
 			recursionCallPending = expressionToClone.recursionCallPending;
 			recursionCallsCounter = expressionToClone.recursionCallsCounter;
 			parserKeyWordsOnly = expressionToClone.parserKeyWordsOnly;
@@ -1807,10 +1820,7 @@ namespace org.mariuszgromada.math.mxparser {
 			int tokensListSizeBefore = tokensList.Count;
 			Token tokenBefore = tokensList[pos];
 			double argumentValue = argument.getArgumentValueWithCancel(calcStepsRegister, activeCancelId);
-			if (forwardErrorMessage && this != argument.argumentExpression) {
-				errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, argument.argumentExpression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-				errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, argument.argumentExpression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
-			}
+			forwardCalculationError(argument.argumentExpression);
 			int tokensListSizeAfter = tokensList.Count;
 			if (tokensListSizeBefore == tokensListSizeAfter) {
 				Token tokenAfter = tokensList[pos];
@@ -1830,7 +1840,10 @@ namespace org.mariuszgromada.math.mxparser {
 			Function fun = functionsList[ tokensList[pos].tokenId ];
 			if (fun.getRecursiveMode()) {
 				function = fun.clone();
-				function.functionExpression.recursionCallsCounter = recursionCallsCounter;
+				if (recursionCallsCounter == LOCAL_RECURSION_REJECTED)
+					function.functionExpression.rejectLocalRecursion(EvaluationContext.current());
+				else
+					function.functionExpression.recursionCallsCounter = recursionCallsCounter;
 			} else
 				function = fun;
 			function.functionExpression.UDFVariadicParamsAtRunTime = getNumbers(pos);
@@ -1855,16 +1868,17 @@ namespace org.mariuszgromada.math.mxparser {
 			double value;
 			try {
 				value = function.calculateWithCancel(calcStepsRegister, activeCancelId);
-			} catch (StackOverflowException soe) {
-				value = Double.NaN;
-				errorMessage = StringUtils.trimNotNull(soe.Message);
+			} catch (StackOverflowException) {
+				EvaluationContext.current().stopAfterStackOverflow();
+				throw;
 			}
-			if (fun.getRecursiveMode())
-				recursionCallsCounter = function.functionExpression.recursionCallsCounter;
-			if (forwardErrorMessage && this != function.functionExpression) {
-				errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, function.functionExpression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-				errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, function.functionExpression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
+			if (fun.getRecursiveMode()) {
+				if (function.functionExpression.recursionCallsCounter == LOCAL_RECURSION_REJECTED)
+					rejectLocalRecursion(EvaluationContext.current());
+				else
+					recursionCallsCounter = function.functionExpression.recursionCallsCounter;
 			}
+			forwardCalculationError(function.functionExpression);
 			int tokensListSizeAfter = tokensList.Count;
 			if (tokensListSizeBefore == tokensListSizeAfter) {
 				Token tokenAfter = tokensList[pos];
@@ -1898,10 +1912,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if (verboseMode)
 				argument.setVerboseMode();
 			double result = argument.getArgumentValueWithCancel(index, activeCancelId);
-			if (forwardErrorMessage && this != argument.argumentExpression) {
-				errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, argument.argumentExpression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-				errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, argument.argumentExpression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
-			}
+			forwardCalculationError(argument.argumentExpression);
 			f1SetDecreaseRemove(pos, result);
 			if (!argumentVerboseMode)
 				argument.setSilentMode();
@@ -3296,11 +3307,15 @@ namespace org.mariuszgromada.math.mxparser {
 		private void SUM(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			iterParams.funExp.skipSampleTiming = true;
-			double sigma = NumberTheory.sigmaSummationWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double sigma;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				iterParams.funExp.skipSampleTiming = true;
+				sigma = NumberTheory.sigmaSummationWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, sigma, true);
 		}
 		/// <summary>Product operator (SIGMA by)
@@ -3313,10 +3328,14 @@ namespace org.mariuszgromada.math.mxparser {
 		private void PROD(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			double product = NumberTheory.piProductWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double product;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				product = NumberTheory.piProductWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, product, true);
 		}
 		/// <summary>Minimum value - iterative operator
@@ -3329,10 +3348,14 @@ namespace org.mariuszgromada.math.mxparser {
 		private void MIN(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			double min = NumberTheory.minWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double min;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				min = NumberTheory.minWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, min);
 		}
 		/// <summary>Maximum value - iterative operator
@@ -3345,10 +3368,14 @@ namespace org.mariuszgromada.math.mxparser {
 		private void MAX(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			double max = NumberTheory.maxWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double max;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				max = NumberTheory.maxWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, max);
 		}
 		/// <summary>Average function value - iterative operator
@@ -3361,10 +3388,14 @@ namespace org.mariuszgromada.math.mxparser {
 		private void AVG(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			double avg = Statistics.avgWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double avg;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				avg = Statistics.avgWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, avg, true);
 		}
 		/// <summary>Variance from sample function values - iterative operator
@@ -3377,10 +3408,14 @@ namespace org.mariuszgromada.math.mxparser {
 		private void VAR(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			double var = Statistics.varWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double var;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				var = Statistics.varWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, var, true);
 		}
 		/// <summary>Standard deviation from sample function values - iterative operator
@@ -3393,10 +3428,14 @@ namespace org.mariuszgromada.math.mxparser {
 		private void STD(int pos) {
 			IterativeOperatorParameters iterParams = new IterativeOperatorParameters(ExpressionUtils.getFunctionParameters(pos, tokensList));
 			ArgumentParameter index = getParamArgument(iterParams.indexParam.paramStr);
-			updateMissingTokens(index, iterParams);
-			evalFromToDeltaParameters(index, iterParams);
-			double std = Statistics.stdWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
-			clearParamArgument(index);
+			double std;
+			try {
+				updateMissingTokens(index, iterParams);
+				evalFromToDeltaParameters(index, iterParams);
+				std = Statistics.stdWithCancel(iterParams.funExp, index.argument, iterParams.from, iterParams.to, iterParams.delta, activeCancelId);
+			} finally {
+				clearParamArgument(index);
+			}
 			calcSetDecreaseRemove(pos, std, true);
 		}
 		/*
@@ -3432,65 +3471,68 @@ namespace org.mariuszgromada.math.mxparser {
 			 */
 			FunctionParameter xParam = derParams[1];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			if (x.presence == Argument.NOT_FOUND) {
-				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-			}
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			double x0 = Double.NaN;
-			/*
-			 * der( f(x), x )
-			 * der( f(x), x, eps, maxsteps )
-			 */
-			if (derParams.Count == 2 || derParams.Count == 4)
-				x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
-			/*
-			 * der( f(x), x, x0 )
-			 * der( f(x), x, x0, eps, maxsteps )
-			 */
-			if (derParams.Count == 3 || derParams.Count == 5) {
-				FunctionParameter x0Param = derParams[2];
-				if (x.presence == Argument.NOT_FOUND)
-					updateMissingTokens(x0Param.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-				Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-				x0 = x0Expr.calculateWithCancel(activeCancelId);
-			}
-			double eps = DEF_EPS;
-			int maxSteps = DEF_MAX_STEPS;
-			/*
-			 * der( f(x), x, eps, maxsteps )
-			 * der( f(x), x, x0, eps, maxsteps )
-			 */
-			if (derParams.Count == 4 || derParams.Count == 5) {
-				FunctionParameter epsParam;
-				FunctionParameter maxStepsParam;
-				if (derParams.Count == 4) {
-					epsParam = derParams[2];
-					maxStepsParam = derParams[3];
-				} else {
-					epsParam = derParams[3];
-					maxStepsParam = derParams[4];
-				}
+			try {
 				if (x.presence == Argument.NOT_FOUND) {
-					updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-					updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 				}
-				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-				eps = epsExpr.calculateWithCancel(activeCancelId);
-				maxSteps = (int)Math.Round(maxStepsExp.calculateWithCancel(activeCancelId));
+				Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				double x0 = Double.NaN;
+				/*
+				 * der( f(x), x )
+				 * der( f(x), x, eps, maxsteps )
+				 */
+				if (derParams.Count == 2 || derParams.Count == 4)
+					x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
+				/*
+				 * der( f(x), x, x0 )
+				 * der( f(x), x, x0, eps, maxsteps )
+				 */
+				if (derParams.Count == 3 || derParams.Count == 5) {
+					FunctionParameter x0Param = derParams[2];
+					if (x.presence == Argument.NOT_FOUND)
+						updateMissingTokens(x0Param.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					x0 = x0Expr.calculateWithCancel(activeCancelId);
+				}
+				double eps = DEF_EPS;
+				int maxSteps = DEF_MAX_STEPS;
+				/*
+				 * der( f(x), x, eps, maxsteps )
+				 * der( f(x), x, x0, eps, maxsteps )
+				 */
+				if (derParams.Count == 4 || derParams.Count == 5) {
+					FunctionParameter epsParam;
+					FunctionParameter maxStepsParam;
+					if (derParams.Count == 4) {
+						epsParam = derParams[2];
+						maxStepsParam = derParams[3];
+					} else {
+						epsParam = derParams[3];
+						maxStepsParam = derParams[4];
+					}
+					if (x.presence == Argument.NOT_FOUND) {
+						updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+						updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					}
+					Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					eps = epsExpr.calculateWithCancel(activeCancelId);
+					maxSteps = (int)Math.Round(maxStepsExp.calculateWithCancel(activeCancelId));
+				}
+				if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
+					double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
+					calcSetDecreaseRemove(pos, general);
+				} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
+					double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
+					calcSetDecreaseRemove(pos, left);
+				} else {
+					double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
+					calcSetDecreaseRemove(pos, right);
+				}
+			} finally {
+				clearParamArgument(x);
 			}
-			if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
-				double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
-				calcSetDecreaseRemove(pos, general);
-			} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
-				double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
-				calcSetDecreaseRemove(pos, left);
-			} else {
-				double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
-				calcSetDecreaseRemove(pos, right);
-			}
-			clearParamArgument(x);
 		}
 		/// <summary>Function derivative</summary>
 		/// <param name="pos">the token position</param>
@@ -3518,96 +3560,98 @@ namespace org.mariuszgromada.math.mxparser {
 			 */
 			FunctionParameter xParam = derParams[2];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			if (x.presence == Argument.NOT_FOUND) {
-				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			}
-			Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			double n = Math.Round(nExp.calculateWithCancel(activeCancelId));
-			if (n > mXparser.DEFAULT_MAX_DERIVATIVE_ORDER) {
-				registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
-				calcSetDecreaseRemove(pos, Double.NaN);
-				clearParamArgument(x);
-				return;
-			}
-			String funParamStr;
-			List<Token> funParamTokens = new List<Token>();
-
-			if (n <= 1 || Double.IsNaN(n) || funParam.tokens.Count == 0) {
-				funParamStr = funParam.paramStr;
-				funParamTokens.AddRange(funParam.tokens);
-			} else {
-				int wraps = (int)n - 1;
-
-				StringBuilder sb = new StringBuilder();
-
-				for (int i = 0; i < wraps; i++)
-					sb.Append(CalculusOperator.DER_STR).Append(ParserSymbol.LEFT_PARENTHESES_STR);
-
-				sb.Append(funParam.paramStr);
-
-				for (int i = 0; i < wraps; i++)
-					sb.Append(ParserSymbol.COMMA_STR).Append(xParam.paramStr).Append(ParserSymbol.RIGHT_PARENTHESES_STR);
-
-				funParamStr = sb.ToString();
-
-				int baseLevel = funParam.tokens[0].tokenLevel;
-
-				for (int i = 0; i < wraps; i++) {
-					int derLevel = baseLevel + i;
-					int parenLevel = baseLevel + i + 1;
-					funParamTokens.Add(Token.makeDerToken(derLevel));
-					funParamTokens.Add(Token.makeLeftParenthesisToken(parenLevel));
-				}
-
-				foreach (Token t in funParam.tokens) {
-					t.tokenLevel += wraps;
-					funParamTokens.Add(t);
-				}
-
-				for (int i = wraps - 1; i >= 0; i--) {
-					int closingLevel = baseLevel + i + 1;
-					double internalEps = DEF_EPS / Math.Pow(10.0, 1.0+i);
-					double internalMaxSteps = Math.Max(Math.Round(DEF_MAX_STEPS * (1.0 + wraps - i) / (2.0 + wraps)), 2);
-					funParamTokens.Add(Token.makeCommaToken(closingLevel));
-					funParamTokens.Add(Token.makeArgumentToken(xParam.paramStr, x.index, closingLevel, x.initialValue));
-					funParamTokens.Add(Token.makeCommaToken(closingLevel));
-					funParamTokens.Add(Token.makeNumberToken(internalEps, closingLevel));
-					funParamTokens.Add(Token.makeCommaToken(closingLevel));
-					funParamTokens.Add(Token.makeNumberToken(internalMaxSteps, closingLevel));
-					funParamTokens.Add(Token.makeRightParenthesisToken(closingLevel));
-				}
-			}
-
-			Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-
-			double x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
-			double eps = DEF_EPS;
-			int maxSteps = DEF_MAX_STEPS;
-			if (derParams.Count == 5) {
-				FunctionParameter epsParam = derParams[3];
-				FunctionParameter maxStepsParam = derParams[4];
+			try {
 				if (x.presence == Argument.NOT_FOUND) {
-					updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-					updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 				}
-				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-				eps = epsExpr.calculateWithCancel(activeCancelId);
-				maxSteps = (int)Math.Round(maxStepsExp.calculateWithCancel(activeCancelId));
+				Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				double n = Math.Round(nExp.calculateWithCancel(activeCancelId));
+				if (n > mXparser.DEFAULT_MAX_DERIVATIVE_ORDER) {
+					registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
+					calcSetDecreaseRemove(pos, Double.NaN);
+					return;
+				}
+				String funParamStr;
+				List<Token> funParamTokens = new List<Token>();
+
+				if (n <= 1 || Double.IsNaN(n) || funParam.tokens.Count == 0) {
+					funParamStr = funParam.paramStr;
+					funParamTokens.AddRange(funParam.tokens);
+				} else {
+					int wraps = (int)n - 1;
+
+					StringBuilder sb = new StringBuilder();
+
+					for (int i = 0; i < wraps; i++)
+						sb.Append(CalculusOperator.DER_STR).Append(ParserSymbol.LEFT_PARENTHESES_STR);
+
+					sb.Append(funParam.paramStr);
+
+					for (int i = 0; i < wraps; i++)
+						sb.Append(ParserSymbol.COMMA_STR).Append(xParam.paramStr).Append(ParserSymbol.RIGHT_PARENTHESES_STR);
+
+					funParamStr = sb.ToString();
+
+					int baseLevel = funParam.tokens[0].tokenLevel;
+
+					for (int i = 0; i < wraps; i++) {
+						int derLevel = baseLevel + i;
+						int parenLevel = baseLevel + i + 1;
+						funParamTokens.Add(Token.makeDerToken(derLevel));
+						funParamTokens.Add(Token.makeLeftParenthesisToken(parenLevel));
+					}
+
+					foreach (Token t in funParam.tokens) {
+						t.tokenLevel += wraps;
+						funParamTokens.Add(t);
+					}
+
+					for (int i = wraps - 1; i >= 0; i--) {
+						int closingLevel = baseLevel + i + 1;
+						double internalEps = DEF_EPS / Math.Pow(10.0, 1.0+i);
+						double internalMaxSteps = Math.Max(Math.Round(DEF_MAX_STEPS * (1.0 + wraps - i) / (2.0 + wraps)), 2);
+						funParamTokens.Add(Token.makeCommaToken(closingLevel));
+						funParamTokens.Add(Token.makeArgumentToken(xParam.paramStr, x.index, closingLevel, x.initialValue));
+						funParamTokens.Add(Token.makeCommaToken(closingLevel));
+						funParamTokens.Add(Token.makeNumberToken(internalEps, closingLevel));
+						funParamTokens.Add(Token.makeCommaToken(closingLevel));
+						funParamTokens.Add(Token.makeNumberToken(internalMaxSteps, closingLevel));
+						funParamTokens.Add(Token.makeRightParenthesisToken(closingLevel));
+					}
+				}
+
+				Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+
+				double x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
+				double eps = DEF_EPS;
+				int maxSteps = DEF_MAX_STEPS;
+				if (derParams.Count == 5) {
+					FunctionParameter epsParam = derParams[3];
+					FunctionParameter maxStepsParam = derParams[4];
+					if (x.presence == Argument.NOT_FOUND) {
+						updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+						updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					}
+					Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					eps = epsExpr.calculateWithCancel(activeCancelId);
+					maxSteps = (int)Math.Round(maxStepsExp.calculateWithCancel(activeCancelId));
+				}
+				if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
+					double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
+					calcSetDecreaseRemove(pos, general);
+				} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
+					double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
+					calcSetDecreaseRemove(pos, left);
+				} else {
+					double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
+					calcSetDecreaseRemove(pos, right);
+				}
+			} finally {
+				clearParamArgument(x);
 			}
-			if (derivativeType == Calculus.GENERAL_DERIVATIVE) {
-				double general = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.GENERAL_DERIVATIVE, eps, maxSteps, activeCancelId);
-				calcSetDecreaseRemove(pos, general);
-			} else if (derivativeType == Calculus.LEFT_DERIVATIVE) {
-				double left = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.LEFT_DERIVATIVE, eps, maxSteps, activeCancelId);
-				calcSetDecreaseRemove(pos, left);
-			} else {
-				double right = Calculus.derivativeWithCancel(funExp, x.argument, x0, Calculus.RIGHT_DERIVATIVE, eps, maxSteps, activeCancelId);
-				calcSetDecreaseRemove(pos, right);
-			}
-			clearParamArgument(x);
 		}
 		/// <summary>Function integral</summary>
 		/// <param name="pos">the token position</param>
@@ -3639,20 +3683,24 @@ namespace org.mariuszgromada.math.mxparser {
 			FunctionParameter aParam = intParams[2];
 			FunctionParameter bParam = intParams[3];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			if (x.presence == Argument.NOT_FOUND) {
-				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-				updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+			try {
+				if (x.presence == Argument.NOT_FOUND) {
+					updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+					updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
+				}
+				Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				double eps = DEF_EPS;
+				int maxSteps = DEF_MAX_STEPS;
+				funExp.skipSampleTiming = true;
+				funExp.sampleEvaluationContext = EvaluationContext.current();
+				calcSetDecreaseRemove(pos, Calculus.integralTrapezoidWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
+			} finally {
+				clearParamArgument(x);
 			}
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			double eps = DEF_EPS;
-			int maxSteps = DEF_MAX_STEPS;
-			funExp.skipSampleTiming = true;
-			calcSetDecreaseRemove(pos, Calculus.integralTrapezoidWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
-			clearParamArgument(x);
 		}
 		/// <summary>Function SOLVE</summary>
 		/// <param name="pos">the token position</param>
@@ -3683,19 +3731,22 @@ namespace org.mariuszgromada.math.mxparser {
 			FunctionParameter aParam = intParams[2];
 			FunctionParameter bParam = intParams[3];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			if (x.presence == Argument.NOT_FOUND) {
-				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-				updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-				updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+			try {
+				if (x.presence == Argument.NOT_FOUND) {
+					updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+					updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
+				}
+				Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				double eps = DEF_EPS;
+				int maxSteps = DEF_MAX_STEPS;
+				calcSetDecreaseRemove(pos, Calculus.solveBrentWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId));
+			} finally {
+				clearParamArgument(x);
 			}
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			double eps = DEF_EPS;
-			int maxSteps = DEF_MAX_STEPS;
-			calcSetDecreaseRemove(pos, Calculus.solveBrentWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId));
-			clearParamArgument(x);
 		}
 		/// <summary>Forward difference operator</summary>
 		/// <param name="pos">the token position</param>
@@ -3704,19 +3755,22 @@ namespace org.mariuszgromada.math.mxparser {
 			FunctionParameter funParam = parameters[0];
 			FunctionParameter xParam = parameters[1];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			if (verboseMode)
-				funExp.setVerboseMode();
-			double h = 1;
-			if (parameters.Count == 3) {
-				FunctionParameter hParam = parameters[2];
-				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			try {
+				Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				if (verboseMode)
-					hExp.setVerboseMode();
-				h = hExp.calculateWithCancel(activeCancelId);
+					funExp.setVerboseMode();
+				double h = 1;
+				if (parameters.Count == 3) {
+					FunctionParameter hParam = parameters[2];
+					Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					if (verboseMode)
+						hExp.setVerboseMode();
+					h = hExp.calculateWithCancel(activeCancelId);
+				}
+				calcSetDecreaseRemove(pos, Calculus.forwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
+			} finally {
+				clearParamArgument(x);
 			}
-			calcSetDecreaseRemove(pos, Calculus.forwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
-			clearParamArgument(x);
 		}
 		/// <summary>Backward diffrence operator</summary>
 		/// <param name="pos">the token position</param>
@@ -3725,19 +3779,22 @@ namespace org.mariuszgromada.math.mxparser {
 			FunctionParameter funParam = parameters[0];
 			FunctionParameter xParam = parameters[1];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
-			if (verboseMode)
-				funExp.setVerboseMode();
-			double h = 1;
-			if (parameters.Count == 3) {
-				FunctionParameter hParam = parameters[2];
-				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			try {
+				Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				if (verboseMode)
-					hExp.setVerboseMode();
-				h = hExp.calculateWithCancel(activeCancelId);
+					funExp.setVerboseMode();
+				double h = 1;
+				if (parameters.Count == 3) {
+					FunctionParameter hParam = parameters[2];
+					Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+					if (verboseMode)
+						hExp.setVerboseMode();
+					h = hExp.calculateWithCancel(activeCancelId);
+				}
+				calcSetDecreaseRemove(pos, Calculus.backwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
+			} finally {
+				clearParamArgument(x);
 			}
-			calcSetDecreaseRemove(pos, Calculus.backwardDifferenceWithCancel(funExp, h, x.argument, activeCancelId) );
-			clearParamArgument(x);
 		}
 		/// <summary>Minimum variadic
 		/// Sets tokens to number token</summary>
@@ -4644,10 +4701,58 @@ namespace org.mariuszgromada.math.mxparser {
 		public double calculate() {
 			return calculate(null);
 		}
-		private void registerErrorWhileCalculate(String errorMessageToAdd) {
+		private bool hasCurrentCalculationState(EvaluationContext context) {
+			return calculationStateContext == context && calculationStateOperation == context.getOperationNumber();
+		}
+
+		private void prepareCalculationState(EvaluationContext context) {
+			if (!hasCalculationState || hasCurrentCalculationState(context)) return;
+			if (recursionCallsCounter == LOCAL_RECURSION_REJECTED) recursionCallsCounter = 0;
+			if (errorMessageBeforeCalculation != null) {
+				if (ReferenceEquals(errorMessage, errorMessageAfterCalculation)) errorMessage = errorMessageBeforeCalculation;
+				errorMessageCalculate = StringInvariant.EMPTY;
+				errorMessageBeforeCalculation = null;
+				errorMessageAfterCalculation = null;
+			}
+			calculationStateContext = null;
+			hasCalculationState = false;
+		}
+
+		private void rememberCalculationState(EvaluationContext context) {
+			hasCalculationState = true;
+			calculationStateContext = context;
+			calculationStateOperation = context.getOperationNumber();
+		}
+
+		private void rejectLocalRecursion(EvaluationContext context) {
+			prepareCalculationState(context);
+			recursionCallsCounter = LOCAL_RECURSION_REJECTED;
+			rememberCalculationState(context);
+		}
+
+		private void beginCalculationDiagnostic(EvaluationContext context) {
+			prepareCalculationState(context);
+			if (errorMessageBeforeCalculation == null || !ReferenceEquals(errorMessage, errorMessageAfterCalculation))
+				errorMessageBeforeCalculation = errorMessage == null ? StringInvariant.EMPTY : errorMessage;
+			rememberCalculationState(context);
+		}
+
+		private void forwardCalculationError(Expression expression) {
+			if (!forwardErrorMessage || this == expression || expression.errorMessageCalculate.Length == 0) return;
+			EvaluationContext context = EvaluationContext.current();
+			if (!expression.hasCurrentCalculationState(context)) return;
+			beginCalculationDiagnostic(context);
+			errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, expression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+			errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, expression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
+			errorMessageAfterCalculation = errorMessage;
+		}
+
+		internal void registerErrorWhileCalculate(String errorMessageToAdd) {
+			beginCalculationDiagnostic(EvaluationContext.current());
 			String expressionDescription = ExpressionUtils.createExpressionDescription(description, expressionString);
 			errorMessage = StringModel.addErrorMassageNoLevel(errorMessage, errorMessageToAdd, expressionDescription, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
 			errorMessageCalculate = StringModel.addErrorMassageNoLevel(errorMessageCalculate, errorMessageToAdd, expressionDescription, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+			errorMessageAfterCalculation = errorMessage;
 		}
 		/// <summary>Calculates the expression value</summary>
 		/// <param name="calcStepsRegister">A collection to store list of calculation steps,
@@ -4685,41 +4790,66 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		private double calculateCoreWithCancel(CalcStepsRegister calcStepsRegister, int cancelId) {
-			return calculateCoreWithCancel(calcStepsRegister, cancelId, false);
+			return calculateCoreWithCancel(calcStepsRegister, cancelId, false, sampleEvaluationContext);
 		}
 
 		internal double calculateArgumentDefinition() {
-			return calculateCoreWithCancel(null, 0, true);
+			return calculateCoreWithCancel(null, 0, true, null);
 		}
 
-		private double calculateCoreWithCancel(CalcStepsRegister calcStepsRegister, int cancelId, bool argumentDefinition) {
-			int previousCancelId = activeCancelId;
-			activeCancelId = cancelId;
-			activeCalculations++;
-			try {
-	            License.checkLicense();
-	            int recursionCallsCounterBeforeCalculation = recursionCallsCounter;
-	            try {
-					return calculateInternal(calcStepsRegister, argumentDefinition);
-				} catch (Exception e) {
-					recursionCallsCounter = recursionCallsCounterBeforeCalculation;
-					if (recursionCallsCounterBeforeCalculation == 0)
-						markAsNotFullyCompiled();
-					registerErrorWhileCalculate(
-							StringModel.STRING_RESOURCES.ERROR_WHILE_EXECUTING_THE_CALCULATE
-									+ StringInvariant.SPACE + StringModel.STRING_RESOURCES.EXCEPTION
-									+ StringInvariant.COLON_SPACE
-									+ StringUtils.getSimpleName(e)
-									+ StringInvariant.COLON_SPACE
-									+ StringUtils.trimNotNull(e.Message)
-					);
-	                return Double.NaN;
-				}
-		
-			} finally {
-				activeCalculations--;
-				activeCancelId = previousCancelId;
+		internal double calculateCoreWithCancel(CalcStepsRegister calcStepsRegister, int cancelId, bool argumentDefinition,
+		                               EvaluationContext context) {
+			bool owner = false;
+			bool hostEntry = false;
+			if (context == null) {
+				context = EvaluationContext.current();
+				owner = context.beginOperation();
+				hostEntry = context.isHostEntry();
 			}
+			try {
+				context.enterExpression();
+				int previousCancelId = activeCancelId;
+				activeCancelId = cancelId;
+				activeCalculations++;
+				int recursionCallsCounterBeforeCalculation = 0;
+				try {
+					License.checkLicense();
+					prepareCalculationState(context);
+					recursionCallsCounterBeforeCalculation = recursionCallsCounter;
+					try {
+						double result = calculateInternal(calcStepsRegister, argumentDefinition, context);
+						context.checkStopped();
+						return result;
+					} catch (Exception e) when (!(e is EvaluationContext.Stop)) {
+						if (e is StackOverflowException) context.stopAfterStackOverflow();
+						context.checkStopped();
+						restoreAfterFailedCalculation(recursionCallsCounterBeforeCalculation);
+						registerErrorWhileCalculate(
+								StringModel.STRING_RESOURCES.ERROR_WHILE_EXECUTING_THE_CALCULATE
+										+ StringInvariant.SPACE + StringModel.STRING_RESOURCES.EXCEPTION
+										+ StringInvariant.COLON_SPACE
+										+ StringUtils.getSimpleName(e)
+										+ StringInvariant.COLON_SPACE
+										+ StringUtils.trimNotNull(e.Message)
+						);
+						return Double.NaN;
+					}
+				} finally {
+					if (context.isStopped()) restoreAfterFailedCalculation(recursionCallsCounterBeforeCalculation);
+					activeCalculations--;
+					activeCancelId = previousCancelId;
+					context.leaveExpression();
+				}
+			} catch (EvaluationContext.Stop) when (owner || hostEntry) {
+				context.reportStop(this);
+				return Double.NaN;
+			} finally {
+				if (owner) context.endOperation();
+			}
+		}
+		private void restoreAfterFailedCalculation(int recursionCallsCounterBeforeCalculation) {
+			recursionCallsCounter = recursionCallsCounterBeforeCalculation;
+			if (recursionCallsCounterBeforeCalculation == 0) markAsNotFullyCompiled();
 		}
 		private String makeStepDescription() {
 			String stepDescription;
@@ -5280,7 +5410,8 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			return stepsRegisteredCounter;
 		}
-		private double calculateInternal(CalcStepsRegister calcStepsRegister, bool argumentDefinition) {
+		private double calculateInternal(CalcStepsRegister calcStepsRegister, bool argumentDefinition,
+		                                 EvaluationContext context) {
 			computingTime = 0;
 			bool measureTime = !skipSampleTiming || verboseMode || calcStepsRegister != null;
 			long startTime = measureTime ? mXparser.currentTimeMillis() : 0;
@@ -5356,7 +5487,8 @@ namespace org.mariuszgromada.math.mxparser {
 			 * g.addDefinitions(f);
 			 *
 			 */
-			if (recursionCallsCounter >= mXparser.MAX_RECURSION_CALLS) {
+			if (recursionCallsCounter == LOCAL_RECURSION_REJECTED || recursionCallsCounter >= mXparser.MAX_RECURSION_CALLS) {
+				rejectLocalRecursion(context);
                 if (verboseMode)
                     printSystemInfo(StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED + StringInvariant.NEW_LINE, NO_EXP_STR);
                 registerErrorWhileCalculate(StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
@@ -5382,7 +5514,8 @@ namespace org.mariuszgromada.math.mxparser {
 				stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription);
 			}
 			if (stepsRegisteredCounter < 0) {
-				recursionCallsCounter--;
+				if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)
+					recursionCallsCounter--;
 				return Double.NaN;
 			}
 
@@ -5396,7 +5529,7 @@ namespace org.mariuszgromada.math.mxparser {
 				long endTime = mXparser.currentTimeMillis();
 				computingTime = (endTime - startTime) / 1000.0;
 			}
-			if (recursionCallsCounter < mXparser.MAX_RECURSION_CALLS)
+			if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)
 				recursionCallsCounter--;
 
 			double result = tokensList[0].tokenValue;

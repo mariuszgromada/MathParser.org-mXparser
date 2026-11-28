@@ -338,6 +338,8 @@ namespace org::mariuszgromada::math::mxparser {
 	// -------------------------------------------------
 	API_VISIBLE StringPtr StringResources::DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_EVALUATION_STACK_OVERFLOW = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_RECURSION_CALLS_COUNTER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_STARTING_CALCULATION_LOOP = nullptr;
@@ -961,6 +963,8 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = S(UTF("Error while executing the calculate."));
 		DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Recursion calls counter exceeded maximum calls allowed."));
+		DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = S(UTF("Maximum evaluation depth exceeded."));
+		DEFAULT_EVALUATION_STACK_OVERFLOW = S(UTF("The stack was exhausted during evaluation."));
 		DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("The derivative order exceeds the allowed maximum."));
 		DEFAULT_RECURSION_CALLS_COUNTER = S(UTF("Recursion calls counter"));
 		DEFAULT_STARTING_CALCULATION_LOOP = S(UTF("Starting calculation loop."));
@@ -2007,6 +2011,8 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \brief Default = "Recursion calls counter exceeded maximum calls allowed."
 		 */
 		RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
+		EVALUATION_DEPTH_LIMIT_EXCEEDED = DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED;
+		EVALUATION_STACK_OVERFLOW = DEFAULT_EVALUATION_STACK_OVERFLOW;
 		DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
 		/**
 		 * \brief Default = "Recursion calls counter"
@@ -4028,6 +4034,8 @@ namespace org::mariuszgromada::math::mxparser {
 		StringUtils::consolePrintln(LINE_BREAK);
 		printCurrentVsDefault(UTF("ERROR_WHILE_EXECUTING_THE_CALCULATE"), stringResources.ERROR_WHILE_EXECUTING_THE_CALCULATE, DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("RECURSION_CALLS_COUNTER_EXCEEDED"), stringResources.RECURSION_CALLS_COUNTER_EXCEEDED, DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("EVALUATION_DEPTH_LIMIT_EXCEEDED"), stringResources.EVALUATION_DEPTH_LIMIT_EXCEEDED, DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("EVALUATION_STACK_OVERFLOW"), stringResources.EVALUATION_STACK_OVERFLOW, DEFAULT_EVALUATION_STACK_OVERFLOW, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("DERIVATIVE_ORDER_LIMIT_EXCEEDED"), stringResources.DERIVATIVE_ORDER_LIMIT_EXCEEDED, DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("RECURSION_CALLS_COUNTER"), stringResources.RECURSION_CALLS_COUNTER, DEFAULT_RECURSION_CALLS_COUNTER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("STARTING_CALCULATION_LOOP"), stringResources.STARTING_CALCULATION_LOOP, DEFAULT_STARTING_CALCULATION_LOOP, printDefault, printAsSrc);

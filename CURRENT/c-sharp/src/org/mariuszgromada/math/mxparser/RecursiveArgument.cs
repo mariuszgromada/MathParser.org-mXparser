@@ -446,31 +446,31 @@ namespace org.mariuszgromada.math.mxparser {
 				recursiveCounter--;
 				return Double.NaN;
 			}
-			n.setArgumentValue(idx);
-			/*
-			 * create new expression
-			 */
-			Expression newExp = new Expression(
-					base.argumentExpression.expressionString
-					,base.argumentExpression.argumentsList
-					,base.argumentExpression.functionsList
-					,base.argumentExpression.constantsList
-					,Expression.INTERNAL
-					,base.argumentExpression.UDFExpression
-					,base.argumentExpression.UDFVariadicParamsAtRunTime);
-			newExp.setDescription(base.getArgumentName());
-			if (base.getVerboseMode())
-				newExp.setVerboseMode();
-			/*
-			 * perform recursive call
-			 */
-			double value = newExp.calculateWithCancel(cancelId);
-			rememberCalculatedValue(idx, value);
-			/*
-			 * decrease recursive counter and return value
-			 */
-			recursiveCounter--;
-			return value;
+			try {
+				n.setArgumentValue(idx);
+				/*
+				 * create new expression
+				 */
+				Expression newExp = new Expression(
+						base.argumentExpression.expressionString
+						,base.argumentExpression.argumentsList
+						,base.argumentExpression.functionsList
+						,base.argumentExpression.constantsList
+						,Expression.INTERNAL
+						,base.argumentExpression.UDFExpression
+						,base.argumentExpression.UDFVariadicParamsAtRunTime);
+				newExp.setDescription(base.getArgumentName());
+				if (base.getVerboseMode())
+					newExp.setVerboseMode();
+				/*
+				 * perform recursive call
+				 */
+				double value = newExp.calculateWithCancel(cancelId);
+				rememberCalculatedValue(idx, value);
+				return value;
+			} finally {
+				recursiveCounter--;
+			}
 		}
         new internal RecursiveArgument cloneForThreadSafeInternal(CloneCache cloneCache) {
 			RecursiveArgument recursiveArgumentClone = (RecursiveArgument) cloneCache.getArgumentClone(this);

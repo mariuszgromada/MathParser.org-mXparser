@@ -9043,4 +9043,11 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_10187", &StaticCall<&mXparser::setShortSyntaxBufferSize>::call);
     emscripten::function("api_C1_10188", &StaticCall<&mXparser::setDefaultShortSyntaxBufferSize>::call);
     emscripten::function("api_C1_10189", &StaticCall<&mXparser::getShortSyntaxBufferSize>::call);
+    emscripten::function("api_C1_10193", &StaticCall<&mXparser::setMaxAllowedEvaluationDepth>::call);
+    emscripten::function("api_C1_10194", &StaticCall<&mXparser::setDefaultMaxAllowedEvaluationDepth>::call);
+    emscripten::function("api_C1_10195", &StaticCall<&mXparser::getMaxAllowedEvaluationDepth>::call);
+    emscripten::function("api_C1_10196_get", &FieldAccess<&StringResources::EVALUATION_DEPTH_LIMIT_EXCEEDED>::get);
+    emscripten::function("api_C1_10196_set", &FieldAccess<&StringResources::EVALUATION_DEPTH_LIMIT_EXCEEDED>::set);
+    emscripten::function("api_C1_10197_get", &FieldAccess<&StringResources::EVALUATION_STACK_OVERFLOW>::get);
+    emscripten::function("api_C1_10197_set", &FieldAccess<&StringResources::EVALUATION_STACK_OVERFLOW>::set);
 }

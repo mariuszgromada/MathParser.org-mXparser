@@ -15760,6 +15760,100 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0535() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult;
+        String testDescr = "Local recursion limit permits the last level and releases the object";
+        TestCommonTools.consolePrintTestApiStart(535, testDescr);
+
+        Function f = new Function("f(n) = if(n > 0, f(n-1) + 1, 0)");
+        Function g = new Function("g(n) = if(n > 0, g(n-1) + 1, 0)");
+        mXparser.setMaxAllowedRecursionDepth(3);
+        Expression atLimit = new Expression("f(1) + g(0)", f, g);
+        testResult = atLimit.calculate() == 1 && atLimit.calculate() == 1;
+
+        Argument n = new Argument("n", 2);
+        Expression fallback = new Expression("f(n) ?? 7", f, n);
+        testResult &= fallback.calculate() == 7
+                && fallback.getErrorMessage().contains(StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED);
+        n.setArgumentValue(1);
+        testResult &= fallback.calculate() == 1 && fallback.calculate() == 1
+                && !fallback.getErrorMessage().contains(StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED);
+        mXparser.setDefaultMaxAllowedRecursionDepth();
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0536() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult;
+        String testDescr = "Evaluation depth applies to the whole operation and every numerical sample";
+        TestCommonTools.consolePrintTestApiStart(536, testDescr);
+
+        int defaultDepth = mXparser.getMaxAllowedEvaluationDepth();
+        String reason = StringModel.getStringResources().EVALUATION_DEPTH_LIMIT_EXCEEDED;
+        Expression sums = new Expression("sum(i,1,2,sum(j,1,2,i+j)) ?? 7");
+        mXparser.setMaxAllowedEvaluationDepth(3);
+        mXparser.setMaxAllowedEvaluationDepth(0);
+        testResult = mXparser.getMaxAllowedEvaluationDepth() == 3 && sums.calculate() == 12;
+        mXparser.setMaxAllowedEvaluationDepth(2);
+        testResult &= Double.isNaN(sums.calculate()) && sums.getErrorMessage().contains(reason);
+        mXparser.setMaxAllowedEvaluationDepth(3);
+        testResult &= sums.calculate() == 12 && !sums.getErrorMessage().contains(reason);
+
+        Argument x = new Argument("x", 0);
+        EvaluationDepthProbe probe = new EvaluationDepthProbe();
+        Function sample = new Function("depthprobe", probe);
+        Expression integrand = new Expression("depthprobe(x)", sample, x);
+        mXparser.setMaxAllowedEvaluationDepth(2);
+        testResult &= Calculus.integralTrapezoid(integrand, x, 0, 1, 1e-8, 1) == 4;
+        int samples = probe.samples;
+        testResult &= samples > 1 && mXparser.getMaxAllowedEvaluationDepth() == 1;
+        testResult &= Double.isNaN(Calculus.integralTrapezoid(integrand, x, 0, 1, 1e-8, 1))
+                && probe.samples == samples + 1 && probe.receivedNaN && integrand.getErrorMessage().contains(reason);
+        mXparser.setMaxAllowedEvaluationDepth(2);
+        testResult &= Calculus.integralTrapezoid(integrand, x, 0, 1, 1e-8, 1) == 4
+                && !integrand.getErrorMessage().contains(reason);
+        samples = probe.samples;
+        mXparser.setMaxAllowedEvaluationDepth(1);
+        testResult &= Double.isNaN(NumberTheory.sigmaSummation(integrand, x, 1, 2, 1))
+                && probe.samples == samples + 1 && integrand.getErrorMessage().contains(reason);
+        samples = probe.samples;
+        x.setArgumentValue(9);
+        testResult &= Double.isNaN(Calculus.forwardDifference(integrand, 1, x, 0))
+                && probe.samples == samples + 1 && x.getArgumentValue() == 9;
+
+        mXparser.setDefaultMaxAllowedEvaluationDepth();
+        testResult &= mXparser.getMaxAllowedEvaluationDepth() == defaultDepth;
+        mXparser.setMaxAllowedEvaluationDepth(1);
+        mXparser.setDefaultOptions();
+        testResult &= mXparser.getMaxAllowedEvaluationDepth() == defaultDepth;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    private static final class EvaluationDepthProbe implements FunctionExtension {
+        private final Expression nested = new Expression("2+2");
+        private int samples;
+        private boolean receivedNaN;
+
+        public int getParametersNumber() { return 1; }
+        public String getParameterName(int index) { return "x"; }
+        public void setParameterValue(int index, double value) {}
+        public double calculate() {
+            samples++;
+            mXparser.setMaxAllowedEvaluationDepth(1);
+            double result = nested.calculate();
+            receivedNaN = Double.isNaN(result);
+            return result;
+        }
+        public FunctionExtension clone() { return new EvaluationDepthProbe(); }
+    }
+
     private static boolean rechecksBuiltinTokenConfiguration(Expression expression) {
         String alreadyChecked = StringModel.getStringResources().ALREADY_CHECKED_NO_ERRORS;
         return expression.checkSyntax() && !expression.getErrorMessage().contains(alreadyChecked)

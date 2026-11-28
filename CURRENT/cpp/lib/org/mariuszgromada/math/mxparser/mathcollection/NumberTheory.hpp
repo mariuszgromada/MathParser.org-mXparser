@@ -2773,6 +2773,10 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		static StringPtr getRegExpForNumeralSystem(int numeralSystemBase);
 		static ArrayPtr<double> fractionToDoubleArray(double sign, double numerator, double denominator);
 		static ArrayPtr<double> mixedFractionToDoubleArray(double sign, double whole, double numerator, double denominator);
+		static double sigmaSummationWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
+		static double piProductWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
+		static double minWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
+		static double maxWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
 	};
 
 } // namespace org::mariuszgromada::math::mxparser::mathcollection

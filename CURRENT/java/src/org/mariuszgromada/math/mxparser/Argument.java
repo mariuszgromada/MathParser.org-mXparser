@@ -924,7 +924,7 @@ public class Argument extends PrimitiveElement implements Serializable {
 		if (argumentBodyType == BODY_EXTENDED) {
 			License.checkLicense();
 			long startTime = System.currentTimeMillis();
-			value = argumentExtension.getArgumentValue();
+			value = EvaluationContext.calculateHostCallback(argumentExtension::getArgumentValue);
 			computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 			return value;
 		}
@@ -937,8 +937,11 @@ public class Argument extends PrimitiveElement implements Serializable {
 			recursionCallsCounter--;
 			return Double.NaN;
 		}
-		value = argumentExpression.calculateWithCancel(calcStepsRegister, cancelId);
-		recursionCallsCounter--;
+		try {
+			value = argumentExpression.calculateWithCancel(calcStepsRegister, cancelId);
+		} finally {
+			recursionCallsCounter--;
+		}
 		computingTime = argumentExpression.computingTime;
 		return value;
 	}

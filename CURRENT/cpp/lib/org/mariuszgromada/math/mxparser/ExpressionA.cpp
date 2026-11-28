@@ -224,6 +224,7 @@
 #include "org/mariuszgromada/math/mxparser/CalcStepsRegister.hpp"
 #include "org/mariuszgromada/math/mxparser/CloneCache.hpp"
 #include "org/mariuszgromada/math/mxparser/Constant.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 #include "org/mariuszgromada/math/mxparser/Function.hpp"
 #include "org/mariuszgromada/math/mxparser/License.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/BinaryRelations.hpp"
@@ -818,6 +819,11 @@ namespace org::mariuszgromada::math::mxparser {
 		isFullyCompiled = expressionToClone->isFullyCompiled;
 		errorMessage = expressionToClone->errorMessage;
 		errorMessageCalculate = expressionToClone->errorMessageCalculate;
+		errorMessageBeforeCalculation = expressionToClone->errorMessageBeforeCalculation;
+		errorMessageAfterCalculation = expressionToClone->errorMessageAfterCalculation;
+		hasCalculationState = expressionToClone->hasCalculationState;
+		calculationStateContext = expressionToClone->calculationStateContext;
+		calculationStateOperation = expressionToClone->calculationStateOperation;
 		recursionCallPending = expressionToClone->recursionCallPending;
 		recursionCallsCounter = expressionToClone->recursionCallsCounter;
 		parserKeyWordsOnly = expressionToClone->parserKeyWordsOnly;
@@ -2756,12 +2762,63 @@ namespace org::mariuszgromada::math::mxparser {
 		return calculate(CalcStepsRegister::Null);
 	}
 
+	bool Expression::hasCurrentCalculationState(const EvaluationContext& context) const {
+		return calculationStateContext == context.getIdentity()
+				&& calculationStateOperation == context.getOperationNumber();
+	}
+
+	void Expression::prepareCalculationState(const EvaluationContext& context) {
+		if (!hasCalculationState || hasCurrentCalculationState(context)) return;
+		if (recursionCallsCounter == LOCAL_RECURSION_REJECTED) recursionCallsCounter = 0;
+		if (errorMessageBeforeCalculation != nullptr) {
+			if (errorMessage == errorMessageAfterCalculation) errorMessage = errorMessageBeforeCalculation;
+			errorMessageCalculate = StringInvariant::EMPTY;
+			errorMessageBeforeCalculation.reset();
+			errorMessageAfterCalculation.reset();
+		}
+		calculationStateContext = 0;
+		hasCalculationState = false;
+	}
+
+	void Expression::rememberCalculationState(const EvaluationContext& context) {
+		hasCalculationState = true;
+		calculationStateContext = context.getIdentity();
+		calculationStateOperation = context.getOperationNumber();
+	}
+
+	void Expression::rejectLocalRecursion(const EvaluationContext& context) {
+		prepareCalculationState(context);
+		recursionCallsCounter = LOCAL_RECURSION_REJECTED;
+		rememberCalculationState(context);
+	}
+
+	void Expression::beginCalculationDiagnostic(const EvaluationContext& context) {
+		prepareCalculationState(context);
+		if (errorMessageBeforeCalculation == nullptr || errorMessage != errorMessageAfterCalculation)
+			errorMessageBeforeCalculation = errorMessage == nullptr ? StringInvariant::EMPTY : errorMessage;
+		rememberCalculationState(context);
+	}
+
+	void Expression::forwardCalculationError(const ExpressionPtr& expression) {
+		if (!forwardErrorMessage || this == expression.get() || expression->errorMessageCalculate->empty()) return;
+		const EvaluationContext& context = EvaluationContext::current();
+		if (!expression->hasCurrentCalculationState(context)) return;
+		beginCalculationDiagnostic(context);
+		errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(errorMessageCalculate,
+				expression->errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+		errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage, expression->errorMessageCalculate,
+				mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
+		errorMessageAfterCalculation = errorMessage;
+	}
+
 	API_VISIBLE void Expression::registerErrorWhileCalculate(const StringPtr &errorMessageToAdd) {
+		beginCalculationDiagnostic(EvaluationContext::current());
 		StringPtr expressionDescription = ExpressionUtils::createExpressionDescription(description, expressionString);
 		errorMessage = StringModel::addErrorMassageNoLevel(errorMessage, errorMessageToAdd, expressionDescription,
 		                                                   mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
 		errorMessageCalculate = StringModel::addErrorMassageNoLevel(errorMessageCalculate, errorMessageToAdd,
 		                                                            expressionDescription, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+		errorMessageAfterCalculation = errorMessage;
 	}
 
 	API_VISIBLE double Expression::calculate(const CalcStepsRegisterPtr &calcStepsRegister) {
@@ -2776,50 +2833,84 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE double Expression::calculateCoreWithCancel(const CalcStepsRegisterPtr &calcStepsRegister, int cancelId) {
-		return calculateCoreWithCancel(calcStepsRegister, cancelId, false);
+		return calculateCoreWithCancel(calcStepsRegister, cancelId, false, sampleEvaluationContext);
 	}
 
 	API_VISIBLE double Expression::calculateArgumentDefinition() {
-		return calculateCoreWithCancel(nullptr, 0, true);
+		return calculateCoreWithCancel(nullptr, 0, true, nullptr);
 	}
 
-	API_VISIBLE double Expression::calculateCoreWithCancel(const CalcStepsRegisterPtr &calcStepsRegister, int cancelId,
-		bool argumentDefinition) {
-		struct RestoreCancelId {
-			int &field;
-			int previous;
-			int &depth;
-			~RestoreCancelId() { --depth; field = previous; }
-		} restoreCancelId{activeCancelId, activeCancelId, activeCalculations};
-		activeCancelId = cancelId;
-		activeCalculations++;
-		License::checkLicense();
-		int recursionCallsCounterBeforeCalculation = recursionCallsCounter;
+	double Expression::calculateCoreWithCancel(const CalcStepsRegisterPtr &calcStepsRegister, int cancelId,
+			bool argumentDefinition, EvaluationContext* context) {
+		bool owner = false;
+		bool hostEntry = false;
+		if (context == nullptr) {
+			context = &EvaluationContext::current();
+			owner = context->beginOperation();
+			hostEntry = context->isHostEntry();
+		}
+		struct RestoreOperation {
+			EvaluationContext& context;
+			bool owner;
+			~RestoreOperation() { if (owner) context.endOperation(); }
+		} restoreOperation{*context, owner};
+		auto calculate = [&]() {
+			context->enterExpression();
+			struct RestoreExpression {
+				Expression& expression;
+				EvaluationContext& context;
+				int previousCancelId;
+				int recursionCallsCounterBeforeCalculation = 0;
+				bool restoreCalculation = false;
+				~RestoreExpression() {
+					if (restoreCalculation) expression.restoreAfterFailedCalculation(recursionCallsCounterBeforeCalculation);
+					--expression.activeCalculations;
+					expression.activeCancelId = previousCancelId;
+					context.leaveExpression();
+				}
+			} restoreExpression{*this, *context, activeCancelId};
+			activeCancelId = cancelId;
+			++activeCalculations;
+			License::checkLicense();
+			prepareCalculationState(*context);
+			restoreExpression.recursionCallsCounterBeforeCalculation = recursionCallsCounter;
+			restoreExpression.restoreCalculation = true;
+			try {
+				double result = calculateInternal(calcStepsRegister, argumentDefinition, *context);
+				context->checkStopped();
+				restoreExpression.restoreCalculation = false;
+				return result;
+			} catch (const std::exception& e) {
+				restoreAfterFailedCalculation(restoreExpression.recursionCallsCounterBeforeCalculation);
+				restoreExpression.restoreCalculation = false;
+				context->checkStopped();
+				registerErrorWhileCalculate(
+						StringModel::STRING_RESOURCES->ERROR_WHILE_EXECUTING_THE_CALCULATE
+						+ StringInvariant::SPACE + StringModel::STRING_RESOURCES->EXCEPTION
+						+ StringInvariant::COLON_SPACE + S(typeid(e).name())
+						+ StringInvariant::COLON_SPACE + StringUtils::trimNotNull(S(e.what())));
+				return Double::NaN;
+			} catch (const EvaluationContext::CallbackFailure&) {
+				restoreAfterFailedCalculation(restoreExpression.recursionCallsCounterBeforeCalculation);
+				restoreExpression.restoreCalculation = false;
+				context->checkStopped();
+				registerErrorWhileCalculate(StringModel::STRING_RESOURCES->ERROR_WHILE_EXECUTING_THE_CALCULATE
+						+ StringInvariant::SPACE + StringModel::STRING_RESOURCES->EXCEPTION);
+				return Double::NaN;
+			}
+		};
+		if (!owner && !hostEntry) return calculate();
 		try {
-			return calculateInternal(calcStepsRegister, argumentDefinition);
-		} catch (std::exception &e) {
-			recursionCallsCounter = recursionCallsCounterBeforeCalculation;
-			if (recursionCallsCounterBeforeCalculation == 0)
-				markAsNotFullyCompiled();
-			registerErrorWhileCalculate(
-				StringModel::STRING_RESOURCES->ERROR_WHILE_EXECUTING_THE_CALCULATE
-				+ StringInvariant::SPACE + StringModel::STRING_RESOURCES->EXCEPTION
-				+ StringInvariant::COLON_SPACE
-				+ S(typeid(e).name())
-				+ StringInvariant::COLON_SPACE
-				+ StringUtils::trimNotNull(S(e.what()))
-			);
-			return Double::NaN;
-		} catch (...) {
-			recursionCallsCounter = recursionCallsCounterBeforeCalculation;
-			if (recursionCallsCounterBeforeCalculation == 0)
-				markAsNotFullyCompiled();
-			registerErrorWhileCalculate(
-				StringModel::STRING_RESOURCES->ERROR_WHILE_EXECUTING_THE_CALCULATE
-				+ StringInvariant::SPACE + StringModel::STRING_RESOURCES->EXCEPTION
-			);
+			return calculate();
+		} catch (const EvaluationContext::Stop&) {
+			context->reportStop(*this);
 			return Double::NaN;
 		}
+	}
+
+	void Expression::restoreAfterFailedCalculation(int recursionCallsCounterBeforeCalculation) {
+		recursionCallsCounter = recursionCallsCounterBeforeCalculation;
+		if (recursionCallsCounterBeforeCalculation == 0) markAsNotFullyCompiled();
 	}
 
 	API_VISIBLE StringPtr Expression::makeStepDescription() {
@@ -3471,10 +3562,11 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE double Expression::calculateInternal(const CalcStepsRegisterPtr &calcStepsRegister) {
-		return calculateInternal(calcStepsRegister, false);
+		return calculateCoreWithCancel(calcStepsRegister, activeCancelId);
 	}
 
-	API_VISIBLE double Expression::calculateInternal(const CalcStepsRegisterPtr &calcStepsRegister, bool argumentDefinition) {
+	double Expression::calculateInternal(const CalcStepsRegisterPtr &calcStepsRegister, bool argumentDefinition,
+			EvaluationContext& context) {
 		computingTime = 0;
 		bool measureTime = !skipSampleTiming || verboseMode || calcStepsRegister != nullptr;
 		Long startTime = measureTime ? SystemUtils::currentTimeMillis() : 0;
@@ -3554,12 +3646,13 @@ namespace org::mariuszgromada::math::mxparser {
 		 * g->addDefinitions(f);
 		 *
 		 */
-		if (recursionCallsCounter >= mXparser::MAX_RECURSION_CALLS) {
+		if (recursionCallsCounter == LOCAL_RECURSION_REJECTED || recursionCallsCounter >= mXparser::MAX_RECURSION_CALLS) {
 			if (verboseMode)
 				printSystemInfo(
 					StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED + StringInvariant::NEW_LINE,
 					NO_EXP_STR);
 			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+			rejectLocalRecursion(context);
 			return Double::NaN;
 		}
 		recursionCallsCounter++;
@@ -3585,7 +3678,8 @@ namespace org::mariuszgromada::math::mxparser {
 			stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription);
 		}
 		if (stepsRegisteredCounter < 0) {
-			recursionCallsCounter--;
+			if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)
+				recursionCallsCounter--;
 			return Double::NaN;
 		}
 
@@ -3601,7 +3695,7 @@ namespace org::mariuszgromada::math::mxparser {
 			Long endTime = SystemUtils::currentTimeMillis();
 			computingTime = CAST_DOUBLE(endTime - startTime) / 1000.0;
 		}
-		if (recursionCallsCounter < mXparser::MAX_RECURSION_CALLS)
+		if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)
 			recursionCallsCounter--;
 
 		double result = tokensList->getRef(0)->tokenValue;

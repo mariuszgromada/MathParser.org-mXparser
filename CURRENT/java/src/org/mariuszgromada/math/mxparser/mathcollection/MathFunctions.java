@@ -225,6 +225,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 import org.mariuszgromada.math.mxparser.Argument;
+import org.mariuszgromada.math.mxparser.EvaluationContext;
 import org.mariuszgromada.math.mxparser.Expression;
 import org.mariuszgromada.math.mxparser.mXparser;
 
@@ -3801,6 +3802,12 @@ public final class MathFunctions {
 		return f.calculateWithCancel(cancelId);
 	}
 
+	static double getFunctionValueWithCancel(Expression f, Argument x, double x0, int cancelId,
+	                                         EvaluationContext context) {
+		x.setArgumentValue(x0);
+		return context.calculateSample(f, cancelId);
+	}
+
 	/**
 	 * Returns array of double values of the function f(i)
 	 * calculated on the range: i = from to i = to by step = delta
@@ -3849,6 +3856,9 @@ public final class MathFunctions {
 	 * @see mXparser#releaseCancellationTokenId(int)
 	 */
 	public static double[] getFunctionValuesWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+		if (!EvaluationContext.hasActiveOperation())
+			return EvaluationContext.calculateNumericalValues(f,
+					() -> getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false));
 		return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
 	}
 

@@ -217,6 +217,7 @@
  */
 
 #include "org/mariuszgromada/math/mxparser/Argument.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/ArgumentExtension.hpp"
 #include "org/mariuszgromada/math/mxparser/CloneCache.hpp"
@@ -747,7 +748,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (argumentBodyType == BODY_EXTENDED) {
 			License::checkLicense();
 			Long startTime = SystemUtils::currentTimeMillis();
-			value = argumentExtension->getArgumentValue();
+			value = EvaluationContext::calculateHostCallback([&] { return argumentExtension->getArgumentValue(); });
 			computingTime = static_cast<double>(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 			return value;
 		}
@@ -760,8 +761,13 @@ namespace org::mariuszgromada::math::mxparser {
 			recursionCallsCounter--;
 			return Double::NaN;
 		}
-		value = argumentExpression->calculateWithCancel(calcStepsRegister, cancelId);
-		recursionCallsCounter--;
+		{
+			struct RestoreRecursionCounter {
+				int& counter;
+				~RestoreRecursionCounter() { --counter; }
+			} restoreRecursionCounter{recursionCallsCounter};
+			value = argumentExpression->calculateWithCancel(calcStepsRegister, cancelId);
+		}
 		computingTime = argumentExpression->computingTime;
 		return value;
 	}

@@ -22968,6 +22968,62 @@
           "line": 956,
           "language": "csharp"
         }
+      ],
+      "mXparser|setMaxAllowedEvaluationDepth|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1005,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 937,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedEvaluationDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1014,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 943,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedEvaluationDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1023,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 949,
+          "language": "csharp"
+        }
       ]
     },
     "constructors": {
@@ -25305,6 +25361,18 @@
         "api_C1_10189"
       ],
       "policy": "Direct public Java/C#/C++ settings on mXparser. WASM uses the verified native settings without JS state."
+    },
+    "evaluation_depth_review": {
+      "native_cpp_snapshot": "7e2410a89e73e035ca267595364380eced1210ec4fcbc6aba2609e815762c392",
+      "added_public_members": 5,
+      "exports": [
+        "api_C1_10193",
+        "api_C1_10194",
+        "api_C1_10195",
+        "api_C1_10196",
+        "api_C1_10197"
+      ],
+      "policy": "Settings and localized resources are direct native bindings. The evaluation context is internal."
     }
   },
   "parse_exception_arrays": true,
@@ -105872,6 +105940,84 @@
         "C1-10189"
       ],
       "export": "api_C1_10189"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedEvaluationDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10193"
+      ],
+      "export": "api_C1_10193"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedEvaluationDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10194"
+      ],
+      "export": "api_C1_10194"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedEvaluationDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10195"
+      ],
+      "export": "api_C1_10195"
+    },
+    {
+      "owner": "StringResources",
+      "name": "EVALUATION_DEPTH_LIMIT_EXCEEDED",
+      "kind": "field",
+      "static": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": false,
+      "native_ids": [
+        "C1-10196"
+      ],
+      "export": "api_C1_10196"
+    },
+    {
+      "owner": "StringResources",
+      "name": "EVALUATION_STACK_OVERFLOW",
+      "kind": "field",
+      "static": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": false,
+      "native_ids": [
+        "C1-10197"
+      ],
+      "export": "api_C1_10197"
     }
   ]
 }

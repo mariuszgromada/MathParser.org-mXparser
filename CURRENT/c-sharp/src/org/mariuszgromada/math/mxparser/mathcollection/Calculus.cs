@@ -278,6 +278,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double integralTrapezoidWithCancel(Expression f, Argument x, double a, double b,
 				double eps, int maxSteps, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return integralTrapezoidWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => integralTrapezoidWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId));
+		}
+
+		private static double integralTrapezoidWithCancelInternal(Expression f, Argument x, double a, double b,
+				double eps, int maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			double h = 0.5 * (b-a);
@@ -356,6 +364,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double derivativeWithCancel(Expression f, Argument x, double x0,
+				int derType, double eps, int maxSteps, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return derivativeWithCancelInternal(f, x, x0, derType, eps, maxSteps, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => derivativeWithCancelInternal(f, x, x0, derType, eps, maxSteps, cancelId));
+		}
+
+		private static double derivativeWithCancelInternal(Expression f, Argument x, double x0,
 				int derType, double eps, int maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
@@ -441,6 +457,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double derivativeNthWithCancel(Expression f, double n, Argument x,
 				double x0, int derType, double eps, int maxSteps, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return derivativeNthWithCancelInternal(f, n, x, x0, derType, eps, maxSteps, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => derivativeNthWithCancelInternal(f, n, x, x0, derType, eps, maxSteps, cancelId));
+		}
+
+		private static double derivativeNthWithCancelInternal(Expression f, double n, Argument x,
+				double x0, int derType, double eps, int maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			n = Math.Round(n);
@@ -483,12 +507,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		public static double forwardDifference(Expression f, Argument x, double x0) {
-			if (Double.IsNaN(x0))
-				return Double.NaN;
-			double xb = x.getArgumentValue();
-			double delta = MathFunctions.getFunctionValue(f, x, x0 + 1) - MathFunctions.getFunctionValue(f, x, x0);
-			x.setArgumentValue(xb);
-			return delta;
+			return forwardDifference(f, 1, x, x0);
 		}
 		/// <summary>Forward difference(1) operator (at current value of argument x)</summary>
 		/// <param name="f">the expression</param>
@@ -497,14 +516,22 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		public static double forwardDifference(Expression f, Argument x) {
+			if (EvaluationContext.hasActiveOperation())
+				return forwardDifferenceAtCurrentValue(f, x);
+			return EvaluationContext.calculateNumerical(f, () => forwardDifferenceAtCurrentValue(f, x));
+		}
+
+		private static double forwardDifferenceAtCurrentValue(Expression f, Argument x) {
 			double xb = x.getArgumentValue();
 			if (Double.IsNaN(xb))
 				return Double.NaN;
 			double fv = f.calculate();
 			x.setArgumentValue(xb + 1);
-			double delta = f.calculate() - fv;
-			x.setArgumentValue(xb);
-			return delta;
+			try {
+				return f.calculate() - fv;
+			} finally {
+				x.setArgumentValue(xb);
+			}
 		}
 		/// <summary>Backward difference(1) operator (at x = x0).</summary>
 		/// <param name="f">the expression</param>
@@ -514,12 +541,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		public static double backwardDifference(Expression f, Argument x, double x0) {
-			if (Double.IsNaN(x0))
-				return Double.NaN;
-			double xb = x.getArgumentValue();
-			double delta = MathFunctions.getFunctionValue(f, x, x0) - MathFunctions.getFunctionValue(f, x, x0 - 1);
-			x.setArgumentValue(xb);
-			return delta;
+			return backwardDifference(f, 1, x, x0);
 		}
 		/// <summary>Backward difference(1) operator (at current value of argument x)</summary>
 		/// <param name="f">the expression</param>
@@ -528,14 +550,22 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		public static double backwardDifference(Expression f, Argument x) {
+			if (EvaluationContext.hasActiveOperation())
+				return backwardDifferenceAtCurrentValue(f, x);
+			return EvaluationContext.calculateNumerical(f, () => backwardDifferenceAtCurrentValue(f, x));
+		}
+
+		private static double backwardDifferenceAtCurrentValue(Expression f, Argument x) {
 			double xb = x.getArgumentValue();
 			if (Double.IsNaN(xb))
 				return Double.NaN;
 			double fv = f.calculate();
 			x.setArgumentValue(xb - 1);
-			double delta = fv - f.calculate();
-			x.setArgumentValue(xb);
-			return delta;
+			try {
+				return fv - f.calculate();
+			} finally {
+				x.setArgumentValue(xb);
+			}
 		}
 		/// <summary>Forward difference(h) operator (at x = x0)</summary>
 		/// <param name="f">the expression</param>
@@ -546,12 +576,20 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		public static double forwardDifference(Expression f, double h, Argument x, double x0) {
+			if (EvaluationContext.hasActiveOperation())
+				return forwardDifferenceAt(f, h, x, x0);
+			return EvaluationContext.calculateNumerical(f, () => forwardDifferenceAt(f, h, x, x0));
+		}
+
+		private static double forwardDifferenceAt(Expression f, double h, Argument x, double x0) {
 			if (Double.IsNaN(x0))
 				return Double.NaN;
 			double xb = x.getArgumentValue();
-			double delta = MathFunctions.getFunctionValue(f, x, x0 + h) - MathFunctions.getFunctionValue(f, x, x0);
-			x.setArgumentValue(xb);
-			return delta;
+			try {
+				return MathFunctions.getFunctionValue(f, x, x0+h) - MathFunctions.getFunctionValue(f, x, x0);
+			} finally {
+				x.setArgumentValue(xb);
+			}
 		}
 		/// <summary>Forward difference(h) operator (at the current value of the argument x)</summary>
 		/// <param name="f">the expression</param>
@@ -590,6 +628,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double forwardDifferenceWithCancel(Expression f, double h, Argument x, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return forwardDifferenceWithCancelInternal(f, h, x, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => forwardDifferenceWithCancelInternal(f, h, x, cancelId));
+		}
+
+		private static double forwardDifferenceWithCancelInternal(Expression f, double h, Argument x, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			double xb = x.getArgumentValueWithCancel(cancelId);
@@ -597,9 +642,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return Double.NaN;
 			double fv = f.calculateWithCancel(cancelId);
 			x.setArgumentValue(xb + h);
-			double delta = f.calculateWithCancel(cancelId) - fv;
-			x.setArgumentValue(xb);
-			return delta;
+			try {
+				return f.calculateWithCancel(cancelId) - fv;
+			} finally {
+				x.setArgumentValue(xb);
+			}
 		}
 		/// <summary>Backward difference(h) operator (at x = x0)</summary>
 		/// <param name="f">the expression</param>
@@ -610,12 +657,20 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		public static double backwardDifference(Expression f, double h, Argument x, double x0) {
+			if (EvaluationContext.hasActiveOperation())
+				return backwardDifferenceAt(f, h, x, x0);
+			return EvaluationContext.calculateNumerical(f, () => backwardDifferenceAt(f, h, x, x0));
+		}
+
+		private static double backwardDifferenceAt(Expression f, double h, Argument x, double x0) {
 			if (Double.IsNaN(x0))
 				return Double.NaN;
 			double xb = x.getArgumentValue();
-			double delta = MathFunctions.getFunctionValue(f, x, x0) - MathFunctions.getFunctionValue(f, x, x0 - h);
-			x.setArgumentValue(xb);
-			return delta;
+			try {
+				return MathFunctions.getFunctionValue(f, x, x0) - MathFunctions.getFunctionValue(f, x, x0-h);
+			} finally {
+				x.setArgumentValue(xb);
+			}
 		}
 		/// <summary>Backward difference(h) operator (at the current value of the argument x)</summary>
 		/// <param name="f">the expression</param>
@@ -654,6 +709,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double backwardDifferenceWithCancel(Expression f, double h, Argument x, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return backwardDifferenceWithCancelInternal(f, h, x, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => backwardDifferenceWithCancelInternal(f, h, x, cancelId));
+		}
+
+		private static double backwardDifferenceWithCancelInternal(Expression f, double h, Argument x, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			double xb = x.getArgumentValueWithCancel(cancelId);
@@ -661,9 +723,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return Double.NaN;
 			double fv = f.calculateWithCancel(cancelId);
 			x.setArgumentValue(xb - h);
-			double delta = fv - f.calculateWithCancel(cancelId);
-			x.setArgumentValue(xb);
-			return delta;
+			try {
+				return fv - f.calculateWithCancel(cancelId);
+			} finally {
+				x.setArgumentValue(xb);
+			}
 		}
 		/// <summary>Brent solver (Brent root finder)</summary>
 		/// <param name="f">Function given in the Expression form</param>
@@ -705,6 +769,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double solveBrentWithCancel(Expression f, Argument x, double a, double b, double eps, double maxSteps, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return solveBrentWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => solveBrentWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId));
+		}
+
+		private static double solveBrentWithCancelInternal(Expression f, Argument x, double a, double b, double eps, double maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			double fa, fb, fc, fs, c, c0, c1, c2;

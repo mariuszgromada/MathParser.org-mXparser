@@ -217,6 +217,7 @@
  */
 
 #include "org/mariuszgromada/math/mxparser/mathcollection/Statistics.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/BooleanAlgebra.hpp"
@@ -237,6 +238,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Statistics::avgWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return avgWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return avgWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double Statistics::avgWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
@@ -283,6 +290,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Statistics::varWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return varWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return varWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double Statistics::varWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
@@ -297,6 +310,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Statistics::stdWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return stdWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return stdWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double Statistics::stdWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))

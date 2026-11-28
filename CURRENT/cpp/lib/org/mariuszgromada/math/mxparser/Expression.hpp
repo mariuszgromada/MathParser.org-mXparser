@@ -228,6 +228,7 @@
 #include "org/mariuszgromada/math/mxparser/PrimitiveElement.hpp"
 #include "org/mariuszgromada/math/mxparser/StringInvariant.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/VariadicProcessor.hpp"
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <stdexcept>
@@ -236,9 +237,11 @@
 namespace org::mariuszgromada::math::mxparser {
 
 	USING_FRIENDS_NAMESPACES;
+	class EvaluationContext;
 
 	class API_VISIBLE Expression : public PrimitiveElement {
 		friend class MathJSONUtils;
+		friend class EvaluationContext;
 		ADD_FRIENDS_OF(Expression);
 		friend struct OwnershipTestAccess;
 		friend struct CancellationTestAccess;
@@ -2569,11 +2572,17 @@ namespace org::mariuszgromada::math::mxparser {
 		bool isFullyCompiled = false;
 		StringPtr errorMessage = StringInvariantEMPTY();
 		StringPtr errorMessageCalculate = StringInvariantEMPTY();
+		StringPtr errorMessageBeforeCalculation;
+		StringPtr errorMessageAfterCalculation;
+		bool hasCalculationState = false;
+		std::uint64_t calculationStateContext = 0;
+		std::uint64_t calculationStateOperation = 0;
 		static int ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH;
 		using ModifiedExpressions = std::unordered_set<const Expression *>;
 		void propagateExpressionModifiedFlag(ModifiedExpressions *visited);
 
 		bool recursionCallPending = false;
+		static constexpr int LOCAL_RECURSION_REJECTED = (std::numeric_limits<int>::min)();
 		int recursionCallsCounter = 0;
 		bool parserKeyWordsOnly = false;
 		bool unicodeKeyWordsEnabled = mXparser::unicodeKeyWordsEnabled;
@@ -3059,6 +3068,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		bool UDFExpression = false;
 		bool skipSampleTiming = false;
+		EvaluationContext* sampleEvaluationContext = nullptr;
 		ListPtr<double> UDFVariadicParamsAtRunTime = nullptr;
 
 		// ***********************************************************
@@ -3103,6 +3113,9 @@ namespace org::mariuszgromada::math::mxparser {
 				,NVP(syntaxStatus)
 				,NVP(errorMessage)
 				,NVP(errorMessageCalculate)
+				,NVP(errorMessageBeforeCalculation)
+				,NVP(errorMessageAfterCalculation)
+				,NVP(hasCalculationState)
 				,NVP(forwardErrorMessage)
 				,NVP(disableRounding)
 				,NVP(impliedMultiplicationMode)
@@ -3127,9 +3140,28 @@ namespace org::mariuszgromada::math::mxparser {
 
 		STATIC_VARS_INITI_H;
 	private:
+		bool hasCurrentCalculationState(const EvaluationContext& context) const;
+		void prepareCalculationState(const EvaluationContext& context);
+		void rememberCalculationState(const EvaluationContext& context);
+		void rejectLocalRecursion(const EvaluationContext& context);
+		void beginCalculationDiagnostic(const EvaluationContext& context);
+		void forwardCalculationError(const ExpressionPtr& expression);
+		void restoreAfterFailedCalculation(int recursionCallsCounterBeforeCalculation);
+		struct RestoreParamArgument {
+			Expression& expression;
+			const ArgumentParameterPtr& argument;
+			bool active = true;
+			void clear() {
+				active = false;
+				expression.clearParamArgument(argument);
+			}
+			~RestoreParamArgument() { if (active) expression.clearParamArgument(argument); }
+		};
 		double calculateCoreWithCancel(const CalcStepsRegisterPtr &calcStepsRegister, int cancelId);
-		double calculateCoreWithCancel(const CalcStepsRegisterPtr &calcStepsRegister, int cancelId, bool argumentDefinition);
-		double calculateInternal(const CalcStepsRegisterPtr &calcStepsRegister, bool argumentDefinition);
+		double calculateCoreWithCancel(const CalcStepsRegisterPtr &calcStepsRegister, int cancelId, bool argumentDefinition,
+				EvaluationContext* context);
+		double calculateInternal(const CalcStepsRegisterPtr &calcStepsRegister, bool argumentDefinition,
+				EvaluationContext& context);
 		double calculateArgumentDefinition();
 		bool tryPrepareIntegerArgumentDefinition();
 

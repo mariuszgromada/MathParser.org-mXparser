@@ -38,6 +38,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Argument.cs" Link="src\org\mariuszgromada\math\mxparser\Argument.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\CancellationRegistry.cs" Link="src\org\mariuszgromada\math\mxparser\CancellationRegistry.cs" />
+    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\EvaluationContext.cs" Link="src\org\mariuszgromada\math\mxparser\EvaluationContext.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Constant.cs" Link="src\org\mariuszgromada\math\mxparser\Constant.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Expression.cs" Link="src\org\mariuszgromada\math\mxparser\Expression.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeXExporter.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeXExporter.cs" />

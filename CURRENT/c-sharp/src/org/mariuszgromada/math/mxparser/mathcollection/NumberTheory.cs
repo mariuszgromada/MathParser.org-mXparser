@@ -1672,17 +1672,25 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double sigmaSummationWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return sigmaSummationWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => sigmaSummationWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double sigmaSummationWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ( (Double.IsNaN(delta) ) || (Double.IsNaN(from) ) || (Double.IsNaN(to) ) || (delta == 0) )
 				return Double.NaN;
+			EvaluationContext context = EvaluationContext.current();
 			double i;
 			CanonicalAccumulator opRes = new CanonicalAccumulator(CanonicalAccumulator.SUMMATION);
 			if (mXparser.checkIfCanonicalRounding()) {
 				if ( (to >= from) && (delta > 0) ) {
 					for (i = from; i < to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.add();
 						double next = i + delta;
@@ -1690,14 +1698,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						i = next;
 					}
 					if ( delta - (i - to) > 0.5 * delta) {
-						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.add();
 					}
 				} else if ( (to <= from) && (delta < 0) ) {
 					for (i = from; i > to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.add();
 						double next = i + delta;
@@ -1705,12 +1713,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						i = next;
 					}
 					if ( -delta - (to - i) > -0.5 * delta) {
-						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.add();
 					}
 				} else if (from == to) {
-					opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId);
+					opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId, context);
 					if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 					opRes.add();
 				}
@@ -1721,7 +1729,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				if ( (to >= from) && (delta > 0) ) {
 					for (i = from; i < to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result += fval;
 						double next = i + delta;
@@ -1729,14 +1737,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						i = next;
 					}
 					if ( delta - (i - to) > 0.5 * delta) {
-						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result += fval;
 					}
 				} else if ( (to <= from) && (delta < 0) ) {
 					for (i = from; i > to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
+						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId, context);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result += fval;
 						double next = i + delta;
@@ -1744,12 +1752,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						i = next;
 					}
 					if ( -delta - (to - i) > -0.5 * delta) {
-						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
+						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId, context);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result += fval;
 					}
 				} else if (from == to) {
-					fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId);
+					fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId, context);
 					if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 					result += fval;
 				}
@@ -1798,6 +1806,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double piProductWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return piProductWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => piProductWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double piProductWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
@@ -1927,6 +1942,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double minWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return minWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => minWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double minWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
@@ -2002,6 +2024,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double maxWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return maxWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => maxWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double maxWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))

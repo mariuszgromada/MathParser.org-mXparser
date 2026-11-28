@@ -490,31 +490,31 @@ public class RecursiveArgument extends Argument implements Serializable {
 			recursiveCounter--;
 			return Double.NaN;
 		}
-		n.setArgumentValue(idx);
-		/*
-		 * create new expression
-		 */
-		Expression newExp = new Expression(
-				super.argumentExpression.expressionString
-				,super.argumentExpression.argumentsList
-				,super.argumentExpression.functionsList
-				,super.argumentExpression.constantsList
-				,Expression.INTERNAL
-				,super.argumentExpression.UDFExpression
-				,super.argumentExpression.UDFVariadicParamsAtRunTime);
-		newExp.setDescription(super.getArgumentName());
-		if (super.getVerboseMode())
-			newExp.setVerboseMode();
-		/*
-		 * perform recursive call
-		 */
-		double value = newExp.calculateWithCancel(cancelId);
-		rememberCalculatedValue(idx, value);
-		/*
-		 * decrease recursive counter and return value
-		 */
-		recursiveCounter--;
-		return value;
+		try {
+			n.setArgumentValue(idx);
+			/*
+			 * create new expression
+			 */
+			Expression newExp = new Expression(
+					super.argumentExpression.expressionString
+					,super.argumentExpression.argumentsList
+					,super.argumentExpression.functionsList
+					,super.argumentExpression.constantsList
+					,Expression.INTERNAL
+					,super.argumentExpression.UDFExpression
+					,super.argumentExpression.UDFVariadicParamsAtRunTime);
+			newExp.setDescription(super.getArgumentName());
+			if (super.getVerboseMode())
+				newExp.setVerboseMode();
+			/*
+			 * perform recursive call
+			 */
+			double value = newExp.calculateWithCancel(cancelId);
+			rememberCalculatedValue(idx, value);
+			return value;
+		} finally {
+			recursiveCounter--;
+		}
 	}
 	RecursiveArgument cloneForThreadSafeInternal(CloneCache cloneCache) {
 		RecursiveArgument recursiveArgumentClone = (RecursiveArgument) cloneCache.getArgumentClone(this);

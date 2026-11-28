@@ -218,6 +218,7 @@
 
 #include "org/mariuszgromada/math/mxparser/NativeNumericConversion.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/NumberTheory.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/BinaryRelations.hpp"
@@ -1131,10 +1132,18 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	API_VISIBLE double NumberTheory::sigmaSummationWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to,
 	                                    double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return sigmaSummationWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return sigmaSummationWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double NumberTheory::sigmaSummationWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to,
+	                                    double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
 			return Double::NaN;
+		EvaluationContext& context = EvaluationContext::current();
 		double fval;
 		double i;
 		if (mXparser::checkIfCanonicalRounding()) {
@@ -1142,7 +1151,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			if ((to >= from) && (delta > 0)) {
 				for (i = from; i < to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.add(fval);
 					double next = i + delta;
@@ -1150,14 +1159,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					i = next;
 				}
 				if (delta - (i - to) > 0.5 * delta) {
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.add(fval);
 				}
 			} else if ((to <= from) && (delta < 0)) {
 				for (i = from; i > to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.add(fval);
 					double next = i + delta;
@@ -1165,12 +1174,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					i = next;
 				}
 				if (-delta - (to - i) > -0.5 * delta) {
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.add(fval);
 				}
 			} else if (from == to) {
-				fval = MathFunctions::getFunctionValueWithCancel(f, index, from, cancelId);
+				fval = MathFunctions::getFunctionValueWithCancel(f, index, from, cancelId, context);
 				if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 				result.add(fval);
 			}
@@ -1180,7 +1189,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			if ((to >= from) && (delta > 0)) {
 				for (i = from; i < to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result += fval;
 					double next = i + delta;
@@ -1188,14 +1197,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					i = next;
 				}
 				if (delta - (i - to) > 0.5 * delta) {
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result += fval;
 				}
 			} else if ((to <= from) && (delta < 0)) {
 				for (i = from; i > to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result += fval;
 					double next = i + delta;
@@ -1203,12 +1212,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					i = next;
 				}
 				if (-delta - (to - i) > -0.5 * delta) {
-					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
+					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId, context);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result += fval;
 				}
 			} else if (from == to) {
-				fval = MathFunctions::getFunctionValueWithCancel(f, index, from, cancelId);
+				fval = MathFunctions::getFunctionValueWithCancel(f, index, from, cancelId, context);
 				if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 				result += fval;
 			}
@@ -1222,6 +1231,13 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double NumberTheory::piProductWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to,
+	                               double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return piProductWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return piProductWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double NumberTheory::piProductWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to,
 	                               double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
@@ -1313,6 +1329,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double NumberTheory::minWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return minWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return minWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double NumberTheory::minWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
@@ -1351,6 +1373,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double NumberTheory::maxWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return maxWithCancelInternal(f, index, from, to, delta, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return maxWithCancelInternal(f, index, from, to, delta, cancelId); });
+	}
+
+	double NumberTheory::maxWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))

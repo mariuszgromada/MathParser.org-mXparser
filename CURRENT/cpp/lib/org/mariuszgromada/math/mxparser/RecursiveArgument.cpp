@@ -361,6 +361,10 @@ namespace org::mariuszgromada::math::mxparser {
 			recursiveCounter--;
 			return Double::NaN;
 		}
+		struct RestoreRecursiveCounter {
+			int& counter;
+			~RestoreRecursiveCounter() { --counter; }
+		} restoreRecursiveCounter{recursiveCounter};
 		n->setArgumentValue(idx);
 		/*
 		 * create new expressionR
@@ -381,10 +385,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		double value = newExp->calculateWithCancel(cancelId);
 		rememberCalculatedValue(idx, value);
-		/*
-		 * decrease recursive counter and return value
-		 */
-		recursiveCounter--;
 		return value;
 	}
 

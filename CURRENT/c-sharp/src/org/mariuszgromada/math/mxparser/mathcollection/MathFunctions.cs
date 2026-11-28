@@ -3415,6 +3415,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			return f.calculateWithCancel(cancelId);
 		}
 
+		internal static double getFunctionValueWithCancel(Expression f, Argument x, double x0, int cancelId,
+		                                                   EvaluationContext context) {
+			x.setArgumentValue(x0);
+			return context.calculateSample(f, cancelId);
+		}
+
 		/// <summary>Returns array of double values of the function f(i)
 		/// calculated on the range: i = from to i = to by step = delta</summary>
 		/// <param name="f">Function expression</param>
@@ -3457,6 +3463,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double[] getFunctionValuesWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (!EvaluationContext.hasActiveOperation())
+				return EvaluationContext.calculateNumericalValues(f,
+						() => getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false));
 			return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
 		}
 

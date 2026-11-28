@@ -273,6 +273,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double avgWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return avgWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => avgWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double avgWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
@@ -355,6 +362,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double varWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return varWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => varWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double varWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
@@ -403,6 +417,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double stdWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			if (EvaluationContext.hasActiveOperation())
+				return stdWithCancelInternal(f, index, from, to, delta, cancelId);
+			return EvaluationContext.calculateNumerical(f,
+					() => stdWithCancelInternal(f, index, from, to, delta, cancelId));
+		}
+
+		private static double stdWithCancelInternal(Expression f, Argument index, double from, double to, double delta, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))

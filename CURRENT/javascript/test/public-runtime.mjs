@@ -323,6 +323,26 @@ try {
     eq(settings.getMaxAllowedSyntaxNestingDepth(), 256);
     eq(settings.getMaxAllowedSyntaxDependencyDepth(), 256);
     eq(settings.getShortSyntaxBufferSize(), 256);
+    current = 'global evaluation depth option';
+    const nested = keep(new mx.Expression('sum(i,1,2,sum(j,1,2,i+j)) ?? 7'));
+    const depthResources = keep(mx.StringModel.getStringResources());
+    try {
+        eq(settings.getMaxAllowedEvaluationDepth(), 256);
+        eq(nested.calculate(), 12);
+        settings.setMaxAllowedEvaluationDepth(2);
+        settings.setMaxAllowedEvaluationDepth(0);
+        eq(settings.getMaxAllowedEvaluationDepth(), 2);
+        eq(nested.calculate(), NaN);
+        eq(nested.getErrorMessage().includes(depthResources.EVALUATION_DEPTH_LIMIT_EXCEEDED), true);
+        settings.setDefaultMaxAllowedEvaluationDepth();
+        eq(nested.calculate(), 12);
+        eq(nested.getErrorMessage().includes(depthResources.EVALUATION_DEPTH_LIMIT_EXCEEDED), false);
+        settings.setMaxAllowedEvaluationDepth(2);
+        reject(() => settings.setMaxAllowedEvaluationDepth('256'));
+    } finally {
+        settings.setDefaultOptions();
+    }
+    eq(settings.getMaxAllowedEvaluationDepth(), 256);
     current = 'internal numerical derivative order limit';
     for (const name of ['DEFAULT_MAX_DERIVATIVE_ORDER', 'setMaxAllowedDerivativeOrder',
         'setDefaultMaxAllowedDerivativeOrder', 'getMaxAllowedDerivativeOrder']) eq(name in settings, false);

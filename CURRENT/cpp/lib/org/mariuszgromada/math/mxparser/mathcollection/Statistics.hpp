@@ -874,6 +874,10 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 		// ***********************************************************
 
+	private:
+		static double avgWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
+		static double varWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
+		static double stdWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta, int cancelId);
 	};
 } // namespace org::mariuszgromada::math::mxparser::mathcollection
 

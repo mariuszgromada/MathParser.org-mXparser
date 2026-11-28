@@ -406,6 +406,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// f.addDefinitions(g);
 		/// g.addDefinitions(f);</summary>
 		internal volatile static int MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
+		internal const int DEFAULT_MAX_EVALUATION_DEPTH = 256;
+		internal volatile static int MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
 		internal const int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 		internal const int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 		internal const int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
@@ -934,6 +936,25 @@ namespace org.mariuszgromada.math.mxparser {
 		public static int getMaxAllowedRecursionDepth() {
 			return MAX_RECURSION_CALLS;
 		}
+		/// <summary>Sets the maximum number of simultaneously active expression evaluations in one operation.
+		/// A calculation captures the setting at entry. Choose a limit suitable for the stacks of the threads that perform calculations.</summary>
+		/// <param name="maxAllowedEvaluationDepth">Positive maximum depth. Other values have no effect.</param>
+		/// <remarks><para>Since: 6.2.0</para></remarks>
+		public static void setMaxAllowedEvaluationDepth(int maxAllowedEvaluationDepth) {
+			if (maxAllowedEvaluationDepth < 1) return;
+			MAX_EVALUATION_DEPTH = maxAllowedEvaluationDepth;
+		}
+		/// <summary>Restores the default maximum evaluation depth.</summary>
+		/// <remarks><para>Since: 6.2.0</para></remarks>
+		public static void setDefaultMaxAllowedEvaluationDepth() {
+			MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
+		}
+		/// <summary>Returns the maximum number of simultaneously active expression evaluations.</summary>
+		/// <returns>Maximum evaluation depth.</returns>
+		/// <remarks><para>Since: 6.2.0</para></remarks>
+		public static int getMaxAllowedEvaluationDepth() {
+			return MAX_EVALUATION_DEPTH;
+		}
 		/// <summary>Sets the maximum nesting depth checked before validating expression syntax.
 		/// Opening parentheses inside bracketed unit names also count toward this limit.</summary>
 		/// <param name="maxAllowedSyntaxNestingDepth">Depth from 1 to 256, inclusive.
@@ -1303,6 +1324,7 @@ namespace org.mariuszgromada.math.mxparser {
 			enableCanonicalRounding();
 			enableAlmostIntRounding();
 			setDefaultMaxAllowedRecursionDepth();
+			setDefaultMaxAllowedEvaluationDepth();
 			lock (syntaxOptionsLock) {
 				MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 				MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;

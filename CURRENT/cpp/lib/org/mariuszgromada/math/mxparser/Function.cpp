@@ -217,6 +217,7 @@
  */
 
 #include "org/mariuszgromada/math/mxparser/Function.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/CloneCache.hpp"
 #include "org/mariuszgromada/math/mxparser/FunctionExtension.hpp"
@@ -674,7 +675,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (functionBodyType == BODY_RUNTIME)
 			functionExpression->argumentsList->get(argumentIndex)->argumentValue = argumentValue;
 		else
-			functionExtension->setParameterValue(argumentIndex, argumentValue);
+			EvaluationContext::setHostParameter(functionExtension, argumentIndex, argumentValue);
 	}
 
 	API_VISIBLE int Function::getFunctionBodyType() const {
@@ -808,13 +809,13 @@ namespace org::mariuszgromada::math::mxparser {
 		License::checkLicense();
 		Long startTime = SystemUtils::currentTimeMillis();
 		if (!isVariadic) {
-			value = functionExtension->calculate();
+			value = EvaluationContext::calculateHostCallback([&] { return functionExtension->calculate(); });
 			computingTime = CAST_DOUBLE(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 			return value;
 		}
 		ListPtr<double> paramsList = functionExpression->UDFVariadicParamsAtRunTime;
 		if (paramsList != nullptr) {
-			value = functionExtensionVariadic->calculate(paramsList);
+			value = EvaluationContext::calculateHostCallback([&] { return functionExtensionVariadic->calculate(paramsList); });
 		}
 		computingTime = CAST_DOUBLE(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 		return value;
@@ -853,7 +854,7 @@ namespace org::mariuszgromada::math::mxparser {
 				computingTime = functionExpression->computingTime;
 				return value;
 			}
-			value = functionExtensionVariadic->calculate(parameters);
+			value = EvaluationContext::calculateHostCallback([&] { return functionExtensionVariadic->calculate(parameters); });
 			computingTime = CAST_DOUBLE(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 			return value;
 		}
@@ -875,9 +876,9 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 
 		for (int p = 0; p < parameters->size(); p++)
-			functionExtension->setParameterValue(p, (*parameters)[p]);
+			EvaluationContext::setHostParameter(functionExtension, p, (*parameters)[p]);
 
-		value = functionExtension->calculate();
+		value = EvaluationContext::calculateHostCallback([&] { return functionExtension->calculate(); });
 		computingTime = CAST_DOUBLE(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 		return value;
 	}
@@ -921,7 +922,7 @@ namespace org::mariuszgromada::math::mxparser {
 				computingTime = functionExpression->computingTime;
 				return value;
 			}
-			value = functionExtensionVariadic->calculate(parameters);
+			value = EvaluationContext::calculateHostCallback([&] { return functionExtensionVariadic->calculate(parameters); });
 			computingTime = CAST_DOUBLE(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 			return value;
 		}
@@ -942,9 +943,9 @@ namespace org::mariuszgromada::math::mxparser {
 			return value;
 		}
 		for (int p = 0; p < arguments->size(); p++)
-			functionExtension->setParameterValue(p, (*arguments)[p]->getArgumentValueWithCancel(cancelId));
+			EvaluationContext::setHostParameter(functionExtension, p, (*arguments)[p]->getArgumentValueWithCancel(cancelId));
 
-		value = functionExtension->calculate();
+		value = EvaluationContext::calculateHostCallback([&] { return functionExtension->calculate(); });
 		computingTime = CAST_DOUBLE(SystemUtils::currentTimeMillis() - startTime) / 1000.0;
 		return value;
 	}

@@ -217,6 +217,7 @@
  */
 
 #include "org/mariuszgromada/math/mxparser/mathcollection/Calculus.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/Argument.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.hpp"
@@ -239,12 +240,19 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	API_VISIBLE double Calculus::integralTrapezoidWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b,
 	                                   double eps, int maxSteps, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return integralTrapezoidWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return integralTrapezoidWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId); });
+	}
+
+	double Calculus::integralTrapezoidWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b,
+	                                   double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		double h = 0.5 * (b - a);
-		double s = MathFunctions::getFunctionValueWithCancel(f, x, a, cancelId)
-		           + MathFunctions::getFunctionValueWithCancel(f, x, b, cancelId)
-		           + 2 * MathFunctions::getFunctionValueWithCancel(f, x, a + h, cancelId);
+		double fa = MathFunctions::getFunctionValueWithCancel(f, x, a, cancelId);
+		double fb = MathFunctions::getFunctionValueWithCancel(f, x, b, cancelId);
+		double s = fa + fb + 2 * MathFunctions::getFunctionValueWithCancel(f, x, a + h, cancelId);
 		double intF = s * h * 0.5;
 		double intFprev = 0;
 		double t = a;
@@ -277,6 +285,13 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	API_VISIBLE double Calculus::derivativeWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double x0,
 	                            int derType, double eps, int maxSteps, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return derivativeWithCancelInternal(f, x, x0, derType, eps, maxSteps, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return derivativeWithCancelInternal(f, x, x0, derType, eps, maxSteps, cancelId); });
+	}
+
+	double Calculus::derivativeWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &x, double x0,
+	                            int derType, double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		const double START_DX = 0.1;
@@ -295,18 +310,20 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			y0 = MathFunctions::getFunctionValueWithCancel(f, x, x0, cancelId);
 			dy = MathFunctions::getFunctionValueWithCancel(f, x, x0 + dx, cancelId) - y0;
 			derF = dy / dx;
-		} else
-			derF = (MathFunctions::getFunctionValueWithCancel(f, x, x0 + dx, cancelId) - MathFunctions::getFunctionValueWithCancel(f, x, x0 - dx, cancelId)) / (
-				       2.0 * dx);
+		} else {
+			double first = MathFunctions::getFunctionValueWithCancel(f, x, x0 + dx, cancelId);
+			derF = (first - MathFunctions::getFunctionValueWithCancel(f, x, x0 - dx, cancelId)) / (2.0 * dx);
+		}
 		do {
 			derFprev = derF;
 			dx = dx / 2.0;
 			if ((derType == LEFT_DERIVATIVE) || (derType == RIGHT_DERIVATIVE)) {
 				dy = MathFunctions::getFunctionValueWithCancel(f, x, x0 + dx, cancelId) - y0;
 				derF = dy / dx;
-			} else
-				derF = (MathFunctions::getFunctionValueWithCancel(f, x, x0 + dx, cancelId) - MathFunctions::getFunctionValueWithCancel(f, x, x0 - dx, cancelId))
-				       / (2.0 * dx);
+			} else {
+				double first = MathFunctions::getFunctionValueWithCancel(f, x, x0 + dx, cancelId);
+				derF = (first - MathFunctions::getFunctionValueWithCancel(f, x, x0 - dx, cancelId)) / (2.0 * dx);
+			}
 			error = Math::abs(derF - derFprev);
 			step++;
 			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
@@ -320,6 +337,13 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Calculus::derivativeNthWithCancel(const ExpressionPtr &f, double n, const ArgumentPtr &x,
+	                               double x0, int derType, double eps, int maxSteps, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return derivativeNthWithCancelInternal(f, n, x, x0, derType, eps, maxSteps, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return derivativeNthWithCancelInternal(f, n, x, x0, derType, eps, maxSteps, cancelId); });
+	}
+
+	double Calculus::derivativeNthWithCancelInternal(const ExpressionPtr &f, double n, const ArgumentPtr &x,
 	                               double x0, int derType, double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
@@ -361,16 +385,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Calculus::forwardDifference(const ExpressionPtr &f, const ArgumentPtr &x, double x0) {
-		if (Double::isNaN(x0))
-			return Double::NaN;
-		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
-		double xb = x->getArgumentValue();
-		double delta = MathFunctions::getFunctionValue(f, x, x0 + 1) - MathFunctions::getFunctionValue(f, x, x0);
-		x->setArgumentValue(xb);
-		return delta;
+		return forwardDifference(f, 1, x, x0);
 	}
 
 	API_VISIBLE double Calculus::forwardDifference(const ExpressionPtr &f, const ArgumentPtr &x) {
+		if (EvaluationContext::hasActiveOperation())
+			return forwardDifferenceAtCurrentValue(f, x);
+		return EvaluationContext::calculateNumerical(f, [&] { return forwardDifferenceAtCurrentValue(f, x); });
+	}
+
+	double Calculus::forwardDifferenceAtCurrentValue(const ExpressionPtr &f, const ArgumentPtr &x) {
 		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
 		double xb = x->getArgumentValue();
 		if (Double::isNaN(xb))
@@ -378,22 +402,25 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (f == nullptr) throw std::invalid_argument("Calculus difference requires a non-null expression");
 		double fv = f->calculate();
 		x->setArgumentValue(xb + 1);
-		double delta = f->calculate() - fv;
-		x->setArgumentValue(xb);
-		return delta;
+		struct RestoreArgument {
+			const ArgumentPtr& argument;
+			double value;
+			~RestoreArgument() { argument->setArgumentValue(value); }
+		} restoreArgument{x, xb};
+		return f->calculate() - fv;
 	}
 
 	API_VISIBLE double Calculus::backwardDifference(const ExpressionPtr &f, const ArgumentPtr &x, double x0) {
-		if (Double::isNaN(x0))
-			return Double::NaN;
-		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
-		double xb = x->getArgumentValue();
-		double delta = MathFunctions::getFunctionValue(f, x, x0) - MathFunctions::getFunctionValue(f, x, x0 - 1);
-		x->setArgumentValue(xb);
-		return delta;
+		return backwardDifference(f, 1, x, x0);
 	}
 
 	API_VISIBLE double Calculus::backwardDifference(const ExpressionPtr &f, const ArgumentPtr &x) {
+		if (EvaluationContext::hasActiveOperation())
+			return backwardDifferenceAtCurrentValue(f, x);
+		return EvaluationContext::calculateNumerical(f, [&] { return backwardDifferenceAtCurrentValue(f, x); });
+	}
+
+	double Calculus::backwardDifferenceAtCurrentValue(const ExpressionPtr &f, const ArgumentPtr &x) {
 		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
 		double xb = x->getArgumentValue();
 		if (Double::isNaN(xb))
@@ -401,19 +428,32 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (f == nullptr) throw std::invalid_argument("Calculus difference requires a non-null expression");
 		double fv = f->calculate();
 		x->setArgumentValue(xb - 1);
-		double delta = fv - f->calculate();
-		x->setArgumentValue(xb);
-		return delta;
+		struct RestoreArgument {
+			const ArgumentPtr& argument;
+			double value;
+			~RestoreArgument() { argument->setArgumentValue(value); }
+		} restoreArgument{x, xb};
+		return fv - f->calculate();
 	}
 
 	API_VISIBLE double Calculus::forwardDifference(const ExpressionPtr &f, double h, const ArgumentPtr &x, double x0) {
+		if (EvaluationContext::hasActiveOperation())
+			return forwardDifferenceAt(f, h, x, x0);
+		return EvaluationContext::calculateNumerical(f, [&] { return forwardDifferenceAt(f, h, x, x0); });
+	}
+
+	double Calculus::forwardDifferenceAt(const ExpressionPtr &f, double h, const ArgumentPtr &x, double x0) {
 		if (Double::isNaN(x0))
 			return Double::NaN;
 		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
 		double xb = x->getArgumentValue();
-		double delta = MathFunctions::getFunctionValue(f, x, x0 + h) - MathFunctions::getFunctionValue(f, x, x0);
-		x->setArgumentValue(xb);
-		return delta;
+		struct RestoreArgument {
+			const ArgumentPtr& argument;
+			double value;
+			~RestoreArgument() { argument->setArgumentValue(value); }
+		} restoreArgument{x, xb};
+		double first = MathFunctions::getFunctionValue(f, x, x0 + h);
+		return first - MathFunctions::getFunctionValue(f, x, x0);
 	}
 
 	API_VISIBLE double Calculus::forwardDifference(const ExpressionPtr &f, double h, const ArgumentPtr &x) {
@@ -421,6 +461,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Calculus::forwardDifferenceWithCancel(const ExpressionPtr &f, double h, const ArgumentPtr &x, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return forwardDifferenceWithCancelInternal(f, h, x, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return forwardDifferenceWithCancelInternal(f, h, x, cancelId); });
+	}
+
+	double Calculus::forwardDifferenceWithCancelInternal(const ExpressionPtr &f, double h, const ArgumentPtr &x, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
@@ -430,19 +476,32 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (f == nullptr) throw std::invalid_argument("Calculus difference requires a non-null expression");
 		double fv = f->calculateWithCancel(cancelId);
 		x->setArgumentValue(xb + h);
-		double delta = f->calculateWithCancel(cancelId) - fv;
-		x->setArgumentValue(xb);
-		return delta;
+		struct RestoreArgument {
+			const ArgumentPtr& argument;
+			double value;
+			~RestoreArgument() { argument->setArgumentValue(value); }
+		} restoreArgument{x, xb};
+		return f->calculateWithCancel(cancelId) - fv;
 	}
 
 	API_VISIBLE double Calculus::backwardDifference(const ExpressionPtr &f, double h, const ArgumentPtr &x, double x0) {
+		if (EvaluationContext::hasActiveOperation())
+			return backwardDifferenceAt(f, h, x, x0);
+		return EvaluationContext::calculateNumerical(f, [&] { return backwardDifferenceAt(f, h, x, x0); });
+	}
+
+	double Calculus::backwardDifferenceAt(const ExpressionPtr &f, double h, const ArgumentPtr &x, double x0) {
 		if (Double::isNaN(x0))
 			return Double::NaN;
 		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
 		double xb = x->getArgumentValue();
-		double delta = MathFunctions::getFunctionValue(f, x, x0) - MathFunctions::getFunctionValue(f, x, x0 - h);
-		x->setArgumentValue(xb);
-		return delta;
+		struct RestoreArgument {
+			const ArgumentPtr& argument;
+			double value;
+			~RestoreArgument() { argument->setArgumentValue(value); }
+		} restoreArgument{x, xb};
+		double first = MathFunctions::getFunctionValue(f, x, x0);
+		return first - MathFunctions::getFunctionValue(f, x, x0 - h);
 	}
 
 	API_VISIBLE double Calculus::backwardDifference(const ExpressionPtr &f, double h, const ArgumentPtr &x) {
@@ -450,6 +509,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Calculus::backwardDifferenceWithCancel(const ExpressionPtr &f, double h, const ArgumentPtr &x, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return backwardDifferenceWithCancelInternal(f, h, x, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return backwardDifferenceWithCancelInternal(f, h, x, cancelId); });
+	}
+
+	double Calculus::backwardDifferenceWithCancelInternal(const ExpressionPtr &f, double h, const ArgumentPtr &x, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if (x == nullptr) throw std::invalid_argument("Calculus difference requires a non-null argument");
@@ -459,9 +524,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (f == nullptr) throw std::invalid_argument("Calculus difference requires a non-null expression");
 		double fv = f->calculateWithCancel(cancelId);
 		x->setArgumentValue(xb - h);
-		double delta = fv - f->calculateWithCancel(cancelId);
-		x->setArgumentValue(xb);
-		return delta;
+		struct RestoreArgument {
+			const ArgumentPtr& argument;
+			double value;
+			~RestoreArgument() { argument->setArgumentValue(value); }
+		} restoreArgument{x, xb};
+		return fv - f->calculateWithCancel(cancelId);
 	}
 
 	API_VISIBLE double Calculus::solveBrent(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b, double eps,
@@ -470,6 +538,13 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Calculus::solveBrentWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b, double eps,
+	                            double maxSteps, int cancelId) {
+		if (EvaluationContext::hasActiveOperation())
+			return solveBrentWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId);
+		return EvaluationContext::calculateNumerical(f, [&] { return solveBrentWithCancelInternal(f, x, a, b, eps, maxSteps, cancelId); });
+	}
+
+	double Calculus::solveBrentWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b, double eps,
 	                            double maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");

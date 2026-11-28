@@ -557,6 +557,17 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 */
 		static double solveBrentWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b, double eps, double maxSteps, int cancelId);
 
+	private:
+		static double integralTrapezoidWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b, double eps, int maxSteps, int cancelId);
+		static double derivativeWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &x, double x0, int derType, double eps, int maxSteps, int cancelId);
+		static double derivativeNthWithCancelInternal(const ExpressionPtr &f, double n, const ArgumentPtr &x, double x0, int derType, double eps, int maxSteps, int cancelId);
+		static double forwardDifferenceAtCurrentValue(const ExpressionPtr &f, const ArgumentPtr &x);
+		static double backwardDifferenceAtCurrentValue(const ExpressionPtr &f, const ArgumentPtr &x);
+		static double forwardDifferenceAt(const ExpressionPtr &f, double h, const ArgumentPtr &x, double x0);
+		static double backwardDifferenceAt(const ExpressionPtr &f, double h, const ArgumentPtr &x, double x0);
+		static double forwardDifferenceWithCancelInternal(const ExpressionPtr &f, double h, const ArgumentPtr &x, int cancelId);
+		static double backwardDifferenceWithCancelInternal(const ExpressionPtr &f, double h, const ArgumentPtr &x, int cancelId);
+		static double solveBrentWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &x, double a, double b, double eps, double maxSteps, int cancelId);
 	};
 } // namespace org::mariuszgromada::math::mxparser::mathcollection
 

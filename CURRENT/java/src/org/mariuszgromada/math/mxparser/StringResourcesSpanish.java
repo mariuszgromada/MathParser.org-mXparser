@@ -344,6 +344,8 @@ class StringResourcesSpanish extends StringResources {
         // -------------------------------------------------
         ERROR_WHILE_EXECUTING_THE_CALCULATE = "Error al ejecutar el cálculo.";
         RECURSION_CALLS_COUNTER_EXCEEDED = "El contador de llamadas recursivas ha sido superado.";
+        EVALUATION_DEPTH_LIMIT_EXCEEDED = "Se ha superado la profundidad máxima de evaluación.";
+        EVALUATION_STACK_OVERFLOW = "Se ha agotado la pila durante la evaluación.";
         DERIVATIVE_ORDER_LIMIT_EXCEEDED = "El orden de la derivada supera el máximo permitido.";
         RECURSION_CALLS_COUNTER = "Contador de llamadas recursivas";
         STARTING_CALCULATION_LOOP = "Iniciando el bucle de cálculo.";

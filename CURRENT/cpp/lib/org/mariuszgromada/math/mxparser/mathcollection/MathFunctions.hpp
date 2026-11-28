@@ -2156,6 +2156,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	private:
 		friend class Statistics;
+		friend class NumberTheory;
+		static double getFunctionValueWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double x0, int cancelId,
+				EvaluationContext& context);
 		static constexpr int MAX_FUNCTION_VALUES_SAMPLES = 1'000'000;
 		static ArrayPtr<double> getFunctionValuesWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index,
 		                                                          double from, double to, double delta, int cancelId,

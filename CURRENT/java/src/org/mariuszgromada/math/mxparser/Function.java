@@ -857,7 +857,7 @@ public class Function extends PrimitiveElement implements Serializable {
 		License.checkLicense();
 		long startTime = System.currentTimeMillis();
 		if (!isVariadic) {
-			value = functionExtension.calculate();
+			value = EvaluationContext.calculateHostCallback(functionExtension::calculate);
 			computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 			return value;
 		}
@@ -867,7 +867,7 @@ public class Function extends PrimitiveElement implements Serializable {
 			double[] parameters = new double[n];
 			for (int i = 0; i < n; i++)
 				parameters[i] = paramsList.get(i);
-			value = functionExtensionVariadic.calculate(parameters);
+			value = EvaluationContext.calculateHostCallback(() -> functionExtensionVariadic.calculate(parameters));
 		}
 		computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 		return value;
@@ -933,7 +933,7 @@ public class Function extends PrimitiveElement implements Serializable {
 				computingTime = functionExpression.computingTime;
 				return value;
 			}
-			value = functionExtensionVariadic.calculate(parameters);
+			value = EvaluationContext.calculateHostCallback(() -> functionExtensionVariadic.calculate(parameters));
 			computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 			return value;
 		}
@@ -954,7 +954,7 @@ public class Function extends PrimitiveElement implements Serializable {
 		for (int p = 0; p < parameters.length; p++)
 			functionExtension.setParameterValue(p, parameters[p]);
 
-		value = functionExtension.calculate();
+		value = EvaluationContext.calculateHostCallback(functionExtension::calculate);
 		computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 		return value;
 	}
@@ -1025,7 +1025,7 @@ public class Function extends PrimitiveElement implements Serializable {
 				computingTime = functionExpression.computingTime;
 				return value;
 			}
-			value = functionExtensionVariadic.calculate(parameters);
+			value = EvaluationContext.calculateHostCallback(() -> functionExtensionVariadic.calculate(parameters));
 			computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 			return value;
 		}
@@ -1045,7 +1045,7 @@ public class Function extends PrimitiveElement implements Serializable {
 		for (int p = 0; p < arguments.length; p++)
 			functionExtension.setParameterValue(p, arguments[p].getArgumentValueWithCancel(cancelId));
 
-		value = functionExtension.calculate();
+		value = EvaluationContext.calculateHostCallback(functionExtension::calculate);
 		computingTime = (System.currentTimeMillis() - startTime)/1000.0;
 		return value;
 	}
