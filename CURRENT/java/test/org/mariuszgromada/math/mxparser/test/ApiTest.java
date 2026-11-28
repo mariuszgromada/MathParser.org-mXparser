@@ -15570,6 +15570,91 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0532() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Global syntax settings revalidate cached expressions and preserve buffer-independent syntax";
+        TestCommonTools.consolePrintTestApiStart(532, testDescr);
+        boolean testResult = mXparser.getMaxAllowedSyntaxNestingDepth() == 256
+                && mXparser.getMaxAllowedSyntaxDependencyDepth() == 256
+                && mXparser.getShortSyntaxBufferSize() == 256;
+        String reason = StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED;
+        Expression nested = new Expression("((1+1))");
+        testResult &= nested.checkLexSyntax() && nested.calculate() == 2 && nested.calculate() == 2;
+        for (int bufferSize : new int[]{1, 2, 3, 4, 255, 256, 257, 4096}) {
+            mXparser.setShortSyntaxBufferSize(bufferSize);
+            testResult &= mXparser.getShortSyntaxBufferSize() == bufferSize && nested.checkLexSyntax();
+            testResult &= new Expression("1").checkLexSyntax() && new Expression("1+1").checkLexSyntax();
+        }
+        String term = "sin([m])+(1(+)0)+12+";
+        for (int bufferSize : new int[]{512, 4096}) {
+            for (int length : new int[]{bufferSize - 1, bufferSize}) {
+                StringBuilder builder = new StringBuilder(length);
+                while (builder.length() + term.length() < length) builder.append(term);
+                while (builder.length() < length) builder.append('1');
+                String valid = builder.toString();
+                String invalid = valid.substring(0, length - 1) + ")";
+                for (String text : new String[]{valid, invalid}) {
+                    boolean expected = text.equals(valid);
+                    mXparser.setShortSyntaxBufferSize(1);
+                    Expression longPath = new Expression(text);
+                    boolean lex = longPath.checkLexSyntax();
+                    String lexMessage = longPath.getErrorMessage();
+                    boolean syntax = longPath.checkSyntax();
+                    String syntaxMessage = longPath.getErrorMessage();
+
+                    mXparser.setShortSyntaxBufferSize(bufferSize);
+                    Expression configuredPath = new Expression(text);
+                    testResult &= configuredPath.checkLexSyntax() == lex
+                            && configuredPath.getErrorMessage().equals(lexMessage);
+                    testResult &= configuredPath.checkSyntax() == syntax
+                            && configuredPath.getErrorMessage().equals(syntaxMessage);
+                    testResult &= lex == expected && syntax == expected;
+                }
+            }
+        }
+        mXparser.setShortSyntaxBufferSize(512);
+        testResult &= mXparser.getShortSyntaxBufferSize() == 512 && nested.checkLexSyntax();
+        mXparser.setShortSyntaxBufferSize(4097);
+        testResult &= mXparser.getShortSyntaxBufferSize() == 512;
+
+        mXparser.setMaxAllowedSyntaxNestingDepth(1);
+        mXparser.setMaxAllowedSyntaxNestingDepth(257);
+        testResult &= mXparser.getMaxAllowedSyntaxNestingDepth() == 1 && new Expression("(1+1)").checkLexSyntax();
+        testResult &= !nested.checkLexSyntax() && nested.getErrorMessage().contains(reason);
+        testResult &= !nested.checkSyntax() && nested.getErrorMessage().contains(reason) && Double.isNaN(nested.calculate());
+        mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
+        mXparser.setDefaultShortSyntaxBufferSize();
+        testResult &= nested.checkSyntax() && nested.calculate() == 2 && mXparser.getShortSyntaxBufferSize() == 256;
+
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        Expression restored = SerializationUtils.deserializeFromBytes(SerializationUtils.serializeToBytes(nested));
+        SerializationUtils.disableBinarySerialization();
+        testResult &= restored != null && restored.checkSyntax()
+                && !restored.getErrorMessage().contains(StringModel.getStringResources().ALREADY_CHECKED_NO_ERRORS);
+
+        Argument leaf = new Argument("cfg0", "1");
+        Argument middle = new Argument("cfg1", "cfg0", leaf);
+        Expression dependent = new Expression("cfg1", middle);
+        testResult &= dependent.checkSyntax();
+        mXparser.setMaxAllowedSyntaxDependencyDepth(1);
+        mXparser.setMaxAllowedSyntaxDependencyDepth(0);
+        testResult &= mXparser.getMaxAllowedSyntaxDependencyDepth() == 1;
+        testResult &= !dependent.checkSyntax() && dependent.getErrorMessage().contains(reason);
+        mXparser.setDefaultMaxAllowedSyntaxDependencyDepth();
+        testResult &= dependent.checkSyntax() && dependent.calculate() == 1;
+
+        mXparser.setMaxAllowedSyntaxNestingDepth(1);
+        mXparser.setMaxAllowedSyntaxDependencyDepth(1);
+        mXparser.setShortSyntaxBufferSize(512);
+        mXparser.setDefaultOptions();
+        testResult &= mXparser.getMaxAllowedSyntaxNestingDepth() == 256
+                && mXparser.getMaxAllowedSyntaxDependencyDepth() == 256
+                && mXparser.getShortSyntaxBufferSize() == 256;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
     private static boolean mathJsonWarning(MathJSON.Result<?> result, int index, String code, String path) {
         return index < result.getDiagnostics().size() && code.equals(result.getDiagnostics().get(index).getCode())
                 && path.equals(result.getDiagnostics().get(index).getPath());

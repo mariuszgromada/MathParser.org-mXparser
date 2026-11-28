@@ -256,6 +256,73 @@ try {
     const actual = Object.keys(native).filter(name => /^api_C1_/.test(name));
     eq(actual.sort(), [...expected].sort());
     eq(Object.keys(native).some(name => name.startsWith('__Test')), false);
+    current = 'global syntax options';
+    const settings = mx.mXparser;
+    const syntaxOptionsExpression = keep(new mx.Expression('((1+1))'));
+    const leaf = keep(new mx.Argument('cfg0', '1'));
+    const middle = keep(new mx.Argument('cfg1', 'cfg0', leaf));
+    const dependent = keep(new mx.Expression('cfg1', middle));
+    try {
+        eq(settings.getMaxAllowedSyntaxNestingDepth(), 256);
+        eq(settings.getMaxAllowedSyntaxDependencyDepth(), 256);
+        eq(settings.getShortSyntaxBufferSize(), 256);
+        eq(syntaxOptionsExpression.checkLexSyntax(), true);
+        eq(syntaxOptionsExpression.calculate(), 2);
+        eq(dependent.checkSyntax(), true);
+        const term = 'sin([m])+(1(+)0)+12+';
+        for (const bufferSize of [512, 4096]) {
+            for (const length of [bufferSize - 1, bufferSize]) {
+                let valid = '';
+                while (valid.length + term.length < length) valid += term;
+                while (valid.length < length) valid += '1';
+                for (const text of [valid, valid.slice(0, -1) + ')']) {
+                    const expected = text === valid;
+                    settings.setShortSyntaxBufferSize(1);
+                    const longPath = keep(new mx.Expression(text));
+                    const lex = longPath.checkLexSyntax();
+                    const lexMessage = longPath.getErrorMessage();
+                    const syntax = longPath.checkSyntax();
+                    const syntaxMessage = longPath.getErrorMessage();
+
+                    settings.setShortSyntaxBufferSize(bufferSize);
+                    const configuredPath = keep(new mx.Expression(text));
+                    eq(configuredPath.checkLexSyntax(), lex);
+                    eq(configuredPath.getErrorMessage(), lexMessage);
+                    eq(configuredPath.checkSyntax(), syntax);
+                    eq(configuredPath.getErrorMessage(), syntaxMessage);
+                    eq(lex, expected);
+                    eq(syntax, expected);
+                }
+            }
+        }
+        settings.setShortSyntaxBufferSize(1);
+        eq(syntaxOptionsExpression.checkLexSyntax(), true);
+        settings.setShortSyntaxBufferSize(512);
+        eq(syntaxOptionsExpression.checkLexSyntax(), true);
+        settings.setShortSyntaxBufferSize(4097);
+        eq(settings.getShortSyntaxBufferSize(), 512);
+        settings.setMaxAllowedSyntaxNestingDepth(1);
+        settings.setMaxAllowedSyntaxNestingDepth(257);
+        eq(settings.getMaxAllowedSyntaxNestingDepth(), 1);
+        eq(syntaxOptionsExpression.checkLexSyntax(), false);
+        eq(syntaxOptionsExpression.calculate(), NaN);
+        settings.setMaxAllowedSyntaxDependencyDepth(1);
+        settings.setMaxAllowedSyntaxDependencyDepth(0);
+        eq(settings.getMaxAllowedSyntaxDependencyDepth(), 1);
+        eq(dependent.checkSyntax(), false);
+        settings.setDefaultMaxAllowedSyntaxNestingDepth();
+        eq(syntaxOptionsExpression.calculate(), 2);
+        settings.setDefaultMaxAllowedSyntaxDependencyDepth();
+        eq(dependent.calculate(), 1);
+        settings.setDefaultShortSyntaxBufferSize();
+        eq(settings.getShortSyntaxBufferSize(), 256);
+        reject(() => settings.setShortSyntaxBufferSize('256'));
+    } finally {
+        settings.setDefaultOptions();
+    }
+    eq(settings.getMaxAllowedSyntaxNestingDepth(), 256);
+    eq(settings.getMaxAllowedSyntaxDependencyDepth(), 256);
+    eq(settings.getShortSyntaxBufferSize(), 256);
     current = 'public core and managed overloads';
     const randomA = keep(mx.ProbabilityDistributions.randomGenerator),
         randomB = keep(mx.ProbabilityDistributions.randomGenerator);

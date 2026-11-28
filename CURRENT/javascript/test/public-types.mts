@@ -219,6 +219,18 @@
 import {initMxParser, type JavaCCToken, type Token, type Expression} from '@mathparser.org/mxparser';
 
 const mx = await initMxParser();
+mx.mXparser.setMaxAllowedSyntaxNestingDepth(32);
+const syntaxNestingDepth: number = mx.mXparser.getMaxAllowedSyntaxNestingDepth();
+mx.mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
+mx.mXparser.setMaxAllowedSyntaxDependencyDepth(16);
+const syntaxDependencyDepth: number = mx.mXparser.getMaxAllowedSyntaxDependencyDepth();
+mx.mXparser.setDefaultMaxAllowedSyntaxDependencyDepth();
+mx.mXparser.setShortSyntaxBufferSize(512);
+const shortSyntaxBufferSize: number = mx.mXparser.getShortSyntaxBufferSize();
+mx.mXparser.setDefaultShortSyntaxBufferSize();
+void [syntaxNestingDepth, syntaxDependencyDepth, shortSyntaxBufferSize];
+// @ts-expect-error the native buffer option takes an integer value
+mx.mXparser.setShortSyntaxBufferSize('512');
 const x = new mx.Argument('x', 2), e: Expression = new mx.Expression('x+1', x);
 e.calculate();
 const f = new mx.Function('f(x)=x+1');

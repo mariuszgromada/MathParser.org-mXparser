@@ -7494,6 +7494,21 @@ export interface mXparserStatics {
      * @returns Max allowed recursion calls
      */
     "getMaxAllowedRecursionDepth"(): number;
+    /** Sets the expression syntax nesting limit to a depth from 1 to 256. */
+    "setMaxAllowedSyntaxNestingDepth"(maxAllowedSyntaxNestingDepth: number): void;
+    /** Restores the expression syntax nesting limit to 256. */
+    "setDefaultMaxAllowedSyntaxNestingDepth"(): void;
+    "getMaxAllowedSyntaxNestingDepth"(): number;
+    /** Sets the recursive user definition syntax limit to a depth from 1 to 256. */
+    "setMaxAllowedSyntaxDependencyDepth"(maxAllowedSyntaxDependencyDepth: number): void;
+    /** Restores the syntax dependency limit to 256. */
+    "setDefaultMaxAllowedSyntaxDependencyDepth"(): void;
+    "getMaxAllowedSyntaxDependencyDepth"(): number;
+    /** Sets the reusable short expression syntax buffer size, including EOF, from 1 to 4096. */
+    "setShortSyntaxBufferSize"(shortSyntaxBufferSize: number): void;
+    /** Restores the short expression syntax buffer size to 256. */
+    "setDefaultShortSyntaxBufferSize"(): void;
+    "getShortSyntaxBufferSize"(): number;
 
     /**
      * Set mXparser to operate in radians mode for trigonometric functions

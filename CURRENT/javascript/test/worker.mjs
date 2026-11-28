@@ -218,4 +218,4 @@
 
 import {evaluateIsolated} from '../examples/worker-client.mjs';
 import {runWorkerBehavior} from './worker-behavior.mjs';
-console.log(JSON.stringify({scope: 'Node Worker timeout, fatal failure and replacement', ...await runWorkerBehavior(evaluateIsolated)}));
+console.log(JSON.stringify({scope: 'Node Worker timeout, syntax rejection and replacement', ...await runWorkerBehavior(evaluateIsolated)}));

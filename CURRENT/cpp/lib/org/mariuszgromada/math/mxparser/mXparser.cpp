@@ -246,6 +246,8 @@ namespace org::mariuszgromada::math::mxparser {
 	using namespace org::mariuszgromada::math::mxparser::mathcollection;
 
 	namespace {
+		std::mutex syntaxOptionsLock;
+
 		// One private registry per loaded library image. Explicit C++17 initialization.
 		struct AtomicCancellationWord { std::atomic<std::uint32_t> value{std::uint32_t{0}}; };
 		AtomicCancellationWord cancellations[1024];
@@ -333,6 +335,9 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE bool mXparser::canonicalRounding = true;
 	API_VISIBLE bool mXparser::almostIntRounding = true;
 	API_VISIBLE int mXparser::MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
+	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_NESTING_DEPTH{DEFAULT_MAX_SYNTAX_NESTING_DEPTH};
+	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
+	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
 	API_VISIBLE ListPtr<StringPtr> mXparser::tokensToRemove = new_List<StringPtr>();
 	API_VISIBLE ListPtr<TokenModificationPtr> mXparser::tokensToModify = new_List<TokenModificationPtr>();
 	API_VISIBLE bool mXparser::degreesMode = false;
@@ -340,7 +345,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE bool mXparser::impliedMultiplicationMode = true;
 	API_VISIBLE bool mXparser::unicodeKeyWordsEnabled = true;
 	API_VISIBLE bool mXparser::attemptToFixExpStrEnabled = true;
-	API_VISIBLE int mXparser::optionsChangesetNumber = 0;
+	API_VISIBLE std::atomic<int> mXparser::optionsChangesetNumber{0};
 	API_VISIBLE std::atomic<bool> mXparser::cancelCurrentCalculationFlag{false};
 	API_VISIBLE bool mXparser::selectBestMatchingLanguage = true;
 
@@ -647,6 +652,46 @@ namespace org::mariuszgromada::math::mxparser {
 		return MAX_RECURSION_CALLS;
 	}
 
+	API_VISIBLE void mXparser::incrementOptionsChangesetNumber() {
+		optionsChangesetNumber.fetch_add(1, std::memory_order_release);
+	}
+	API_VISIBLE void mXparser::setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth) {
+		std::lock_guard<std::mutex> lock(syntaxOptionsLock);
+		if (maxAllowedSyntaxNestingDepth < 1 || maxAllowedSyntaxNestingDepth > DEFAULT_MAX_SYNTAX_NESTING_DEPTH
+				|| MAX_SYNTAX_NESTING_DEPTH.load(std::memory_order_relaxed) == maxAllowedSyntaxNestingDepth) return;
+		MAX_SYNTAX_NESTING_DEPTH.store(maxAllowedSyntaxNestingDepth, std::memory_order_relaxed);
+		incrementOptionsChangesetNumber();
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedSyntaxNestingDepth() {
+		setMaxAllowedSyntaxNestingDepth(DEFAULT_MAX_SYNTAX_NESTING_DEPTH);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedSyntaxNestingDepth() {
+		return MAX_SYNTAX_NESTING_DEPTH.load(std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setMaxAllowedSyntaxDependencyDepth(int maxAllowedSyntaxDependencyDepth) {
+		std::lock_guard<std::mutex> lock(syntaxOptionsLock);
+		if (maxAllowedSyntaxDependencyDepth < 1 || maxAllowedSyntaxDependencyDepth > DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH
+				|| MAX_SYNTAX_DEPENDENCY_DEPTH.load(std::memory_order_relaxed) == maxAllowedSyntaxDependencyDepth) return;
+		MAX_SYNTAX_DEPENDENCY_DEPTH.store(maxAllowedSyntaxDependencyDepth, std::memory_order_relaxed);
+		incrementOptionsChangesetNumber();
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedSyntaxDependencyDepth() {
+		setMaxAllowedSyntaxDependencyDepth(DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedSyntaxDependencyDepth() {
+		return MAX_SYNTAX_DEPENDENCY_DEPTH.load(std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setShortSyntaxBufferSize(int shortSyntaxBufferSize) {
+		if (shortSyntaxBufferSize < 1 || shortSyntaxBufferSize > MAX_SHORT_SYNTAX_BUFFER_SIZE) return;
+		SHORT_SYNTAX_BUFFER_SIZE.store(shortSyntaxBufferSize, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultShortSyntaxBufferSize() {
+		setShortSyntaxBufferSize(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE);
+	}
+	API_VISIBLE int mXparser::getShortSyntaxBufferSize() {
+		return SHORT_SYNTAX_BUFFER_SIZE.load(std::memory_order_relaxed);
+	}
+
 	API_VISIBLE void mXparser::setRadiansMode() {
 		degreesMode = false;
 	}
@@ -742,7 +787,7 @@ namespace org::mariuszgromada::math::mxparser {
 				if (!token->empty())
 					if (!tokensToRemove->containsByPtrDeref(token))
 						tokensToRemove->add(token);
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE void mXparser::unremoveBuiltinTokens(const ListPtr<StringPtr> &tokens) {
@@ -754,13 +799,13 @@ namespace org::mariuszgromada::math::mxparser {
 			if (token != nullptr)
 				tokensToRemove->removeByPtrDeref(token);
 
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE void mXparser::unremoveAllBuiltinTokens() {
 		LOCK(tokensToRemove);
 		tokensToRemove->clear();
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	ArrayPtr<StringPtr> mXparser::getBuiltinTokensToRemove() {
@@ -785,7 +830,7 @@ namespace org::mariuszgromada::math::mxparser {
 		tma->newToken = newToken;
 		tma->newTokenDescription = nullptr;
 		tokensToModify->add(tma);
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE void mXparser::modifyBuiltinToken(const StringPtr &currentToken, const StringPtr &newToken,
@@ -802,7 +847,7 @@ namespace org::mariuszgromada::math::mxparser {
 		tma->newToken = newToken;
 		tma->newTokenDescription = newTokenDescription;
 		tokensToModify->add(tma);
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE void mXparser::unmodifyBuiltinTokens(const ListPtr<StringPtr> &currentOrNewTokens) {
@@ -819,13 +864,13 @@ namespace org::mariuszgromada::math::mxparser {
 				}
 		for (const TokenModificationPtr& tm : *toRemove)
 			tokensToModify->remove(tm);
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE void mXparser::unmodifyAllBuiltinTokens() {
 		LOCK(tokensToModify);
 		tokensToModify->clear();
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	ArrayPtr<StringPtr> mXparser::getBuiltinTokensToModify() {
@@ -843,12 +888,12 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void mXparser::setToOverrideBuiltinTokens() {
 		overrideBuiltinTokens = true;
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE void mXparser::setNotToOverrideBuiltinTokens() {
 		overrideBuiltinTokens = false;
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	API_VISIBLE bool mXparser::checkIfsetToOverrideBuiltinTokens() {
@@ -860,6 +905,12 @@ namespace org::mariuszgromada::math::mxparser {
 		enableCanonicalRounding();
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
+		{
+			std::lock_guard<std::mutex> lock(syntaxOptionsLock);
+			MAX_SYNTAX_NESTING_DEPTH.store(DEFAULT_MAX_SYNTAX_NESTING_DEPTH, std::memory_order_relaxed);
+			MAX_SYNTAX_DEPENDENCY_DEPTH.store(DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH, std::memory_order_relaxed);
+			SHORT_SYNTAX_BUFFER_SIZE.store(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE, std::memory_order_relaxed);
+		}
 		setNotToOverrideBuiltinTokens();
 		unmodifyAllBuiltinTokens();
 		setRadiansMode();
@@ -871,7 +922,7 @@ namespace org::mariuszgromada::math::mxparser {
 		enableUnicodeBuiltinKeyWordsMode();
 		enableAttemptToFixExpStrMode();
 		enableSelectBestMatchingLanguage();
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 
 	// @Deprecated

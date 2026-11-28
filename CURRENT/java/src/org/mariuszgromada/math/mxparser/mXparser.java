@@ -221,6 +221,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.mariuszgromada.math.mxparser.mathcollection.*;
 import org.mariuszgromada.math.mxparser.parsertokens.KeyWord;
@@ -339,6 +340,13 @@ public final class mXparser {
 	 * g.addDefinitions(f);
 	 */
 	static volatile int MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
+	static final int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
+	static final int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
+	static final int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
+	private static final int MAX_SHORT_SYNTAX_BUFFER_SIZE = 4096;
+	static volatile int MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
+	static volatile int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+	static volatile int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 	/**
 	 * The maximum error message length in expression
 	 */
@@ -393,7 +401,10 @@ public final class mXparser {
 	/**
 	 * Options changeset
 	 */
-	static volatile int optionsChangesetNumber = 0;
+	static final AtomicInteger optionsChangesetNumber = new AtomicInteger();
+	private static void incrementOptionsChangesetNumber() {
+		optionsChangesetNumber.incrementAndGet();
+	}
 	/** Maximum cancellation domain ID; ID 0 is the global signal.
 	 * @since 6.2.0
 	 */
@@ -953,6 +964,97 @@ public final class mXparser {
 		return MAX_RECURSION_CALLS;
 	}
 	/**
+	 * Sets the maximum nesting depth checked before validating expression syntax.
+	 * Opening parentheses inside bracketed unit names also count toward this limit.
+	 *
+	 * @param maxAllowedSyntaxNestingDepth depth from 1 to 256, inclusive.
+	 *                                    Values outside this range have no effect.
+	 * @since 6.2.0
+	 */
+	public static synchronized void setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth) {
+		if (maxAllowedSyntaxNestingDepth < 1 || maxAllowedSyntaxNestingDepth > DEFAULT_MAX_SYNTAX_NESTING_DEPTH
+				|| MAX_SYNTAX_NESTING_DEPTH == maxAllowedSyntaxNestingDepth) return;
+		MAX_SYNTAX_NESTING_DEPTH = maxAllowedSyntaxNestingDepth;
+		incrementOptionsChangesetNumber();
+	}
+	/**
+	 * Restores the default expression syntax nesting depth limit (256).
+	 *
+	 * @since 6.2.0
+	 */
+	public static void setDefaultMaxAllowedSyntaxNestingDepth() {
+		setMaxAllowedSyntaxNestingDepth(DEFAULT_MAX_SYNTAX_NESTING_DEPTH);
+	}
+	/**
+	 * Returns the maximum nesting depth used for expression syntax validation.
+	 *
+	 * @return maximum syntax nesting depth
+	 * @since 6.2.0
+	 */
+	public static int getMaxAllowedSyntaxNestingDepth() {
+		return MAX_SYNTAX_NESTING_DEPTH;
+	}
+	/**
+	 * Sets the maximum depth of recursive syntax validation of user definitions.
+	 * Already validated definitions can be reused without descending into them.
+	 *
+	 * @param maxAllowedSyntaxDependencyDepth depth from 1 to 256, inclusive.
+	 *                                       Values outside this range have no effect.
+	 * @since 6.2.0
+	 */
+	public static synchronized void setMaxAllowedSyntaxDependencyDepth(int maxAllowedSyntaxDependencyDepth) {
+		if (maxAllowedSyntaxDependencyDepth < 1 || maxAllowedSyntaxDependencyDepth > DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH
+				|| MAX_SYNTAX_DEPENDENCY_DEPTH == maxAllowedSyntaxDependencyDepth) return;
+		MAX_SYNTAX_DEPENDENCY_DEPTH = maxAllowedSyntaxDependencyDepth;
+		incrementOptionsChangesetNumber();
+	}
+	/**
+	 * Restores the default syntax dependency depth limit (256).
+	 *
+	 * @since 6.2.0
+	 */
+	public static void setDefaultMaxAllowedSyntaxDependencyDepth() {
+		setMaxAllowedSyntaxDependencyDepth(DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH);
+	}
+	/**
+	 * Returns the maximum depth of recursive syntax validation of user definitions.
+	 *
+	 * @return maximum syntax dependency depth
+	 * @since 6.2.0
+	 */
+	public static int getMaxAllowedSyntaxDependencyDepth() {
+		return MAX_SYNTAX_DEPENDENCY_DEPTH;
+	}
+	/**
+	 * Sets the size of the reusable buffer for short expressions during syntax validation.
+	 * This option only affects buffer selection.
+	 *
+	 * @param shortSyntaxBufferSize size from 1 to 4096, inclusive, including one slot for EOF.
+	 *                              Values outside this range have no effect.
+	 * @since 6.2.0
+	 */
+	public static void setShortSyntaxBufferSize(int shortSyntaxBufferSize) {
+		if (shortSyntaxBufferSize < 1 || shortSyntaxBufferSize > MAX_SHORT_SYNTAX_BUFFER_SIZE) return;
+		SHORT_SYNTAX_BUFFER_SIZE = shortSyntaxBufferSize;
+	}
+	/**
+	 * Restores the default short syntax buffer size (256).
+	 *
+	 * @since 6.2.0
+	 */
+	public static void setDefaultShortSyntaxBufferSize() {
+		setShortSyntaxBufferSize(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE);
+	}
+	/**
+	 * Returns the size of the reusable short expression syntax buffer.
+	 *
+	 * @return buffer size including one slot for EOF
+	 * @since 6.2.0
+	 */
+	public static int getShortSyntaxBufferSize() {
+		return SHORT_SYNTAX_BUFFER_SIZE;
+	}
+	/**
 	 * Set mXparser to operate in radians mode for
 	 * trigonometric functions
 	 */
@@ -1182,7 +1284,7 @@ public final class mXparser {
 					if (!token.isEmpty())
 						if (!tokensToRemove.contains(token))
 							tokensToRemove.add(token);
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1197,7 +1299,7 @@ public final class mXparser {
 			for (String token : tokens)
 				if (token != null)
 					tokensToRemove.remove(token);
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1206,7 +1308,7 @@ public final class mXparser {
 	public static void unremoveAllBuiltinTokens() {
 		synchronized (tokensToRemove) {
 			tokensToRemove.clear();
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1244,7 +1346,7 @@ public final class mXparser {
 			tma.newToken = newToken;
 			tma.newTokenDescription = null;
 			tokensToModify.add(tma);
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1270,7 +1372,7 @@ public final class mXparser {
 			tma.newToken = newToken;
 			tma.newTokenDescription = newTokenDescription;
 			tokensToModify.add(tma);
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1291,7 +1393,7 @@ public final class mXparser {
 					}
 			for (TokenModification tm : toRemove)
 				tokensToModify.remove(tm);
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1300,7 +1402,7 @@ public final class mXparser {
 	public static void unmodifyAllBuiltinTokens() {
 		synchronized (tokensToModify) {
 			tokensToModify.clear();
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 	}
 	/**
@@ -1327,7 +1429,7 @@ public final class mXparser {
 	 */
 	public static synchronized void setToOverrideBuiltinTokens() {
 		overrideBuiltinTokens = true;
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 	/**
 	 * Sets mXparser not to override built-in tokens
@@ -1335,7 +1437,7 @@ public final class mXparser {
 	 */
 	public static synchronized void setNotToOverrideBuiltinTokens() {
 		overrideBuiltinTokens = false;
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 	/**
 	 * Checks whether mXparser is set to override built-in tokens.
@@ -1354,6 +1456,9 @@ public final class mXparser {
 		enableCanonicalRounding();
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
+		MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
+		MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+		SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 		setNotToOverrideBuiltinTokens();
 		unmodifyAllBuiltinTokens();
 		setRadiansMode();
@@ -1366,7 +1471,7 @@ public final class mXparser {
 		enableAttemptToFixExpStrMode();
 		enableSelectBestMatchingLanguage();
 		enableSpecialCases();
-		optionsChangesetNumber++;
+		incrementOptionsChangesetNumber();
 	}
 	/**
 	 * Returns token type description.

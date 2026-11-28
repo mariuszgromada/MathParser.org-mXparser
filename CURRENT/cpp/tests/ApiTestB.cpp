@@ -12021,3 +12021,88 @@ TEST_CASE("testApi0531", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0532", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Global syntax settings revalidate cached expressions and preserve buffer-independent syntax";
+    TestCommonTools::consolePrintTestApiStart(532, testDescr);
+    bool testResult = mXparser::getMaxAllowedSyntaxNestingDepth() == 256
+            && mXparser::getMaxAllowedSyntaxDependencyDepth() == 256
+            && mXparser::getShortSyntaxBufferSize() == 256;
+    StringPtr reason = StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED;
+    ExpressionPtr nested = new_Expression(UTF("((1+1))"));
+    testResult &= nested->checkLexSyntax() && nested->calculate() == 2 && nested->calculate() == 2;
+    for (int bufferSize : {1, 2, 3, 4, 255, 256, 257, 4096}) {
+        mXparser::setShortSyntaxBufferSize(bufferSize);
+        testResult &= mXparser::getShortSyntaxBufferSize() == bufferSize && nested->checkLexSyntax();
+        testResult &= new_Expression(UTF("1"))->checkLexSyntax() && new_Expression(UTF("1+1"))->checkLexSyntax();
+    }
+    const String term = UTF("sin([m])+(1(+)0)+12+");
+    for (int bufferSize : {512, 4096}) {
+        for (int length : {bufferSize - 1, bufferSize}) {
+            String builder;
+            builder.reserve(length);
+            while (builder.length() + term.length() < static_cast<std::size_t>(length)) builder += term;
+            while (builder.length() < static_cast<std::size_t>(length)) builder += UTF('1');
+            const String valid = std::move(builder);
+            const String invalid = valid.substr(0, length - 1) + UTF(")");
+            for (const String &text : {valid, invalid}) {
+                bool expected = text == valid;
+                mXparser::setShortSyntaxBufferSize(1);
+                ExpressionPtr longPath = new_Expression(text.c_str());
+                bool lex = longPath->checkLexSyntax();
+                const String lexMessage = *longPath->getErrorMessage();
+                bool syntax = longPath->checkSyntax();
+                const String syntaxMessage = *longPath->getErrorMessage();
+
+                mXparser::setShortSyntaxBufferSize(bufferSize);
+                ExpressionPtr configuredPath = new_Expression(text.c_str());
+                testResult &= configuredPath->checkLexSyntax() == lex
+                        && *configuredPath->getErrorMessage() == lexMessage;
+                testResult &= configuredPath->checkSyntax() == syntax
+                        && *configuredPath->getErrorMessage() == syntaxMessage;
+                testResult &= lex == expected && syntax == expected;
+            }
+        }
+    }
+    mXparser::setShortSyntaxBufferSize(512);
+    testResult &= mXparser::getShortSyntaxBufferSize() == 512 && nested->checkLexSyntax();
+    mXparser::setShortSyntaxBufferSize(4097);
+    testResult &= mXparser::getShortSyntaxBufferSize() == 512;
+
+    mXparser::setMaxAllowedSyntaxNestingDepth(1);
+    mXparser::setMaxAllowedSyntaxNestingDepth(257);
+    testResult &= mXparser::getMaxAllowedSyntaxNestingDepth() == 1 && new_Expression(UTF("(1+1)"))->checkLexSyntax();
+    testResult &= !nested->checkLexSyntax() && StringUtils::contains(nested->getErrorMessage(), reason);
+    testResult &= !nested->checkSyntax() && StringUtils::contains(nested->getErrorMessage(), reason) && Double::isNaN(nested->calculate());
+    mXparser::setDefaultMaxAllowedSyntaxNestingDepth();
+    mXparser::setDefaultShortSyntaxBufferSize();
+    testResult &= nested->checkSyntax() && nested->calculate() == 2 && mXparser::getShortSyntaxBufferSize() == 256;
+
+    SerializationUtils::enableBinarySerializationIamAwareOfSecurityRisks();
+    ExpressionPtr restored = SerializationUtils::deserializeFromBytes<Expression>(SerializationUtils::serializeToBytes(nested));
+    SerializationUtils::disableBinarySerialization();
+    testResult &= restored != nullptr && restored->checkSyntax()
+            && !StringUtils::contains(restored->getErrorMessage(), StringModel::getStringResources()->ALREADY_CHECKED_NO_ERRORS);
+
+    ArgumentPtr leaf = new_Argument(UTF("cfg0"), UTF("1"));
+    ArgumentPtr middle = new_Argument(UTF("cfg1"), UTF("cfg0"), leaf);
+    ExpressionPtr dependent = new_Expression(UTF("cfg1"), middle);
+    testResult &= dependent->checkSyntax();
+    mXparser::setMaxAllowedSyntaxDependencyDepth(1);
+    mXparser::setMaxAllowedSyntaxDependencyDepth(0);
+    testResult &= mXparser::getMaxAllowedSyntaxDependencyDepth() == 1;
+    testResult &= !dependent->checkSyntax() && StringUtils::contains(dependent->getErrorMessage(), reason);
+    mXparser::setDefaultMaxAllowedSyntaxDependencyDepth();
+    testResult &= dependent->checkSyntax() && dependent->calculate() == 1;
+
+    mXparser::setMaxAllowedSyntaxNestingDepth(1);
+    mXparser::setMaxAllowedSyntaxDependencyDepth(1);
+    mXparser::setShortSyntaxBufferSize(512);
+    mXparser::setDefaultOptions();
+    testResult &= mXparser::getMaxAllowedSyntaxNestingDepth() == 256
+            && mXparser::getMaxAllowedSyntaxDependencyDepth() == 256
+            && mXparser::getShortSyntaxBufferSize() == 256;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

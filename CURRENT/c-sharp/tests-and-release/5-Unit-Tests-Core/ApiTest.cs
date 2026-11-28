@@ -15620,6 +15620,101 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult);
         }
 
+        [TestMethod]
+        public void testApi0532() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Global syntax settings revalidate cached expressions and preserve buffer-independent syntax";
+            TestCommonTools.consolePrintTestApiStart(532, testDescr);
+            bool testResult = mXparser.getMaxAllowedSyntaxNestingDepth() == 256
+                    && mXparser.getMaxAllowedSyntaxDependencyDepth() == 256
+                    && mXparser.getShortSyntaxBufferSize() == 256;
+            String reason = StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED;
+            Expression nested = new Expression("((1+1))");
+            testResult &= nested.checkLexSyntax() && nested.calculate() == 2 && nested.calculate() == 2;
+            foreach (int bufferSize in new int[]{1, 2, 3, 4, 255, 256, 257, 4096}) {
+                mXparser.setShortSyntaxBufferSize(bufferSize);
+                testResult &= mXparser.getShortSyntaxBufferSize() == bufferSize && nested.checkLexSyntax();
+                testResult &= new Expression("1").checkLexSyntax() && new Expression("1+1").checkLexSyntax();
+            }
+            String term = "sin([m])+(1(+)0)+12+";
+            foreach (int bufferSize in new int[]{512, 4096}) {
+                foreach (int length in new int[]{bufferSize - 1, bufferSize}) {
+                    StringBuilder builder = new StringBuilder(length);
+                    while (builder.Length + term.Length < length) builder.Append(term);
+                    while (builder.Length < length) builder.Append('1');
+                    String valid = builder.ToString();
+                    String invalid = valid.Substring(0, length - 1) + ")";
+                    foreach (String text in new String[]{valid, invalid}) {
+                        bool expected = text.Equals(valid);
+                        mXparser.setShortSyntaxBufferSize(1);
+                        Expression longPath = new Expression(text);
+                        bool lex = longPath.checkLexSyntax();
+                        String lexMessage = longPath.getErrorMessage();
+                        bool syntax = longPath.checkSyntax();
+                        String syntaxMessage = longPath.getErrorMessage();
+
+                        mXparser.setShortSyntaxBufferSize(bufferSize);
+                        Expression configuredPath = new Expression(text);
+                        testResult &= configuredPath.checkLexSyntax() == lex
+                                && configuredPath.getErrorMessage().Equals(lexMessage);
+                        testResult &= configuredPath.checkSyntax() == syntax
+                                && configuredPath.getErrorMessage().Equals(syntaxMessage);
+                        testResult &= lex == expected && syntax == expected;
+                    }
+                }
+            }
+            mXparser.setShortSyntaxBufferSize(512);
+            testResult &= mXparser.getShortSyntaxBufferSize() == 512 && nested.checkLexSyntax();
+            mXparser.setShortSyntaxBufferSize(4097);
+            testResult &= mXparser.getShortSyntaxBufferSize() == 512;
+
+            mXparser.setMaxAllowedSyntaxNestingDepth(1);
+            mXparser.setMaxAllowedSyntaxNestingDepth(257);
+            testResult &= mXparser.getMaxAllowedSyntaxNestingDepth() == 1 && new Expression("(1+1)").checkLexSyntax();
+            testResult &= !nested.checkLexSyntax() && nested.getErrorMessage().Contains(reason);
+            testResult &= !nested.checkSyntax() && nested.getErrorMessage().Contains(reason) && Double.IsNaN(nested.calculate());
+            mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
+            mXparser.setDefaultShortSyntaxBufferSize();
+            testResult &= nested.checkSyntax() && nested.calculate() == 2 && mXparser.getShortSyntaxBufferSize() == 256;
+
+#if !NET7_0_OR_GREATER
+            SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+            Expression restored = SerializationUtils.deserializeFromBytes<Expression>(SerializationUtils.serializeToBytes(nested));
+            SerializationUtils.disableBinarySerialization();
+#else
+            // Binary serialization is not available through mXparser on this runtime.
+            Expression restored = nested;
+            var onDeserialized = typeof(Expression).GetMethod("onDeserialized",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            testResult &= onDeserialized != null && Attribute.IsDefined(onDeserialized, typeof(System.Runtime.Serialization.OnDeserializedAttribute));
+            if (onDeserialized != null)
+                onDeserialized.Invoke(restored, new object[]{default(System.Runtime.Serialization.StreamingContext)});
+#endif
+            testResult &= restored != null && restored.checkSyntax()
+                    && !restored.getErrorMessage().Contains(StringModel.getStringResources().ALREADY_CHECKED_NO_ERRORS);
+
+            Argument leaf = new Argument("cfg0", "1");
+            Argument middle = new Argument("cfg1", "cfg0", leaf);
+            Expression dependent = new Expression("cfg1", middle);
+            testResult &= dependent.checkSyntax();
+            mXparser.setMaxAllowedSyntaxDependencyDepth(1);
+            mXparser.setMaxAllowedSyntaxDependencyDepth(0);
+            testResult &= mXparser.getMaxAllowedSyntaxDependencyDepth() == 1;
+            testResult &= !dependent.checkSyntax() && dependent.getErrorMessage().Contains(reason);
+            mXparser.setDefaultMaxAllowedSyntaxDependencyDepth();
+            testResult &= dependent.checkSyntax() && dependent.calculate() == 1;
+
+            mXparser.setMaxAllowedSyntaxNestingDepth(1);
+            mXparser.setMaxAllowedSyntaxDependencyDepth(1);
+            mXparser.setShortSyntaxBufferSize(512);
+            mXparser.setDefaultOptions();
+            testResult &= mXparser.getMaxAllowedSyntaxNestingDepth() == 256
+                    && mXparser.getMaxAllowedSyntaxDependencyDepth() == 256
+                    && mXparser.getShortSyntaxBufferSize() == 256;
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
         private static bool mathJsonWarning<T>(MathJSON.Result<T> result, int index, String code, String path) {
             return index < result.getDiagnostics().Count && code.Equals(result.getDiagnostics()[index].getCode())
                     && path.Equals(result.getDiagnostics()[index].getPath());

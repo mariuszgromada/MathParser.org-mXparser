@@ -251,11 +251,9 @@ export async function runWorkerBehavior(evaluate) {
     } finally { clearInterval(timer); }
     result = await evaluate('2+2');
     check(result.value === 4, 'Fresh Worker after timeout');
-    try {
-        await evaluate('('.repeat(30000) + '1' + ')'.repeat(30000), {maxLength: 100000, timeoutMs: 5000});
-        throw new Error('Missing fatal native stack failure');
-    } catch (error) { check(error.code === 'MXPARSER_MODULE_UNUSABLE', 'Fatal native failure reported by Worker'); }
+    result = await evaluate('('.repeat(257) + '1' + ')'.repeat(257));
+    check(!result.syntax && Number.isNaN(result.value) && result.errorMessage.length > 0, 'Worker reports the syntax nesting limit');
     result = await evaluate('2+2');
-    check(result.value === 4, 'Fresh Worker after fatal failure');
+    check(result.value === 4, 'Fresh Worker after syntax rejection');
     return {status: 'PASS', checks};
 }

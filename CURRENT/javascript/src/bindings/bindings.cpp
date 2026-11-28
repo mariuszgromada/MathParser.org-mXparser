@@ -9034,4 +9034,13 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_10179_get", &FieldAccess<&StringResources::FUNCTION_2_ARG_ATAN2>::get);
     emscripten::function("api_C1_10179_set", &FieldAccess<&StringResources::FUNCTION_2_ARG_ATAN2>::set);
     emscripten::function("api_C1_10180", &StaticCall<static_cast<double (*)(double, double)>(&mathcollection::MathFunctions::atan2)>::call);
+    emscripten::function("api_C1_10181", &StaticCall<&mXparser::setMaxAllowedSyntaxNestingDepth>::call);
+    emscripten::function("api_C1_10182", &StaticCall<&mXparser::setDefaultMaxAllowedSyntaxNestingDepth>::call);
+    emscripten::function("api_C1_10183", &StaticCall<&mXparser::getMaxAllowedSyntaxNestingDepth>::call);
+    emscripten::function("api_C1_10184", &StaticCall<&mXparser::setMaxAllowedSyntaxDependencyDepth>::call);
+    emscripten::function("api_C1_10185", &StaticCall<&mXparser::setDefaultMaxAllowedSyntaxDependencyDepth>::call);
+    emscripten::function("api_C1_10186", &StaticCall<&mXparser::getMaxAllowedSyntaxDependencyDepth>::call);
+    emscripten::function("api_C1_10187", &StaticCall<&mXparser::setShortSyntaxBufferSize>::call);
+    emscripten::function("api_C1_10188", &StaticCall<&mXparser::setDefaultShortSyntaxBufferSize>::call);
+    emscripten::function("api_C1_10189", &StaticCall<&mXparser::getShortSyntaxBufferSize>::call);
 }

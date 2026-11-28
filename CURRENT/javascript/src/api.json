@@ -22800,6 +22800,174 @@
           "line": 403,
           "language": "csharp"
         }
+      ],
+      "mXparser|setMaxAllowedSyntaxNestingDepth|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 974,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 904,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedSyntaxNestingDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 985,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 913,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedSyntaxNestingDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 994,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 918,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setMaxAllowedSyntaxDependencyDepth|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1005,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 925,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedSyntaxDependencyDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1016,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 934,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedSyntaxDependencyDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1025,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 939,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setShortSyntaxBufferSize|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1036,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 946,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultShortSyntaxBufferSize|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1045,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 951,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getShortSyntaxBufferSize|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1054,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 956,
+          "language": "csharp"
+        }
       ]
     },
     "constructors": {
@@ -25121,6 +25289,22 @@
         "shared_native_scenarios": 11,
         "binding_scenarios": 12
       }
+    },
+    "syntax_options_review": {
+      "native_cpp_snapshot": "950a120d2344ed55f99384bc7f7010adc6548abde8f121727350ce700df68fb8",
+      "added_public_members": 9,
+      "exports": [
+        "api_C1_10181",
+        "api_C1_10182",
+        "api_C1_10183",
+        "api_C1_10184",
+        "api_C1_10185",
+        "api_C1_10186",
+        "api_C1_10187",
+        "api_C1_10188",
+        "api_C1_10189"
+      ],
+      "policy": "Direct public Java/C#/C++ settings on mXparser. WASM uses the verified native settings without JS state."
     }
   },
   "parse_exception_arrays": true,
@@ -105544,6 +105728,150 @@
         "C1-MJ-0082"
       ],
       "export": "api_C1_MJ_0082"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedSyntaxNestingDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10181"
+      ],
+      "export": "api_C1_10181"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedSyntaxNestingDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10182"
+      ],
+      "export": "api_C1_10182"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedSyntaxNestingDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10183"
+      ],
+      "export": "api_C1_10183"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedSyntaxDependencyDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10184"
+      ],
+      "export": "api_C1_10184"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedSyntaxDependencyDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10185"
+      ],
+      "export": "api_C1_10185"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedSyntaxDependencyDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10186"
+      ],
+      "export": "api_C1_10186"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setShortSyntaxBufferSize",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10187"
+      ],
+      "export": "api_C1_10187"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultShortSyntaxBufferSize",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10188"
+      ],
+      "export": "api_C1_10188"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getShortSyntaxBufferSize",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10189"
+      ],
+      "export": "api_C1_10189"
     }
   ]
 }

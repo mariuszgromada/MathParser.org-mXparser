@@ -405,6 +405,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// f.addDefinitions(g);
 		/// g.addDefinitions(f);</summary>
 		internal volatile static int MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
+		internal const int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
+		internal const int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
+		internal const int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
+		private const int MAX_SHORT_SYNTAX_BUFFER_SIZE = 4096;
+		internal volatile static int MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
+		internal volatile static int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+		internal volatile static int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
+		private static readonly object syntaxOptionsLock = new object();
 		/// <summary>The maximum error message length in expression</summary>
 		internal const int ERROR_MESSAGE_MAXIMUM_LENGTH = 10000;
 		/// <summary>The maximum number of expected tokens presented
@@ -440,6 +448,12 @@ namespace org.mariuszgromada.math.mxparser {
 		internal volatile static bool attemptToFixExpStrEnabled = true;
 		/// <summary>Options changeset</summary>
 		internal volatile static int optionsChangesetNumber = 0;
+		private static void incrementOptionsChangesetNumber() {
+			// Interlocked provides ordering for this access. Other reads use volatile.
+#pragma warning disable CS0420
+			Interlocked.Increment(ref optionsChangesetNumber);
+#pragma warning restore CS0420
+		}
 		/// <summary>Maximum cancellation domain ID; 0 selects global cancellation.</summary>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public const int MAX_CANCELLATION_TOKEN_ID = 32767;
@@ -889,6 +903,65 @@ namespace org.mariuszgromada.math.mxparser {
 		public static int getMaxAllowedRecursionDepth() {
 			return MAX_RECURSION_CALLS;
 		}
+		/// <summary>Sets the maximum nesting depth checked before validating expression syntax.
+		/// Opening parentheses inside bracketed unit names also count toward this limit.</summary>
+		/// <param name="maxAllowedSyntaxNestingDepth">Depth from 1 to 256, inclusive.
+		/// Values outside this range have no effect.</param>
+		public static void setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth) {
+			lock (syntaxOptionsLock) {
+				if (maxAllowedSyntaxNestingDepth < 1 || maxAllowedSyntaxNestingDepth > DEFAULT_MAX_SYNTAX_NESTING_DEPTH
+						|| MAX_SYNTAX_NESTING_DEPTH == maxAllowedSyntaxNestingDepth) return;
+				MAX_SYNTAX_NESTING_DEPTH = maxAllowedSyntaxNestingDepth;
+				incrementOptionsChangesetNumber();
+			}
+		}
+		/// <summary>Restores the default expression syntax nesting depth limit (256).</summary>
+		public static void setDefaultMaxAllowedSyntaxNestingDepth() {
+			setMaxAllowedSyntaxNestingDepth(DEFAULT_MAX_SYNTAX_NESTING_DEPTH);
+		}
+		/// <summary>Returns the maximum nesting depth used for expression syntax validation.</summary>
+		/// <returns>Maximum syntax nesting depth</returns>
+		public static int getMaxAllowedSyntaxNestingDepth() {
+			return MAX_SYNTAX_NESTING_DEPTH;
+		}
+		/// <summary>Sets the maximum depth of recursive syntax validation of user definitions.
+		/// Already validated definitions can be reused without descending into them.</summary>
+		/// <param name="maxAllowedSyntaxDependencyDepth">Depth from 1 to 256, inclusive.
+		/// Values outside this range have no effect.</param>
+		public static void setMaxAllowedSyntaxDependencyDepth(int maxAllowedSyntaxDependencyDepth) {
+			lock (syntaxOptionsLock) {
+				if (maxAllowedSyntaxDependencyDepth < 1 || maxAllowedSyntaxDependencyDepth > DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH
+						|| MAX_SYNTAX_DEPENDENCY_DEPTH == maxAllowedSyntaxDependencyDepth) return;
+				MAX_SYNTAX_DEPENDENCY_DEPTH = maxAllowedSyntaxDependencyDepth;
+				incrementOptionsChangesetNumber();
+			}
+		}
+		/// <summary>Restores the default syntax dependency depth limit (256).</summary>
+		public static void setDefaultMaxAllowedSyntaxDependencyDepth() {
+			setMaxAllowedSyntaxDependencyDepth(DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH);
+		}
+		/// <summary>Returns the maximum depth of recursive syntax validation of user definitions.</summary>
+		/// <returns>Maximum syntax dependency depth</returns>
+		public static int getMaxAllowedSyntaxDependencyDepth() {
+			return MAX_SYNTAX_DEPENDENCY_DEPTH;
+		}
+		/// <summary>Sets the size of the reusable buffer for short expressions during syntax validation.
+		/// This option only affects buffer selection.</summary>
+		/// <param name="shortSyntaxBufferSize">Size from 1 to 4096, inclusive, including one slot for EOF.
+		/// Values outside this range have no effect.</param>
+		public static void setShortSyntaxBufferSize(int shortSyntaxBufferSize) {
+			if (shortSyntaxBufferSize < 1 || shortSyntaxBufferSize > MAX_SHORT_SYNTAX_BUFFER_SIZE) return;
+			SHORT_SYNTAX_BUFFER_SIZE = shortSyntaxBufferSize;
+		}
+		/// <summary>Restores the default short syntax buffer size (256).</summary>
+		public static void setDefaultShortSyntaxBufferSize() {
+			setShortSyntaxBufferSize(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE);
+		}
+		/// <summary>Returns the size of the reusable short expression syntax buffer.</summary>
+		/// <returns>Buffer size including one slot for EOF</returns>
+		public static int getShortSyntaxBufferSize() {
+			return SHORT_SYNTAX_BUFFER_SIZE;
+		}
 		/// <summary>Set mXparser to operate in radians mode for
 		/// trigonometric functions</summary>
 		public static void setRadiansMode() {
@@ -1058,7 +1131,7 @@ namespace org.mariuszgromada.math.mxparser {
 						if (token.Length > 0)
 							if (!tokensToRemove.Contains(token))
 								tokensToRemove.Add(token);
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Un-marks tokens previously marked to be removed.</summary>
@@ -1071,14 +1144,14 @@ namespace org.mariuszgromada.math.mxparser {
 				foreach (String token in tokens)
 					if (token != null)
 						tokensToRemove.Remove(token);
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Un-marks all tokens previously marked to be removed.</summary>
 		public static void unremoveAllBuiltinTokens() {
 			lock (tokensToRemove) {
 				tokensToRemove.Clear();
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Returns current list of tokens marked to be removed.</summary>
@@ -1112,7 +1185,7 @@ namespace org.mariuszgromada.math.mxparser {
 				tma.newToken = newToken;
 				tma.newTokenDescription = null;
 				tokensToModify.Add(tma);
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Method to change definition of built-in token - more precisely
@@ -1136,7 +1209,7 @@ namespace org.mariuszgromada.math.mxparser {
 				tma.newToken = newToken;
 				tma.newTokenDescription = newTokenDescription;
 				tokensToModify.Add(tma);
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Un-marks tokens previously marked to be modified.</summary>
@@ -1155,14 +1228,14 @@ namespace org.mariuszgromada.math.mxparser {
 						}
 				foreach (TokenModification tm in toRemove)
 					tokensToModify.Remove(tm);
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Un-marks all tokens previously marked to be modified.</summary>
 		public static void unmodifyAllBuiltinTokens() {
 			lock (tokensToModify) {
 				tokensToModify.Clear();
-				optionsChangesetNumber++;
+				incrementOptionsChangesetNumber();
 			}
 		}
 		/// <summary>Return details on tokens marked to be modified.</summary>
@@ -1185,13 +1258,13 @@ namespace org.mariuszgromada.math.mxparser {
 		/// by user defined tokens.</summary>
 		public static void setToOverrideBuiltinTokens() {
 			overrideBuiltinTokens = true;
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 		/// <summary>Sets mXparser not to override built-in tokens
 		/// by user defined tokens.</summary>
 		public static void setNotToOverrideBuiltinTokens() {
 			overrideBuiltinTokens = false;
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 		/// <summary>Checks whether mXparser is set to override built-in tokens.</summary>
 		/// <returns>True if mXparser is set to override built-in tokens by
@@ -1205,6 +1278,11 @@ namespace org.mariuszgromada.math.mxparser {
 			enableCanonicalRounding();
 			enableAlmostIntRounding();
 			setDefaultMaxAllowedRecursionDepth();
+			lock (syntaxOptionsLock) {
+				MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
+				MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+				SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
+			}
 			setNotToOverrideBuiltinTokens();
 			unmodifyAllBuiltinTokens();
 			setRadiansMode();
@@ -1217,7 +1295,7 @@ namespace org.mariuszgromada.math.mxparser {
 			enableAttemptToFixExpStrMode();
 			enableSelectBestMatchingLanguage();
 			enableSpecialCases();
-			optionsChangesetNumber++;
+			incrementOptionsChangesetNumber();
 		}
 		/// <summary>Returns token type description.</summary>
 		/// <param name="tokenTypeId">Token type id</param>

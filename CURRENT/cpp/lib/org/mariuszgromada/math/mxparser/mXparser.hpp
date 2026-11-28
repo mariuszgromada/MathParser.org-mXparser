@@ -832,6 +832,43 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		static int getMaxAllowedRecursionDepth();
 
+		/**
+		 * \brief Sets the maximum nesting depth checked before validating expression syntax.
+		 * Opening parentheses inside bracketed unit names also count toward this limit.
+		 * \param maxAllowedSyntaxNestingDepth Depth from 1 to 256, inclusive. Values outside this range have no effect.
+		 * \since 6.2.0
+		 */
+		static void setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth);
+		/** \brief Restores the default expression syntax nesting depth limit (256). \since 6.2.0 */
+		static void setDefaultMaxAllowedSyntaxNestingDepth();
+		/** \brief Returns the maximum nesting depth used for expression syntax validation. \since 6.2.0 */
+		static int getMaxAllowedSyntaxNestingDepth();
+
+		/**
+		 * \brief Sets the maximum depth of recursive syntax validation of user definitions.
+		 * Already validated definitions can be reused without descending into them.
+		 * \param maxAllowedSyntaxDependencyDepth Depth from 1 to 256, inclusive. Values outside this range have no effect.
+		 * \since 6.2.0
+		 */
+		static void setMaxAllowedSyntaxDependencyDepth(int maxAllowedSyntaxDependencyDepth);
+		/** \brief Restores the default syntax dependency depth limit (256). \since 6.2.0 */
+		static void setDefaultMaxAllowedSyntaxDependencyDepth();
+		/** \brief Returns the maximum depth of recursive syntax validation of user definitions. \since 6.2.0 */
+		static int getMaxAllowedSyntaxDependencyDepth();
+
+		/**
+		 * \brief Sets the size of the reusable buffer for short expressions during syntax validation.
+		 * This option only affects buffer selection.
+		 * \param shortSyntaxBufferSize Size from 1 to 4096, inclusive, including one slot for EOF.
+		 * Values outside this range have no effect.
+		 * \since 6.2.0
+		 */
+		static void setShortSyntaxBufferSize(int shortSyntaxBufferSize);
+		/** \brief Restores the default short syntax buffer size (256). \since 6.2.0 */
+		static void setDefaultShortSyntaxBufferSize();
+		/** \brief Returns the size of the reusable short expression syntax buffer. \since 6.2.0 */
+		static int getShortSyntaxBufferSize();
+
 		// ***********************************************************
 
 		/**
@@ -2389,6 +2426,13 @@ namespace org::mariuszgromada::math::mxparser {
 		 * g->addDefinitions(f);
 		 */
 		static int MAX_RECURSION_CALLS;
+		static constexpr int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
+		static constexpr int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
+		static constexpr int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
+		static constexpr int MAX_SHORT_SYNTAX_BUFFER_SIZE = 4096;
+		static std::atomic<int> MAX_SYNTAX_NESTING_DEPTH;
+		static std::atomic<int> MAX_SYNTAX_DEPENDENCY_DEPTH;
+		static std::atomic<int> SHORT_SYNTAX_BUFFER_SIZE;
 		/**
 		 * \brief The maximum error message length in expression
 		 */
@@ -2443,7 +2487,8 @@ namespace org::mariuszgromada::math::mxparser {
 		/**
 		 * \brief Options changeset
 		 */
-		static int optionsChangesetNumber;
+		static std::atomic<int> optionsChangesetNumber;
+		static void incrementOptionsChangesetNumber();
 		/**
 		 * \brief Indicator whether to call cancel current calculation
 		 */

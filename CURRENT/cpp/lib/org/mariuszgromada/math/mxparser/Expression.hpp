@@ -250,7 +250,8 @@ namespace org::mariuszgromada::math::mxparser {
 		static constexpr int SYNTAX_CHECK_ERROR = 1;
 		static constexpr int SYNTAX_CHECK_DEPTH_ERROR = 2;
 		int checkDependencySyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId,
-		                                     int dependencyDepth);
+		                                     int dependencyDepth, int currentOptionsChangesetNumber,
+		                                     int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 
 		// ***********************************************************
 		// ****************** CONSTRUCTORS HELPERS *******************
@@ -2854,6 +2855,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		static bool checkIfUnknownToken(const FunctionParameterPtr &param);
 		bool syntaxIsAlreadyCheckedNorErrors();
+		bool syntaxIsAlreadyCheckedNorErrors(int currentOptionsChangesetNumber);
 		void registerFinalSyntaxAlreadyCheckedNorErrors(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntaxFunctionWithBodyExtNoErrors(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntaxExpressionStringIsEmpty(const StringPtr &recursionInfoLevel);
@@ -2870,16 +2872,19 @@ namespace org::mariuszgromada::math::mxparser {
 		bool checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel);
 		int checkPartialSyntaxUserDefinedArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
-		                                           SyntaxParameterCounts *counts, int dependencyDepth);
+		                                           SyntaxParameterCounts *counts, int dependencyDepth,
+		                                           int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 		int checkPartialSyntaxUserDefinedRecursiveArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                                    const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
-		                                                    SyntaxParameterCounts *counts, int dependencyDepth);
+		                                                    SyntaxParameterCounts *counts, int dependencyDepth,
+		                                                    int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 		bool checkPartialSyntaxInvalidToken(const StringPtr &recursionInfoLevel, const TokenPtr &token,
 		                                    SyntaxTokenInfo &tokenInfo,
 		                                    const StackPtr<SyntaxStackElementPtr> &syntaxStack);
 		int checkPartialSyntaxUserDefinedFunction(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
-		                                           SyntaxParameterCounts *counts, int dependencyDepth);
+		                                           SyntaxParameterCounts *counts, int dependencyDepth,
+		                                           int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 		bool checkPartialSyntaxBuiltinConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                       const TokenPtr &token, SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts);
 		bool checkPartialSyntaxUserDefinedConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
@@ -2926,7 +2931,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		int checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth);
+		int checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth,
+		                int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 
 		// ***********************************************************
 
@@ -3091,7 +3097,7 @@ namespace org::mariuszgromada::math::mxparser {
 				,NVP(expressionWasModified)
 				,NVP(internalClone)
 				,NVP(verboseMode)
-			), retainWeakDefinitionOwners()
+			), optionsChangesetNumber = -1; retainWeakDefinitionOwners()
 		);
 
 	public:

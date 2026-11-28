@@ -221,6 +221,7 @@ using System.Text;
 using System.Globalization;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using System.Runtime.Serialization;
 
 using org.mariuszgromada.math.mxparser;
 using org.mariuszgromada.math.mxparser.mathcollection;
@@ -254,6 +255,12 @@ namespace org.mariuszgromada.math.mxparser {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true), Serializable]
 	public class Expression : PrimitiveElement {
+		[OnDeserialized]
+		private void onDeserialized(StreamingContext context) {
+			// The cached options version belongs to the process that validated the expression.
+			optionsChangesetNumber = -1;
+		}
+
 		[NonSerialized]
 		private int activeCancelId = 0;
 
@@ -3887,7 +3894,7 @@ namespace org.mariuszgromada.math.mxparser {
                 registerFinalSyntaxExpressionStringIsEmpty(StringInvariant.EMPTY);
                 return syntax;
 			}
-			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned);
+			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned, mXparser.MAX_SYNTAX_NESTING_DEPTH);
 			if (validation == null) {
 				syntax = SYNTAX_ERROR;
                 registerSyntaxDepthError(StringInvariant.EMPTY);
@@ -3903,17 +3910,12 @@ namespace org.mariuszgromada.math.mxparser {
                 syntax == NO_SYNTAX_ERRORS ? StringModel.STRING_RESOURCES.NO_ERRORS_DETECTED : StringModel.STRING_RESOURCES.ERRORS_HAVE_BEEN_FOUND);
             return syntax;
 		}
-		private const int MAX_SYNTAX_NESTING_DEPTH = 256;
-		private const int MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 		private const int SYNTAX_CHECK_OK = 0;
 		private const int SYNTAX_CHECK_ERROR = 1;
 		private const int SYNTAX_CHECK_DEPTH_ERROR = 2;
-		private const int SHORT_SYNTAX_BUFFER_SIZE = 256;
 
-		private static bool syntaxNestingTooDeep(String text) {
+		private static bool syntaxNestingTooDeep(String text, int maxSyntaxNestingDepth) {
 			int length = text.Length;
-			// Short input cannot contain enough opening parentheses to reach the limit.
-			if (length <= MAX_SYNTAX_NESTING_DEPTH) return false;
 			int depth = 0;
 			bool insideUnit = false;
 			for (int i = 0; i < length; i++) {
@@ -3925,7 +3927,7 @@ namespace org.mariuszgromada.math.mxparser {
 						i += 2;
 						continue;
 					}
-					if (++depth > MAX_SYNTAX_NESTING_DEPTH) return true;
+					if (++depth > maxSyntaxNestingDepth) return true;
 				} else if (character == ')' && !insideUnit && depth > 0) depth--;
 			}
 			return false;
@@ -3940,12 +3942,14 @@ namespace org.mariuszgromada.math.mxparser {
 			private readonly syntaxchecker.SyntaxCheckerTokenManager tokenManager;
 			private readonly syntaxchecker.SyntaxChecker parser;
 			private readonly WeakReference cachedReference;
+			internal readonly int shortSyntaxBufferSize;
 			internal String acceptedText;
 
-			internal GrammarValidation(String text, bool shortInput) {
+			internal GrammarValidation(String text, int shortSyntaxBufferSize) {
+				this.shortSyntaxBufferSize = shortSyntaxBufferSize;
 				TextReader reader = createGrammarReader(text);
-				if (shortInput) {
-					shortStream = new syntaxchecker.SimpleCharStream(reader, 1, 1, SHORT_SYNTAX_BUFFER_SIZE);
+				if (shortSyntaxBufferSize > 0) {
+					shortStream = new syntaxchecker.SimpleCharStream(reader, 1, 1, shortSyntaxBufferSize);
 					tokenManager = new syntaxchecker.SyntaxCheckerTokenManager(shortStream);
 					parser = new syntaxchecker.SyntaxChecker(tokenManager);
 					cachedReference = new WeakReference(this);
@@ -3959,7 +3963,7 @@ namespace org.mariuszgromada.math.mxparser {
 
 			internal void reset(String text) {
 				acceptedText = null;
-				shortStream.ReInitForExpression(createGrammarReader(text), SHORT_SYNTAX_BUFFER_SIZE);
+				shortStream.ReInitForExpression(createGrammarReader(text), shortSyntaxBufferSize);
 				tokenManager.ReInit(shortStream);
 				parser.ReInit(tokenManager);
 			}
@@ -3983,20 +3987,20 @@ namespace org.mariuszgromada.math.mxparser {
 			return new StringReader(text);
 		}
 
-		private static GrammarValidation prepareGrammarValidation(String text) {
+		private static GrammarValidation prepareGrammarValidation(String text, int maxSyntaxNestingDepth) {
+			int length = text.Length;
+			// Short input cannot contain enough opening parentheses to exceed the limit.
+			if (length > maxSyntaxNestingDepth && syntaxNestingTooDeep(text, maxSyntaxNestingDepth)) return null;
+			int shortSyntaxBufferSize = mXparser.SHORT_SYNTAX_BUFFER_SIZE;
 			// Leave one slot free for EOF; larger inputs keep the normal growable stream.
-			if (text.Length >= SHORT_SYNTAX_BUFFER_SIZE) return prepareLongGrammarValidation(text);
+			if (length >= shortSyntaxBufferSize) return new GrammarValidation(text, 0);
 			WeakReference reference = grammarValidation;
 			GrammarValidation validation = reference == null ? null : (GrammarValidation)reference.Target;
-			if (validation == null) return new GrammarValidation(text, true);
+			if (validation == null || validation.shortSyntaxBufferSize != shortSyntaxBufferSize)
+				return new GrammarValidation(text, shortSyntaxBufferSize);
 			grammarValidation = null;
 			if (!text.Equals(validation.acceptedText, StringComparison.Ordinal)) validation.reset(text);
 			return validation;
-		}
-
-		private static GrammarValidation prepareLongGrammarValidation(String text) {
-			if (syntaxNestingTooDeep(text)) return null;
-			return new GrammarValidation(text, false);
 		}
 
 		/// <summary>Cleans blanks and other cases like "++', "+-", "-+"", "--"</summary>
@@ -4006,7 +4010,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Checks syntax of the expression string.</summary>
 		/// <returns>true if syntax is ok</returns>
 		public bool checkSyntax() {
-			return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false, 0) == SYNTAX_CHECK_OK;
+			return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false, 0,
+				mXparser.optionsChangesetNumber, mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
 		}
 		/// <summary>Checks syntax of the calculus parameter</summary>
 		/// <returns>true if syntax is ok</returns>
@@ -4042,7 +4047,11 @@ namespace org.mariuszgromada.math.mxparser {
         // ======================================================
         // Syntax checking logic
         private bool syntaxIsAlreadyCheckedNorErrors() {
-            return !expressionWasModified && syntaxStatus == NO_SYNTAX_ERRORS && optionsChangesetNumber == mXparser.optionsChangesetNumber;
+            return !expressionWasModified && syntaxStatus == NO_SYNTAX_ERRORS
+                && optionsChangesetNumber == mXparser.optionsChangesetNumber;
+        }
+        private bool syntaxIsAlreadyCheckedNorErrors(int currentOptionsChangesetNumber) {
+            return !expressionWasModified && syntaxStatus == NO_SYNTAX_ERRORS && optionsChangesetNumber == currentOptionsChangesetNumber;
         }
 		private void registerFinalSyntaxAlreadyCheckedNorErrors(String recursionInfoLevel) {
 			errorMessage = StringModel.startErrorMassage(recursionInfoLevel, StringModel.STRING_RESOURCES.ALREADY_CHECKED_NO_ERRORS);
@@ -4186,7 +4195,8 @@ namespace org.mariuszgromada.math.mxparser {
 				return formatted;
 			}
 		}
-		private int checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
+		private int checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
+				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != Argument.TYPE_ID)
 				return SYNTAX_CHECK_OK;
 
@@ -4209,14 +4219,16 @@ namespace org.mariuszgromada.math.mxparser {
 
 			if (arg.argumentExpression != this && !arg.argumentExpression.recursionCallPending) {
 				String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, arg.argumentExpression.expressionString);
-				int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1);
+				int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
+						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 				return syntaxRec;
 			}
 
 			return SYNTAX_CHECK_OK;
 		}
-		private int checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
+		private int checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
+				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != RecursiveArgument.TYPE_ID_RECURSIVE)
 				return SYNTAX_CHECK_OK;
 
@@ -4230,7 +4242,8 @@ namespace org.mariuszgromada.math.mxparser {
 
 			if ( (arg.argumentExpression != this) && !arg.argumentExpression.recursionCallPending) {
 				String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, arg.argumentExpression.expressionString);
-				int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1);
+				int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
+						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 				return syntaxRec;
 			}
@@ -4259,7 +4272,8 @@ namespace org.mariuszgromada.math.mxparser {
 
 			return NO_SYNTAX_ERRORS;
 		}
-		private int checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
+		private int checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
+				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != Function.TYPE_ID)
 				return SYNTAX_CHECK_OK;
 
@@ -4284,9 +4298,11 @@ namespace org.mariuszgromada.math.mxparser {
 				String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, fun.functionExpression.expressionString);
 
 				if (fun.getFunctionBodyType() == Function.BODY_RUNTIME)
-					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1);
+					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
+							currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				else
-					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, true, activeCancelId, dependencyDepth + 1);
+					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, true, activeCancelId, dependencyDepth + 1,
+							currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 
 				if (fun.isVariadic)
 					errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION, tokenInfoMessage, fun.functionExpression.errorMessage);
@@ -4529,16 +4545,17 @@ namespace org.mariuszgromada.math.mxparser {
         /// <summary>Checking the syntax (recursively).</summary>
         /// <returns>Flags identifying syntax failures, or zero on success.</returns>
         /// <remarks><para>Parameter <c>recursionInfoLevel</c>: string representing the recursion level.</para></remarks>
-        private int checkSyntax(String recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth) {
-			if (syntaxIsAlreadyCheckedNorErrors()) {
+        private int checkSyntax(String recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth,
+                int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+			if (syntaxIsAlreadyCheckedNorErrors(currentOptionsChangesetNumber)) {
                 registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
                 return SYNTAX_CHECK_OK;
 			}
-			if (dependencyDepth > MAX_SYNTAX_DEPENDENCY_DEPTH && !functionWithBodyExt) {
+			if (dependencyDepth > maxSyntaxDependencyDepth && !functionWithBodyExt) {
 				errorMessage = StringModel.startErrorMassage(recursionInfoLevel, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 				return SYNTAX_CHECK_DEPTH_ERROR;
 			}
-			optionsChangesetNumber = mXparser.optionsChangesetNumber;
+			optionsChangesetNumber = currentOptionsChangesetNumber;
 			if (functionWithBodyExt) {
 				registerFinalSyntaxFunctionWithBodyExtNoErrors(recursionInfoLevel);
 				return SYNTAX_CHECK_OK;
@@ -4551,7 +4568,7 @@ namespace org.mariuszgromada.math.mxparser {
 				registerFinalSyntaxExpressionStringIsEmpty(recursionInfoLevel);
 				return SYNTAX_CHECK_ERROR;
 			}
-			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned);
+			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned, maxSyntaxNestingDepth);
 			if (validation == null) {
 				registerSyntaxDepthError(recursionInfoLevel);
 				registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
@@ -4573,10 +4590,13 @@ namespace org.mariuszgromada.math.mxparser {
 					Token token = initialTokens[tokenIndex];
 					tokenInfo.reset(token.tokenStr, tokenIndex);
 
-                    dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth);
-                    dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth);
+                    dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
+                            currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+                    dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
+                            currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
                     syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
-                    dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth);
+                    dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
+                            currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 					syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 					syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 					syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
@@ -7280,13 +7300,18 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 	
 		private bool checkSyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId) {
-			return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0) == SYNTAX_CHECK_OK;
+			return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0,
+					mXparser.optionsChangesetNumber, mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
 		}
 
-		private int checkDependencySyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId, int dependencyDepth) {
+		private int checkDependencySyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId, int dependencyDepth,
+				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			int previousCancelId = activeCancelId;
 			activeCancelId = cancelId;
-			try { return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth); }
+			try {
+				return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth,
+						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+			}
 			finally { activeCancelId = previousCancelId; }
 		}
 
