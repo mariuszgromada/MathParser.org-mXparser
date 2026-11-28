@@ -7510,12 +7510,6 @@ export interface mXparserStatics {
     "setDefaultShortSyntaxBufferSize"(): void;
     "getShortSyntaxBufferSize"(): number;
 
-    /** Sets the maximum rounded order for the dern expression operator, from 1 to 10. */
-    "setMaxAllowedDerivativeOrder"(maxAllowedDerivativeOrder: number): void;
-    /** Restores the dern expression operator's maximum order to 10. */
-    "setDefaultMaxAllowedDerivativeOrder"(): void;
-    "getMaxAllowedDerivativeOrder"(): number;
-
     /**
      * Set mXparser to operate in radians mode for trigonometric functions
      */

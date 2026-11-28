@@ -2602,7 +2602,7 @@ namespace org::mariuszgromada::math::mxparser {
 		ExpressionPtr nExp = new_ExpressionFromParent(nParam->paramStr, nParam->tokens, argumentsList, functionsList,
 		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double n = Math::round(nExp->calculateWithCancel(activeCancelId));
-		if (n > mXparser::MAX_DERIVATIVE_ORDER.load(std::memory_order_relaxed)) {
+		if (n > mXparser::DEFAULT_MAX_DERIVATIVE_ORDER) {
 			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->DERIVATIVE_ORDER_LIMIT_EXCEEDED);
 			calcSetDecreaseRemove(pos, Double::NaN);
 			clearParamArgument(x);

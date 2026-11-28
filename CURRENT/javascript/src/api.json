@@ -22968,62 +22968,6 @@
           "line": 956,
           "language": "csharp"
         }
-      ],
-      "mXparser|setMaxAllowedDerivativeOrder|static": [
-        {
-          "parameters": [
-            {
-              "kind": "int"
-            }
-          ],
-          "variadic": false,
-          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
-          "line": 1066,
-          "language": "java"
-        },
-        {
-          "parameters": [
-            {
-              "kind": "int"
-            }
-          ],
-          "variadic": false,
-          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
-          "line": 965,
-          "language": "csharp"
-        }
-      ],
-      "mXparser|setDefaultMaxAllowedDerivativeOrder|static": [
-        {
-          "parameters": [],
-          "variadic": false,
-          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
-          "line": 1075,
-          "language": "java"
-        },
-        {
-          "parameters": [],
-          "variadic": false,
-          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
-          "line": 971,
-          "language": "csharp"
-        }
-      ],
-      "mXparser|getMaxAllowedDerivativeOrder|static": [
-        {
-          "parameters": [],
-          "variadic": false,
-          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
-          "line": 1084,
-          "language": "java"
-        },
-        {
-          "parameters": [],
-          "variadic": false,
-          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
-          "line": 977,
-          "language": "csharp"
-        }
       ]
     },
     "constructors": {
@@ -25361,16 +25305,6 @@
         "api_C1_10189"
       ],
       "policy": "Direct public Java/C#/C++ settings on mXparser. WASM uses the verified native settings without JS state."
-    },
-    "derivative_order_review": {
-      "native_cpp_snapshot": "29f74230b18e2ae0c46b545e0c027cf73ad07f38a8997bcebd70c901b079910f",
-      "added_public_members": 3,
-      "exports": [
-        "api_C1_10190",
-        "api_C1_10191",
-        "api_C1_10192"
-      ],
-      "policy": "Direct native settings on mXparser for the dern expression operator."
     }
   },
   "parse_exception_arrays": true,
@@ -105938,54 +105872,6 @@
         "C1-10189"
       ],
       "export": "api_C1_10189"
-    },
-    {
-      "owner": "mXparser",
-      "name": "setMaxAllowedDerivativeOrder",
-      "kind": "method",
-      "static": true,
-      "parameters": [
-        {
-          "kind": "int",
-          "native": "int"
-        }
-      ],
-      "result": {
-        "kind": "void"
-      },
-      "native_ids": [
-        "C1-10190"
-      ],
-      "export": "api_C1_10190"
-    },
-    {
-      "owner": "mXparser",
-      "name": "setDefaultMaxAllowedDerivativeOrder",
-      "kind": "method",
-      "static": true,
-      "parameters": [],
-      "result": {
-        "kind": "void"
-      },
-      "native_ids": [
-        "C1-10191"
-      ],
-      "export": "api_C1_10191"
-    },
-    {
-      "owner": "mXparser",
-      "name": "getMaxAllowedDerivativeOrder",
-      "kind": "method",
-      "static": true,
-      "parameters": [],
-      "result": {
-        "kind": "int",
-        "native": "int"
-      },
-      "native_ids": [
-        "C1-10192"
-      ],
-      "export": "api_C1_10192"
     }
   ]
 }

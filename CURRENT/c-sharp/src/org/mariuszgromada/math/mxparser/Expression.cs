@@ -3525,7 +3525,7 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			double n = Math.Round(nExp.calculateWithCancel(activeCancelId));
-			if (n > mXparser.MAX_DERIVATIVE_ORDER) {
+			if (n > mXparser.DEFAULT_MAX_DERIVATIVE_ORDER) {
 				registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
 				calcSetDecreaseRemove(pos, Double.NaN);
 				clearParamArgument(x);

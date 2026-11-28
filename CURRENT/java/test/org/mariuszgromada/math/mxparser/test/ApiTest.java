@@ -15663,17 +15663,14 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiStart(533, testDescr);
 
         Argument x = new Argument("x", 2);
-        Argument order = new Argument("order", 2.6);
+        Argument order = new Argument("order", 10.4);
         Expression expression = new Expression("dern(1, order, x)", order, x);
         Expression constant = new Expression("1", x);
         StringResources saved = StringModel.getStringResources();
         StringModel.setStringResources(StringResources.languagePolish());
-        testResult = mXparser.getMaxAllowedDerivativeOrder() == 10 && expression.calculate() == 0;
+        testResult = expression.calculate() == 0;
         String previousDiagnostic = expression.getErrorMessage();
-        mXparser.setMaxAllowedDerivativeOrder(2);
-        mXparser.setMaxAllowedDerivativeOrder(0);
-        mXparser.setMaxAllowedDerivativeOrder(11);
-        testResult &= mXparser.getMaxAllowedDerivativeOrder() == 2;
+        order.setArgumentValue(10.6);
         testResult &= Double.isNaN(expression.calculate()) && expression.getSyntaxStatus() && x.getArgumentValue() == 2;
         testResult &= expression.getErrorMessage().startsWith(previousDiagnostic)
                 && expression.getErrorMessage().contains("Rząd pochodnej przekracza dopuszczalne maksimum.");
@@ -15682,11 +15679,6 @@ public final class ApiTest {
         testResult &= Calculus.derivativeNth(constant, 2, x, 0, Calculus.RIGHT_DERIVATIVE, 1e-8, 2) == 0;
         testResult &= Calculus.derivativeNth(constant, 3, x, 0, Calculus.RIGHT_DERIVATIVE, 1e-8, 2) == 0;
         testResult &= Calculus.integralTrapezoid(constant, x, 0, 1, 1e-8, 31) == 1;
-        mXparser.setDefaultMaxAllowedDerivativeOrder();
-        testResult &= mXparser.getMaxAllowedDerivativeOrder() == 10;
-        mXparser.setMaxAllowedDerivativeOrder(2);
-        mXparser.setDefaultOptions();
-        testResult &= mXparser.getMaxAllowedDerivativeOrder() == 10;
         StringModel.setStringResources(saved);
 
         TestCommonTools.consolePrintTestApiEnd(testResult);

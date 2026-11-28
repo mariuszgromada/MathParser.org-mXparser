@@ -12114,17 +12114,14 @@ TEST_CASE("testApi0533", "[API]") {
     TestCommonTools::consolePrintTestApiStart(533, testDescr);
 
     ArgumentPtr x = new_Argument(UTF("x"), 2.0);
-    ArgumentPtr order = new_Argument(UTF("order"), 2.6);
+    ArgumentPtr order = new_Argument(UTF("order"), 10.4);
     ExpressionPtr expression = new_Expression(UTF("dern(1, order, x)"), order, x);
     ExpressionPtr constant = new_Expression(UTF("1"), x);
     StringResourcesPtr saved = StringModel::getStringResources();
     StringModel::setStringResources(StringResources::languagePolish());
-    testResult = mXparser::getMaxAllowedDerivativeOrder() == 10 && expression->calculate() == 0;
+    testResult = expression->calculate() == 0;
     StringPtr previousDiagnostic = S(*expression->getErrorMessage());
-    mXparser::setMaxAllowedDerivativeOrder(2);
-    mXparser::setMaxAllowedDerivativeOrder(0);
-    mXparser::setMaxAllowedDerivativeOrder(11);
-    testResult &= mXparser::getMaxAllowedDerivativeOrder() == 2;
+    order->setArgumentValue(10.6);
     testResult &= Double::isNaN(expression->calculate()) && expression->getSyntaxStatus() && x->getArgumentValue() == 2;
     testResult &= StringUtils::startsWith(expression->getErrorMessage(), previousDiagnostic)
             && StringUtils::contains(expression->getErrorMessage(), UTF("Rząd pochodnej przekracza dopuszczalne maksimum."));
@@ -12133,11 +12130,6 @@ TEST_CASE("testApi0533", "[API]") {
     testResult &= Calculus::derivativeNth(constant, 2, x, 0, Calculus::RIGHT_DERIVATIVE, 1e-8, 2) == 0;
     testResult &= Calculus::derivativeNth(constant, 3, x, 0, Calculus::RIGHT_DERIVATIVE, 1e-8, 2) == 0;
     testResult &= Calculus::integralTrapezoid(constant, x, 0, 1, 1e-8, 31) == 1;
-    mXparser::setDefaultMaxAllowedDerivativeOrder();
-    testResult &= mXparser::getMaxAllowedDerivativeOrder() == 10;
-    mXparser::setMaxAllowedDerivativeOrder(2);
-    mXparser::setDefaultOptions();
-    testResult &= mXparser::getMaxAllowedDerivativeOrder() == 10;
     StringModel::setStringResources(saved);
 
     TestCommonTools::consolePrintTestApiEnd(testResult);

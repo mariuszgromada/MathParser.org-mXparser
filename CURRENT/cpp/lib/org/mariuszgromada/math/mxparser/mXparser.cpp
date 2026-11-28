@@ -343,7 +343,6 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_NESTING_DEPTH{DEFAULT_MAX_SYNTAX_NESTING_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
-	API_VISIBLE std::atomic<int> mXparser::MAX_DERIVATIVE_ORDER{DEFAULT_MAX_DERIVATIVE_ORDER};
 	API_VISIBLE bool mXparser::degreesMode = false;
 	API_VISIBLE bool mXparser::impliedMultiplicationMode = true;
 	API_VISIBLE bool mXparser::unicodeKeyWordsEnabled = true;
@@ -721,16 +720,6 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int mXparser::getShortSyntaxBufferSize() {
 		return SHORT_SYNTAX_BUFFER_SIZE.load(std::memory_order_relaxed);
 	}
-	API_VISIBLE void mXparser::setMaxAllowedDerivativeOrder(int maxAllowedDerivativeOrder) {
-		if (maxAllowedDerivativeOrder < 1 || maxAllowedDerivativeOrder > DEFAULT_MAX_DERIVATIVE_ORDER) return;
-		MAX_DERIVATIVE_ORDER.store(maxAllowedDerivativeOrder, std::memory_order_relaxed);
-	}
-	API_VISIBLE void mXparser::setDefaultMaxAllowedDerivativeOrder() {
-		setMaxAllowedDerivativeOrder(DEFAULT_MAX_DERIVATIVE_ORDER);
-	}
-	API_VISIBLE int mXparser::getMaxAllowedDerivativeOrder() {
-		return MAX_DERIVATIVE_ORDER.load(std::memory_order_relaxed);
-	}
 
 	API_VISIBLE void mXparser::setRadiansMode() {
 		degreesMode = false;
@@ -949,7 +938,6 @@ namespace org::mariuszgromada::math::mxparser {
 			MAX_SYNTAX_DEPENDENCY_DEPTH.store(DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH, std::memory_order_relaxed);
 			SHORT_SYNTAX_BUFFER_SIZE.store(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE, std::memory_order_relaxed);
 		}
-		MAX_DERIVATIVE_ORDER.store(DEFAULT_MAX_DERIVATIVE_ORDER, std::memory_order_relaxed);
 		{
 			std::lock_guard<std::mutex> lock(builtinTokensLock());
 			const BuiltinTokensConfigPtr &current = builtinTokensConfig();

@@ -323,22 +323,20 @@ try {
     eq(settings.getMaxAllowedSyntaxNestingDepth(), 256);
     eq(settings.getMaxAllowedSyntaxDependencyDepth(), 256);
     eq(settings.getShortSyntaxBufferSize(), 256);
-    current = 'global numerical derivative order';
+    current = 'internal numerical derivative order limit';
+    for (const name of ['DEFAULT_MAX_DERIVATIVE_ORDER', 'setMaxAllowedDerivativeOrder',
+        'setDefaultMaxAllowedDerivativeOrder', 'getMaxAllowedDerivativeOrder']) eq(name in settings, false);
     const argument = keep(new mx.Argument('x', 2));
-    const order = keep(new mx.Argument('order', 2.6));
+    const order = keep(new mx.Argument('order', 10.4));
     const derivative = keep(new mx.Expression('dern(1, order, x)', order, argument));
     const constant = keep(new mx.Expression('1', argument));
     const savedResources = keep(mx.StringModel.getStringResources());
     const polish = keep(mx.StringResources.languagePolish());
     try {
         mx.StringModel.setStringResources(polish);
-        eq(settings.getMaxAllowedDerivativeOrder(), 10);
         eq(derivative.calculate(), 0);
         const previousDiagnostic = derivative.getErrorMessage();
-        settings.setMaxAllowedDerivativeOrder(2);
-        settings.setMaxAllowedDerivativeOrder(0);
-        settings.setMaxAllowedDerivativeOrder(11);
-        eq(settings.getMaxAllowedDerivativeOrder(), 2);
+        order.setArgumentValue(10.6);
         eq(derivative.calculate(), NaN);
         eq(derivative.getSyntaxStatus(), true);
         eq(argument.getArgumentValue(), 2);
@@ -349,14 +347,7 @@ try {
         eq(mx.Calculus.derivativeNth(constant, 2, argument, 0, mx.Calculus.RIGHT_DERIVATIVE, 1e-8, 2), 0);
         eq(mx.Calculus.derivativeNth(constant, 3, argument, 0, mx.Calculus.RIGHT_DERIVATIVE, 1e-8, 2), 0);
         eq(mx.Calculus.integralTrapezoid(constant, argument, 0, 1, 1e-8, 31), 1);
-        settings.setDefaultMaxAllowedDerivativeOrder();
-        eq(settings.getMaxAllowedDerivativeOrder(), 10);
-        settings.setMaxAllowedDerivativeOrder(2);
-        settings.setDefaultOptions();
-        eq(settings.getMaxAllowedDerivativeOrder(), 10);
-        reject(() => settings.setMaxAllowedDerivativeOrder('2'));
     } finally {
-        settings.setDefaultOptions();
         mx.StringModel.setStringResources(savedResources);
     }
     current = 'public core and managed overloads';

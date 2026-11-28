@@ -414,7 +414,6 @@ namespace org.mariuszgromada.math.mxparser {
 		internal volatile static int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 		internal volatile static int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 		internal const int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
-		internal volatile static int MAX_DERIVATIVE_ORDER = DEFAULT_MAX_DERIVATIVE_ORDER;
 		private static readonly object syntaxOptionsLock = new object();
 		/// <summary>The maximum error message length in expression</summary>
 		internal const int ERROR_MESSAGE_MAXIMUM_LENGTH = 10000;
@@ -994,25 +993,6 @@ namespace org.mariuszgromada.math.mxparser {
 		public static int getShortSyntaxBufferSize() {
 			return SHORT_SYNTAX_BUFFER_SIZE;
 		}
-		/// <summary>Sets the maximum rounded order for the <c>dern</c> expression operator.</summary>
-		/// <param name="maxAllowedDerivativeOrder">Order from 1 to 10, inclusive.
-		/// Values outside this range have no effect.</param>
-		/// <remarks><para>Since: 6.2.0</para></remarks>
-		public static void setMaxAllowedDerivativeOrder(int maxAllowedDerivativeOrder) {
-			if (maxAllowedDerivativeOrder < 1 || maxAllowedDerivativeOrder > DEFAULT_MAX_DERIVATIVE_ORDER) return;
-			MAX_DERIVATIVE_ORDER = maxAllowedDerivativeOrder;
-		}
-		/// <summary>Restores the default maximum order for the <c>dern</c> operator (10).</summary>
-		/// <remarks><para>Since: 6.2.0</para></remarks>
-		public static void setDefaultMaxAllowedDerivativeOrder() {
-			setMaxAllowedDerivativeOrder(DEFAULT_MAX_DERIVATIVE_ORDER);
-		}
-		/// <summary>Returns the maximum rounded order for the <c>dern</c> expression operator.</summary>
-		/// <returns>Maximum numerical derivative order</returns>
-		/// <remarks><para>Since: 6.2.0</para></remarks>
-		public static int getMaxAllowedDerivativeOrder() {
-			return MAX_DERIVATIVE_ORDER;
-		}
 		/// <summary>Set mXparser to operate in radians mode for
 		/// trigonometric functions</summary>
 		public static void setRadiansMode() {
@@ -1328,7 +1308,6 @@ namespace org.mariuszgromada.math.mxparser {
 				MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 				SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 			}
-			MAX_DERIVATIVE_ORDER = DEFAULT_MAX_DERIVATIVE_ORDER;
 			lock (builtinTokensLock) {
 				BuiltinTokensConfig current = builtinTokensConfig;
 				publishBuiltinTokensConfig(current.tokensToRemove, new List<TokenModification>().AsReadOnly(), false);

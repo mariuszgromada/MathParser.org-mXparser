@@ -349,7 +349,6 @@ public final class mXparser {
 	static volatile int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 	static volatile int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 	static final int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
-	static volatile int MAX_DERIVATIVE_ORDER = DEFAULT_MAX_DERIVATIVE_ORDER;
 	/**
 	 * The maximum error message length in expression
 	 */
@@ -1085,34 +1084,6 @@ public final class mXparser {
 		return SHORT_SYNTAX_BUFFER_SIZE;
 	}
 	/**
-	 * Sets the maximum rounded order for the {@code dern} expression operator.
-	 *
-	 * @param maxAllowedDerivativeOrder order from 1 to 10, inclusive.
-	 *                                  Values outside this range have no effect.
-	 * @since 6.2.0
-	 */
-	public static void setMaxAllowedDerivativeOrder(int maxAllowedDerivativeOrder) {
-		if (maxAllowedDerivativeOrder < 1 || maxAllowedDerivativeOrder > DEFAULT_MAX_DERIVATIVE_ORDER) return;
-		MAX_DERIVATIVE_ORDER = maxAllowedDerivativeOrder;
-	}
-	/**
-	 * Restores the default maximum order for the {@code dern} operator (10).
-	 *
-	 * @since 6.2.0
-	 */
-	public static void setDefaultMaxAllowedDerivativeOrder() {
-		setMaxAllowedDerivativeOrder(DEFAULT_MAX_DERIVATIVE_ORDER);
-	}
-	/**
-	 * Returns the maximum rounded order for the {@code dern} expression operator.
-	 *
-	 * @return maximum numerical derivative order
-	 * @since 6.2.0
-	 */
-	public static int getMaxAllowedDerivativeOrder() {
-		return MAX_DERIVATIVE_ORDER;
-	}
-	/**
 	 * Set mXparser to operate in radians mode for
 	 * trigonometric functions
 	 */
@@ -1510,7 +1481,6 @@ public final class mXparser {
 		MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 		MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 		SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
-		MAX_DERIVATIVE_ORDER = DEFAULT_MAX_DERIVATIVE_ORDER;
 		synchronized (builtinTokensLock) {
 			BuiltinTokensConfig current = builtinTokensConfig;
 			publishBuiltinTokensConfig(current.tokensToRemove, Collections.emptyList(), false);
