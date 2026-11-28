@@ -10126,6 +10126,62 @@ public final class SyntaxTest {
         Assertions.assertTrue(testResult, "checkLexSyntax() = " + lex);
     }
 
+    @Test
+    public void testSyn0629() {
+        TestCommonTools.testSynSettingsInit();
+        boolean testResult = false;
+        String expStr = "Syntax nesting limit handles grouping, function calls, units and XOR";
+        TestCommonTools.consolePrintTestSynStart(629, expStr);
+        StringBuilder groups = new StringBuilder();
+        StringBuilder calls = new StringBuilder();
+        StringBuilder closing = new StringBuilder();
+        for (int i = 0; i < 256; i++) {
+            groups.append('(');
+            calls.append("sin(");
+            closing.append(')');
+        }
+        String reason = StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED;
+        Expression e = new Expression("(" + groups + "1" + closing + ")");
+        boolean reg = false;
+        boolean syn = e.checkSyntax();
+        testResult = syn == reg && e.getErrorMessage().contains(reason) && Double.isNaN(e.calculate());
+        testResult &= new Expression(groups + "1" + closing).calculate() == 1;
+        testResult &= new Expression(calls + "1" + closing).checkSyntax();
+        testResult &= new Expression(groups + "1(+)0" + closing).checkLexSyntax();
+        testResult &= new Expression(groups.substring(1) + "[u(]" + closing.substring(1)).checkLexSyntax();
+        String[] rejected = {"sin(" + calls + "1" + closing + ")", groups + "[u(]" + closing,
+                groups + "[u)](1)" + closing, "[u(" + groups};
+        for (String text : rejected) {
+            Expression invalid = new Expression(text);
+            testResult &= !invalid.checkLexSyntax() && invalid.getErrorMessage().contains(reason);
+        }
+        Expression unmatched = new Expression("[u(" + groups.substring(2));
+        testResult &= !unmatched.checkLexSyntax() && !unmatched.getErrorMessage().contains(reason);
+        TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testSyn0630() {
+        TestCommonTools.testSynSettingsInit();
+        boolean testResult = false;
+        String expStr = "Syntax dependency limit preserves reusable definitions";
+        TestCommonTools.consolePrintTestSynStart(630, expStr);
+        Argument argument = new Argument("dep0", "1");
+        for (int i = 1; i < 256; i++)
+            argument = new Argument("dep" + i, argument.getArgumentName(), argument);
+        Function wrapping = new Function("wrapping(x)=x+" + argument.getArgumentName(), argument);
+        wrapping.setParametersNumber(1);
+        Expression e = new Expression("wrapping(1)", wrapping);
+        boolean reg = false;
+        boolean syn = e.checkSyntax();
+        testResult = syn == reg && e.getErrorMessage().contains(StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED);
+        Expression atLimit = new Expression(argument.getArgumentName(), argument);
+        testResult &= atLimit.checkSyntax() && e.checkSyntax();
+        TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
+        Assertions.assertTrue(testResult);
+    }
+
     private static void addSyntaxCorpusDefinitions(Expression e) {
         e.addDefinitions(new Argument("_x", 2), new Argument("alpha_2", 3), new Argument("rate2", 4),
                 new Constant("Offset2", 5), new Function("mix_2(a,b)=a+2*b"),

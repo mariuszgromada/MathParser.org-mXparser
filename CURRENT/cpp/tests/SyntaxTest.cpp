@@ -10176,3 +10176,57 @@ TEST_CASE("testSyn0628", "[Syntax]") {
     INFO("checkLexSyntax() = " << lex);
     CHECK(testResult);
 }
+
+TEST_CASE("testSyn0629", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string expStr = "Syntax nesting limit handles grouping, function calls, units and XOR";
+    TestCommonTools::consolePrintTestSynStart(629, expStr);
+    String groups;
+    String calls;
+    String closing;
+    for (int i = 0; i < 256; i++) {
+        groups += UTF('(');
+        calls += UTF("sin(");
+        closing += UTF(')');
+    }
+    StringPtr reason = StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED;
+    ExpressionPtr e = new_Expression((UTF("(") + groups + UTF("1") + closing + UTF(")")).c_str());
+    bool reg = false;
+    bool syn = e->checkSyntax();
+    testResult = syn == reg && StringUtils::contains(e->getErrorMessage(), reason) && Double::isNaN(e->calculate());
+    testResult &= new_Expression((groups + UTF("1") + closing).c_str())->calculate() == 1;
+    testResult &= new_Expression((calls + UTF("1") + closing).c_str())->checkSyntax();
+    testResult &= new_Expression((groups + UTF("1(+)0") + closing).c_str())->checkLexSyntax();
+    testResult &= new_Expression((groups.substr(1) + UTF("[u(]") + closing.substr(1)).c_str())->checkLexSyntax();
+    const String rejected[] = {UTF("sin(") + calls + UTF("1") + closing + UTF(")"), groups + UTF("[u(]") + closing,
+            groups + UTF("[u)](1)") + closing, UTF("[u(") + groups};
+    for (const String &text : rejected) {
+        ExpressionPtr invalid = new_Expression(text.c_str());
+        testResult &= !invalid->checkLexSyntax() && StringUtils::contains(invalid->getErrorMessage(), reason);
+    }
+    ExpressionPtr unmatched = new_Expression((UTF("[u(") + groups.substr(2)).c_str());
+    testResult &= !unmatched->checkLexSyntax() && !StringUtils::contains(unmatched->getErrorMessage(), reason);
+    TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
+    CHECK(testResult);
+}
+
+TEST_CASE("testSyn0630", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string expStr = "Syntax dependency limit preserves reusable definitions";
+    TestCommonTools::consolePrintTestSynStart(630, expStr);
+    ArgumentPtr argument = new_Argument(UTF("dep0"), UTF("1"));
+    for (int i = 1; i < 256; i++)
+        argument = new_Argument((UTF("dep") + std::to_wstring(i)).c_str(), argument->getArgumentName()->c_str(), argument);
+    FunctionPtr wrapping = new_Function(S(UTF("wrapping(x)=x+") + *argument->getArgumentName()), argument);
+    wrapping->setParametersNumber(1);
+    ExpressionPtr e = new_Expression(UTF("wrapping(1)"), wrapping);
+    bool reg = false;
+    bool syn = e->checkSyntax();
+    testResult = syn == reg && StringUtils::contains(e->getErrorMessage(), StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
+    ExpressionPtr atLimit = new_Expression(argument->getArgumentName()->c_str(), argument);
+    testResult &= atLimit->checkSyntax() && e->checkSyntax();
+    TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
+    CHECK(testResult);
+}

@@ -218,6 +218,7 @@
 
 using System;
 using System.Linq;
+using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using org.mariuszgromada.math.mxparser;
 
@@ -10131,6 +10132,62 @@ namespace org.mariuszgromada.math.mxparser.test {
         testResult = lex == reg && syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assert.IsTrue(testResult, "checkLexSyntax() = " + lex);
+    }
+
+    [TestMethod]
+    public void testSyn0629() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String expStr = "Syntax nesting limit handles grouping, function calls, units and XOR";
+        TestCommonTools.consolePrintTestSynStart(629, expStr);
+        StringBuilder groups = new StringBuilder();
+        StringBuilder calls = new StringBuilder();
+        StringBuilder closing = new StringBuilder();
+        for (int i = 0; i < 256; i++) {
+            groups.Append('(');
+            calls.Append("sin(");
+            closing.Append(')');
+        }
+        String reason = StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED;
+        Expression e = new Expression("(" + groups + "1" + closing + ")");
+        bool reg = false;
+        bool syn = e.checkSyntax();
+        testResult = syn == reg && e.getErrorMessage().Contains(reason) && Double.IsNaN(e.calculate());
+        testResult &= new Expression(groups + "1" + closing).calculate() == 1;
+        testResult &= new Expression(calls + "1" + closing).checkSyntax();
+        testResult &= new Expression(groups + "1(+)0" + closing).checkLexSyntax();
+        testResult &= new Expression(groups.ToString().Substring(1) + "[u(]" + closing.ToString().Substring(1)).checkLexSyntax();
+        String[] rejected = {"sin(" + calls + "1" + closing + ")", groups + "[u(]" + closing,
+                groups + "[u)](1)" + closing, "[u(" + groups};
+        foreach (String text in rejected) {
+            Expression invalid = new Expression(text);
+            testResult &= !invalid.checkLexSyntax() && invalid.getErrorMessage().Contains(reason);
+        }
+        Expression unmatched = new Expression("[u(" + groups.ToString().Substring(2));
+        testResult &= !unmatched.checkLexSyntax() && !unmatched.getErrorMessage().Contains(reason);
+        TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testSyn0630() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String expStr = "Syntax dependency limit preserves reusable definitions";
+        TestCommonTools.consolePrintTestSynStart(630, expStr);
+        Argument argument = new Argument("dep0", "1");
+        for (int i = 1; i < 256; i++)
+            argument = new Argument("dep" + i, argument.getArgumentName(), argument);
+        Function wrapping = new Function("wrapping(x)=x+" + argument.getArgumentName(), argument);
+        wrapping.setParametersNumber(1);
+        Expression e = new Expression("wrapping(1)", wrapping);
+        bool reg = false;
+        bool syn = e.checkSyntax();
+        testResult = syn == reg && e.getErrorMessage().Contains(StringModel.getStringResources().RECURSION_CALLS_COUNTER_EXCEEDED);
+        Expression atLimit = new Expression(argument.getArgumentName(), argument);
+        testResult &= atLimit.checkSyntax() && e.checkSyntax();
+        TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
+        Assert.IsTrue(testResult);
     }
 
     private static void addSyntaxCorpusDefinitions(Expression e) {

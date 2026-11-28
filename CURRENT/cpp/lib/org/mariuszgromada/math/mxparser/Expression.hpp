@@ -246,6 +246,8 @@ namespace org::mariuszgromada::math::mxparser {
 	private:
 		int activeCancelId = 0;
 		bool checkSyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId);
+		bool checkDependencySyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId,
+		                                     int dependencyDepth);
 
 		// ***********************************************************
 		// ****************** CONSTRUCTORS HELPERS *******************
@@ -2857,20 +2859,24 @@ namespace org::mariuszgromada::math::mxparser {
 		                                const VectorPtr<ErrorMessagePtr> &tokenMmanagerErrorMessages);
 		void registerSyntaxLexicalErrorFromParserErrorMessage(const StringPtr &recursionInfoLevel,
 		                                                      const ErrorMessagePtr &parserErrorMessege);
+		void registerSyntaxDepthError(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntax(const StringPtr &recursionInfoLevel, bool syntax);
 		void registerPartialSyntaxStartingSyntaxCheck(const StringPtr &recursionInfoLevel);
 		bool checkPartialSyntaxImpliedMultiplication(const StringPtr &recursionInfoLevel);
 		bool sortDistinctSyntaxKeywords();
 		bool checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel);
 		bool checkPartialSyntaxUserDefinedArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
-		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts);
+		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
+		                                           SyntaxParameterCounts *counts, int dependencyDepth);
 		bool checkPartialSyntaxUserDefinedRecursiveArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
-		                                                    const TokenPtr &token, SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts);
+		                                                    const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
+		                                                    SyntaxParameterCounts *counts, int dependencyDepth);
 		bool checkPartialSyntaxInvalidToken(const StringPtr &recursionInfoLevel, const TokenPtr &token,
 		                                    SyntaxTokenInfo &tokenInfo,
 		                                    const StackPtr<SyntaxStackElementPtr> &syntaxStack);
 		bool checkPartialSyntaxUserDefinedFunction(const StringPtr &recursionInfoLevel, int tokenIndex,
-		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts);
+		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
+		                                           SyntaxParameterCounts *counts, int dependencyDepth);
 		bool checkPartialSyntaxBuiltinConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                       const TokenPtr &token, SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts);
 		bool checkPartialSyntaxUserDefinedConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
@@ -2917,7 +2923,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		bool checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt);
+		bool checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth);
 
 		// ***********************************************************
 

@@ -3888,17 +3888,46 @@ namespace org.mariuszgromada.math.mxparser {
                 return syntax;
 			}
 			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned);
-			try {
-				validation.check(expressionStringCleaned);
-			} catch (Exception e) {
+			if (validation == null) {
 				syntax = SYNTAX_ERROR;
-                registerSyntaxLexicalError(StringInvariant.EMPTY, e);
+                registerSyntaxDepthError(StringInvariant.EMPTY);
+            } else {
+				try {
+					validation.check(expressionStringCleaned);
+				} catch (Exception e) {
+					syntax = SYNTAX_ERROR;
+					registerSyntaxLexicalError(StringInvariant.EMPTY, e);
+				}
             }
             errorMessage = StringModel.addErrorMassage(errorMessage, StringInvariant.EMPTY,
                 syntax == NO_SYNTAX_ERRORS ? StringModel.STRING_RESOURCES.NO_ERRORS_DETECTED : StringModel.STRING_RESOURCES.ERRORS_HAVE_BEEN_FOUND);
             return syntax;
 		}
+		private const int MAX_SYNTAX_NESTING_DEPTH = 256;
+		private const int MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 		private const int SHORT_SYNTAX_BUFFER_SIZE = 256;
+
+		private static bool syntaxNestingTooDeep(String text) {
+			int length = text.Length;
+			// Short input cannot contain enough opening parentheses to reach the limit.
+			if (length <= MAX_SYNTAX_NESTING_DEPTH) return false;
+			int depth = 0;
+			bool insideUnit = false;
+			for (int i = 0; i < length; i++) {
+				char character = text[i];
+				if (character == '[') insideUnit = true;
+				else if (character == ']') insideUnit = false;
+				else if (character == '(') {
+					if (!insideUnit && i < length - 2 && text[i + 1] == '+' && text[i + 2] == ')') {
+						i += 2;
+						continue;
+					}
+					if (++depth > MAX_SYNTAX_NESTING_DEPTH) return true;
+				} else if (character == ')' && !insideUnit && depth > 0) depth--;
+			}
+			return false;
+		}
+
 		// The cache may be collected while the application thread remains alive.
 		[ThreadStatic]
 		private static WeakReference grammarValidation;
@@ -3953,13 +3982,18 @@ namespace org.mariuszgromada.math.mxparser {
 
 		private static GrammarValidation prepareGrammarValidation(String text) {
 			// Leave one slot free for EOF; larger inputs keep the normal growable stream.
-			if (text.Length >= SHORT_SYNTAX_BUFFER_SIZE) return new GrammarValidation(text, false);
+			if (text.Length >= SHORT_SYNTAX_BUFFER_SIZE) return prepareLongGrammarValidation(text);
 			WeakReference reference = grammarValidation;
 			GrammarValidation validation = reference == null ? null : (GrammarValidation)reference.Target;
 			if (validation == null) return new GrammarValidation(text, true);
 			grammarValidation = null;
 			if (!text.Equals(validation.acceptedText, StringComparison.Ordinal)) validation.reset(text);
 			return validation;
+		}
+
+		private static GrammarValidation prepareLongGrammarValidation(String text) {
+			if (syntaxNestingTooDeep(text)) return null;
+			return new GrammarValidation(text, false);
 		}
 
 		/// <summary>Cleans blanks and other cases like "++', "+-", "-+"", "--"</summary>
@@ -3969,7 +4003,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Checks syntax of the expression string.</summary>
 		/// <returns>true if syntax is ok</returns>
 		public bool checkSyntax() {
-			return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false);
+			return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false, 0);
 		}
 		/// <summary>Checks syntax of the calculus parameter</summary>
 		/// <returns>true if syntax is ok</returns>
@@ -4025,6 +4059,10 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 		private void registerSyntaxLexicalError(String recursionInfoLevel, Exception e) {
 			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.buildErrorMessageFromException(e));
+		}
+		private void registerSyntaxDepthError(String recursionInfoLevel) {
+			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
+				StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 		}
 		private void registerFinalSyntax(String recursionInfoLevel, bool syntax) {
 			if (syntax == NO_SYNTAX_ERRORS) {
@@ -4145,7 +4183,7 @@ namespace org.mariuszgromada.math.mxparser {
 				return formatted;
 			}
 		}
-		private bool checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts) {
+		private bool checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
 			if (token.tokenTypeId != Argument.TYPE_ID)
 				return NO_SYNTAX_ERRORS;
 
@@ -4167,14 +4205,14 @@ namespace org.mariuszgromada.math.mxparser {
 				return NO_SYNTAX_ERRORS;
 
 			if (arg.argumentExpression != this && !arg.argumentExpression.recursionCallPending) {
-				bool syntaxRec = arg.argumentExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId);
+				bool syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId, dependencyDepth + 1);
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 				return syntaxRec;
 			}
 
 			return NO_SYNTAX_ERRORS;
 		}
-		private bool checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts) {
+		private bool checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
 			if (token.tokenTypeId != RecursiveArgument.TYPE_ID_RECURSIVE)
 				return NO_SYNTAX_ERRORS;
 
@@ -4187,7 +4225,7 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 
 			if ( (arg.argumentExpression != this) && !arg.argumentExpression.recursionCallPending) {
-				bool syntaxRec = arg.argumentExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId);
+				bool syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId, dependencyDepth + 1);
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 				return syntaxRec;
 			}
@@ -4215,7 +4253,7 @@ namespace org.mariuszgromada.math.mxparser {
 
 			return NO_SYNTAX_ERRORS;
 		}
-		private bool checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts) {
+		private bool checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
 			if (token.tokenTypeId != Function.TYPE_ID)
 				return NO_SYNTAX_ERRORS;
 
@@ -4239,9 +4277,9 @@ namespace org.mariuszgromada.math.mxparser {
 				bool syntaxRec;
 
 				if (fun.getFunctionBodyType() == Function.BODY_RUNTIME)
-					syntaxRec = fun.functionExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), false, activeCancelId);
+					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), false, activeCancelId, dependencyDepth + 1);
 				else
-					syntaxRec = fun.functionExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), true, activeCancelId);
+					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), true, activeCancelId, dependencyDepth + 1);
 
 				if (fun.isVariadic)
 					errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION, tokenInfoMessage, fun.functionExpression.errorMessage);
@@ -4485,10 +4523,14 @@ namespace org.mariuszgromada.math.mxparser {
         /// <returns>true if syntax was correct,
         ///             otherwise returns false.</returns>
         /// <remarks><para>Parameter <c>recursionInfoLevel</c>: string representing the recursion level.</para></remarks>
-        private bool checkSyntax(String recursionInfoLevel, bool functionWithBodyExt) {
+        private bool checkSyntax(String recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth) {
 			if (syntaxIsAlreadyCheckedNorErrors()) {
                 registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
                 return NO_SYNTAX_ERRORS;
+			}
+			if (dependencyDepth > MAX_SYNTAX_DEPENDENCY_DEPTH && !functionWithBodyExt) {
+				errorMessage = StringModel.startErrorMassage(recursionInfoLevel, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
+				return SYNTAX_ERROR;
 			}
 			optionsChangesetNumber = mXparser.optionsChangesetNumber;
 			if (functionWithBodyExt) {
@@ -4503,6 +4545,11 @@ namespace org.mariuszgromada.math.mxparser {
 				return SYNTAX_ERROR;
 			}
 			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned);
+			if (validation == null) {
+				registerSyntaxDepthError(recursionInfoLevel);
+				registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+				return SYNTAX_ERROR;
+			}
 			try {
 				validation.check(expressionStringCleaned);
 				tokenizeExpressionString();
@@ -4519,10 +4566,10 @@ namespace org.mariuszgromada.math.mxparser {
 					Token token = initialTokens[tokenIndex];
 					tokenInfo.reset(token.tokenStr, tokenIndex);
 
-                    syntax = checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-                    syntax = checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+                    syntax = checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth) && syntax;
+                    syntax = checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth) && syntax;
                     syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
-                    syntax = checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+                    syntax = checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth) && syntax;
 					syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 					syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 					syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
@@ -7221,9 +7268,13 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 	
 		private bool checkSyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId) {
+			return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0);
+		}
+
+		private bool checkDependencySyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId, int dependencyDepth) {
 			int previousCancelId = activeCancelId;
 			activeCancelId = cancelId;
-			try { return checkSyntax(recursionInfoLevel, functionWithBodyExt); }
+			try { return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth); }
 			finally { activeCancelId = previousCancelId; }
 		}
 

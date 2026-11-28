@@ -4883,18 +4883,47 @@ public class Expression extends PrimitiveElement implements Serializable {
 			return syntax;
 		}
 		GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned);
-	    try {
-	        validation.check(expressionStringCleaned);
-	    } catch (Throwable e) {
+		if (validation == null) {
 			syntax = SYNTAX_ERROR;
-			registerSyntaxLexicalError(StringInvariant.EMPTY, e);
-	    }
+			registerSyntaxDepthError(StringInvariant.EMPTY);
+		} else {
+			try {
+				validation.check(expressionStringCleaned);
+			} catch (Throwable e) {
+				syntax = SYNTAX_ERROR;
+				registerSyntaxLexicalError(StringInvariant.EMPTY, e);
+			}
+		}
 		errorMessage = StringModel.addErrorMassage(errorMessage, StringInvariant.EMPTY,
 				syntax == NO_SYNTAX_ERRORS ? StringModel.STRING_RESOURCES.NO_ERRORS_DETECTED : StringModel.STRING_RESOURCES.ERRORS_HAVE_BEEN_FOUND);
 		return syntax;
 	}
 
+	private static final int MAX_SYNTAX_NESTING_DEPTH = 256;
+	private static final int MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 	private static final int SHORT_SYNTAX_BUFFER_SIZE = 256;
+
+	private static boolean syntaxNestingTooDeep(String text) {
+		int length = text.length();
+		// Short input cannot contain enough opening parentheses to reach the limit.
+		if (length <= MAX_SYNTAX_NESTING_DEPTH) return false;
+		int depth = 0;
+		boolean insideUnit = false;
+		for (int i = 0; i < length; i++) {
+			char character = text.charAt(i);
+			if (character == '[') insideUnit = true;
+			else if (character == ']') insideUnit = false;
+			else if (character == '(') {
+				if (!insideUnit && i < length - 2 && text.charAt(i + 1) == '+' && text.charAt(i + 2) == ')') {
+					i += 2;
+					continue;
+				}
+				if (++depth > MAX_SYNTAX_NESTING_DEPTH) return true;
+			} else if (character == ')' && !insideUnit && depth > 0) depth--;
+		}
+		return false;
+	}
+
 	// A pooled application thread must not keep this library's class loader alive.
 	private static final ThreadLocal<WeakReference<GrammarValidation>> grammarValidation = new ThreadLocal<>();
 
@@ -4938,13 +4967,18 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 	private static GrammarValidation prepareGrammarValidation(String text) {
 		// Leave one slot free for EOF; larger inputs keep the normal growable stream.
-		if (text.length() >= SHORT_SYNTAX_BUFFER_SIZE) return new GrammarValidation(text, false);
+		if (text.length() >= SHORT_SYNTAX_BUFFER_SIZE) return prepareLongGrammarValidation(text);
 		WeakReference<GrammarValidation> reference = grammarValidation.get();
 		GrammarValidation validation = reference == null ? null : reference.get();
 		if (validation == null) return new GrammarValidation(text, true);
 		grammarValidation.set(null);
 		if (!text.equals(validation.acceptedText)) validation.reset(text);
 		return validation;
+	}
+
+	private static GrammarValidation prepareLongGrammarValidation(String text) {
+		if (syntaxNestingTooDeep(text)) return null;
+		return new GrammarValidation(text, false);
 	}
 
 	/**
@@ -4959,7 +4993,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @return     true if syntax is ok
 	 */
 	public boolean checkSyntax() {
-		return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false);
+		return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false, 0);
 	}
 	/**
 	 * Checks syntax of the calculus parameter
@@ -5026,6 +5060,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 	}
 	private void registerSyntaxLexicalError(String recursionInfoLevel, Throwable e) {
 		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.buildErrorMessageFromException(e));
+	}
+	private void registerSyntaxDepthError(String recursionInfoLevel) {
+		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
+				StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 	}
 	private void registerFinalSyntax(String recursionInfoLevel, boolean syntax) {
 		if (syntax == NO_SYNTAX_ERRORS) {
@@ -5142,7 +5180,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			return formatted;
 		}
 	}
-	private boolean checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts) {
+	private boolean checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
 		if (token.tokenTypeId != Argument.TYPE_ID)
 			return NO_SYNTAX_ERRORS;
 
@@ -5164,14 +5202,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 			return NO_SYNTAX_ERRORS;
 
 		if (arg.argumentExpression != this && !arg.argumentExpression.recursionCallPending) {
-			boolean syntaxRec = arg.argumentExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId);
+			boolean syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId, dependencyDepth + 1);
 			errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 			return syntaxRec;
 		}
 
 		return NO_SYNTAX_ERRORS;
 	}
-	private boolean checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts) {
+	private boolean checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
 		if (token.tokenTypeId != RecursiveArgument.TYPE_ID_RECURSIVE)
 			return NO_SYNTAX_ERRORS;
 
@@ -5184,7 +5222,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 
 		if ( (arg.argumentExpression != this) && !arg.argumentExpression.recursionCallPending) {
-			boolean syntaxRec = arg.argumentExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId);
+			boolean syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(arg.argumentExpression.expressionString), false, activeCancelId, dependencyDepth + 1);
 			errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 			return syntaxRec;
 		}
@@ -5212,7 +5250,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 		return NO_SYNTAX_ERRORS;
 	}
-	private boolean checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts) {
+	private boolean checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth) {
 		if (token.tokenTypeId != Function.TYPE_ID)
 			return NO_SYNTAX_ERRORS;
 
@@ -5236,9 +5274,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 			boolean syntaxRec;
 
 			if (fun.getFunctionBodyType() == Function.BODY_RUNTIME)
-				syntaxRec = fun.functionExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), false, activeCancelId);
+				syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), false, activeCancelId, dependencyDepth + 1);
 			else
-				syntaxRec = fun.functionExpression.checkSyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), true, activeCancelId);
+				syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(recursionInfoLevel + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token.tokenStr) + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(fun.functionExpression.expressionString), true, activeCancelId, dependencyDepth + 1);
 
 			if (fun.isVariadic)
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION, tokenInfoMessage, fun.functionExpression.errorMessage);
@@ -5485,10 +5523,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @return     true if syntax was correct,
 	 *             otherwise returns false.
 	 */
-	private boolean checkSyntax(String recursionInfoLevel, boolean functionWithBodyExt) {
+	private boolean checkSyntax(String recursionInfoLevel, boolean functionWithBodyExt, int dependencyDepth) {
 		if (syntaxIsAlreadyCheckedNorErrors()) {
 			registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
 			return NO_SYNTAX_ERRORS;
+		}
+		if (dependencyDepth > MAX_SYNTAX_DEPENDENCY_DEPTH && !functionWithBodyExt) {
+			errorMessage = StringModel.startErrorMassage(recursionInfoLevel, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
+			return SYNTAX_ERROR;
 		}
 		optionsChangesetNumber = mXparser.optionsChangesetNumber;
 		if (functionWithBodyExt) {
@@ -5503,6 +5545,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 			return SYNTAX_ERROR;
 		}
 		GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned);
+		if (validation == null) {
+			registerSyntaxDepthError(recursionInfoLevel);
+			registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+			return SYNTAX_ERROR;
+		}
 	    try {
 	        validation.check(expressionStringCleaned);
 			tokenizeExpressionString();
@@ -5519,10 +5566,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 				Token token = initialTokens.get(tokenIndex);
 				tokenInfo.reset(token.tokenStr, tokenIndex);
 
-				syntax = checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-				syntax = checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+				syntax = checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth) && syntax;
+				syntax = checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth) && syntax;
 				syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
-				syntax = checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+				syntax = checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth) && syntax;
 				syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 				syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 				syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
@@ -8402,10 +8449,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	}
 
 	private boolean checkSyntaxWithCancel(String recursionInfoLevel, boolean functionWithBodyExt, int cancelId) {
+		return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0);
+	}
+
+	private boolean checkDependencySyntaxWithCancel(String recursionInfoLevel, boolean functionWithBodyExt, int cancelId, int dependencyDepth) {
 		int previousCancelId = activeCancelId;
 		activeCancelId = cancelId;
 		try {
-			return checkSyntax(recursionInfoLevel, functionWithBodyExt);
+			return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth);
 		} finally {
 			activeCancelId = previousCancelId;
 		}
