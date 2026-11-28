@@ -2577,7 +2577,6 @@ namespace org::mariuszgromada::math::mxparser {
 		bool hasCalculationState = false;
 		std::uint64_t calculationStateContext = 0;
 		std::uint64_t calculationStateOperation = 0;
-		static int ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH;
 		using ModifiedExpressions = std::unordered_set<const Expression *>;
 		void propagateExpressionModifiedFlag(ModifiedExpressions *visited);
 

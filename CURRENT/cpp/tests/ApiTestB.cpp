@@ -12330,3 +12330,67 @@ TEST_CASE("testApi0536", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0537", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Global resource limits can be changed, disabled and restored";
+    TestCommonTools::consolePrintTestApiStart(537, testDescr);
+    bool testResult = mXparser::getMaxAllowedFunctionValuesSamples() == 1000000
+            && mXparser::getMaxAllowedAutomaticBaseValues() == 65536
+            && mXparser::getMaxAllowedErrorMessageLength() == 10000;
+
+    ArgumentPtr index = new_Argument(UTF("i"), 0.0);
+    ExpressionPtr value = new_Expression(UTF("i"), index);
+    mXparser::setMaxAllowedFunctionValuesSamples(2);
+    mXparser::setMaxAllowedFunctionValuesSamples(-1);
+    testResult &= mXparser::getMaxAllowedFunctionValuesSamples() == 2;
+    ArrayPtr<double> samples = MathFunctions::getFunctionValues(value, index, 1, 2, 1);
+    testResult &= samples != nullptr && samples->length == 2 && (*samples)(0) == 1 && (*samples)(1) == 2;
+    testResult &= MathFunctions::getFunctionValues(value, index, 1, 3, 1) == nullptr;
+    mXparser::setMaxAllowedFunctionValuesSamples(0);
+    samples = MathFunctions::getFunctionValues(value, index, 1, 3, 1);
+    testResult &= samples != nullptr && samples->length == 3 && (*samples)(0) == 1 && (*samples)(1) == 2 && (*samples)(2) == 3;
+
+    ArgumentPtr offset = new_Argument(UTF("offset"), 1.0);
+    RecursiveArgumentPtr r = new_RecursiveArgument(UTF("r(n)=n+offset"), offset);
+    mXparser::setMaxAllowedAutomaticBaseValues(3);
+    mXparser::setMaxAllowedAutomaticBaseValues(-1);
+    testResult &= mXparser::getMaxAllowedAutomaticBaseValues() == 3;
+    testResult &= r->getArgumentValue(2) == 3 && r->getArgumentValue(3) == 4;
+    offset->setArgumentValue(2);
+    testResult &= r->getArgumentValue(2) == 3 && r->getArgumentValue(3) == 5;
+    mXparser::setMaxAllowedAutomaticBaseValues(0);
+    testResult &= r->getArgumentValue(3) == 5;
+    offset->setArgumentValue(3);
+    testResult &= r->getArgumentValue(3) == 5;
+
+    mXparser::setMaxAllowedEvaluationDepth(1);
+    for (int limit : {1, 2, 3, 8, 64}) {
+        mXparser::setMaxAllowedErrorMessageLength(limit);
+        mXparser::setMaxAllowedErrorMessageLength(-1);
+        ExpressionPtr invalid = new_Expression(UTF("unknownName+1"));
+        ExpressionPtr stopped = new_Expression(UTF("sum(i,1,2,i)"));
+        testResult &= mXparser::getMaxAllowedErrorMessageLength() == limit;
+        testResult &= !invalid->checkSyntax() && invalid->getErrorMessage()->length() <= static_cast<std::size_t>(limit);
+        testResult &= Double::isNaN(stopped->calculate()) && stopped->getErrorMessage()->length() <= static_cast<std::size_t>(limit);
+    }
+    mXparser::setMaxAllowedErrorMessageLength(0);
+    ExpressionPtr invalid = new_Expression(UTF("unknownName+1"));
+    testResult &= !invalid->checkSyntax() && invalid->getErrorMessage()->length() > 64;
+
+    mXparser::setDefaultMaxAllowedFunctionValuesSamples();
+    mXparser::setDefaultMaxAllowedAutomaticBaseValues();
+    mXparser::setDefaultMaxAllowedErrorMessageLength();
+    testResult &= mXparser::getMaxAllowedFunctionValuesSamples() == 1000000
+            && mXparser::getMaxAllowedAutomaticBaseValues() == 65536
+            && mXparser::getMaxAllowedErrorMessageLength() == 10000;
+    mXparser::setMaxAllowedFunctionValuesSamples(0);
+    mXparser::setMaxAllowedAutomaticBaseValues(0);
+    mXparser::setMaxAllowedErrorMessageLength(0);
+    mXparser::setDefaultOptions();
+    testResult &= mXparser::getMaxAllowedFunctionValuesSamples() == 1000000
+            && mXparser::getMaxAllowedAutomaticBaseValues() == 65536
+            && mXparser::getMaxAllowedErrorMessageLength() == 10000;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

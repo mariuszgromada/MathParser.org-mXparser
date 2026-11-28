@@ -2476,9 +2476,10 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE StringPtr StringModel::buildTokenString(const StringPtr &tokenStr, int tokenIndex) {
+		int partLength = StringUtils::scaledDiagnosticMaximumLength(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed), 10);
 		return STRING_RESOURCES->TOKEN
 		       + StringInvariant::SPACE
-		       + StringUtils::surroundApostrophe(StringUtils::diagnosticPrefix(tokenStr, mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH / 10))
+		       + StringUtils::surroundApostrophe(StringUtils::diagnosticPrefix(tokenStr, partLength))
 		       + StringInvariant::COMMA_SPACE
 		       + STRING_RESOURCES->INDEX
 		       + StringInvariant::SPACE
@@ -2594,11 +2595,12 @@ namespace org::mariuszgromada::math::mxparser {
 		const StringPtr &errorMessageCurrent = errorMessageCurrentInput != nullptr ? errorMessageCurrentInput : StringInvariant::EMPTY;
 		const StringPtr &level = levelInput != nullptr ? levelInput : StringInvariant::EMPTY;
 		const StringPtr &message = errorMessageToAdd != nullptr ? errorMessageToAdd : StringInvariant::EMPTY;
-		if (static_cast<Long>(errorMessageCurrent->length()) + static_cast<Long>(level->length())
+		int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+		if (maxLength == 0 || static_cast<Long>(errorMessageCurrent->length()) + static_cast<Long>(level->length())
 				+ static_cast<Long>(message->length()) + static_cast<Long>(StringInvariant::NEW_LINE->length())
-				<= mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH)
+				<= maxLength)
 			return errorMessageCurrent + level + message + StringInvariant::NEW_LINE;
-		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH,
+		return StringUtils::stringConcatenateDiagnosticParts(maxLength,
 				{errorMessageCurrent, level, message, StringInvariant::NEW_LINE});
 	}
 
@@ -2641,7 +2643,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrent, const StringPtr &level,
 	                                       const StringPtr &errorMessageToAdd1, const StringPtr &errorMessageToAdd2) {
-		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH,
+		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed),
 				{errorMessageCurrent, level, errorMessageToAdd1, StringInvariant::NEW_LINE, errorMessageToAdd2});
 	}
 
@@ -2665,7 +2667,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrent, const StringPtr &level,
 	                                       const StringPtr &errorMessageToAdd, int expected, int provided,
 	                                       const StringPtr &tokenStr) {
-		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH,
+		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed),
 				{errorMessageCurrent, level, tokenStr, StringInvariant::SPACE, errorMessageToAdd, StringInvariant::SPACE,
 				 STRING_RESOURCES->EXPECTED, StringInvariant::SPACE, StringUtils::toString(expected),
 				 StringInvariant::COMMA_SPACE, STRING_RESOURCES->PROVIDED, StringInvariant::SPACE,

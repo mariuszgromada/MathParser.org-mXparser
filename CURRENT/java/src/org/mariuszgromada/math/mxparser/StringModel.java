@@ -1317,9 +1317,10 @@ public final class StringModel {
     }
 
     static String buildTokenString(String tokenStr, int tokenIndex) {
+        int partLength = StringUtils.scaledDiagnosticMaximumLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH, 10);
         return STRING_RESOURCES.TOKEN
                 + StringInvariant.SPACE
-                + StringUtils.surroundApostrophe(StringUtils.diagnosticPrefix(tokenStr, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 10))
+                + StringUtils.surroundApostrophe(StringUtils.diagnosticPrefix(tokenStr, partLength))
                 + StringInvariant.COMMA_SPACE
                 + STRING_RESOURCES.INDEX
                 + StringInvariant.SPACE
@@ -1461,10 +1462,11 @@ public final class StringModel {
         errorMessageCurrent = String.valueOf(errorMessageCurrent);
         level = String.valueOf(level);
         String message = String.valueOf(errorMessageToAdd);
-        if ((long) errorMessageCurrent.length() + level.length() + message.length() + StringInvariant.NEW_LINE.length()
-                <= mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH)
+        int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
+        if (maxLength == 0 || (long) errorMessageCurrent.length() + level.length() + message.length()
+                + StringInvariant.NEW_LINE.length() <= maxLength)
             return errorMessageCurrent + level + message + StringInvariant.NEW_LINE;
-        return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+        return StringUtils.stringConcatenateMaxLength(maxLength,
                 errorMessageCurrent, level, message, StringInvariant.NEW_LINE);
     }
 

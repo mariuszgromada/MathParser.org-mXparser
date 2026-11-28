@@ -408,6 +408,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		static StringPtr stringConcatenateDiagnosticParts(const StringPtr &str1, const StringPtr &str2, int maxLength);
 		static StringPtr stringConcatenateDiagnosticParts(int maxLength, std::initializer_list<StringPtr> parts);
 		static StringPtr diagnosticPrefix(const StringPtr &text, int maxLength);
+		static int scaledDiagnosticMaximumLength(int maxLength, int divisor);
 
 	public:
 		// ***********************************************************

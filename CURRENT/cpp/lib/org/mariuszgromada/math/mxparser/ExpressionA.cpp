@@ -456,7 +456,6 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr Expression::TYPE_DESC = nullptr;
 	API_VISIBLE const ListPtr<ExpressionPtr> Expression::LIST_PTR_OF_EXPRESSION_PTR_ALWAYS_EMPTY = new_List<ExpressionPtr>();
-	API_VISIBLE int Expression::ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH / 5;
 
 	API_VISIBLE StringPtr Expression::StringInvariantEMPTY() {
 		return StringInvariant::EMPTY;
@@ -1976,7 +1975,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Expression::registerSyntaxLexicalErrorFromParserErrorMessage(const StringPtr &recursionInfoLevel,
 	                                                                  const ErrorMessagePtr &parserErrorMessege) {
-		if (errorMessage->length() >= mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH)
+		int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+		if (maxLength > 0 && errorMessage->length() >= static_cast<std::size_t>(maxLength))
 			return;
 		StringPtr errMsgToAdd;
 		switch (parserErrorMessege->errorType) {
@@ -2249,7 +2249,8 @@ namespace org::mariuszgromada::math::mxparser {
 				calculusToken = true;
 
 		if (!calculusToken) {
-			if (errorMessage->length() >= mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH)
+			int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+			if (maxLength > 0 && errorMessage->length() >= static_cast<std::size_t>(maxLength))
 				return SYNTAX_ERROR;
 			if (!impliedMultiplicationMode && StringUtils::regexMatch(token->tokenStr,
 			                                                          ParserSymbol::NUMBER_NAME_IMPL_MULTI_REG_EXP))
@@ -2752,9 +2753,11 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		registerFinalSyntax(recursionInfoLevel, syntax && dependencyStatus == SYNTAX_CHECK_OK);
 		// A chain of bounded child reports can otherwise discard its original depth error.
-		if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0
-				&& errorMessage->length() >= mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH)
-			errorMessage = StringModel::addErrorMassage(errorMessage, StringInvariant::EMPTY, StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+		if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0) {
+			int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+			if (maxLength > 0 && errorMessage->length() >= static_cast<std::size_t>(maxLength))
+				errorMessage = StringModel::addErrorMassage(errorMessage, StringInvariant::EMPTY, StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+		}
 		return syntax ? dependencyStatus : dependencyStatus | SYNTAX_CHECK_ERROR;
 	}
 
@@ -2804,20 +2807,24 @@ namespace org::mariuszgromada::math::mxparser {
 		const EvaluationContext& context = EvaluationContext::current();
 		if (!expression->hasCurrentCalculationState(context)) return;
 		beginCalculationDiagnostic(context);
+		int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+		int calculationMaxLength = StringUtils::scaledDiagnosticMaximumLength(maxLength, 5);
 		errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(errorMessageCalculate,
-				expression->errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+				expression->errorMessageCalculate, calculationMaxLength);
 		errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage, expression->errorMessageCalculate,
-				mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
+				maxLength);
 		errorMessageAfterCalculation = errorMessage;
 	}
 
 	API_VISIBLE void Expression::registerErrorWhileCalculate(const StringPtr &errorMessageToAdd) {
 		beginCalculationDiagnostic(EvaluationContext::current());
+		int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+		int calculationMaxLength = StringUtils::scaledDiagnosticMaximumLength(maxLength, 5);
 		StringPtr expressionDescription = ExpressionUtils::createExpressionDescription(description, expressionString);
 		errorMessage = StringModel::addErrorMassageNoLevel(errorMessage, errorMessageToAdd, expressionDescription,
-		                                                   mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
+		                                                   maxLength);
 		errorMessageCalculate = StringModel::addErrorMassageNoLevel(errorMessageCalculate, errorMessageToAdd,
-		                                                            expressionDescription, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+		                                                            expressionDescription, calculationMaxLength);
 		errorMessageAfterCalculation = errorMessage;
 	}
 

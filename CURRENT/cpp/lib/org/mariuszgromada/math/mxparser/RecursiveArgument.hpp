@@ -787,7 +787,6 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		static constexpr int MAX_AUTOMATIC_BASE_VALUES = 65536;
 		ListPtr<double> baseValues = nullptr;
 		int recursiveCounter = -1;
 		int startingIndex = 0;

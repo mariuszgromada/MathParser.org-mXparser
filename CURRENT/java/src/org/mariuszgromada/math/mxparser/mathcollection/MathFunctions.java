@@ -3862,18 +3862,20 @@ public final class MathFunctions {
 		return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
 	}
 
-	private static final int MAX_FUNCTION_VALUES_SAMPLES = 1_000_000;
-
 	static double[] getFunctionValuesWithCancelInternal(Expression f, Argument index, double from, double to,
 	                                                    double delta, int cancelId, boolean stopOnCancellation) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if (Double.isNaN(delta) || Double.isNaN(from) || Double.isNaN(to) || delta == 0)
 			return null;
+		int sampleLimit = mXparser.getMaxAllowedFunctionValuesSamples();
+		int arrayLengthLimit = Integer.MAX_VALUE - 8;
+		if (sampleLimit == 0 || sampleLimit > arrayLengthLimit)
+			sampleLimit = arrayLengthLimit;
 		int n = 1; // Include the endpoint before counting the other samples.
 		if (to >= from && delta > 0) {
 			for (double i = from; i < to; ) {
-				if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
+				if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
 					return null;
 				double next = i + delta;
 				if (next == i) return null;
@@ -3882,7 +3884,7 @@ public final class MathFunctions {
 			}
 		} else if (to <= from && delta < 0) {
 			for (double i = from; i > to; ) {
-				if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
+				if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
 					return null;
 				double next = i + delta;
 				if (next == i) return null;

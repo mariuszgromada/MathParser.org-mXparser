@@ -344,6 +344,9 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_NESTING_DEPTH{DEFAULT_MAX_SYNTAX_NESTING_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
+	API_VISIBLE std::atomic<int> mXparser::MAX_FUNCTION_VALUES_SAMPLES{DEFAULT_MAX_FUNCTION_VALUES_SAMPLES};
+	API_VISIBLE std::atomic<int> mXparser::MAX_AUTOMATIC_BASE_VALUES{DEFAULT_MAX_AUTOMATIC_BASE_VALUES};
+	API_VISIBLE std::atomic<int> mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH{DEFAULT_ERROR_MESSAGE_MAXIMUM_LENGTH};
 	API_VISIBLE bool mXparser::degreesMode = false;
 	API_VISIBLE bool mXparser::impliedMultiplicationMode = true;
 	API_VISIBLE bool mXparser::unicodeKeyWordsEnabled = true;
@@ -731,6 +734,36 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int mXparser::getShortSyntaxBufferSize() {
 		return SHORT_SYNTAX_BUFFER_SIZE.load(std::memory_order_relaxed);
 	}
+	API_VISIBLE void mXparser::setMaxAllowedFunctionValuesSamples(int maxAllowedFunctionValuesSamples) {
+		if (maxAllowedFunctionValuesSamples < 0) return;
+		MAX_FUNCTION_VALUES_SAMPLES.store(maxAllowedFunctionValuesSamples, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedFunctionValuesSamples() {
+		MAX_FUNCTION_VALUES_SAMPLES.store(DEFAULT_MAX_FUNCTION_VALUES_SAMPLES, std::memory_order_relaxed);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedFunctionValuesSamples() {
+		return MAX_FUNCTION_VALUES_SAMPLES.load(std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setMaxAllowedAutomaticBaseValues(int maxAllowedAutomaticBaseValues) {
+		if (maxAllowedAutomaticBaseValues < 0) return;
+		MAX_AUTOMATIC_BASE_VALUES.store(maxAllowedAutomaticBaseValues, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedAutomaticBaseValues() {
+		MAX_AUTOMATIC_BASE_VALUES.store(DEFAULT_MAX_AUTOMATIC_BASE_VALUES, std::memory_order_relaxed);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedAutomaticBaseValues() {
+		return MAX_AUTOMATIC_BASE_VALUES.load(std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setMaxAllowedErrorMessageLength(int maxAllowedErrorMessageLength) {
+		if (maxAllowedErrorMessageLength < 0) return;
+		ERROR_MESSAGE_MAXIMUM_LENGTH.store(maxAllowedErrorMessageLength, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedErrorMessageLength() {
+		ERROR_MESSAGE_MAXIMUM_LENGTH.store(DEFAULT_ERROR_MESSAGE_MAXIMUM_LENGTH, std::memory_order_relaxed);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedErrorMessageLength() {
+		return ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+	}
 
 	API_VISIBLE void mXparser::setRadiansMode() {
 		degreesMode = false;
@@ -944,6 +977,9 @@ namespace org::mariuszgromada::math::mxparser {
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
 		setDefaultMaxAllowedEvaluationDepth();
+		setDefaultMaxAllowedFunctionValuesSamples();
+		setDefaultMaxAllowedAutomaticBaseValues();
+		setDefaultMaxAllowedErrorMessageLength();
 		{
 			std::lock_guard<std::mutex> lock(syntaxOptionsLock);
 			MAX_SYNTAX_NESTING_DEPTH.store(DEFAULT_MAX_SYNTAX_NESTING_DEPTH, std::memory_order_relaxed);

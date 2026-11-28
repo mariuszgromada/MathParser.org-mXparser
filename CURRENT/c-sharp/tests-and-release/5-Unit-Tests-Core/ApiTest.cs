@@ -15894,6 +15894,71 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult);
         }
 
+        [TestMethod]
+        public void testApi0537() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Global resource limits can be changed, disabled and restored";
+            TestCommonTools.consolePrintTestApiStart(537, testDescr);
+            bool testResult = mXparser.getMaxAllowedFunctionValuesSamples() == 1000000
+                    && mXparser.getMaxAllowedAutomaticBaseValues() == 65536
+                    && mXparser.getMaxAllowedErrorMessageLength() == 10000;
+
+            Argument index = new Argument("i", 0);
+            Expression value = new Expression("i", index);
+            mXparser.setMaxAllowedFunctionValuesSamples(2);
+            mXparser.setMaxAllowedFunctionValuesSamples(-1);
+            testResult &= mXparser.getMaxAllowedFunctionValuesSamples() == 2;
+            double[] samples = MathFunctions.getFunctionValues(value, index, 1, 2, 1);
+            testResult &= samples != null && samples.Length == 2 && samples[0] == 1 && samples[1] == 2;
+            testResult &= MathFunctions.getFunctionValues(value, index, 1, 3, 1) == null;
+            mXparser.setMaxAllowedFunctionValuesSamples(0);
+            samples = MathFunctions.getFunctionValues(value, index, 1, 3, 1);
+            testResult &= samples != null && samples.Length == 3 && samples[0] == 1 && samples[1] == 2 && samples[2] == 3;
+
+            Argument offset = new Argument("offset", 1);
+            RecursiveArgument r = new RecursiveArgument("r(n)=n+offset", offset);
+            mXparser.setMaxAllowedAutomaticBaseValues(3);
+            mXparser.setMaxAllowedAutomaticBaseValues(-1);
+            testResult &= mXparser.getMaxAllowedAutomaticBaseValues() == 3;
+            testResult &= r.getArgumentValue(2) == 3 && r.getArgumentValue(3) == 4;
+            offset.setArgumentValue(2);
+            testResult &= r.getArgumentValue(2) == 3 && r.getArgumentValue(3) == 5;
+            mXparser.setMaxAllowedAutomaticBaseValues(0);
+            testResult &= r.getArgumentValue(3) == 5;
+            offset.setArgumentValue(3);
+            testResult &= r.getArgumentValue(3) == 5;
+
+            mXparser.setMaxAllowedEvaluationDepth(1);
+            foreach (int limit in new int[]{1, 2, 3, 8, 64}) {
+                mXparser.setMaxAllowedErrorMessageLength(limit);
+                mXparser.setMaxAllowedErrorMessageLength(-1);
+                Expression invalid = new Expression("unknownName+1");
+                Expression stopped = new Expression("sum(i,1,2,i)");
+                testResult &= mXparser.getMaxAllowedErrorMessageLength() == limit;
+                testResult &= !invalid.checkSyntax() && invalid.getErrorMessage().Length <= limit;
+                testResult &= Double.IsNaN(stopped.calculate()) && stopped.getErrorMessage().Length <= limit;
+            }
+            mXparser.setMaxAllowedErrorMessageLength(0);
+            Expression unlimited = new Expression("unknownName+1");
+            testResult &= !unlimited.checkSyntax() && unlimited.getErrorMessage().Length > 64;
+
+            mXparser.setDefaultMaxAllowedFunctionValuesSamples();
+            mXparser.setDefaultMaxAllowedAutomaticBaseValues();
+            mXparser.setDefaultMaxAllowedErrorMessageLength();
+            testResult &= mXparser.getMaxAllowedFunctionValuesSamples() == 1000000
+                    && mXparser.getMaxAllowedAutomaticBaseValues() == 65536
+                    && mXparser.getMaxAllowedErrorMessageLength() == 10000;
+            mXparser.setMaxAllowedFunctionValuesSamples(0);
+            mXparser.setMaxAllowedAutomaticBaseValues(0);
+            mXparser.setMaxAllowedErrorMessageLength(0);
+            mXparser.setDefaultOptions();
+            testResult &= mXparser.getMaxAllowedFunctionValuesSamples() == 1000000
+                    && mXparser.getMaxAllowedAutomaticBaseValues() == 65536
+                    && mXparser.getMaxAllowedErrorMessageLength() == 10000;
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
         private sealed class EvaluationDepthProbe : FunctionExtension {
             private readonly Expression nested = new Expression("2+2");
             internal int samples;

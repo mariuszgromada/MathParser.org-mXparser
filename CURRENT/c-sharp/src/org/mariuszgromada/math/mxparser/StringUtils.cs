@@ -271,7 +271,7 @@ namespace org.mariuszgromada.math.mxparser {
             else return StringInvariant.EMPTY;
         }
         internal static String stringConcatenateMaxLength(String str1, String str2, int maxLength) {
-            if ((long) str1.Length + str2.Length <= maxLength)
+            if (maxLength == 0 || (long) str1.Length + str2.Length <= maxLength)
                 return str1 + str2;
             return stringConcatenateMaxLength(maxLength, str1, str2);
         }
@@ -280,7 +280,8 @@ namespace org.mariuszgromada.math.mxparser {
             long length = 0;
             foreach (String part in parts)
                 length += (part ?? String.Empty).Length;
-            if (length <= maxLength) {
+            if (maxLength == 0 || length <= maxLength) {
+                if (length > Int32.MaxValue) throw new ArithmeticException();
                 StringBuilder result = new StringBuilder((int) length);
                 foreach (String part in parts)
                     result.Append(part);
@@ -290,10 +291,16 @@ namespace org.mariuszgromada.math.mxparser {
             String marker = StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
             if (String.IsNullOrEmpty(marker))
                 marker = StringInvariant.DOTS;
-            marker = diagnosticPrefix(marker, maxLength / 8);
+            marker = diagnosticPrefix(marker, scaledDiagnosticMaximumLength(maxLength, 8));
             int headLength = maxLength / 3;
             int tailLength = maxLength - headLength - marker.Length - 2 * StringInvariant.NEW_LINE.Length;
             StringBuilder bounded = new StringBuilder(maxLength);
+            if (headLength == 0 || tailLength <= 0) {
+                appendDiagnosticRange(bounded, length - maxLength, length, parts);
+                if (Char.IsLowSurrogate(bounded[0]))
+                    bounded[0] = '\ufffd';
+                return bounded.ToString();
+            }
             appendDiagnosticRange(bounded, 0, headLength, parts);
             if (Char.IsHighSurrogate(bounded[headLength - 1]))
                 bounded[headLength - 1] = '\ufffd';
@@ -322,12 +329,20 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         internal static String diagnosticPrefix(String text, int maxLength) {
-            if (text == null || text.Length <= maxLength)
+            if (text == null || maxLength == 0 || text.Length <= maxLength)
                 return text;
+            if (maxLength <= StringInvariant.DOTS.Length) {
+                if (Char.IsHighSurrogate(text[maxLength - 1]))
+                    return text.Substring(0, maxLength - 1) + '\ufffd';
+                return text.Substring(0, maxLength);
+            }
             int end = maxLength - StringInvariant.DOTS.Length;
             if (Char.IsHighSurrogate(text[end - 1]))
                 end--;
             return text.Substring(0, end) + StringInvariant.DOTS;
+        }
+        internal static int scaledDiagnosticMaximumLength(int maxLength, int divisor) {
+            return maxLength == 0 ? 0 : Math.Max(1, maxLength / divisor);
         }
         internal static String getSimpleName(Object obj) {
             if (obj == null)

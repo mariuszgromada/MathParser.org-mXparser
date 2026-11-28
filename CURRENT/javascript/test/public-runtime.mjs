@@ -343,6 +343,53 @@ try {
         settings.setDefaultOptions();
     }
     eq(settings.getMaxAllowedEvaluationDepth(), 256);
+    current = 'global numerical resource limits';
+    const variance = keep(new mx.Expression('vari(i,1,3,i)'));
+    const resourceOffset = keep(new mx.Argument('offset', 1));
+    const resourceRecursive = keep(new mx.RecursiveArgument('r(n)=n+offset', resourceOffset));
+    try {
+        eq(settings.getMaxAllowedFunctionValuesSamples(), 1000000);
+        eq(settings.getMaxAllowedAutomaticBaseValues(), 65536);
+        eq(settings.getMaxAllowedErrorMessageLength(), 10000);
+        settings.setMaxAllowedFunctionValuesSamples(2);
+        settings.setMaxAllowedFunctionValuesSamples(-1);
+        eq(settings.getMaxAllowedFunctionValuesSamples(), 2);
+        eq(variance.calculate(), NaN);
+        settings.setMaxAllowedFunctionValuesSamples(0);
+        eq(variance.calculate(), 1);
+
+        settings.setMaxAllowedAutomaticBaseValues(3);
+        eq(resourceRecursive.getArgumentValue(2), 3);
+        eq(resourceRecursive.getArgumentValue(3), 4);
+        resourceOffset.setArgumentValue(2);
+        eq(resourceRecursive.getArgumentValue(2), 3);
+        eq(resourceRecursive.getArgumentValue(3), 5);
+        settings.setMaxAllowedAutomaticBaseValues(0);
+        eq(resourceRecursive.getArgumentValue(3), 5);
+        resourceOffset.setArgumentValue(3);
+        eq(resourceRecursive.getArgumentValue(3), 5);
+
+        settings.setMaxAllowedErrorMessageLength(3);
+        const smallDiagnostic = keep(new mx.Expression('unknownName+1'));
+        eq(smallDiagnostic.checkSyntax(), false);
+        eq(smallDiagnostic.getErrorMessage().length <= 3, true);
+        settings.setMaxAllowedErrorMessageLength(0);
+        const unboundedDiagnostic = keep(new mx.Expression('unknownName+1'));
+        eq(unboundedDiagnostic.checkSyntax(), false);
+        eq(unboundedDiagnostic.getErrorMessage().length > 64, true);
+
+        settings.setDefaultMaxAllowedFunctionValuesSamples();
+        settings.setDefaultMaxAllowedAutomaticBaseValues();
+        settings.setDefaultMaxAllowedErrorMessageLength();
+        eq(settings.getMaxAllowedFunctionValuesSamples(), 1000000);
+        eq(settings.getMaxAllowedAutomaticBaseValues(), 65536);
+        eq(settings.getMaxAllowedErrorMessageLength(), 10000);
+        reject(() => settings.setMaxAllowedErrorMessageLength('64'));
+        settings.setMaxAllowedErrorMessageLength(1);
+    } finally {
+        settings.setDefaultOptions();
+    }
+    eq(settings.getMaxAllowedErrorMessageLength(), 10000);
     current = 'internal numerical derivative order limit';
     for (const name of ['DEFAULT_MAX_DERIVATIVE_ORDER', 'setMaxAllowedDerivativeOrder',
         'setDefaultMaxAllowedDerivativeOrder', 'getMaxAllowedDerivativeOrder']) eq(name in settings, false);

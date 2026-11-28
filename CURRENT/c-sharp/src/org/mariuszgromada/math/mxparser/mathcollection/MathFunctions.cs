@@ -3469,18 +3469,20 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
 		}
 
-		private const int MAX_FUNCTION_VALUES_SAMPLES = 1_000_000;
-
 		internal static double[] getFunctionValuesWithCancelInternal(Expression f, Argument index, double from, double to,
 		                                                            double delta, int cancelId, bool stopOnCancellation) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if (Double.IsNaN(delta) || Double.IsNaN(from) || Double.IsNaN(to) || delta == 0)
 				return null;
+			int sampleLimit = mXparser.getMaxAllowedFunctionValuesSamples();
+			int arrayLengthLimit = Int32.MaxValue - 8;
+			if (sampleLimit == 0 || sampleLimit > arrayLengthLimit)
+				sampleLimit = arrayLengthLimit;
 			int n = 1; // Include the endpoint before counting the other samples.
 			if (to >= from && delta > 0) {
 				for (double i = from; i < to; ) {
-					if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
+					if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
 						return null;
 					double next = i + delta;
 					if (next == i) return null;
@@ -3489,7 +3491,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				}
 			} else if (to <= from && delta < 0) {
 				for (double i = from; i > to; ) {
-					if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
+					if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
 						return null;
 					double next = i + delta;
 					if (next == i) return null;

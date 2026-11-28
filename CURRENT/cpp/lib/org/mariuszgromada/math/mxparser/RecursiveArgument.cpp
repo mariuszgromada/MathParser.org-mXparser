@@ -288,7 +288,8 @@ namespace org::mariuszgromada::math::mxparser {
 		if (Double::isNaN(value))
 			return;
 		// Reuse existing slots above the limit without growing the list automatically.
-		if (index >= MAX_AUTOMATIC_BASE_VALUES && index >= baseValues->size())
+		int limit = mXparser::MAX_AUTOMATIC_BASE_VALUES.load(std::memory_order_relaxed);
+		if (limit > 0 && index >= limit && index >= baseValues->size())
 			return;
 		addBaseCase(index, value);
 	}

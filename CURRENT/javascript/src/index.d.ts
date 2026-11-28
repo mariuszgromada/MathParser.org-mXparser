@@ -7501,6 +7501,21 @@ export interface mXparserStatics {
     /** Restores the evaluation depth limit to 256. */
     "setDefaultMaxAllowedEvaluationDepth"(): void;
     "getMaxAllowedEvaluationDepth"(): number;
+    /** Sets the maximum number of samples for buffered numerical evaluations. Zero disables the library limit. Negative values are ignored. */
+    "setMaxAllowedFunctionValuesSamples"(maxAllowedFunctionValuesSamples: number): void;
+    /** Restores the default limit of 1000000. */
+    "setDefaultMaxAllowedFunctionValuesSamples"(): void;
+    "getMaxAllowedFunctionValuesSamples"(): number;
+    /** Sets the maximum number of values stored automatically for a recursive argument. Zero disables the library limit. Negative values are ignored. */
+    "setMaxAllowedAutomaticBaseValues"(maxAllowedAutomaticBaseValues: number): void;
+    /** Restores the default limit of 65536. */
+    "setDefaultMaxAllowedAutomaticBaseValues"(): void;
+    "getMaxAllowedAutomaticBaseValues"(): number;
+    /** Sets the maximum diagnostic message length. Zero disables the library limit. Negative values are ignored. */
+    "setMaxAllowedErrorMessageLength"(maxAllowedErrorMessageLength: number): void;
+    /** Restores the default limit of 10000. */
+    "setDefaultMaxAllowedErrorMessageLength"(): void;
+    "getMaxAllowedErrorMessageLength"(): number;
     /** Sets the expression syntax nesting limit to a depth from 1 to 256. */
     "setMaxAllowedSyntaxNestingDepth"(maxAllowedSyntaxNestingDepth: number): void;
     /** Restores the expression syntax nesting limit to 256. */

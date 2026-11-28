@@ -2151,10 +2151,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			throw std::invalid_argument("cancelId out of range");
 		if (Double::isNaN(delta) || Double::isNaN(from) || Double::isNaN(to) || delta == 0)
 			return nullptr;
+		int sampleLimit = mXparser::getMaxAllowedFunctionValuesSamples();
+		int arrayLengthLimit = Integer::MAX_VALUE - 8;
+		if (sampleLimit == 0 || sampleLimit > arrayLengthLimit)
+			sampleLimit = arrayLengthLimit;
 		int n = 1; // Include the endpoint before counting the other samples.
 		if (to >= from && delta > 0) {
 			for (double i = from; i < to; ) {
-				if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)))
+				if (n == sampleLimit || (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)))
 					return nullptr;
 				double next = i + delta;
 				if (next == i) return nullptr;
@@ -2163,7 +2167,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			}
 		} else if (to <= from && delta < 0) {
 			for (double i = from; i > to; ) {
-				if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)))
+				if (n == sampleLimit || (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)))
 					return nullptr;
 				double next = i + delta;
 				if (next == i) return nullptr;

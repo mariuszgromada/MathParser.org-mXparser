@@ -9050,4 +9050,13 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_10196_set", &FieldAccess<&StringResources::EVALUATION_DEPTH_LIMIT_EXCEEDED>::set);
     emscripten::function("api_C1_10197_get", &FieldAccess<&StringResources::EVALUATION_STACK_OVERFLOW>::get);
     emscripten::function("api_C1_10197_set", &FieldAccess<&StringResources::EVALUATION_STACK_OVERFLOW>::set);
+    emscripten::function("api_C1_10198", &StaticCall<&mXparser::setMaxAllowedFunctionValuesSamples>::call);
+    emscripten::function("api_C1_10199", &StaticCall<&mXparser::setDefaultMaxAllowedFunctionValuesSamples>::call);
+    emscripten::function("api_C1_10200", &StaticCall<&mXparser::getMaxAllowedFunctionValuesSamples>::call);
+    emscripten::function("api_C1_10201", &StaticCall<&mXparser::setMaxAllowedAutomaticBaseValues>::call);
+    emscripten::function("api_C1_10202", &StaticCall<&mXparser::setDefaultMaxAllowedAutomaticBaseValues>::call);
+    emscripten::function("api_C1_10203", &StaticCall<&mXparser::getMaxAllowedAutomaticBaseValues>::call);
+    emscripten::function("api_C1_10204", &StaticCall<&mXparser::setMaxAllowedErrorMessageLength>::call);
+    emscripten::function("api_C1_10205", &StaticCall<&mXparser::setDefaultMaxAllowedErrorMessageLength>::call);
+    emscripten::function("api_C1_10206", &StaticCall<&mXparser::getMaxAllowedErrorMessageLength>::call);
 }

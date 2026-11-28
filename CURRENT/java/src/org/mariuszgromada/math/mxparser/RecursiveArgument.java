@@ -271,7 +271,6 @@ import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
 public class RecursiveArgument extends Argument implements Serializable {
 	private static final int serialClassID = 4;
 	private static final long serialVersionUID = SerializationUtils.getSerialVersionUID(serialClassID);
-	private static final int MAX_AUTOMATIC_BASE_VALUES = 65536;
 	/**
 	 * Type identifier for recursive arguments.
 	 */
@@ -388,7 +387,8 @@ public class RecursiveArgument extends Argument implements Serializable {
 		if (Double.isNaN(value))
 			return;
 		// Reuse existing slots above the limit without growing the list automatically.
-		if (index >= MAX_AUTOMATIC_BASE_VALUES && index >= baseValues.size())
+		int limit = mXparser.MAX_AUTOMATIC_BASE_VALUES;
+		if (limit > 0 && index >= limit && index >= baseValues.size())
 			return;
 		addBaseCase(index, value);
 	}

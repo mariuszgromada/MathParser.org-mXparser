@@ -886,6 +886,31 @@ namespace org::mariuszgromada::math::mxparser {
 		static void setDefaultShortSyntaxBufferSize();
 		/** \brief Returns the size of the reusable short expression syntax buffer. \since 6.2.0 */
 		static int getShortSyntaxBufferSize();
+		/** \brief Sets the maximum number of values in one collected sample array.
+		 * \param maxAllowedFunctionValuesSamples Maximum count, or zero to disable the limit. Negative values have no effect.
+		 * \since 6.2.0 */
+		static void setMaxAllowedFunctionValuesSamples(int maxAllowedFunctionValuesSamples);
+		/** \brief Restores the default maximum sample count (1000000). \since 6.2.0 */
+		static void setDefaultMaxAllowedFunctionValuesSamples();
+		/** \brief Returns the current sample count limit, or zero if disabled. \since 6.2.0 */
+		static int getMaxAllowedFunctionValuesSamples();
+		/** \brief Sets the maximum list size for automatic memoization in RecursiveArgument.
+		 * Existing positions can be reused, and explicit base cases can still grow the list.
+		 * \param maxAllowedAutomaticBaseValues Maximum list size, or zero to disable the limit. Negative values have no effect.
+		 * \since 6.2.0 */
+		static void setMaxAllowedAutomaticBaseValues(int maxAllowedAutomaticBaseValues);
+		/** \brief Restores the default automatic memoization limit (65536). \since 6.2.0 */
+		static void setDefaultMaxAllowedAutomaticBaseValues();
+		/** \brief Returns the current automatic memoization limit, or zero if disabled. \since 6.2.0 */
+		static int getMaxAllowedAutomaticBaseValues();
+		/** \brief Sets the maximum length of newly built expression diagnostic messages.
+		 * \param maxAllowedErrorMessageLength Maximum length, or zero to disable the limit. Negative values have no effect.
+		 * \since 6.2.0 */
+		static void setMaxAllowedErrorMessageLength(int maxAllowedErrorMessageLength);
+		/** \brief Restores the default diagnostic message length limit (10000). \since 6.2.0 */
+		static void setDefaultMaxAllowedErrorMessageLength();
+		/** \brief Returns the current diagnostic message length limit, or zero if disabled. \since 6.2.0 */
+		static int getMaxAllowedErrorMessageLength();
 
 		// ***********************************************************
 
@@ -2456,10 +2481,12 @@ namespace org::mariuszgromada::math::mxparser {
 		static std::atomic<int> MAX_SYNTAX_DEPENDENCY_DEPTH;
 		static std::atomic<int> SHORT_SYNTAX_BUFFER_SIZE;
 		static constexpr int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
-		/**
-		 * \brief The maximum error message length in expression
-		 */
-		static constexpr int ERROR_MESSAGE_MAXIMUM_LENGTH = 10000;
+		static constexpr int DEFAULT_MAX_FUNCTION_VALUES_SAMPLES = 1000000;
+		static constexpr int DEFAULT_MAX_AUTOMATIC_BASE_VALUES = 65536;
+		static constexpr int DEFAULT_ERROR_MESSAGE_MAXIMUM_LENGTH = 10000;
+		static std::atomic<int> MAX_FUNCTION_VALUES_SAMPLES;
+		static std::atomic<int> MAX_AUTOMATIC_BASE_VALUES;
+		static std::atomic<int> ERROR_MESSAGE_MAXIMUM_LENGTH;
 		/**
 		 * \brief The maximum number of expected tokens presented
 		 * in error message when lexical error was encountered

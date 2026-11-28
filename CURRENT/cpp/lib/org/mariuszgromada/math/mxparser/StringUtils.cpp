@@ -378,7 +378,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 	}
 
 	StringPtr StringUtils::stringConcatenateDiagnosticParts(const StringPtr &str1, const StringPtr &str2, int maxLength) {
-		if (static_cast<Long>(str1->length()) + static_cast<Long>(str2->length()) <= maxLength)
+		if (maxLength == 0 || static_cast<Long>(str1->length()) + static_cast<Long>(str2->length()) <= maxLength)
 			return str1 + str2;
 		return stringConcatenateDiagnosticParts(maxLength, {str1, str2});
 	}
@@ -403,7 +403,8 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		Long length = 0;
 		for (const StringPtr &part : parts)
 			length += static_cast<Long>((part != nullptr ? part : StringInvariant::EMPTY)->length());
-		if (length <= maxLength) {
+		if (maxLength == 0 || length <= maxLength) {
+			if (length > Integer::MAX_VALUE) throw std::overflow_error("");
 			StringPtr result = std::make_shared<String>();
 			result->reserve(static_cast<std::size_t>(length));
 			for (const StringPtr &part : parts)
@@ -414,12 +415,19 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		StringPtr marker = StringModel::STRING_RESOURCES->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
 		if (marker == nullptr || marker->empty())
 			marker = StringInvariant::DOTS;
-		marker = diagnosticPrefix(marker, maxLength / 8);
+		marker = diagnosticPrefix(marker, scaledDiagnosticMaximumLength(maxLength, 8));
 		int headLength = maxLength / 3;
 		auto tailLength = maxLength - headLength - static_cast<Long>(marker->length())
 				- 2 * static_cast<Long>(StringInvariant::NEW_LINE->length());
 		StringPtr result = std::make_shared<String>();
 		result->reserve(maxLength);
+		if (headLength == 0 || tailLength <= 0) {
+			appendDiagnosticRange(*result, length - maxLength, length, parts);
+			Char &tailBeginning = result->front();
+			if (tailBeginning >= 0xdc00 && tailBeginning <= 0xdfff)
+				tailBeginning = static_cast<Char>(0xfffd);
+			return result;
+		}
 		appendDiagnosticRange(*result, 0, headLength, parts);
 		Char &headEnd = result->back();
 		if (headEnd >= 0xd800 && headEnd <= 0xdbff)
@@ -434,13 +442,23 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 	}
 
 	StringPtr StringUtils::diagnosticPrefix(const StringPtr &text, int maxLength) {
-		if (text == nullptr || text->length() <= static_cast<std::size_t>(maxLength))
+		if (text == nullptr || maxLength == 0 || text->length() <= static_cast<std::size_t>(maxLength))
 			return text;
+		if (static_cast<std::size_t>(maxLength) <= StringInvariant::DOTS->length()) {
+			Char last = (*text)[maxLength - 1];
+			if (last >= 0xd800 && last <= 0xdbff)
+				return S(text->substr(0, maxLength - 1) + static_cast<Char>(0xfffd));
+			return S(text->substr(0, maxLength));
+		}
 		std::size_t end = maxLength - StringInvariant::DOTS->length();
 		Char last = (*text)[end - 1];
 		if (last >= 0xd800 && last <= 0xdbff)
 			end--;
 		return S(text->substr(0, end)) + StringInvariant::DOTS;
+	}
+
+	int StringUtils::scaledDiagnosticMaximumLength(int maxLength, int divisor) {
+		return maxLength == 0 ? 0 : (std::max)(1, maxLength / divisor);
 	}
 
 	API_VISIBLE bool StringUtils::isUnicodeName(Char c) {

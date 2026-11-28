@@ -224,6 +224,18 @@ const evaluationDepth: number = mx.mXparser.getMaxAllowedEvaluationDepth();
 mx.mXparser.setDefaultMaxAllowedEvaluationDepth();
 // @ts-expect-error the native evaluation depth option takes an integer value
 mx.mXparser.setMaxAllowedEvaluationDepth('32');
+mx.mXparser.setMaxAllowedFunctionValuesSamples(2);
+const functionValuesSamplesLimit: number = mx.mXparser.getMaxAllowedFunctionValuesSamples();
+mx.mXparser.setDefaultMaxAllowedFunctionValuesSamples();
+mx.mXparser.setMaxAllowedAutomaticBaseValues(3);
+const automaticBaseValuesLimit: number = mx.mXparser.getMaxAllowedAutomaticBaseValues();
+mx.mXparser.setDefaultMaxAllowedAutomaticBaseValues();
+mx.mXparser.setMaxAllowedErrorMessageLength(64);
+const errorMessageLengthLimit: number = mx.mXparser.getMaxAllowedErrorMessageLength();
+mx.mXparser.setDefaultMaxAllowedErrorMessageLength();
+void [functionValuesSamplesLimit, automaticBaseValuesLimit, errorMessageLengthLimit];
+// @ts-expect-error the native diagnostic limit takes an integer value
+mx.mXparser.setMaxAllowedErrorMessageLength('64');
 mx.mXparser.setMaxAllowedSyntaxNestingDepth(32);
 const syntaxNestingDepth: number = mx.mXparser.getMaxAllowedSyntaxNestingDepth();
 mx.mXparser.setDefaultMaxAllowedSyntaxNestingDepth();

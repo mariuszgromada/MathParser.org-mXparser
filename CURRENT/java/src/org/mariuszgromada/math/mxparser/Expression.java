@@ -485,7 +485,6 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private boolean hasCalculationState;
 	private transient EvaluationContext calculationStateContext;
 	private transient long calculationStateOperation;
-	private static final int ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 5;
 	/**
 	 * Log used internally to mark started recursion
 	 * call on the current object, necessary to
@@ -5337,7 +5336,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 				calculusToken = true;
 
 		if (!calculusToken) {
-			if (errorMessage.length() >= mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH)
+			int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
+			if (maxLength > 0 && errorMessage.length() >= maxLength)
 				return SYNTAX_ERROR;
 			if (!impliedMultiplicationMode && StringUtils.regexMatch(token.tokenStr, ParserSymbol.NUMBER_NAME_IMPL_MULTI_REG_EXP))
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR, tokenInfo.message());
@@ -5693,9 +5693,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 	    }
 		registerFinalSyntax(recursionInfoLevel, syntax && dependencyStatus == SYNTAX_CHECK_OK);
 		// A chain of bounded child reports can otherwise discard its original depth error.
-		if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0
-				&& errorMessage.length() >= mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH)
-			errorMessage = StringModel.addErrorMassage(errorMessage, StringInvariant.EMPTY, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
+		if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0) {
+			int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
+			if (maxLength > 0 && errorMessage.length() >= maxLength)
+				errorMessage = StringModel.addErrorMassage(errorMessage, StringInvariant.EMPTY, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
+		}
 		return syntax ? dependencyStatus : dependencyStatus | SYNTAX_CHECK_ERROR;
 	}
 	/**
@@ -5749,16 +5751,20 @@ public class Expression extends PrimitiveElement implements Serializable {
 		EvaluationContext context = EvaluationContext.current();
 		if (!expression.hasCurrentCalculationState(context)) return;
 		beginCalculationDiagnostic(context);
-		errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, expression.errorMessageCalculate, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-		errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, expression.errorMessageCalculate, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
+		int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
+		int calculationMaxLength = StringUtils.scaledDiagnosticMaximumLength(maxLength, 5);
+		errorMessageCalculate = StringUtils.stringConcatenateMaxLength(errorMessageCalculate, expression.errorMessageCalculate, calculationMaxLength);
+		errorMessage = StringUtils.stringConcatenateMaxLength(errorMessage, expression.errorMessageCalculate, maxLength);
 		errorMessageAfterCalculation = errorMessage;
 	}
 
 	void registerErrorWhileCalculate(String errorMessageToAdd) {
 		beginCalculationDiagnostic(EvaluationContext.current());
+		int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
+		int calculationMaxLength = StringUtils.scaledDiagnosticMaximumLength(maxLength, 5);
 		String expressionDescription = ExpressionUtils.createExpressionDescription(description, expressionString);
-		errorMessage = StringModel.addErrorMassageNoLevel(errorMessage, errorMessageToAdd, expressionDescription, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH);
-		errorMessageCalculate = StringModel.addErrorMassageNoLevel(errorMessageCalculate, errorMessageToAdd, expressionDescription, ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
+		errorMessage = StringModel.addErrorMassageNoLevel(errorMessage, errorMessageToAdd, expressionDescription, maxLength);
+		errorMessageCalculate = StringModel.addErrorMassageNoLevel(errorMessageCalculate, errorMessageToAdd, expressionDescription, calculationMaxLength);
 		errorMessageAfterCalculation = errorMessage;
 	}
 	/**

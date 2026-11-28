@@ -15836,6 +15836,69 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0537() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Global resource limits can be changed, disabled and restored";
+        TestCommonTools.consolePrintTestApiStart(537, testDescr);
+        boolean testResult = mXparser.getMaxAllowedFunctionValuesSamples() == 1000000
+                && mXparser.getMaxAllowedAutomaticBaseValues() == 65536
+                && mXparser.getMaxAllowedErrorMessageLength() == 10000;
+
+        Argument index = new Argument("i", 0);
+        Expression value = new Expression("i", index);
+        mXparser.setMaxAllowedFunctionValuesSamples(2);
+        mXparser.setMaxAllowedFunctionValuesSamples(-1);
+        testResult &= mXparser.getMaxAllowedFunctionValuesSamples() == 2;
+        testResult &= Arrays.equals(new double[]{1, 2}, MathFunctions.getFunctionValues(value, index, 1, 2, 1));
+        testResult &= MathFunctions.getFunctionValues(value, index, 1, 3, 1) == null;
+        mXparser.setMaxAllowedFunctionValuesSamples(0);
+        testResult &= Arrays.equals(new double[]{1, 2, 3}, MathFunctions.getFunctionValues(value, index, 1, 3, 1));
+
+        Argument offset = new Argument("offset", 1);
+        RecursiveArgument r = new RecursiveArgument("r(n)=n+offset", offset);
+        mXparser.setMaxAllowedAutomaticBaseValues(3);
+        mXparser.setMaxAllowedAutomaticBaseValues(-1);
+        testResult &= mXparser.getMaxAllowedAutomaticBaseValues() == 3;
+        testResult &= r.getArgumentValue(2) == 3 && r.getArgumentValue(3) == 4;
+        offset.setArgumentValue(2);
+        testResult &= r.getArgumentValue(2) == 3 && r.getArgumentValue(3) == 5;
+        mXparser.setMaxAllowedAutomaticBaseValues(0);
+        testResult &= r.getArgumentValue(3) == 5;
+        offset.setArgumentValue(3);
+        testResult &= r.getArgumentValue(3) == 5;
+
+        mXparser.setMaxAllowedEvaluationDepth(1);
+        for (int limit : new int[]{1, 2, 3, 8, 64}) {
+            mXparser.setMaxAllowedErrorMessageLength(limit);
+            mXparser.setMaxAllowedErrorMessageLength(-1);
+            Expression invalid = new Expression("unknownName+1");
+            Expression stopped = new Expression("sum(i,1,2,i)");
+            testResult &= mXparser.getMaxAllowedErrorMessageLength() == limit;
+            testResult &= !invalid.checkSyntax() && invalid.getErrorMessage().length() <= limit;
+            testResult &= Double.isNaN(stopped.calculate()) && stopped.getErrorMessage().length() <= limit;
+        }
+        mXparser.setMaxAllowedErrorMessageLength(0);
+        Expression invalid = new Expression("unknownName+1");
+        testResult &= !invalid.checkSyntax() && invalid.getErrorMessage().length() > 64;
+
+        mXparser.setDefaultMaxAllowedFunctionValuesSamples();
+        mXparser.setDefaultMaxAllowedAutomaticBaseValues();
+        mXparser.setDefaultMaxAllowedErrorMessageLength();
+        testResult &= mXparser.getMaxAllowedFunctionValuesSamples() == 1000000
+                && mXparser.getMaxAllowedAutomaticBaseValues() == 65536
+                && mXparser.getMaxAllowedErrorMessageLength() == 10000;
+        mXparser.setMaxAllowedFunctionValuesSamples(0);
+        mXparser.setMaxAllowedAutomaticBaseValues(0);
+        mXparser.setMaxAllowedErrorMessageLength(0);
+        mXparser.setDefaultOptions();
+        testResult &= mXparser.getMaxAllowedFunctionValuesSamples() == 1000000
+                && mXparser.getMaxAllowedAutomaticBaseValues() == 65536
+                && mXparser.getMaxAllowedErrorMessageLength() == 10000;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
     private static final class EvaluationDepthProbe implements FunctionExtension {
         private final Expression nested = new Expression("2+2");
         private int samples;

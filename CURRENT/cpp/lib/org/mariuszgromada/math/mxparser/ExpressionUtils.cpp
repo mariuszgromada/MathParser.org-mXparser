@@ -1843,12 +1843,11 @@ namespace org::mariuszgromada::math::mxparser {
 		return expressionStringCleaned;
 	}
 
-	const int ExpressionUtils::MAX_DIAGNOSTIC_CONTEXT_LENGTH = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH / 10;
-
 	API_VISIBLE StringPtr ExpressionUtils::createExpressionDescription(const StringPtr &descriptionInput,
 	                                                       const StringPtr &expressionStringInput) {
-		const StringPtr description = StringUtils::diagnosticPrefix(descriptionInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
-		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+		int partLength = StringUtils::scaledDiagnosticMaximumLength(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed), 20);
+		const StringPtr description = StringUtils::diagnosticPrefix(descriptionInput, partLength);
+		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, partLength);
 		StringPtr expressionDescription = StringUtils::surroundSquareBrackets(expressionString) +
 		                                  StringInvariant::COLON_SPACE;
 		if (!StringUtils::trim(description)->empty())
@@ -1858,13 +1857,15 @@ namespace org::mariuszgromada::math::mxparser {
 
 	StringPtr ExpressionUtils::createDependencySyntaxLevel(const StringPtr &level, const StringPtr &tokenInput,
 			const StringPtr &expressionStringInput) {
-		if (level->length() >= MAX_DIAGNOSTIC_CONTEXT_LENGTH)
+		int contextLength = StringUtils::scaledDiagnosticMaximumLength(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed), 10);
+		if (contextLength > 0 && level->length() >= static_cast<std::size_t>(contextLength))
 			return level;
-		const StringPtr token = StringUtils::diagnosticPrefix(tokenInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
-		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+		int partLength = StringUtils::scaledDiagnosticMaximumLength(contextLength, 2);
+		const StringPtr token = StringUtils::diagnosticPrefix(tokenInput, partLength);
+		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, partLength);
 		StringPtr dependencyLevel = level + StringInvariant::RIGHT_ARROW_SPACE + StringUtils::surroundSquareBrackets(token)
 				+ StringInvariant::SPACE_EQUAL_SPACE + StringUtils::surroundSquareBracketsAddSpace(expressionString);
-		return StringUtils::diagnosticPrefix(dependencyLevel, MAX_DIAGNOSTIC_CONTEXT_LENGTH);
+		return StringUtils::diagnosticPrefix(dependencyLevel, contextLength);
 	}
 
 	double ExpressionUtils::roundResult(double result, int cancelId) {

@@ -1075,11 +1075,10 @@ final class ExpressionUtils {
         }
         return expressionStringCleaned;
     }
-    private static final int MAX_DIAGNOSTIC_CONTEXT_LENGTH = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 10;
-
     static String createExpressionDescription(String description, String expressionString) {
-        description = StringUtils.diagnosticPrefix(description, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
-        expressionString = StringUtils.diagnosticPrefix(expressionString, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+        int partLength = StringUtils.scaledDiagnosticMaximumLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH, 20);
+        description = StringUtils.diagnosticPrefix(description, partLength);
+        expressionString = StringUtils.diagnosticPrefix(expressionString, partLength);
         String expressionDescription = StringUtils.surroundSquareBrackets(expressionString) + StringInvariant.COLON_SPACE;
         if (!description.trim().isEmpty())
             expressionDescription = StringUtils.surroundSquareBrackets(description) + expressionDescription;
@@ -1087,13 +1086,15 @@ final class ExpressionUtils {
     }
 
     static String createDependencySyntaxLevel(String level, String token, String expressionString) {
-        if (level.length() >= MAX_DIAGNOSTIC_CONTEXT_LENGTH)
+        int contextLength = StringUtils.scaledDiagnosticMaximumLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH, 10);
+        if (contextLength > 0 && level.length() >= contextLength)
             return level;
-        token = StringUtils.diagnosticPrefix(token, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
-        expressionString = StringUtils.diagnosticPrefix(expressionString, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+        int partLength = StringUtils.scaledDiagnosticMaximumLength(contextLength, 2);
+        token = StringUtils.diagnosticPrefix(token, partLength);
+        expressionString = StringUtils.diagnosticPrefix(expressionString, partLength);
         String dependencyLevel = level + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token)
                 + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(expressionString);
-        return StringUtils.diagnosticPrefix(dependencyLevel, MAX_DIAGNOSTIC_CONTEXT_LENGTH);
+        return StringUtils.diagnosticPrefix(dependencyLevel, contextLength);
     }
 
     static final String FUNCTION = "function";

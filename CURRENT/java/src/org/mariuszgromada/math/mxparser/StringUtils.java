@@ -278,7 +278,7 @@ public final class StringUtils {
         else return StringInvariant.EMPTY;
     }
     static String stringConcatenateMaxLength(String str1, String str2, int maxLength) {
-        if ((long) str1.length() + str2.length() <= maxLength)
+        if (maxLength == 0 || (long) str1.length() + str2.length() <= maxLength)
             return str1 + str2;
         return stringConcatenateMaxLength(maxLength, str1, str2);
     }
@@ -287,7 +287,8 @@ public final class StringUtils {
         long length = 0;
         for (String part : parts)
             length += String.valueOf(part).length();
-        if (length <= maxLength) {
+        if (maxLength == 0 || length <= maxLength) {
+            if (length > Integer.MAX_VALUE) throw new ArithmeticException();
             StringBuilder result = new StringBuilder((int) length);
             for (String part : parts)
                 result.append(part);
@@ -297,10 +298,16 @@ public final class StringUtils {
         String marker = StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
         if (marker == null || marker.isEmpty())
             marker = StringInvariant.DOTS;
-        marker = diagnosticPrefix(marker, maxLength / 8);
+        marker = diagnosticPrefix(marker, scaledDiagnosticMaximumLength(maxLength, 8));
         int headLength = maxLength / 3;
         int tailLength = maxLength - headLength - marker.length() - 2 * StringInvariant.NEW_LINE.length();
         StringBuilder result = new StringBuilder(maxLength);
+        if (headLength == 0 || tailLength <= 0) {
+            appendDiagnosticRange(result, length - maxLength, length, parts);
+            if (Character.isLowSurrogate(result.charAt(0)))
+                result.setCharAt(0, '\ufffd');
+            return result.toString();
+        }
         appendDiagnosticRange(result, 0, headLength, parts);
         if (Character.isHighSurrogate(result.charAt(headLength - 1)))
             result.setCharAt(headLength - 1, '\ufffd');
@@ -326,12 +333,20 @@ public final class StringUtils {
     }
 
     static String diagnosticPrefix(String text, int maxLength) {
-        if (text == null || text.length() <= maxLength)
+        if (text == null || maxLength == 0 || text.length() <= maxLength)
             return text;
+        if (maxLength <= StringInvariant.DOTS.length()) {
+            if (Character.isHighSurrogate(text.charAt(maxLength - 1)))
+                return text.substring(0, maxLength - 1) + '\ufffd';
+            return text.substring(0, maxLength);
+        }
         int end = maxLength - StringInvariant.DOTS.length();
         if (Character.isHighSurrogate(text.charAt(end - 1)))
             end--;
         return text.substring(0, end) + StringInvariant.DOTS;
+    }
+    static int scaledDiagnosticMaximumLength(int maxLength, int divisor) {
+        return maxLength == 0 ? 0 : Math.max(1, maxLength / divisor);
     }
     static boolean isUnicodeName(char c) {
         switch (c) {

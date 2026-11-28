@@ -416,9 +416,13 @@ namespace org.mariuszgromada.math.mxparser {
 		internal volatile static int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 		internal volatile static int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 		internal const int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
+		internal const int DEFAULT_MAX_FUNCTION_VALUES_SAMPLES = 1000000;
+		internal const int DEFAULT_MAX_AUTOMATIC_BASE_VALUES = 65536;
+		internal const int DEFAULT_ERROR_MESSAGE_MAXIMUM_LENGTH = 10000;
+		internal volatile static int MAX_FUNCTION_VALUES_SAMPLES = DEFAULT_MAX_FUNCTION_VALUES_SAMPLES;
+		internal volatile static int MAX_AUTOMATIC_BASE_VALUES = DEFAULT_MAX_AUTOMATIC_BASE_VALUES;
+		internal volatile static int ERROR_MESSAGE_MAXIMUM_LENGTH = DEFAULT_ERROR_MESSAGE_MAXIMUM_LENGTH;
 		private static readonly object syntaxOptionsLock = new object();
-		/// <summary>The maximum error message length in expression</summary>
-		internal const int ERROR_MESSAGE_MAXIMUM_LENGTH = 10000;
 		/// <summary>The maximum number of expected tokens presented
 		/// in error message when lexical error was encountered</summary>
 		internal const int ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS = 5;
@@ -1014,6 +1018,52 @@ namespace org.mariuszgromada.math.mxparser {
 		public static int getShortSyntaxBufferSize() {
 			return SHORT_SYNTAX_BUFFER_SIZE;
 		}
+		/// <summary>Sets the maximum number of values in one collected sample array.</summary>
+		/// <param name="maxAllowedFunctionValuesSamples">Maximum sample count, or zero to disable this limit.
+		/// Negative values have no effect.</param>
+		public static void setMaxAllowedFunctionValuesSamples(int maxAllowedFunctionValuesSamples) {
+			if (maxAllowedFunctionValuesSamples < 0) return;
+			MAX_FUNCTION_VALUES_SAMPLES = maxAllowedFunctionValuesSamples;
+		}
+		/// <summary>Restores the default maximum sample count (1000000).</summary>
+		public static void setDefaultMaxAllowedFunctionValuesSamples() {
+			MAX_FUNCTION_VALUES_SAMPLES = DEFAULT_MAX_FUNCTION_VALUES_SAMPLES;
+		}
+		/// <summary>Returns the current sample count limit, or zero if disabled.</summary>
+		public static int getMaxAllowedFunctionValuesSamples() {
+			return MAX_FUNCTION_VALUES_SAMPLES;
+		}
+		/// <summary>Sets the maximum list size for automatic memoization in <see cref="RecursiveArgument"/>.
+		/// Existing positions can be reused, and explicit base cases can still grow the list.</summary>
+		/// <param name="maxAllowedAutomaticBaseValues">Maximum automatic list size, or zero to disable this limit.
+		/// Negative values have no effect.</param>
+		public static void setMaxAllowedAutomaticBaseValues(int maxAllowedAutomaticBaseValues) {
+			if (maxAllowedAutomaticBaseValues < 0) return;
+			MAX_AUTOMATIC_BASE_VALUES = maxAllowedAutomaticBaseValues;
+		}
+		/// <summary>Restores the default automatic memoization limit (65536).</summary>
+		public static void setDefaultMaxAllowedAutomaticBaseValues() {
+			MAX_AUTOMATIC_BASE_VALUES = DEFAULT_MAX_AUTOMATIC_BASE_VALUES;
+		}
+		/// <summary>Returns the current automatic memoization limit, or zero if disabled.</summary>
+		public static int getMaxAllowedAutomaticBaseValues() {
+			return MAX_AUTOMATIC_BASE_VALUES;
+		}
+		/// <summary>Sets the maximum length of newly built expression diagnostic messages.</summary>
+		/// <param name="maxAllowedErrorMessageLength">Maximum length, or zero to disable this limit.
+		/// Negative values have no effect.</param>
+		public static void setMaxAllowedErrorMessageLength(int maxAllowedErrorMessageLength) {
+			if (maxAllowedErrorMessageLength < 0) return;
+			ERROR_MESSAGE_MAXIMUM_LENGTH = maxAllowedErrorMessageLength;
+		}
+		/// <summary>Restores the default diagnostic message length limit (10000).</summary>
+		public static void setDefaultMaxAllowedErrorMessageLength() {
+			ERROR_MESSAGE_MAXIMUM_LENGTH = DEFAULT_ERROR_MESSAGE_MAXIMUM_LENGTH;
+		}
+		/// <summary>Returns the current diagnostic message length limit, or zero if disabled.</summary>
+		public static int getMaxAllowedErrorMessageLength() {
+			return ERROR_MESSAGE_MAXIMUM_LENGTH;
+		}
 		/// <summary>Set mXparser to operate in radians mode for
 		/// trigonometric functions</summary>
 		public static void setRadiansMode() {
@@ -1325,6 +1375,9 @@ namespace org.mariuszgromada.math.mxparser {
 			enableAlmostIntRounding();
 			setDefaultMaxAllowedRecursionDepth();
 			setDefaultMaxAllowedEvaluationDepth();
+			setDefaultMaxAllowedFunctionValuesSamples();
+			setDefaultMaxAllowedAutomaticBaseValues();
+			setDefaultMaxAllowedErrorMessageLength();
 			lock (syntaxOptionsLock) {
 				MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 				MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;

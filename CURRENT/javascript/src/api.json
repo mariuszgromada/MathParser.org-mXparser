@@ -23024,6 +23024,174 @@
           "line": 949,
           "language": "csharp"
         }
+      ],
+      "mXparser|setMaxAllowedFunctionValuesSamples|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1126,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1018,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedFunctionValuesSamples|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1135,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1023,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedFunctionValuesSamples|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1144,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1027,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setMaxAllowedAutomaticBaseValues|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1155,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1034,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedAutomaticBaseValues|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1164,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1039,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedAutomaticBaseValues|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1173,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1043,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setMaxAllowedErrorMessageLength|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1183,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1049,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedErrorMessageLength|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1192,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1054,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedErrorMessageLength|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1201,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1058,
+          "language": "csharp"
+        }
       ]
     },
     "constructors": {
@@ -25373,6 +25541,22 @@
         "api_C1_10197"
       ],
       "policy": "Settings and localized resources are direct native bindings. The evaluation context is internal."
+    },
+    "resource_options_review": {
+      "native_cpp_snapshot": "2d0ec64186329d4c3d78cda46a2b7d272b4c304a4b9f57459ce92ffc4a7ffe11",
+      "added_public_members": 9,
+      "exports": [
+        "api_C1_10198",
+        "api_C1_10199",
+        "api_C1_10200",
+        "api_C1_10201",
+        "api_C1_10202",
+        "api_C1_10203",
+        "api_C1_10204",
+        "api_C1_10205",
+        "api_C1_10206"
+      ],
+      "policy": "All methods are direct native settings."
     }
   },
   "parse_exception_arrays": true,
@@ -106018,6 +106202,150 @@
         "C1-10197"
       ],
       "export": "api_C1_10197"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedFunctionValuesSamples",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10198"
+      ],
+      "export": "api_C1_10198"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedFunctionValuesSamples",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10199"
+      ],
+      "export": "api_C1_10199"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedFunctionValuesSamples",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10200"
+      ],
+      "export": "api_C1_10200"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedAutomaticBaseValues",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10201"
+      ],
+      "export": "api_C1_10201"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedAutomaticBaseValues",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10202"
+      ],
+      "export": "api_C1_10202"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedAutomaticBaseValues",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10203"
+      ],
+      "export": "api_C1_10203"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedErrorMessageLength",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10204"
+      ],
+      "export": "api_C1_10204"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedErrorMessageLength",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10205"
+      ],
+      "export": "api_C1_10205"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedErrorMessageLength",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10206"
+      ],
+      "export": "api_C1_10206"
     }
   ]
 }
