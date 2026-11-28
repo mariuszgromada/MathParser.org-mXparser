@@ -228,6 +228,7 @@
 #include "org/mariuszgromada/math/mxparser/StringModel.hpp"
 #include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
+#include "org/mariuszgromada/math/mxparser/wrapper/ReadOnlyList.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/StringBuilder.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/VariadicProcessor.hpp"
@@ -435,6 +436,8 @@ namespace org::mariuszgromada::math::mxparser {
 		/**
 		 * \brief Performs a deterministic, single-threaded warm-up of the core mXparser classes
 		 * before concurrent use.
+		 * Configure global options before starting concurrent calculations. Each parse uses
+		 * a complete snapshot of built-in token customizations, even when they change concurrently.
 		 * \return True if the warm-up was completed successfully, false otherwise.
 		 */
 		static bool warmUpBeforeConcurrentUse();
@@ -1062,6 +1065,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \brief Removes built-in tokens form the list of tokens recognized by the parsers.
 		 * Procedure affects only tokens classified to built-in functions, built-in
 		 * constants, built-in units, built-in random variables.
+		 * Each parse sees this update as part of a complete built-in token configuration.
 		 * \param tokens  List of tokens to remove.
 		 * \tparam Strings Types of the forwarded arguments.
 		 */
@@ -1127,6 +1131,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * (i.e. sin(x) to sinus(x)).
 		 * Procedure affects only tokens classified to built-in functions, built-in
 		 * constants, built-in units, built-in random variables.
+		 * Each parse sees this update as part of a complete built-in token configuration.
 		 * \param currentToken     Current token name
 		 * \param newToken         New token name
 		 */
@@ -2455,14 +2460,26 @@ namespace org::mariuszgromada::math::mxparser {
 		 * in error message when lexical error was encountered
 		 */
 		static constexpr int ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS = 5;
-		/**
-		 * \brief List of built-in tokens to remove.
-		 */
-		static ListPtr<StringPtr> tokensToRemove;
-		/**
-		 * \brief List of built-in tokens to modify
-		 */
-		static ListPtr<TokenModificationPtr> tokensToModify;;
+		struct BuiltinTokensConfig {
+			const ReadOnlyListPtr<StringPtr> tokensToRemove;
+			const ReadOnlyListPtr<TokenModificationPtr> tokensToModify;
+			const bool overrideBuiltinTokens;
+			const int optionsChangesetNumber;
+
+			bool hasTokenChanges() const {
+				return !tokensToRemove->isEmpty() || !tokensToModify->isEmpty();
+			}
+
+			bool containsRemovedToken(const StringPtr &token) const {
+				for (const StringPtr &removed : *tokensToRemove)
+					if (*removed == *token) return true;
+				return false;
+			}
+		};
+
+		using BuiltinTokensConfigPtr = std::shared_ptr<const BuiltinTokensConfig>;
+		static BuiltinTokensConfigPtr &builtinTokensConfig();
+		static BuiltinTokensConfigPtr getBuiltinTokensConfig();
 		/**
 		 * \brief Indicator whether mXparser operates in radians / degrees mode
 		 * true - degrees mode
@@ -2471,11 +2488,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * Default false (radians mode)
 		 */
 		static bool degreesMode;
-		/**
-		 * \brief Indicator whether user defined tokens should override
-		 * built-in tokens.
-		 */
-		static bool overrideBuiltinTokens;
 		/**
 		 * \brief Implied multiplication mode
 		 */
@@ -2502,6 +2514,8 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		static std::atomic<int> optionsChangesetNumber;
 		static void incrementOptionsChangesetNumber();
+		static void publishBuiltinTokensConfig(const ReadOnlyListPtr<StringPtr> &tokensToRemove,
+		                                       const ReadOnlyListPtr<TokenModificationPtr> &tokensToModify, bool overrideBuiltinTokens);
 		/**
 		 * \brief Indicator whether to call cancel current calculation
 		 */

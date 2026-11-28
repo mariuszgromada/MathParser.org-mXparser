@@ -15693,6 +15693,100 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0534() throws InterruptedException {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult;
+        String testDescr = "Built-in token configuration stays coherent across parsing and cache updates";
+        TestCommonTools.consolePrintTestApiStart(534, testDescr);
+
+        mXparser.unremoveAllBuiltinTokens();
+        Expression expression = new Expression("cos(0)+1");
+        testResult = rechecksBuiltinTokenConfiguration(expression) && expression.calculate() == 2;
+        mXparser.removeBuiltinTokens("cos");
+        String[] removed = mXparser.getBuiltinTokensToRemove();
+        testResult &= removed.length == 1 && removed[0].equals("cos");
+        if (removed.length == 1) removed[0] = "sin";
+        testResult &= !expression.checkSyntax();
+        mXparser.unremoveBuiltinTokens("cos");
+        testResult &= rechecksBuiltinTokenConfiguration(expression);
+
+        mXparser.setToOverrideBuiltinTokens();
+        testResult &= mXparser.checkIfsetToOverrideBuiltinTokens() && rechecksBuiltinTokenConfiguration(expression);
+        mXparser.setNotToOverrideBuiltinTokens();
+        testResult &= !mXparser.checkIfsetToOverrideBuiltinTokens() && rechecksBuiltinTokenConfiguration(expression);
+        mXparser.setMaxAllowedSyntaxNestingDepth(8);
+        testResult &= rechecksBuiltinTokenConfiguration(expression);
+        mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
+        testResult &= rechecksBuiltinTokenConfiguration(expression);
+
+        mXparser.modifyBuiltinToken("cos", "snapshotcos", "snapshot description");
+        String[][] modified = mXparser.getBuiltinTokensToModify();
+        testResult &= modified.length == 1 && modified[0][0].equals("cos")
+                && modified[0][1].equals("snapshotcos") && modified[0][2].equals("snapshot description");
+        if (modified.length == 1) modified[0][1] = "unused";
+        Expression renamed = new Expression("snapshotcos(0)+1");
+        testResult &= rechecksBuiltinTokenConfiguration(renamed) && renamed.calculate() == 2;
+        mXparser.setDefaultOptions();
+        testResult &= !renamed.checkSyntax() && rechecksBuiltinTokenConfiguration(expression);
+
+        mXparser.modifyBuiltinToken("cos", "snapshotcos");
+        Function gate = new Function("snapshotgate", new TokenSnapshotChange());
+        Expression nested = new Expression("sum(i,snapshotgate(1),1,snapshotcos(0))", gate);
+        testResult &= nested.calculate() == 1;
+        testResult &= !nested.checkSyntax();
+        mXparser.unmodifyAllBuiltinTokens();
+
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean writerFailed = new java.util.concurrent.atomic.AtomicBoolean();
+        Thread writer = new Thread(() -> {
+            try {
+                start.await();
+                for (int i = 0; i < 64; i++) {
+                    mXparser.removeBuiltinTokens("sin", "cos");
+                    mXparser.unremoveBuiltinTokens("sin", "cos");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                writerFailed.set(true);
+            }
+        });
+        writer.setUncaughtExceptionHandler((thread, failure) -> writerFailed.set(true));
+        writer.setDaemon(true);
+        writer.start();
+        start.countDown();
+        for (int i = 0; i < 64; i++) {
+            String[] current = mXparser.getBuiltinTokensToRemove();
+            testResult &= current.length == 0 || current.length == 2 && current[0].equals("sin") && current[1].equals("cos");
+            testResult &= new Expression("2+abs(1)").calculate() == 3;
+        }
+        writer.join(10_000);
+        testResult &= !writer.isAlive() && !writerFailed.get();
+        testResult &= mXparser.getBuiltinTokensToRemove().length == 0 && rechecksBuiltinTokenConfiguration(expression);
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    private static boolean rechecksBuiltinTokenConfiguration(Expression expression) {
+        String alreadyChecked = StringModel.getStringResources().ALREADY_CHECKED_NO_ERRORS;
+        return expression.checkSyntax() && !expression.getErrorMessage().contains(alreadyChecked)
+                && expression.checkSyntax() && expression.getErrorMessage().contains(alreadyChecked);
+    }
+
+    private static final class TokenSnapshotChange implements FunctionExtension {
+        private double value;
+
+        public int getParametersNumber() { return 1; }
+        public String getParameterName(int index) { return "x"; }
+        public void setParameterValue(int index, double value) { this.value = value; }
+        public double calculate() {
+            mXparser.unmodifyBuiltinTokens("cos");
+            return value;
+        }
+        public FunctionExtension clone() { return new TokenSnapshotChange(); }
+    }
+
     private static boolean mathJsonWarning(MathJSON.Result<?> result, int index, String code, String path) {
         return index < result.getDiagnostics().size() && code.equals(result.getDiagnostics().get(index).getCode())
                 && path.equals(result.getDiagnostics().get(index).getPath());

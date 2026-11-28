@@ -12143,3 +12143,101 @@ TEST_CASE("testApi0533", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+namespace {
+    bool rechecksBuiltinTokenConfiguration(const ExpressionPtr &expression) {
+        StringPtr alreadyChecked = StringModel::getStringResources()->ALREADY_CHECKED_NO_ERRORS;
+        return expression->checkSyntax() && !StringUtils::contains(expression->getErrorMessage(), alreadyChecked)
+                && expression->checkSyntax() && StringUtils::contains(expression->getErrorMessage(), alreadyChecked);
+    }
+
+    class TokenSnapshotChange final : public FunctionExtension {
+        double value = 0;
+
+    public:
+        int getParametersNumber() override { return 1; }
+        StringPtr getParameterName(int index) override { return S(UTF("x")); }
+        void setParameterValue(int index, double value) override { this->value = value; }
+        double calculate() override {
+            mXparser::unmodifyBuiltinTokens(UTF("cos"));
+            return value;
+        }
+        FunctionExtensionPtr clone() override { return std::make_shared<TokenSnapshotChange>(); }
+    };
+}
+
+TEST_CASE("testApi0534", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult;
+    std::string testDescr = "Built-in token configuration stays coherent across parsing and cache updates";
+    TestCommonTools::consolePrintTestApiStart(534, testDescr);
+
+    mXparser::unremoveAllBuiltinTokens();
+    ExpressionPtr expression = new_Expression(UTF("cos(0)+1"));
+    testResult = rechecksBuiltinTokenConfiguration(expression) && expression->calculate() == 2;
+    StringPtr removedName = S(UTF("cos"));
+    mXparser::removeBuiltinTokens(removedName);
+    *removedName = UTF("tan");
+    ArrayPtr<StringPtr> removed = mXparser::getBuiltinTokensToRemove();
+    testResult &= removed->length == 1 && *(*removed)(0) == UTF("cos");
+    if (removed->length == 1) *(*removed)(0) = UTF("sin");
+    testResult &= !expression->checkSyntax();
+    mXparser::unremoveBuiltinTokens(UTF("cos"));
+    testResult &= rechecksBuiltinTokenConfiguration(expression);
+
+    mXparser::setToOverrideBuiltinTokens();
+    testResult &= mXparser::checkIfsetToOverrideBuiltinTokens() && rechecksBuiltinTokenConfiguration(expression);
+    mXparser::setNotToOverrideBuiltinTokens();
+    testResult &= !mXparser::checkIfsetToOverrideBuiltinTokens() && rechecksBuiltinTokenConfiguration(expression);
+    mXparser::setMaxAllowedSyntaxNestingDepth(8);
+    testResult &= rechecksBuiltinTokenConfiguration(expression);
+    mXparser::setDefaultMaxAllowedSyntaxNestingDepth();
+    testResult &= rechecksBuiltinTokenConfiguration(expression);
+
+    StringPtr newToken = S(UTF("snapshotcos"));
+    mXparser::modifyBuiltinToken(S(UTF("cos")), newToken, S(UTF("snapshot description")));
+    *newToken = UTF("unused");
+    ArrayPtr<StringPtr> modified = mXparser::getBuiltinTokensToModify();
+    testResult &= modified->rows == 1 && *(*modified)(0, 0) == UTF("cos")
+            && *(*modified)(0, 1) == UTF("snapshotcos") && *(*modified)(0, 2) == UTF("snapshot description");
+    if (modified->rows == 1) *(*modified)(0, 1) = UTF("unused");
+    ExpressionPtr renamed = new_Expression(UTF("snapshotcos(0)+1"));
+    testResult &= rechecksBuiltinTokenConfiguration(renamed) && renamed->calculate() == 2;
+    mXparser::setDefaultOptions();
+    testResult &= !renamed->checkSyntax() && rechecksBuiltinTokenConfiguration(expression);
+
+    mXparser::modifyBuiltinToken(UTF("cos"), UTF("snapshotcos"));
+    const FunctionExtensionPtr callback = std::make_shared<TokenSnapshotChange>();
+    FunctionPtr gate = new_Function(UTF("snapshotgate"), callback);
+    ExpressionPtr nested = new_Expression(UTF("sum(i,snapshotgate(1),1,snapshotcos(0))"), gate);
+    testResult &= nested->calculate() == 1;
+    testResult &= !nested->checkSyntax();
+    mXparser::unmodifyAllBuiltinTokens();
+
+    std::promise<void> start;
+    std::future<void> ready = start.get_future();
+    bool writerFailed = false;
+    std::thread writer([&] {
+        try {
+            ready.wait();
+            for (int i = 0; i < 64; i++) {
+                mXparser::removeBuiltinTokens(UTF("sin"), UTF("cos"));
+                mXparser::unremoveBuiltinTokens(UTF("sin"), UTF("cos"));
+            }
+        } catch (...) {
+            writerFailed = true;
+        }
+    });
+    start.set_value();
+    for (int i = 0; i < 64; i++) {
+        ArrayPtr<StringPtr> current = mXparser::getBuiltinTokensToRemove();
+        testResult &= current->length == 0 || current->length == 2 && *(*current)(0) == UTF("sin") && *(*current)(1) == UTF("cos");
+        testResult &= new_Expression(UTF("2+abs(1)"))->calculate() == 3;
+    }
+    writer.join();
+    testResult &= !writerFailed;
+    testResult &= mXparser::getBuiltinTokensToRemove()->length == 0 && rechecksBuiltinTokenConfiguration(expression);
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

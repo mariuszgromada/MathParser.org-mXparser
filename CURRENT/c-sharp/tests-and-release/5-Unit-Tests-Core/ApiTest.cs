@@ -15753,6 +15753,98 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult);
         }
 
+        [TestMethod]
+        public void testApi0534() {
+            TestCommonTools.testApiSettingsInit();
+            bool testResult;
+            String testDescr = "Built-in token configuration stays coherent across parsing and cache updates";
+            TestCommonTools.consolePrintTestApiStart(534, testDescr);
+
+            mXparser.unremoveAllBuiltinTokens();
+            Expression expression = new Expression("cos(0)+1");
+            testResult = rechecksBuiltinTokenConfiguration(expression) && expression.calculate() == 2;
+            mXparser.removeBuiltinTokens("cos");
+            String[] removed = mXparser.getBuiltinTokensToRemove();
+            testResult &= removed.Length == 1 && removed[0].Equals("cos");
+            if (removed.Length == 1) removed[0] = "sin";
+            testResult &= !expression.checkSyntax();
+            mXparser.unremoveBuiltinTokens("cos");
+            testResult &= rechecksBuiltinTokenConfiguration(expression);
+
+            mXparser.setToOverrideBuiltinTokens();
+            testResult &= mXparser.checkIfsetToOverrideBuiltinTokens() && rechecksBuiltinTokenConfiguration(expression);
+            mXparser.setNotToOverrideBuiltinTokens();
+            testResult &= !mXparser.checkIfsetToOverrideBuiltinTokens() && rechecksBuiltinTokenConfiguration(expression);
+            mXparser.setMaxAllowedSyntaxNestingDepth(8);
+            testResult &= rechecksBuiltinTokenConfiguration(expression);
+            mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
+            testResult &= rechecksBuiltinTokenConfiguration(expression);
+
+            mXparser.modifyBuiltinToken("cos", "snapshotcos", "snapshot description");
+            String[,] modified = mXparser.getBuiltinTokensToModify();
+            testResult &= modified.GetLength(0) == 1 && modified[0, 0].Equals("cos")
+                    && modified[0, 1].Equals("snapshotcos") && modified[0, 2].Equals("snapshot description");
+            if (modified.GetLength(0) == 1) modified[0, 1] = "unused";
+            Expression renamed = new Expression("snapshotcos(0)+1");
+            testResult &= rechecksBuiltinTokenConfiguration(renamed) && renamed.calculate() == 2;
+            mXparser.setDefaultOptions();
+            testResult &= !renamed.checkSyntax() && rechecksBuiltinTokenConfiguration(expression);
+
+            mXparser.modifyBuiltinToken("cos", "snapshotcos");
+            Function gate = new Function("snapshotgate", new TokenSnapshotChange());
+            Expression nested = new Expression("sum(i,snapshotgate(1),1,snapshotcos(0))", gate);
+            testResult &= nested.calculate() == 1;
+            testResult &= !nested.checkSyntax();
+            mXparser.unmodifyAllBuiltinTokens();
+
+            using (ManualResetEvent start = new ManualResetEvent(false)) {
+                bool writerFailed = false;
+                Thread writer = new Thread(() => {
+                    try {
+                        start.WaitOne();
+                        for (int i = 0; i < 64; i++) {
+                            mXparser.removeBuiltinTokens("sin", "cos");
+                            mXparser.unremoveBuiltinTokens("sin", "cos");
+                        }
+                    } catch (Exception) {
+                        writerFailed = true;
+                    }
+                });
+                writer.IsBackground = true;
+                writer.Start();
+                start.Set();
+                for (int i = 0; i < 64; i++) {
+                    String[] current = mXparser.getBuiltinTokensToRemove();
+                    testResult &= current.Length == 0 || current.Length == 2 && current[0].Equals("sin") && current[1].Equals("cos");
+                    testResult &= new Expression("2+abs(1)").calculate() == 3;
+                }
+                testResult &= writer.Join(10000) && !writerFailed;
+            }
+            testResult &= mXparser.getBuiltinTokensToRemove().Length == 0 && rechecksBuiltinTokenConfiguration(expression);
+
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        private static bool rechecksBuiltinTokenConfiguration(Expression expression) {
+            String alreadyChecked = StringModel.getStringResources().ALREADY_CHECKED_NO_ERRORS;
+            return expression.checkSyntax() && !expression.getErrorMessage().Contains(alreadyChecked)
+                    && expression.checkSyntax() && expression.getErrorMessage().Contains(alreadyChecked);
+        }
+
+        private sealed class TokenSnapshotChange : FunctionExtension {
+            private double value;
+
+            public int getParametersNumber() { return 1; }
+            public String getParameterName(int index) { return "x"; }
+            public void setParameterValue(int index, double value) { this.value = value; }
+            public double calculate() {
+                mXparser.unmodifyBuiltinTokens("cos");
+                return value;
+            }
+            public FunctionExtension clone() { return new TokenSnapshotChange(); }
+        }
+
         private static bool mathJsonWarning<T>(MathJSON.Result<T> result, int index, String code, String path) {
             return index < result.getDiagnostics().Count && code.Equals(result.getDiagnostics()[index].getCode())
                     && path.Equals(result.getDiagnostics()[index].getPath());

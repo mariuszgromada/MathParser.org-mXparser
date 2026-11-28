@@ -688,8 +688,18 @@ namespace org::mariuszgromada::math::mxparser {
 	                                         const ListPtr<FunctionPtr> &functionsList,
 	                                         const ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding,
 	                                         bool UDFExpression, const ListPtr<double> &UDFVariadicParamsAtRunTime) {
+		executeConstructorConst(expressionString, initialTokens, argumentsList, functionsList, constantsList, disableUlpRounding,
+		                        UDFExpression, UDFVariadicParamsAtRunTime, mXparser::optionsChangesetNumber.load(std::memory_order_acquire));
+		tokensFromParent = false;
+	}
+
+	void Expression::executeConstructorConst(const StringPtr &expressionString, const ListPtr<TokenPtr> &initialTokens,
+	                                         const ListPtr<ArgumentPtr> &argumentsList, const ListPtr<FunctionPtr> &functionsList,
+	                                         const ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding, bool UDFExpression,
+	                                         const ListPtr<double> &UDFVariadicParamsAtRunTime, int optionsChangesetNumber) {
 		this->expressionString = expressionString;
 		this->initialTokens = initialTokens;
+		tokensFromParent = true;
 		this->argumentsList = argumentsList;
 		this->functionsList = functionsList;
 		this->constantsList = constantsList;
@@ -697,7 +707,7 @@ namespace org::mariuszgromada::math::mxparser {
 		relatedExpressionsList = new_List<std::weak_ptr<Expression>>();
 		expressionWasModified = false;
 		syntaxStatus = NO_SYNTAX_ERRORS;
-		optionsChangesetNumber = mXparser::optionsChangesetNumber.load(std::memory_order_acquire);
+		this->optionsChangesetNumber = optionsChangesetNumber;
 		isFullyCompiled = false;
 		description = StringInvariant::INTERNAL;
 		errorMessage = StringInvariant::EMPTY;
@@ -729,6 +739,16 @@ namespace org::mariuszgromada::math::mxparser {
 		                        CONST_LIST_FUNCTION(functionsList),
 		                        CONST_LIST_CONSTANT(constantsList), disableUlpRounding,
 		                        UDFExpression, CONST_LIST_DOUBLE(UDFVariadicParamsAtRunTime));
+	}
+
+	ExpressionPtr Expression::new_ExpressionFromParent(const StringPtr &expressionString, const ListPtr<TokenPtr> &initialTokens,
+	                                                   const ListPtr<ArgumentPtr> &argumentsList, const ListPtr<FunctionPtr> &functionsList,
+	                                                   const ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding, bool UDFExpression,
+	                                                   const ListPtr<double> &UDFVariadicParamsAtRunTime, int optionsChangesetNumber) {
+		ExpressionPtr expression = std::make_shared<Expression>(expressionString, initialTokens, argumentsList, functionsList, constantsList,
+		                                                        disableUlpRounding, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		expression->postConstructorSync();
+		return expression;
 	}
 
 	/**
@@ -806,6 +826,7 @@ namespace org::mariuszgromada::math::mxparser {
 		UDFExpression = expressionToClone->UDFExpression;
 		forwardErrorMessage = expressionToClone->forwardErrorMessage;
 		optionsChangesetNumber = expressionToClone->optionsChangesetNumber;
+		tokensFromParent = expressionToClone->tokensFromParent;
 		keyWordsList = expressionToClone->keyWordsList;
 		UDFVariadicParamsAtRunTime = expressionToClone->UDFVariadicParamsAtRunTime;
 		neverParseForImpliedMultiplication = expressionToClone->neverParseForImpliedMultiplication;
@@ -1871,11 +1892,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE bool Expression::checkSyntax() {
-		const StringPtr recursionInfoLevel = ExpressionUtils::createExpressionDescription(description, expressionString);
-		const int currentOptionsChangesetNumber = mXparser::optionsChangesetNumber.load(std::memory_order_acquire);
-		return checkSyntax(recursionInfoLevel, false, 0, currentOptionsChangesetNumber,
-				mXparser::MAX_SYNTAX_NESTING_DEPTH.load(std::memory_order_relaxed),
-				mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH.load(std::memory_order_relaxed)) == SYNTAX_CHECK_OK;
+		return checkSyntaxWithCancel(ExpressionUtils::createExpressionDescription(description, expressionString), false, activeCancelId);
 	}
 
 	/**
@@ -2095,11 +2112,11 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 	}
 
-	API_VISIBLE bool Expression::sortDistinctSyntaxKeywords() {
+	API_VISIBLE bool Expression::sortDistinctSyntaxKeywords(const BuiltinTokensConfigPtr &builtinTokens) {
 		int size = keyWordsList->size();
 		if (size < 128 || size > MAX_SYNTAX_ORDER_KEYWORDS || parserKeyWordsOnly || UDFExpression || !unicodeKeyWordsEnabled
 				|| !argumentsList->isEmpty() || !constantsList->isEmpty() || !functionsList->isEmpty()
-				|| mXparser::overrideBuiltinTokens || !mXparser::tokensToRemove->isEmpty() || !mXparser::tokensToModify->isEmpty())
+				|| builtinTokens->overrideBuiltinTokens || builtinTokens->hasTokenChanges())
 			return false;
 
 		if (syntaxKeywordOrderReady.load(std::memory_order_acquire))
@@ -2107,8 +2124,8 @@ namespace org::mariuszgromada::math::mxparser {
 		return captureSyntaxKeywordOrder(keyWordsList, size);
 	}
 
-	API_VISIBLE bool Expression::checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel) {
-		if (sortDistinctSyntaxKeywords()) return NO_SYNTAX_ERRORS;
+	API_VISIBLE bool Expression::checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel, const BuiltinTokensConfigPtr &builtinTokens) {
+		if (sortDistinctSyntaxKeywords(builtinTokens)) return NO_SYNTAX_ERRORS;
 		std::sort(keyWordsList->begin(), keyWordsList->end(), KwStrComparator());
 		for (int kwId = 1; kwId < keyWordsList->size(); kwId++) {
 			StringPtr kw1 = keyWordsList->getRef(kwId - 1)->wordString;
@@ -2139,7 +2156,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int Expression::checkPartialSyntaxUserDefinedArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 	                                                       const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 	                                                       SyntaxParameterCounts *counts, int dependencyDepth,
-	                                                       int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+	                                                       const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		if (token->tokenTypeId != Argument::TYPE_ID)
 			return SYNTAX_CHECK_OK;
 
@@ -2168,7 +2185,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (arg->argumentExpression != THIS(Expression) && !arg->argumentExpression->recursionCallPending) {
 			StringPtr dependencyLevel = ExpressionUtils::createDependencySyntaxLevel(recursionInfoLevel, token->tokenStr, arg->argumentExpression->expressionString);
 			int syntaxRec = arg->argumentExpression->checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-					currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
 			                                                       StringModel::STRING_RESOURCES->
 			                                                       STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT,
@@ -2183,7 +2200,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int Expression::checkPartialSyntaxUserDefinedRecursiveArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 	                                                                const TokenPtr &token,
 	                                                                SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts,
-	                                                                int dependencyDepth, int currentOptionsChangesetNumber,
+	                                                                int dependencyDepth, const BuiltinTokensConfigPtr &builtinTokens,
 	                                                                int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		if (token->tokenTypeId != RecursiveArgument::TYPE_ID_RECURSIVE)
 			return SYNTAX_CHECK_OK;
@@ -2202,7 +2219,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if ((arg->argumentExpression != THIS(Expression)) && !arg->argumentExpression->recursionCallPending) {
 			StringPtr dependencyLevel = ExpressionUtils::createDependencySyntaxLevel(recursionInfoLevel, token->tokenStr, arg->argumentExpression->expressionString);
 			int syntaxRec = arg->argumentExpression->checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-					currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
 			                                                       StringModel::STRING_RESOURCES->
 			                                                       STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT,
@@ -2248,7 +2265,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int Expression::checkPartialSyntaxUserDefinedFunction(const StringPtr &recursionInfoLevel, int tokenIndex,
 	                                                       const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 	                                                       SyntaxParameterCounts *counts, int dependencyDepth,
-	                                                       int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+	                                                       const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		if (token->tokenTypeId != Function::TYPE_ID)
 			return SYNTAX_CHECK_OK;
 
@@ -2280,10 +2297,10 @@ namespace org::mariuszgromada::math::mxparser {
 
 			if (fun->getFunctionBodyType() == Function::BODY_RUNTIME)
 				syntaxRec = fun->functionExpression->checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			else
 				syntaxRec = fun->functionExpression->checkDependencySyntaxWithCancel(dependencyLevel, true, activeCancelId, dependencyDepth + 1,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 
 			if (fun->isVariadic)
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
@@ -2650,8 +2667,8 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \param dependencyDepth The current syntax dependency depth.
 	 */
 	API_VISIBLE int Expression::checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth,
-	                                       int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
-		if (syntaxIsAlreadyCheckedNorErrors(currentOptionsChangesetNumber)) {
+	                                       const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+		if (syntaxIsAlreadyCheckedNorErrors(builtinTokens->optionsChangesetNumber)) {
 			registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
 			return SYNTAX_CHECK_OK;
 		}
@@ -2659,7 +2676,7 @@ namespace org::mariuszgromada::math::mxparser {
 			errorMessage = StringModel::startErrorMassage(recursionInfoLevel, StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
 			return SYNTAX_CHECK_DEPTH_ERROR;
 		}
-		optionsChangesetNumber = currentOptionsChangesetNumber;
+		optionsChangesetNumber = builtinTokens->optionsChangesetNumber;
 		if (functionWithBodyExt) {
 			registerFinalSyntaxFunctionWithBodyExtNoErrors(recursionInfoLevel);
 			return SYNTAX_CHECK_OK;
@@ -2684,10 +2701,10 @@ namespace org::mariuszgromada::math::mxparser {
 			syntaxchecker::grammarValidationSlot().context = std::move(validation);
 
 		if (syntax) {
-			tokenizeExpressionString();
+			tokenizeExpressionString(builtinTokens);
 
 			syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
-			syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel) && syntax;
+			syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
 
 			int tokensNumber = initialTokens->size();
 			StackPtr<SyntaxStackElementPtr> syntaxStack = new_Stack<SyntaxStackElementPtr>();
@@ -2700,13 +2717,13 @@ namespace org::mariuszgromada::math::mxparser {
 				tokenInfo.reset(token->tokenStr, tokenIndex);
 
 				dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, counts, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, counts, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) &&
 				         syntax;
 				dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, counts, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, counts) &&
 				         syntax;
 				syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, counts)
@@ -3472,7 +3489,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * evaluate expression string tokens
 		 *
 		 */
-		if (!syntaxIsAlreadyCheckedNorErrors() && !(argumentDefinition && tryPrepareIntegerArgumentDefinition()))
+		if (!syntaxIsAlreadyCheckedNorErrors() && !tokensFromParent && !(argumentDefinition && tryPrepareIntegerArgumentDefinition()))
 			syntaxStatus = checkSyntax();
 		if (syntaxStatus == SYNTAX_ERROR) {
 			if (verboseMode)
@@ -4074,10 +4091,14 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \brief Creates parser keywords list
 	 */
 	API_VISIBLE void Expression::initParserKeyWords() {
+		initParserKeyWords(mXparser::getBuiltinTokensConfig());
+	}
+
+	void Expression::initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens) {
 		keyWordsList = new_List<KeyWordPtr>();
 		ExpressionUtils::addParserKeyWords(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled, keyWordsList);
-		modifyParserKeyWords();
-		validateParserKeyWords();
+		modifyParserKeyWords(builtinTokens);
+		validateParserKeyWords(builtinTokens);
 		addUserDefinedKeyWords();
 	}
 
@@ -4133,8 +4154,8 @@ namespace org::mariuszgromada::math::mxparser {
 			if (digit < 0 || digit > 9) return false;
 			value = 10 * value + digit;
 		}
-		if (!unicodeKeyWordsEnabled || mXparser::overrideBuiltinTokens
-				|| !mXparser::tokensToRemove->isEmpty() || !mXparser::tokensToModify->isEmpty()) return false;
+		const BuiltinTokensConfigPtr builtinTokens = mXparser::getBuiltinTokensConfig();
+		if (!unicodeKeyWordsEnabled || builtinTokens->overrideBuiltinTokens || builtinTokens->hasTokenChanges()) return false;
 		// Preserve the native numeric parser's public locale override.
 		const auto &locale = SystemUtils::classicLocale;
 		if (!locale || *locale != std::locale::classic()) return false;
@@ -4152,7 +4173,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// A standalone ASCII integer needs only the standard number token and a distinct vocabulary.
 		const StringPtr recursionInfoLevel = ExpressionUtils::createExpressionDescription(description, expressionString);
-		optionsChangesetNumber = mXparser::optionsChangesetNumber.load(std::memory_order_acquire);
+		optionsChangesetNumber = builtinTokens->optionsChangesetNumber;
 		registerPartialSyntaxStartingSyntaxCheck(recursionInfoLevel);
 		expressionStringCleaned = S(*expressionString);
 		initialTokens = new_List<TokenPtr>(1);
@@ -4166,9 +4187,9 @@ namespace org::mariuszgromada::math::mxparser {
 		return true;
 	}
 
-	API_VISIBLE void Expression::modifyParserKeyWords() {
-		bool toRemove = !mXparser::tokensToRemove->isEmpty();
-		bool toModify = !mXparser::tokensToModify->isEmpty();
+	API_VISIBLE void Expression::modifyParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens) {
+		bool toRemove = !builtinTokens->tokensToRemove->isEmpty();
+		bool toModify = !builtinTokens->tokensToModify->isEmpty();
 
 		if (!toRemove && !toModify)
 			return;
@@ -4186,20 +4207,20 @@ namespace org::mariuszgromada::math::mxparser {
 			    kw->wordTypeId == RandomVariable::TYPE_ID ||
 			    kw->wordTypeId == Unit::TYPE_ID) {
 				if (toRemove)
-					if (mXparser::tokensToRemove->containsByPtrDeref(kw->wordString))
+					if (builtinTokens->containsRemovedToken(kw->wordString))
 						keyWordsToRemove->add(kw);
 
 				StringPtr wordString;
 				StringPtr wordDescription;
 				StringPtr wordSyntax;
 				if (toModify) {
-					for (const TokenModificationPtr &tm : *mXparser::tokensToModify) {
+					for (const TokenModificationPtr &tm : *builtinTokens->tokensToModify) {
 						if (*tm->currentToken != *kw->wordString)
 							continue;
-						wordString = tm->newToken;
+						wordString = S(*tm->newToken);
 						wordDescription = kw->description;
 						if (tm->newTokenDescription != nullptr)
-							wordDescription = tm->newTokenDescription;
+							wordDescription = S(*tm->newTokenDescription);
 						wordSyntax = StringUtils::replace(kw->syntax, tm->currentToken, tm->newToken);
 						KeyWordPtr newKw = new_KeyWord(wordString, wordDescription, kw->wordId, wordSyntax, kw->since,
 						                               kw->wordTypeId);
@@ -4217,8 +4238,8 @@ namespace org::mariuszgromada::math::mxparser {
 	/**
 	 * \brief Final validation of keywords
 	 */
-	API_VISIBLE void Expression::validateParserKeyWords() {
-		if (!mXparser::overrideBuiltinTokens)
+	API_VISIBLE void Expression::validateParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens) {
+		if (!builtinTokens->overrideBuiltinTokens)
 			return;
 
 		/*
@@ -5044,10 +5065,10 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 	}
 
-	void Expression::sortTokenizationKeyWords() {
+	void Expression::sortTokenizationKeyWords(const BuiltinTokensConfigPtr &builtinTokens) {
 		int definitions = parserKeyWordsOnly ? 0 : argumentsList->size() + functionsList->size() + constantsList->size();
 		if (definitions > 4 || keyWordsList->size() > MAX_CACHED_KEYWORDS || parserKeyWordsOnly || UDFExpression || !unicodeKeyWordsEnabled
-				|| mXparser::overrideBuiltinTokens || !mXparser::tokensToRemove->isEmpty() || !mXparser::tokensToModify->isEmpty()) {
+				|| builtinTokens->overrideBuiltinTokens || builtinTokens->hasTokenChanges()) {
 			std::sort(keyWordsList->begin(), keyWordsList->end(), DescKwLenComparator());
 			return;
 		}
@@ -5067,13 +5088,13 @@ namespace org::mariuszgromada::math::mxparser {
 	/**
 	 * \brief Tokenizing expression string
 	 */
-	API_VISIBLE void Expression::tokenizeExpressionString() {
+	API_VISIBLE void Expression::tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens) {
 		impliedMultiplicationError = false;
 		/*
 		 * Add parser and argument keywords
 		 */
-		initParserKeyWords();
-		sortTokenizationKeyWords();
+		initParserKeyWords(builtinTokens);
+		sortTokenizationKeyWords(builtinTokens);
 		/*
 		 * Evaluate position after sorting for the following keywords types
 		 *    number
@@ -5442,7 +5463,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE ListPtr<TokenPtr> Expression::getCopyOfInitialTokens() {
-		tokenizeExpressionString();
+		tokenizeExpressionString(mXparser::getBuiltinTokensConfig());
 		return ExpressionUtils::getCopyOfInitialTokens(expressionString, initialTokens);
 	}
 
@@ -5732,14 +5753,18 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE bool Expression::checkSyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId) {
-		const int currentOptionsChangesetNumber = mXparser::optionsChangesetNumber.load(std::memory_order_acquire);
-		return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0, currentOptionsChangesetNumber,
+		if (syntaxIsAlreadyCheckedNorErrors()) {
+			registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
+			return true;
+		}
+		const BuiltinTokensConfigPtr builtinTokens = mXparser::getBuiltinTokensConfig();
+		return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0, builtinTokens,
 				mXparser::MAX_SYNTAX_NESTING_DEPTH.load(std::memory_order_relaxed),
 				mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH.load(std::memory_order_relaxed)) == SYNTAX_CHECK_OK;
 	}
 
 	int Expression::checkDependencySyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt,
-	                                                int cancelId, int dependencyDepth, int currentOptionsChangesetNumber,
+	                                                int cancelId, int dependencyDepth, const BuiltinTokensConfigPtr &builtinTokens,
 	                                                int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		struct RestoreCancelId {
 			int &field;
@@ -5748,6 +5773,6 @@ namespace org::mariuszgromada::math::mxparser {
 		} restoreCancelId{activeCancelId, activeCancelId};
 		activeCancelId = cancelId;
 		return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth,
-				currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+				builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 	}
 } // org::mariuszgromada::math::mxparser

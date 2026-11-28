@@ -238,6 +238,7 @@
 #include <chrono>
 #include <mutex>
 #include <stdexcept>
+#include <limits>
 #include <thread>
 
 namespace org::mariuszgromada::math::mxparser {
@@ -247,6 +248,10 @@ namespace org::mariuszgromada::math::mxparser {
 
 	namespace {
 		std::mutex syntaxOptionsLock;
+		std::mutex &builtinTokensLock() {
+			static std::mutex lock;
+			return lock;
+		}
 
 		// One private registry per loaded library image. Explicit C++17 initialization.
 		struct AtomicCancellationWord { std::atomic<std::uint32_t> value{std::uint32_t{0}}; };
@@ -339,10 +344,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
 	API_VISIBLE std::atomic<int> mXparser::MAX_DERIVATIVE_ORDER{DEFAULT_MAX_DERIVATIVE_ORDER};
-	API_VISIBLE ListPtr<StringPtr> mXparser::tokensToRemove = new_List<StringPtr>();
-	API_VISIBLE ListPtr<TokenModificationPtr> mXparser::tokensToModify = new_List<TokenModificationPtr>();
 	API_VISIBLE bool mXparser::degreesMode = false;
-	API_VISIBLE bool mXparser::overrideBuiltinTokens = false;
 	API_VISIBLE bool mXparser::impliedMultiplicationMode = true;
 	API_VISIBLE bool mXparser::unicodeKeyWordsEnabled = true;
 	API_VISIBLE bool mXparser::attemptToFixExpStrEnabled = true;
@@ -653,8 +655,35 @@ namespace org::mariuszgromada::math::mxparser {
 		return MAX_RECURSION_CALLS;
 	}
 
+	mXparser::BuiltinTokensConfigPtr &mXparser::builtinTokensConfig() {
+		static BuiltinTokensConfigPtr config = std::make_shared<const BuiltinTokensConfig>(BuiltinTokensConfig{
+			new_ReadOnlyList<StringPtr>(new_List<StringPtr>()), new_ReadOnlyList<TokenModificationPtr>(new_List<TokenModificationPtr>()), false, 0
+		});
+		return config;
+	}
+
+	mXparser::BuiltinTokensConfigPtr mXparser::getBuiltinTokensConfig() {
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		return builtinTokensConfig();
+	}
+
 	API_VISIBLE void mXparser::incrementOptionsChangesetNumber() {
-		optionsChangesetNumber.fetch_add(1, std::memory_order_release);
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		publishBuiltinTokensConfig(current->tokensToRemove, current->tokensToModify, current->overrideBuiltinTokens);
+	}
+
+	// Called under builtinTokensLock with immutable lists.
+	void mXparser::publishBuiltinTokensConfig(const ReadOnlyListPtr<StringPtr> &tokensToRemove,
+	                                        const ReadOnlyListPtr<TokenModificationPtr> &tokensToModify, bool overrideBuiltinTokens) {
+		const int currentOptionsChangesetNumber = builtinTokensConfig()->optionsChangesetNumber;
+		const int nextOptionsChangesetNumber = currentOptionsChangesetNumber == (std::numeric_limits<int>::max)()
+			? (std::numeric_limits<int>::min)() : currentOptionsChangesetNumber + 1;
+		builtinTokensConfig() = std::make_shared<const BuiltinTokensConfig>(BuiltinTokensConfig{
+			tokensToRemove, tokensToModify, overrideBuiltinTokens, nextOptionsChangesetNumber
+		});
+		// A cached evaluation may use the old version until the complete configuration is published.
+		optionsChangesetNumber.store(nextOptionsChangesetNumber, std::memory_order_release);
 	}
 	API_VISIBLE void mXparser::setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth) {
 		std::lock_guard<std::mutex> lock(syntaxOptionsLock);
@@ -792,56 +821,48 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void mXparser::removeBuiltinTokens(const ListPtr<StringPtr> &tokens) {
 		if (tokens == nullptr) return;
-		LOCK(tokensToRemove);
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		ListPtr<StringPtr> tokensToRemove = current->tokensToRemove->copy();
 		for (const StringPtr& token : *tokens)
 			if (token != nullptr)
 				if (!token->empty())
 					if (!tokensToRemove->containsByPtrDeref(token))
-						tokensToRemove->add(token);
-		incrementOptionsChangesetNumber();
+						tokensToRemove->add(S(*token));
+		publishBuiltinTokensConfig(new_ReadOnlyList<StringPtr>(tokensToRemove), current->tokensToModify, current->overrideBuiltinTokens);
 	}
 
 	API_VISIBLE void mXparser::unremoveBuiltinTokens(const ListPtr<StringPtr> &tokens) {
 		if (tokens == nullptr) return;
 		if (tokens->isEmpty()) return;
-		if (tokensToRemove->isEmpty()) return;
-		LOCK(tokensToRemove);
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		if (current->tokensToRemove->isEmpty()) return;
+		ListPtr<StringPtr> tokensToRemove = current->tokensToRemove->copy();
 		for (const StringPtr& token : *tokens)
 			if (token != nullptr)
 				tokensToRemove->removeByPtrDeref(token);
 
-		incrementOptionsChangesetNumber();
+		publishBuiltinTokensConfig(new_ReadOnlyList<StringPtr>(tokensToRemove), current->tokensToModify, current->overrideBuiltinTokens);
 	}
 
 	API_VISIBLE void mXparser::unremoveAllBuiltinTokens() {
-		LOCK(tokensToRemove);
-		tokensToRemove->clear();
-		incrementOptionsChangesetNumber();
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		publishBuiltinTokensConfig(new_ReadOnlyList<StringPtr>(new_List<StringPtr>()), current->tokensToModify, current->overrideBuiltinTokens);
 	}
 
 	ArrayPtr<StringPtr> mXparser::getBuiltinTokensToRemove() {
-		LOCK(tokensToRemove);
+		ReadOnlyListPtr<StringPtr> tokensToRemove = getBuiltinTokensConfig()->tokensToRemove;
 		int tokensNum = tokensToRemove->size();
 		ArrayPtr<StringPtr> tokensToRemoveArray = new_Array<StringPtr>(tokensNum);
 		for (int i = 0; i < tokensNum; i++)
-			(*tokensToRemoveArray)(i) = tokensToRemove->getRef(i);
+			(*tokensToRemoveArray)(i) = S(*tokensToRemove->get(i));
 		return tokensToRemoveArray;
 	}
 
 	API_VISIBLE void mXparser::modifyBuiltinToken(const StringPtr &currentToken, const StringPtr &newToken) {
-		if (currentToken == nullptr) return;
-		if (currentToken->empty()) return;
-		if (newToken == nullptr) return;
-		if (newToken->empty()) return;
-		LOCK(tokensToModify);
-		for (const TokenModificationPtr& tm : *tokensToModify)
-			if (*tm->currentToken == *currentToken) return;
-		TokenModificationPtr tma = new_TokenModification();
-		tma->currentToken = currentToken;
-		tma->newToken = newToken;
-		tma->newTokenDescription = nullptr;
-		tokensToModify->add(tma);
-		incrementOptionsChangesetNumber();
+		modifyBuiltinToken(currentToken, newToken, nullptr);
 	}
 
 	API_VISIBLE void mXparser::modifyBuiltinToken(const StringPtr &currentToken, const StringPtr &newToken,
@@ -850,65 +871,71 @@ namespace org::mariuszgromada::math::mxparser {
 		if (currentToken->empty()) return;
 		if (newToken == nullptr) return;
 		if (newToken->empty()) return;
-		LOCK(tokensToModify);
-		for (const TokenModificationPtr& tm : *tokensToModify)
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		for (const TokenModificationPtr &tm : *current->tokensToModify)
 			if (*tm->currentToken == *currentToken) return;
+		ListPtr<TokenModificationPtr> tokensToModify = current->tokensToModify->copy();
 		TokenModificationPtr tma = new_TokenModification();
-		tma->currentToken = currentToken;
-		tma->newToken = newToken;
-		tma->newTokenDescription = newTokenDescription;
+		tma->currentToken = S(*currentToken);
+		tma->newToken = S(*newToken);
+		tma->newTokenDescription = newTokenDescription == nullptr ? nullptr : S(*newTokenDescription);
 		tokensToModify->add(tma);
-		incrementOptionsChangesetNumber();
+		publishBuiltinTokensConfig(current->tokensToRemove, new_ReadOnlyList<TokenModificationPtr>(tokensToModify), current->overrideBuiltinTokens);
 	}
 
 	API_VISIBLE void mXparser::unmodifyBuiltinTokens(const ListPtr<StringPtr> &currentOrNewTokens) {
 		if (currentOrNewTokens == nullptr) return;
 		if (currentOrNewTokens->isEmpty()) return;
-		if (tokensToModify->isEmpty()) return;
-		LOCK(tokensToModify);
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		if (current->tokensToModify->isEmpty()) return;
 		ListPtr<TokenModificationPtr> toRemove = new_List<TokenModificationPtr>();
 		for (const StringPtr& token: *currentOrNewTokens)
 			if (token != nullptr)
 				if (!token->empty()) {
-					for (const TokenModificationPtr& tm : *tokensToModify)
+					for (const TokenModificationPtr& tm : *current->tokensToModify)
 						if ((*token == *tm->currentToken) || (*token == *tm->newToken)) toRemove->add(tm);
 				}
+		ListPtr<TokenModificationPtr> tokensToModify = current->tokensToModify->copy();
 		for (const TokenModificationPtr& tm : *toRemove)
 			tokensToModify->remove(tm);
-		incrementOptionsChangesetNumber();
+		publishBuiltinTokensConfig(current->tokensToRemove, new_ReadOnlyList<TokenModificationPtr>(tokensToModify), current->overrideBuiltinTokens);
 	}
 
 	API_VISIBLE void mXparser::unmodifyAllBuiltinTokens() {
-		LOCK(tokensToModify);
-		tokensToModify->clear();
-		incrementOptionsChangesetNumber();
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		publishBuiltinTokensConfig(current->tokensToRemove, new_ReadOnlyList<TokenModificationPtr>(new_List<TokenModificationPtr>()), current->overrideBuiltinTokens);
 	}
 
 	ArrayPtr<StringPtr> mXparser::getBuiltinTokensToModify() {
-		LOCK(tokensToModify);
+		ReadOnlyListPtr<TokenModificationPtr> tokensToModify = getBuiltinTokensConfig()->tokensToModify;
 		int tokensNum = tokensToModify->size();
 		ArrayPtr<StringPtr> tokensToModifyArray = new_Array<StringPtr>(tokensNum, 3);
 		for (int i = 0; i < tokensNum; i++) {
-			const TokenModificationPtr& tm = tokensToModify->getRef(i);
-			(*tokensToModifyArray)(i, 0) = tm->currentToken;
-			(*tokensToModifyArray)(i, 1) = tm->newToken;
-			(*tokensToModifyArray)(i, 2) = tm->newTokenDescription;
+			TokenModificationPtr tm = tokensToModify->get(i);
+			(*tokensToModifyArray)(i, 0) = S(*tm->currentToken);
+			(*tokensToModifyArray)(i, 1) = S(*tm->newToken);
+			(*tokensToModifyArray)(i, 2) = tm->newTokenDescription == nullptr ? nullptr : S(*tm->newTokenDescription);
 		}
 		return tokensToModifyArray;
 	}
 
 	API_VISIBLE void mXparser::setToOverrideBuiltinTokens() {
-		overrideBuiltinTokens = true;
-		incrementOptionsChangesetNumber();
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		publishBuiltinTokensConfig(current->tokensToRemove, current->tokensToModify, true);
 	}
 
 	API_VISIBLE void mXparser::setNotToOverrideBuiltinTokens() {
-		overrideBuiltinTokens = false;
-		incrementOptionsChangesetNumber();
+		std::lock_guard<std::mutex> lock(builtinTokensLock());
+		const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+		publishBuiltinTokensConfig(current->tokensToRemove, current->tokensToModify, false);
 	}
 
 	API_VISIBLE bool mXparser::checkIfsetToOverrideBuiltinTokens() {
-		return overrideBuiltinTokens;
+		return getBuiltinTokensConfig()->overrideBuiltinTokens;
 	}
 
 	API_VISIBLE void mXparser::setDefaultOptions() {
@@ -923,8 +950,11 @@ namespace org::mariuszgromada::math::mxparser {
 			SHORT_SYNTAX_BUFFER_SIZE.store(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE, std::memory_order_relaxed);
 		}
 		MAX_DERIVATIVE_ORDER.store(DEFAULT_MAX_DERIVATIVE_ORDER, std::memory_order_relaxed);
-		setNotToOverrideBuiltinTokens();
-		unmodifyAllBuiltinTokens();
+		{
+			std::lock_guard<std::mutex> lock(builtinTokensLock());
+			const BuiltinTokensConfigPtr &current = builtinTokensConfig();
+			publishBuiltinTokensConfig(current->tokensToRemove, new_ReadOnlyList<TokenModificationPtr>(new_List<TokenModificationPtr>()), false);
+		}
 		setRadiansMode();
 		resetCancelCurrentCalculationFlag();
 		setDefaultEpsilon();

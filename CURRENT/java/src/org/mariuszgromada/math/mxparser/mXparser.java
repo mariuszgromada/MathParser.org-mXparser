@@ -218,6 +218,7 @@
 package org.mariuszgromada.math.mxparser;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -358,14 +359,32 @@ public final class mXparser {
 	 * in error message when lexical error was encountered
 	 */
 	static final int ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS = 5;
-	/**
-	 * List of built-in tokens to remove.
-	 */
-	static volatile List<String> tokensToRemove = new ArrayList<>();
-	/**
-	 * List of built-in tokens to modify
-	 */
-	static volatile List<TokenModification> tokensToModify = new ArrayList<>();
+	static final class BuiltinTokensConfig {
+		final List<String> tokensToRemove;
+		final List<TokenModification> tokensToModify;
+		final boolean overrideBuiltinTokens;
+		final int optionsChangesetNumber;
+
+		BuiltinTokensConfig(List<String> tokensToRemove, List<TokenModification> tokensToModify,
+				boolean overrideBuiltinTokens, int optionsChangesetNumber) {
+			this.tokensToRemove = tokensToRemove;
+			this.tokensToModify = tokensToModify;
+			this.overrideBuiltinTokens = overrideBuiltinTokens;
+			this.optionsChangesetNumber = optionsChangesetNumber;
+		}
+
+		boolean hasTokenChanges() {
+			return !tokensToRemove.isEmpty() || !tokensToModify.isEmpty();
+		}
+	}
+
+	private static final Object builtinTokensLock = new Object();
+	private static volatile BuiltinTokensConfig builtinTokensConfig =
+			new BuiltinTokensConfig(Collections.emptyList(), Collections.emptyList(), false, 0);
+
+	static BuiltinTokensConfig getBuiltinTokensConfig() {
+		return builtinTokensConfig;
+	}
 	/**
 	 * Indicator whether mXparser operates in radians / degrees mode
 	 * true - degrees mode
@@ -374,11 +393,6 @@ public final class mXparser {
 	 * Default false (radians mode)
 	 */
 	static volatile boolean degreesMode = false;
-	/**
-	 * Indicator whether user defined tokens should override
-	 * built-in tokens.
-	 */
-	static volatile boolean overrideBuiltinTokens = false;
 	/**
 	 * Implied multiplication mode
 	 */
@@ -405,7 +419,19 @@ public final class mXparser {
 	 */
 	static final AtomicInteger optionsChangesetNumber = new AtomicInteger();
 	private static void incrementOptionsChangesetNumber() {
-		optionsChangesetNumber.incrementAndGet();
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			publishBuiltinTokensConfig(current.tokensToRemove, current.tokensToModify, current.overrideBuiltinTokens);
+		}
+	}
+
+	/** Called under builtinTokensLock with immutable lists. */
+	private static void publishBuiltinTokensConfig(List<String> tokensToRemove, List<TokenModification> tokensToModify,
+			boolean overrideBuiltinTokens) {
+		int nextOptionsChangesetNumber = builtinTokensConfig.optionsChangesetNumber + 1;
+		builtinTokensConfig = new BuiltinTokensConfig(tokensToRemove, tokensToModify, overrideBuiltinTokens, nextOptionsChangesetNumber);
+		// A cached evaluation may use the old version until the complete configuration is published.
+		optionsChangesetNumber.set(nextOptionsChangesetNumber);
 	}
 	/** Maximum cancellation domain ID; ID 0 is the global signal.
 	 * @since 6.2.0
@@ -428,6 +454,8 @@ public final class mXparser {
 	/**
 	 * Performs a deterministic, single-threaded warm-up of the core mXparser classes
 	 * before concurrent use.
+	 * Configure global options before starting concurrent calculations. Each parse uses
+	 * a complete snapshot of built-in token customizations, even when they change concurrently.
 	 *
 	 * @return True if the warm-up was completed successfully, false otherwise.
 	 */
@@ -1303,18 +1331,21 @@ public final class mXparser {
 	 * Removes built-in tokens form the list of tokens recognized by the parsers.
 	 * Procedure affects only tokens classified to built-in functions, built-in
 	 * constants, built-in units, built-in random variables.
+	 * Each parse sees this update as part of a complete built-in token configuration.
 	 *
 	 * @param tokens  List of tokens to remove.
 	 */
 	public static void removeBuiltinTokens(String... tokens) {
 		if (tokens == null) return;
-		synchronized (tokensToRemove) {
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			List<String> tokensToRemove = new ArrayList<>(current.tokensToRemove);
 			for (String token : tokens)
 				if (token != null)
 					if (!token.isEmpty())
 						if (!tokensToRemove.contains(token))
 							tokensToRemove.add(token);
-			incrementOptionsChangesetNumber();
+			publishBuiltinTokensConfig(Collections.unmodifiableList(tokensToRemove), current.tokensToModify, current.overrideBuiltinTokens);
 		}
 	}
 	/**
@@ -1324,21 +1355,23 @@ public final class mXparser {
 	public static void unremoveBuiltinTokens(String... tokens) {
 		if (tokens == null) return;
 		if (tokens.length == 0) return;
-		if (tokensToRemove.isEmpty()) return;
-		synchronized (tokensToRemove) {
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			if (current.tokensToRemove.isEmpty()) return;
+			List<String> tokensToRemove = new ArrayList<>(current.tokensToRemove);
 			for (String token : tokens)
 				if (token != null)
 					tokensToRemove.remove(token);
-			incrementOptionsChangesetNumber();
+			publishBuiltinTokensConfig(Collections.unmodifiableList(tokensToRemove), current.tokensToModify, current.overrideBuiltinTokens);
 		}
 	}
 	/**
 	 * Un-marks all tokens previously marked to be removed.
 	 */
 	public static void unremoveAllBuiltinTokens() {
-		synchronized (tokensToRemove) {
-			tokensToRemove.clear();
-			incrementOptionsChangesetNumber();
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			publishBuiltinTokensConfig(Collections.emptyList(), current.tokensToModify, current.overrideBuiltinTokens);
 		}
 	}
 	/**
@@ -1346,13 +1379,8 @@ public final class mXparser {
 	 * @return Current list of tokens marked to be removed
 	 */
 	public static String[] getBuiltinTokensToRemove() {
-		synchronized (tokensToRemove) {
-			int tokensNum = tokensToRemove.size();
-			String[] tokensToRemoveArray = new String[tokensNum];
-			for (int i = 0; i < tokensNum; i++)
-				tokensToRemoveArray[i] = tokensToRemove.get(i);
-			return tokensToRemoveArray;
-		}
+		List<String> tokensToRemove = builtinTokensConfig.tokensToRemove;
+		return tokensToRemove.toArray(new String[tokensToRemove.size()]);
 	}
 	/**
 	 * Method to change definition of built-in token - more precisely
@@ -1360,24 +1388,12 @@ public final class mXparser {
 	 * (i.e. sin(x) to sinus(x)).
 	 * Procedure affects only tokens classified to built-in functions, built-in
 	 * constants, built-in units, built-in random variables.
+	 * Each parse sees this update as part of a complete built-in token configuration.
 	 * @param currentToken     Current token name
 	 * @param newToken         New token name
 	 */
 	public static void modifyBuiltinToken(String currentToken, String newToken) {
-		if (currentToken == null) return;
-		if (currentToken.isEmpty()) return;
-		if (newToken == null) return;
-		if (newToken.isEmpty()) return;
-		synchronized (tokensToModify) {
-			for (TokenModification tm : tokensToModify)
-				if (tm.currentToken.equals(currentToken)) return;
-			TokenModification tma = new TokenModification();
-			tma.currentToken = currentToken;
-			tma.newToken = newToken;
-			tma.newTokenDescription = null;
-			tokensToModify.add(tma);
-			incrementOptionsChangesetNumber();
-		}
+		modifyBuiltinToken(currentToken, newToken, null);
 	}
 	/**
 	 * Method to change definition of built-in token - more precisely
@@ -1385,6 +1401,7 @@ public final class mXparser {
 	 * (i.e. sin(x) to sinus(x)).
 	 * Procedure affects only tokens classified to built-in functions, built-in
 	 * constants, built-in units, built-in random variables.
+	 * Each parse sees this update as part of a complete built-in token configuration.
 	 * @param currentToken          Current token name
 	 * @param newToken              New token name
 	 * @param newTokenDescription   New token description (if null the previous one will be used)
@@ -1394,15 +1411,14 @@ public final class mXparser {
 		if (currentToken.isEmpty()) return;
 		if (newToken == null) return;
 		if (newToken.isEmpty()) return;
-		synchronized (tokensToModify) {
-			for (TokenModification tm : tokensToModify)
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			for (TokenModification tm : current.tokensToModify)
 				if (tm.currentToken.equals(currentToken)) return;
-			TokenModification tma = new TokenModification();
-			tma.currentToken = currentToken;
-			tma.newToken = newToken;
-			tma.newTokenDescription = newTokenDescription;
+			List<TokenModification> tokensToModify = new ArrayList<>(current.tokensToModify);
+			TokenModification tma = new TokenModification(currentToken, newToken, newTokenDescription);
 			tokensToModify.add(tma);
-			incrementOptionsChangesetNumber();
+			publishBuiltinTokensConfig(current.tokensToRemove, Collections.unmodifiableList(tokensToModify), current.overrideBuiltinTokens);
 		}
 	}
 	/**
@@ -1412,27 +1428,29 @@ public final class mXparser {
 	public static void unmodifyBuiltinTokens(String... currentOrNewTokens) {
 		if (currentOrNewTokens == null) return;
 		if (currentOrNewTokens.length == 0) return;
-		if (tokensToModify.isEmpty()) return;
-		synchronized (tokensToModify) {
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			if (current.tokensToModify.isEmpty()) return;
 			List<TokenModification> toRemove = new ArrayList<>();
 			for (String token : currentOrNewTokens)
 				if (token != null)
 					if (!token.isEmpty()) {
-						for (TokenModification tm : tokensToModify)
+						for (TokenModification tm : current.tokensToModify)
 							if ( (token.equals(tm.currentToken)) || (token.equals(tm.newToken)) ) toRemove.add(tm);
 					}
+			List<TokenModification> tokensToModify = new ArrayList<>(current.tokensToModify);
 			for (TokenModification tm : toRemove)
 				tokensToModify.remove(tm);
-			incrementOptionsChangesetNumber();
+			publishBuiltinTokensConfig(current.tokensToRemove, Collections.unmodifiableList(tokensToModify), current.overrideBuiltinTokens);
 		}
 	}
 	/**
 	 * Un-marks all tokens previously marked to be modified.
 	 */
 	public static void unmodifyAllBuiltinTokens() {
-		synchronized (tokensToModify) {
-			tokensToModify.clear();
-			incrementOptionsChangesetNumber();
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			publishBuiltinTokensConfig(current.tokensToRemove, Collections.emptyList(), current.overrideBuiltinTokens);
 		}
 	}
 	/**
@@ -1441,33 +1459,36 @@ public final class mXparser {
 	 *                        String[i][2] - new token description.
 	 */
 	public static String[][] getBuiltinTokensToModify() {
-		synchronized (tokensToModify) {
-			int tokensNum = tokensToModify.size();
-			String[][] tokensToModifyArray = new String[tokensNum][3];
-			for (int i = 0; i < tokensNum; i++) {
-				TokenModification tm = tokensToModify.get(i);
-				tokensToModifyArray[i][0] = tm.currentToken;
-				tokensToModifyArray[i][1] = tm.newToken;
-				tokensToModifyArray[i][2] = tm.newTokenDescription;
-			}
-			return tokensToModifyArray;
+		List<TokenModification> tokensToModify = builtinTokensConfig.tokensToModify;
+		int tokensNum = tokensToModify.size();
+		String[][] tokensToModifyArray = new String[tokensNum][3];
+		for (int i = 0; i < tokensNum; i++) {
+			TokenModification tm = tokensToModify.get(i);
+			tokensToModifyArray[i][0] = tm.currentToken;
+			tokensToModifyArray[i][1] = tm.newToken;
+			tokensToModifyArray[i][2] = tm.newTokenDescription;
 		}
+		return tokensToModifyArray;
 	}
 	/**
 	 * Sets mXparser to override built-in tokens
 	 * by user defined tokens.
 	 */
 	public static synchronized void setToOverrideBuiltinTokens() {
-		overrideBuiltinTokens = true;
-		incrementOptionsChangesetNumber();
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			publishBuiltinTokensConfig(current.tokensToRemove, current.tokensToModify, true);
+		}
 	}
 	/**
 	 * Sets mXparser not to override built-in tokens
 	 * by user defined tokens.
 	 */
 	public static synchronized void setNotToOverrideBuiltinTokens() {
-		overrideBuiltinTokens = false;
-		incrementOptionsChangesetNumber();
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			publishBuiltinTokensConfig(current.tokensToRemove, current.tokensToModify, false);
+		}
 	}
 	/**
 	 * Checks whether mXparser is set to override built-in tokens.
@@ -1476,7 +1497,7 @@ public final class mXparser {
 	 *         user defined tokens, otherwise false.
 	 */
 	public static boolean checkIfsetToOverrideBuiltinTokens() {
-		return overrideBuiltinTokens;
+		return builtinTokensConfig.overrideBuiltinTokens;
 	}
 	/**
 	 * Sets default mXparser options
@@ -1490,8 +1511,10 @@ public final class mXparser {
 		MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
 		SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 		MAX_DERIVATIVE_ORDER = DEFAULT_MAX_DERIVATIVE_ORDER;
-		setNotToOverrideBuiltinTokens();
-		unmodifyAllBuiltinTokens();
+		synchronized (builtinTokensLock) {
+			BuiltinTokensConfig current = builtinTokensConfig;
+			publishBuiltinTokensConfig(current.tokensToRemove, Collections.emptyList(), false);
+		}
 		setRadiansMode();
 		resetCancelCurrentCalculationFlag();
 		setDefaultEpsilon();

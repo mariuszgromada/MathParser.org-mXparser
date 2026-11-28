@@ -444,7 +444,7 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		private static List<Token> simpleHeadTokens(String head) {
-			if (head.Length == 0 || mXparser.tokensToRemove.Count != 0 || mXparser.tokensToModify.Count != 0) return null;
+			if (head.Length == 0 || mXparser.getBuiltinTokensConfig().hasTokenChanges()) return null;
 			if (head.IndexOf(' ') >= 0) head = ExpressionUtils.cleanExpressionString(head, false);
 			for (int i = 0; i < head.Length; i++) {
 				char c = head[i];
@@ -505,10 +505,16 @@ namespace org.mariuszgromada.math.mxparser {
 	}
     /// <summary>Data structure used internally for token to be modified list</summary>
     [Serializable]
-    internal class TokenModification {
-		internal String currentToken;
-		internal String newToken;
-		internal String newTokenDescription;
+	internal sealed class TokenModification {
+		internal readonly String currentToken;
+		internal readonly String newToken;
+		internal readonly String newTokenDescription;
+
+		internal TokenModification(String currentToken, String newToken, String newTokenDescription) {
+			this.currentToken = currentToken;
+			this.newToken = newToken;
+			this.newTokenDescription = newTokenDescription;
+		}
 	}
 
     /// <summary>Data structure used in tokenization

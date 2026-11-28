@@ -412,8 +412,7 @@ namespace org::mariuszgromada::math::mxparser::miscellaneous {
 	}
 
 	API_VISIBLE ListPtr<TokenPtr> HeadEqBody::simpleHeadTokens(StringPtr head) {
-		if (head->empty() || mXparser::tokensToRemove == nullptr || mXparser::tokensToModify == nullptr
-		        || !mXparser::tokensToRemove->isEmpty() || !mXparser::tokensToModify->isEmpty()) return nullptr;
+		if (head->empty() || mXparser::getBuiltinTokensConfig()->hasTokenChanges()) return nullptr;
 		if (head->find(UTF(' ')) != String::npos) head = ExpressionUtils::cleanExpressionString(head, false);
 		for (std::size_t i = 0; i < head->length(); i++) {
 			Char c = head->at(i);

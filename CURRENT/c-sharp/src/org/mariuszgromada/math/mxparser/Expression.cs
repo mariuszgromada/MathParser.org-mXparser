@@ -337,6 +337,7 @@ namespace org.mariuszgromada.math.mxparser {
 		[NonSerialized] private List<Token> reusableTokensSource;
 		[NonSerialized] private Token[] reusableTokens;
 		[NonSerialized] private int activeCalculations;
+		[NonSerialized] private bool tokensFromParent;
         private CompilationDetails compilationDetails = null;
 		/// <summary>List of related expressions, for example when
 		/// user defined function is used in the expression
@@ -624,6 +625,19 @@ namespace org.mariuszgromada.math.mxparser {
 			setExpressionModifiedFlag();
 			this.parserKeyWordsOnly = parserKeyWordsOnly;
 		}
+		internal Expression(
+			String expressionString
+			,List<Token> initialTokens
+			,List<Argument> argumentsList
+			,List<Function> functionsList
+			,List<Constant> constantsList
+			,bool disableUlpRounding
+			,bool UDFExpression
+			,List<Double> UDFVariadicParamsAtRunTime
+		) : this(expressionString, initialTokens, argumentsList, functionsList, constantsList, disableUlpRounding,
+				UDFExpression, UDFVariadicParamsAtRunTime, mXparser.optionsChangesetNumber) {
+			tokensFromParent = false;
+		}
 		/// <summary>Package level constructor - creates new expression from subexpression
 		/// (sublist of the tokens list), arguments list, functions list and
 		/// constants list (used by the internal calculus operations, etc...).</summary>
@@ -638,17 +652,19 @@ namespace org.mariuszgromada.math.mxparser {
 			,bool disableUlpRounding
 			,bool UDFExpression
 			,List<Double> UDFVariadicParamsAtRunTime
+			,int optionsChangesetNumber
 		) : base(Expression.TYPE_ID)
 		{
 			this.expressionString = expressionString;
 			this.initialTokens = initialTokens;
+			tokensFromParent = true;
 			this.argumentsList = argumentsList;
 			this.functionsList = functionsList;
 			this.constantsList = constantsList;
 			relatedExpressionsList = new List<Expression>();
 			expressionWasModified = false;
 			syntaxStatus = NO_SYNTAX_ERRORS;
-			optionsChangesetNumber = mXparser.optionsChangesetNumber;
+			this.optionsChangesetNumber = optionsChangesetNumber;
 			isFullyCompiled = false;
             description = StringInvariant.INTERNAL;
             errorMessage = StringInvariant.EMPTY;
@@ -720,6 +736,7 @@ namespace org.mariuszgromada.math.mxparser {
 			UDFExpression = expressionToClone.UDFExpression;
 			forwardErrorMessage = expressionToClone.forwardErrorMessage;
 			optionsChangesetNumber = expressionToClone.optionsChangesetNumber;
+			tokensFromParent = expressionToClone.tokensFromParent;
 			keyWordsList = expressionToClone.keyWordsList;
 			UDFVariadicParamsAtRunTime = expressionToClone.UDFVariadicParamsAtRunTime;
 			neverParseForImpliedMultiplication = expressionToClone.neverParseForImpliedMultiplication;
@@ -2986,7 +3003,7 @@ namespace org.mariuszgromada.math.mxparser {
 			 */
             List<FunctionParameter> ifParams = ExpressionUtils.getFunctionParameters(pos, tokensList, ExpressionUtils.ParameterContents.FIRST);
 			FunctionParameter ifParam = ifParams[0];
-			Expression ifExp = new Expression(ifParam.paramStr, ifParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression ifExp = new Expression(ifParam.paramStr, ifParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				ifExp.setVerboseMode();
 			ifSetRemove(pos, ifExp.calculateWithCancel(activeCancelId));
@@ -3009,7 +3026,7 @@ namespace org.mariuszgromada.math.mxparser {
 			double iffValue = 0;
 			bool iffCon = true;
 			do {
-				iffExp = new Expression(iffParam.paramStr, iffParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
+				iffExp = new Expression(iffParam.paramStr, iffParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				if (verboseMode)
 					iffExp.setVerboseMode();
 				iffCon = true;
@@ -3243,9 +3260,9 @@ namespace org.mariuszgromada.math.mxparser {
 			 *    expressions will use the same arguments list
 			 *    as used in the main expression (this.argumentsList)
 			 */
-			iterParams.fromExp = new Expression(iterParams.fromParam.paramStr, iterParams.fromParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
-			iterParams.toExp = new Expression(iterParams.toParam.paramStr, iterParams.toParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
-			iterParams.funExp = new Expression(iterParams.funParam.paramStr, iterParams.funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			iterParams.fromExp = new Expression(iterParams.fromParam.paramStr, iterParams.fromParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			iterParams.toExp = new Expression(iterParams.toParam.paramStr, iterParams.toParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			iterParams.funExp = new Expression(iterParams.funParam.paramStr, iterParams.funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			iterParams.deltaExp = null;
 			if (verboseMode) {
 				iterParams.fromExp.setVerboseMode();
@@ -3260,7 +3277,7 @@ namespace org.mariuszgromada.math.mxparser {
 			iterParams.delta = 1;
 			if (iterParams.to < iterParams.from) iterParams.delta = -1;
 			if (iterParams.withDelta) {
-				iterParams.deltaExp = new Expression(iterParams.deltaParam.paramStr, iterParams.deltaParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+				iterParams.deltaExp = new Expression(iterParams.deltaParam.paramStr, iterParams.deltaParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				if (index.presence == Argument.NOT_FOUND) {
 					updateMissingTokens(iterParams.deltaParam.tokens, iterParams.indexParam.paramStr, index.index, Argument.TYPE_ID);
 				}
@@ -3419,7 +3436,7 @@ namespace org.mariuszgromada.math.mxparser {
 				updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 			}
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			double x0 = Double.NaN;
 			/*
 			 * der( f(x), x )
@@ -3435,7 +3452,7 @@ namespace org.mariuszgromada.math.mxparser {
 				FunctionParameter x0Param = derParams[2];
 				if (x.presence == Argument.NOT_FOUND)
 					updateMissingTokens(x0Param.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
-				Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+				Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				x0 = x0Expr.calculateWithCancel(activeCancelId);
 			}
 			double eps = DEF_EPS;
@@ -3458,8 +3475,8 @@ namespace org.mariuszgromada.math.mxparser {
 					updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 					updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 				}
-				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				eps = epsExpr.calculateWithCancel(activeCancelId);
 				maxSteps = (int)Math.Round(maxStepsExp.calculateWithCancel(activeCancelId));
 			}
@@ -3506,7 +3523,7 @@ namespace org.mariuszgromada.math.mxparser {
 				updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 				updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
-			Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			double n = Math.Round(nExp.calculateWithCancel(activeCancelId));
 			if (n > mXparser.MAX_DERIVATIVE_ORDER) {
 				registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
@@ -3563,7 +3580,7 @@ namespace org.mariuszgromada.math.mxparser {
 				}
 			}
 
-			Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 
 			double x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
 			double eps = DEF_EPS;
@@ -3575,8 +3592,8 @@ namespace org.mariuszgromada.math.mxparser {
 					updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 					updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 				}
-				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+				Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+				Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				eps = epsExpr.calculateWithCancel(activeCancelId);
 				maxSteps = (int)Math.Round(maxStepsExp.calculateWithCancel(activeCancelId));
 			}
@@ -3628,9 +3645,9 @@ namespace org.mariuszgromada.math.mxparser {
 				updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 				updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			double eps = DEF_EPS;
 			int maxSteps = DEF_MAX_STEPS;
 			funExp.skipSampleTiming = true;
@@ -3672,9 +3689,9 @@ namespace org.mariuszgromada.math.mxparser {
 				updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 				updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID);
 			}
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			double eps = DEF_EPS;
 			int maxSteps = DEF_MAX_STEPS;
 			calcSetDecreaseRemove(pos, Calculus.solveBrentWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId));
@@ -3687,13 +3704,13 @@ namespace org.mariuszgromada.math.mxparser {
 			FunctionParameter funParam = parameters[0];
 			FunctionParameter xParam = parameters[1];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				funExp.setVerboseMode();
 			double h = 1;
 			if (parameters.Count == 3) {
 				FunctionParameter hParam = parameters[2];
-				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				if (verboseMode)
 					hExp.setVerboseMode();
 				h = hExp.calculateWithCancel(activeCancelId);
@@ -3708,13 +3725,13 @@ namespace org.mariuszgromada.math.mxparser {
 			FunctionParameter funParam = parameters[0];
 			FunctionParameter xParam = parameters[1];
 			ArgumentParameter x = getParamArgument(xParam.paramStr);
-			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				funExp.setVerboseMode();
 			double h = 1;
 			if (parameters.Count == 3) {
 				FunctionParameter hParam = parameters[2];
-				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+				Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 				if (verboseMode)
 					hExp.setVerboseMode();
 				h = hExp.calculateWithCancel(activeCancelId);
@@ -4014,8 +4031,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Checks syntax of the expression string.</summary>
 		/// <returns>true if syntax is ok</returns>
 		public bool checkSyntax() {
-			return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false, 0,
-				mXparser.optionsChangesetNumber, mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
+			return checkSyntaxWithCancel(ExpressionUtils.createExpressionDescription(description, expressionString), false, activeCancelId);
 		}
 		/// <summary>Checks syntax of the calculus parameter</summary>
 		/// <returns>true if syntax is ok</returns>
@@ -4130,11 +4146,11 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 		}
 
-		private bool sortDistinctSyntaxKeywords() {
+		private bool sortDistinctSyntaxKeywords(mXparser.BuiltinTokensConfig builtinTokens) {
 			int size = keyWordsList.Count;
 			if (size < 128 || size > 1024 || parserKeyWordsOnly || UDFExpression || !unicodeKeyWordsEnabled
 					|| argumentsList.Count != 0 || constantsList.Count != 0 || functionsList.Count != 0
-					|| mXparser.overrideBuiltinTokens || mXparser.tokensToRemove.Count != 0 || mXparser.tokensToModify.Count != 0)
+					|| builtinTokens.overrideBuiltinTokens || builtinTokens.hasTokenChanges())
 				return false;
 
 			SyntaxKeywordOrder order = syntaxKeywordOrder;
@@ -4169,8 +4185,8 @@ namespace org.mariuszgromada.math.mxparser {
 			return true;
 		}
 
-		private bool checkPartialSyntaxDuplicatedKeywords(String recursionInfoLevel) {
-			if (sortDistinctSyntaxKeywords()) return NO_SYNTAX_ERRORS;
+		private bool checkPartialSyntaxDuplicatedKeywords(String recursionInfoLevel, mXparser.BuiltinTokensConfig builtinTokens) {
+			if (sortDistinctSyntaxKeywords(builtinTokens)) return NO_SYNTAX_ERRORS;
 			keyWordsList.Sort( new KwStrComparator() );
 			for (int kwId = 1; kwId < keyWordsList.Count; kwId++) {
                 String kw1 = keyWordsList[kwId-1].wordString;
@@ -4200,7 +4216,7 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 		}
 		private int checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
-				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+				mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != Argument.TYPE_ID)
 				return SYNTAX_CHECK_OK;
 
@@ -4224,7 +4240,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if (arg.argumentExpression != this && !arg.argumentExpression.recursionCallPending) {
 				String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, arg.argumentExpression.expressionString);
 				int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 				return syntaxRec;
 			}
@@ -4232,7 +4248,7 @@ namespace org.mariuszgromada.math.mxparser {
 			return SYNTAX_CHECK_OK;
 		}
 		private int checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
-				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+				mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != RecursiveArgument.TYPE_ID_RECURSIVE)
 				return SYNTAX_CHECK_OK;
 
@@ -4247,7 +4263,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if ( (arg.argumentExpression != this) && !arg.argumentExpression.recursionCallPending) {
 				String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, arg.argumentExpression.expressionString);
 				int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 				return syntaxRec;
 			}
@@ -4277,7 +4293,7 @@ namespace org.mariuszgromada.math.mxparser {
 			return NO_SYNTAX_ERRORS;
 		}
 		private int checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
-				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+				mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != Function.TYPE_ID)
 				return SYNTAX_CHECK_OK;
 
@@ -4303,10 +4319,10 @@ namespace org.mariuszgromada.math.mxparser {
 
 				if (fun.getFunctionBodyType() == Function.BODY_RUNTIME)
 					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-							currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+							builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				else
 					syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, true, activeCancelId, dependencyDepth + 1,
-							currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+							builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 
 				if (fun.isVariadic)
 					errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION, tokenInfoMessage, fun.functionExpression.errorMessage);
@@ -4550,8 +4566,8 @@ namespace org.mariuszgromada.math.mxparser {
         /// <returns>Flags identifying syntax failures, or zero on success.</returns>
         /// <remarks><para>Parameter <c>recursionInfoLevel</c>: string representing the recursion level.</para></remarks>
         private int checkSyntax(String recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth,
-                int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
-			if (syntaxIsAlreadyCheckedNorErrors(currentOptionsChangesetNumber)) {
+                mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+			if (syntaxIsAlreadyCheckedNorErrors(builtinTokens.optionsChangesetNumber)) {
                 registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
                 return SYNTAX_CHECK_OK;
 			}
@@ -4559,7 +4575,7 @@ namespace org.mariuszgromada.math.mxparser {
 				errorMessage = StringModel.startErrorMassage(recursionInfoLevel, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 				return SYNTAX_CHECK_DEPTH_ERROR;
 			}
-			optionsChangesetNumber = currentOptionsChangesetNumber;
+			optionsChangesetNumber = builtinTokens.optionsChangesetNumber;
 			if (functionWithBodyExt) {
 				registerFinalSyntaxFunctionWithBodyExtNoErrors(recursionInfoLevel);
 				return SYNTAX_CHECK_OK;
@@ -4580,10 +4596,10 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			try {
 				validation.check(expressionStringCleaned);
-				tokenizeExpressionString();
+				tokenizeExpressionString(builtinTokens);
 
 				syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
-				syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel) && syntax;
+				syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
 
 				int tokensNumber = initialTokens.Count;
 				Stack<SyntaxStackElement> syntaxStack = new Stack<SyntaxStackElement>();
@@ -4595,12 +4611,12 @@ namespace org.mariuszgromada.math.mxparser {
 					tokenInfo.reset(token.tokenStr, tokenIndex);
 
                     dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-                            currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
                     dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-                            currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
                     syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
                     dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-                            currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 					syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 					syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 					syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
@@ -5279,7 +5295,7 @@ namespace org.mariuszgromada.math.mxparser {
 			 * evaluate expression string tokens
 			 *
 			 */
-			if (!syntaxIsAlreadyCheckedNorErrors() && !(argumentDefinition && tryPrepareIntegerArgumentDefinition()))
+			if (!syntaxIsAlreadyCheckedNorErrors() && !tokensFromParent && !(argumentDefinition && tryPrepareIntegerArgumentDefinition()))
 				syntaxStatus = checkSyntax();
 			if (syntaxStatus == SYNTAX_ERROR) {
 				if (verboseMode)
@@ -5651,10 +5667,14 @@ namespace org.mariuszgromada.math.mxparser {
 		 */
 		/// <summary>Creates parser keywords list</summary>
 		private void initParserKeyWords() {
+			initParserKeyWords(mXparser.getBuiltinTokensConfig());
+		}
+
+		private void initParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
 			keyWordsList = new List<KeyWord>();
 			ExpressionUtils.addParserKeyWords(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled, keyWordsList);
-			modifyParserKeyWords();
-			validateParserKeyWords();
+			modifyParserKeyWords(builtinTokens);
+			validateParserKeyWords(builtinTokens);
 			addUserDefinedKeyWords();
 		}
 
@@ -5706,8 +5726,8 @@ namespace org.mariuszgromada.math.mxparser {
 				if (digit < 0 || digit > 9) return false;
 				value = 10 * value + digit;
 			}
-			if (!unicodeKeyWordsEnabled || mXparser.overrideBuiltinTokens
-					|| mXparser.tokensToRemove.Count != 0 || mXparser.tokensToModify.Count != 0) return false;
+			mXparser.BuiltinTokensConfig builtinTokens = mXparser.getBuiltinTokensConfig();
+			if (!unicodeKeyWordsEnabled || builtinTokens.overrideBuiltinTokens || builtinTokens.hasTokenChanges()) return false;
 
 			List<KeyWord> keywords = ExpressionUtils.getBaseKeyWordsList(false, false, unicodeKeyWordsEnabled);
 			ArgumentLiteralKeywords snapshot = argumentLiteralKeywords;
@@ -5719,7 +5739,7 @@ namespace org.mariuszgromada.math.mxparser {
 
 			// A standalone ASCII integer needs only the standard number token and a distinct vocabulary.
 			String recursionInfoLevel = ExpressionUtils.createExpressionDescription(description, expressionString);
-			optionsChangesetNumber = mXparser.optionsChangesetNumber;
+			optionsChangesetNumber = builtinTokens.optionsChangesetNumber;
 			registerPartialSyntaxStartingSyntaxCheck(recursionInfoLevel);
 			expressionStringCleaned = expressionString;
 			initialTokens = new List<Token>(1);
@@ -5733,9 +5753,9 @@ namespace org.mariuszgromada.math.mxparser {
 			return true;
 		}
 
-		private void modifyParserKeyWords() {
-			bool toRemove = mXparser.tokensToRemove.Count > 0;
-			bool toModify = mXparser.tokensToModify.Count > 0;
+		private void modifyParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
+			bool toRemove = builtinTokens.tokensToRemove.Count > 0;
+			bool toModify = builtinTokens.tokensToModify.Count > 0;
 
 			if (!toRemove && !toModify)
 				return;
@@ -5754,14 +5774,14 @@ namespace org.mariuszgromada.math.mxparser {
 						kw.wordTypeId == Unit.TYPE_ID	) {
 
 					if (toRemove)
-						if (mXparser.tokensToRemove.Contains(kw.wordString))
+						if (builtinTokens.tokensToRemove.Contains(kw.wordString))
 							keyWordsToRemove.Add(kw);
 
 					String wordString;
 					String wordDescription;
 					String wordSyntax;
 					if (toModify) {
-						foreach (TokenModification tm in mXparser.tokensToModify) {
+						foreach (TokenModification tm in builtinTokens.tokensToModify) {
 							if (!tm.currentToken.Equals(kw.wordString))
 								continue;
 							wordString = tm.newToken;
@@ -5783,8 +5803,8 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		/// <summary>Final validation of keywords</summary>
-		private void validateParserKeyWords() {
-			if (!mXparser.overrideBuiltinTokens)
+		private void validateParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
+			if (!builtinTokens.overrideBuiltinTokens)
 				return;
 
 			/*
@@ -6485,10 +6505,10 @@ namespace org.mariuszgromada.math.mxparser {
 			return keyword == null || keyword.wordString == null ? -1 : keyword.wordString.Length;
 		}
 
-		private void sortTokenizationKeyWords() {
+		private void sortTokenizationKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
 			int definitions = parserKeyWordsOnly ? 0 : argumentsList.Count + functionsList.Count + constantsList.Count;
 			if (definitions > 4 || keyWordsList.Count > 1024 || parserKeyWordsOnly || UDFExpression || !unicodeKeyWordsEnabled
-					|| mXparser.overrideBuiltinTokens || mXparser.tokensToRemove.Count != 0 || mXparser.tokensToModify.Count != 0) {
+					|| builtinTokens.overrideBuiltinTokens || builtinTokens.hasTokenChanges()) {
 				keyWordsList.Sort(new DescKwLenComparator());
 				return;
 			}
@@ -6537,13 +6557,13 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		/// <summary>Tokenizing expressiong string</summary>
-		private void tokenizeExpressionString() {
+		private void tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
 			impliedMultiplicationError = false;
             /*
 			 * Add parser and argument keywords
 			 */
-            initParserKeyWords();
-            sortTokenizationKeyWords();
+            initParserKeyWords(builtinTokens);
+            sortTokenizationKeyWords(builtinTokens);
 			/*
 			 * Evaluate position after sorting for the following keywords types
 			 *    number
@@ -6908,7 +6928,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.parsertokens.Token"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintTokens(List{Token})"/>
 		public List<Token> getCopyOfInitialTokens() {
-            tokenizeExpressionString();
+            tokenizeExpressionString(mXparser.getBuiltinTokensConfig());
             return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
         }
 		/// <summary>Returns this expression in classical mathematical LaTeX notation, without
@@ -7304,17 +7324,21 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 	
 		private bool checkSyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId) {
+			if (syntaxIsAlreadyCheckedNorErrors()) {
+				registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
+				return true;
+			}
 			return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0,
-					mXparser.optionsChangesetNumber, mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
+					mXparser.getBuiltinTokensConfig(), mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
 		}
 
 		private int checkDependencySyntaxWithCancel(String recursionInfoLevel, bool functionWithBodyExt, int cancelId, int dependencyDepth,
-				int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+				mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			int previousCancelId = activeCancelId;
 			activeCancelId = cancelId;
 			try {
 				return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			}
 			finally { activeCancelId = previousCancelId; }
 		}

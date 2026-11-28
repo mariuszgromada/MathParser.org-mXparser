@@ -482,7 +482,7 @@ class HeadEqBody implements Serializable {
 	}
 
 	private static List<Token> simpleHeadTokens(String head) {
-		if (head.isEmpty() || !mXparser.tokensToRemove.isEmpty() || !mXparser.tokensToModify.isEmpty()) return null;
+		if (head.isEmpty() || mXparser.getBuiltinTokensConfig().hasTokenChanges()) return null;
 		if (head.indexOf(' ') >= 0) head = ExpressionUtils.cleanExpressionString(head, false);
 		for (int i = 0; i < head.length(); i++) {
 			char c = head.charAt(i);
@@ -547,9 +547,15 @@ class HeadEqBody implements Serializable {
 class TokenModification implements Serializable {
 	private static final int serialClassID = 89;
 	private static final long serialVersionUID = SerializationUtils.getSerialVersionUID(serialClassID);
-	String currentToken;
-	String newToken;
-	String newTokenDescription;
+	final String currentToken;
+	final String newToken;
+	final String newTokenDescription;
+
+	TokenModification(String currentToken, String newToken, String newTokenDescription) {
+		this.currentToken = currentToken;
+		this.newToken = newToken;
+		this.newTokenDescription = newTokenDescription;
+	}
 }
 
 /**

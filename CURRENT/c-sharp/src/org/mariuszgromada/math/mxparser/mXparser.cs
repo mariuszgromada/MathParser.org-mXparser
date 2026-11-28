@@ -217,6 +217,7 @@
  */
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
 
 using org.mariuszgromada.math.mxparser.mathcollection;
@@ -420,19 +421,38 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>The maximum number of expected tokens presented
 		/// in error message when lexical error was encountered</summary>
 		internal const int ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS = 5;
-		/// <summary>List of built-in tokens to remove.</summary>
-		internal volatile static List<String> tokensToRemove = new List<String>();
-		/// <summary>List of built-in tokens to modify</summary>
-		internal volatile static List<TokenModification> tokensToModify = new List<TokenModification>();
+		internal sealed class BuiltinTokensConfig {
+			internal readonly ReadOnlyCollection<String> tokensToRemove;
+			internal readonly ReadOnlyCollection<TokenModification> tokensToModify;
+			internal readonly bool overrideBuiltinTokens;
+			internal readonly int optionsChangesetNumber;
+
+			internal BuiltinTokensConfig(ReadOnlyCollection<String> tokensToRemove, ReadOnlyCollection<TokenModification> tokensToModify,
+					bool overrideBuiltinTokens, int optionsChangesetNumber) {
+				this.tokensToRemove = tokensToRemove;
+				this.tokensToModify = tokensToModify;
+				this.overrideBuiltinTokens = overrideBuiltinTokens;
+				this.optionsChangesetNumber = optionsChangesetNumber;
+			}
+
+			internal bool hasTokenChanges() {
+				return tokensToRemove.Count != 0 || tokensToModify.Count != 0;
+			}
+		}
+
+		private static readonly object builtinTokensLock = new object();
+		private static volatile BuiltinTokensConfig builtinTokensConfig =
+			new BuiltinTokensConfig(new List<String>().AsReadOnly(), new List<TokenModification>().AsReadOnly(), false, 0);
+
+		internal static BuiltinTokensConfig getBuiltinTokensConfig() {
+			return builtinTokensConfig;
+		}
 		/// <summary>Indicator whether mXparser operates in radians / degrees mode
 		/// true - degrees mode
 		/// false - radians mode
 		///
 		/// Default false (radians mode)</summary>
 		internal volatile static bool degreesMode = false;
-		/// <summary>Indicator whether user defined tokens should override
-		/// built-in tokens.</summary>
-		internal volatile static bool overrideBuiltinTokens = false;
 		/// <summary>Implied multiplication mode</summary>
 		internal volatile static bool impliedMultiplicationMode = true;
 		/// <summary>Internal indicator informing hte parser
@@ -451,10 +471,19 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Options changeset</summary>
 		internal volatile static int optionsChangesetNumber = 0;
 		private static void incrementOptionsChangesetNumber() {
-			// Interlocked provides ordering for this access. Other reads use volatile.
-#pragma warning disable CS0420
-			Interlocked.Increment(ref optionsChangesetNumber);
-#pragma warning restore CS0420
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				publishBuiltinTokensConfig(current.tokensToRemove, current.tokensToModify, current.overrideBuiltinTokens);
+			}
+		}
+
+		/// <summary>Called under builtinTokensLock with immutable lists.</summary>
+		private static void publishBuiltinTokensConfig(ReadOnlyCollection<String> tokensToRemove,
+				ReadOnlyCollection<TokenModification> tokensToModify, bool overrideBuiltinTokens) {
+			int nextOptionsChangesetNumber = unchecked(builtinTokensConfig.optionsChangesetNumber + 1);
+			builtinTokensConfig = new BuiltinTokensConfig(tokensToRemove, tokensToModify, overrideBuiltinTokens, nextOptionsChangesetNumber);
+			// A cached evaluation may use the old version until the complete configuration is published.
+			optionsChangesetNumber = nextOptionsChangesetNumber;
 		}
 		/// <summary>Maximum cancellation domain ID; 0 selects global cancellation.</summary>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
@@ -469,7 +498,8 @@ namespace org.mariuszgromada.math.mxparser {
 			HELP_EXPRESSION = new Expression();
 		}
 		/// <summary>Performs a deterministic, single-threaded warm-up of the core mXparser classes
-		/// before concurrent use.</summary>
+		/// before concurrent use. Configure global options before starting concurrent calculations.
+		/// Each parse uses a complete snapshot of built-in token customizations, even when they change concurrently.</summary>
 		/// <returns>True if the warm-up was completed successfully, false otherwise.</returns>
 		public static bool warmUpBeforeConcurrentUse() {
 			if (isWarmedUpBeforeConcurrentUse) return true;
@@ -1143,16 +1173,19 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Removes built-in tokens form the list of tokens recognized by the parsers.
 		/// Procedure affects only tokens classified to built-in functions, built-in
 		/// constants, built-in units, built-in random variables.</summary>
+		/// <remarks>Each parse sees this update as part of a complete built-in token configuration.</remarks>
 		/// <param name="tokens">List of tokens to remove.</param>
 		public static void removeBuiltinTokens(params String[] tokens) {
 			if (tokens == null) return;
-			lock (tokensToRemove) {
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				List<String> tokensToRemove = new List<String>(current.tokensToRemove);
 				foreach (String token in tokens)
 					if (token != null)
 						if (token.Length > 0)
 							if (!tokensToRemove.Contains(token))
 								tokensToRemove.Add(token);
-				incrementOptionsChangesetNumber();
+				publishBuiltinTokensConfig(tokensToRemove.AsReadOnly(), current.tokensToModify, current.overrideBuiltinTokens);
 			}
 		}
 		/// <summary>Un-marks tokens previously marked to be removed.</summary>
@@ -1160,54 +1193,41 @@ namespace org.mariuszgromada.math.mxparser {
 		public static void unremoveBuiltinTokens(params String[] tokens) {
 			if (tokens == null) return;
 			if (tokens.Length == 0) return;
-			if (tokensToRemove.Count == 0) return;
-			lock (tokensToRemove) {
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				if (current.tokensToRemove.Count == 0) return;
+				List<String> tokensToRemove = new List<String>(current.tokensToRemove);
 				foreach (String token in tokens)
 					if (token != null)
 						tokensToRemove.Remove(token);
-				incrementOptionsChangesetNumber();
+				publishBuiltinTokensConfig(tokensToRemove.AsReadOnly(), current.tokensToModify, current.overrideBuiltinTokens);
 			}
 		}
 		/// <summary>Un-marks all tokens previously marked to be removed.</summary>
 		public static void unremoveAllBuiltinTokens() {
-			lock (tokensToRemove) {
-				tokensToRemove.Clear();
-				incrementOptionsChangesetNumber();
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				publishBuiltinTokensConfig(new List<String>().AsReadOnly(), current.tokensToModify, current.overrideBuiltinTokens);
 			}
 		}
 		/// <summary>Returns current list of tokens marked to be removed.</summary>
 		/// <returns>Current list of tokens marked to be removed</returns>
 		public static String[] getBuiltinTokensToRemove() {
-			lock (tokensToRemove) {
-				int tokensNum = tokensToRemove.Count;
-				String[] tokensToRemoveArray = new String[tokensNum];
-				for (int i = 0; i < tokensNum; i++)
-					tokensToRemoveArray[i] = tokensToRemove[i];
-				return tokensToRemoveArray;
-			}
+			ReadOnlyCollection<String> tokensToRemove = builtinTokensConfig.tokensToRemove;
+			String[] tokensToRemoveArray = new String[tokensToRemove.Count];
+			tokensToRemove.CopyTo(tokensToRemoveArray, 0);
+			return tokensToRemoveArray;
 		}
 		/// <summary>Method to change definition of built-in token - more precisely
 		/// using this method allows to modify token string recognized by the parser
 		/// (i.e. sin(x) to sinus(x)).
 		/// Procedure affects only tokens classified to built-in functions, built-in
 		/// constants, built-in units, built-in random variables.</summary>
+		/// <remarks>Each parse sees this update as part of a complete built-in token configuration.</remarks>
 		/// <param name="currentToken">Current token name</param>
 		/// <param name="newToken">New token name</param>
 		public static void modifyBuiltinToken(String currentToken, String newToken) {
-			if (currentToken == null) return;
-			if (currentToken.Length == 0) return;
-			if (newToken == null) return;
-			if (newToken.Length == 0) return;
-			lock (tokensToModify) {
-				foreach (TokenModification tm in tokensToModify)
-					if (tm.currentToken.Equals(currentToken)) return;
-				TokenModification tma = new TokenModification();
-				tma.currentToken = currentToken;
-				tma.newToken = newToken;
-				tma.newTokenDescription = null;
-				tokensToModify.Add(tma);
-				incrementOptionsChangesetNumber();
-			}
+			modifyBuiltinToken(currentToken, newToken, null);
 		}
 		/// <summary>Method to change definition of built-in token - more precisely
 		/// using this method allows to modify token string recognized by the parser
@@ -1222,15 +1242,14 @@ namespace org.mariuszgromada.math.mxparser {
 			if (currentToken.Length == 0) return;
 			if (newToken == null) return;
 			if (newToken.Length == 0) return;
-			lock (tokensToModify) {
-				foreach (TokenModification tm in tokensToModify)
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				foreach (TokenModification tm in current.tokensToModify)
 					if (tm.currentToken.Equals(currentToken)) return;
-				TokenModification tma = new TokenModification();
-				tma.currentToken = currentToken;
-				tma.newToken = newToken;
-				tma.newTokenDescription = newTokenDescription;
+				List<TokenModification> tokensToModify = new List<TokenModification>(current.tokensToModify);
+				TokenModification tma = new TokenModification(currentToken, newToken, newTokenDescription);
 				tokensToModify.Add(tma);
-				incrementOptionsChangesetNumber();
+				publishBuiltinTokensConfig(current.tokensToRemove, tokensToModify.AsReadOnly(), current.overrideBuiltinTokens);
 			}
 		}
 		/// <summary>Un-marks tokens previously marked to be modified.</summary>
@@ -1238,60 +1257,65 @@ namespace org.mariuszgromada.math.mxparser {
 		public static void unmodifyBuiltinTokens(params String[] currentOrNewTokens) {
 			if (currentOrNewTokens == null) return;
 			if (currentOrNewTokens.Length == 0) return;
-			if (tokensToModify.Count == 0) return;
-			lock (tokensToModify) {
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				if (current.tokensToModify.Count == 0) return;
 				List<TokenModification> toRemove = new List<TokenModification>();
 				foreach (String token in currentOrNewTokens)
 					if (token != null)
 						if (token.Length > 0) {
-							foreach (TokenModification tm in tokensToModify)
+							foreach (TokenModification tm in current.tokensToModify)
 								if ((token.Equals(tm.currentToken)) || (token.Equals(tm.newToken))) toRemove.Add(tm);
 						}
+				List<TokenModification> tokensToModify = new List<TokenModification>(current.tokensToModify);
 				foreach (TokenModification tm in toRemove)
 					tokensToModify.Remove(tm);
-				incrementOptionsChangesetNumber();
+				publishBuiltinTokensConfig(current.tokensToRemove, tokensToModify.AsReadOnly(), current.overrideBuiltinTokens);
 			}
 		}
 		/// <summary>Un-marks all tokens previously marked to be modified.</summary>
 		public static void unmodifyAllBuiltinTokens() {
-			lock (tokensToModify) {
-				tokensToModify.Clear();
-				incrementOptionsChangesetNumber();
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				publishBuiltinTokensConfig(current.tokensToRemove, new List<TokenModification>().AsReadOnly(), current.overrideBuiltinTokens);
 			}
 		}
 		/// <summary>Return details on tokens marked to be modified.</summary>
 		/// <returns>String[i][0] - current token, String[i][1] - new token,
 		///                        String[i][2] - new token description.</returns>
 		public static String[,] getBuiltinTokensToModify() {
-			lock (tokensToModify) {
-				int tokensNum = tokensToModify.Count;
-				String[,] tokensToModifyArray = new String[tokensNum, 3];
-				for (int i = 0; i < tokensNum; i++) {
-					TokenModification tm = tokensToModify[i];
-					tokensToModifyArray[i, 0] = tm.currentToken;
-					tokensToModifyArray[i, 1] = tm.newToken;
-					tokensToModifyArray[i, 2] = tm.newTokenDescription;
-				}
-				return tokensToModifyArray;
+			ReadOnlyCollection<TokenModification> tokensToModify = builtinTokensConfig.tokensToModify;
+			int tokensNum = tokensToModify.Count;
+			String[,] tokensToModifyArray = new String[tokensNum, 3];
+			for (int i = 0; i < tokensNum; i++) {
+				TokenModification tm = tokensToModify[i];
+				tokensToModifyArray[i, 0] = tm.currentToken;
+				tokensToModifyArray[i, 1] = tm.newToken;
+				tokensToModifyArray[i, 2] = tm.newTokenDescription;
 			}
+			return tokensToModifyArray;
 		}
 		/// <summary>Sets mXparser to override built-in tokens
 		/// by user defined tokens.</summary>
 		public static void setToOverrideBuiltinTokens() {
-			overrideBuiltinTokens = true;
-			incrementOptionsChangesetNumber();
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				publishBuiltinTokensConfig(current.tokensToRemove, current.tokensToModify, true);
+			}
 		}
 		/// <summary>Sets mXparser not to override built-in tokens
 		/// by user defined tokens.</summary>
 		public static void setNotToOverrideBuiltinTokens() {
-			overrideBuiltinTokens = false;
-			incrementOptionsChangesetNumber();
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				publishBuiltinTokensConfig(current.tokensToRemove, current.tokensToModify, false);
+			}
 		}
 		/// <summary>Checks whether mXparser is set to override built-in tokens.</summary>
 		/// <returns>True if mXparser is set to override built-in tokens by
 		///         user defined tokens, otherwise false.</returns>
 		public static bool checkIfsetToOverrideBuiltinTokens() {
-			return overrideBuiltinTokens;
+			return builtinTokensConfig.overrideBuiltinTokens;
 		}
 		/// <summary>Sets default mXparser options</summary>
 		public static void setDefaultOptions() {
@@ -1305,8 +1329,10 @@ namespace org.mariuszgromada.math.mxparser {
 				SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 			}
 			MAX_DERIVATIVE_ORDER = DEFAULT_MAX_DERIVATIVE_ORDER;
-			setNotToOverrideBuiltinTokens();
-			unmodifyAllBuiltinTokens();
+			lock (builtinTokensLock) {
+				BuiltinTokensConfig current = builtinTokensConfig;
+				publishBuiltinTokensConfig(current.tokensToRemove, new List<TokenModification>().AsReadOnly(), false);
+			}
 			setRadiansMode();
 			resetCancelCurrentCalculationFlag();
 			setDefaultEpsilon();

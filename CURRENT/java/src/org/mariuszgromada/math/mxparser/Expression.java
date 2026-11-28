@@ -408,6 +408,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private transient List<Token> reusableTokensSource;
 	private transient Token[] reusableTokens;
 	private transient int activeCalculations;
+	private transient boolean tokensFromParent;
 	private CompilationDetails compilationDetails = null;
 	/**
 	 * List of related expressions, for example when
@@ -766,6 +767,20 @@ public class Expression extends PrimitiveElement implements Serializable {
 		setExpressionModifiedFlag();
 		this.parserKeyWordsOnly = parserKeyWordsOnly;
 	}
+	Expression(
+			String expressionString
+			,List<Token> initialTokens
+			,List<Argument> argumentsList
+			,List<Function> functionsList
+			,List<Constant> constantsList
+			,boolean disableUlpRounding
+			,boolean UDFExpression
+			,List<Double> UDFVariadicParamsAtRunTime
+	) {
+		this(expressionString, initialTokens, argumentsList, functionsList, constantsList, disableUlpRounding,
+				UDFExpression, UDFVariadicParamsAtRunTime, mXparser.optionsChangesetNumber.get());
+		tokensFromParent = false;
+	}
 	/**
 	 * Package level constructor - creates new expression from subexpression
 	 * (sublist of the tokens list), arguments list, functions list and
@@ -777,6 +792,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @param      argumentsList       the arguments list
 	 * @param      functionsList       the functions list
 	 * @param      constantsList       the constants list
+	 * @param      optionsChangesetNumber the version used to tokenize the parent expression
 	 */
 	Expression(
 			String expressionString
@@ -787,17 +803,19 @@ public class Expression extends PrimitiveElement implements Serializable {
 			,boolean disableUlpRounding
 			,boolean UDFExpression
 			,List<Double> UDFVariadicParamsAtRunTime
+			,int optionsChangesetNumber
 	) {
 		super(Expression.TYPE_ID);
 		this.expressionString = expressionString;
 		this.initialTokens = initialTokens;
+		tokensFromParent = true;
 		this.argumentsList = argumentsList;
 		this.functionsList = functionsList;
 		this.constantsList = constantsList;
 		relatedExpressionsList = new ArrayList<>();
 		expressionWasModified = false;
 		syntaxStatus = NO_SYNTAX_ERRORS;
-		optionsChangesetNumber = mXparser.optionsChangesetNumber.get();
+		this.optionsChangesetNumber = optionsChangesetNumber;
 		isFullyCompiled = false;
 		description = StringInvariant.INTERNAL;
 		errorMessage = StringInvariant.EMPTY;
@@ -880,6 +898,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		UDFExpression = expressionToClone.UDFExpression;
 		forwardErrorMessage = expressionToClone.forwardErrorMessage;
 		optionsChangesetNumber = expressionToClone.optionsChangesetNumber;
+		tokensFromParent = expressionToClone.tokensFromParent;
 		keyWordsList = expressionToClone.keyWordsList;
 		UDFVariadicParamsAtRunTime = expressionToClone.UDFVariadicParamsAtRunTime;
 		neverParseForImpliedMultiplication = expressionToClone.neverParseForImpliedMultiplication;
@@ -3808,7 +3827,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 */
 		List<FunctionParameter> ifParams = ExpressionUtils.getFunctionParameters(pos, tokensList, ExpressionUtils.ParameterContents.FIRST);
 		FunctionParameter ifParam = ifParams.get(0);
-		Expression ifExp = new Expression(ifParam.paramStr, ifParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression ifExp = new Expression(ifParam.paramStr, ifParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		if (verboseMode)
 			ifExp.setVerboseMode();
 		ifSetRemove(pos, ifExp.calculateWithCancel(activeCancelId));
@@ -3834,7 +3853,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		double iffValue = 0;
 		boolean iffCon = true;
 		do {
-			iffExp = new Expression(iffParam.paramStr, iffParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
+			iffExp = new Expression(iffParam.paramStr, iffParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				iffExp.setVerboseMode();
 			iffCon = true;
@@ -4127,9 +4146,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 *    expressions will use the same arguments list
 		 *    as used in the main expression (this.argumentsList)
 		 */
-		iterParams.fromExp = new Expression(iterParams.fromParam.paramStr, iterParams.fromParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
-		iterParams.toExp = new Expression(iterParams.toParam.paramStr, iterParams.toParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
-		iterParams.funExp = new Expression(iterParams.funParam.paramStr, iterParams.funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		iterParams.fromExp = new Expression(iterParams.fromParam.paramStr, iterParams.fromParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		iterParams.toExp = new Expression(iterParams.toParam.paramStr, iterParams.toParam.tokens, argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		iterParams.funExp = new Expression(iterParams.funParam.paramStr, iterParams.funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		iterParams.deltaExp = null;
 		if (verboseMode) {
 			iterParams.fromExp.setVerboseMode();
@@ -4144,7 +4163,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		iterParams.delta = 1.0;
 		if (iterParams.to < iterParams.from) iterParams.delta = -1.0;
 		if (iterParams.withDelta) {
-			iterParams.deltaExp = new Expression(iterParams.deltaParam.paramStr, iterParams.deltaParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			iterParams.deltaExp = new Expression(iterParams.deltaParam.paramStr, iterParams.deltaParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (index.presence == Argument.NOT_FOUND) {
 				updateMissingTokens(iterParams.deltaParam.tokens, iterParams.indexParam.paramStr, index.index, Argument.TYPE_ID );
 			}
@@ -4324,7 +4343,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			updateMissingTokens(xParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 		}
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double x0 = Double.NaN;
 
 		/*
@@ -4341,7 +4360,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			FunctionParameter x0Param = derParams.get(2);
 			if (x.presence == Argument.NOT_FOUND)
 				updateMissingTokens(x0Param.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
-			Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression x0Expr = new Expression(x0Param.paramStr, x0Param.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			x0 = x0Expr.calculateWithCancel(activeCancelId);
 		}
 		double eps = DEF_EPS;
@@ -4364,8 +4383,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 				updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 				updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
-			Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			eps = epsExpr.calculateWithCancel(activeCancelId);
 			maxSteps = (int)Math.round(maxStepsExp.calculateWithCancel(activeCancelId));
 		}
@@ -4415,7 +4434,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			updateMissingTokens(funParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 		}
-		Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		long n = Math.round(nExp.calculateWithCancel(activeCancelId));
 		if (n > mXparser.MAX_DERIVATIVE_ORDER) {
 			registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
@@ -4472,7 +4491,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			}
 		}
 
-		Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression funExp = new Expression(funParamStr, funParamTokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 
 		double x0 = x.argument.getArgumentValueWithCancel(activeCancelId);
 		double eps = DEF_EPS;
@@ -4484,8 +4503,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 				updateMissingTokens(epsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 				updateMissingTokens(maxStepsParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
-			Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression epsExpr = new Expression(epsParam.paramStr, epsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			Expression maxStepsExp = new Expression(maxStepsParam.paramStr, maxStepsParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			eps = epsExpr.calculateWithCancel(activeCancelId);
 			maxSteps = (int)Math.round(maxStepsExp.calculateWithCancel(activeCancelId));
 		}
@@ -4539,9 +4558,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 			updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 		}
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double eps = DEF_EPS;
 		int maxSteps = DEF_MAX_STEPS;
 		funExp.skipSampleTiming = true;
@@ -4586,9 +4605,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 			updateMissingTokens(aParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			updateMissingTokens(bParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 		}
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		Expression aExp = new Expression(aParam.paramStr, aParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		Expression bExp = new Expression(bParam.paramStr, bParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double eps = DEF_EPS;
 		int maxSteps = DEF_MAX_STEPS;
 		calcSetDecreaseRemove(pos, Calculus.solveBrentWithCancel(funExp, x.argument, aExp.calculateWithCancel(activeCancelId), bExp.calculateWithCancel(activeCancelId), eps, maxSteps, activeCancelId) );
@@ -4604,13 +4623,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 		FunctionParameter funParam = params.get(0);
 		FunctionParameter xParam = params.get(1);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		if (verboseMode)
 			funExp.setVerboseMode();
 		double h = 1;
 		if (params.size() == 3) {
 			FunctionParameter hParam = params.get(2);
-			Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				hExp.setVerboseMode();
 			h = hExp.calculateWithCancel(activeCancelId);
@@ -4628,13 +4647,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 		FunctionParameter funParam = params.get(0);
 		FunctionParameter xParam = params.get(1);
 		ArgumentParameter x = getParamArgument(xParam.paramStr);
-		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		Expression funExp = new Expression(funParam.paramStr, funParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		if (verboseMode)
 			funExp.setVerboseMode();
 		double h = 1;
 		if (params.size() == 3) {
 			FunctionParameter hParam = params.get(2);
-			Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+			Expression hExp = new Expression(hParam.paramStr, hParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				hExp.setVerboseMode();
 			h = hExp.calculateWithCancel(activeCancelId);
@@ -5005,8 +5024,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @return     true if syntax is ok
 	 */
 	public boolean checkSyntax() {
-		return checkSyntax(ExpressionUtils.createExpressionDescription(description, expressionString), false, 0,
-				mXparser.optionsChangesetNumber.get(), mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
+		return checkSyntaxWithCancel(ExpressionUtils.createExpressionDescription(description, expressionString), false, activeCancelId);
 	}
 	/**
 	 * Checks syntax of the calculus parameter
@@ -5129,11 +5147,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 	}
 
-	private boolean sortDistinctSyntaxKeywords() {
+	private boolean sortDistinctSyntaxKeywords(mXparser.BuiltinTokensConfig builtinTokens) {
 		int size = keyWordsList.size();
 		if (size < 128 || size > 1024 || parserKeyWordsOnly || UDFExpression || !unicodeKeyWordsEnabled
 				|| !argumentsList.isEmpty() || !constantsList.isEmpty() || !functionsList.isEmpty()
-				|| mXparser.overrideBuiltinTokens || !mXparser.tokensToRemove.isEmpty() || !mXparser.tokensToModify.isEmpty())
+				|| builtinTokens.overrideBuiltinTokens || builtinTokens.hasTokenChanges())
 			return false;
 
 		SyntaxKeywordOrder order = syntaxKeywordOrder;
@@ -5167,8 +5185,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return true;
 	}
 
-	private boolean checkPartialSyntaxDuplicatedKeywords(String recursionInfoLevel) {
-		if (sortDistinctSyntaxKeywords()) return NO_SYNTAX_ERRORS;
+	private boolean checkPartialSyntaxDuplicatedKeywords(String recursionInfoLevel, mXparser.BuiltinTokensConfig builtinTokens) {
+		if (sortDistinctSyntaxKeywords(builtinTokens)) return NO_SYNTAX_ERRORS;
 		java.util.Collections.sort(keyWordsList, new KwStrComparator() );
 		for (int kwId = 1; kwId < keyWordsList.size(); kwId++) {
 			String kw1 = keyWordsList.get(kwId-1).wordString;
@@ -5198,7 +5216,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 	}
 	private int checkPartialSyntaxUserDefinedArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
-			int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+			mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		if (token.tokenTypeId != Argument.TYPE_ID)
 			return SYNTAX_CHECK_OK;
 
@@ -5222,7 +5240,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		if (arg.argumentExpression != this && !arg.argumentExpression.recursionCallPending) {
 			String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, arg.argumentExpression.expressionString);
 			int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-					currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 			return syntaxRec;
 		}
@@ -5230,7 +5248,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return SYNTAX_CHECK_OK;
 	}
 	private int checkPartialSyntaxUserDefinedRecursiveArgument(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
-			int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+			mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		if (token.tokenTypeId != RecursiveArgument.TYPE_ID_RECURSIVE)
 			return SYNTAX_CHECK_OK;
 
@@ -5245,7 +5263,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		if ( (arg.argumentExpression != this) && !arg.argumentExpression.recursionCallPending) {
 			String dependencyLevel = ExpressionUtils.createDependencySyntaxLevel(recursionInfoLevel, token.tokenStr, arg.argumentExpression.expressionString);
 			int syntaxRec = arg.argumentExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-					currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT, tokenInfoMessage, arg.argumentExpression.errorMessage);
 			return syntaxRec;
 		}
@@ -5275,7 +5293,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return NO_SYNTAX_ERRORS;
 	}
 	private int checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
-			int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+			mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		if (token.tokenTypeId != Function.TYPE_ID)
 			return SYNTAX_CHECK_OK;
 
@@ -5301,10 +5319,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 			if (fun.getFunctionBodyType() == Function.BODY_RUNTIME)
 				syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			else
 				syntaxRec = fun.functionExpression.checkDependencySyntaxWithCancel(dependencyLevel, true, activeCancelId, dependencyDepth + 1,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 
 			if (fun.isVariadic)
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION, tokenInfoMessage, fun.functionExpression.errorMessage);
@@ -5551,8 +5569,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @return     Flags identifying syntax failures, or zero on success.
 	 */
 	private int checkSyntax(String recursionInfoLevel, boolean functionWithBodyExt, int dependencyDepth,
-			int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
-		if (syntaxIsAlreadyCheckedNorErrors(currentOptionsChangesetNumber)) {
+			mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+		if (syntaxIsAlreadyCheckedNorErrors(builtinTokens.optionsChangesetNumber)) {
 			registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
 			return SYNTAX_CHECK_OK;
 		}
@@ -5560,7 +5578,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			errorMessage = StringModel.startErrorMassage(recursionInfoLevel, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 			return SYNTAX_CHECK_DEPTH_ERROR;
 		}
-		optionsChangesetNumber = currentOptionsChangesetNumber;
+		optionsChangesetNumber = builtinTokens.optionsChangesetNumber;
 		if (functionWithBodyExt) {
 			registerFinalSyntaxFunctionWithBodyExtNoErrors(recursionInfoLevel);
 			return SYNTAX_CHECK_OK;
@@ -5581,10 +5599,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 	    try {
 	        validation.check(expressionStringCleaned);
-			tokenizeExpressionString();
+			tokenizeExpressionString(builtinTokens);
 
 			syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
-			syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel) && syntax;
+			syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
 
 			int tokensNumber = initialTokens.size();
 			Stack<SyntaxStackElement> syntaxStack = new Stack<>();
@@ -5596,12 +5614,12 @@ public class Expression extends PrimitiveElement implements Serializable {
 				tokenInfo.reset(token.tokenStr, tokenIndex);
 
 				dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
 				dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-						currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 				syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 				syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
 				syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
@@ -6289,7 +6307,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 * evaluate expression string tokens
 		 *
 		 */
-		if (!syntaxIsAlreadyCheckedNorErrors() && !(argumentDefinition && tryPrepareIntegerArgumentDefinition()))
+		if (!syntaxIsAlreadyCheckedNorErrors() && !tokensFromParent && !(argumentDefinition && tryPrepareIntegerArgumentDefinition()))
 				syntaxStatus = checkSyntax();
 		if (syntaxStatus == SYNTAX_ERROR) {
 			if (verboseMode)
@@ -6676,10 +6694,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * Creates parser keywords list
 	 */
 	private void initParserKeyWords() {
+		initParserKeyWords(mXparser.getBuiltinTokensConfig());
+	}
+
+	private void initParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
 		keyWordsList = new ArrayList<>();
 		ExpressionUtils.addParserKeyWords(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled, keyWordsList);
-		modifyParserKeyWords();
-		validateParserKeyWords();
+		modifyParserKeyWords(builtinTokens);
+		validateParserKeyWords(builtinTokens);
 		addUserDefinedKeyWords();
 	}
 
@@ -6731,8 +6753,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 			if (digit < 0 || digit > 9) return false;
 			value = 10 * value + digit;
 		}
-		if (!unicodeKeyWordsEnabled || mXparser.overrideBuiltinTokens
-				|| !mXparser.tokensToRemove.isEmpty() || !mXparser.tokensToModify.isEmpty()) return false;
+		mXparser.BuiltinTokensConfig builtinTokens = mXparser.getBuiltinTokensConfig();
+		if (!unicodeKeyWordsEnabled || builtinTokens.overrideBuiltinTokens || builtinTokens.hasTokenChanges()) return false;
 
 		List<KeyWord> keywords = ExpressionUtils.getBaseKeyWordsList(false, false, unicodeKeyWordsEnabled);
 		ArgumentLiteralKeywords snapshot = argumentLiteralKeywords;
@@ -6744,7 +6766,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 		// A standalone ASCII integer needs only the standard number token and a distinct vocabulary.
 		String recursionInfoLevel = ExpressionUtils.createExpressionDescription(description, expressionString);
-		optionsChangesetNumber = mXparser.optionsChangesetNumber.get();
+		optionsChangesetNumber = builtinTokens.optionsChangesetNumber;
 		registerPartialSyntaxStartingSyntaxCheck(recursionInfoLevel);
 		expressionStringCleaned = expressionString;
 		initialTokens = new ArrayList<>(1);
@@ -6758,9 +6780,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return true;
 	}
 
-	private void modifyParserKeyWords() {
-		boolean toRemove = !mXparser.tokensToRemove.isEmpty();
-		boolean toModify = !mXparser.tokensToModify.isEmpty();
+	private void modifyParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
+		boolean toRemove = !builtinTokens.tokensToRemove.isEmpty();
+		boolean toModify = !builtinTokens.tokensToModify.isEmpty();
 
 		if (!toRemove && !toModify)
 			return;
@@ -6779,14 +6801,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 					kw.wordTypeId == Unit.TYPE_ID ) {
 
 				if (toRemove)
-					if (mXparser.tokensToRemove.contains(kw.wordString))
+					if (builtinTokens.tokensToRemove.contains(kw.wordString))
 						keyWordsToRemove.add(kw);
 
 				String wordString;
 				String wordDescription;
 				String wordSyntax;
 				if (toModify) {
-					for (TokenModification tm :	mXparser.tokensToModify) {
+					for (TokenModification tm : builtinTokens.tokensToModify) {
 						if (!tm.currentToken.equals(kw.wordString))
 							continue;
 						wordString = tm.newToken;
@@ -6810,8 +6832,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 	/**
 	 * Final validation of keywords
 	 */
-	private void validateParserKeyWords() {
-		if (!mXparser.overrideBuiltinTokens)
+	private void validateParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
+		if (!builtinTokens.overrideBuiltinTokens)
 			return;
 
 		/*
@@ -7537,10 +7559,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return keyword == null || keyword.wordString == null ? -1 : keyword.wordString.length();
 	}
 
-	private void sortTokenizationKeyWords() {
+	private void sortTokenizationKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
 		int definitions = parserKeyWordsOnly ? 0 : argumentsList.size() + functionsList.size() + constantsList.size();
 		if (definitions > 4 || keyWordsList.size() > 1024 || parserKeyWordsOnly || UDFExpression || !unicodeKeyWordsEnabled
-				|| mXparser.overrideBuiltinTokens || !mXparser.tokensToRemove.isEmpty() || !mXparser.tokensToModify.isEmpty()) {
+				|| builtinTokens.overrideBuiltinTokens || builtinTokens.hasTokenChanges()) {
 			Collections.sort(keyWordsList, new DescKwLenComparator());
 			return;
 		}
@@ -7591,13 +7613,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 	/**
 	 * Tokenizing expression string
 	 */
-	private void tokenizeExpressionString() {
+	private void tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
         impliedMultiplicationError = false;
 		/*
 		 * Add parser and argument keywords
 		 */
-		initParserKeyWords();
-		sortTokenizationKeyWords();
+		initParserKeyWords(builtinTokens);
+		sortTokenizationKeyWords(builtinTokens);
 		/*
 		 * Evaluate position after sorting for the following keywords types
 		 *    number
@@ -7963,7 +7985,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @see mXparser#consolePrintTokens(List)
 	 */
 	public List<Token> getCopyOfInitialTokens() {
-		tokenizeExpressionString();
+		tokenizeExpressionString(mXparser.getBuiltinTokensConfig());
 		return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
 	}
 	/**
@@ -8486,17 +8508,21 @@ public class Expression extends PrimitiveElement implements Serializable {
 	}
 
 	private boolean checkSyntaxWithCancel(String recursionInfoLevel, boolean functionWithBodyExt, int cancelId) {
+		if (syntaxIsAlreadyCheckedNorErrors()) {
+			registerFinalSyntaxAlreadyCheckedNorErrors(recursionInfoLevel);
+			return true;
+		}
 		return checkDependencySyntaxWithCancel(recursionInfoLevel, functionWithBodyExt, cancelId, 0,
-				mXparser.optionsChangesetNumber.get(), mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
+				mXparser.getBuiltinTokensConfig(), mXparser.MAX_SYNTAX_NESTING_DEPTH, mXparser.MAX_SYNTAX_DEPENDENCY_DEPTH) == SYNTAX_CHECK_OK;
 	}
 
 	private int checkDependencySyntaxWithCancel(String recursionInfoLevel, boolean functionWithBodyExt, int cancelId, int dependencyDepth,
-			int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
+			mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 		int previousCancelId = activeCancelId;
 		activeCancelId = cancelId;
 		try {
 			return checkSyntax(recursionInfoLevel, functionWithBodyExt, dependencyDepth,
-					currentOptionsChangesetNumber, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 		} finally {
 			activeCancelId = previousCancelId;
 		}

@@ -245,12 +245,13 @@ namespace org::mariuszgromada::math::mxparser {
 
 	private:
 		int activeCancelId = 0;
+		using BuiltinTokensConfigPtr = mXparser::BuiltinTokensConfigPtr;
 		bool checkSyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId);
 		static constexpr int SYNTAX_CHECK_OK = 0;
 		static constexpr int SYNTAX_CHECK_ERROR = 1;
 		static constexpr int SYNTAX_CHECK_DEPTH_ERROR = 2;
 		int checkDependencySyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId,
-		                                     int dependencyDepth, int currentOptionsChangesetNumber,
+		                                     int dependencyDepth, const BuiltinTokensConfigPtr &builtinTokens,
 		                                     int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 
 		// ***********************************************************
@@ -292,6 +293,16 @@ namespace org::mariuszgromada::math::mxparser {
 		                             ListPtr<ArgumentPtr> &argumentsList, ListPtr<FunctionPtr> &functionsList,
 		                             ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding, bool UDFExpression,
 		                             ListPtr<double> &UDFVariadicParamsAtRunTime);
+
+		void executeConstructorConst(const StringPtr &expressionString, const ListPtr<TokenPtr> &initialTokens,
+		                             const ListPtr<ArgumentPtr> &argumentsList, const ListPtr<FunctionPtr> &functionsList,
+		                             const ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding, bool UDFExpression,
+		                             const ListPtr<double> &UDFVariadicParamsAtRunTime, int optionsChangesetNumber);
+
+		static ExpressionPtr new_ExpressionFromParent(const StringPtr &expressionString, const ListPtr<TokenPtr> &initialTokens,
+		                                             const ListPtr<ArgumentPtr> &argumentsList, const ListPtr<FunctionPtr> &functionsList,
+		                                             const ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding, bool UDFExpression,
+		                                             const ListPtr<double> &UDFVariadicParamsAtRunTime, int optionsChangesetNumber);
 
 		// 5 =========================================================================
 
@@ -2492,6 +2503,15 @@ namespace org::mariuszgromada::math::mxparser {
 			iAmFullyConstructed = true;
 		}
 
+		Expression(const StringPtr &expressionString, const ListPtr<TokenPtr> &initialTokens,
+		           const ListPtr<ArgumentPtr> &argumentsList, const ListPtr<FunctionPtr> &functionsList,
+		           const ListPtr<ConstantPtr> &constantsList, bool disableUlpRounding, bool UDFExpression,
+		           const ListPtr<double> &UDFVariadicParamsAtRunTime, int optionsChangesetNumber) : PrimitiveElement(TYPE_ID) {
+			executeConstructorConst(expressionString, initialTokens, argumentsList, functionsList, constantsList, disableUlpRounding,
+			                        UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			iAmFullyConstructed = true;
+		}
+
 		// 5 =========================================================================
 
 		Expression(const StringPtr &expressionString, const ListPtr<ArgumentPtr> &argumentsList,
@@ -2537,6 +2557,7 @@ namespace org::mariuszgromada::math::mxparser {
 		ListPtr<TokenPtr> reusableTokensSource = nullptr;
 		ArrayPtr<TokenPtr> reusableTokens = nullptr;
 		int activeCalculations = 0;
+		bool tokensFromParent = false;
 		CompilationDetailsPtr compilationDetails = nullptr;
 
 		// ***********************************************************
@@ -2868,23 +2889,23 @@ namespace org::mariuszgromada::math::mxparser {
 		void registerFinalSyntax(const StringPtr &recursionInfoLevel, bool syntax);
 		void registerPartialSyntaxStartingSyntaxCheck(const StringPtr &recursionInfoLevel);
 		bool checkPartialSyntaxImpliedMultiplication(const StringPtr &recursionInfoLevel);
-		bool sortDistinctSyntaxKeywords();
-		bool checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel);
+		bool sortDistinctSyntaxKeywords(const BuiltinTokensConfigPtr &builtinTokens);
+		bool checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel, const BuiltinTokensConfigPtr &builtinTokens);
 		int checkPartialSyntaxUserDefinedArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 		                                           SyntaxParameterCounts *counts, int dependencyDepth,
-		                                           int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
+		                                           const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 		int checkPartialSyntaxUserDefinedRecursiveArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                                    const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 		                                                    SyntaxParameterCounts *counts, int dependencyDepth,
-		                                                    int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
+		                                                    const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 		bool checkPartialSyntaxInvalidToken(const StringPtr &recursionInfoLevel, const TokenPtr &token,
 		                                    SyntaxTokenInfo &tokenInfo,
 		                                    const StackPtr<SyntaxStackElementPtr> &syntaxStack);
 		int checkPartialSyntaxUserDefinedFunction(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 		                                           SyntaxParameterCounts *counts, int dependencyDepth,
-		                                           int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
+		                                           const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 		bool checkPartialSyntaxBuiltinConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                       const TokenPtr &token, SyntaxTokenInfo &tokenInfo, SyntaxParameterCounts *counts);
 		bool checkPartialSyntaxUserDefinedConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
@@ -2932,7 +2953,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// ***********************************************************
 
 		int checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth,
-		                int currentOptionsChangesetNumber, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
+		                const BuiltinTokensConfigPtr &builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth);
 
 		// ***********************************************************
 
@@ -2969,8 +2990,9 @@ namespace org::mariuszgromada::math::mxparser {
 		void bolCalc(int pos);
 		void bitwiseCalc(int pos);
 		void initParserKeyWords();
-		void modifyParserKeyWords();
-		void validateParserKeyWords();
+		void initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
+		void modifyParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
+		void validateParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
 		struct ImpliedMultiplicationNames;
 		bool checkArgumentNameInCalculusOperator(const TokenPtr &token);
 		bool checkArgumentNameInCalculusOperator(const TokenPtr &token, ImpliedMultiplicationNames *names);
@@ -2995,8 +3017,8 @@ namespace org::mariuszgromada::math::mxparser {
 		void addUserDefinedKeyWords();
 		static constexpr int ASCII_KEYWORD_BUCKETS = 128;
 		ArrayPtr<int> indexAsciiKeywords();
-		void sortTokenizationKeyWords();
-		void tokenizeExpressionString();
+		void sortTokenizationKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
+		void tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens);
 		void copyReusableTokens();
 		void copyInitialTokens();
 		void showArguments() const;

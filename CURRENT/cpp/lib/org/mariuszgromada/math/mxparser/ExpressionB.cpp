@@ -1950,9 +1950,9 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		ListPtr<FunctionParameterPtr> ifParams = ExpressionUtils::getFunctionParametersWithContents(pos, tokensList, ExpressionUtils::ParameterContents::FIRST);
 		const FunctionParameterPtr& ifParam = ifParams->getRef(0);
-		ExpressionPtr ifExp = new_Expression(ifParam->paramStr, ifParam->tokens, argumentsList, functionsList,
+		ExpressionPtr ifExp = new_ExpressionFromParent(ifParam->paramStr, ifParam->tokens, argumentsList, functionsList,
 		                                     constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression,
-		                                     UDFVariadicParamsAtRunTime);
+		                                     UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		if (verboseMode)
 			ifExp->setVerboseMode();
 		ifSetRemove(pos, ifExp->calculateWithCancel(activeCancelId));
@@ -1978,8 +1978,8 @@ namespace org::mariuszgromada::math::mxparser {
 		double iffValue = 0;
 		bool iffCon = true;
 		do {
-			iffExp = new_Expression(iffParam->paramStr, iffParam->tokens, argumentsList, functionsList, constantsList,
-			                        KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime);
+			iffExp = new_ExpressionFromParent(iffParam->paramStr, iffParam->tokens, argumentsList, functionsList, constantsList,
+			                        KEEP_ROUNDING_SETTINGS, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				iffExp->setVerboseMode();
 			iffCon = true;
@@ -2281,15 +2281,15 @@ namespace org::mariuszgromada::math::mxparser {
 		 *    expressions will use the same arguments list
 		 *    as used in the main expression (this->argumentsList)
 		 */
-		iterParams->fromExp = new_Expression(iterParams->fromParam->paramStr, iterParams->fromParam->tokens,
+		iterParams->fromExp = new_ExpressionFromParent(iterParams->fromParam->paramStr, iterParams->fromParam->tokens,
 		                                     argumentsList, functionsList, constantsList, KEEP_ROUNDING_SETTINGS,
-		                                     UDFExpression, UDFVariadicParamsAtRunTime);
-		iterParams->toExp = new_Expression(iterParams->toParam->paramStr, iterParams->toParam->tokens, argumentsList,
+		                                     UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		iterParams->toExp = new_ExpressionFromParent(iterParams->toParam->paramStr, iterParams->toParam->tokens, argumentsList,
 		                                   functionsList, constantsList, KEEP_ROUNDING_SETTINGS, UDFExpression,
-		                                   UDFVariadicParamsAtRunTime);
-		iterParams->funExp = new_Expression(iterParams->funParam->paramStr, iterParams->funParam->tokens, argumentsList,
+		                                   UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		iterParams->funExp = new_ExpressionFromParent(iterParams->funParam->paramStr, iterParams->funParam->tokens, argumentsList,
 		                                    functionsList, constantsList, DISABLE_ROUNDING, UDFExpression,
-		                                    UDFVariadicParamsAtRunTime);
+		                                    UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		iterParams->deltaExp = nullptr;
 		if (verboseMode) {
 			iterParams->fromExp->setVerboseMode();
@@ -2304,9 +2304,9 @@ namespace org::mariuszgromada::math::mxparser {
 		iterParams->delta = 1.0;
 		if (iterParams->to < iterParams->from) iterParams->delta = -1.0;
 		if (iterParams->withDelta) {
-			iterParams->deltaExp = new_Expression(iterParams->deltaParam->paramStr, iterParams->deltaParam->tokens,
+			iterParams->deltaExp = new_ExpressionFromParent(iterParams->deltaParam->paramStr, iterParams->deltaParam->tokens,
 			                                      argumentsList, functionsList, constantsList, DISABLE_ROUNDING,
-			                                      UDFExpression, UDFVariadicParamsAtRunTime);
+			                                      UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (index->presence == Argument::NOT_FOUND) {
 				updateMissingTokens(iterParams->deltaParam->tokens, iterParams->indexParam->paramStr, index->index,
 				                    Argument::TYPE_ID);
@@ -2501,9 +2501,9 @@ namespace org::mariuszgromada::math::mxparser {
 			updateMissingTokens(xParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(funParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 		}
-		ExpressionPtr funExp = new_Expression(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
+		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
-		                                      UDFVariadicParamsAtRunTime);
+		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double x0 = Double::NaN;
 		/*
 		 * der( f(x), x )
@@ -2519,9 +2519,9 @@ namespace org::mariuszgromada::math::mxparser {
 			const FunctionParameterPtr& x0Param = derParams->getRef(2);
 			if (x->presence == Argument::NOT_FOUND)
 				updateMissingTokens(x0Param->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
-			ExpressionPtr x0Expr = new_Expression(x0Param->paramStr, x0Param->tokens, argumentsList, functionsList,
+			ExpressionPtr x0Expr = new_ExpressionFromParent(x0Param->paramStr, x0Param->tokens, argumentsList, functionsList,
 			                                      constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                      UDFVariadicParamsAtRunTime);
+			                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			x0 = x0Expr->calculateWithCancel(activeCancelId);
 		}
 		double eps = DEF_EPS;
@@ -2544,12 +2544,12 @@ namespace org::mariuszgromada::math::mxparser {
 				updateMissingTokens(epsParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 				updateMissingTokens(maxStepsParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			}
-			ExpressionPtr epsExpr = new_Expression(epsParam->paramStr, epsParam->tokens, argumentsList, functionsList,
+			ExpressionPtr epsExpr = new_ExpressionFromParent(epsParam->paramStr, epsParam->tokens, argumentsList, functionsList,
 			                                       constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                       UDFVariadicParamsAtRunTime);
-			ExpressionPtr maxStepsExp = new_Expression(maxStepsParam->paramStr, maxStepsParam->tokens, argumentsList,
+			                                       UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			ExpressionPtr maxStepsExp = new_ExpressionFromParent(maxStepsParam->paramStr, maxStepsParam->tokens, argumentsList,
 			                                           functionsList, constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                           UDFVariadicParamsAtRunTime);
+			                                           UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			eps = epsExpr->calculateWithCancel(activeCancelId);
 			maxSteps = native_numeric_detail::roundedNativeInt(Math::round(maxStepsExp->calculateWithCancel(activeCancelId)));
 		}
@@ -2599,8 +2599,8 @@ namespace org::mariuszgromada::math::mxparser {
 			updateMissingTokens(funParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(nParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 		}
-		ExpressionPtr nExp = new_Expression(nParam->paramStr, nParam->tokens, argumentsList, functionsList,
-		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		ExpressionPtr nExp = new_ExpressionFromParent(nParam->paramStr, nParam->tokens, argumentsList, functionsList,
+		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double n = Math::round(nExp->calculateWithCancel(activeCancelId));
 		if (n > mXparser::MAX_DERIVATIVE_ORDER.load(std::memory_order_relaxed)) {
 			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->DERIVATIVE_ORDER_LIMIT_EXCEEDED);
@@ -2662,9 +2662,9 @@ namespace org::mariuszgromada::math::mxparser {
 			}
 		}
 
-		ExpressionPtr funExp = new_Expression(funParamStr, funParamTokens, argumentsList, functionsList,
+		ExpressionPtr funExp = new_ExpressionFromParent(funParamStr, funParamTokens, argumentsList, functionsList,
 									  constantsList, DISABLE_ROUNDING, UDFExpression,
-									  UDFVariadicParamsAtRunTime);
+									  UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 
 		double x0 = x->argument->getArgumentValueWithCancel(activeCancelId);
 		double eps = DEF_EPS;
@@ -2676,12 +2676,12 @@ namespace org::mariuszgromada::math::mxparser {
 				updateMissingTokens(epsParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 				updateMissingTokens(maxStepsParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			}
-			ExpressionPtr epsExpr = new_Expression(epsParam->paramStr, epsParam->tokens, argumentsList, functionsList,
+			ExpressionPtr epsExpr = new_ExpressionFromParent(epsParam->paramStr, epsParam->tokens, argumentsList, functionsList,
 			                                       constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                       UDFVariadicParamsAtRunTime);
-			ExpressionPtr maxStepsExp = new_Expression(maxStepsParam->paramStr, maxStepsParam->tokens, argumentsList,
+			                                       UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+			ExpressionPtr maxStepsExp = new_ExpressionFromParent(maxStepsParam->paramStr, maxStepsParam->tokens, argumentsList,
 			                                           functionsList, constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                           UDFVariadicParamsAtRunTime);
+			                                           UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			eps = epsExpr->calculateWithCancel(activeCancelId);
 			maxSteps = native_numeric_detail::roundedNativeInt(Math::round(maxStepsExp->calculateWithCancel(activeCancelId)));
 		}
@@ -2735,13 +2735,13 @@ namespace org::mariuszgromada::math::mxparser {
 			updateMissingTokens(aParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(bParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 		}
-		ExpressionPtr funExp = new_Expression(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
+		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
-		                                      UDFVariadicParamsAtRunTime);
-		ExpressionPtr aExp = new_Expression(aParam->paramStr, aParam->tokens, argumentsList, functionsList,
-		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		ExpressionPtr bExp = new_Expression(bParam->paramStr, bParam->tokens, argumentsList, functionsList,
-		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		ExpressionPtr aExp = new_ExpressionFromParent(aParam->paramStr, aParam->tokens, argumentsList, functionsList,
+		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		ExpressionPtr bExp = new_ExpressionFromParent(bParam->paramStr, bParam->tokens, argumentsList, functionsList,
+		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double eps = DEF_EPS;
 		int maxSteps = DEF_MAX_STEPS;
 		funExp->skipSampleTiming = true;
@@ -2787,13 +2787,13 @@ namespace org::mariuszgromada::math::mxparser {
 			updateMissingTokens(aParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 			updateMissingTokens(bParam->tokens, xParam->paramStr, x->index, Argument::TYPE_ID);
 		}
-		ExpressionPtr funExp = new_Expression(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
+		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
-		                                      UDFVariadicParamsAtRunTime);
-		ExpressionPtr aExp = new_Expression(aParam->paramStr, aParam->tokens, argumentsList, functionsList,
-		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		ExpressionPtr bExp = new_Expression(bParam->paramStr, bParam->tokens, argumentsList, functionsList,
-		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
+		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		ExpressionPtr aExp = new_ExpressionFromParent(aParam->paramStr, aParam->tokens, argumentsList, functionsList,
+		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
+		ExpressionPtr bExp = new_ExpressionFromParent(bParam->paramStr, bParam->tokens, argumentsList, functionsList,
+		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double eps = DEF_EPS;
 		int maxSteps = DEF_MAX_STEPS;
 		calcSetDecreaseRemove(
@@ -2810,17 +2810,17 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& funParam = params->getRef(0);
 		const FunctionParameterPtr& xParam = params->getRef(1);
 		const ArgumentParameterPtr& x = getParamArgument(xParam->paramStr);
-		ExpressionPtr funExp = new_Expression(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
+		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
-		                                      UDFVariadicParamsAtRunTime);
+		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		if (verboseMode)
 			funExp->setVerboseMode();
 		double h = 1;
 		if (params->size() == 3) {
 			const FunctionParameterPtr& hParam = params->getRef(2);
-			ExpressionPtr hExp = new_Expression(hParam->paramStr, hParam->tokens, argumentsList, functionsList,
+			ExpressionPtr hExp = new_ExpressionFromParent(hParam->paramStr, hParam->tokens, argumentsList, functionsList,
 			                                    constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                    UDFVariadicParamsAtRunTime);
+			                                    UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				hExp->setVerboseMode();
 			h = hExp->calculateWithCancel(activeCancelId);
@@ -2838,17 +2838,17 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& funParam = params->getRef(0);
 		const FunctionParameterPtr& xParam = params->getRef(1);
 		const ArgumentParameterPtr& x = getParamArgument(xParam->paramStr);
-		ExpressionPtr funExp = new_Expression(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
+		ExpressionPtr funExp = new_ExpressionFromParent(funParam->paramStr, funParam->tokens, argumentsList, functionsList,
 		                                      constantsList, DISABLE_ROUNDING, UDFExpression,
-		                                      UDFVariadicParamsAtRunTime);
+		                                      UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		if (verboseMode)
 			funExp->setVerboseMode();
 		double h = 1;
 		if (params->size() == 3) {
 			const FunctionParameterPtr& hParam = params->getRef(2);
-			ExpressionPtr hExp = new_Expression(hParam->paramStr, hParam->tokens, argumentsList, functionsList,
+			ExpressionPtr hExp = new_ExpressionFromParent(hParam->paramStr, hParam->tokens, argumentsList, functionsList,
 			                                    constantsList, DISABLE_ROUNDING, UDFExpression,
-			                                    UDFVariadicParamsAtRunTime);
+			                                    UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 			if (verboseMode)
 				hExp->setVerboseMode();
 			h = hExp->calculateWithCancel(activeCancelId);
