@@ -344,6 +344,7 @@ class StringResourcesItalian extends StringResources {
         // -------------------------------------------------
         ERROR_WHILE_EXECUTING_THE_CALCULATE = "Errore durante l'esecuzione del calcolo.";
         RECURSION_CALLS_COUNTER_EXCEEDED = "Il numero massimo di chiamate ricorsive definito nel contatore è stato superato.";
+        DERIVATIVE_ORDER_LIMIT_EXCEEDED = "L’ordine della derivata supera il massimo consentito.";
         RECURSION_CALLS_COUNTER = "Contatore delle chiamate ricorsive";
         STARTING_CALCULATION_LOOP = "Inizio del ciclo di calcolo.";
         CANCEL_REQUEST_FINISHING = "Richiesta di annullamento rilevata: conclusione.";

@@ -225,6 +225,7 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
 
+#include <limits>
 #include <stdexcept>
 
 namespace org::mariuszgromada::math::mxparser::mathcollection {
@@ -250,6 +251,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		int i, j;
 		int n = 1;
 		for (i = 1; i <= maxSteps; i++) {
+			if (n > std::numeric_limits<int>::max() / 2)
+				break;
 			n += n;
 			t = a + 0.5 * h;
 			intFprev = intF;
@@ -321,6 +324,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		n = Math::round(n);
+		if (n >= std::numeric_limits<int>::max())
+			return Double::NaN;
 		int step = 0;
 		double error = 2 * eps;
 		double derFprev = 0;

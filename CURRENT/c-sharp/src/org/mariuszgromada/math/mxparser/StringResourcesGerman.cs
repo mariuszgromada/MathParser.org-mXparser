@@ -339,6 +339,7 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             ERROR_WHILE_EXECUTING_THE_CALCULATE = "Fehler beim Ausführen der Berechnung.";
             RECURSION_CALLS_COUNTER_EXCEEDED = "Die Anzahl der Rekursionsaufrufe wurde überschritten.";
+            DERIVATIVE_ORDER_LIMIT_EXCEEDED = "Die Ableitungsordnung überschreitet den zulässigen Höchstwert.";
             RECURSION_CALLS_COUNTER = "Rekursionsaufrufzähler";
             STARTING_CALCULATION_LOOP = "Starte Berechnungsschleife.";
             CANCEL_REQUEST_FINISHING = "Abbruchanforderung erkannt - Beendigung.";

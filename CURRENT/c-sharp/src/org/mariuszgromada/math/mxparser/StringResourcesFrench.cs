@@ -339,6 +339,7 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             ERROR_WHILE_EXECUTING_THE_CALCULATE = "Erreur lors de l'exécution du calcul.";
             RECURSION_CALLS_COUNTER_EXCEEDED = "Le compteur d'appels récursifs a été dépassé.";
+            DERIVATIVE_ORDER_LIMIT_EXCEEDED = "L’ordre de dérivation dépasse le maximum autorisé.";
             RECURSION_CALLS_COUNTER = "Compteur d'appels récursifs";
             STARTING_CALCULATION_LOOP = "Début de la boucle de calcul.";
             CANCEL_REQUEST_FINISHING = "Demande d'annulation rencontrée - finalisation.";

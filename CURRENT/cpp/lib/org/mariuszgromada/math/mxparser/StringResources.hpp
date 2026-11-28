@@ -228,6 +228,7 @@ namespace org::mariuszgromada::math::mxparser {
 	using namespace org::mariuszgromada::math::mxparser::stringutils;
 
 	class API_VISIBLE StringResources {
+		friend class Expression;
 
 	public:
 
@@ -1067,6 +1068,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		static StringPtr DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE;
 		static StringPtr DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
+		static StringPtr DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
 		static StringPtr DEFAULT_RECURSION_CALLS_COUNTER;
 		static StringPtr DEFAULT_STARTING_CALCULATION_LOOP;
 		static StringPtr DEFAULT_CANCEL_REQUEST_FINISHING;
@@ -1579,6 +1581,9 @@ namespace org::mariuszgromada::math::mxparser {
 		static StringPtr DEFAULT_MATHJSON_EMISSION_MISMATCH;
 		static StringPtr DEFAULT_MATHJSON_RESOURCE_LIMIT;
 		static StringPtr DEFAULT_MATHJSON_UNIT_PROJECTED_TO_SCALAR;
+
+	protected:
+		StringPtr DERIVATIVE_ORDER_LIMIT_EXCEEDED;
 
 	public:
 

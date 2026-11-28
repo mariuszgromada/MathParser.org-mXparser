@@ -308,6 +308,8 @@ public final class Calculus {
 		int i, j;
 		int n = 1;
 		for (i = 1; i <= maxSteps; i++) {
+			if (n > Integer.MAX_VALUE / 2)
+				break;
 			n += n;
 			t = a + 0.5*h;
 			intFprev = intF;
@@ -475,6 +477,8 @@ public final class Calculus {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		n = Math.round(n);
+		if (n >= Integer.MAX_VALUE)
+			return Double.NaN;
 		int step = 0;
 		double error = 2*eps;
 		double derFprev = 0;

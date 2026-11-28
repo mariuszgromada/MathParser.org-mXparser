@@ -339,6 +339,7 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             ERROR_WHILE_EXECUTING_THE_CALCULATE = "Błąd podczas wykonywania obliczeń.";
             RECURSION_CALLS_COUNTER_EXCEEDED = "Przekroczono maksymalną liczbę wywołań rekurencyjnych.";
+            DERIVATIVE_ORDER_LIMIT_EXCEEDED = "Rząd pochodnej przekracza dopuszczalne maksimum.";
             RECURSION_CALLS_COUNTER = "Licznik wywołań rekurencyjnych";
             STARTING_CALCULATION_LOOP = "Rozpoczęcie pętli obliczeniowej.";
             CANCEL_REQUEST_FINISHING = "Zastosowano żądanie anulowania - zakończenie.";

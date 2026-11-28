@@ -9043,4 +9043,7 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_10187", &StaticCall<&mXparser::setShortSyntaxBufferSize>::call);
     emscripten::function("api_C1_10188", &StaticCall<&mXparser::setDefaultShortSyntaxBufferSize>::call);
     emscripten::function("api_C1_10189", &StaticCall<&mXparser::getShortSyntaxBufferSize>::call);
+    emscripten::function("api_C1_10190", &StaticCall<&mXparser::setMaxAllowedDerivativeOrder>::call);
+    emscripten::function("api_C1_10191", &StaticCall<&mXparser::setDefaultMaxAllowedDerivativeOrder>::call);
+    emscripten::function("api_C1_10192", &StaticCall<&mXparser::getMaxAllowedDerivativeOrder>::call);
 }

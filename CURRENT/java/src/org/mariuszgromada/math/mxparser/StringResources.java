@@ -510,6 +510,7 @@ public class StringResources {
     // -------------------------------------------------
     static final String DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = "Error while executing the calculate.";
     static final String DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = "Recursion calls counter exceeded maximum calls allowed.";
+    static final String DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = "The derivative order exceeds the allowed maximum.";
     static final String DEFAULT_RECURSION_CALLS_COUNTER = "Recursion calls counter";
     static final String DEFAULT_STARTING_CALCULATION_LOOP = "Starting calculation loop.";
     static final String DEFAULT_CANCEL_REQUEST_FINISHING = "Cancel request encountered - finishing.";
@@ -1360,6 +1361,7 @@ public class StringResources {
      * Default String = "Recursion calls counter exceeded maximum calls allowed."
      */
     public String RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
+    String DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
     /**
      * Default String = "Recursion calls counter"
      */
@@ -3401,6 +3403,7 @@ public class StringResources {
         /* ------------------------------------------------- */ StringUtils.consolePrintln(LINE_BREAK);
         printCurrentVsDefault("ERROR_WHILE_EXECUTING_THE_CALCULATE", stringResources.ERROR_WHILE_EXECUTING_THE_CALCULATE, DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE, printDefault);
         printCurrentVsDefault("RECURSION_CALLS_COUNTER_EXCEEDED", stringResources.RECURSION_CALLS_COUNTER_EXCEEDED, DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED, printDefault);
+        printCurrentVsDefault("DERIVATIVE_ORDER_LIMIT_EXCEEDED", stringResources.DERIVATIVE_ORDER_LIMIT_EXCEEDED, DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED, printDefault);
         printCurrentVsDefault("RECURSION_CALLS_COUNTER", stringResources.RECURSION_CALLS_COUNTER, DEFAULT_RECURSION_CALLS_COUNTER, printDefault);
         printCurrentVsDefault("STARTING_CALCULATION_LOOP", stringResources.STARTING_CALCULATION_LOOP, DEFAULT_STARTING_CALCULATION_LOOP, printDefault);
         printCurrentVsDefault("CANCEL_REQUEST_FINISHING", stringResources.CANCEL_REQUEST_FINISHING, DEFAULT_CANCEL_REQUEST_FINISHING, printDefault);

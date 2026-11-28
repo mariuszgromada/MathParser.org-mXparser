@@ -231,6 +231,12 @@ mx.mXparser.setDefaultShortSyntaxBufferSize();
 void [syntaxNestingDepth, syntaxDependencyDepth, shortSyntaxBufferSize];
 // @ts-expect-error the native buffer option takes an integer value
 mx.mXparser.setShortSyntaxBufferSize('512');
+mx.mXparser.setMaxAllowedDerivativeOrder(2);
+const derivativeOrder: number = mx.mXparser.getMaxAllowedDerivativeOrder();
+mx.mXparser.setDefaultMaxAllowedDerivativeOrder();
+void derivativeOrder;
+// @ts-expect-error the native dern order limit takes an integer value
+mx.mXparser.setMaxAllowedDerivativeOrder('2');
 const x = new mx.Argument('x', 2), e: Expression = new mx.Expression('x+1', x);
 e.calculate();
 const f = new mx.Function('f(x)=x+1');

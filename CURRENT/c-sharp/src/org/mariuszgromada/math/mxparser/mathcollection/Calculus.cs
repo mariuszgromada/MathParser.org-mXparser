@@ -292,6 +292,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			int i, j;
 			int n = 1;
 			for (i = 1; i <= maxSteps; i++) {
+				if (n > int.MaxValue / 2)
+					break;
 				n += n;
 				t = a + 0.5*h;
 				intFprev = intF;
@@ -442,6 +444,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			n = Math.Round(n);
+			if (n >= int.MaxValue)
+				return Double.NaN;
 			int step = 0;
 			double error = 2*eps;
 			double derFprev = 0;

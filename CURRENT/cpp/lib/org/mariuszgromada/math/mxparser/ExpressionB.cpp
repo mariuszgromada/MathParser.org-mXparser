@@ -2601,17 +2601,21 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		ExpressionPtr nExp = new_Expression(nParam->paramStr, nParam->tokens, argumentsList, functionsList,
 		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-		double n = nExp->calculateWithCancel(activeCancelId);
-		int nInt = (int)Math::round(n);
-
+		double n = Math::round(nExp->calculateWithCancel(activeCancelId));
+		if (n > mXparser::MAX_DERIVATIVE_ORDER.load(std::memory_order_relaxed)) {
+			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->DERIVATIVE_ORDER_LIMIT_EXCEEDED);
+			calcSetDecreaseRemove(pos, Double::NaN);
+			clearParamArgument(x);
+			return;
+		}
 		StringPtr funParamStr;
 		ListPtr<TokenPtr> funParamTokens = new_List<TokenPtr>();
 
-		if (nInt <= 1 || funParam->tokens->isEmpty()) {
+		if (n <= 1 || Double::isNaN(n) || funParam->tokens->isEmpty()) {
 			funParamStr = funParam->paramStr;
 			funParamTokens->addAll(funParam->tokens);
 		} else {
-			int wraps = nInt - 1;
+			int wraps = (int)n - 1;
 
 			StringBuilderPtr sb = new_StringBuilder();
 

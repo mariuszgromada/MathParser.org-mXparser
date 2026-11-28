@@ -3507,17 +3507,21 @@ namespace org.mariuszgromada.math.mxparser {
 				updateMissingTokens(nParam.tokens, xParam.paramStr, x.index, Argument.TYPE_ID );
 			}
 			Expression nExp = new Expression(nParam.paramStr, nParam.tokens, argumentsList, functionsList, constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime);
-			double n = nExp.calculateWithCancel(activeCancelId);
-			int nInt = (int)Math.Round(n);
-
+			double n = Math.Round(nExp.calculateWithCancel(activeCancelId));
+			if (n > mXparser.MAX_DERIVATIVE_ORDER) {
+				registerErrorWhileCalculate(StringModel.STRING_RESOURCES.DERIVATIVE_ORDER_LIMIT_EXCEEDED);
+				calcSetDecreaseRemove(pos, Double.NaN);
+				clearParamArgument(x);
+				return;
+			}
 			String funParamStr;
 			List<Token> funParamTokens = new List<Token>();
 
-			if (nInt <= 1 || funParam.tokens.Count == 0) {
+			if (n <= 1 || Double.IsNaN(n) || funParam.tokens.Count == 0) {
 				funParamStr = funParam.paramStr;
 				funParamTokens.AddRange(funParam.tokens);
 			} else {
-				int wraps = nInt - 1;
+				int wraps = (int)n - 1;
 
 				StringBuilder sb = new StringBuilder();
 

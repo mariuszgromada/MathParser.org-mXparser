@@ -338,6 +338,7 @@ namespace org::mariuszgromada::math::mxparser {
 	// -------------------------------------------------
 	API_VISIBLE StringPtr StringResources::DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_RECURSION_CALLS_COUNTER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_STARTING_CALCULATION_LOOP = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_CANCEL_REQUEST_FINISHING = nullptr;
@@ -960,6 +961,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = S(UTF("Error while executing the calculate."));
 		DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Recursion calls counter exceeded maximum calls allowed."));
+		DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("The derivative order exceeds the allowed maximum."));
 		DEFAULT_RECURSION_CALLS_COUNTER = S(UTF("Recursion calls counter"));
 		DEFAULT_STARTING_CALCULATION_LOOP = S(UTF("Starting calculation loop."));
 		DEFAULT_CANCEL_REQUEST_FINISHING = S(UTF("Cancel request encountered - finishing."));
@@ -2005,6 +2007,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \brief Default = "Recursion calls counter exceeded maximum calls allowed."
 		 */
 		RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
+		DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
 		/**
 		 * \brief Default = "Recursion calls counter"
 		 */
@@ -4025,6 +4028,7 @@ namespace org::mariuszgromada::math::mxparser {
 		StringUtils::consolePrintln(LINE_BREAK);
 		printCurrentVsDefault(UTF("ERROR_WHILE_EXECUTING_THE_CALCULATE"), stringResources.ERROR_WHILE_EXECUTING_THE_CALCULATE, DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("RECURSION_CALLS_COUNTER_EXCEEDED"), stringResources.RECURSION_CALLS_COUNTER_EXCEEDED, DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("DERIVATIVE_ORDER_LIMIT_EXCEEDED"), stringResources.DERIVATIVE_ORDER_LIMIT_EXCEEDED, DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("RECURSION_CALLS_COUNTER"), stringResources.RECURSION_CALLS_COUNTER, DEFAULT_RECURSION_CALLS_COUNTER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("STARTING_CALCULATION_LOOP"), stringResources.STARTING_CALCULATION_LOOP, DEFAULT_STARTING_CALCULATION_LOOP, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("CANCEL_REQUEST_FINISHING"), stringResources.CANCEL_REQUEST_FINISHING, DEFAULT_CANCEL_REQUEST_FINISHING, printDefault, printAsSrc);

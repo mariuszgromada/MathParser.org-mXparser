@@ -869,6 +869,17 @@ namespace org::mariuszgromada::math::mxparser {
 		/** \brief Returns the size of the reusable short expression syntax buffer. \since 6.2.0 */
 		static int getShortSyntaxBufferSize();
 
+		/**
+		 * \brief Sets the maximum rounded order for the dern expression operator.
+		 * \param maxAllowedDerivativeOrder Order from 1 to 10, inclusive. Values outside this range have no effect.
+		 * \since 6.2.0
+		 */
+		static void setMaxAllowedDerivativeOrder(int maxAllowedDerivativeOrder);
+		/** \brief Restores the default maximum order for the dern operator (10). \since 6.2.0 */
+		static void setDefaultMaxAllowedDerivativeOrder();
+		/** \brief Returns the maximum rounded order for the dern expression operator. \since 6.2.0 */
+		static int getMaxAllowedDerivativeOrder();
+
 		// ***********************************************************
 
 		/**
@@ -2433,6 +2444,8 @@ namespace org::mariuszgromada::math::mxparser {
 		static std::atomic<int> MAX_SYNTAX_NESTING_DEPTH;
 		static std::atomic<int> MAX_SYNTAX_DEPENDENCY_DEPTH;
 		static std::atomic<int> SHORT_SYNTAX_BUFFER_SIZE;
+		static constexpr int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
+		static std::atomic<int> MAX_DERIVATIVE_ORDER;
 		/**
 		 * \brief The maximum error message length in expression
 		 */

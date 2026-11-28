@@ -339,6 +339,7 @@ namespace org.mariuszgromada.math.mxparser {
 			// -------------------------------------------------
 			ERROR_WHILE_EXECUTING_THE_CALCULATE = "执行计算时出错。";
 			RECURSION_CALLS_COUNTER_EXCEEDED = "递归调用计数器超过允许的最大调用次数。";
+			DERIVATIVE_ORDER_LIMIT_EXCEEDED = "导数阶数超过允许的上限。";
 			RECURSION_CALLS_COUNTER = "递归调用计数器";
 			STARTING_CALCULATION_LOOP = "开始计算循环。";
 			CANCEL_REQUEST_FINISHING = "遇到取消请求 - 正在结束。";

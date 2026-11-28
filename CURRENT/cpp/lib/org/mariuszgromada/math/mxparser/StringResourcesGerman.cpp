@@ -310,6 +310,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		ERROR_WHILE_EXECUTING_THE_CALCULATE = S(UTF("Fehler beim Ausführen der Berechnung."));
 		RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Die Anzahl der Rekursionsaufrufe wurde überschritten."));
+		DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("Die Ableitungsordnung überschreitet den zulässigen Höchstwert."));
 		RECURSION_CALLS_COUNTER = S(UTF("Rekursionsaufrufzähler"));
 		STARTING_CALCULATION_LOOP = S(UTF("Starte Berechnungsschleife."));
 		CANCEL_REQUEST_FINISHING = S(UTF("Abbruchanforderung erkannt - Beendigung."));
