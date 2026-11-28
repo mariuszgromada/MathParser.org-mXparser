@@ -215,11 +215,18 @@
  * - online store: https://mathparser.org/order-commercial-license
  * - online store: https://payhip.com/infima
  */
-#if !NET7_0_OR_GREATER
 using System;
 using System.IO;
 using System.Runtime.Serialization;
+#if NET7_0_OR_GREATER
+using System.Collections.Generic;
+using System.Reflection;
+using System.Text;
+using System.Xml;
+using org.mariuszgromada.math.mxparser.parsertokens;
+#else
 using System.Runtime.Serialization.Formatters.Binary;
+#endif
 
 namespace org.mariuszgromada.math.mxparser {
     /// <summary>A utility class for simplified serialization and deserialization of parser objects (and not only).
@@ -418,6 +425,12 @@ namespace org.mariuszgromada.math.mxparser {
                 return null;
             }
             try {
+#if NET7_0_OR_GREATER
+                byte[] data = serializeXml(objectToSerialize);
+                logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize));
+                lastOperationWasSuccessful = true;
+                return data;
+#else
 #pragma warning disable SYSLIB0011
                 BinaryFormatter bf = new BinaryFormatter();
                 using (MemoryStream ms = new MemoryStream()) {
@@ -430,6 +443,7 @@ namespace org.mariuszgromada.math.mxparser {
                     lastOperationWasSuccessful = true;
                     return ms.ToArray();
                 }
+#endif
             } catch (Exception e) {
                 logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return null;
@@ -507,6 +521,12 @@ namespace org.mariuszgromada.math.mxparser {
                 return false;
             }
             try {
+#if NET7_0_OR_GREATER
+                File.WriteAllBytes(filePath, serializeXml(objectToSerialize));
+                logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize) + StringInvariant.COMMA_SPACE + filePath);
+                lastOperationWasSuccessful = true;
+                return true;
+#else
 #pragma warning disable SYSLIB0011
                 IFormatter form = new BinaryFormatter();
                 using (FileStream fs = new FileStream(filePath, FileMode.Create, FileAccess.Write)) {
@@ -519,6 +539,7 @@ namespace org.mariuszgromada.math.mxparser {
                     lastOperationWasSuccessful = true;
                     return true;
                 }
+#endif
             } catch (Exception e) {
                 logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return false;
@@ -557,6 +578,12 @@ namespace org.mariuszgromada.math.mxparser {
                 return default(T);
             }
             try {
+#if NET7_0_OR_GREATER
+                T deserializedObject = deserializeXml<T>(data, data.Length);
+                lastOperationWasSuccessful = true;
+                logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject));
+                return deserializedObject;
+#else
 #pragma warning disable SYSLIB0011
                 BinaryFormatter bf = new BinaryFormatter();
                 using (MemoryStream ms = new MemoryStream()) {
@@ -569,6 +596,7 @@ namespace org.mariuszgromada.math.mxparser {
                     return deserializedObject;
                 }
 #pragma warning restore SYSLIB0011
+#endif
             }
             catch (Exception e) {
                 logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
@@ -607,7 +635,18 @@ namespace org.mariuszgromada.math.mxparser {
                 logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
                 return default(T);
             }
+#if NET7_0_OR_GREATER
+            try {
+                if (data.Length > MAX_BASE64_LENGTH)
+                    throw payloadTooLarge();
+                return deserializeFromBytes<T>(Convert.FromBase64String(data));
+            } catch (Exception e) {
+                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                return default(T);
+            }
+#else
             return deserializeFromBytes<T>(Convert.FromBase64String(data));
+#endif
         }
         /// <summary>Deserializes an object from byte data.
         ///
@@ -654,6 +693,19 @@ namespace org.mariuszgromada.math.mxparser {
                 return default(T);
             }
             try {
+#if NET7_0_OR_GREATER
+                T deserializedObject;
+                using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read))
+                using (BoundedMemoryStream buffer = new BoundedMemoryStream()) {
+                    if (fs.CanSeek && fs.Length > MAX_PAYLOAD_BYTES)
+                        throw payloadTooLarge();
+                    fs.CopyTo(buffer);
+                    deserializedObject = deserializeXml<T>(buffer.GetBuffer(), (int) buffer.Length);
+                }
+                lastOperationWasSuccessful = true;
+                logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject) + StringInvariant.COMMA_SPACE + filePath);
+                return deserializedObject;
+#else
 #pragma warning disable SYSLIB0011
                 IFormatter form = new BinaryFormatter();
                 using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read)) {
@@ -664,13 +716,198 @@ namespace org.mariuszgromada.math.mxparser {
                     return deserializedObject;
                 }
 #pragma warning restore SYSLIB0011
+#endif
             }
             catch (Exception e) {
                 logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return default(T);
             }
         }
+#if NET7_0_OR_GREATER
+        private const int MAX_PAYLOAD_BYTES = 64 * 1024 * 1024;
+        private const int MAX_BASE64_LENGTH = ((MAX_PAYLOAD_BYTES + 2) / 3) * 4;
+        private const int MAX_GRAPH_ITEMS = 1000000;
+        private static readonly byte[] XML_HEADER = { (byte) 'M', (byte) 'X', (byte) 'P', (byte) 'S', 1 };
+        private static readonly Encoding XML_ENCODING = new UTF8Encoding(false, true);
+        private static readonly XmlDictionaryReaderQuotas XML_QUOTAS = new XmlDictionaryReaderQuotas {
+            MaxDepth = 128,
+            MaxStringContentLength = MAX_PAYLOAD_BYTES,
+            MaxArrayLength = MAX_PAYLOAD_BYTES,
+            MaxBytesPerRead = 16 * 1024,
+            MaxNameTableCharCount = 256 * 1024
+        };
+        private static readonly Type[] PARSER_TYPES = {
+            typeof(PrimitiveElement), typeof(Expression), typeof(Argument), typeof(RecursiveArgument), typeof(Function),
+            typeof(Constant), typeof(CalcStepsRegister), typeof(CalcStepRecord), typeof(CalcStepRecord.StepType),
+            typeof(Token), typeof(KeyWord)
+        };
 
+        private static DataContractSerializer createXmlSerializer(Type rootType) {
+            List<Type> knownTypes = new List<Type>(PARSER_TYPES);
+            if (rootType != typeof(object) && !rootType.IsAbstract && !rootType.IsInterface
+                    && !knownTypes.Contains(rootType) && !ExtensionResolver.isExtensionType(rootType))
+                knownTypes.Add(rootType);
+            return new DataContractSerializer(typeof(object), new DataContractSerializerSettings {
+                KnownTypes = knownTypes,
+                PreserveObjectReferences = true,
+                MaxItemsInObjectGraph = MAX_GRAPH_ITEMS,
+                DataContractResolver = new ExtensionResolver()
+            });
+        }
+
+        private static byte[] serializeXml(object value) {
+            using (BoundedMemoryStream buffer = new BoundedMemoryStream()) {
+                buffer.Write(XML_HEADER);
+                lock (value) {
+                    using (XmlDictionaryWriter writer = XmlDictionaryWriter.CreateTextWriter(buffer, XML_ENCODING, false))
+                        createXmlSerializer(value.GetType()).WriteObject(writer, value);
+                }
+                byte[] data = buffer.ToArray();
+                // Check writer output against the reader's structural quotas without restoring objects.
+                using (XmlDictionaryReader reader = openXml(data, data.Length)) {
+                    while (reader.Read()) { }
+                }
+                return data;
+            }
+        }
+
+        private static T deserializeXml<T>(byte[] data, int length) {
+            using (XmlDictionaryReader reader = openXml(data, length)) {
+                object restored = createXmlSerializer(typeof(T)).ReadObject(reader);
+                if (restored == null)
+                    throw new SerializationException("Deserialized object is null.");
+                T value = (T) restored;
+                if (reader.MoveToContent() != XmlNodeType.None)
+                    throw new SerializationException("Unexpected content after the serialization document.");
+                return value;
+            }
+        }
+
+        private static XmlDictionaryReader openXml(byte[] data, int length) {
+            if (length > MAX_PAYLOAD_BYTES)
+                throw payloadTooLarge();
+            if (length < XML_HEADER.Length || !data.AsSpan(0, XML_HEADER.Length).SequenceEqual(XML_HEADER))
+                throw new SerializationException("Unknown or unsupported mXparser serialization format.");
+            return XmlDictionaryReader.CreateTextReader(data, XML_HEADER.Length, length - XML_HEADER.Length, XML_ENCODING, XML_QUOTAS, null);
+        }
+
+        private static SerializationException payloadTooLarge() {
+            return new SerializationException("The serialized data exceeds the maximum supported size.");
+        }
+
+        private sealed class BoundedMemoryStream : MemoryStream {
+            public override void Write(byte[] buffer, int offset, int count) {
+                if (count > MAX_PAYLOAD_BYTES - Position)
+                    throw payloadTooLarge();
+                base.Write(buffer, offset, count);
+            }
+
+            public override void Write(ReadOnlySpan<byte> buffer) {
+                if (buffer.Length > MAX_PAYLOAD_BYTES - Position)
+                    throw payloadTooLarge();
+                base.Write(buffer);
+            }
+
+            public override void WriteByte(byte value) {
+                if (Position >= MAX_PAYLOAD_BYTES)
+                    throw payloadTooLarge();
+                base.WriteByte(value);
+            }
+
+            public override void SetLength(long value) {
+                if (value > MAX_PAYLOAD_BYTES)
+                    throw payloadTooLarge();
+                base.SetLength(value);
+            }
+        }
+
+        private sealed class ExtensionResolver : DataContractResolver {
+            private readonly XmlDictionary names = new XmlDictionary();
+            private Dictionary<XmlQualifiedName, List<Type>> contracts;
+
+            internal static bool isExtensionType(Type type) {
+                return typeof(ArgumentExtension).IsAssignableFrom(type)
+                    || typeof(FunctionExtension).IsAssignableFrom(type)
+                    || typeof(FunctionExtensionVariadic).IsAssignableFrom(type);
+            }
+
+            private static bool isExtension(Type type) {
+                return !type.IsAbstract && !type.ContainsGenericParameters
+                    && isExtensionType(type)
+                    && (type.IsDefined(typeof(SerializableAttribute), false)
+                        || type.IsDefined(typeof(DataContractAttribute), false));
+            }
+
+            public override bool TryResolveType(Type type, Type declaredType, DataContractResolver knownTypeResolver,
+                    out XmlDictionaryString typeName, out XmlDictionaryString typeNamespace) {
+                if (!isExtension(type))
+                    return knownTypeResolver.TryResolveType(type, declaredType, null, out typeName, out typeNamespace);
+                XmlQualifiedName contract = new XsdDataContractExporter().GetSchemaTypeName(type);
+                Type knownType = knownTypeResolver.ResolveName(contract.Name, contract.Namespace, declaredType, null);
+                if ((knownType != null && knownType != type) || findExtension(contract, declaredType) != type)
+                    throw new SerializationException("The extension type is unavailable or shares a serialization contract: " + type.FullName);
+                typeName = names.Add(contract.Name);
+                typeNamespace = names.Add(contract.Namespace);
+                return true;
+            }
+
+            public override Type ResolveName(string typeName, string typeNamespace, Type declaredType,
+                    DataContractResolver knownTypeResolver) {
+                Type knownType = knownTypeResolver.ResolveName(typeName, typeNamespace, declaredType, null);
+                return knownType ?? findExtension(new XmlQualifiedName(typeName, typeNamespace), declaredType);
+            }
+
+            private Type findExtension(XmlQualifiedName name, Type declaredType) {
+                contracts ??= collectContracts();
+                if (!contracts.TryGetValue(name, out List<Type> candidates))
+                    return null;
+                Type match = null;
+                foreach (Type candidate in candidates) {
+                    if (declaredType != null && !declaredType.IsAssignableFrom(candidate))
+                        continue;
+                    if (match != null && match != candidate)
+                        throw new SerializationException("Ambiguous extension serialization contract: " + name);
+                    match = candidate;
+                }
+                return match;
+            }
+
+            private static Dictionary<XmlQualifiedName, List<Type>> collectContracts() {
+                Dictionary<XmlQualifiedName, List<Type>> result = new Dictionary<XmlQualifiedName, List<Type>>();
+                XsdDataContractExporter exporter = new XsdDataContractExporter();
+                foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+                    if (assembly.IsDynamic)
+                        continue;
+                    Type[] types;
+                    try {
+                        types = assembly.GetTypes();
+                    } catch (ReflectionTypeLoadException e) {
+                        types = e.Types ?? Array.Empty<Type>();
+                    }
+                    foreach (Type type in types) {
+                        if (type == null)
+                            continue;
+                        XmlQualifiedName name;
+                        try {
+                            if (!isExtension(type))
+                                continue;
+                            name = exporter.GetSchemaTypeName(type);
+                        } catch (Exception e) when (e is InvalidDataContractException || e is TypeLoadException
+                                || e is FileNotFoundException || e is FileLoadException) {
+                            continue;
+                        }
+                        if (name.IsEmpty)
+                            continue;
+                        if (!result.TryGetValue(name, out List<Type> candidates)) {
+                            candidates = new List<Type>();
+                            result.Add(name, candidates);
+                        }
+                        candidates.Add(type);
+                    }
+                }
+                return result;
+            }
+        }
+#endif
     }
 }
-#endif

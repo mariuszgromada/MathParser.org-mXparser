@@ -24,7 +24,11 @@
 		<group targetFramework=".NETStandard2.1" />
 		<group targetFramework="netcoreapp3.1" />
 		<group targetFramework="net6.0" />
+		<group targetFramework="net7.0" />
 		<group targetFramework="net8.0" />
+		<group targetFramework="net9.0" />
+		<group targetFramework="net10.0" />
+		<group targetFramework="net11.0" />
 	</dependencies>
   </metadata>
   <files>
@@ -43,8 +47,20 @@
     <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net6.0\*.dll" target="lib\net6.0" />
     <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net6.0\*.json" target="lib\net6.0" />
 
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net7.0\*.dll" target="lib\net7.0" />
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net7.0\*.json" target="lib\net7.0" />
+
     <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net8.0\*.dll" target="lib\net8.0" />
     <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net8.0\*.json" target="lib\net8.0" />
+
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net9.0\*.dll" target="lib\net9.0" />
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net9.0\*.json" target="lib\net9.0" />
+
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net10.0\*.dll" target="lib\net10.0" />
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net10.0\*.json" target="lib\net10.0" />
+
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net11.0\*.dll" target="lib\net11.0" />
+    <file src="tests-and-release\2-Release-NetF-Stand-Core-Net\bin\Release\net11.0\*.json" target="lib\net11.0" />
 
 	
 	<file src="..\..\LICENSE.txt" target="" />

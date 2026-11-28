@@ -294,6 +294,12 @@ namespace org.mariuszgromada.math.mxparser {
 		public const String BUIT_FOR = "NETSTANDARD1_1";
 #elif NETSTANDARD1_0
 		public const String BUIT_FOR = "NETSTANDARD1_0";
+#elif NET11_0
+		public const String BUIT_FOR = "NET11_0";
+#elif NET10_0
+		public const String BUIT_FOR = "NET10_0";
+#elif NET9_0
+		public const String BUIT_FOR = "NET9_0";
 #elif NET8_0
 		public const String BUIT_FOR = "NET8_0";
 #elif NET7_0
