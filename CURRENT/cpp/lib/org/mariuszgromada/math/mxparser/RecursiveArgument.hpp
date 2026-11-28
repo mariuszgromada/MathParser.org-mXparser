@@ -787,6 +787,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		static constexpr int MAX_AUTOMATIC_BASE_VALUES = 65536;
 		ListPtr<double> baseValues = nullptr;
 		int recursiveCounter = -1;
 		int startingIndex = 0;
@@ -817,6 +818,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		STATIC_VARS_INITI_H;
 	private:
+		void rememberCalculatedValue(int index, double value) const;
 		double getArgumentValueCoreWithCancel(double index, int cancelId);
 
 	};

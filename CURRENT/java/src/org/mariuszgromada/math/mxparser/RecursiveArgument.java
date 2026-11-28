@@ -271,6 +271,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
 public class RecursiveArgument extends Argument implements Serializable {
 	private static final int serialClassID = 4;
 	private static final long serialVersionUID = SerializationUtils.getSerialVersionUID(serialClassID);
+	private static final int MAX_AUTOMATIC_BASE_VALUES = 65536;
 	/**
 	 * Type identifier for recursive arguments.
 	 */
@@ -382,6 +383,14 @@ public class RecursiveArgument extends Argument implements Serializable {
 		for (int i = recSize; i < index; i++)
 			baseValues.add(Double.NaN);
 		baseValues.add(value);
+	}
+	private void rememberCalculatedValue(int index, double value) {
+		if (Double.isNaN(value))
+			return;
+		// Reuse existing slots above the limit without growing the list automatically.
+		if (index >= MAX_AUTOMATIC_BASE_VALUES && index >= baseValues.size())
+			return;
+		addBaseCase(index, value);
 	}
 	/**
 	 * Clears all based cases and stored calculated values
@@ -500,10 +509,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 		 * perform recursive call
 		 */
 		double value = newExp.calculateWithCancel(cancelId);
-		/*
-		 * remember calculated in the base values array
-		 */
-		addBaseCase(idx, value);
+		rememberCalculatedValue(idx, value);
 		/*
 		 * decrease recursive counter and return value
 		 */

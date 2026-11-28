@@ -15533,6 +15533,34 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult);
         }
 
+        [TestMethod]
+        public void testApi0530() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "RecursiveArgument bounds automatic memoization";
+            TestCommonTools.consolePrintTestApiStart(530, testDescr);
+            Argument offset = new Argument("offset", 1);
+            RecursiveArgument r = new RecursiveArgument("r(n)=n+offset", offset);
+            int limit = 65536;
+            double firstSmall = r.getArgumentValue(8);
+            double firstLarge = r.getArgumentValue(limit);
+            offset.setArgumentValue(2);
+            double cachedSmall = r.getArgumentValue(8);
+            double recalculatedLarge = r.getArgumentValue(limit);
+            r.addBaseCase(limit + 1, 42);
+            double explicitLarge = r.getArgumentValue(limit + 1);
+            double firstInExistingSlot = r.getArgumentValue(limit);
+            offset.setArgumentValue(3);
+            double cachedInExistingSlot = r.getArgumentValue(limit);
+            r.resetAllCases();
+            double afterReset = r.getArgumentValue(limit + 1);
+            bool testResult = firstSmall == 9 && firstLarge == limit + 1
+                    && cachedSmall == 9 && recalculatedLarge == limit + 2
+                    && explicitLarge == 42 && firstInExistingSlot == limit + 2
+                    && cachedInExistingSlot == limit + 2 && afterReset == limit + 4;
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
         private static bool mathJsonWarning<T>(MathJSON.Result<T> result, int index, String code, String path) {
             return index < result.getDiagnostics().Count && code.Equals(result.getDiagnostics()[index].getCode())
                     && path.Equals(result.getDiagnostics()[index].getPath());

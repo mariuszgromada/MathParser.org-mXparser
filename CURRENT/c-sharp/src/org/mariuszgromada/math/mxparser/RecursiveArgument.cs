@@ -263,6 +263,7 @@ namespace org.mariuszgromada.math.mxparser {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true), Serializable]
 	public class RecursiveArgument : Argument {
+		private const int MAX_AUTOMATIC_BASE_VALUES = 65536;
 		/// <summary>Type identifier for recursive arguments.</summary>
 		public const int TYPE_ID_RECURSIVE = 102;
 		public static String TYPE_DESC_RECURSIVE = ParserSymbol.NA;
@@ -349,6 +350,14 @@ namespace org.mariuszgromada.math.mxparser {
 			for (int i = recSize; i < index; i++)
 				baseValues.Add( Double.NaN );
 			baseValues.Add(value);
+		}
+		private void rememberCalculatedValue(int index, double value) {
+			if (Double.IsNaN(value))
+				return;
+			// Reuse existing slots above the limit without growing the list automatically.
+			if (index >= MAX_AUTOMATIC_BASE_VALUES && index >= baseValues.Count)
+				return;
+			addBaseCase(index, value);
 		}
 		/// <summary>Clears all based cases and stored calculated values</summary>
 		public void resetAllCases() {
@@ -456,10 +465,7 @@ namespace org.mariuszgromada.math.mxparser {
 			 * perform recursive call
 			 */
 			double value = newExp.calculateWithCancel(cancelId);
-			/*
-			 * remember calculated in the base values array
-			 */
-			addBaseCase(idx, value);
+			rememberCalculatedValue(idx, value);
 			/*
 			 * decrease recursive counter and return value
 			 */

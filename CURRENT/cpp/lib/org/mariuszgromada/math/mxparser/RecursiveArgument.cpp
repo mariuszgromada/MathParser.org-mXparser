@@ -284,6 +284,15 @@ namespace org::mariuszgromada::math::mxparser {
 		baseValues->add(value);
 	}
 
+	void RecursiveArgument::rememberCalculatedValue(int index, double value) const {
+		if (Double::isNaN(value))
+			return;
+		// Reuse existing slots above the limit without growing the list automatically.
+		if (index >= MAX_AUTOMATIC_BASE_VALUES && index >= baseValues->size())
+			return;
+		addBaseCase(index, value);
+	}
+
 	API_VISIBLE void RecursiveArgument::resetAllCases() {
 		baseValues->clear();
 		recursiveCounter = -1;
@@ -371,10 +380,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * perform recursive call
 		 */
 		double value = newExp->calculateWithCancel(cancelId);
-		/*
-		 * remember calculated in the base values array
-		 */
-		addBaseCase(idx, value);
+		rememberCalculatedValue(idx, value);
 		/*
 		 * decrease recursive counter and return value
 		 */
