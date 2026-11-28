@@ -271,13 +271,63 @@ namespace org.mariuszgromada.math.mxparser {
             else return StringInvariant.EMPTY;
         }
         internal static String stringConcatenateMaxLength(String str1, String str2, int maxLength) {
-            if (str1.Length + str2.Length > maxLength)
-                if (str1.Contains(StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED))
-                    return str1;
-                else
-                    return str1 + StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED + StringInvariant.NEW_LINE;
-            else
+            if ((long) str1.Length + str2.Length <= maxLength)
                 return str1 + str2;
+            return stringConcatenateMaxLength(maxLength, str1, str2);
+        }
+
+        internal static String stringConcatenateMaxLength(int maxLength, params String[] parts) {
+            long length = 0;
+            foreach (String part in parts)
+                length += (part ?? String.Empty).Length;
+            if (length <= maxLength) {
+                StringBuilder result = new StringBuilder((int) length);
+                foreach (String part in parts)
+                    result.Append(part);
+                return result.ToString();
+            }
+
+            String marker = StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+            if (String.IsNullOrEmpty(marker))
+                marker = StringInvariant.DOTS;
+            marker = diagnosticPrefix(marker, maxLength / 8);
+            int headLength = maxLength / 3;
+            int tailLength = maxLength - headLength - marker.Length - 2 * StringInvariant.NEW_LINE.Length;
+            StringBuilder bounded = new StringBuilder(maxLength);
+            appendDiagnosticRange(bounded, 0, headLength, parts);
+            if (Char.IsHighSurrogate(bounded[headLength - 1]))
+                bounded[headLength - 1] = '\ufffd';
+            bounded.Append(StringInvariant.NEW_LINE).Append(marker).Append(StringInvariant.NEW_LINE);
+            int tailStart = bounded.Length;
+            appendDiagnosticRange(bounded, length - tailLength, length, parts);
+            if (Char.IsLowSurrogate(bounded[tailStart]))
+                bounded[tailStart] = '\ufffd';
+            return bounded.ToString();
+        }
+
+        private static void appendDiagnosticRange(StringBuilder result, long start, long end, String[] parts) {
+            long offset = 0;
+            foreach (String part in parts) {
+                String text = part ?? String.Empty;
+                long next = offset + text.Length;
+                if (next > start && offset < end) {
+                    int copyStart = (int) Math.Max(0, start - offset);
+                    int copyEnd = (int) Math.Min(text.Length, end - offset);
+                    result.Append(text, copyStart, copyEnd - copyStart);
+                }
+                if (next >= end)
+                    return;
+                offset = next;
+            }
+        }
+
+        internal static String diagnosticPrefix(String text, int maxLength) {
+            if (text == null || text.Length <= maxLength)
+                return text;
+            int end = maxLength - StringInvariant.DOTS.Length;
+            if (Char.IsHighSurrogate(text[end - 1]))
+                end--;
+            return text.Substring(0, end) + StringInvariant.DOTS;
         }
         internal static String getSimpleName(Object obj) {
             if (obj == null)

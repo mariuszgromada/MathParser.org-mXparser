@@ -377,6 +377,72 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		return str1 + str2;
 	}
 
+	StringPtr StringUtils::stringConcatenateDiagnosticParts(const StringPtr &str1, const StringPtr &str2, int maxLength) {
+		if (static_cast<Long>(str1->length()) + static_cast<Long>(str2->length()) <= maxLength)
+			return str1 + str2;
+		return stringConcatenateDiagnosticParts(maxLength, {str1, str2});
+	}
+
+	static void appendDiagnosticRange(String &result, Long start, Long end, std::initializer_list<StringPtr> parts) {
+		Long offset = 0;
+		for (const StringPtr &part : parts) {
+			const StringPtr &text = part != nullptr ? part : StringInvariant::EMPTY;
+			Long next = offset + static_cast<Long>(text->length());
+			if (next > start && offset < end) {
+				auto copyStart = static_cast<std::size_t>(std::max<Long>(0, start - offset));
+				auto copyEnd = static_cast<std::size_t>(std::min<Long>(text->length(), end - offset));
+				result.append(*text, copyStart, copyEnd - copyStart);
+			}
+			if (next >= end)
+				return;
+			offset = next;
+		}
+	}
+
+	StringPtr StringUtils::stringConcatenateDiagnosticParts(int maxLength, std::initializer_list<StringPtr> parts) {
+		Long length = 0;
+		for (const StringPtr &part : parts)
+			length += static_cast<Long>((part != nullptr ? part : StringInvariant::EMPTY)->length());
+		if (length <= maxLength) {
+			StringPtr result = std::make_shared<String>();
+			result->reserve(static_cast<std::size_t>(length));
+			for (const StringPtr &part : parts)
+				result->append(*(part != nullptr ? part : StringInvariant::EMPTY));
+			return result;
+		}
+
+		StringPtr marker = StringModel::STRING_RESOURCES->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+		if (marker == nullptr || marker->empty())
+			marker = StringInvariant::DOTS;
+		marker = diagnosticPrefix(marker, maxLength / 8);
+		int headLength = maxLength / 3;
+		auto tailLength = maxLength - headLength - static_cast<Long>(marker->length())
+				- 2 * static_cast<Long>(StringInvariant::NEW_LINE->length());
+		StringPtr result = std::make_shared<String>();
+		result->reserve(maxLength);
+		appendDiagnosticRange(*result, 0, headLength, parts);
+		Char &headEnd = result->back();
+		if (headEnd >= 0xd800 && headEnd <= 0xdbff)
+			headEnd = static_cast<Char>(0xfffd);
+		result->append(*StringInvariant::NEW_LINE).append(*marker).append(*StringInvariant::NEW_LINE);
+		std::size_t tailStart = result->length();
+		appendDiagnosticRange(*result, length - tailLength, length, parts);
+		Char &tailBeginning = (*result)[tailStart];
+		if (tailBeginning >= 0xdc00 && tailBeginning <= 0xdfff)
+			tailBeginning = static_cast<Char>(0xfffd);
+		return result;
+	}
+
+	StringPtr StringUtils::diagnosticPrefix(const StringPtr &text, int maxLength) {
+		if (text == nullptr || text->length() <= static_cast<std::size_t>(maxLength))
+			return text;
+		std::size_t end = maxLength - StringInvariant::DOTS->length();
+		Char last = (*text)[end - 1];
+		if (last >= 0xd800 && last <= 0xdbff)
+			end--;
+		return S(text->substr(0, end)) + StringInvariant::DOTS;
+	}
+
 	API_VISIBLE bool StringUtils::isUnicodeName(Char c) {
 		switch (c) {
 			case UTF('α'):

@@ -295,6 +295,8 @@ namespace org::mariuszgromada::math::mxparser::expressionutils {
 	private:
 		friend class miscellaneous::HeadEqBody;
 		friend class ::org::mariuszgromada::math::mxparser::Expression;
+		static const int MAX_DIAGNOSTIC_CONTEXT_LENGTH;
+		static StringPtr createDependencySyntaxLevel(const StringPtr &level, const StringPtr &token, const StringPtr &expressionString);
 		static double roundResult(double result, int cancelId);
 		enum class ParameterContents { ALL, FIRST, CONDITIONS };
 		static ListPtr<FunctionParameterPtr> getFunctionParametersWithContents(int pos, const ListPtr<TokenPtr> &tokensList,

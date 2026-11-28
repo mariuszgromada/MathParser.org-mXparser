@@ -1292,7 +1292,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal static String buildTokenString(String tokenStr, int tokenIndex) {
             return STRING_RESOURCES.TOKEN
                     + StringInvariant.SPACE
-                    + StringUtils.surroundApostrophe(tokenStr)
+                + StringUtils.surroundApostrophe(StringUtils.diagnosticPrefix(tokenStr, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 10))
                     + StringInvariant.COMMA_SPACE
                     + STRING_RESOURCES.INDEX
                     + StringInvariant.SPACE
@@ -1428,17 +1428,17 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         internal static String startErrorMassage(String level, String errorMessageToAdd) {
-            return level
-                    + errorMessageToAdd
-                    + StringInvariant.NEW_LINE
-                    ;
+            return addErrorMassage(StringInvariant.EMPTY, level, errorMessageToAdd);
         }
         internal static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd) {
-            return errorMessageCurrent
-                    + level
-                    + errorMessageToAdd
-                    + StringInvariant.NEW_LINE
-                    ;
+            errorMessageCurrent = errorMessageCurrent ?? String.Empty;
+            level = level ?? String.Empty;
+            String message = errorMessageToAdd ?? String.Empty;
+            if ((long) errorMessageCurrent.Length + level.Length + message.Length + StringInvariant.NEW_LINE.Length
+                    <= mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH)
+                return errorMessageCurrent + level + message + StringInvariant.NEW_LINE;
+            return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+                    errorMessageCurrent, level, message, StringInvariant.NEW_LINE);
         }
 
         internal static String addErrorMassageTokenString(String errorMessageCurrent, String level, String errorMessageToAdd, String tokenStr) {
@@ -1456,14 +1456,10 @@ namespace org.mariuszgromada.math.mxparser {
                     ;
         }
 
-        internal static String addErrorMassageNoLevel(String errorMessageCurrent, String errorMessageToAdd, String expressionDescription, String expressionString) {
-            return errorMessageCurrent
-                    + STRING_RESOURCES.ELEMENT
-                    + StringInvariant.SPACE
-                    + ExpressionUtils.createExpressionDescription(expressionDescription, expressionString)
-                    + errorMessageToAdd
-                    + StringInvariant.NEW_LINE
-                    ;
+        internal static String addErrorMassageNoLevel(String errorMessageCurrent, String errorMessageToAdd,
+                                                     String expressionDescription, int maxLength) {
+            return StringUtils.stringConcatenateMaxLength(maxLength, errorMessageCurrent, STRING_RESOURCES.ELEMENT,
+                    StringInvariant.SPACE, expressionDescription, errorMessageToAdd, StringInvariant.NEW_LINE);
         }
         internal static String addErrorMassageNoLevel(String errorMessageCurrent, String errorMessageToAdd1, String errorMessageToAdd2) {
             return errorMessageCurrent
@@ -1474,12 +1470,8 @@ namespace org.mariuszgromada.math.mxparser {
                     ;
         }
         internal static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd1, String errorMessageToAdd2) {
-            return errorMessageCurrent
-                    + level
-                    + errorMessageToAdd1
-                    + StringInvariant.NEW_LINE
-                    + errorMessageToAdd2
-                    ;
+            return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+                    errorMessageCurrent, level, errorMessageToAdd1, StringInvariant.NEW_LINE, errorMessageToAdd2);
         }
 
         internal static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd, int expected, int provided) {
@@ -1500,22 +1492,11 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         internal static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd, int expected, int provided, String tokenStr) {
-            return errorMessageCurrent
-                    + level
-                    + tokenStr
-                    + StringInvariant.SPACE
-                    + errorMessageToAdd
-                    + StringInvariant.SPACE
-                    + STRING_RESOURCES.EXPECTED
-                    + StringInvariant.SPACE
-                    + expected
-                    + StringInvariant.COMMA_SPACE
-                    + STRING_RESOURCES.PROVIDED
-                    + StringInvariant.SPACE
-                    + provided
-                    + StringInvariant.DOT
-                    + StringInvariant.NEW_LINE
-                    ;
+            return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+                    errorMessageCurrent, level, tokenStr, StringInvariant.SPACE, errorMessageToAdd,
+                    StringInvariant.SPACE, STRING_RESOURCES.EXPECTED, StringInvariant.SPACE, expected.ToString(),
+                    StringInvariant.COMMA_SPACE, STRING_RESOURCES.PROVIDED, StringInvariant.SPACE, provided.ToString(),
+                    StringInvariant.DOT, StringInvariant.NEW_LINE);
         }
     }
 }

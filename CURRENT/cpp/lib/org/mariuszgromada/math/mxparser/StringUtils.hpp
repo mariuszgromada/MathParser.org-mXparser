@@ -218,6 +218,7 @@
 
 #ifndef ORG_MARIUSZGROMADA_MATH_MXPARSER_STRINGUTILS_H
 #define ORG_MARIUSZGROMADA_MATH_MXPARSER_STRINGUTILS_H
+#include <initializer_list>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -231,6 +232,10 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/VariadicProcessor.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
+
+namespace org::mariuszgromada::math::mxparser::expressionutils {
+	class ExpressionUtils;
+}
 
 namespace org::mariuszgromada::math::mxparser::stringutils {
 	using namespace org::mariuszgromada::math::mxparser::wrapper;
@@ -396,6 +401,15 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 
 		static StringPtr stringConcatenateMaxLength(const StringPtr &str1, const StringPtr &str2, int maxLength);
 
+	private:
+		friend class org::mariuszgromada::math::mxparser::Expression;
+		friend class org::mariuszgromada::math::mxparser::StringModel;
+		friend class org::mariuszgromada::math::mxparser::expressionutils::ExpressionUtils;
+		static StringPtr stringConcatenateDiagnosticParts(const StringPtr &str1, const StringPtr &str2, int maxLength);
+		static StringPtr stringConcatenateDiagnosticParts(int maxLength, std::initializer_list<StringPtr> parts);
+		static StringPtr diagnosticPrefix(const StringPtr &text, int maxLength);
+
+	public:
 		// ***********************************************************
 
 		static bool isUnicodeName(Char c);

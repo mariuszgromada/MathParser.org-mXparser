@@ -246,7 +246,10 @@ namespace org::mariuszgromada::math::mxparser {
 	private:
 		int activeCancelId = 0;
 		bool checkSyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId);
-		bool checkDependencySyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId,
+		static constexpr int SYNTAX_CHECK_OK = 0;
+		static constexpr int SYNTAX_CHECK_ERROR = 1;
+		static constexpr int SYNTAX_CHECK_DEPTH_ERROR = 2;
+		int checkDependencySyntaxWithCancel(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int cancelId,
 		                                     int dependencyDepth);
 
 		// ***********************************************************
@@ -2865,16 +2868,16 @@ namespace org::mariuszgromada::math::mxparser {
 		bool checkPartialSyntaxImpliedMultiplication(const StringPtr &recursionInfoLevel);
 		bool sortDistinctSyntaxKeywords();
 		bool checkPartialSyntaxDuplicatedKeywords(const StringPtr &recursionInfoLevel);
-		bool checkPartialSyntaxUserDefinedArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
+		int checkPartialSyntaxUserDefinedArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 		                                           SyntaxParameterCounts *counts, int dependencyDepth);
-		bool checkPartialSyntaxUserDefinedRecursiveArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
+		int checkPartialSyntaxUserDefinedRecursiveArgument(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                                    const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 		                                                    SyntaxParameterCounts *counts, int dependencyDepth);
 		bool checkPartialSyntaxInvalidToken(const StringPtr &recursionInfoLevel, const TokenPtr &token,
 		                                    SyntaxTokenInfo &tokenInfo,
 		                                    const StackPtr<SyntaxStackElementPtr> &syntaxStack);
-		bool checkPartialSyntaxUserDefinedFunction(const StringPtr &recursionInfoLevel, int tokenIndex,
+		int checkPartialSyntaxUserDefinedFunction(const StringPtr &recursionInfoLevel, int tokenIndex,
 		                                           const TokenPtr &token, SyntaxTokenInfo &tokenInfo,
 		                                           SyntaxParameterCounts *counts, int dependencyDepth);
 		bool checkPartialSyntaxBuiltinConstant(const StringPtr &recursionInfoLevel, int tokenIndex,
@@ -2923,7 +2926,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		bool checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth);
+		int checkSyntax(const StringPtr &recursionInfoLevel, bool functionWithBodyExt, int dependencyDepth);
 
 		// ***********************************************************
 

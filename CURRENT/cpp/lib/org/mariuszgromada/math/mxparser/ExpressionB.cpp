@@ -297,10 +297,10 @@ namespace org::mariuszgromada::math::mxparser {
 		TokenPtr tokenBefore = tokensList->getRef(pos);
 		double argumentValue = argument->getArgumentValueWithCancel(calcStepsRegister, activeCancelId);
 		if (forwardErrorMessage && THIS(Expression) != argument->argumentExpression) {
-			errorMessageCalculate = StringUtils::stringConcatenateMaxLength(
+			errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(
 				errorMessageCalculate, argument->argumentExpression->errorMessageCalculate,
 				ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils::stringConcatenateMaxLength(errorMessage,
+			errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage,
 			                                                       argument->argumentExpression->errorMessageCalculate,
 			                                                       mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
 		}
@@ -363,10 +363,10 @@ namespace org::mariuszgromada::math::mxparser {
 		if (fun->getRecursiveMode())
 			recursionCallsCounter = function->functionExpression->recursionCallsCounter;
 		if (forwardErrorMessage && THIS(Expression) != function->functionExpression) {
-			errorMessageCalculate = StringUtils::stringConcatenateMaxLength(
+			errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(
 				errorMessageCalculate, function->functionExpression->errorMessageCalculate,
 				ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils::stringConcatenateMaxLength(errorMessage,
+			errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage,
 			                                                       function->functionExpression->errorMessageCalculate,
 			                                                       mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
 		}
@@ -411,10 +411,10 @@ namespace org::mariuszgromada::math::mxparser {
 			argument->setVerboseMode();
 		double result = argument->getArgumentValueWithCancel(index, activeCancelId);
 		if (forwardErrorMessage && THIS(Expression) != argument->argumentExpression) {
-			errorMessageCalculate = StringUtils::stringConcatenateMaxLength(
+			errorMessageCalculate = StringUtils::stringConcatenateDiagnosticParts(
 				errorMessageCalculate, argument->argumentExpression->errorMessageCalculate,
 				ERROR_MESSAGE_CALCULATE_MAXIMUM_LENGTH);
-			errorMessage = StringUtils::stringConcatenateMaxLength(errorMessage,
+			errorMessage = StringUtils::stringConcatenateDiagnosticParts(errorMessage,
 			                                                       argument->argumentExpression->errorMessageCalculate,
 			                                                       mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH);
 		}

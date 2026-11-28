@@ -2478,7 +2478,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr StringModel::buildTokenString(const StringPtr &tokenStr, int tokenIndex) {
 		return STRING_RESOURCES->TOKEN
 		       + StringInvariant::SPACE
-		       + StringUtils::surroundApostrophe(tokenStr)
+		       + StringUtils::surroundApostrophe(StringUtils::diagnosticPrefix(tokenStr, mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH / 10))
 		       + StringInvariant::COMMA_SPACE
 		       + STRING_RESOURCES->INDEX
 		       + StringInvariant::SPACE
@@ -2586,17 +2586,20 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE StringPtr StringModel::startErrorMassage(const StringPtr &level, const StringPtr &errorMessageToAdd) {
-		return level
-		       + errorMessageToAdd
-		       + StringInvariant::NEW_LINE;
+		return addErrorMassage(StringInvariant::EMPTY, level, errorMessageToAdd);
 	}
 
-	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrent, const StringPtr &level,
+	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrentInput, const StringPtr &levelInput,
 	                                       const StringPtr &errorMessageToAdd) {
-		return errorMessageCurrent
-		       + level
-		       + errorMessageToAdd
-		       + StringInvariant::NEW_LINE;
+		const StringPtr &errorMessageCurrent = errorMessageCurrentInput != nullptr ? errorMessageCurrentInput : StringInvariant::EMPTY;
+		const StringPtr &level = levelInput != nullptr ? levelInput : StringInvariant::EMPTY;
+		const StringPtr &message = errorMessageToAdd != nullptr ? errorMessageToAdd : StringInvariant::EMPTY;
+		if (static_cast<Long>(errorMessageCurrent->length()) + static_cast<Long>(level->length())
+				+ static_cast<Long>(message->length()) + static_cast<Long>(StringInvariant::NEW_LINE->length())
+				<= mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH)
+			return errorMessageCurrent + level + message + StringInvariant::NEW_LINE;
+		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH,
+				{errorMessageCurrent, level, message, StringInvariant::NEW_LINE});
 	}
 
 	API_VISIBLE StringPtr StringModel::addErrorMassageTokenString(const StringPtr &errorMessageCurrent, const StringPtr &level,
@@ -2619,14 +2622,11 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE StringPtr StringModel::addErrorMassageNoLevel(const StringPtr &errorMessageCurrent,
-	                                              const StringPtr &errorMessageToAdd, StringPtr expressionDescription,
-	                                              StringPtr expressionString) {
-		return errorMessageCurrent
-		       + STRING_RESOURCES->ELEMENT
-		       + StringInvariant::SPACE
-		       + ExpressionUtils::createExpressionDescription(expressionDescription, expressionString)
-		       + errorMessageToAdd
-		       + StringInvariant::NEW_LINE;
+	                                              const StringPtr &errorMessageToAdd, const StringPtr &expressionDescription,
+	                                              int maxLength) {
+		return StringUtils::stringConcatenateDiagnosticParts(maxLength,
+				{errorMessageCurrent, STRING_RESOURCES->ELEMENT, StringInvariant::SPACE, expressionDescription,
+				 errorMessageToAdd, StringInvariant::NEW_LINE});
 	}
 
 	API_VISIBLE StringPtr StringModel::addErrorMassageNoLevel(const StringPtr &errorMessageCurrent,
@@ -2641,11 +2641,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrent, const StringPtr &level,
 	                                       const StringPtr &errorMessageToAdd1, const StringPtr &errorMessageToAdd2) {
-		return errorMessageCurrent
-		       + level
-		       + errorMessageToAdd1
-		       + StringInvariant::NEW_LINE
-		       + errorMessageToAdd2;
+		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH,
+				{errorMessageCurrent, level, errorMessageToAdd1, StringInvariant::NEW_LINE, errorMessageToAdd2});
 	}
 
 	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrent, const StringPtr &level,
@@ -2668,20 +2665,10 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr StringModel::addErrorMassage(const StringPtr &errorMessageCurrent, const StringPtr &level,
 	                                       const StringPtr &errorMessageToAdd, int expected, int provided,
 	                                       const StringPtr &tokenStr) {
-		return errorMessageCurrent
-		       + level
-		       + tokenStr
-		       + StringInvariant::SPACE
-		       + errorMessageToAdd
-		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->EXPECTED
-		       + StringInvariant::SPACE
-		       + StringUtils::toString(expected)
-		       + StringInvariant::COMMA_SPACE
-		       + STRING_RESOURCES->PROVIDED
-		       + StringInvariant::SPACE
-		       + StringUtils::toString(provided)
-		       + StringInvariant::DOT
-		       + StringInvariant::NEW_LINE;
+		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH,
+				{errorMessageCurrent, level, tokenStr, StringInvariant::SPACE, errorMessageToAdd, StringInvariant::SPACE,
+				 STRING_RESOURCES->EXPECTED, StringInvariant::SPACE, StringUtils::toString(expected),
+				 StringInvariant::COMMA_SPACE, STRING_RESOURCES->PROVIDED, StringInvariant::SPACE,
+				 StringUtils::toString(provided), StringInvariant::DOT, StringInvariant::NEW_LINE});
 	}
 } // org::mariuszgromada::math::mxparser

@@ -1319,7 +1319,7 @@ public final class StringModel {
     static String buildTokenString(String tokenStr, int tokenIndex) {
         return STRING_RESOURCES.TOKEN
                 + StringInvariant.SPACE
-                + StringUtils.surroundApostrophe(tokenStr)
+                + StringUtils.surroundApostrophe(StringUtils.diagnosticPrefix(tokenStr, mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 10))
                 + StringInvariant.COMMA_SPACE
                 + STRING_RESOURCES.INDEX
                 + StringInvariant.SPACE
@@ -1455,17 +1455,17 @@ public final class StringModel {
     }
 
     static String startErrorMassage(String level, String errorMessageToAdd) {
-        return level
-                + errorMessageToAdd
-                + StringInvariant.NEW_LINE
-                ;
+        return addErrorMassage(StringInvariant.EMPTY, level, errorMessageToAdd);
     }
     static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd) {
-        return errorMessageCurrent
-                + level
-                + errorMessageToAdd
-                + StringInvariant.NEW_LINE
-                ;
+        errorMessageCurrent = String.valueOf(errorMessageCurrent);
+        level = String.valueOf(level);
+        String message = String.valueOf(errorMessageToAdd);
+        if ((long) errorMessageCurrent.length() + level.length() + message.length() + StringInvariant.NEW_LINE.length()
+                <= mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH)
+            return errorMessageCurrent + level + message + StringInvariant.NEW_LINE;
+        return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+                errorMessageCurrent, level, message, StringInvariant.NEW_LINE);
     }
 
     static String addErrorMassageTokenString(String errorMessageCurrent, String level, String errorMessageToAdd, String tokenStr) {
@@ -1482,14 +1482,10 @@ public final class StringModel {
                 ;
     }
 
-    static String addErrorMassageNoLevel(String errorMessageCurrent, String errorMessageToAdd, String expressionDescription, String expressionString) {
-        return errorMessageCurrent
-                + STRING_RESOURCES.ELEMENT
-                + StringInvariant.SPACE
-                + ExpressionUtils.createExpressionDescription(expressionDescription, expressionString)
-                + errorMessageToAdd
-                + StringInvariant.NEW_LINE
-                ;
+    static String addErrorMassageNoLevel(String errorMessageCurrent, String errorMessageToAdd,
+                                         String expressionDescription, int maxLength) {
+        return StringUtils.stringConcatenateMaxLength(maxLength, errorMessageCurrent, STRING_RESOURCES.ELEMENT,
+                StringInvariant.SPACE, expressionDescription, errorMessageToAdd, StringInvariant.NEW_LINE);
     }
     static String addErrorMassageNoLevel(String errorMessageCurrent, String errorMessageToAdd1, String errorMessageToAdd2) {
         return errorMessageCurrent
@@ -1500,12 +1496,8 @@ public final class StringModel {
                 ;
     }
     static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd1, String errorMessageToAdd2) {
-        return errorMessageCurrent
-                + level
-                + errorMessageToAdd1
-                + StringInvariant.NEW_LINE
-                + errorMessageToAdd2
-                ;
+        return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+                errorMessageCurrent, level, errorMessageToAdd1, StringInvariant.NEW_LINE, errorMessageToAdd2);
     }
 
     static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd, int expected, int provided) {
@@ -1526,21 +1518,10 @@ public final class StringModel {
     }
 
     static String addErrorMassage(String errorMessageCurrent, String level, String errorMessageToAdd, int expected, int provided, String tokenStr) {
-        return errorMessageCurrent
-                + level
-                + tokenStr
-                + StringInvariant.SPACE
-                + errorMessageToAdd
-                + StringInvariant.SPACE
-                + STRING_RESOURCES.EXPECTED
-                + StringInvariant.SPACE
-                + expected
-                + StringInvariant.COMMA_SPACE
-                + STRING_RESOURCES.PROVIDED
-                + StringInvariant.SPACE
-                + provided
-                + StringInvariant.DOT
-                + StringInvariant.NEW_LINE
-                ;
+        return StringUtils.stringConcatenateMaxLength(mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH,
+                errorMessageCurrent, level, tokenStr, StringInvariant.SPACE, errorMessageToAdd,
+                StringInvariant.SPACE, STRING_RESOURCES.EXPECTED, StringInvariant.SPACE, String.valueOf(expected),
+                StringInvariant.COMMA_SPACE, STRING_RESOURCES.PROVIDED, StringInvariant.SPACE, String.valueOf(provided),
+                StringInvariant.DOT, StringInvariant.NEW_LINE);
     }
 }

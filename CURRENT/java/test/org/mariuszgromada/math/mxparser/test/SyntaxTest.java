@@ -10207,6 +10207,34 @@ public final class SyntaxTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testSyn0632() {
+        TestCommonTools.testSynSettingsInit();
+        String expStr = "Syntax diagnostics retain the beginning and completion within the length limit";
+        TestCommonTools.consolePrintTestSynStart(632, expStr);
+        Expression e = new Expression("2+sqrt(9)");
+        boolean reg = true;
+        boolean syn = e.checkLexSyntax();
+        String firstMessage = e.getErrorMessage();
+        for (int i = 0; i < 600; i++)
+            syn &= e.checkLexSyntax();
+        String message = e.getErrorMessage();
+        StringResources resources = StringModel.getStringResources();
+        String marker = resources.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+        boolean testResult = syn == reg && message.length() <= 10000 && message.startsWith(firstMessage)
+                && message.indexOf(marker) >= 0 && message.indexOf(marker) == message.lastIndexOf(marker)
+                && message.trim().endsWith(resources.NO_ERRORS_DETECTED);
+        StringBuilder description = new StringBuilder(2000);
+        for (int i = 0; i < 2000; i++)
+            description.append('d');
+        Expression invalid = new Expression("unknown+1");
+        invalid.setDescription(description.toString());
+        testResult &= !invalid.checkSyntax() && invalid.getErrorMessage().length() < 2000
+                && invalid.getErrorMessage().contains(resources.INVALID_TOKEN);
+        TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
+        Assertions.assertTrue(testResult);
+    }
+
     private static void addSyntaxCorpusDefinitions(Expression e) {
         e.addDefinitions(new Argument("_x", 2), new Argument("alpha_2", 3), new Argument("rate2", 4),
                 new Constant("Offset2", 5), new Function("mix_2(a,b)=a+2*b"),

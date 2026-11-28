@@ -357,8 +357,8 @@ namespace org::mariuszgromada::math::mxparser {
 		static StringPtr addErrorMassageNoLevel(const StringPtr &errorMessageCurrent,
 		                                        const StringPtr &errorMessageToAdd);
 		static StringPtr addErrorMassageNoLevel(const StringPtr &errorMessageCurrent,
-		                                        const StringPtr &errorMessageToAdd, StringPtr expressionDescription,
-		                                        StringPtr expressionString);
+		                                        const StringPtr &errorMessageToAdd, const StringPtr &expressionDescription,
+		                                        int maxLength);
 		static StringPtr addErrorMassageNoLevel(const StringPtr &errorMessageCurrent,
 		                                        const StringPtr &errorMessageToAdd1,
 		                                        const StringPtr &errorMessageToAdd2);

@@ -1075,11 +1075,25 @@ final class ExpressionUtils {
         }
         return expressionStringCleaned;
     }
+    private static final int MAX_DIAGNOSTIC_CONTEXT_LENGTH = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH / 10;
+
     static String createExpressionDescription(String description, String expressionString) {
+        description = StringUtils.diagnosticPrefix(description, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+        expressionString = StringUtils.diagnosticPrefix(expressionString, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
         String expressionDescription = StringUtils.surroundSquareBrackets(expressionString) + StringInvariant.COLON_SPACE;
         if (!description.trim().isEmpty())
             expressionDescription = StringUtils.surroundSquareBrackets(description) + expressionDescription;
         return expressionDescription;
+    }
+
+    static String createDependencySyntaxLevel(String level, String token, String expressionString) {
+        if (level.length() >= MAX_DIAGNOSTIC_CONTEXT_LENGTH)
+            return level;
+        token = StringUtils.diagnosticPrefix(token, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+        expressionString = StringUtils.diagnosticPrefix(expressionString, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+        String dependencyLevel = level + StringInvariant.RIGHT_ARROW_SPACE + StringUtils.surroundSquareBrackets(token)
+                + StringInvariant.SPACE_EQUAL_SPACE + StringUtils.surroundSquareBracketsAddSpace(expressionString);
+        return StringUtils.diagnosticPrefix(dependencyLevel, MAX_DIAGNOSTIC_CONTEXT_LENGTH);
     }
 
     static final String FUNCTION = "function";

@@ -278,13 +278,60 @@ public final class StringUtils {
         else return StringInvariant.EMPTY;
     }
     static String stringConcatenateMaxLength(String str1, String str2, int maxLength) {
-        if (str1.length() + str2.length() > maxLength)
-            if (str1.contains(StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED))
-                return str1;
-            else
-                return str1 + StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED + StringInvariant.NEW_LINE;
-        else
+        if ((long) str1.length() + str2.length() <= maxLength)
             return str1 + str2;
+        return stringConcatenateMaxLength(maxLength, str1, str2);
+    }
+
+    static String stringConcatenateMaxLength(int maxLength, String... parts) {
+        long length = 0;
+        for (String part : parts)
+            length += String.valueOf(part).length();
+        if (length <= maxLength) {
+            StringBuilder result = new StringBuilder((int) length);
+            for (String part : parts)
+                result.append(part);
+            return result.toString();
+        }
+
+        String marker = StringModel.STRING_RESOURCES.MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+        if (marker == null || marker.isEmpty())
+            marker = StringInvariant.DOTS;
+        marker = diagnosticPrefix(marker, maxLength / 8);
+        int headLength = maxLength / 3;
+        int tailLength = maxLength - headLength - marker.length() - 2 * StringInvariant.NEW_LINE.length();
+        StringBuilder result = new StringBuilder(maxLength);
+        appendDiagnosticRange(result, 0, headLength, parts);
+        if (Character.isHighSurrogate(result.charAt(headLength - 1)))
+            result.setCharAt(headLength - 1, '\ufffd');
+        result.append(StringInvariant.NEW_LINE).append(marker).append(StringInvariant.NEW_LINE);
+        int tailStart = result.length();
+        appendDiagnosticRange(result, length - tailLength, length, parts);
+        if (Character.isLowSurrogate(result.charAt(tailStart)))
+            result.setCharAt(tailStart, '\ufffd');
+        return result.toString();
+    }
+
+    private static void appendDiagnosticRange(StringBuilder result, long start, long end, String[] parts) {
+        long offset = 0;
+        for (String part : parts) {
+            String text = String.valueOf(part);
+            long next = offset + text.length();
+            if (next > start && offset < end)
+                result.append(text, (int) Math.max(0, start - offset), (int) Math.min(text.length(), end - offset));
+            if (next >= end)
+                return;
+            offset = next;
+        }
+    }
+
+    static String diagnosticPrefix(String text, int maxLength) {
+        if (text == null || text.length() <= maxLength)
+            return text;
+        int end = maxLength - StringInvariant.DOTS.length();
+        if (Character.isHighSurrogate(text.charAt(end - 1)))
+            end--;
+        return text.substring(0, end) + StringInvariant.DOTS;
     }
     static boolean isUnicodeName(char c) {
         switch (c) {

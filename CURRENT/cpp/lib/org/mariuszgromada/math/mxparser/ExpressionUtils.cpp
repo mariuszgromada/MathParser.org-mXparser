@@ -1843,13 +1843,28 @@ namespace org::mariuszgromada::math::mxparser {
 		return expressionStringCleaned;
 	}
 
-	API_VISIBLE StringPtr ExpressionUtils::createExpressionDescription(const StringPtr &description,
-	                                                       const StringPtr &expressionString) {
+	const int ExpressionUtils::MAX_DIAGNOSTIC_CONTEXT_LENGTH = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH / 10;
+
+	API_VISIBLE StringPtr ExpressionUtils::createExpressionDescription(const StringPtr &descriptionInput,
+	                                                       const StringPtr &expressionStringInput) {
+		const StringPtr description = StringUtils::diagnosticPrefix(descriptionInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
 		StringPtr expressionDescription = StringUtils::surroundSquareBrackets(expressionString) +
 		                                  StringInvariant::COLON_SPACE;
 		if (!StringUtils::trim(description)->empty())
 			expressionDescription = StringUtils::surroundSquareBrackets(description) + expressionDescription;
 		return expressionDescription;
+	}
+
+	StringPtr ExpressionUtils::createDependencySyntaxLevel(const StringPtr &level, const StringPtr &tokenInput,
+			const StringPtr &expressionStringInput) {
+		if (level->length() >= MAX_DIAGNOSTIC_CONTEXT_LENGTH)
+			return level;
+		const StringPtr token = StringUtils::diagnosticPrefix(tokenInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, MAX_DIAGNOSTIC_CONTEXT_LENGTH / 2);
+		StringPtr dependencyLevel = level + StringInvariant::RIGHT_ARROW_SPACE + StringUtils::surroundSquareBrackets(token)
+				+ StringInvariant::SPACE_EQUAL_SPACE + StringUtils::surroundSquareBracketsAddSpace(expressionString);
+		return StringUtils::diagnosticPrefix(dependencyLevel, MAX_DIAGNOSTIC_CONTEXT_LENGTH);
 	}
 
 	double ExpressionUtils::roundResult(double result, int cancelId) {

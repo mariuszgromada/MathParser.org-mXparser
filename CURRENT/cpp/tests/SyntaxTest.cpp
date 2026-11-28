@@ -10255,3 +10255,31 @@ TEST_CASE("testSyn0631", "[Syntax]") {
     TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
     CHECK(testResult);
 }
+
+TEST_CASE("testSyn0632", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    string expStr = "Syntax diagnostics retain the beginning and completion within the length limit";
+    TestCommonTools::consolePrintTestSynStart(632, expStr);
+    ExpressionPtr e = new_Expression("2+sqrt(9)");
+    bool reg = true;
+    bool syn = e->checkLexSyntax();
+    StringPtr firstMessage = e->getErrorMessage();
+    for (int i = 0; i < 600; i++)
+        syn &= e->checkLexSyntax();
+    StringPtr message = e->getErrorMessage();
+    StringResourcesPtr resources = StringModel::getStringResources();
+    StringPtr marker = resources->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+    bool testResult = syn == reg && message->length() <= 10000 && message->compare(0, firstMessage->length(), *firstMessage) == 0
+            && message->find(*marker) != String::npos && message->find(*marker) == message->rfind(*marker)
+            && StringUtils::endsWith(StringUtils::trim(message), resources->NO_ERRORS_DETECTED);
+    String description;
+    description.reserve(2000);
+    for (int i = 0; i < 2000; i++)
+        description.push_back(UTF('d'));
+    ExpressionPtr invalid = new_Expression("unknown+1");
+    invalid->setDescription(S(description));
+    testResult &= !invalid->checkSyntax() && invalid->getErrorMessage()->length() < 2000
+            && StringUtils::contains(invalid->getErrorMessage(), resources->INVALID_TOKEN);
+    TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
+    CHECK(testResult);
+}
