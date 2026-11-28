@@ -2,6 +2,7 @@
 
   <PropertyGroup>
     <TargetFrameworks>net481;netstandard2.1;netcoreapp3.1;net6.0;net8.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(SerializationTestMatrix)' == 'true'">$(TargetFrameworks);net7.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>MathParser.org-mXparser</AssemblyName>
     <RootNamespace>mxparser</RootNamespace>
     <Version>6.2.0</Version>
