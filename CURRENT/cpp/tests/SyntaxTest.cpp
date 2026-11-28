@@ -6950,6 +6950,126 @@ TEST_CASE("testSyn0423", "[Syntax]") {
     REQUIRE(testResult);
 }
 
+TEST_CASE("testSyn0424", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string testDescr = "Keyword candidates preserve prefix boundaries and Unicode";
+    TestCommonTools::consolePrintTestSynStart(424, testDescr);
+    ArgumentPtr x = new_Argument("x", 2);
+    ArgumentPtr xx = new_Argument("xx", 5);
+    ExpressionPtr expression = new_Expression("xx+x+sin(pi/2)+sinh(0)+sqrt(4)+√(9)+xx+x", x, xx);
+    bool syntax = expression->checkSyntax();
+    testResult = syntax && expression->calculate() == 20;
+    x->setArgumentName("z");
+    expression->setExpressionString("xx+z+sin(pi/2)+sinh(0)+sqrt(4)+√(9)+xx+z");
+    syntax = expression->checkSyntax();
+    testResult &= syntax && expression->calculate() == 20;
+    TestCommonTools::consolePrintTestSynEnd(syntax, true, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testSyn0425", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string testDescr = "Nested arity counts only separators at the current level";
+    TestCommonTools::consolePrintTestSynStart(425, testDescr);
+    string nested = "2";
+    for (int i = 0; i < 20; i++)
+        nested = "max(" + nested + ",1)";
+    ExpressionPtr expression = new_Expression(nested);
+    testResult = expression->checkSyntax() && expression->calculate() == 2;
+    expression->setExpressionString("sin(" + nested + ",1)");
+    bool syntax = expression->checkSyntax();
+    testResult &= !syntax && StringUtils::contains(expression->getErrorMessage(),
+            StringModel::getStringResources()->UNARY_FUNCTION_EXPECTS_1_PARAMETER);
+    TestCommonTools::consolePrintTestSynEnd(syntax, false, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testSyn0426", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string testDescr = "Deferred syntax diagnostics retain token indices and error order";
+    TestCommonTools::consolePrintTestSynStart(426, testDescr);
+    ExpressionPtr expression = new_Expression("sin(1,2)+cos(3,4)");
+    bool syntax = expression->checkSyntax();
+    StringResourcesPtr resources = StringModel::getStringResources();
+    StringPtr error = expression->getErrorMessage();
+    auto first = error->find(*resources->TOKEN + UTF(" 'sin', ") + *resources->INDEX + UTF(" 1: ")
+            + *resources->UNARY_FUNCTION_EXPECTS_1_PARAMETER);
+    auto second = error->find(*resources->TOKEN + UTF(" 'cos', ") + *resources->INDEX + UTF(" 8: ")
+            + *resources->UNARY_FUNCTION_EXPECTS_1_PARAMETER);
+    testResult = !syntax && first != String::npos && second != String::npos && second > first;
+    TestCommonTools::consolePrintTestSynEnd(syntax, false, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testSyn0427", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string testDescr = "Implied keyword lookup retains longest matches and function boundaries";
+    TestCommonTools::consolePrintTestSynStart(427, testDescr);
+    ArgumentPtr x = new_Argument("x", 2);
+    ArgumentPtr x3 = new_Argument("x3", 3);
+    ArgumentPtr alpha = new_Argument("α", 4);
+    string suffix = "+0+0+0+0+0+0+0+0+0";
+    const StringPtr text = S("xpi+xsin(pi/2)+x3pi" + suffix);
+    ExpressionPtr expression = new_Expression(text, x, x3, alpha);
+    bool syntax = expression->checkSyntax();
+    testResult = syntax && *expression->getCanonicalExpressionString() == *S("x*pi+x*sin(pi/2)+x3*pi" + suffix);
+    expression->addArguments(new_Argument("xpi", 7));
+    syntax = expression->checkSyntax();
+    testResult &= syntax && *expression->getCanonicalExpressionString() == *S("xpi+x*sin(pi/2)+x3*pi" + suffix);
+    expression->setExpressionString(S("xh.FF+αpi" + suffix));
+    testResult &= *expression->getCanonicalExpressionString() == *S("x*h.FF+α*pi" + suffix);
+    TestCommonTools::consolePrintTestSynEnd(syntax, true, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testSyn0428", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string testDescr = "Short grammar validation preserves diagnostics and local definitions";
+    TestCommonTools::consolePrintTestSynStart(428, testDescr);
+    ExpressionPtr expression = new_Expression("2*(a+1)");
+    testResult = expression->checkLexSyntax();
+    testResult &= !new_Expression("2*(a+1)")->checkSyntax();
+    ExpressionPtr defined = new_Expression("2*(a+1)", new_Argument("a", 4));
+    testResult &= defined->checkSyntax() && defined->calculate() == 10;
+    expression->setExpressionString("2+3)");
+    testResult &= !expression->checkLexSyntax() && StringUtils::contains(expression->getErrorMessage(),
+            StringModel::getStringResources()->LEXICAL_ERROR_HAS_BEEN_FOUND);
+    const String errorMessage = *expression->getErrorMessage();
+    expression->setExpressionString("2+3)");
+    testResult &= !expression->checkLexSyntax() && errorMessage == *expression->getErrorMessage();
+    expression->setExpressionString("2*(a+1)");
+    testResult &= expression->checkLexSyntax();
+    expression->setExpressionString("2+@");
+    testResult &= !expression->checkLexSyntax();
+    expression->setExpressionString("3*4%");
+    testResult &= expression->checkLexSyntax();
+    expression->setExpressionString("2*(a+1)");
+    testResult &= expression->checkLexSyntax();
+
+    ExpressionPtr cleaning = new_Expression("2+");
+    cleaning->enableAttemptToFixExpStrMode();
+    testResult &= cleaning->checkLexSyntax();
+    cleaning->disableAttemptToFixExpStrMode();
+    testResult &= !cleaning->checkLexSyntax();
+    FunctionPtr function = new_Function("g(x)=x+3)");
+    ExpressionPtr nested = new_Expression("g(2)+g(3)", function);
+    testResult &= !nested->checkSyntax() && !nested->checkSyntax();
+
+    string longLiteral = "1" + string(255, '0');
+    expression->setExpressionString(longLiteral.substr(1));
+    testResult &= expression->checkLexSyntax();
+    expression->setExpressionString(longLiteral);
+    bool syntax = expression->checkLexSyntax();
+    testResult &= syntax;
+    TestCommonTools::consolePrintTestSynEnd(syntax, true, testResult, expression);
+    REQUIRE(testResult);
+}
+
 static void addSyntaxCorpusDefinitions(const ExpressionPtr &e) {
     e->addDefinitions(new_Argument("_x", 2), new_Argument("alpha_2", 3), new_Argument("rate2", 4),
             new_Constant("Offset2", 5), new_Function("mix_2(a,b)=a+2*b"),

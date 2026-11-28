@@ -13313,6 +13313,382 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0459() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Bell row boundaries and cancellation";
+        TestCommonTools.consolePrintTestApiStart(459, testDescr);
+        testResult = MathFunctions.bellNumber(0) == 1 && MathFunctions.bellNumber(2) == 2
+                && MathFunctions.bellNumber(25) == 4638590332229999353.0
+                && MathFunctions.bellNumber(26) == 4.963124652361876e19
+                && Double.IsNaN(MathFunctions.bellNumber(46341));
+        int cancelId = mXparser.acquireCancellationTokenId();
+        try {
+            mXparser.cancelCalculation(cancelId);
+            testResult &= Double.IsNaN(MathFunctions.bellNumberWithCancel(26, cancelId));
+            testResult &= MathFunctions.bellNumberWithCancel(1, cancelId) == 1;
+        } finally {
+            mXparser.releaseCancellationTokenId(cancelId);
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0460() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Median sorts values in place and public sort retains the permutation";
+        TestCommonTools.consolePrintTestApiStart(460, testDescr);
+        double[] values = {9, 2, 7, 2, -1};
+        testResult = Statistics.median(values) == 2
+                && values[0] == -1 && values[1] == 2 && values[2] == 2 && values[3] == 7 && values[4] == 9;
+        double[] ordered = {9, 2, 7};
+        int[] permutation = NumberTheory.sortAsc(ordered);
+        testResult &= permutation[0] == 1 && permutation[1] == 2 && permutation[2] == 0;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0461() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Exact binary relations preserve special values and epsilon mode remains available";
+        TestCommonTools.consolePrintTestApiStart(461, testDescr);
+        mXparser.setExactComparison();
+        double next = 1.0000000000000002;
+        testResult = BinaryRelations.eq(1, next) == 0 && BinaryRelations.neq(1, next) == 1
+                && BinaryRelations.lt(1, next) == 1 && BinaryRelations.gt(1, next) == 0
+                && BinaryRelations.leq(1, next) == 1 && BinaryRelations.geq(1, next) == 0
+                && BinaryRelations.eq(-0.0, 0.0) == 1
+                && BinaryRelations.eq(Double.PositiveInfinity, Double.PositiveInfinity) == 1
+                && Double.IsNaN(BinaryRelations.lt(Double.NaN, 1));
+        mXparser.setEpsilonComparison();
+        testResult &= BinaryRelations.eq(1, next) == 1 && BinaryRelations.lt(1, next) == 0;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0462() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Distinct count matches the public groups and their in-place ordering";
+        TestCommonTools.consolePrintTestApiStart(462, testDescr);
+        double epsilon = mXparser.getEpsilon();
+        double[] values = {3, 1 + 1.5 * epsilon, 1, 1 + 0.75 * epsilon, 3, -0.0, 0.0};
+        testResult = true;
+        for (int mode = 0; mode < 2; mode++) {
+            if (mode == 0) mXparser.setEpsilonComparison();
+            else mXparser.setExactComparison();
+            double[] grouped = (double[])values.Clone();
+            double[] counted = (double[])values.Clone();
+            int expected = NumberTheory.getDistValues(grouped, false).GetLength(0);
+            testResult &= NumberTheory.numberOfDistValues(counted) == expected;
+            for (int i = 0; i < grouped.Length; i++)
+                testResult &= BitConverter.DoubleToInt64Bits(grouped[i]) == BitConverter.DoubleToInt64Bits(counted[i]);
+        }
+        mXparser.setEpsilonComparison();
+        testResult &= Double.IsNaN(NumberTheory.numberOfDistValues(Double.NaN, 1));
+        int cancelId = mXparser.acquireCancellationTokenId();
+        try {
+            mXparser.cancelCalculation(cancelId);
+            testResult &= Double.IsNaN(NumberTheory.numberOfDistValuesWithCancel(values, cancelId));
+        } finally {
+            mXparser.releaseCancellationTokenId(cancelId);
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0463() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Definition headers preserve names, parameter order and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(463, testDescr);
+        String[] definitions = {"f(x,y)=x+2*y+offset", "f(x, y) = x+2*y+offset", " f ( x , y ) = x+2*y+offset ", "f(α,β)=α+2*β+offset", "f(x1,_y)=x1+2*_y+offset"};
+        testResult = true;
+        foreach (String definition in definitions) {
+            Function f = new Function(definition, new Constant("offset", 4));
+            testResult &= f.getFunctionName().Equals("f") && f.getParametersNumber() == 2
+                    && f.checkSyntax() && f.calculate(3, 7) == 21;
+        }
+        Function renamed = new Function("f(x,y)=x+2*y");
+        renamed.setFunction("g(a,b)=a+2*b");
+        testResult &= renamed.getFunctionName().Equals("g") && renamed.checkSyntax() && renamed.calculate(3, 7) == 17;
+        Function broken = new Function("f(x,,y)=x+y");
+        testResult &= !broken.checkSyntax() && broken.getErrorMessage().Length != 0;
+        Argument argument = new Argument("value_1=2+3");
+        Constant constant = new Constant("bias_1=2+3");
+        Constant unit = new Constant("[bias]=2+3");
+        testResult &= argument.getArgumentName().Equals("value_1") && argument.getArgumentValue() == 5;
+        testResult &= constant.getConstantName().Equals("bias_1") && constant.getConstantValue() == 5;
+        testResult &= unit.getConstantName().Equals("[bias]") && unit.getConstantValue() == 5;
+        RecursiveArgument recursive = new RecursiveArgument("rec(n)=rec(n-1)+n");
+        recursive.addBaseCase(0, 0);
+        testResult &= recursive.getArgumentName().Equals("rec") && recursive.checkSyntax() && recursive.getArgumentValue(4) == 10;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0464() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "A shared dependency invalidates both paths through a diamond";
+        TestCommonTools.consolePrintTestApiStart(464, testDescr);
+        Constant shared = new Constant("sharedValue", 2);
+        Function left = new Function("left(x)=x+sharedValue", shared);
+        Function right = new Function("right(x)=x*sharedValue", shared);
+        Expression e = new Expression("left(3)+right(4)", left, right);
+        bool testResult = e.calculate() == 13 && e.getSyntaxStatus();
+        shared.setConstantValue(3);
+        testResult &= e.getSyntaxStatus() && e.calculate() == 18;
+        shared.setConstantName("renamedValue");
+        testResult &= !e.getSyntaxStatus() && Double.IsNaN(e.calculate());
+        shared.setConstantName("sharedValue");
+        testResult &= e.calculate() == 18 && e.getSyntaxStatus();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0466() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Canonical integer powers and exact quotients preserve edge cases";
+        TestCommonTools.consolePrintTestApiStart(466, testDescr);
+        mXparser.enableCanonicalRounding();
+        bool testResult = MathFunctions.power(-3, 2) == 9
+                && MathFunctions.power(-3, 3) == -27 && MathFunctions.power(3, 4) == 81
+                && MathFunctions.power(16777216, 2) == 281474976710656.0
+                && MathFunctions.power(-65536, 3) == -281474976710656.0
+                && MathFunctions.power(4096, 4) == 281474976710656.0
+                && MathFunctions.power(0.5, 3) == 0.125 && MathFunctions.power(2, -3) == 0.125
+                && BitConverter.DoubleToInt64Bits(MathFunctions.power(-0.0, 3)) == BitConverter.DoubleToInt64Bits(-0.0)
+                && MathFunctions.div(-20, 4) == -5 && MathFunctions.div(67108864, 2) == 33554432
+                && MathFunctions.div(21, 4) == 5.25 && Double.IsNaN(MathFunctions.div(1, 0));
+        mXparser.disableCanonicalRounding();
+        testResult &= BitConverter.DoubleToInt64Bits(MathFunctions.div(-0.0, 4)) == BitConverter.DoubleToInt64Bits(-0.0)
+                && MathFunctions.power(-3, 3) == -27;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0467() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Syntax validation keeps the first ordinal duplicate after a keyword change";
+        TestCommonTools.consolePrintTestApiStart(467, testDescr);
+        bool testResult = new Expression("1+2").checkSyntax() && new Expression("sin(1)").checkSyntax();
+        try {
+            mXparser.modifyBuiltinToken("sin", "cos");
+            mXparser.modifyBuiltinToken("tan", "abs");
+            Expression expression = new Expression("1+2");
+            testResult &= !expression.checkSyntax() && expression.getErrorMessage().Contains("'abs'");
+        } finally {
+            mXparser.unmodifyAllBuiltinTokens();
+        }
+        testResult &= new Expression("sin(1)").checkSyntax();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0468() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Trigonometry uses the first live special interval and its inclusive boundaries";
+        TestCommonTools.consolePrintTestApiStart(468, testDescr);
+        mXparser.enableSpecialCases();
+        SpecialValueTrigonometric[] values = SpecialValueTrigonometric.valuesListTrig;
+        SpecialValueTrigonometric previousFirst = values[0];
+        SpecialValueTrigonometric previousSecond = values[1];
+        // Keep the fixtures outside the domains that populate the inverse tables.
+        SpecialValueTrigonometric first = new SpecialValueTrigonometric(32, 123, 0, 0, 0, 0, 0);
+        SpecialValueTrigonometric second = new SpecialValueTrigonometric(32, 456, 0, 0, 0, 0, 0);
+        bool testResult;
+        try {
+            first.xradFrom = second.xradFrom = 100;
+            first.xradTo = second.xradTo = 101;
+            values[0] = first;
+            values[1] = second;
+            testResult = SpecialValueTrigonometric.getSpecialValueTrigonometric(100) == first
+                    && SpecialValueTrigonometric.getSpecialValueTrigonometric(101) == first
+                    && MathFunctions.sin(100) == 123;
+            first.xradFrom = 100.5;
+            testResult &= MathFunctions.sin(100) == 456;
+            mXparser.disableSpecialCases();
+            testResult &= MathFunctions.sin(100) == Math.Sin(100);
+        } finally {
+            values[0] = previousFirst;
+            values[1] = previousSecond;
+            mXparser.enableSpecialCases();
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0469() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "ULP rounding preserves exact nonzero integers and rounds fractions";
+        TestCommonTools.consolePrintTestApiStart(469, testDescr);
+        mXparser.enableUlpRounding();
+        Argument x = new Argument("x", 17);
+        Argument y = new Argument("y", 7);
+        Expression expression = new Expression("x+3*y", x, y);
+        bool testResult = expression.calculate() == 38
+                && MathFunctions.roundWithCancel(-67108864, 8, 0) == -67108864
+                && MathFunctions.roundWithCancel(67108865, 0, 0) == 67108865
+                && MathFunctions.roundWithCancel(-1.125, 2, 0) == -1.13;
+        x.setArgumentValue(-25);
+        testResult &= expression.calculate() == -4;
+        mXparser.disableUlpRounding();
+        testResult &= expression.calculate() == -4;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0470() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Mode keeps frequency ties, input ordering and the custom epsilon path";
+        TestCommonTools.consolePrintTestApiStart(470, testDescr);
+        double[] ties = {5, 3, 3, 5};
+        bool testResult = Statistics.mode(ties) == 5 && ties[0] == 3 && ties[1] == 3
+                && ties[2] == 5 && ties[3] == 5 && Statistics.mode(2, 1, 3) == 2;
+        mXparser.setEpsilonComparison();
+        mXparser.setEpsilon(1.5);
+        try {
+            double[] values = {8, 4, 5.4, 1, 7.5};
+            double[] reference = (double[])values.Clone();
+            double expected = NumberTheory.getDistValues(reference, true)[0, 0];
+            testResult &= Statistics.mode(values) == expected && System.Linq.Enumerable.SequenceEqual(values, reference);
+        } finally {
+            mXparser.setDefaultEpsilon();
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0471() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Lazy conditions preserve nested branch order across repeated calculations";
+        TestCommonTools.consolePrintTestApiStart(471, testDescr);
+        Argument x = new Argument("x", 3);
+        Expression expression = new Expression("if(x>0,iff(x>2,x+4,x>0,x-4),2*x)", x);
+        bool testResult = expression.calculate() == 7;
+        x.setArgumentValue(1);
+        testResult &= expression.calculate() == -3;
+        x.setArgumentValue(-2);
+        testResult &= expression.calculate(new CalcStepsRegister()) == -4;
+        expression.setExpressionString("iff(x>0,x^2,x<0,if(x<-1,5,9))");
+        testResult &= expression.calculate() == 5;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0472() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Canonical rounding preserves short and high-precision fractions";
+        TestCommonTools.consolePrintTestApiStart(472, testDescr);
+        mXparser.enableCanonicalRounding();
+        mXparser.disableUlpRounding();
+        mXparser.disableAlmostIntRounding();
+        Argument x = new Argument("x", 0.25);
+        Argument y = new Argument("y", -0.125);
+        Expression expression = new Expression("x+y", x, y);
+        bool testResult = expression.calculate() == 0.125
+                && MathFunctions.plus(0.25, 0.5) == 0.75
+                && MathFunctions.minus(-2.75, -0.5) == -2.25
+                && MathFunctions.multiply(-1.25, 0.75) == -0.9375
+                && MathFunctions.lengthRound(0.0009765625) == 0.0009765625
+                && MathFunctions.fractionalPartLength(0.0009765625) == 10
+                && MathFunctions.fractionalPartLength(0.12345678912345) >= 11
+                && MathFunctions.lengthRound(0.12345678912345) == 0.12345678912345
+                && BitConverter.DoubleToInt64Bits(MathFunctions.lengthRound(-0.0)) == BitConverter.DoubleToInt64Bits(-0.0);
+        x.setArgumentValue(-1024.125);
+        y.setArgumentValue(0.25);
+        testResult &= expression.calculate() == -1023.875;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+        [TestMethod]
+        public void testApi0473() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Decimal digit counts preserve strict powers-of-ten boundaries";
+            TestCommonTools.consolePrintTestApiStart(473, testDescr);
+            int[] fractionalPlaces = {1, 2, 10, 16, 20, 49, 50, 100, 200, 308, 322};
+            double[] fractionalThresholds = {1e-1, 1e-2, 1e-10, 1e-16, 1e-20, 1e-49, 1e-50, 1e-100, 1e-200, 1e-308, 1e-322};
+            bool testResult = MathFunctions.decimalDigitsBefore(-0.0) == 322
+                    && MathFunctions.decimalDigitsBefore(Double.Epsilon) == 322
+                    && MathFunctions.decimalDigitsBefore(Double.NaN) == -1
+                    && MathFunctions.decimalDigitsBefore(Double.NegativeInfinity) == -1
+                    && NumberTheory.numberOfDigits(-0.0) == 1
+                    && Double.IsNaN(NumberTheory.numberOfDigits(Double.NaN))
+                    && NumberTheory.numberOfDigits(Double.NegativeInfinity) == Double.PositiveInfinity;
+            for (int i = 0; i < fractionalPlaces.Length; i++) {
+                double threshold = fractionalThresholds[i];
+                int places = fractionalPlaces[i];
+                testResult &= MathFunctions.decimalDigitsBefore(BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(threshold) - 1)) == places
+                        && MathFunctions.decimalDigitsBefore(-threshold) == places - 1
+                        && MathFunctions.decimalDigitsBefore(BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(threshold) + 1)) == places - 1;
+            }
+            int[] integerPlaces = {1, 2, 10, 16, 20, 49, 50, 100, 200, 308};
+            double[] integerThresholds = {1e1, 1e2, 1e10, 1e16, 1e20, 1e49, 1e50, 1e100, 1e200, 1e308};
+            for (int i = 0; i < integerPlaces.Length; i++) {
+                double threshold = integerThresholds[i];
+                int places = integerPlaces[i];
+                testResult &= NumberTheory.numberOfDigits(BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(threshold) - 1)) == places
+                        && NumberTheory.numberOfDigits(-threshold) == places + 1
+                        && NumberTheory.numberOfDigits(BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(threshold) + 1)) == places + 1;
+            }
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testApi0474() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Textual integer argument definitions preserve the trial calculation contract";
+            TestCommonTools.consolePrintTestApiStart(474, testDescr);
+            Argument literal = new Argument("x=000000005");
+            Argument dependent = new Argument("y=2*x+1", literal);
+            Argument forced = new Argument("z=5", true);
+            bool testResult = literal.getArgumentType() == Argument.FREE_ARGUMENT && literal.getArgumentValue() == 5
+                    && dependent.getArgumentType() == Argument.DEPENDENT_ARGUMENT && dependent.getArgumentValue() == 11
+                    && forced.getArgumentType() == Argument.DEPENDENT_ARGUMENT && forced.getArgumentValue() == 5;
+
+            mXparser.cancelCurrentCalculation();
+            Argument cancelled;
+            try {
+                cancelled = new Argument("x=5");
+            } finally {
+                mXparser.resetCancelCurrentCalculationFlag();
+            }
+            testResult &= cancelled.getArgumentType() == Argument.DEPENDENT_ARGUMENT && cancelled.getArgumentValue() == 5;
+
+            foreach (KeyWord keyword in mXparser.getKeyWords()) {
+                if (!keyword.wordString.Equals("sin")) continue;
+                String original = keyword.wordString;
+                try {
+                    keyword.wordString = "cos";
+                    Argument duplicate = new Argument("x=5");
+                    testResult &= duplicate.getArgumentType() == Argument.DEPENDENT_ARGUMENT
+                            && Double.IsNaN(duplicate.getArgumentValue());
+                } finally {
+                    keyword.wordString = original;
+                }
+                break;
+            }
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
         [TestMethod]
         public void testApi0475() {
             TestCommonTools.testApiSettingsInit();

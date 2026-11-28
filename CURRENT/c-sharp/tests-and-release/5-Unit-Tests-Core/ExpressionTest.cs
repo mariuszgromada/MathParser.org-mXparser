@@ -24154,5 +24154,181 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testExpr1453() {
+        TestCommonTools.testExprSettingsInit();
+        bool testResult = false;
+        String testDescr = "Variadic operands and user function reductions with a remaining suffix";
+        TestCommonTools.consolePrintTestExprStart(1453, testDescr);
+        Function f = new Function("f(a,b,c,d)=a+2*b+3*c+4*d");
+        Expression expression = new Expression("f(1,2,3,4)+med(3,2,1)+gcd(12,18,30)+add(1,2,3,4)", f);
+        double result = expression.calculate();
+        testResult = result == 48 && expression.calculate() == 48;
+        TestCommonTools.consolePrintTestExprEnd(result, 48, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testExpr1454() {
+        TestCommonTools.testExprSettingsInit();
+        bool testResult = false;
+        String testDescr = "IFF keeps the selected branch and the outer suffix";
+        TestCommonTools.consolePrintTestExprStart(1454, testDescr);
+        Argument x = new Argument("x", 1);
+        Argument y = new Argument("y", 1);
+        Argument z = new Argument("z", 1);
+        Expression expression = new Expression("10+iff(x,1+2,y,3+4,z,5+6)+20", x, y, z);
+        testResult = expression.calculate() == 33;
+        x.setArgumentValue(0);
+        testResult &= expression.calculate() == 37;
+        y.setArgumentValue(0);
+        double result = expression.calculate();
+        testResult &= result == 41;
+        z.setArgumentValue(0);
+        testResult &= Double.IsNaN(expression.calculate());
+        TestCommonTools.consolePrintTestExprEnd(result, 41, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testExpr1455() {
+        TestCommonTools.testExprSettingsInit();
+        bool testResult = false;
+        String testDescr = "Conditional evaluation preserves recorded steps after argument changes";
+        TestCommonTools.consolePrintTestExprStart(1455, testDescr);
+        Argument x = new Argument("x", 1);
+        Expression expression = new Expression("if(x,1+2,3+4)+5", x);
+        CalcStepsRegister first = new CalcStepsRegister();
+        testResult = expression.calculate(first) == 8 && first.calcStepRecords.Count == 5;
+        x.setArgumentValue(0);
+        CalcStepsRegister second = new CalcStepsRegister();
+        testResult &= expression.calculate(second) == 12 && second.calcStepRecords.Count == 5;
+        x.setArgumentValue(1);
+        CalcStepsRegister third = new CalcStepsRegister();
+        double result = expression.calculate(third);
+        testResult &= result == 8 && third.calcStepRecords.Count == first.calcStepRecords.Count;
+        if (testResult)
+            for (int i = 0; i < first.calcStepRecords.Count; i++)
+                testResult &= first.calcStepRecords[i].content.Equals(third.calcStepRecords[i].content);
+        TestCommonTools.consolePrintTestExprEnd(result, 8, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+        [TestMethod]
+        public void testExpr1456() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String testDescr = "Compiled flat addition preserves order, traces and cancellation";
+            TestCommonTools.consolePrintTestExprStart(1456, testDescr);
+            System.Text.StringBuilder specification = new System.Text.StringBuilder("x+9007199254740992-9007199254740992");
+            for (int i = 0; i < 40; i++) specification.Append("+2-2");
+            Argument x = new Argument("x", 2);
+            Expression expression = new Expression(specification.ToString(), x);
+            testResult = expression.calculate() == 2;
+            x.setArgumentValue(1);
+            testResult &= expression.calculate() == 0;
+            x.setArgumentValue(Double.NaN);
+            testResult &= Double.IsNaN(expression.calculate());
+            x.setArgumentValue(2);
+            CalcStepsRegister trace = new CalcStepsRegister();
+            testResult &= expression.calculate(trace) == 2 && trace.calcStepRecords.Count > 80;
+            int cancelId = mXparser.acquireCancellationTokenId();
+            double result;
+            try {
+                mXparser.cancelCalculation(cancelId);
+                testResult &= Double.IsNaN(expression.calculateWithCancel(null, cancelId));
+                mXparser.resetCalculationCancellation(cancelId);
+                result = expression.calculateWithCancel(null, cancelId);
+            } finally {
+                mXparser.releaseCancellationTokenId(cancelId);
+            }
+            testResult &= result == 2;
+            TestCommonTools.consolePrintTestExprEnd(result, 2, testResult, expression);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testExpr1457() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String testDescr = "First nested reduction preserves precedence after formula mutation";
+            TestCommonTools.consolePrintTestExprStart(1457, testDescr);
+            System.Text.StringBuilder specification = new System.Text.StringBuilder("x");
+            for (int i = 0; i < 32; i++) specification.Append("+((2*3+4)*(5-3)+(1+2-4))");
+            Argument x = new Argument("x", 70);
+            Expression expression = new Expression(specification.ToString(), x);
+            testResult = expression.calculate() == 678 && expression.calculate() == 678;
+            expression.setExpressionString(specification.Append("-(-2)^3").ToString());
+            double result = expression.calculate();
+            CalcStepsRegister trace = new CalcStepsRegister();
+            testResult &= result == 686 && expression.calculate(trace) == 686 && trace.calcStepRecords.Count > 100;
+            TestCommonTools.consolePrintTestExprEnd(result, 686, testResult, expression);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testExpr1458() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String testDescr = "Sampled sum and integral preserve values and outer calculation trace";
+            TestCommonTools.consolePrintTestExprStart(1458, testDescr);
+            Argument x = new Argument("x", 2);
+            Argument i = new Argument("i", 99);
+            Expression expression = new Expression("sum(i,1,16,i*x)+int(t,t,0,1)+i", x, i);
+            testResult = expression.calculate() == 371.5 && i.getArgumentValue() == 99;
+            x.setArgumentValue(3);
+            CalcStepsRegister trace = new CalcStepsRegister();
+            double result = expression.calculate(trace);
+            testResult &= result == 507.5 && i.getArgumentValue() == 99 && trace.calcStepRecords.Count != 0
+                    && trace.result == result && trace.computingTime == expression.getComputingTime();
+            int cancelId = mXparser.acquireCancellationTokenId();
+            try {
+                mXparser.cancelCalculation(cancelId);
+                testResult &= Double.IsNaN(expression.calculateWithCancel(null, cancelId));
+                mXparser.resetCalculationCancellation(cancelId);
+                testResult &= expression.calculateWithCancel(null, cancelId) == result && i.getArgumentValue() == 99;
+            } finally {
+                mXparser.releaseCancellationTokenId(cancelId);
+            }
+            TestCommonTools.consolePrintTestExprEnd(result, 507.5, testResult, expression);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testExpr1459() {
+            TestCommonTools.testExprSettingsInit();
+            String testDescr = "Canonical ranged sum and product preserve exact and fractional results";
+            TestCommonTools.consolePrintTestExprStart(1459, testDescr);
+            mXparser.setUlpRounding(false);
+            String[] inputs = {"sum(i,1,10000,i)", "sum(i,1,3,0.1)", "sum(i,4,1,if(i>1,i,0.125),-1)",
+                    "sum(i,1,137,67108864)", "prod(i,1,6,i)", "prod(i,1,3,if(i<3,-2,0.125))",
+                    "prod(i,1,3,if(i<3,67108864,2))", "prod(i,1,3,if(i<3,-2,0))"};
+            double[] expected = {50005000, 0.3, 9.125, 9193914368.0, 720, 0.5, 9007199254740992.0, 0};
+            bool testResult = true;
+            Expression expression = new Expression();
+            for (int i = 0; i < inputs.Length; i++) {
+                expression.setExpressionString(inputs[i]);
+                testResult &= expression.calculate() == expected[i];
+            }
+            expression.setExpressionString("prod(i,1,3,if(i<3,-2,[NaN]))");
+            testResult &= Double.IsNaN(expression.calculate());
+            Argument index = new Argument("i", 0);
+            Expression fractional = new Expression("0.1", index);
+            Expression mixed = new Expression("if(i<4,i,0.1)", index);
+            testResult &= NumberTheory.sigmaSummation(fractional, index, 1, 3, 1) == 0.3;
+            testResult &= NumberTheory.sigmaSummation(mixed, index, 1, 5, 1) == 6.2;
+            testResult &= NumberTheory.piProduct(mixed, index, 1, 5, 1) == 0.06;
+            mXparser.setCanonicalRounding(false);
+            testResult &= NumberTheory.sigmaSummation(fractional, index, 1, 3, 1) != 0.3;
+            testResult &= NumberTheory.sigmaSummation(mixed, index, 1, 5, 1) != 6.2;
+            testResult &= NumberTheory.piProduct(mixed, index, 1, 5, 1) != 0.06;
+            expression.setExpressionString("sum(i,1,3,0.1)");
+            double result = expression.calculate();
+            mXparser.setCanonicalRounding(true);
+            mXparser.setUlpRounding(true);
+            testResult &= result == 0.30000000000000004;
+            TestCommonTools.consolePrintTestExprEnd(result, 0.30000000000000004, testResult, expression);
+            Assert.IsTrue(testResult);
+        }
 }
 }

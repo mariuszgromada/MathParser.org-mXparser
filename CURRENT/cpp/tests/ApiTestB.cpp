@@ -298,6 +298,8 @@
 #include <cmath>
 
 #include "ApiTestTools.hpp"
+#include <cstdint>
+#include <cstring>
 
 using namespace org::mariuszgromada::math::mxparser;
 using namespace org::mariuszgromada::math::mxparser::mathcollection;
@@ -9513,6 +9515,439 @@ TEST_CASE("testApi0458", "[API]") {
     testResult &= unicodeArgument && errorToken && knownTokens;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0459", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    string testDescr = "Bell row boundaries and cancellation";
+    TestCommonTools::consolePrintTestApiStart(459, testDescr);
+    testResult = MathFunctions::bellNumber(0) == 1 && MathFunctions::bellNumber(2) == 2
+            && MathFunctions::bellNumber(25) == 4638590332229999353.0
+            && MathFunctions::bellNumber(26) == 4.963124652361876e19
+            && Double::isNaN(MathFunctions::bellNumber(46341));
+    {
+        CancelDomain cancel;
+        mXparser::cancelCalculation(cancel.id);
+        testResult &= Double::isNaN(MathFunctions::bellNumberWithCancel(26, cancel.id));
+        testResult &= MathFunctions::bellNumberWithCancel(1, cancel.id) == 1;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0460", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    string testDescr = "Median sorts values in place and public sort retains the permutation";
+    TestCommonTools::consolePrintTestApiStart(460, testDescr);
+    ArrayPtr<double> values = std::make_shared<Array<double>>(std::initializer_list<double>{9, 2, 7, 2, -1});
+    testResult = Statistics::median(values) == 2
+            && (*values)(0) == -1 && (*values)(1) == 2 && (*values)(2) == 2 && (*values)(3) == 7 && (*values)(4) == 9;
+    ArrayPtr<double> ordered = std::make_shared<Array<double>>(std::initializer_list<double>{9, 2, 7});
+    ArrayPtr<int> permutation = NumberTheory::sortAsc(ordered);
+    testResult &= (*permutation)(0) == 1 && (*permutation)(1) == 2 && (*permutation)(2) == 0;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0461", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    string testDescr = "Exact binary relations preserve special values and epsilon mode remains available";
+    TestCommonTools::consolePrintTestApiStart(461, testDescr);
+    mXparser::setExactComparison();
+    double next = 1.0000000000000002;
+    testResult = BinaryRelations::eq(1, next) == 0 && BinaryRelations::neq(1, next) == 1
+            && BinaryRelations::lt(1, next) == 1 && BinaryRelations::gt(1, next) == 0
+            && BinaryRelations::leq(1, next) == 1 && BinaryRelations::geq(1, next) == 0
+            && BinaryRelations::eq(-0.0, 0.0) == 1
+            && BinaryRelations::eq(Double::POSITIVE_INFINITY, Double::POSITIVE_INFINITY) == 1
+            && Double::isNaN(BinaryRelations::lt(Double::NaN, 1));
+    mXparser::setEpsilonComparison();
+    testResult &= BinaryRelations::eq(1, next) == 1 && BinaryRelations::lt(1, next) == 0;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0462", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    string testDescr = "Distinct count matches the public groups and their in-place ordering";
+    TestCommonTools::consolePrintTestApiStart(462, testDescr);
+    double epsilon = mXparser::getEpsilon();
+    std::initializer_list<double> values = {3, 1 + 1.5 * epsilon, 1, 1 + 0.75 * epsilon, 3, -0.0, 0.0};
+    testResult = true;
+    for (int mode = 0; mode < 2; mode++) {
+        if (mode == 0) mXparser::setEpsilonComparison();
+        else mXparser::setExactComparison();
+        ArrayPtr<double> grouped = cancelArray<double>(values);
+        ArrayPtr<double> counted = cancelArray<double>(values);
+        int expected = NumberTheory::getDistValues(grouped, false)->rows;
+        testResult &= NumberTheory::numberOfDistValues(counted) == expected;
+        for (int i = 0; i < grouped->length; i++)
+            testResult &= (*grouped)(i) == (*counted)(i) && std::signbit((*grouped)(i)) == std::signbit((*counted)(i));
+    }
+    mXparser::setEpsilonComparison();
+    const ArrayPtr<double> nanValues = cancelArray<double>({Double::NaN, 1});
+    testResult &= Double::isNaN(NumberTheory::numberOfDistValues(nanValues));
+    {
+        CancelDomain domain;
+        mXparser::cancelCalculation(domain.id);
+        testResult &= Double::isNaN(NumberTheory::numberOfDistValuesWithCancel(cancelArray<double>(values), domain.id));
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0463", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Definition headers preserve names, parameter order and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(463, testDescr);
+    const char *definitions[] = {"f(x,y)=x+2*y+offset", "f(x, y) = x+2*y+offset", " f ( x , y ) = x+2*y+offset ", "f(α,β)=α+2*β+offset", "f(x1,_y)=x1+2*_y+offset"};
+    testResult = true;
+    for (const char *definition : definitions) {
+        FunctionPtr f = new_Function(definition, new_Constant("offset", 4));
+        testResult &= *f->getFunctionName() == UTF("f") && f->getParametersNumber() == 2
+                && f->checkSyntax() && f->calculate(3.0, 7.0) == 21;
+    }
+    FunctionPtr renamed = new_Function("f(x,y)=x+2*y");
+    renamed->setFunction(S("g(a,b)=a+2*b"));
+    testResult &= *renamed->getFunctionName() == UTF("g") && renamed->checkSyntax() && renamed->calculate(3.0, 7.0) == 17;
+    FunctionPtr broken = new_Function("f(x,,y)=x+y");
+    testResult &= !broken->checkSyntax() && !broken->getErrorMessage()->empty();
+    ArgumentPtr argument = new_Argument("value_1=2+3");
+    ConstantPtr constant = new_Constant("bias_1=2+3");
+    ConstantPtr unit = new_Constant("[bias]=2+3");
+    testResult &= *argument->getArgumentName() == UTF("value_1") && argument->getArgumentValue() == 5;
+    testResult &= *constant->getConstantName() == UTF("bias_1") && constant->getConstantValue() == 5;
+    testResult &= *unit->getConstantName() == UTF("[bias]") && unit->getConstantValue() == 5;
+    RecursiveArgumentPtr recursive = new_RecursiveArgument("rec(n)=rec(n-1)+n");
+    recursive->addBaseCase(0, 0);
+    testResult &= *recursive->getArgumentName() == UTF("rec") && recursive->checkSyntax() && recursive->getArgumentValue(4) == 10;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0464", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "A shared dependency invalidates both paths through a diamond";
+    TestCommonTools::consolePrintTestApiStart(464, testDescr);
+    ConstantPtr shared = new_Constant("sharedValue", 2);
+    FunctionPtr left = new_Function("left(x)=x+sharedValue", shared);
+    FunctionPtr right = new_Function("right(x)=x*sharedValue", shared);
+    ExpressionPtr e = new_Expression("left(3)+right(4)", left, right);
+    bool testResult = e->calculate() == 13 && e->getSyntaxStatus();
+    shared->setConstantValue(3);
+    testResult &= e->getSyntaxStatus() && e->calculate() == 18;
+    shared->setConstantName("renamedValue");
+    testResult &= !e->getSyntaxStatus() && Double::isNaN(e->calculate());
+    shared->setConstantName("sharedValue");
+    testResult &= e->calculate() == 18 && e->getSyntaxStatus();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0465", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Numeric tokens retain decimal stream conversion bits in the native tokenizer";
+    TestCommonTools::consolePrintTestApiStart(465, testDescr);
+    const char *inputs[] = {"0", "-0", "(+00)", "-999999999999999", "1000000000000000", "9007199254740993",
+                            "000000000000001", "0.1", "-2.5e-10", "1e308", "2x+003", "x*-0"};
+    bool testResult = true;
+    ArgumentPtr x = new_Argument("x", 2.0);
+    for (const char *input : inputs) {
+        bool found = false;
+        ExpressionPtr e = new_Expression(input, x);
+        ListPtr<TokenPtr> tokens = e->getCopyOfInitialTokens();
+        for (const TokenPtr &token : *tokens) {
+            if (token->tokenTypeId != ParserSymbol::NUMBER_TYPE_ID) continue;
+            double expected = Double::parseDouble(token->tokenStr);
+            std::uint64_t expectedBits = 0, actualBits = 0;
+            std::memcpy(&expectedBits, &expected, sizeof(expected));
+            std::memcpy(&actualBits, &token->tokenValue, sizeof(token->tokenValue));
+            testResult &= expectedBits == actualBits;
+            found = true;
+        }
+        testResult &= found;
+    }
+    {
+        struct OffsetNumberFacet : std::num_get<Char> {
+            iter_type do_get(iter_type begin, iter_type end, std::ios_base &stream,
+                             std::ios_base::iostate &state, double &value) const override {
+                iter_type current = std::num_get<Char>::do_get(begin, end, stream, state, value);
+                value += 1000;
+                return current;
+            }
+        };
+        struct RestoreLocale {
+            LocalePtr original = SystemUtils::classicLocale;
+            std::locale value = *original;
+            ~RestoreLocale() {
+                *original = value;
+                SystemUtils::classicLocale = original;
+            }
+        } restore;
+        std::locale custom(std::locale::classic(), new OffsetNumberFacet);
+        SystemUtils::classicLocale = std::make_shared<std::locale>(custom);
+        ListPtr<TokenPtr> replacement = new_Expression("17")->getCopyOfInitialTokens();
+        testResult &= replacement->size() == 1 && replacement->getRef(0)->tokenValue == 1017;
+        SystemUtils::classicLocale = restore.original;
+        *SystemUtils::classicLocale = custom;
+        ListPtr<TokenPtr> edited = new_Expression("17")->getCopyOfInitialTokens();
+        testResult &= edited->size() == 1 && edited->getRef(0)->tokenValue == 1017;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0466", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Canonical integer powers and exact quotients preserve edge cases";
+    TestCommonTools::consolePrintTestApiStart(466, testDescr);
+    mXparser::enableCanonicalRounding();
+    bool testResult = MathFunctions::power(-3, 2) == 9
+            && MathFunctions::power(-3, 3) == -27 && MathFunctions::power(3, 4) == 81
+            && MathFunctions::power(16777216, 2) == 281474976710656.0
+            && MathFunctions::power(-65536, 3) == -281474976710656.0
+            && MathFunctions::power(4096, 4) == 281474976710656.0
+            && MathFunctions::power(0.5, 3) == 0.125 && MathFunctions::power(2, -3) == 0.125
+            && MathFunctions::power(-0.0, 3) == 0 && std::signbit(MathFunctions::power(-0.0, 3))
+            && MathFunctions::div(-20, 4) == -5 && MathFunctions::div(67108864, 2) == 33554432
+            && MathFunctions::div(21, 4) == 5.25 && Double::isNaN(MathFunctions::div(1, 0));
+    mXparser::disableCanonicalRounding();
+    testResult &= MathFunctions::div(-0.0, 4) == 0 && std::signbit(MathFunctions::div(-0.0, 4))
+            && MathFunctions::power(-3, 3) == -27;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0467", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Syntax validation keeps the first ordinal duplicate after a keyword change";
+    TestCommonTools::consolePrintTestApiStart(467, testDescr);
+    bool testResult = new_Expression("1+2")->checkSyntax() && new_Expression("sin(1)")->checkSyntax();
+    {
+        struct RestoreKeywords {
+            ~RestoreKeywords() { mXparser::unmodifyAllBuiltinTokens(); }
+        } restore;
+        mXparser::modifyBuiltinToken("sin", "cos");
+        mXparser::modifyBuiltinToken("tan", "abs");
+        ExpressionPtr expression = new_Expression("1+2");
+        testResult &= !expression->checkSyntax() && expression->getErrorMessage()->find(UTF("'abs'")) != String::npos;
+    }
+    testResult &= new_Expression("sin(1)")->checkSyntax();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0468", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Trigonometry uses the first live special interval and its inclusive boundaries";
+    TestCommonTools::consolePrintTestApiStart(468, testDescr);
+    mXparser::enableSpecialCases();
+    auto &values = SpecialValueTrigonometric::valuesListTrig;
+    // Keep the fixtures outside the domains that populate the inverse tables.
+    auto first = new_SpecialValueTrigonometric(32, 123, 0, 0, 0, 0, 0);
+    auto second = new_SpecialValueTrigonometric(32, 456, 0, 0, 0, 0, 0);
+    bool testResult;
+    {
+        struct RestoreIntervals {
+            SpecialValueTrigonometricPtr previousFirst = SpecialValueTrigonometric::valuesListTrig[0];
+            SpecialValueTrigonometricPtr previousSecond = SpecialValueTrigonometric::valuesListTrig[1];
+            ~RestoreIntervals() {
+                SpecialValueTrigonometric::valuesListTrig[0] = previousFirst;
+                SpecialValueTrigonometric::valuesListTrig[1] = previousSecond;
+                mXparser::enableSpecialCases();
+            }
+        } restore;
+        first->xradFrom = second->xradFrom = 100;
+        first->xradTo = second->xradTo = 101;
+        values[0] = first;
+        values[1] = second;
+        testResult = SpecialValueTrigonometric::getSpecialValueTrigonometric(100) == first
+                && SpecialValueTrigonometric::getSpecialValueTrigonometric(101) == first
+                && MathFunctions::sin(100) == 123;
+        first->xradFrom = 100.5;
+        testResult &= MathFunctions::sin(100) == 456;
+        mXparser::disableSpecialCases();
+        volatile double ordinaryAngle = 100;
+        testResult &= MathFunctions::sin(100) == std::sin(ordinaryAngle);
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0469", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "ULP rounding preserves exact nonzero integers and rounds fractions";
+    TestCommonTools::consolePrintTestApiStart(469, testDescr);
+    mXparser::enableUlpRounding();
+    ArgumentPtr x = new_Argument("x", 17);
+    ArgumentPtr y = new_Argument("y", 7);
+    ExpressionPtr expression = new_Expression("x+3*y", x, y);
+    bool testResult = expression->calculate() == 38
+            && MathFunctions::roundWithCancel(-67108864, 8, 0) == -67108864
+            && MathFunctions::roundWithCancel(67108865, 0, 0) == 67108865
+            && MathFunctions::roundWithCancel(-1.125, 2, 0) == -1.13;
+    x->setArgumentValue(-25);
+    testResult &= expression->calculate() == -4;
+    mXparser::disableUlpRounding();
+    testResult &= expression->calculate() == -4;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0470", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Mode keeps frequency ties, input ordering and the custom epsilon path";
+    TestCommonTools::consolePrintTestApiStart(470, testDescr);
+    ArrayPtr<double> ties = new_double(4);
+    (*ties)(0) = 5;
+    (*ties)(1) = 3;
+    (*ties)(2) = 3;
+    (*ties)(3) = 5;
+    ArrayPtr<double> three = new_double(3);
+    (*three)(0) = 2;
+    (*three)(1) = 1;
+    (*three)(2) = 3;
+    bool testResult = Statistics::mode(ties) == 5 && (*ties)(0) == 3 && (*ties)(1) == 3
+            && (*ties)(2) == 5 && (*ties)(3) == 5 && Statistics::mode(three) == 2;
+    mXparser::setEpsilonComparison();
+    mXparser::setEpsilon(1.5);
+    {
+        struct ResetEpsilon {
+            ~ResetEpsilon() { mXparser::setDefaultEpsilon(); }
+        } reset;
+        const double input[] = {8, 4, 5.4, 1, 7.5};
+        ArrayPtr<double> values = new_double(5);
+        ArrayPtr<double> reference = new_double(5);
+        for (int i = 0; i < 5; i++) (*values)(i) = (*reference)(i) = input[i];
+        double expected = (*NumberTheory::getDistValues(reference, true))(0, 0);
+        testResult &= Statistics::mode(values) == expected;
+        for (int i = 0; i < 5; i++) testResult &= (*values)(i) == (*reference)(i);
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0471", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Lazy conditions preserve nested branch order across repeated calculations";
+    TestCommonTools::consolePrintTestApiStart(471, testDescr);
+    ArgumentPtr x = new_Argument("x", 3);
+    ExpressionPtr expression = new_Expression("if(x>0,iff(x>2,x+4,x>0,x-4),2*x)", x);
+    bool testResult = expression->calculate() == 7;
+    x->setArgumentValue(1);
+    testResult &= expression->calculate() == -3;
+    x->setArgumentValue(-2);
+    testResult &= expression->calculate(new_CalcStepsRegister()) == -4;
+    expression->setExpressionString("iff(x>0,x^2,x<0,if(x<-1,5,9))");
+    testResult &= expression->calculate() == 5;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0472", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Canonical rounding preserves short and high-precision fractions";
+    TestCommonTools::consolePrintTestApiStart(472, testDescr);
+    mXparser::enableCanonicalRounding();
+    mXparser::disableUlpRounding();
+    mXparser::disableAlmostIntRounding();
+    ArgumentPtr x = new_Argument("x", 0.25);
+    ArgumentPtr y = new_Argument("y", -0.125);
+    ExpressionPtr expression = new_Expression("x+y", x, y);
+    bool testResult = expression->calculate() == 0.125
+            && MathFunctions::plus(0.25, 0.5) == 0.75
+            && MathFunctions::minus(-2.75, -0.5) == -2.25
+            && MathFunctions::multiply(-1.25, 0.75) == -0.9375
+            && MathFunctions::lengthRound(0.0009765625) == 0.0009765625
+            && MathFunctions::fractionalPartLength(0.0009765625) == 10
+            && MathFunctions::fractionalPartLength(0.12345678912345) >= 11
+            && MathFunctions::lengthRound(0.12345678912345) == 0.12345678912345
+            && MathFunctions::lengthRound(-0.0) == 0.0
+            && std::signbit(MathFunctions::lengthRound(-0.0));
+    x->setArgumentValue(-1024.125);
+    y->setArgumentValue(0.25);
+    testResult &= expression->calculate() == -1023.875;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0473", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Decimal digit counts preserve strict powers-of-ten boundaries";
+    TestCommonTools::consolePrintTestApiStart(473, testDescr);
+    const int fractionalPlaces[] = {1, 2, 10, 16, 20, 49, 50, 100, 200, 308, 322};
+    const double fractionalThresholds[] = {1e-1, 1e-2, 1e-10, 1e-16, 1e-20, 1e-49, 1e-50, 1e-100, 1e-200, 1e-308, 1e-322};
+    bool testResult = MathFunctions::decimalDigitsBefore(-0.0) == 322
+            && MathFunctions::decimalDigitsBefore(std::numeric_limits<double>::denorm_min()) == 322
+            && MathFunctions::decimalDigitsBefore(Double::NaN) == -1
+            && MathFunctions::decimalDigitsBefore(Double::NEGATIVE_INFINITY) == -1
+            && NumberTheory::numberOfDigits(-0.0) == 1
+            && Double::isNaN(NumberTheory::numberOfDigits(Double::NaN))
+            && NumberTheory::numberOfDigits(Double::NEGATIVE_INFINITY) == Double::POSITIVE_INFINITY;
+    for (size_t i = 0; i < std::size(fractionalPlaces); i++) {
+        double threshold = fractionalThresholds[i];
+        int places = fractionalPlaces[i];
+        testResult &= MathFunctions::decimalDigitsBefore(std::nextafter(threshold, 0.0)) == places
+                && MathFunctions::decimalDigitsBefore(-threshold) == places - 1
+                && MathFunctions::decimalDigitsBefore(std::nextafter(threshold, Double::POSITIVE_INFINITY)) == places - 1;
+    }
+    const int integerPlaces[] = {1, 2, 10, 16, 20, 49, 50, 100};
+    const double integerThresholds[] = {1e1, 1e2, 1e10, 1e16, 1e20, 1e49, 1e50, 1e100};
+    for (size_t i = 0; i < std::size(integerPlaces); i++) {
+        double threshold = integerThresholds[i];
+        int places = integerPlaces[i];
+        testResult &= NumberTheory::numberOfDigits(std::nextafter(threshold, 0.0)) == places
+                && NumberTheory::numberOfDigits(-threshold) == places + 1
+                && NumberTheory::numberOfDigits(std::nextafter(threshold, Double::POSITIVE_INFINITY)) == places + 1;
+    }
+    // C++ historically saturates at 309 digits starting at 1e200.
+    testResult &= NumberTheory::numberOfDigits(std::nextafter(1e200, 0.0)) == 200
+            && NumberTheory::numberOfDigits(-1e200) == 309
+            && NumberTheory::numberOfDigits(std::nextafter(1e200, Double::POSITIVE_INFINITY)) == 309
+            && NumberTheory::numberOfDigits(std::nextafter(1e308, 0.0)) == 309
+            && NumberTheory::numberOfDigits(-1e308) == 309
+            && NumberTheory::numberOfDigits(std::nextafter(1e308, Double::POSITIVE_INFINITY)) == 309;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0474", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Textual integer argument definitions preserve the trial calculation contract";
+    TestCommonTools::consolePrintTestApiStart(474, testDescr);
+    ArgumentPtr literal = new_Argument("x=000000005");
+    ArgumentPtr dependent = new_Argument("y=2*x+1", literal);
+    ArgumentPtr forced = new_Argument("z=5", true);
+    bool testResult = literal->getArgumentType() == Argument::FREE_ARGUMENT && literal->getArgumentValue() == 5
+            && dependent->getArgumentType() == Argument::DEPENDENT_ARGUMENT && dependent->getArgumentValue() == 11
+            && forced->getArgumentType() == Argument::DEPENDENT_ARGUMENT && forced->getArgumentValue() == 5;
+
+    mXparser::cancelCurrentCalculation();
+    ArgumentPtr cancelled;
+    {
+        CancelFinally reset{[] { mXparser::resetCancelCurrentCalculationFlag(); }};
+        cancelled = new_Argument("x=5");
+    }
+    testResult &= cancelled->getArgumentType() == Argument::DEPENDENT_ARGUMENT && cancelled->getArgumentValue() == 5;
+
+    const ListPtr<KeyWordPtr> keywords = mXparser::getKeyWords();
+    for (const KeyWordPtr &keyword : *keywords) {
+        if (*keyword->wordString != SC("sin")) continue;
+        const String original = *keyword->wordString;
+        CancelFinally restore{[&] { *keyword->wordString = original; }};
+        *keyword->wordString = SC("cos");
+        ArgumentPtr duplicate = new_Argument("x=5");
+        testResult &= duplicate->getArgumentType() == Argument::DEPENDENT_ARGUMENT
+                && Double::isNaN(duplicate->getArgumentValue());
+        break;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
 }
 
 namespace {

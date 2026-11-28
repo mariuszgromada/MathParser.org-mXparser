@@ -248,6 +248,7 @@
 #include <catch2/internal/catch_assertion_handler.hpp>
 #include <catch2/internal/catch_decomposer.hpp>
 #include <catch2/internal/catch_preprocessor_internal_stringify.hpp>
+#include <iterator>
 
 using namespace org::mariuszgromada::math::mxparser;
 using namespace org::mariuszgromada::math::mxparser::mathcollection;
@@ -24557,4 +24558,180 @@ TEST_CASE("testExpr1452", "[Expression]") {
     testResult = ok && value == reg;
     TestCommonTools::consolePrintTestExprEnd(value, reg, testResult, testExp);
     CHECK(testResult);
+}
+
+TEST_CASE("testExpr1453", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    string testDescr = "Variadic operands and user function reductions with a remaining suffix";
+    TestCommonTools::consolePrintTestExprStart(1453, testDescr);
+    FunctionPtr f = new_Function("f(a,b,c,d)=a+2*b+3*c+4*d");
+    ExpressionPtr expression = new_Expression("f(1,2,3,4)+med(3,2,1)+gcd(12,18,30)+add(1,2,3,4)", f);
+    double result = expression->calculate();
+    testResult = result == 48 && expression->calculate() == 48;
+    TestCommonTools::consolePrintTestExprEnd(result, 48, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1454", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    string testDescr = "IFF keeps the selected branch and the outer suffix";
+    TestCommonTools::consolePrintTestExprStart(1454, testDescr);
+    ArgumentPtr x = new_Argument("x", 1);
+    ArgumentPtr y = new_Argument("y", 1);
+    ArgumentPtr z = new_Argument("z", 1);
+    ExpressionPtr expression = new_Expression("10+iff(x,1+2,y,3+4,z,5+6)+20", x, y, z);
+    testResult = expression->calculate() == 33;
+    x->setArgumentValue(0);
+    testResult &= expression->calculate() == 37;
+    y->setArgumentValue(0);
+    double result = expression->calculate();
+    testResult &= result == 41;
+    z->setArgumentValue(0);
+    testResult &= Double::isNaN(expression->calculate());
+    TestCommonTools::consolePrintTestExprEnd(result, 41, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1455", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    string testDescr = "Conditional evaluation preserves recorded steps after argument changes";
+    TestCommonTools::consolePrintTestExprStart(1455, testDescr);
+    ArgumentPtr x = new_Argument("x", 1);
+    ExpressionPtr expression = new_Expression("if(x,1+2,3+4)+5", x);
+    CalcStepsRegisterPtr first = new_CalcStepsRegister();
+    testResult = expression->calculate(first) == 8 && first->calcStepRecords->size() == 5;
+    x->setArgumentValue(0);
+    CalcStepsRegisterPtr second = new_CalcStepsRegister();
+    testResult &= expression->calculate(second) == 12 && second->calcStepRecords->size() == 5;
+    x->setArgumentValue(1);
+    CalcStepsRegisterPtr third = new_CalcStepsRegister();
+    double result = expression->calculate(third);
+    testResult &= result == 8 && third->calcStepRecords->size() == first->calcStepRecords->size();
+    if (testResult)
+        for (int i = 0; i < first->calcStepRecords->size(); i++)
+            testResult &= *first->calcStepRecords->getRef(i)->content == *third->calcStepRecords->getRef(i)->content;
+    TestCommonTools::consolePrintTestExprEnd(result, 8, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1456", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    string testDescr = "Compiled flat addition preserves order, traces and cancellation";
+    TestCommonTools::consolePrintTestExprStart(1456, testDescr);
+    string specification = "x+9007199254740992-9007199254740992";
+    for (int i = 0; i < 40; i++) specification += "+2-2";
+    ArgumentPtr x = new_Argument("x", 2);
+    const StringPtr text = S(specification);
+    ExpressionPtr expression = new_Expression(text, x);
+    testResult = expression->calculate() == 2;
+    x->setArgumentValue(1);
+    testResult &= expression->calculate() == 0;
+    x->setArgumentValue(Double::NaN);
+    testResult &= Double::isNaN(expression->calculate());
+    x->setArgumentValue(2);
+    CalcStepsRegisterPtr trace = new_CalcStepsRegister();
+    testResult &= expression->calculate(trace) == 2 && trace->calcStepRecords->size() > 80;
+    int cancelId = mXparser::acquireCancellationTokenId();
+    double result;
+    {
+        struct ReleaseCancellation {
+            int id;
+            ~ReleaseCancellation() { mXparser::releaseCancellationTokenId(id); }
+        } release{cancelId};
+        mXparser::cancelCalculation(cancelId);
+        testResult &= Double::isNaN(expression->calculateWithCancel(nullptr, cancelId));
+        mXparser::resetCalculationCancellation(cancelId);
+        result = expression->calculateWithCancel(nullptr, cancelId);
+    }
+    testResult &= result == 2;
+    TestCommonTools::consolePrintTestExprEnd(result, 2, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1457", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    string testDescr = "First nested reduction preserves precedence after formula mutation";
+    TestCommonTools::consolePrintTestExprStart(1457, testDescr);
+    string specification = "x";
+    for (int i = 0; i < 32; i++) specification += "+((2*3+4)*(5-3)+(1+2-4))";
+    ArgumentPtr x = new_Argument("x", 70);
+    const StringPtr text = S(specification);
+    ExpressionPtr expression = new_Expression(text, x);
+    testResult = expression->calculate() == 678 && expression->calculate() == 678;
+    expression->setExpressionString(S(specification.append("-(-2)^3")));
+    double result = expression->calculate();
+    CalcStepsRegisterPtr trace = new_CalcStepsRegister();
+    testResult &= result == 686 && expression->calculate(trace) == 686 && trace->calcStepRecords->size() > 100;
+    TestCommonTools::consolePrintTestExprEnd(result, 686, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1458", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Sampled sum and integral preserve values and outer calculation trace";
+    TestCommonTools::consolePrintTestExprStart(1458, testDescr);
+    ArgumentPtr x = new_Argument("x", 2);
+    ArgumentPtr i = new_Argument("i", 99);
+    ExpressionPtr expression = new_Expression("sum(i,1,16,i*x)+int(t,t,0,1)+i", x, i);
+    testResult = expression->calculate() == 371.5 && i->getArgumentValue() == 99;
+    x->setArgumentValue(3);
+    CalcStepsRegisterPtr trace = new_CalcStepsRegister();
+    double result = expression->calculate(trace);
+    testResult &= result == 507.5 && i->getArgumentValue() == 99 && !trace->calcStepRecords->isEmpty()
+            && trace->result == result && trace->computingTime == expression->getComputingTime();
+    int cancelId = mXparser::acquireCancellationTokenId();
+    try {
+        mXparser::cancelCalculation(cancelId);
+        testResult &= Double::isNaN(expression->calculateWithCancel(nullptr, cancelId));
+        mXparser::resetCalculationCancellation(cancelId);
+        testResult &= expression->calculateWithCancel(nullptr, cancelId) == result && i->getArgumentValue() == 99;
+    } catch (...) {
+        mXparser::releaseCancellationTokenId(cancelId);
+        throw;
+    }
+    mXparser::releaseCancellationTokenId(cancelId);
+    TestCommonTools::consolePrintTestExprEnd(result, 507.5, testResult, expression);
+    CHECK(testResult);
+}
+
+TEST_CASE("testExpr1459", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    std::string testDescr = "Canonical ranged sum and product preserve exact and fractional results";
+    TestCommonTools::consolePrintTestExprStart(1459, testDescr);
+    mXparser::setUlpRounding(false);
+    const char *inputs[] = {"sum(i,1,10000,i)", "sum(i,1,3,0.1)", "sum(i,4,1,if(i>1,i,0.125),-1)",
+            "sum(i,1,137,67108864)", "prod(i,1,6,i)", "prod(i,1,3,if(i<3,-2,0.125))",
+            "prod(i,1,3,if(i<3,67108864,2))", "prod(i,1,3,if(i<3,-2,0))"};
+    const double expected[] = {50005000, 0.3, 9.125, 9193914368.0, 720, 0.5, 9007199254740992.0, 0};
+    bool testResult = true;
+    ExpressionPtr expression = new_Expression();
+    for (std::size_t i = 0; i < std::size(inputs); i++) {
+        expression->setExpressionString(inputs[i]);
+        testResult &= expression->calculate() == expected[i];
+    }
+    expression->setExpressionString("prod(i,1,3,if(i<3,-2,[NaN]))");
+    testResult &= Double::isNaN(expression->calculate());
+    ArgumentPtr index = new_Argument("i", 0);
+    ExpressionPtr fractional = new_Expression("0.1", index);
+    ExpressionPtr mixed = new_Expression("if(i<4,i,0.1)", index);
+    testResult &= NumberTheory::sigmaSummation(fractional, index, 1, 3, 1) == 0.3;
+    testResult &= NumberTheory::sigmaSummation(mixed, index, 1, 5, 1) == 6.2;
+    testResult &= NumberTheory::piProduct(mixed, index, 1, 5, 1) == 0.06;
+    mXparser::setCanonicalRounding(false);
+    testResult &= NumberTheory::sigmaSummation(fractional, index, 1, 3, 1) != 0.3;
+    testResult &= NumberTheory::sigmaSummation(mixed, index, 1, 5, 1) != 6.2;
+    testResult &= NumberTheory::piProduct(mixed, index, 1, 5, 1) != 0.06;
+    expression->setExpressionString("sum(i,1,3,0.1)");
+    double result = expression->calculate();
+    mXparser::setCanonicalRounding(true);
+    mXparser::setUlpRounding(true);
+    testResult &= result == 0.30000000000000004;
+    TestCommonTools::consolePrintTestExprEnd(result, 0.30000000000000004, testResult, expression);
+    REQUIRE(testResult);
 }

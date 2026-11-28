@@ -6810,6 +6810,129 @@ namespace org.mariuszgromada.math.mxparser.test {
     }
 
     [TestMethod]
+    public void testSyn0424() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String testDescr = "Keyword candidates preserve prefix boundaries and Unicode";
+        TestCommonTools.consolePrintTestSynStart(424, testDescr);
+        Argument x = new Argument("x", 2);
+        Argument xx = new Argument("xx", 5);
+        Expression expression = new Expression("xx+x+sin(pi/2)+sinh(0)+sqrt(4)+√(9)+xx+x", x, xx);
+        bool syntax = expression.checkSyntax();
+        testResult = syntax && expression.calculate() == 20;
+        x.setArgumentName("z");
+        expression.setExpressionString("xx+z+sin(pi/2)+sinh(0)+sqrt(4)+√(9)+xx+z");
+        syntax = expression.checkSyntax();
+        testResult &= syntax && expression.calculate() == 20;
+        TestCommonTools.consolePrintTestSynEnd(syntax, true, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testSyn0425() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String testDescr = "Nested arity counts only separators at the current level";
+        TestCommonTools.consolePrintTestSynStart(425, testDescr);
+        String nested = "2";
+        for (int i = 0; i < 20; i++)
+            nested = "max(" + nested + ",1)";
+        Expression expression = new Expression(nested);
+        testResult = expression.checkSyntax() && expression.calculate() == 2;
+        expression.setExpressionString("sin(" + nested + ",1)");
+        bool syntax = expression.checkSyntax();
+        testResult &= !syntax && expression.getErrorMessage().Contains(
+                StringModel.getStringResources().UNARY_FUNCTION_EXPECTS_1_PARAMETER);
+        TestCommonTools.consolePrintTestSynEnd(syntax, false, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testSyn0426() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String testDescr = "Deferred syntax diagnostics retain token indices and error order";
+        TestCommonTools.consolePrintTestSynStart(426, testDescr);
+        Expression expression = new Expression("sin(1,2)+cos(3,4)");
+        bool syntax = expression.checkSyntax();
+        StringResources resources = StringModel.getStringResources();
+        String error = expression.getErrorMessage();
+        int first = error.IndexOf(resources.TOKEN + " 'sin', " + resources.INDEX + " 1: "
+                + resources.UNARY_FUNCTION_EXPECTS_1_PARAMETER, StringComparison.Ordinal);
+        int second = error.IndexOf(resources.TOKEN + " 'cos', " + resources.INDEX + " 8: "
+                + resources.UNARY_FUNCTION_EXPECTS_1_PARAMETER, StringComparison.Ordinal);
+        testResult = !syntax && first >= 0 && second > first;
+        TestCommonTools.consolePrintTestSynEnd(syntax, false, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testSyn0427() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String testDescr = "Implied keyword lookup retains longest matches and function boundaries";
+        TestCommonTools.consolePrintTestSynStart(427, testDescr);
+        Argument x = new Argument("x", 2);
+        Argument x3 = new Argument("x3", 3);
+        Argument alpha = new Argument("α", 4);
+        String suffix = "+0+0+0+0+0+0+0+0+0";
+        Expression expression = new Expression("xpi+xsin(pi/2)+x3pi" + suffix, x, x3, alpha);
+        bool syntax = expression.checkSyntax();
+        testResult = syntax && expression.getCanonicalExpressionString().Equals("x*pi+x*sin(pi/2)+x3*pi" + suffix);
+        expression.addArguments(new Argument("xpi", 7));
+        syntax = expression.checkSyntax();
+        testResult &= syntax && expression.getCanonicalExpressionString().Equals("xpi+x*sin(pi/2)+x3*pi" + suffix);
+        expression.setExpressionString("xh.FF+αpi" + suffix);
+        testResult &= expression.getCanonicalExpressionString().Equals("x*h.FF+α*pi" + suffix);
+        TestCommonTools.consolePrintTestSynEnd(syntax, true, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testSyn0428() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String testDescr = "Short grammar validation preserves diagnostics and local definitions";
+        TestCommonTools.consolePrintTestSynStart(428, testDescr);
+        Expression expression = new Expression("2*(a+1)");
+        testResult = expression.checkLexSyntax();
+        testResult &= !new Expression("2*(a+1)").checkSyntax();
+        Expression defined = new Expression("2*(a+1)", new Argument("a", 4));
+        testResult &= defined.checkSyntax() && defined.calculate() == 10;
+        expression.setExpressionString("2+3)");
+        testResult &= !expression.checkLexSyntax() && expression.getErrorMessage().Contains("<EOL>");
+        String errorMessage = expression.getErrorMessage();
+        expression.setExpressionString("2+3)");
+        testResult &= !expression.checkLexSyntax() && errorMessage.Equals(expression.getErrorMessage());
+        expression.setExpressionString("2*(a+1)");
+        testResult &= expression.checkLexSyntax();
+        expression.setExpressionString("2+@");
+        testResult &= !expression.checkLexSyntax();
+        expression.setExpressionString("3*4%");
+        testResult &= expression.checkLexSyntax();
+        expression.setExpressionString("2*(a+1)");
+        testResult &= expression.checkLexSyntax();
+
+        Expression cleaning = new Expression("2+");
+        cleaning.enableAttemptToFixExpStrMode();
+        testResult &= cleaning.checkLexSyntax();
+        cleaning.disableAttemptToFixExpStrMode();
+        testResult &= !cleaning.checkLexSyntax();
+        Function function = new Function("g(x)=x+3)");
+        Expression nested = new Expression("g(2)+g(3)", function);
+        testResult &= !nested.checkSyntax() && !nested.checkSyntax();
+
+        String longLiteral = "1" + new String('0', 255);
+        expression.setExpressionString(longLiteral.Substring(1));
+        testResult &= expression.checkLexSyntax();
+        expression.setExpressionString(longLiteral);
+        bool syntax = expression.checkLexSyntax();
+        testResult &= syntax;
+        TestCommonTools.consolePrintTestSynEnd(syntax, true, testResult, expression);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
     public void testSyn0429() {
         TestCommonTools.testSynSettingsInit();
         bool testResult = false;
