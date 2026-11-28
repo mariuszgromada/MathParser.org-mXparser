@@ -10190,6 +10190,31 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testSyn0631() {
+        TestCommonTools.testSynSettingsInit();
+        bool testResult = false;
+        String expStr = "Sign cleanup preserves implication operators and adjacent minus signs";
+        TestCommonTools.consolePrintTestSynStart(631, expStr);
+        String[][] cases = {
+                new String[] {"1-->2--3", "1-->2+3"}, new String[] {"1<--2--3", "1<--2+3"}, new String[] {"----1-->2", "--1-->2"},
+                new String[] {"1-->2--", "1-->2"}, new String[] {"1-->2---3", "1-->2+-3"}, new String[] {"1-->2----3", "1-->2++3"},
+                new String[] {"1<---2", "1<-+2"}, new String[] {"1--->2", "1+->2"}, new String[] {"2<-->3", "2<-->3"}
+        };
+        bool[] syntax = {true, true, false, true, false, false, false, false, false};
+        Expression e = new Expression(cases[0][0]);
+        bool reg = syntax[0];
+        bool syn = e.checkLexSyntax();
+        testResult = syn == reg && e.getCanonicalExpressionString().Equals(cases[0][1]);
+        for (int index = 1; index < cases.Length; index++) {
+            Expression expression = new Expression(cases[index][0]);
+            testResult &= expression.checkLexSyntax() == syntax[index] &&
+                    expression.getCanonicalExpressionString().Equals(cases[index][1]);
+        }
+        TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
+        Assert.IsTrue(testResult);
+    }
+
     private static void addSyntaxCorpusDefinitions(Expression e) {
         e.addDefinitions(new Argument("_x", 2), new Argument("alpha_2", 3), new Argument("rate2", 4),
                 new Constant("Offset2", 5), new Function("mix_2(a,b)=a+2*b"),

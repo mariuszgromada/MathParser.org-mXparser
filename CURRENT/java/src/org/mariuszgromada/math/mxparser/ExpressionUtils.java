@@ -994,43 +994,34 @@ final class ExpressionUtils {
 	 * considering defined parser keywords "-->", "<--"
 	 */
     private static String cleanMinusMinus(String expressionString) {
-        String expressionStringCleaned = expressionString;
-        if (expressionStringCleaned.length() >= 2) {
-            char currChar;
-            char prevChar;
-            boolean toClean = false;
-            int pos = 1;
-            do {
-                currChar = expressionStringCleaned.charAt(pos);
-                prevChar = expressionStringCleaned.charAt(pos-1);
-                toClean = false;
-                if (currChar == '-' && prevChar == '-') {
-                    toClean = true;
-                    if (pos-2 >= 0)
-                        if (expressionStringCleaned.charAt(pos-2) == '<')
-                            toClean = false;
-                    if (pos+1 < expressionStringCleaned.length())
-                        if (expressionStringCleaned.charAt(pos+1) == '>')
-                            toClean = false;
-                }
-                if (toClean) {
-                    String leftPart = expressionStringCleaned.substring(0, pos-1);
-                    String rightPart = StringInvariant.EMPTY;
-                    if (pos+1 < expressionStringCleaned.length())
-                        rightPart = expressionStringCleaned.substring(pos+1);
-                    expressionStringCleaned = leftPart;
-                    if (!rightPart.isEmpty()) {
-                        if (!leftPart.isEmpty())
-                            expressionStringCleaned = expressionStringCleaned + "+" + rightPart;
-                        else
-                            expressionStringCleaned = rightPart;
-                    }
-                    pos = leftPart.length() + 1;
-                }
+        int length = expressionString.length();
+        if (length < 2) return expressionString;
+        StringBuilder cleaned = null;
+        int copyStart = 0;
+        int pos = 0;
+        while (pos < length - 1) {
+            if (expressionString.charAt(pos) != '-' || expressionString.charAt(pos + 1) != '-') {
                 pos++;
-            } while (pos < expressionStringCleaned.length());
+                continue;
+            }
+            boolean afterLessThan = pos > copyStart ? expressionString.charAt(pos - 1) == '<' :
+                    cleaned != null && cleaned.length() != 0 && cleaned.charAt(cleaned.length() - 1) == '<';
+            boolean beforeGreaterThan = pos + 2 < length && expressionString.charAt(pos + 2) == '>';
+            if (afterLessThan || beforeGreaterThan) {
+                pos++;
+                continue;
+            }
+            if (cleaned == null) cleaned = new StringBuilder(length);
+            cleaned.append(expressionString, copyStart, pos);
+            pos += 2;
+            copyStart = pos;
+            if (pos < length) {
+                if (cleaned.length() != 0) cleaned.append('+');
+                else pos++; // Removing the leading pair skips the first character of the suffix.
+            }
         }
-        return expressionStringCleaned;
+        if (cleaned == null) return expressionString;
+        return cleaned.append(expressionString, copyStart, length).toString();
     }
     /**
 	 * Cleans blanks and other cases like "++', "+-", "-+", "--"

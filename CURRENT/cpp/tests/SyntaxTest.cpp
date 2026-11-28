@@ -249,6 +249,7 @@
 #include <catch2/internal/catch_assertion_handler.hpp>
 #include <catch2/internal/catch_decomposer.hpp>
 #include <catch2/internal/catch_preprocessor_internal_stringify.hpp>
+#include <iterator>
 
 using namespace org::mariuszgromada::math::mxparser;
 using namespace org::mariuszgromada::math::mxparser::mathcollection;
@@ -10227,6 +10228,30 @@ TEST_CASE("testSyn0630", "[Syntax]") {
     testResult = syn == reg && StringUtils::contains(e->getErrorMessage(), StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
     ExpressionPtr atLimit = new_Expression(argument->getArgumentName()->c_str(), argument);
     testResult &= atLimit->checkSyntax() && e->checkSyntax();
+    TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
+    CHECK(testResult);
+}
+
+TEST_CASE("testSyn0631", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    bool testResult = false;
+    string expStr = "Sign cleanup preserves implication operators and adjacent minus signs";
+    TestCommonTools::consolePrintTestSynStart(631, expStr);
+    const Char* cases[][2] = {
+            {UTF("1-->2--3"), UTF("1-->2+3")}, {UTF("1<--2--3"), UTF("1<--2+3")}, {UTF("----1-->2"), UTF("--1-->2")},
+            {UTF("1-->2--"), UTF("1-->2")}, {UTF("1-->2---3"), UTF("1-->2+-3")}, {UTF("1-->2----3"), UTF("1-->2++3")},
+            {UTF("1<---2"), UTF("1<-+2")}, {UTF("1--->2"), UTF("1+->2")}, {UTF("2<-->3"), UTF("2<-->3")}
+    };
+    const bool syntax[] = {true, true, false, true, false, false, false, false, false};
+    ExpressionPtr e = new_Expression(cases[0][0]);
+    bool reg = syntax[0];
+    bool syn = e->checkLexSyntax();
+    testResult = syn == reg && *e->getCanonicalExpressionString() == cases[0][1];
+    for (std::size_t index = 1; index < std::size(cases); index++) {
+        ExpressionPtr expression = new_Expression(cases[index][0]);
+        testResult &= expression->checkLexSyntax() == syntax[index] &&
+                *expression->getCanonicalExpressionString() == cases[index][1];
+    }
     TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
     CHECK(testResult);
 }

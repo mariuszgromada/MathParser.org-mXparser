@@ -979,43 +979,34 @@ namespace org.mariuszgromada.math.mxparser {
         /// <summary>Cleans "--" case
         /// considering defined parser keywords "--&gt;", "&lt;--"</summary>
         private static String cleanMinusMinus(String expressionString) {
-            String expressionStringCleaned = expressionString;
-            if (expressionStringCleaned.Length >= 2) {
-				char currChar;
-				char prevChar;
-				bool toClean = false;
-				int pos = 1;
-				do {
-					currChar = expressionStringCleaned[pos];
-					prevChar = expressionStringCleaned[pos-1];
-					toClean = false;
-					if (currChar == '-' && prevChar == '-') {
-						toClean = true;
-						if (pos-2 >= 0)
-							if (expressionStringCleaned[pos-2] == '<')
-								toClean = false;
-						if (pos+1 < expressionStringCleaned.Length)
-							if (expressionStringCleaned[pos+1] == '>')
-								toClean = false;
-					}
-					if (toClean) {
-						String leftPart = expressionStringCleaned.Substring(0, pos-1);
-						String rightPart = StringInvariant.EMPTY;
-						if (pos+1 < expressionStringCleaned.Length)
-							rightPart = expressionStringCleaned.Substring(pos+1);
-						expressionStringCleaned = leftPart;
-						if (rightPart.Length > 0) {
-							if (leftPart.Length > 0)
-								expressionStringCleaned = expressionStringCleaned + "+" + rightPart;
-							else
-								expressionStringCleaned = rightPart;
-						}
-						pos = leftPart.Length + 1;
-					}
-					pos++;
-				} while (pos < expressionStringCleaned.Length);
-			}
-            return expressionStringCleaned;
+            int length = expressionString.Length;
+            if (length < 2) return expressionString;
+            StringBuilder cleaned = null;
+            int copyStart = 0;
+            int pos = 0;
+            while (pos < length - 1) {
+                if (expressionString[pos] != '-' || expressionString[pos + 1] != '-') {
+                    pos++;
+                    continue;
+                }
+                bool afterLessThan = pos > copyStart ? expressionString[pos - 1] == '<' :
+                        cleaned != null && cleaned.Length != 0 && cleaned[cleaned.Length - 1] == '<';
+                bool beforeGreaterThan = pos + 2 < length && expressionString[pos + 2] == '>';
+                if (afterLessThan || beforeGreaterThan) {
+                    pos++;
+                    continue;
+                }
+                if (cleaned == null) cleaned = new StringBuilder(length);
+                cleaned.Append(expressionString, copyStart, pos - copyStart);
+                pos += 2;
+                copyStart = pos;
+                if (pos < length) {
+                    if (cleaned.Length != 0) cleaned.Append('+');
+                    else pos++; // Removing the leading pair skips the first character of the suffix.
+                }
+            }
+            if (cleaned == null) return expressionString;
+            return cleaned.Append(expressionString, copyStart, length - copyStart).ToString();
         }
         /// <summary>Cleans blanks and other cases like "++', "+-", "-+"", "--"</summary>
         internal static String cleanExpressionString(String expressionString, bool attemptToFixExpStrEnabled) {

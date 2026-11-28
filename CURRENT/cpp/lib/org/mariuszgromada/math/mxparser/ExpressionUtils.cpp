@@ -1753,43 +1753,38 @@ namespace org::mariuszgromada::math::mxparser {
 	 * considering defined parser keywords "-->", "<--"
 	 */
 	API_VISIBLE StringPtr ExpressionUtils::cleanMinusMinus(const StringPtr &expressionString) {
-		StringPtr expressionStringCleaned = expressionString;
-		if (expressionStringCleaned->length() >= 2) {
-			Char currChar;
-			Char prevChar;
-			bool toClean = false;
-			int pos = 1;
-			do {
-				currChar = expressionStringCleaned->at(pos);
-				prevChar = expressionStringCleaned->at(pos - 1);
-				toClean = false;
-				if (currChar == UTF('-') && prevChar == UTF('-')) {
-					toClean = true;
-					if (pos - 2 >= 0)
-						if (expressionStringCleaned->at(pos - 2) == UTF('<'))
-							toClean = false;
-					if (pos + 1 < expressionStringCleaned->length())
-						if (expressionStringCleaned->at(pos + 1) == UTF('>'))
-							toClean = false;
-				}
-				if (toClean) {
-					StringPtr leftPart = S(expressionStringCleaned->substr(0, pos - 1));
-					StringPtr rightPart = StringInvariant::EMPTY;
-					if (pos + 1 < expressionStringCleaned->length())
-						rightPart = S(expressionStringCleaned->substr(pos + 1));
-					expressionStringCleaned = leftPart;
-					if (!rightPart->empty()) {
-						if (!leftPart->empty())
-							expressionStringCleaned = expressionStringCleaned + UTF("+") + rightPart;
-						else
-							expressionStringCleaned = rightPart;
-					}
-					pos = CAST_INT(leftPart->length()) + 1;
-				}
+		std::size_t length = expressionString->length();
+		if (length < 2) return expressionString;
+		StringPtr cleaned;
+		std::size_t copyStart = 0;
+		std::size_t pos = 0;
+		while (pos < length - 1) {
+			if ((*expressionString)[pos] != UTF('-') || (*expressionString)[pos + 1] != UTF('-')) {
 				pos++;
-			} while (pos < expressionStringCleaned->length());
+				continue;
+			}
+			bool afterLessThan = pos > copyStart ? (*expressionString)[pos - 1] == UTF('<') :
+					cleaned != nullptr && !cleaned->empty() && cleaned->back() == UTF('<');
+			bool beforeGreaterThan = pos + 2 < length && (*expressionString)[pos + 2] == UTF('>');
+			if (afterLessThan || beforeGreaterThan) {
+				pos++;
+				continue;
+			}
+			if (cleaned == nullptr) {
+				cleaned = std::make_shared<String>();
+				cleaned->reserve(length);
+			}
+			cleaned->append(*expressionString, copyStart, pos - copyStart);
+			pos += 2;
+			copyStart = pos;
+			if (pos < length) {
+				if (!cleaned->empty()) cleaned->push_back(UTF('+'));
+				else pos++; // Removing the leading pair skips the first character of the suffix.
+			}
 		}
-		return expressionStringCleaned;
+		if (cleaned == nullptr) return expressionString;
+		cleaned->append(*expressionString, copyStart, length - copyStart);
+		return cleaned;
 	}
 
 	/**

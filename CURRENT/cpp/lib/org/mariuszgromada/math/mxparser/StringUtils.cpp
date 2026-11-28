@@ -736,12 +736,18 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 	API_VISIBLE String StringUtils::replace(const String &bigString, const String &smallStringCurrent,
 	                            const String &smallStringNew) {
 		if (smallStringCurrent.empty()) return bigString;
-		String result = bigString;
-		size_t start_pos = 0;
-		while ((start_pos = result.find(smallStringCurrent, start_pos)) != String::npos) {
-			result.replace(start_pos, smallStringCurrent.length(), smallStringNew);
-			start_pos += smallStringNew.length();
-		}
+		std::size_t copyStart = 0;
+		std::size_t pos = bigString.find(smallStringCurrent, copyStart);
+		if (pos == String::npos) return bigString;
+		String result;
+		result.reserve(bigString.length());
+		do {
+			result.append(bigString, copyStart, pos - copyStart);
+			result.append(smallStringNew);
+			copyStart = pos + smallStringCurrent.length();
+			pos = bigString.find(smallStringCurrent, copyStart);
+		} while (pos != String::npos);
+		result.append(bigString, copyStart, bigString.length() - copyStart);
 		return result;
 	}
 
