@@ -274,7 +274,8 @@ public final class Statistics {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return the arithmetic mean of the sampled values, or Double.NaN for an invalid or empty sample or observed cancellation
+	 * @return the arithmetic mean of the sampled values, or Double.NaN for an invalid or empty sample,
+	 *         if the step cannot advance the index, or on observed cancellation
 	 * @see        Expression
 	 * @see        Argument
 	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -293,13 +294,16 @@ public final class Statistics {
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
 			return Double.NaN;
 		double sum = 0;
-		int n = 0;
+		long n = 0;
 		if ( (to >= from) && (delta > 0) ) {
 			double i;
-			for (i = from; i < to; i+=delta) {
+			for (i = from; i < to; ) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				sum += MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 				n++;
+				double next = i + delta;
+				if (next == i) return Double.NaN;
+				i = next;
 			}
 			if ( delta - (i - to) > 0.5 * delta) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
@@ -308,10 +312,13 @@ public final class Statistics {
 			}
 		} else if ( (to <= from) && (delta < 0) ) {
 			double i;
-			for (i = from; i > to; i+=delta) {
+			for (i = from; i > to; ) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				sum += MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 				n++;
+				double next = i + delta;
+				if (next == i) return Double.NaN;
+				i = next;
 			}
 			if ( -delta - (to - i) > -0.5 * delta) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
@@ -358,7 +365,8 @@ public final class Statistics {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return the sample variance of the sampled values using the existing sample-size convention, or Double.NaN on an invalid sample or observed cancellation
+	 * @return the sample variance of the sampled values, or Double.NaN for invalid samples,
+	 *         a range requiring more than 1,000,000 samples, or observed cancellation
 	 * @see        Expression
 	 * @see        Argument
 	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -376,7 +384,7 @@ public final class Statistics {
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
 			return Double.NaN;
-		return varWithCancel( MathFunctions.getFunctionValuesWithCancel(f, index, from, to, delta, cancelId) , cancelId);
+		return varWithCancel( MathFunctions.getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, true) , cancelId);
 	}
 	/**
 	 * Bias-corrected standard deviation from sample function values - iterative operator.
@@ -414,7 +422,8 @@ public final class Statistics {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return the square root of the sample variance, or Double.NaN on an invalid sample or observed cancellation
+	 * @return the square root of the sample variance, or Double.NaN for invalid samples,
+	 *         a range requiring more than 1,000,000 samples, or observed cancellation
 	 * @see        Expression
 	 * @see        Argument
 	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -432,7 +441,7 @@ public final class Statistics {
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( (Double.isNaN(delta) ) || (Double.isNaN(from) ) || (Double.isNaN(to) ) || (delta == 0) )
 			return Double.NaN;
-		return stdWithCancel( MathFunctions.getFunctionValuesWithCancel(f, index, from, to, delta, cancelId) , cancelId);
+		return stdWithCancel( MathFunctions.getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, true) , cancelId);
 	}
 	/**
 	 * Sample average.

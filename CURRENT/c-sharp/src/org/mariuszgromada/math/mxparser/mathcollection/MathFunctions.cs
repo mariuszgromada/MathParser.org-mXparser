@@ -3422,7 +3422,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">'from' value</param>
 		/// <param name="to">'to' value</param>
 		/// <param name="delta">'delta' step definition</param>
-		/// <returns>Array of function values</returns>
+		/// <returns>Array of function values, or null if the step cannot advance the index
+		/// or the range requires more than 1,000,000 samples.</returns>
 		public static double[] getFunctionValues(Expression f, Argument index, double from, double to, double delta) {
 			return getFunctionValuesWithCancel(f, index, from, to, delta, 0);
 		}
@@ -3444,7 +3445,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">'from' value</param>
 		/// <param name="to">'to' value</param>
 		/// <param name="delta">'delta' step definition</param>
-		/// <returns>Array of function values</returns>
+		/// <returns>Array of function values, or null if the step cannot advance the index
+		/// or the range requires more than 1,000,000 samples.</returns>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
 		/// <exception cref="System.ArgumentOutOfRangeException">if cancelId is outside the supported range</exception>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.MathFunctions.getFunctionValues(Expression,Argument,double,double,double)"/>
@@ -3455,39 +3457,47 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.releaseCancellationTokenId(int)"/>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static double[] getFunctionValuesWithCancel(Expression f, Argument index, double from, double to, double delta, int cancelId) {
+			return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
+		}
+
+		private const int MAX_FUNCTION_VALUES_SAMPLES = 1_000_000;
+
+		internal static double[] getFunctionValuesWithCancelInternal(Expression f, Argument index, double from, double to,
+		                                                            double delta, int cancelId, bool stopOnCancellation) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if (Double.IsNaN(delta) || Double.IsNaN(from) || Double.IsNaN(to) || delta == 0)
 				return null;
-			int n = 0;
-			double[] values;
+			int n = 1; // Include the endpoint before counting the other samples.
 			if (to >= from && delta > 0) {
-				for (double i = from; i < to; i += delta)
+				for (double i = from; i < to; ) {
+					if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
+						return null;
+					double next = i + delta;
+					if (next == i) return null;
 					n++;
-				n++;
-				values = new double[n];
-				int j = 0;
-				for (double i = from; i < to; i += delta) {
-					values[j] = getFunctionValueWithCancel(f, index, i, cancelId);
-					j++;
+					i = next;
 				}
-				values[j] = getFunctionValueWithCancel(f, index, to, cancelId);
 			} else if (to <= from && delta < 0) {
-				for (double i = from; i > to; i += delta)
+				for (double i = from; i > to; ) {
+					if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
+						return null;
+					double next = i + delta;
+					if (next == i) return null;
 					n++;
-				n++;
-				values = new double[n];
-				int j = 0;
-				for (double i = from; i > to; i += delta) {
-					values[j] = getFunctionValueWithCancel(f, index, i, cancelId);
-					j++;
+					i = next;
 				}
-				values[j] = getFunctionValueWithCancel(f, index, to, cancelId);
-			} else if (from == to) {
-				n = 1;
-				values = new double[n];
-				values[0] = getFunctionValueWithCancel(f, index, from, cancelId);
-			} else values = null;
+			} else return null;
+			if (n > 1 && stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
+			double[] values = new double[n];
+			double sample = from;
+			for (int j = 0; j < n - 1; j++) {
+				if (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
+				values[j] = getFunctionValueWithCancel(f, index, sample, cancelId);
+				sample += delta;
+			}
+			if (n > 1 && stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
+			values[n - 1] = getFunctionValueWithCancel(f, index, to, cancelId);
 			return values;
 		}
 

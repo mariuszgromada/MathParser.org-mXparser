@@ -15561,6 +15561,65 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult);
         }
 
+        [TestMethod]
+        public void testApi0531() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Iterated operators check progress and bound sample collection";
+            TestCommonTools.consolePrintTestApiStart(531, testDescr);
+            Argument index = new Argument("i", 0);
+            Expression value = new Expression("i", index);
+            Expression one = new Expression("1");
+            double tinyStep = 2.7755575615628914e-17;
+            bool testResult = true;
+            foreach (int direction in new int[]{1, -1}) {
+                double from = direction > 0 ? 1 : 2;
+                double to = direction > 0 ? 2 : 1;
+                double delta = direction * tinyStep;
+                testResult &= Double.IsNaN(NumberTheory.sigmaSummation(value, index, from, to, delta));
+                testResult &= Double.IsNaN(NumberTheory.piProduct(value, index, from, to, delta));
+                testResult &= Double.IsNaN(NumberTheory.min(value, index, from, to, delta));
+                testResult &= Double.IsNaN(NumberTheory.max(value, index, from, to, delta));
+                testResult &= Double.IsNaN(Statistics.avg(value, index, from, to, delta));
+                testResult &= Double.IsNaN(Statistics.var(value, index, from, to, delta));
+                testResult &= Double.IsNaN(Statistics.std(value, index, from, to, delta));
+                testResult &= MathFunctions.getFunctionValues(value, index, from, to, delta) == null;
+            }
+            mXparser.disableCanonicalRounding();
+            testResult &= Double.IsNaN(NumberTheory.sigmaSummation(value, index, 1, 2, tinyStep));
+            testResult &= Double.IsNaN(NumberTheory.sigmaSummation(value, index, 2, 1, -tinyStep));
+            testResult &= Double.IsNaN(NumberTheory.piProduct(value, index, 1, 2, tinyStep));
+            testResult &= Double.IsNaN(NumberTheory.piProduct(value, index, 2, 1, -tinyStep));
+            testResult &= NumberTheory.sigmaSummation(value, index, 1, 4, 2) == 4;
+            testResult &= NumberTheory.piProduct(value, index, 4, 1, -2) == 8;
+            testResult &= Statistics.avg(value, index, 1, 4, 2) == 2;
+            testResult &= NumberTheory.sigmaSummation(value, index, 1, 4, Double.PositiveInfinity) == 1;
+            testResult &= NumberTheory.max(value, index, 1, 4, Double.PositiveInfinity) == 4;
+            testResult &= Double.IsNaN(NumberTheory.min(one, index, Double.NegativeInfinity, 4, 1));
+            double[] ascending = MathFunctions.getFunctionValues(value, index, 1, 4, 2);
+            testResult &= ascending != null && ascending.Length == 3
+                    && ascending[0] == 1 && ascending[1] == 3 && ascending[2] == 4;
+            double[] descending = MathFunctions.getFunctionValues(value, index, 4, 1, -2);
+            testResult &= descending != null && descending.Length == 3
+                    && descending[0] == 4 && descending[1] == 2 && descending[2] == 1;
+            testResult &= MathFunctions.getFunctionValues(one, index, 1, 1_000_001, 1) == null;
+            testResult &= one.calculate() == 1;
+            using (CancelDomain domain = new CancelDomain()) {
+                index.setArgumentValue(7);
+                mXparser.cancelCalculation(domain.id);
+                testResult &= Double.IsNaN(Statistics.stdWithCancel(one, index, 1, 3, 1, domain.id));
+                testResult &= index.getArgumentValue() == 7;
+                testResult &= Statistics.varWithCancel(one, index, 2, 2, 1, domain.id) == 0;
+                testResult &= index.getArgumentValue() == 2;
+                mXparser.resetCalculationCancellation(domain.id);
+                CancelGateState state = new CancelGateState();
+                Expression gated = new Expression("gate(i)", index, new Function("gate", new CancelGate(state)));
+                double stopped = cancelDuring(() => Statistics.varWithCancel(gated, index, 1, 3, 1, domain.id), state, domain.id);
+                testResult &= Double.IsNaN(stopped) && index.getArgumentValue() == 1;
+            }
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
         private static bool mathJsonWarning<T>(MathJSON.Result<T> result, int index, String code, String path) {
             return index < result.getDiagnostics().Count && code.Equals(result.getDiagnostics()[index].getCode())
                     && path.Equals(result.getDiagnostics()[index].getPath());

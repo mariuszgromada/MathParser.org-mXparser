@@ -265,7 +265,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return the arithmetic mean of the sampled values, or Double.NaN for an invalid or empty sample or observed cancellation
+		 * \return the arithmetic mean of the sampled values, or Double.NaN for an invalid or empty sample,
+		 *         if the step cannot advance the index, or on observed cancellation
 		 * \sa org::mariuszgromada::math::mxparser::Expression
 		 * \sa org::mariuszgromada::math::mxparser::Argument
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -325,7 +326,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return the sample variance of the sampled values using the existing sample-size convention, or Double.NaN on an invalid sample or observed cancellation
+		 * \return the sample variance of the sampled values, or Double.NaN for invalid samples,
+		 *         a range requiring more than 1,000,000 samples, or observed cancellation
 		 * \sa org::mariuszgromada::math::mxparser::Expression
 		 * \sa org::mariuszgromada::math::mxparser::Argument
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -385,7 +387,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return the square root of the sample variance, or Double.NaN on an invalid sample or observed cancellation
+		 * \return the square root of the sample variance, or Double.NaN for invalid samples,
+		 *         a range requiring more than 1,000,000 samples, or observed cancellation
 		 * \sa org::mariuszgromada::math::mxparser::Expression
 		 * \sa org::mariuszgromada::math::mxparser::Argument
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID

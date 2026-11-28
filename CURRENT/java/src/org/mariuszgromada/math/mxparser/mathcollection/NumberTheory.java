@@ -1852,7 +1852,7 @@ public final class NumberTheory {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return     summation operation (for empty summation operations returns 0).
+	 * @return the sum, zero for empty summation, or Double.NaN if the step cannot advance the index
 	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
 	 * @throws IllegalArgumentException if cancelId is outside the supported range
 	 * @since 6.2.0
@@ -1873,11 +1873,14 @@ public final class NumberTheory {
 		if (mXparser.checkIfCanonicalRounding()) {
 			CanonicalAccumulator result = new CanonicalAccumulator(0);
 			if ( (to >= from) && (delta > 0) ) {
-				for (i = from; i < to; i+=delta) {
+				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.add(fval);
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1885,11 +1888,14 @@ public final class NumberTheory {
 					result.add(fval);
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
-				for (i = from; i > to; i+=delta) {
+				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.add(fval);
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1905,11 +1911,14 @@ public final class NumberTheory {
 		} else {
 			double result = 0;
 			if ( (to >= from) && (delta > 0) ) {
-				for (i = from; i < to; i+=delta) {
+				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result += fval;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1917,11 +1926,14 @@ public final class NumberTheory {
 					result += fval;
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
-				for (i = from; i > to; i+=delta) {
+				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result += fval;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1973,7 +1985,7 @@ public final class NumberTheory {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return     product operation (for empty product operations returns 1).
+	 * @return the product, one for empty product, or Double.NaN if the step cannot advance the index
 	 *
 	 * @see        Expression
 	 * @see        Argument
@@ -1999,11 +2011,14 @@ public final class NumberTheory {
 			// Estimate the workload only. Iteration and endpoint selection below are unchanged.
 			boolean groupProduct = (to - from) / delta >= DecimalProduct.MIN_GROUPED_FACTORS - 1;
 			if ( (to >= from) && (delta > 0) ) {
-				for (i = from; i < to; i+=delta) {
+				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.multiply(fval, groupProduct);
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -2011,11 +2026,14 @@ public final class NumberTheory {
 					result.multiply(fval, groupProduct);
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
-				for (i = from; i > to; i+=delta) {
+				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result.multiply(fval, groupProduct);
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -2031,11 +2049,14 @@ public final class NumberTheory {
 		} else {
 			double result = 1;
 			if ( (to >= from) && (delta > 0) ) {
-				for (i = from; i < to; i+=delta) {
+				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result *= fval;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -2043,11 +2064,14 @@ public final class NumberTheory {
 					result *= fval;
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
-				for (i = from; i > to; i+=delta) {
+				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
 					result *= fval;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -2099,7 +2123,8 @@ public final class NumberTheory {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return the minimum sampled value, positive infinity if no comparable sample is retained, or the existing NaN error/cancellation result
+	 * @return the minimum sampled value, positive infinity if no comparable sample is retained,
+	 *         or Double.NaN on error, observed cancellation, or a step that cannot advance the index
 	 * @see        Expression
 	 * @see        Argument
 	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -2120,18 +2145,24 @@ public final class NumberTheory {
 		double min = Double.POSITIVE_INFINITY;
 		double v;
 		if ( (to >= from) && (delta > 0) ) {
-			for (double i = from; i < to; i+=delta) {
+			for (double i = from; i < to; ) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v < min) min = v;
+				double next = i + delta;
+				if (next == i) return Double.NaN;
+				i = next;
 			}
 			v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v < min) min = v;
 		} else if ( (to <= from) && (delta < 0) ) {
-			for (double i = from; i > to; i+=delta) {
+			for (double i = from; i > to; ) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v < min) min = v;
+				double next = i + delta;
+				if (next == i) return Double.NaN;
+				i = next;
 			}
 			v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v < min) min = v;
@@ -2176,7 +2207,8 @@ public final class NumberTheory {
 	 * @param      to                  TO index = to
 	 * @param      delta               BY delta
 	 *
-	 * @return the maximum sampled value, negative infinity if no comparable sample is retained, or the existing NaN error/cancellation result
+	 * @return the maximum sampled value, negative infinity if no comparable sample is retained,
+	 *         or Double.NaN on error, observed cancellation, or a step that cannot advance the index
 	 * @see        Expression
 	 * @see        Argument
 	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -2197,18 +2229,24 @@ public final class NumberTheory {
 		double max = Double.NEGATIVE_INFINITY;
 		double v;
 		if ( (to >= from) && (delta > 0) ) {
-			for (double i = from; i < to; i+=delta) {
+			for (double i = from; i < to; ) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v > max) max = v;
+				double next = i + delta;
+				if (next == i) return Double.NaN;
+				i = next;
 			}
 			v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v > max) max = v;
 		} else if ( (to <= from) && (delta < 0) ) {
-			for (double i = from; i > to; i+=delta) {
+			for (double i = from; i > to; ) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v > max) max = v;
+				double next = i + delta;
+				if (next == i) return Double.NaN;
+				i = next;
 			}
 			v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v > max) max = v;

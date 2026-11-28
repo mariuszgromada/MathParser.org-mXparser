@@ -235,6 +235,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.*;
 import java.io.File;
 import java.nio.file.FileSystems;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -15510,6 +15511,61 @@ public final class ApiTest {
                 && cachedSmall == 9 && recalculatedLarge == limit + 2
                 && explicitLarge == 42 && firstInExistingSlot == limit + 2
                 && cachedInExistingSlot == limit + 2 && afterReset == limit + 4;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0531() throws Exception {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Iterated operators check progress and bound sample collection";
+        TestCommonTools.consolePrintTestApiStart(531, testDescr);
+        Argument index = new Argument("i", 0);
+        Expression value = new Expression("i", index);
+        Expression one = new Expression("1");
+        double tinyStep = 2.7755575615628914e-17;
+        boolean testResult = true;
+        for (int direction : new int[]{1, -1}) {
+            double from = direction > 0 ? 1 : 2;
+            double to = direction > 0 ? 2 : 1;
+            double delta = direction * tinyStep;
+            testResult &= Double.isNaN(NumberTheory.sigmaSummation(value, index, from, to, delta));
+            testResult &= Double.isNaN(NumberTheory.piProduct(value, index, from, to, delta));
+            testResult &= Double.isNaN(NumberTheory.min(value, index, from, to, delta));
+            testResult &= Double.isNaN(NumberTheory.max(value, index, from, to, delta));
+            testResult &= Double.isNaN(Statistics.avg(value, index, from, to, delta));
+            testResult &= Double.isNaN(Statistics.var(value, index, from, to, delta));
+            testResult &= Double.isNaN(Statistics.std(value, index, from, to, delta));
+            testResult &= MathFunctions.getFunctionValues(value, index, from, to, delta) == null;
+        }
+        mXparser.disableCanonicalRounding();
+        testResult &= Double.isNaN(NumberTheory.sigmaSummation(value, index, 1, 2, tinyStep));
+        testResult &= Double.isNaN(NumberTheory.sigmaSummation(value, index, 2, 1, -tinyStep));
+        testResult &= Double.isNaN(NumberTheory.piProduct(value, index, 1, 2, tinyStep));
+        testResult &= Double.isNaN(NumberTheory.piProduct(value, index, 2, 1, -tinyStep));
+        testResult &= NumberTheory.sigmaSummation(value, index, 1, 4, 2) == 4;
+        testResult &= NumberTheory.piProduct(value, index, 4, 1, -2) == 8;
+        testResult &= Statistics.avg(value, index, 1, 4, 2) == 2;
+        testResult &= NumberTheory.sigmaSummation(value, index, 1, 4, Double.POSITIVE_INFINITY) == 1;
+        testResult &= NumberTheory.max(value, index, 1, 4, Double.POSITIVE_INFINITY) == 4;
+        testResult &= Double.isNaN(NumberTheory.min(one, index, Double.NEGATIVE_INFINITY, 4, 1));
+        testResult &= Arrays.equals(new double[]{1, 3, 4}, MathFunctions.getFunctionValues(value, index, 1, 4, 2));
+        testResult &= Arrays.equals(new double[]{4, 2, 1}, MathFunctions.getFunctionValues(value, index, 4, 1, -2));
+        testResult &= MathFunctions.getFunctionValues(one, index, 1, 1_000_001, 1) == null;
+        testResult &= one.calculate() == 1;
+        try (CancelDomain domain = new CancelDomain()) {
+            index.setArgumentValue(7);
+            mXparser.cancelCalculation(domain.id);
+            testResult &= Double.isNaN(Statistics.stdWithCancel(one, index, 1, 3, 1, domain.id));
+            testResult &= index.getArgumentValue() == 7;
+            testResult &= Statistics.varWithCancel(one, index, 2, 2, 1, domain.id) == 0;
+            testResult &= index.getArgumentValue() == 2;
+            mXparser.resetCalculationCancellation(domain.id);
+            CancelGateState state = new CancelGateState();
+            Expression gated = new Expression("gate(i)", index, new Function("gate", new CancelGate(state)));
+            double stopped = cancelDuring(() -> Statistics.varWithCancel(gated, index, 1, 3, 1, domain.id), state, domain.id);
+            testResult &= Double.isNaN(stopped) && index.getArgumentValue() == 1;
+        }
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }

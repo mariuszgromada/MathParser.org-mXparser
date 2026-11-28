@@ -1140,11 +1140,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (mXparser::checkIfCanonicalRounding()) {
 			CanonicalAccumulator result(0);
 			if ((to >= from) && (delta > 0)) {
-				for (i = from; i < to; i += delta) {
+				for (i = from; i < to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.add(fval);
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1152,11 +1155,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					result.add(fval);
 				}
 			} else if ((to <= from) && (delta < 0)) {
-				for (i = from; i > to; i += delta) {
+				for (i = from; i > to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.add(fval);
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (-delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1172,11 +1178,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		} else {
 			double result = 0;
 			if ((to >= from) && (delta > 0)) {
-				for (i = from; i < to; i += delta) {
+				for (i = from; i < to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result += fval;
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1184,11 +1193,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					result += fval;
 				}
 			} else if ((to <= from) && (delta < 0)) {
-				for (i = from; i > to; i += delta) {
+				for (i = from; i > to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result += fval;
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (-delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1220,11 +1232,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (mXparser::checkIfCanonicalRounding()) {
 			CanonicalAccumulator result(1);
 			if ((to >= from) && (delta > 0)) {
-				for (i = from; i < to; i += delta) {
+				for (i = from; i < to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.multiply(fval);
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1232,11 +1247,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					result.multiply(fval);
 				}
 			} else if ((to <= from) && (delta < 0)) {
-				for (i = from; i > to; i += delta) {
+				for (i = from; i > to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result.multiply(fval);
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (-delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1252,11 +1270,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		} else {
 			double result = 1;
 			if ((to >= from) && (delta > 0)) {
-				for (i = from; i < to; i += delta) {
+				for (i = from; i < to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result *= fval;
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1264,11 +1285,14 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					result *= fval;
 				}
 			} else if ((to <= from) && (delta < 0)) {
-				for (i = from; i > to; i += delta) {
+				for (i = from; i > to; ) {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double::isNaN(fval) || Double::isInfinite(fval)) return Double::NaN;
 					result *= fval;
+					double next = i + delta;
+					if (next == i) return Double::NaN;
+					i = next;
 				}
 				if (-delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1296,18 +1320,24 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		double min = Double::POSITIVE_INFINITY;
 		double v;
 		if ((to >= from) && (delta > 0)) {
-			for (double i = from; i < to; i += delta) {
+			for (double i = from; i < to; ) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				v = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v < min) min = v;
+				double next = i + delta;
+				if (next == i) return Double::NaN;
+				i = next;
 			}
 			v = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v < min) min = v;
 		} else if ((to <= from) && (delta < 0)) {
-			for (double i = from; i > to; i += delta) {
+			for (double i = from; i > to; ) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				v = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v < min) min = v;
+				double next = i + delta;
+				if (next == i) return Double::NaN;
+				i = next;
 			}
 			v = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v < min) min = v;
@@ -1328,18 +1358,24 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		double max = Double::NEGATIVE_INFINITY;
 		double v;
 		if ((to >= from) && (delta > 0)) {
-			for (double i = from; i < to; i += delta) {
+			for (double i = from; i < to; ) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				v = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v > max) max = v;
+				double next = i + delta;
+				if (next == i) return Double::NaN;
+				i = next;
 			}
 			v = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v > max) max = v;
 		} else if ((to <= from) && (delta < 0)) {
-			for (double i = from; i > to; i += delta) {
+			for (double i = from; i > to; ) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				v = MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 				if (v > max) max = v;
+				double next = i + delta;
+				if (next == i) return Double::NaN;
+				i = next;
 			}
 			v = MathFunctions::getFunctionValueWithCancel(f, index, to, cancelId);
 			if (v > max) max = v;

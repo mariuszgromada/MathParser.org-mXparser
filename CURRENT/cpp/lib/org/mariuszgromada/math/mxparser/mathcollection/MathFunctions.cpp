@@ -2129,39 +2129,46 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	ArrayPtr<double> API_VISIBLE MathFunctions::getFunctionValuesWithCancel(const ExpressionPtr &f, const ArgumentPtr &index, double from,
 	                                                  double to, double delta, int cancelId) {
+		return getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, false);
+	}
+
+	ArrayPtr<double> MathFunctions::getFunctionValuesWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index,
+	                                                                    double from, double to, double delta, int cancelId,
+	                                                                    bool stopOnCancellation) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if (Double::isNaN(delta) || Double::isNaN(from) || Double::isNaN(to) || delta == 0)
 			return nullptr;
-		int n = 0;
-		ArrayPtr<double> values;
+		int n = 1; // Include the endpoint before counting the other samples.
 		if (to >= from && delta > 0) {
-			for (double i = from; i < to; i += delta)
+			for (double i = from; i < to; ) {
+				if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)))
+					return nullptr;
+				double next = i + delta;
+				if (next == i) return nullptr;
 				n++;
-			n++;
-			values = new_double(n);
-			int j = 0;
-			for (double i = from; i < to; i += delta) {
-				(*values)(j) = getFunctionValueWithCancel(f, index, i, cancelId);
-				j++;
+				i = next;
 			}
-			(*values)(j) = getFunctionValueWithCancel(f, index, to, cancelId);
 		} else if (to <= from && delta < 0) {
-			for (double i = from; i > to; i += delta)
+			for (double i = from; i > to; ) {
+				if (n == MAX_FUNCTION_VALUES_SAMPLES || (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)))
+					return nullptr;
+				double next = i + delta;
+				if (next == i) return nullptr;
 				n++;
-			n++;
-			values = new_double(n);
-			int j = 0;
-			for (double i = from; i > to; i += delta) {
-				(*values)(j) = getFunctionValueWithCancel(f, index, i, cancelId);
-				j++;
+				i = next;
 			}
-			(*values)(j) = getFunctionValueWithCancel(f, index, to, cancelId);
-		} else if (from == to) {
-			n = 1;
-			values = new_double(n);
-			(*values)(0) = getFunctionValueWithCancel(f, index, from, cancelId);
-		} else values = nullptr;
+		} else return nullptr;
+		if (n > 1 && stopOnCancellation && mXparser::isCalculationCancelled(cancelId)) return nullptr;
+		ArrayPtr<double> values = new_double(n);
+		double i = from;
+		for (int j = 0; j < n - 1; j++) {
+			if (stopOnCancellation && mXparser::isCalculationCancelled(cancelId)) return nullptr;
+			(*values)(j) = getFunctionValueWithCancel(f, index, i, cancelId);
+			i += delta;
+		}
+		if (n > 1 && stopOnCancellation && mXparser::isCalculationCancelled(cancelId)) return nullptr;
+		(*values)(n - 1) = getFunctionValueWithCancel(f, index, to, cancelId);
 		return values;
 	}
 } // org::mariuszgromada::math::mxparser::mathcollection

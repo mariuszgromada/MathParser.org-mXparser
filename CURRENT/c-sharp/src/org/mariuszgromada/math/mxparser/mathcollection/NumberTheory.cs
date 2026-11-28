@@ -1661,7 +1661,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>summation operation (for empty summation operations returns 0).</returns>
+		/// <returns>The sum, zero for empty summation, or Double.NaN if the step cannot advance the index.</returns>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
 		/// <exception cref="System.ArgumentOutOfRangeException">if cancelId is outside the supported range</exception>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.NumberTheory.sigmaSummation(Expression,Argument,double,double,double)"/>
@@ -1680,11 +1680,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			CanonicalAccumulator opRes = new CanonicalAccumulator(CanonicalAccumulator.SUMMATION);
 			if (mXparser.checkIfCanonicalRounding()) {
 				if ( (to >= from) && (delta > 0) ) {
-					for (i = from; i < to; i+=delta) {
+					for (i = from; i < to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.add();
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( delta - (i - to) > 0.5 * delta) {
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1692,11 +1695,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						opRes.add();
 					}
 				} else if ( (to <= from) && (delta < 0) ) {
-					for (i = from; i > to; i+=delta) {
+					for (i = from; i > to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.add();
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( -delta - (to - i) > -0.5 * delta) {
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1713,11 +1719,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				double fval = 0;
 				double result = 0;
 				if ( (to >= from) && (delta > 0) ) {
-					for (i = from; i < to; i+=delta) {
+					for (i = from; i < to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result += fval;
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( delta - (i - to) > 0.5 * delta) {
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1725,11 +1734,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						result += fval;
 					}
 				} else if ( (to <= from) && (delta < 0) ) {
-					for (i = from; i > to; i+=delta) {
+					for (i = from; i > to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result += fval;
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( -delta - (to - i) > -0.5 * delta) {
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1773,7 +1785,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>product operation (for empty product operations returns 1).</returns>
+		/// <returns>The product, one for empty product, or Double.NaN if the step cannot advance the index.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
@@ -1794,11 +1806,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			CanonicalAccumulator opRes = new CanonicalAccumulator(CanonicalAccumulator.MULTIPLICATION);
 			if (mXparser.checkIfCanonicalRounding()) {
 				if ( (to >= from) && (delta > 0) ) {
-					for (i = from; i < to; i+=delta) {
+					for (i = from; i < to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.multiply();
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( delta - (i - to) > 0.5 * delta) {
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1807,11 +1822,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 
 					}
 				} else if ( (to <= from) && (delta < 0) ) {
-					for (i = from; i > to; i+=delta) {
+					for (i = from; i > to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(opRes.fval) || Double.IsInfinity(opRes.fval)) return Double.NaN;
 						opRes.multiply();
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( -delta - (to - i) > -0.5 * delta) {
 						opRes.fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1828,11 +1846,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				double fval = 1;
 				double result = 1;
 				if ( (to >= from) && (delta > 0) ) {
-					for (i = from; i < to; i+=delta) {
+					for (i = from; i < to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result *= fval;
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( delta - (i - to) > 0.5 * delta) {
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1840,11 +1861,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						result *= fval;
 					}
 				} else if ( (to <= from) && (delta < 0) ) {
-					for (i = from; i > to; i+=delta) {
+					for (i = from; i > to; ) {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 						if (Double.IsNaN(fval) || Double.IsInfinity(fval)) return Double.NaN;
 						result *= fval;
+						double next = i + delta;
+						if (next == i) return Double.NaN;
+						i = next;
 					}
 					if ( -delta - (to - i) > -0.5 * delta) {
 						fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
@@ -1889,7 +1913,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>the minimum sampled value, positive infinity if no comparable sample is retained, or the existing NaN error/cancellation result</returns>
+		/// <returns>The minimum sampled value, positive infinity if no comparable sample is retained,
+		/// or Double.NaN on error, observed cancellation, or a step that cannot advance the index.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
@@ -1909,18 +1934,24 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double min = Double.PositiveInfinity;
 			double v;
 			if ((to >= from) && (delta > 0)) {
-				for (double i = from; i < to; i += delta) {
+				for (double i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (v < min) min = v;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 				if (v < min) min = v;
 			} else if ((to <= from) && (delta < 0)) {
-				for (double i = from; i > to; i += delta) {
+				for (double i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (v < min) min = v;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 				if (v < min) min = v;
@@ -1957,7 +1988,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>the maximum sampled value, negative infinity if no comparable sample is retained, or the existing NaN error/cancellation result</returns>
+		/// <returns>The maximum sampled value, negative infinity if no comparable sample is retained,
+		/// or Double.NaN on error, observed cancellation, or a step that cannot advance the index.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
@@ -1977,18 +2009,24 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double max = Double.NegativeInfinity;
 			double v;
 			if ((to >= from) && (delta > 0)) {
-				for (double i = from; i < to; i += delta) {
+				for (double i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (v > max) max = v;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 				if (v > max) max = v;
 			} else if ((to <= from) && (delta < 0)) {
-				for (double i = from; i > to; i += delta) {
+				for (double i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					v = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (v > max) max = v;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				v = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 				if (v > max) max = v;

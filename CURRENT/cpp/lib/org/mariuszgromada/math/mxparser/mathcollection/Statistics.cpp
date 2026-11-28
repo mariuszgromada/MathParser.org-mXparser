@@ -242,13 +242,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
 			return Double::NaN;
 		double sum = 0;
-		int n = 0;
+		Long n = 0;
 		if ((to >= from) && (delta > 0)) {
 			double i;
-			for (i = from; i < to; i += delta) {
+			for (i = from; i < to; ) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				sum += MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 				n++;
+				double next = i + delta;
+				if (next == i) return Double::NaN;
+				i = next;
 			}
 			if (delta - (i - to) > 0.5 * delta) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
@@ -257,10 +260,13 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			}
 		} else if ((to <= from) && (delta < 0)) {
 			double i;
-			for (i = from; i > to; i += delta) {
+			for (i = from; i > to; ) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				sum += MathFunctions::getFunctionValueWithCancel(f, index, i, cancelId);
 				n++;
+				double next = i + delta;
+				if (next == i) return Double::NaN;
+				i = next;
 			}
 			if (-delta - (to - i) > -0.5 * delta) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
@@ -281,8 +287,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
 			return Double::NaN;
-		const ArrayPtr<double> numbers = static_cast<const ArrayPtr<double> &>(MathFunctions::getFunctionValuesWithCancel(
-			f, index, from, to, delta, cancelId));
+		const ArrayPtr<double> numbers = static_cast<const ArrayPtr<double> &>(MathFunctions::getFunctionValuesWithCancelInternal(
+			f, index, from, to, delta, cancelId, true));
 		return varWithCancel(numbers, cancelId);
 	}
 
@@ -295,8 +301,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			throw std::invalid_argument("cancelId out of range");
 		if ((Double::isNaN(delta)) || (Double::isNaN(from)) || (Double::isNaN(to)) || (delta == 0))
 			return Double::NaN;
-		const ArrayPtr<double> numbers = static_cast<const ArrayPtr<double> &>(MathFunctions::getFunctionValuesWithCancel(
-			f, index, from, to, delta, cancelId));
+		const ArrayPtr<double> numbers = static_cast<const ArrayPtr<double> &>(MathFunctions::getFunctionValuesWithCancelInternal(
+			f, index, from, to, delta, cancelId, true));
 		return stdWithCancel(numbers, cancelId);
 	}
 

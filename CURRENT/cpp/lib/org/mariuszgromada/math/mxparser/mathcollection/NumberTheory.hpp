@@ -1510,7 +1510,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return summation operation (for empty summation operations returns 0).
+		 * \return the sum, zero for empty summation, or Double.NaN if the step cannot advance the index
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
 		 * \since 6.2.0
 		 * \sa org::mariuszgromada::math::mxparser::mathcollection::NumberTheory::sigmaSummation
@@ -1569,7 +1569,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return product operation (for empty product operations returns 1).
+		 * \return the product, one for empty product, or Double.NaN if the step cannot advance the index
 		 * \sa org::mariuszgromada::math::mxparser::Expression
 		 * \sa org::mariuszgromada::math::mxparser::Argument
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -1630,7 +1630,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return the minimum sampled value, positive infinity if no comparable sample is retained, or the existing NaN error/cancellation result
+		 * \return the minimum sampled value, positive infinity if no comparable sample is retained,
+		 *         or Double.NaN on error, observed cancellation, or a step that cannot advance the index
 		 * \sa org::mariuszgromada::math::mxparser::Expression
 		 * \sa org::mariuszgromada::math::mxparser::Argument
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
@@ -1691,7 +1692,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from                FROM index = form
 		 * \param to                  TO index = to
 		 * \param delta               BY delta
-		 * \return the maximum sampled value, negative infinity if no comparable sample is retained, or the existing NaN error/cancellation result
+		 * \return the maximum sampled value, negative infinity if no comparable sample is retained,
+		 *         or Double.NaN on error, observed cancellation, or a step that cannot advance the index
 		 * \sa org::mariuszgromada::math::mxparser::Expression
 		 * \sa org::mariuszgromada::math::mxparser::Argument
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID

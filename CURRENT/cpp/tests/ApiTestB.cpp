@@ -11962,3 +11962,62 @@ TEST_CASE("testApi0530", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0531", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Iterated operators check progress and bound sample collection";
+    TestCommonTools::consolePrintTestApiStart(531, testDescr);
+    ArgumentPtr index = new_Argument(UTF("i"), 0.0);
+    ExpressionPtr value = new_Expression(UTF("i"), index);
+    ExpressionPtr one = new_Expression(UTF("1"));
+    double tinyStep = 2.7755575615628914e-17;
+    bool testResult = true;
+    for (int direction : {1, -1}) {
+        double from = direction > 0 ? 1 : 2;
+        double to = direction > 0 ? 2 : 1;
+        double delta = direction * tinyStep;
+        testResult &= Double::isNaN(NumberTheory::sigmaSummation(value, index, from, to, delta));
+        testResult &= Double::isNaN(NumberTheory::piProduct(value, index, from, to, delta));
+        testResult &= Double::isNaN(NumberTheory::min(value, index, from, to, delta));
+        testResult &= Double::isNaN(NumberTheory::max(value, index, from, to, delta));
+        testResult &= Double::isNaN(Statistics::avg(value, index, from, to, delta));
+        testResult &= Double::isNaN(Statistics::var(value, index, from, to, delta));
+        testResult &= Double::isNaN(Statistics::std(value, index, from, to, delta));
+        testResult &= MathFunctions::getFunctionValues(value, index, from, to, delta) == nullptr;
+    }
+    mXparser::disableCanonicalRounding();
+    testResult &= Double::isNaN(NumberTheory::sigmaSummation(value, index, 1.0, 2.0, tinyStep));
+    testResult &= Double::isNaN(NumberTheory::sigmaSummation(value, index, 2.0, 1.0, -tinyStep));
+    testResult &= Double::isNaN(NumberTheory::piProduct(value, index, 1.0, 2.0, tinyStep));
+    testResult &= Double::isNaN(NumberTheory::piProduct(value, index, 2.0, 1.0, -tinyStep));
+    testResult &= NumberTheory::sigmaSummation(value, index, 1.0, 4.0, 2.0) == 4;
+    testResult &= NumberTheory::piProduct(value, index, 4.0, 1.0, -2.0) == 8;
+    testResult &= Statistics::avg(value, index, 1.0, 4.0, 2.0) == 2;
+    testResult &= NumberTheory::sigmaSummation(value, index, 1.0, 4.0, Double::POSITIVE_INFINITY) == 1;
+    testResult &= NumberTheory::max(value, index, 1.0, 4.0, Double::POSITIVE_INFINITY) == 4;
+    testResult &= Double::isNaN(NumberTheory::min(one, index, Double::NEGATIVE_INFINITY, 4.0, 1.0));
+    ArrayPtr<double> ascending = MathFunctions::getFunctionValues(value, index, 1.0, 4.0, 2.0);
+    testResult &= ascending != nullptr && ascending->length == 3
+            && (*ascending)(0) == 1 && (*ascending)(1) == 3 && (*ascending)(2) == 4;
+    ArrayPtr<double> descending = MathFunctions::getFunctionValues(value, index, 4.0, 1.0, -2.0);
+    testResult &= descending != nullptr && descending->length == 3
+            && (*descending)(0) == 4 && (*descending)(1) == 2 && (*descending)(2) == 1;
+    testResult &= MathFunctions::getFunctionValues(one, index, 1.0, 1'000'001.0, 1.0) == nullptr;
+    testResult &= one->calculate() == 1;
+    {
+        CancelDomain domain;
+        index->setArgumentValue(7);
+        mXparser::cancelCalculation(domain.id);
+        testResult &= Double::isNaN(Statistics::stdWithCancel(one, index, 1.0, 3.0, 1.0, domain.id));
+        testResult &= index->getArgumentValue() == 7;
+        testResult &= Statistics::varWithCancel(one, index, 2.0, 2.0, 1.0, domain.id) == 0;
+        testResult &= index->getArgumentValue() == 2;
+        mXparser::resetCalculationCancellation(domain.id);
+        Ptr<CancelGateState> state = std::make_shared<CancelGateState>();
+        ExpressionPtr gated = new_Expression(UTF("gate(i)"), index, cancelFunction("gate", state));
+        double stopped = cancelDuring([&] { return Statistics::varWithCancel(gated, index, 1.0, 3.0, 1.0, domain.id); }, state, domain.id);
+        testResult &= Double::isNaN(stopped) && index->getArgumentValue() == 1;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

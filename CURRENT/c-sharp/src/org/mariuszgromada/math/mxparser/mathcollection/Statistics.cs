@@ -259,7 +259,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>the arithmetic mean of the sampled values, or Double.NaN for an invalid or empty sample or observed cancellation</returns>
+		/// <returns>the arithmetic mean of the sampled values, or Double.NaN for an invalid or empty sample,
+		/// if the step cannot advance the index, or on observed cancellation.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
@@ -277,13 +278,16 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
 				return Double.NaN;
 			double sum = 0;
-			int n = 0;
+			long n = 0;
 			if ( (to >= from) && (delta > 0) ) {
 				double i;
-				for (i = from; i < to; i+=delta) {
+				for (i = from; i < to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					sum += MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					n++;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( delta - (i - to) > 0.5 * delta) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
@@ -292,10 +296,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
 				double i;
-				for (i = from; i > to; i+=delta) {
+				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					sum += MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					n++;
+					double next = i + delta;
+					if (next == i) return Double.NaN;
+					i = next;
 				}
 				if ( -delta - (to - i) > -0.5 * delta) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
@@ -334,7 +341,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>the sample variance of the sampled values using the existing sample-size convention, or Double.NaN on an invalid sample or observed cancellation</returns>
+		/// <returns>the sample variance of the sampled values, or Double.NaN for invalid samples,
+		/// a range requiring more than 1,000,000 samples, or observed cancellation.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
@@ -351,7 +359,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
 				return Double.NaN;
-			return varWithCancel(MathFunctions.getFunctionValuesWithCancel(f, index, from, to, delta, cancelId), cancelId);
+			return varWithCancel(MathFunctions.getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, true), cancelId);
 		}
 		/// <summary>Bias-corrected standard deviation from sample function values - iterative operator.</summary>
 		/// <param name="f">the expression</param>
@@ -381,7 +389,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="from">FROM index = form</param>
 		/// <param name="to">TO index = to</param>
 		/// <param name="delta">BY delta</param>
-		/// <returns>the square root of the sample variance, or Double.NaN on an invalid sample or observed cancellation</returns>
+		/// <returns>the square root of the sample variance, or Double.NaN for invalid samples,
+		/// a range requiring more than 1,000,000 samples, or observed cancellation.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument"/>
 		/// <param name="cancelId">cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID</param>
@@ -398,7 +407,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if ((Double.IsNaN(delta)) || (Double.IsNaN(from)) || (Double.IsNaN(to)) || (delta == 0))
 				return Double.NaN;
-			return stdWithCancel(MathFunctions.getFunctionValuesWithCancel(f, index, from, to, delta, cancelId), cancelId);
+			return stdWithCancel(MathFunctions.getFunctionValuesWithCancelInternal(f, index, from, to, delta, cancelId, true), cancelId);
 		}
 		/// <summary>Sample average.</summary>
 		/// <param name="numbers">the numbers</param>

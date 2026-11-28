@@ -2115,7 +2115,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from         'from' value
 		 * \param to           'to' value
 		 * \param delta        'delta' step definition
-		 * \return Array of function values
+		 * \return Array of function values, or nullptr if the step cannot advance the index
+		 *         or the range requires more than 1,000,000 samples
 		 */
 		static ArrayPtr<double> getFunctionValues(const ExpressionPtr &f, const ArgumentPtr &index, double from,
 		                                          double to, double delta);
@@ -2138,7 +2139,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \param from         'from' value
 		 * \param to           'to' value
 		 * \param delta        'delta' step definition
-		 * \return Array of function values
+		 * \return Array of function values, or nullptr if the step cannot advance the index
+		 *         or the range requires more than 1,000,000 samples
 		 * \param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
 		 * \since 6.2.0
 		 * \sa org::mariuszgromada::math::mxparser::mathcollection::MathFunctions::getFunctionValues
@@ -2153,6 +2155,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		                                          double to, double delta, int cancelId);
 
 	private:
+		friend class Statistics;
+		static constexpr int MAX_FUNCTION_VALUES_SAMPLES = 1'000'000;
+		static ArrayPtr<double> getFunctionValuesWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index,
+		                                                          double from, double to, double delta, int cancelId,
+		                                                          bool stopOnCancellation);
 		static int MAX_RECURSION_CALLS;
 		static void refreshMaxAllowedRecursionDepth();
 		static double eulerNumberWithCancel(int n, int k, int recursionCall, int cancelId);
