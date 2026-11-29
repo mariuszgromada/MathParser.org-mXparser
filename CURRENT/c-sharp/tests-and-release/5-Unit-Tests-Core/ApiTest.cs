@@ -11635,6 +11635,14 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(e.checkSyntax(), source);
             Assert.AreEqual(e.calculate(), latexImport(e.getExpressionAsLaTeX(), a, b, c).calculate(), 1e-10, source);
         }
+        String harmonicSource = "2(1+sin(pi/2)) + sum(i,1,100,1/i)";
+        Expression original = new Expression(harmonicSource);
+        Assert.IsTrue(original.checkSyntax(), harmonicSource);
+        Expression imported = latexImport(LaTeX.exportExpression(original));
+        Assert.IsTrue(imported.checkSyntax(), harmonicSource);
+        double originalValue = original.calculate();
+        Assert.AreEqual(9.18737751763962, originalValue, 1e-10, harmonicSource);
+        Assert.AreEqual(originalValue, imported.calculate(), 1e-10, harmonicSource);
         Assert.AreEqual("a/(b/c)", latexImport("a/\\frac{b}{c}").getExpressionString());
         Assert.AreEqual("(a^b)^c", latexImport("(a^b)^c").getExpressionString());
         Assert.AreEqual("-(a^2)", latexImport("-a^2").getExpressionString());

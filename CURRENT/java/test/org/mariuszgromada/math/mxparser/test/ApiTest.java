@@ -11649,6 +11649,14 @@ public final class ApiTest {
             Assertions.assertTrue(e.checkSyntax(), source);
             Assertions.assertEquals(e.calculate(), latexImport(e.getExpressionAsLaTeX(), a, b, c).calculate(), 1e-10, source);
         }
+        String harmonicSource = "2(1+sin(pi/2)) + sum(i,1,100,1/i)";
+        Expression original = new Expression(harmonicSource);
+        Assertions.assertTrue(original.checkSyntax(), harmonicSource);
+        Expression imported = latexImport(LaTeX.exportExpression(original));
+        Assertions.assertTrue(imported.checkSyntax(), harmonicSource);
+        double originalValue = original.calculate();
+        Assertions.assertEquals(9.18737751763962, originalValue, 1e-10, harmonicSource);
+        Assertions.assertEquals(originalValue, imported.calculate(), 1e-10, harmonicSource);
         Assertions.assertEquals("a/(b/c)", latexImport("a/\\frac{b}{c}").getExpressionString());
         Assertions.assertEquals("(a^b)^c", latexImport("(a^b)^c").getExpressionString());
         Assertions.assertEquals("-(a^2)", latexImport("-a^2").getExpressionString());

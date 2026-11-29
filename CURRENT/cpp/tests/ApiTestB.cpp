@@ -7734,6 +7734,14 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
             latexTrue(e->checkSyntax(), source);
             latexEquals(e->calculate(), latexImport(e->getExpressionAsLaTeX(), importDefinitions({a, b, c}))->calculate(), 1e-10, source);
         }
+        Text harmonicSource = Text(UTF("2(1+sin(pi/2)) + sum(i,1,100,1/i)"));
+        ExpressionPtr original = new_Expression(textArg(harmonicSource));
+        latexTrue(original->checkSyntax(), harmonicSource);
+        ExpressionPtr imported = latexImport(LaTeX::exportExpression(original));
+        latexTrue(imported->checkSyntax(), harmonicSource);
+        double originalValue = original->calculate();
+        latexEquals(9.18737751763962, originalValue, 1e-10, harmonicSource);
+        latexEquals(originalValue, imported->calculate(), 1e-10, harmonicSource);
         latexEquals(Text(UTF("a/(b/c)")), latexImport(Text(UTF("a/\\frac{b}{c}")))->getExpressionString());
         latexEquals(Text(UTF("(a^b)^c")), latexImport(Text(UTF("(a^b)^c")))->getExpressionString());
         latexEquals(Text(UTF("-(a^2)")), latexImport(Text(UTF("-a^2")))->getExpressionString());
