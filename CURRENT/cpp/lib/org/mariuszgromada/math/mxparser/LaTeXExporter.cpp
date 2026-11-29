@@ -1459,6 +1459,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		const int level;
 		ListPtr<PartPtr> parts = new_List<PartPtr>();
 		ListPtr<NodePtr> arguments = new_List<NodePtr>();
+		int separators = 0;
 		Scope(TokenPtr call, int index, int level) : call(call), index(index), level(level) {
 		}
 	};
@@ -1474,6 +1475,18 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 				|| type == CalculusOperator::TYPE_ID || type == Function::TYPE_ID
 				|| type == RecursiveArgument::TYPE_ID_RECURSIVE
 				|| (type == Token::NOT_MATCHED && Text(UTF("function")).equals(Text(token->looksLike)));
+	}
+
+	static bool hasDetachedArguments(TokenPtr call) {
+		int type = call->tokenTypeId;
+		return type == CalculusOperator::TYPE_ID
+				|| (type == Function3Arg::TYPE_ID && call->tokenId == Function3Arg::IF_CONDITION_ID)
+				|| (type == FunctionVariadic::TYPE_ID && call->tokenId == FunctionVariadic::IFF_ID);
+	}
+
+	static void requireArgument(const ScopePtr& scope, int index) {
+		if (scope->parts->isEmpty() || Token::isParameterSeparator(scope->parts->get(scope->parts->size() - 1)->token))
+			throw error(index, Text(UTF("empty expression or argument")));
 	}
 
 	/**
@@ -1503,14 +1516,30 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 			} else if (Token::isParameterSeparator(t)) {
 				if (scope->call == nullptr || t->tokenLevel != scope->level)
 					throw error(i, Text(UTF("separator outside an argument list")));
-				scope->arguments->add(reduce(scope->parts, i));
-				scope->parts->clear();
+				if (hasDetachedArguments(scope->call)) {
+					scope->arguments->add(reduce(scope->parts, i));
+					scope->parts->clear();
+				} else {
+					// Arguments on the same token level share power selection across separators.
+					requireArgument(scope, i);
+					scope->parts->add(std::make_shared<Part>(t, i, nullptr));
+					scope->separators++;
+				}
 			} else if (Token::isRightParenthesis(t)) {
 				if (scopes.size() == 1 || t->tokenLevel != scope->level)
 					throw error(i, Text(UTF("unmatched closing parenthesis")));
 				NodePtr result;
 				if (scope->call != nullptr) {
-					if (!scope->parts->isEmpty() || !scope->arguments->isEmpty())
+					if (scope->separators > 0) {
+						requireArgument(scope, i);
+						Part* argument = reduce(scope->parts, i, scope->separators);
+						while (argument != nullptr) {
+							if (argument->node == nullptr)
+								throw error(argument->index, Text(UTF("missing operand or adjacent expressions")));
+							scope->arguments->add(argument->node);
+							argument = argument->next == nullptr ? nullptr : argument->next->next;
+						}
+					} else if (!scope->parts->isEmpty() || !scope->arguments->isEmpty())
 						scope->arguments->add(reduce(scope->parts, i));
 					result = new_Node(scope->call, scope->index, Form::CALL, scope->arguments);
 				} else result = reduce(scope->parts, i);
@@ -1530,7 +1559,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	}
 
 	/* The selection order deliberately mirrors calculateFirstAndFullyCompile:
-	 * ready fragments first, rightmost ready powers/tetrations, then first position in
+	 * ready fragments first, the last pending power, then first position in
 	 * each remaining group. A conventional precedence-only parser is insufficient
 	 * for signs and for mXparser's power/postfix/remainder ordering. */
 	/**
@@ -1540,7 +1569,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		Part* const part;
 		const int version;
 		const Binding priority;
-		Candidate(Part* part) : part(part), version(part->version), priority(binding(part->token, part->index)) {
+		Candidate(Part* part, Binding priority) : part(part), version(part->version), priority(priority) {
 		}
 	};
     /**
@@ -1565,36 +1594,52 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		return Token::isUnaryLeftOperator(part->token) || isSign(part->token) ? right
 				: Token::isUnaryRightOperator(part->token) ? left : left && right;
 	}
-	static void offer(CandidateQueue& candidates, Part* part) {
-		if (part == nullptr || part->removed || part->node != nullptr) return;
+	static void offer(CandidateQueue& candidates, Part* part, Part* lastPower) {
+		if (part == nullptr || part->removed || part->node != nullptr || Token::isParameterSeparator(part->token)) return;
 		part->version++;
-		if (ready(part)) candidates.add(new_Candidate(part));
+		if (!ready(part)) return;
+		Binding priority = binding(part->token, part->index);
+		if (priority == Binding::POWER && part != lastPower) return;
+		if (priority == Binding::SUM && lastPower != nullptr && part->previous == lastPower)
+			priority = Binding::POWER_SIGN;
+		candidates.add(new_Candidate(part, priority));
+	}
+	static NodePtr reduce(ListPtr<PartPtr> parts, int index) {
+		return reduce(parts, index, 0)->node;
 	}
 	/**
 	 * \brief Linked fragments plus a queue of ready candidates preserve the original
 	 * selection order without rescanning/shifting a flat expression quadratically.
-	 * Only the two surviving neighbours can become newly ready after a reduction.
+	 * Separators split operands while sharing the queue. Returns the first reduced segment.
+	 * Reducing the last power also exposes the preceding pending power and its sign.
 	 */
-	static NodePtr reduce(ListPtr<PartPtr> parts, int index) {
+	static Part* reduce(ListPtr<PartPtr> parts, int index, int separators) {
 		if (parts->isEmpty()) throw error(index, Text(UTF("empty expression or argument")));
 		CandidateQueue candidates([](const CandidatePtr& a, const CandidatePtr& b) {
 			if (a->priority != b->priority) return compare(CAST_INT(a->priority), CAST_INT(b->priority));
 			return rightAssociative(a->part->token) ? compare(b->part->index, a->part->index)
 					: compare(a->part->index, b->part->index);
 		});
+		int lastPowerIndex = -1;
 		for (int i = 0; i < parts->size(); i++) {
 			Part* part = parts->get(i).get();
 			part->previous = i == 0 ? nullptr : parts->get(i - 1).get();
 			part->next = i + 1 == parts->size() ? nullptr : parts->get(i + 1).get();
+			if (isPendingPower(part)) lastPowerIndex = i;
 		}
-		for (const PartPtr& part : *parts) offer(candidates, part.get());
+		Part* lastPower = lastPowerIndex < 0 ? nullptr : parts->get(lastPowerIndex).get();
+		for (const PartPtr& part : *parts) offer(candidates, part.get(), lastPower);
 		Part* head = parts->get(0).get();
 		int remaining = parts->size();
-		while (remaining > 1 || head->node == nullptr) {
+		int expectedParts = 2 * separators + 1;
+		while (remaining > expectedParts || head->node == nullptr) {
 			CandidatePtr candidate = candidates.poll();
 			if (candidate == nullptr) {
 				Part* offending = head;
-				while (offending->node != nullptr && offending->next != nullptr) offending = offending->next;
+				while (offending->node != nullptr && offending->next != nullptr && Token::isParameterSeparator(offending->next->token))
+					offending = offending->next->next;
+				while (offending->node != nullptr && offending->next != nullptr && !Token::isParameterSeparator(offending->next->token))
+					offending = offending->next;
 				throw error(offending->index, Text(UTF("missing operand or adjacent expressions")));
 			}
 			Part* operatorPart = candidate->part;
@@ -1621,30 +1666,45 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 			operatorPart->next = after;
 			if (before == nullptr) head = operatorPart; else before->next = operatorPart;
 			if (after != nullptr) after->previous = operatorPart;
-			offer(candidates, before);
-			offer(candidates, after);
+			if (operatorPart == lastPower) {
+				// A later unready power masks all earlier powers. This cursor only moves left.
+				do {
+					lastPowerIndex--;
+				} while (lastPowerIndex >= 0 && !isPendingPower(parts->get(lastPowerIndex).get()));
+				lastPower = lastPowerIndex < 0 ? nullptr : parts->get(lastPowerIndex).get();
+				if (lastPower != nullptr && lastPower != before) {
+					offer(candidates, lastPower, lastPower);
+					Part* sign = lastPower->next;
+					if (sign != nullptr && sign != before && isSign(sign->token))
+						offer(candidates, sign, lastPower);
+				}
+			}
+			offer(candidates, before, lastPower);
+			offer(candidates, after, lastPower);
 		}
-		return head->node;
+		return head;
 	}
 
+	static bool isPendingPower(Part* part) {
+		return part->node == nullptr && part->token->tokenTypeId == Operator::TYPE_ID
+				&& part->token->tokenId == Operator::POWER_ID;
+	}
 	static bool isSign(TokenPtr t) {
 		return t->tokenTypeId == Operator::TYPE_ID
 				&& (t->tokenId == Operator::PLUS_ID || t->tokenId == Operator::MINUS_ID);
 	}
 	static bool rightAssociative(TokenPtr t) {
 		return t->tokenTypeId == Operator::TYPE_ID
-				&& (t->tokenId == Operator::POWER_ID || t->tokenId == Operator::TETRATION_ID || t->tokenId == Operator::NAN_COALESCE_ID);
+				&& (t->tokenId == Operator::POWER_ID || t->tokenId == Operator::TETRATION_ID);
 	}
 
 	/* Source order in Expression.calculateFirstAndFullyCompile. Keep this catalogue
-	 * and the independent operator-combination audit together when that method changes.
-	 * The evaluator's exceptional multi-power selection with an unready negative
-	 * exponent is intentionally deferred to a separate engine investigation. */
+	 * and the independent operator-combination audit together when that method changes. */
 	/**
 	 * \version 6.2.0
 	 */
 	enum class Binding {
-		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT,
+		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT, POWER_SIGN,
 		BIT_COMPLEMENT, PRODUCT, SUM, NOT_EQUAL, EQUAL, LESS, GREATER,
 		LESS_EQUAL, GREATER_EQUAL, CONJUNCTION, DISJUNCTION, IMPLICATION, BIT_BINARY, NAN_COALESCE
 	};

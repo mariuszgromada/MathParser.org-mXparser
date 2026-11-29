@@ -1,6 +1,6 @@
 {
   "source": "CURRENT/java/test/org/mariuszgromada/math/mxparser/test/ApiTest.java",
-  "sha256": "6019fb11653f6eac35fed156c7067e0eef123799675dbbc8a3ee06b0075d29fb",
+  "sha256": "0897d111289c8b0871409a083227941d166e96602ec03a79e6d53de5cf783ef9",
   "exports": [
     {
       "test": "0390",
@@ -1161,6 +1161,46 @@
       "test": "0411",
       "input": "sin(maxi(i,1,n,i))",
       "expected": "\\sin(\\max_{i=1}^{n}i)"
+    },
+    {
+      "test": "0543",
+      "input": "2^-a*3",
+      "expected": "2^{-a}\\cdot 3"
+    },
+    {
+      "test": "0543",
+      "input": "2^3!+2^-x",
+      "expected": "2^{3!}+2^{-x}"
+    },
+    {
+      "test": "0543",
+      "input": "2^-3!",
+      "expected": "(2^{-3})!"
+    },
+    {
+      "test": "0543",
+      "input": "max(2^3!,2^-x)",
+      "expected": "\\max(2^{3!},2^{-x})"
+    },
+    {
+      "test": "0543",
+      "input": "if(1,2^3!,2^-x)",
+      "expected": "\\begin{cases}(2^{3})!&\\text{if }1\\ne0\\\\2^{-x}&\\text{otherwise}\\end{cases}"
+    },
+    {
+      "test": "0543",
+      "input": "sum(i,1,1,2^3!,2^-x)",
+      "expected": "\\sum_{\\substack{i=1+k\\cdot 2^{-x}\\\\k\\in\\mathbb Z,\\;0\\le k\\le\\frac{1-1}{2^{-x}}}}(2^{3})!"
+    },
+    {
+      "test": "0543",
+      "input": "a??b??c",
+      "expected": "\\operatorname{first}_{\\ne\\mathrm{NaN}}(\\operatorname{first}_{\\ne\\mathrm{NaN}}(a,b),c)"
+    },
+    {
+      "test": "0543",
+      "input": "a??(b??c)",
+      "expected": "\\operatorname{first}_{\\ne\\mathrm{NaN}}(a,\\operatorname{first}_{\\ne\\mathrm{NaN}}(b,c))"
     }
   ],
   "shapes": [

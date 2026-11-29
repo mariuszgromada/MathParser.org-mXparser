@@ -1440,6 +1440,7 @@ final class LaTeXExporter {
 		final int level;
 		final List<Part> parts = new ArrayList<>();
 		final List<Node> arguments = new ArrayList<>();
+		int separators;
 		Scope(Token call, int index, int level) {
 			this.call = call;
 			this.index = index;
@@ -1458,6 +1459,18 @@ final class LaTeXExporter {
 				|| type == CalculusOperator.TYPE_ID || type == Function.TYPE_ID
 				|| type == RecursiveArgument.TYPE_ID_RECURSIVE
 				|| (type == Token.NOT_MATCHED && "function".equals(token.looksLike));
+	}
+
+	private static boolean hasDetachedArguments(Token call) {
+		int type = call.tokenTypeId;
+		return type == CalculusOperator.TYPE_ID
+				|| type == Function3Arg.TYPE_ID && call.tokenId == Function3Arg.IF_CONDITION_ID
+				|| type == FunctionVariadic.TYPE_ID && call.tokenId == FunctionVariadic.IFF_ID;
+	}
+
+	private static void requireArgument(Scope scope, int index) {
+		if (scope.parts.isEmpty() || scope.parts.get(scope.parts.size() - 1).token.isParameterSeparator())
+			throw error(index, "empty expression or argument");
 	}
 
 	/** Delimiters and levels come from mXparser; no source text is parsed here. */
@@ -1482,14 +1495,29 @@ final class LaTeXExporter {
 			} else if (t.isParameterSeparator()) {
 				if (scope.call == null || t.tokenLevel != scope.level)
 					throw error(i, "separator outside an argument list");
-				scope.arguments.add(reduce(scope.parts, i));
-				scope.parts.clear();
+				if (hasDetachedArguments(scope.call)) {
+					scope.arguments.add(reduce(scope.parts, i));
+					scope.parts.clear();
+				} else {
+					// Arguments on the same token level share power selection across separators.
+					requireArgument(scope, i);
+					scope.parts.add(new Part(t, i, null));
+					scope.separators++;
+				}
 			} else if (t.isRightParenthesis()) {
 				if (scopes.size() == 1 || t.tokenLevel != scope.level)
 					throw error(i, "unmatched closing parenthesis");
 				Node result;
 				if (scope.call != null) {
-					if (!scope.parts.isEmpty() || !scope.arguments.isEmpty())
+					if (scope.separators > 0) {
+						requireArgument(scope, i);
+						Part argument = reduce(scope.parts, i, scope.separators);
+						while (argument != null) {
+							if (argument.node == null) throw error(argument.index, "missing operand or adjacent expressions");
+							scope.arguments.add(argument.node);
+							argument = argument.next == null ? null : argument.next.next;
+						}
+					} else if (!scope.parts.isEmpty() || !scope.arguments.isEmpty())
 						scope.arguments.add(reduce(scope.parts, i));
 					result = new Node(scope.call, scope.index, Form.CALL, scope.arguments);
 				} else result = reduce(scope.parts, i);
@@ -1509,7 +1537,7 @@ final class LaTeXExporter {
 	}
 
 	/* The selection order deliberately mirrors calculateFirstAndFullyCompile:
-	 * ready fragments first, rightmost ready powers/tetrations, then first position in
+	 * ready fragments first, the last pending power, then first position in
 	 * each remaining group. A conventional precedence-only parser is insufficient
 	 * for signs and for mXparser's power/postfix/remainder ordering. */
 	/** @version        6.2.0 */
@@ -1517,10 +1545,10 @@ final class LaTeXExporter {
 		final Part part;
 		final int version;
 		final Binding priority;
-		Candidate(Part part) {
+		Candidate(Part part, Binding priority) {
 			this.part = part;
 			this.version = part.version;
-			this.priority = binding(part.token, part.index);
+			this.priority = priority;
 		}
 	}
 	private static boolean ready(Part part) {
@@ -1529,34 +1557,50 @@ final class LaTeXExporter {
 		return part.token.isUnaryLeftOperator() || isSign(part.token) ? right
 				: part.token.isUnaryRightOperator() ? left : left && right;
 	}
-	private static void offer(PriorityQueue<Candidate> candidates, Part part) {
-		if (part == null || part.removed || part.node != null) return;
+	private static void offer(PriorityQueue<Candidate> candidates, Part part, Part lastPower) {
+		if (part == null || part.removed || part.node != null || part.token.isParameterSeparator()) return;
 		part.version++;
-		if (ready(part)) candidates.add(new Candidate(part));
+		if (!ready(part)) return;
+		Binding priority = binding(part.token, part.index);
+		if (priority == Binding.POWER && part != lastPower) return;
+		if (priority == Binding.SUM && lastPower != null && part.previous == lastPower)
+			priority = Binding.POWER_SIGN;
+		candidates.add(new Candidate(part, priority));
+	}
+	private static Node reduce(List<Part> parts, int index) {
+		return reduce(parts, index, 0).node;
 	}
 	/** Linked fragments plus a queue of ready candidates preserve the original
 	 * selection order without rescanning/shifting a flat expression quadratically.
-	 * Only the two surviving neighbours can become newly ready after a reduction. */
-	private static Node reduce(List<Part> parts, int index) {
+	 * Separators split operands while sharing the queue. Returns the first reduced segment.
+	 * Reducing the last power also exposes the preceding pending power and its sign. */
+	private static Part reduce(List<Part> parts, int index, int separators) {
 		if (parts.isEmpty()) throw error(index, "empty expression or argument");
 		PriorityQueue<Candidate> candidates = new PriorityQueue<>((a, b) -> {
 			if (a.priority != b.priority) return a.priority.compareTo(b.priority);
 			return rightAssociative(a.part.token) ? Integer.compare(b.part.index, a.part.index)
 					: Integer.compare(a.part.index, b.part.index);
 		});
+		int lastPowerIndex = -1;
 		for (int i = 0; i < parts.size(); i++) {
 			Part part = parts.get(i);
 			part.previous = i == 0 ? null : parts.get(i - 1);
 			part.next = i + 1 == parts.size() ? null : parts.get(i + 1);
+			if (isPendingPower(part)) lastPowerIndex = i;
 		}
-		for (Part part : parts) offer(candidates, part);
+		Part lastPower = lastPowerIndex < 0 ? null : parts.get(lastPowerIndex);
+		for (Part part : parts) offer(candidates, part, lastPower);
 		Part head = parts.get(0);
 		int remaining = parts.size();
-		while (remaining > 1 || head.node == null) {
+		int expectedParts = 2 * separators + 1;
+		while (remaining > expectedParts || head.node == null) {
 			Candidate candidate = candidates.poll();
 			if (candidate == null) {
 				Part offending = head;
-				while (offending.node != null && offending.next != null) offending = offending.next;
+				while (offending.node != null && offending.next != null && offending.next.token.isParameterSeparator())
+					offending = offending.next.next;
+				while (offending.node != null && offending.next != null && !offending.next.token.isParameterSeparator())
+					offending = offending.next;
 				throw error(offending.index, "missing operand or adjacent expressions");
 			}
 			Part operator = candidate.part;
@@ -1583,28 +1627,43 @@ final class LaTeXExporter {
 			operator.next = after;
 			if (before == null) head = operator; else before.next = operator;
 			if (after != null) after.previous = operator;
-			offer(candidates, before);
-			offer(candidates, after);
+			if (operator == lastPower) {
+				// A later unready power masks all earlier powers. This cursor only moves left.
+				do {
+					lastPowerIndex--;
+				} while (lastPowerIndex >= 0 && !isPendingPower(parts.get(lastPowerIndex)));
+				lastPower = lastPowerIndex < 0 ? null : parts.get(lastPowerIndex);
+				if (lastPower != null && lastPower != before) {
+					offer(candidates, lastPower, lastPower);
+					Part sign = lastPower.next;
+					if (sign != null && sign != before && isSign(sign.token))
+						offer(candidates, sign, lastPower);
+				}
+			}
+			offer(candidates, before, lastPower);
+			offer(candidates, after, lastPower);
 		}
-		return head.node;
+		return head;
 	}
 
+	private static boolean isPendingPower(Part part) {
+		return part.node == null && part.token.tokenTypeId == Operator.TYPE_ID
+				&& part.token.tokenId == Operator.POWER_ID;
+	}
 	private static boolean isSign(Token t) {
 		return t.tokenTypeId == Operator.TYPE_ID
 				&& (t.tokenId == Operator.PLUS_ID || t.tokenId == Operator.MINUS_ID);
 	}
 	private static boolean rightAssociative(Token t) {
 		return t.tokenTypeId == Operator.TYPE_ID
-				&& (t.tokenId == Operator.POWER_ID || t.tokenId == Operator.TETRATION_ID || t.tokenId == Operator.NAN_COALESCE_ID);
+				&& (t.tokenId == Operator.POWER_ID || t.tokenId == Operator.TETRATION_ID);
 	}
 
 	/* Source order in Expression.calculateFirstAndFullyCompile. Keep this catalogue
-	 * and the independent operator-combination audit together when that method changes.
-	 * The evaluator's exceptional multi-power selection with an unready negative
-	 * exponent is intentionally deferred to a separate engine investigation. */
+	 * and the independent operator-combination audit together when that method changes. */
 	/** @version        6.2.0 */
 	private enum Binding {
-		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT,
+		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT, POWER_SIGN,
 		BIT_COMPLEMENT, PRODUCT, SUM, NOT_EQUAL, EQUAL, LESS, GREATER,
 		LESS_EQUAL, GREATER_EQUAL, CONJUNCTION, DISJUNCTION, IMPLICATION, BIT_BINARY, NAN_COALESCE
 	}

@@ -12585,3 +12585,58 @@ TEST_CASE("testApi0542", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0543", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "LaTeX export: signed power reduction and left-associated NaN coalescing";
+    TestCommonTools::consolePrintTestApiStart(543, testDescr);
+    ArgumentPtr a = new_Argument(UTF("a"), 3);
+    ArgumentPtr b = new_Argument(UTF("b"), 2);
+    ArgumentPtr c = new_Argument(UTF("c"), 4);
+    ArgumentPtr x = new_Argument(UTF("x"), 1);
+    const double values[] = {0.375, 24, std::pow(3, 0.125), 2.0 / 27, 9 - 1.0 / 64,
+            std::pow(3, std::pow(2, 1.0 / 64)), 64.5, 40320.5, 40320, 0.25, 1,
+            16.375, 64, 40320, 40320, 40320, 40320};
+    const std::vector<std::pair<Text, Text>> powers = {
+            {Text(UTF("2^-a*3")), Text(UTF("(2^(-a))*3"))},
+            {Text(UTF("2^+a*3")), Text(UTF("(2^(+a))*3"))},
+            {Text(UTF("a^b^-a")), Text(UTF("a^(b^(-a))"))},
+            {Text(UTF("2a^-a")), Text(UTF("2*(a^(-a))"))},
+            {Text(UTF("a^b-c^-a")), Text(UTF("a^b-c^(-a)"))},
+            {Text(UTF("a^b^c^-a")), Text(UTF("a^(b^(c^(-a)))"))},
+            {Text(UTF("2^3!+2^-x")), Text(UTF("2^(3!)+2^(-x)"))},
+            {Text(UTF("2^3!+(2^-x)")), Text(UTF("(2^3)!+2^(-x)"))},
+            {Text(UTF("2^3!")), Text(UTF("(2^3)!"))},
+            {Text(UTF("2^-b!")), Text(UTF("2^(-(b!))"))},
+            {Text(UTF("2^-3!")), Text(UTF("(2^(-3))!"))},
+            {Text(UTF("2^-a*3+b^c")), Text(UTF("(2^(-a))*3+b^c"))},
+            {Text(UTF("max(2^3!,2^-x)")), Text(UTF("max(2^(3!),2^(-x))"))},
+            {Text(UTF("max(2^3!,(2^-x))")), Text(UTF("max((2^3)!,2^(-x))"))},
+            {Text(UTF("if(1,2^3!,2^-x)")), Text(UTF("if(1,(2^3)!,2^(-x))"))},
+            {Text(UTF("iff(1,2^3!,1,2^-x)")), Text(UTF("iff(1,(2^3)!,1,2^(-x))"))},
+            {Text(UTF("sum(i,1,1,2^3!,2^-x)")), Text(UTF("sum(i,1,1,(2^3)!,2^(-x))"))}
+    };
+    for (std::size_t i = 0; i < powers.size(); i++) {
+        const Text& source = powers[i].first;
+        ExpressionPtr expression = new_Expression(textArg(source), a, b, c, x);
+        ExpressionPtr grouped = new_Expression(textArg(powers[i].second), a, b, c, x);
+        latexEquals(values[i], expression->calculate(), 1e-10, source);
+        latexEquals(values[i], grouped->calculate(), 1e-10, powers[i].second);
+        latexEquals(Text(grouped->getExpressionAsLaTeX()), expression->getExpressionAsLaTeX(), source);
+    }
+    latexEquals(Text(UTF("2^{-a}\\cdot 3")), latexExport(Text(UTF("2^-a*3"))));
+    latexEquals(Text(UTF("2^{3!}+2^{-x}")), latexExport(Text(UTF("2^3!+2^-x"))));
+    latexEquals(Text(UTF("(2^{-3})!")), latexExport(Text(UTF("2^-3!"))));
+    latexEquals(Text(UTF("\\max(2^{3!},2^{-x})")), latexExport(Text(UTF("max(2^3!,2^-x)"))));
+    Text coalesce = Operator::NAN_COALESCE_STR;
+    Text left = Text(UTF("(a")) + coalesce + Text(UTF("b)")) + coalesce + Text(UTF("c"));
+    Text right = Text(UTF("a")) + coalesce + Text(UTF("(b")) + coalesce + Text(UTF("c)"));
+    Text first = Text(UTF("\\operatorname{first}_{\\ne\\mathrm{NaN}}("));
+    latexEquals(first + first + Text(UTF("a,b),c)")), latexExport(left));
+    latexEquals(latexExport(left), latexExport(Text(UTF("a")) + coalesce + Text(UTF("b")) + coalesce + Text(UTF("c"))));
+    latexEquals(first + Text(UTF("a,")) + first + Text(UTF("b,c))")), latexExport(right));
+    testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

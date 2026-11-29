@@ -16037,6 +16037,62 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0543() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "LaTeX export: signed power reduction and left-associated NaN coalescing";
+        TestCommonTools.consolePrintTestApiStart(543, testDescr);
+        Argument a = new Argument("a", 3);
+        Argument b = new Argument("b", 2);
+        Argument c = new Argument("c", 4);
+        Argument x = new Argument("x", 1);
+        double[] values = {0.375, 24, Math.pow(3, 0.125), 2.0 / 27, 9 - 1.0 / 64,
+                Math.pow(3, Math.pow(2, 1.0 / 64)), 64.5, 40320.5, 40320, 0.25, 1,
+                16.375, 64, 40320, 40320, 40320, 40320};
+        String[][] powers = {
+                {"2^-a*3", "(2^(-a))*3"},
+                {"2^+a*3", "(2^(+a))*3"},
+                {"a^b^-a", "a^(b^(-a))"},
+                {"2a^-a", "2*(a^(-a))"},
+                {"a^b-c^-a", "a^b-c^(-a)"},
+                {"a^b^c^-a", "a^(b^(c^(-a)))"},
+                {"2^3!+2^-x", "2^(3!)+2^(-x)"},
+                {"2^3!+(2^-x)", "(2^3)!+2^(-x)"},
+                {"2^3!", "(2^3)!"},
+                {"2^-b!", "2^(-(b!))"},
+                {"2^-3!", "(2^(-3))!"},
+                {"2^-a*3+b^c", "(2^(-a))*3+b^c"},
+                {"max(2^3!,2^-x)", "max(2^(3!),2^(-x))"},
+                {"max(2^3!,(2^-x))", "max((2^3)!,2^(-x))"},
+                {"if(1,2^3!,2^-x)", "if(1,(2^3)!,2^(-x))"},
+                {"iff(1,2^3!,1,2^-x)", "iff(1,(2^3)!,1,2^(-x))"},
+                {"sum(i,1,1,2^3!,2^-x)", "sum(i,1,1,(2^3)!,2^(-x))"}
+        };
+        for (int i = 0; i < powers.length; i++) {
+            String source = powers[i][0];
+            Expression expression = new Expression(source, a, b, c, x);
+            Expression grouped = new Expression(powers[i][1], a, b, c, x);
+            Assertions.assertEquals(values[i], expression.calculate(), 1e-10, source);
+            Assertions.assertEquals(values[i], grouped.calculate(), 1e-10, powers[i][1]);
+            Assertions.assertEquals(grouped.getExpressionAsLaTeX(), expression.getExpressionAsLaTeX(), source);
+        }
+        Assertions.assertEquals("2^{-a}\\cdot 3", latexExport("2^-a*3"));
+        Assertions.assertEquals("2^{3!}+2^{-x}", latexExport("2^3!+2^-x"));
+        Assertions.assertEquals("(2^{-3})!", latexExport("2^-3!"));
+        Assertions.assertEquals("\\max(2^{3!},2^{-x})", latexExport("max(2^3!,2^-x)"));
+        String coalesce = Operator.NAN_COALESCE_STR;
+        String left = "(" + "a" + coalesce + "b)" + coalesce + "c";
+        String right = "a" + coalesce + "(b" + coalesce + "c)";
+        String first = "\\operatorname{first}_{\\ne\\mathrm{NaN}}(";
+        Assertions.assertEquals(first + first + "a,b),c)", latexExport(left));
+        Assertions.assertEquals(latexExport(left), latexExport("a" + coalesce + "b" + coalesce + "c"));
+        Assertions.assertEquals(first + "a," + first + "b,c))", latexExport(right));
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
     private static final class BudgetCallbackProbe implements FunctionExtension {
         private boolean receivedNaN;
 
