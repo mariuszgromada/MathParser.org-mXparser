@@ -223,60 +223,61 @@
 
 namespace mx_binding {
     using MathJSONResult = std::variant<
-            MathJSON::Result<StringPtr>,
-            MathJSON::Result<ExpressionPtr>,
-            MathJSON::Result<PrimitiveElementPtr>>;
+            MathJSON::ResultPtr<StringPtr>,
+            MathJSON::ResultPtr<ExpressionPtr>,
+            MathJSON::ResultPtr<PrimitiveElementPtr>>;
     using MathJSONResultPtr = std::shared_ptr<MathJSONResult>;
     using MathJSONDefinitions = wrapper::ListPtr<PrimitiveElementPtr>;
 
-    // D1: keep the native Result alive under one JS class for its three value types.
+    // D1: keep the native Result handle under one JS class for its three value types.
     template<class T>
-    struct Conversion<MathJSON::Result<T>> {
-        static val write(const MathJSON::Result<T>& result) {
-            return val(std::make_shared<MathJSONResult>(result));
+    struct Conversion<MathJSON::ResultPtr<T>> {
+        static val write(MathJSON::ResultPtr<T> result) {
+            return val(std::make_shared<MathJSONResult>(std::move(result)));
         }
     };
 
     inline val mathJSImportExpression(val arguments) {
         const auto source = importUtf16Source(arguments[0]);
         const auto definitions = Conversion<MathJSONDefinitions>::read(arguments[1]);
-        return Conversion<MathJSON::Result<ExpressionPtr>>::write(MathJSON::importExpression(source, definitions));
+        return Conversion<MathJSON::ResultPtr<ExpressionPtr>>::write(MathJSON::importExpression(source, definitions));
     }
 
     inline val mathJSImportExpressionWithDiagnostics(val arguments) {
         const auto source = importUtf16Source(arguments[0]);
         const auto options = Conversion<MathJSON::ImportOptionsPtr>::read(arguments[1]);
         const auto definitions = Conversion<MathJSONDefinitions>::read(arguments[2]);
-        return Conversion<MathJSON::Result<ExpressionPtr>>::write(
+        return Conversion<MathJSON::ResultPtr<ExpressionPtr>>::write(
                 MathJSON::importExpressionWithOptions(source, options, definitions));
     }
 
     inline val mathJSImportDefinition(val arguments) {
         const auto source = importUtf16Source(arguments[0]);
         const auto definitions = Conversion<MathJSONDefinitions>::read(arguments[1]);
-        return Conversion<MathJSON::Result<PrimitiveElementPtr>>::write(MathJSON::importDefinition(source, definitions));
+        return Conversion<MathJSON::ResultPtr<PrimitiveElementPtr>>::write(MathJSON::importDefinition(source, definitions));
     }
 
     inline val mathJSONIsSuccess(const MathJSONResultPtr& self, val) {
-        return std::visit([](const auto& result) { return val(result.isSuccess()); }, *self);
+        return std::visit([](const auto& result) { return val(result->isSuccess()); }, *self);
     }
 
     inline val mathJSONGetValue(const MathJSONResultPtr& self, val) {
         return std::visit([](const auto& result) {
-            return Conversion<decltype(result.getValue())>::write(result.getValue());
+            return Conversion<decltype(result->getValue())>::write(result->getValue());
         }, *self);
     }
 
     inline val mathJSONGetError(const MathJSONResultPtr& self, val) {
         return std::visit([](const auto& result) {
-            return Conversion<MathJSON::DiagnosticPtr>::write(result.getError());
+            return Conversion<MathJSON::DiagnosticPtr>::write(result->getError());
         }, *self);
     }
 
     inline val mathJSONGetDiagnostics(const MathJSONResultPtr& self, val) {
         return std::visit([](const auto& result) {
             val warnings = val::array();
-            for (const auto& warning : result.getDiagnostics())
+            const auto diagnostics = result->getDiagnostics();
+            for (const auto& warning : *diagnostics)
                 warnings.call<void>("push", Conversion<MathJSON::DiagnosticPtr>::write(warning));
             return warnings;
         }, *self);

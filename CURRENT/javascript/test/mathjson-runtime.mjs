@@ -1392,6 +1392,34 @@ try {
         assert.equal(x.getArgumentValue(), 9);
     });
 
+    test('0550: payloads and diagnostics survive release of the result handle', () => {
+        const x = keep(new mx.Argument('x', 2));
+        const imported = keep(value(math.importExpression('["Add","x",3]', x)));
+        assert.equal(imported.calculate(), 5);
+
+        const options = keep(keep(math.ImportOptions.defaults()).withKilometresAsScalar(true));
+        const result = keep(math.importExpressionWithOptions('["Add",["Quantity",2,{"str":"km"}],"x"]', options, x));
+        assert.equal(result.isSuccess(), true);
+        const expression = keep(result.getValue());
+        // Each call returns an independent JS array. The native copy is tested by C++ testApi0550.
+        const diagnostics = result.getDiagnostics().map(keep);
+        const warning = diagnostics.pop();
+        assert.equal(diagnostics.length, 0);
+        const later = result.getDiagnostics().map(keep);
+        assert.equal(later.length, 1);
+        result.delete();
+        x.setArgumentValue(4);
+        assert.equal(expression.calculate(), 2004);
+        assert.equal(warning.getCode(), 'UNIT_PROJECTED_TO_SCALAR');
+        assert.equal(later[0].getPath(), '/1');
+
+        const failed = keep(math.importExpression('{'));
+        const error = keep(failed.getError());
+        assert.equal(failed.isSuccess(), false);
+        failed.delete();
+        assert.equal(error.getCode(), 'INVALID_JSON');
+    });
+
     test('public surface hides internals and interpreter remains silent', () => {
         assert.equal(mx.MathJSONUtils, undefined);
         assert.equal(keep(math.ImportOptions.defaults()).withInexactIntegerConversion, undefined);

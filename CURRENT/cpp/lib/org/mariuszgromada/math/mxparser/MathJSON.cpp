@@ -218,6 +218,7 @@
 
 #include "org/mariuszgromada/math/mxparser/MathJSON.hpp"
 #include "org/mariuszgromada/math/mxparser/MathJSONUtils.hpp"
+#include <stdexcept>
 
 namespace org::mariuszgromada::math::mxparser {
 
@@ -241,31 +242,46 @@ MathJSON::ImportOptionsPtr MathJSON::ImportOptions::withKilometresAsScalar(bool 
     return ImportOptionsPtr(new ImportOptions(allowed));
 }
 
-template<class T, class Op>
-MathJSON::Result<T> MathJSON::convert(Op&& conversion) {
+StringPtr MathJSON::importUtf8(std::string_view json) {
     try {
-        return conversion();
-    } catch (const MathJSONUtils::ConversionFailure& failure) {
-        return Result<T>(T{}, failure.diagnostic, {});
+        const String text = native_utf_detail::decodeUtf8(json);
+        if constexpr (sizeof(Char) > 2) {
+            // With 32-bit wchar_t the encoder does not check for surrogate code points.
+            for (Char unit : text)
+                if (unit >= 0xD800 && unit <= 0xDFFF) return nullptr;
+        }
+        // The shared decoder also accepts some noncanonical UTF-8 sequences.
+        return UTF16toUTF8(text) == json ? S(text) : nullptr;
+    } catch (const std::runtime_error&) {
+        return nullptr;
     }
 }
 
-StringPtr MathJSON::asJson(const Result<StringPtr>& result) {
-    return result.isSuccess() ? result.getValue()
-        : S(MathJSONUtils::errorJson(*result.getError()));
+template<class T, class Op>
+MathJSON::ResultPtr<T> MathJSON::convert(Op&& conversion) {
+    try {
+        return ResultPtr<T>(new Result<T>(conversion()));
+    } catch (const MathJSONUtils::ConversionFailure& failure) {
+        return ResultPtr<T>(new Result<T>(T{}, failure.diagnostic, {}));
+    }
+}
+
+StringPtr MathJSON::asJson(const ResultPtr<StringPtr>& result) {
+    return result->isSuccess() ? result->getValue()
+        : S(MathJSONUtils::errorJson(*result->getError()));
 }
 
 StringPtr MathJSON::exportExpression(const ExpressionPtr& expression) {
     return asJson(exportExpressionWithDiagnostics(expression));
 }
 
-MathJSON::Result<StringPtr> MathJSON::exportExpressionWithDiagnostics(const ExpressionPtr& expression) {
+MathJSON::ResultPtr<StringPtr> MathJSON::exportExpressionWithDiagnostics(const ExpressionPtr& expression) {
     return convert<StringPtr>([&] {
         return MathJSONUtils::exportExpression(expression.get());
     });
 }
 
-MathJSON::Result<StringPtr> MathJSON::exportExpressionWithDiagnostics(Expression& expression) {
+MathJSON::ResultPtr<StringPtr> MathJSON::exportExpressionWithDiagnostics(Expression& expression) {
     return convert<StringPtr>([&] {
         return MathJSONUtils::exportExpression(&expression);
     });
@@ -275,38 +291,38 @@ StringPtr MathJSON::exportProgram(const ExpressionPtr& expression) {
     return asJson(exportProgramWithDiagnostics(expression));
 }
 
-MathJSON::Result<StringPtr> MathJSON::exportProgramWithDiagnostics(const ExpressionPtr& expression) {
+MathJSON::ResultPtr<StringPtr> MathJSON::exportProgramWithDiagnostics(const ExpressionPtr& expression) {
     return convert<StringPtr>([&] {
         return MathJSONUtils::exportProgram(expression.get());
     });
 }
 
-MathJSON::Result<ExpressionPtr> MathJSON::importExpression(const StringPtr& json) {
+MathJSON::ResultPtr<ExpressionPtr> MathJSON::importExpression(const StringPtr& json) {
     return importExpression(json, new_List<PrimitiveElementPtr>());
 }
 
-MathJSON::Result<ExpressionPtr> MathJSON::importExpression(const StringPtr& json,
+MathJSON::ResultPtr<ExpressionPtr> MathJSON::importExpression(const StringPtr& json,
         const ListPtr<PrimitiveElementPtr>& definitions) {
     return importExpressionWithOptions(json, ImportOptions::defaults(), definitions);
 }
 
-MathJSON::Result<ExpressionPtr> MathJSON::importExpressionWithOptions(const StringPtr& json,
+MathJSON::ResultPtr<ExpressionPtr> MathJSON::importExpressionWithOptions(const StringPtr& json,
         const ImportOptionsPtr& options) {
     return importExpressionWithOptions(json, options, new_List<PrimitiveElementPtr>());
 }
 
-MathJSON::Result<ExpressionPtr> MathJSON::importExpressionWithOptions(const StringPtr& json,
+MathJSON::ResultPtr<ExpressionPtr> MathJSON::importExpressionWithOptions(const StringPtr& json,
         const ImportOptionsPtr& options, const ListPtr<PrimitiveElementPtr>& definitions) {
     return convert<ExpressionPtr>([&] {
         return MathJSONUtils::importExpression(json, options, definitions);
     });
 }
 
-MathJSON::Result<PrimitiveElementPtr> MathJSON::importDefinition(const StringPtr& json) {
+MathJSON::ResultPtr<PrimitiveElementPtr> MathJSON::importDefinition(const StringPtr& json) {
     return importDefinition(json, new_List<PrimitiveElementPtr>());
 }
 
-MathJSON::Result<PrimitiveElementPtr> MathJSON::importDefinition(const StringPtr& json,
+MathJSON::ResultPtr<PrimitiveElementPtr> MathJSON::importDefinition(const StringPtr& json,
         const ListPtr<PrimitiveElementPtr>& definitions) {
     return convert<PrimitiveElementPtr>([&] {
         return MathJSONUtils::importDefinition(json, definitions);
@@ -317,7 +333,7 @@ StringPtr MathJSON::exportDefinition(const PrimitiveElementPtr& definition) {
     return asJson(exportDefinitionWithDiagnostics(definition));
 }
 
-MathJSON::Result<StringPtr> MathJSON::exportDefinitionWithDiagnostics(const PrimitiveElementPtr& definition) {
+MathJSON::ResultPtr<StringPtr> MathJSON::exportDefinitionWithDiagnostics(const PrimitiveElementPtr& definition) {
     return convert<StringPtr>([&] {
         return MathJSONUtils::exportDefinition(definition);
     });

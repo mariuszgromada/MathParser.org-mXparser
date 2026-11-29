@@ -9989,36 +9989,36 @@ auto mathJsonDefinitions(const DefinitionTypes&... definitions) {
 
 template<class Text, class... Definitions>
 auto mathJsonImport(const Text& json, const Definitions&... definitions) {
-    return MathJSON::importExpression(S(mathJsonText(json)), mathJsonDefinitions(definitions...));
+    return MathJSON::importExpression(json, definitions...);
 }
 
 template<class Text, class... Definitions>
 auto mathJsonImportWithDiagnostics(const Text& json, const MathJSON::ImportOptionsPtr& options,
                                    const Definitions&... definitions) {
-    return MathJSON::importExpressionWithOptions(S(mathJsonText(json)), options, mathJsonDefinitions(definitions...));
+    return MathJSON::importExpressionWithOptions(json, options, definitions...);
 }
 
 template<class Text, class... Definitions>
 auto mathJsonImportDefinition(const Text& json, const Definitions&... definitions) {
-    return MathJSON::importDefinition(S(mathJsonText(json)), mathJsonDefinitions(definitions...));
+    return MathJSON::importDefinition(json, definitions...);
 }
 
-template<class T> bool mathJsonWarning(const MathJSON::Result<T>& result, std::size_t index, const String& code, const String& path) {
-    return index < result.getDiagnostics().size() && mathJsonEqual(code, result.getDiagnostics()[index]->getCode())
-            && mathJsonEqual(path, result.getDiagnostics()[index]->getPath());
+template<class T> bool mathJsonWarning(const MathJSON::ResultPtr<T>& result, std::size_t index, const String& code, const String& path) {
+    return index < result->getDiagnostics()->size() && mathJsonEqual(code, result->getDiagnostics()->get(index)->getCode())
+            && mathJsonEqual(path, result->getDiagnostics()->get(index)->getPath());
 }
 
-template<class T> bool mathJsonError(const MathJSON::Result<T>& result, const String& code) {
-    return !result.isSuccess() && result.getValue() == nullptr && result.getDiagnostics().empty()
-        && result.getError() != nullptr && code == *result.getError()->getCode();
+template<class T> bool mathJsonError(const MathJSON::ResultPtr<T>& result, const String& code) {
+    return !result->isSuccess() && result->getValue() == nullptr && result->getDiagnostics()->isEmpty()
+        && result->getError() != nullptr && code == *result->getError()->getCode();
 }
 
-template<class T> T mathJsonValue(const MathJSON::Result<T>& result) {
-    if (!result.isSuccess()) {
-        INFO(UTF16toUTF8(*result.getError()->getCode()) + ": " + UTF16toUTF8(*result.getError()->getMessage()));
-        REQUIRE(result.isSuccess());
+template<class T> T mathJsonValue(const MathJSON::ResultPtr<T>& result) {
+    if (!result->isSuccess()) {
+        INFO(UTF16toUTF8(*result->getError()->getCode()) + ": " + UTF16toUTF8(*result->getError()->getMessage()));
+        REQUIRE(result->isSuccess());
     }
-    return result.getValue();
+    return result->getValue();
 }
 
 std::uint64_t mathJsonBits(double value) {
@@ -10139,12 +10139,12 @@ TEST_CASE("testApi0477", "[API]") {
             && static_cast<const Function&>(*recursion).getFunction(0) == recursion;
     String ordered = L"[\"Block\",[\"DefineFunction\",\"orderedF\",[\"Function\",[\"Subtract\",\"z\",\"a\"],\"z\",\"a\"]],[\"orderedF\",8,3]]";
     auto orderedModel = mathJsonImport(ordered);
-    testResult &= orderedModel.isSuccess() && orderedModel.getValue()->calculate() == 5
-            && mathJsonEqual(ordered, MathJSON::exportProgram(orderedModel.getValue()));
+    testResult &= orderedModel->isSuccess() && orderedModel->getValue()->calculate() == 5
+            && mathJsonEqual(ordered, MathJSON::exportProgram(orderedModel->getValue()));
     auto unorderedAttributes = mathJsonImportDefinition(
             L"[\"Declare\",\"valueX\",{\"dict\":{\"badZ\":0,\"badA\":0,\"value\":2}}]");
     testResult &= mathJsonError(unorderedAttributes, L"INVALID_SHAPE")
-            && mathJsonEqual(L"/2/dict/badZ", unorderedAttributes.getError()->getPath());
+            && mathJsonEqual(L"/2/dict/badZ", unorderedAttributes->getError()->getPath());
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10184,39 +10184,39 @@ TEST_CASE("testApi0479", "[API]") {
     double roundedValues[] = {9007199254740992.0, 9007199254740996.0, -9007199254740992.0};
     for (std::size_t i = 0; i < roundedInputs.size(); i++) {
         auto rounded = mathJsonImport(roundedInputs[i]);
-        testResult &= rounded.isSuccess() && rounded.getDiagnostics().empty()
-                && rounded.getValue()->calculate() == roundedValues[i];
+        testResult &= rounded->isSuccess() && rounded->getDiagnostics()->isEmpty()
+                && rounded->getValue()->calculate() == roundedValues[i];
     }
     auto roundedDefinition = mathJsonImportDefinition(
             L"[\"Declare\",\"largeValue\",{\"dict\":{\"value\":9007199254740993}}]");
-    testResult &= roundedDefinition.isSuccess()
-            && std::static_pointer_cast<Argument>(roundedDefinition.getValue())->getArgumentValue() == roundedValues[0];
+    testResult &= roundedDefinition->isSuccess()
+            && std::static_pointer_cast<Argument>(roundedDefinition->getValue())->getArgumentValue() == roundedValues[0];
     std::vector<String> roundedSources = {L"9007199254740993", L"9007199254740995", L"h.20000000000001"};
     double expectedExports[] = {9007199254740992.0, 9007199254740996.0, 9007199254740992.0};
     for (std::size_t i = 0; i < roundedSources.size(); i++) {
         ExpressionPtr original = new_Expression(roundedSources[i]);
         auto exported = MathJSON::exportExpressionWithDiagnostics(original);
-        testResult &= exported.isSuccess() && original->calculate() == expectedExports[i];
-        if (exported.isSuccess()) {
-            auto restored = mathJsonImport(exported.getValue());
-            testResult &= restored.isSuccess() && restored.getValue()->calculate() == expectedExports[i];
+        testResult &= exported->isSuccess() && original->calculate() == expectedExports[i];
+        if (exported->isSuccess()) {
+            auto restored = mathJsonImport(exported->getValue());
+            testResult &= restored->isSuccess() && restored->getValue()->calculate() == expectedExports[i];
         }
     }
     std::vector<String> inputs = {L"{\"num\":\"0.(3)\"}", L"{\"num\":\"0.1(6)e1\"}", L"\"-1.(6)\"", L"{\"num\":\"0.(9)\"}"};
     std::vector<double> expected = {1.0 / 3, 5.0 / 3, -5.0 / 3, 1};
     for (std::size_t i = 0; i < inputs.size(); i++) {
         auto result = mathJsonImport(inputs[i]);
-        testResult &= result.isSuccess() && std::abs(result.getValue()->calculate() - expected[i]) <= 1e-14
-                && result.getDiagnostics().empty();
+        testResult &= result->isSuccess() && std::abs(result->getValue()->calculate() - expected[i]) <= 1e-14
+                && result->getDiagnostics()->isEmpty();
     }
     auto quantity = mathJsonImportWithDiagnostics(L"[\"Quantity\",2,{\"str\":\"km\"}]",
             MathJSON::ImportOptions::defaults()->withKilometresAsScalar(true));
-    testResult &= quantity.isSuccess() && quantity.getValue()->calculate() == 2000
-            && quantity.getDiagnostics().size() == 1 && mathJsonWarning(quantity, 0, L"UNIT_PROJECTED_TO_SCALAR", L"");
+    testResult &= quantity->isSuccess() && quantity->getValue()->calculate() == 2000
+            && quantity->getDiagnostics()->size() == 1 && mathJsonWarning(quantity, 0, L"UNIT_PROJECTED_TO_SCALAR", L"");
     auto periodicDeclaration = mathJsonImportDefinition(
             L"[\"Declare\",\"x\",{\"dict\":{\"value\":{\"num\":\"0.(3)\"}}}]");
-    testResult &= periodicDeclaration.isSuccess() && periodicDeclaration.getDiagnostics().empty()
-            && std::dynamic_pointer_cast<Argument>(periodicDeclaration.getValue())->getArgumentValue() == 1.0 / 3;
+    testResult &= periodicDeclaration->isSuccess() && periodicDeclaration->getDiagnostics()->isEmpty()
+            && std::dynamic_pointer_cast<Argument>(periodicDeclaration->getValue())->getArgumentValue() == 1.0 / 3;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10237,7 +10237,7 @@ TEST_CASE("testApi0480", "[API]") {
     bool testResult = true;
     for (const auto& example : cases) {
         auto rejected = mathJsonImport(example[0]);
-        auto error = rejected.getError();
+        auto error = rejected->getError();
         String status = error == nullptr ? L"success" : mathJsonText(error->getCode()) + L" at " + mathJsonText(error->getPath());
         mXparser::consolePrintln(example[0] + L" -> " + status);
         testResult &= mathJsonError(rejected, example[1]) && mathJsonEqual(example[2], mathJsonText(error->getPath()));
@@ -10271,21 +10271,21 @@ TEST_CASE("testApi0481", "[API]") {
         if (!std::isfinite(nativeValue)) {
             testResult &= mathJsonError(exported, L"UNSUPPORTED_NUMBER");
         } else {
-            auto restored = mathJsonImport(exported.getValue());
-            testResult &= exported.isSuccess() && restored.isSuccess()
-                    && restored.getValue()->calculate() == nativeValue;
+            auto restored = mathJsonImport(exported->getValue());
+            testResult &= exported->isSuccess() && restored->isSuccess()
+                    && restored->getValue()->calculate() == nativeValue;
         }
     }
     ExpressionPtr underflow = new_Expression(L"1e-400");
     testResult &= underflow->calculate() == 0 && mathJsonEqual(L"0", MathJSON::exportExpression(underflow));
     const String nearMaximum = L"17976931348623157" + String(292, L'0') + L".5";
     auto maximum = MathJSON::exportExpressionWithDiagnostics(new_Expression(nearMaximum.c_str()));
-    auto restoredMaximum = MathJSON::importExpression(maximum.getValue());
-    testResult &= maximum.isSuccess() && restoredMaximum.isSuccess()
-            && restoredMaximum.getValue()->calculate() == (std::numeric_limits<double>::max)();
+    auto restoredMaximum = MathJSON::importExpression(maximum->getValue());
+    testResult &= maximum->isSuccess() && restoredMaximum->isSuccess()
+            && restoredMaximum->getValue()->calculate() == (std::numeric_limits<double>::max)();
     const String maximumName = oversizedName.substr(0, 256);
     auto withMaximumName = mathJsonImport((L"\"" + maximumName + L"\"").c_str(), new_Argument(maximumName.c_str(), 7.0));
-    testResult &= withMaximumName.isSuccess() && withMaximumName.getValue()->calculate() == 7;
+    testResult &= withMaximumName->isSuccess() && withMaximumName->getValue()->calculate() == 7;
     ArgumentPtr shared = new_Argument(L"shared", 3);
     FunctionPtr f = new_Function(L"modelF", L"shared", mathJsonDefinitions(shared));
     f->setParametersNumber(1);
@@ -10320,12 +10320,12 @@ TEST_CASE("testApi0483", "[API]") {
     bool testResult = mathJsonValue(mathJsonImport(L"[\"Add\",{\"sym\":\"λ\"},2]", new_Argument(L"λ", 3)))->calculate() == 5;
     auto greek = mathJsonImport(L"[\"Add\",\"`\\u2126`\",{\"sym\":\"\\u1FBE\"}]",
             new_Argument(L"\u03A9", 2), new_Argument(L"\u03B9", 3));
-    testResult &= greek.isSuccess() && greek.getValue()->calculate() == 5
-            && mathJsonEqual(L"[\"Add\",\"\u03A9\",\"\u03B9\"]", MathJSON::exportExpression(greek.getValue()));
+    testResult &= greek->isSuccess() && greek->getValue()->calculate() == 5
+            && mathJsonEqual(L"[\"Add\",\"\u03A9\",\"\u03B9\"]", MathJSON::exportExpression(greek->getValue()));
     auto kelvin = mathJsonImport(L"[\"Add\",{\"sym\":\"\\u212AA\"},{\"sym\":\"\\u039A\"}]",
             new_Argument(L"KA", 3), new_Argument(L"\u039A", 7));
-    testResult &= kelvin.isSuccess() && kelvin.getValue()->calculate() == 10
-            && mathJsonEqual(L"[\"Add\",\"KA\",\"\u039A\"]", MathJSON::exportExpression(kelvin.getValue()));
+    testResult &= kelvin->isSuccess() && kelvin->getValue()->calculate() == 10
+            && mathJsonEqual(L"[\"Add\",\"KA\",\"\u039A\"]", MathJSON::exportExpression(kelvin->getValue()));
     String longName;
     for (int i = 0; i < 255; i++) longName.push_back(L'a');
     testResult &= mathJsonError(
@@ -10344,7 +10344,7 @@ TEST_CASE("testApi0483", "[API]") {
         testResult &= rejected;
     }
     auto local = mathJsonImport(L"[\"Sum\",\"i\",[\"Limits\",\"i\",1,3]]", new_Argument(L"i", 5));
-    testResult &= local.isSuccess() && local.getValue()->calculate() == 6 && local.getValue()->getArgument(L"i") == nullptr;
+    testResult &= local->isSuccess() && local->getValue()->calculate() == 6 && local->getValue()->getArgument(L"i") == nullptr;
     mXparser::modifyBuiltinToken(Function1Arg::SQRT_STR, S(L"testSqrt"));
     {
         const auto restore = mathJsonOnExit([&] {
@@ -10352,8 +10352,8 @@ TEST_CASE("testApi0483", "[API]") {
         });
         auto renamed = mathJsonImport(L"[\"Sqrt\",4]");
         auto exported = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"testSqrt(4)"));
-        testResult &= renamed.isSuccess() && renamed.getValue()->calculate() == 2
-                && exported.isSuccess() && mathJsonEqual(L"[\"Sqrt\",4]", exported.getValue());
+        testResult &= renamed->isSuccess() && renamed->getValue()->calculate() == 2
+                && exported->isSuccess() && mathJsonEqual(L"[\"Sqrt\",4]", exported->getValue());
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -10372,20 +10372,20 @@ TEST_CASE("testApi0484", "[API]") {
     FunctionPtr g = new_Function(L"g", L"x*2", L"x");
     for (const String& source : std::vector<String>{L"x+g(3)", L"g(3)+x"}) {
         auto exported = MathJSON::exportProgramWithDiagnostics(new_Expression(source, x, g));
-        auto restored = mathJsonImport(mathJsonText(exported.getValue()));
-        testResult &= exported.isSuccess() && restored.isSuccess() && restored.getValue()->calculate() == 11;
+        auto restored = mathJsonImport(mathJsonText(exported->getValue()));
+        testResult &= exported->isSuccess() && restored->isSuccess() && restored->getValue()->calculate() == 11;
     }
     ArgumentPtr shared = new_Argument(L"shared", 3);
     FunctionPtr f = new_Function(L"f", L"shared", mathJsonDefinitions(shared));
     f->setParametersNumber(1);
     for (const String& source : std::vector<String>{L"shared+f(4)", L"f(4)+shared"}) {
         auto rejected = MathJSON::exportProgramWithDiagnostics(new_Expression(source, shared, f));
-        auto error = rejected.getError();
+        auto error = rejected->getError();
         testResult &= mathJsonError(rejected, L"UNSUPPORTED_PROGRAM") && mathJsonText(error->getPath()).empty() && error->getOffset() == -1;
     }
     auto referenced = mathJsonImport(L"[\"Add\",[\"f\",4],\"shared\"]", f, shared);
-    testResult &= referenced.isSuccess() && referenced.getValue()->getFunction(L"f") == f
-            && referenced.getValue()->getArgument(L"shared") == shared && shared->getArgumentValue() == 3;
+    testResult &= referenced->isSuccess() && referenced->getValue()->getFunction(L"f") == f
+            && referenced->getValue()->getArgument(L"shared") == shared && shared->getArgumentValue() == 3;
     FunctionPtr left = new_Function(L"leftF", L"rightF(a)", L"a");
     FunctionPtr right = new_Function(L"rightF", L"leftF(b)", L"b");
     left->addFunctions(right);
@@ -10431,9 +10431,9 @@ TEST_CASE("testApi0485", "[API]") {
     MathJSON::ImportOptionsPtr options = MathJSON::ImportOptions::defaults()->withKilometresAsScalar(true);
     auto projected = mathJsonImportWithDiagnostics(
             L"[\"Quantity\",9007199254740993,{\"str\":\"km\"}]", options);
-    std::vector<MathJSON::DiagnosticPtr> diagnostics = projected.getDiagnostics();
-    testResult &= projected.isSuccess() && diagnostics.size() == 1 && mathJsonText(diagnostics[0]->getPath()).empty()
-            && mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(diagnostics[0]->getCode()));
+    ListPtr<MathJSON::DiagnosticPtr> diagnostics = projected->getDiagnostics();
+    testResult &= projected->isSuccess() && diagnostics->size() == 1 && mathJsonText(diagnostics->get(0)->getPath()).empty()
+            && mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(diagnostics->get(0)->getCode()));
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10544,8 +10544,8 @@ TEST_CASE("testApi0489", "[API]") {
     // The integer subtraction becomes zero, leaving 1000/3 - 2/3.
     bool testResult = std::abs(expression->calculate() - 998.0 / 3) <= 1e-12;
     String path = L"/fn/2/1";
-    testResult &= imported.getDiagnostics().size() == 1 && mathJsonWarning(imported, 0, L"UNIT_PROJECTED_TO_SCALAR", path)
-            && imported.getDiagnostics()[0]->getOffset() == json.find(L"[\"Quantity\"");
+    testResult &= imported->getDiagnostics()->size() == 1 && mathJsonWarning(imported, 0, L"UNIT_PROJECTED_TO_SCALAR", path)
+            && imported->getDiagnostics()->get(0)->getOffset() == json.find(L"[\"Quantity\"");
     String projected = mathJsonText(MathJSON::exportExpression(expression));
     ArgumentPtr restoredX = new_Argument(L"probeX", 0);
     ExpressionPtr restored = mathJsonValue(mathJsonImport(projected, restoredX));
@@ -10554,7 +10554,7 @@ TEST_CASE("testApi0489", "[API]") {
     restoredX->setArgumentValue(4);
     testResult &= expression->calculate() == 0.25 && restored->calculate() == 0.25;
     auto rejected = mathJsonImport(json, probeX);
-    auto error = rejected.getError();
+    auto error = rejected->getError();
     testResult &= mathJsonError(rejected, L"UNSUPPORTED_NODE") && mathJsonEqual(path, mathJsonText(error->getPath()));
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -10578,10 +10578,10 @@ TEST_CASE("testApi0490", "[API]") {
         testResult &= original->calculate() == 68 && mathJsonEqual(expectedFormula, formula)
                 && mathJsonValue(mathJsonImport(formula, kernel))->calculate() == 68;
         auto renamedProgram = MathJSON::exportProgramWithDiagnostics(original);
-        auto reimported = mathJsonImport(renamedProgram.getValue());
-        testResult &= renamedProgram.isSuccess() && reimported.isSuccess() && reimported.getValue()->calculate() == 68;
+        auto reimported = mathJsonImport(renamedProgram->getValue());
+        testResult &= renamedProgram->isSuccess() && reimported->isSuccess() && reimported->getValue()->calculate() == 68;
         auto renamedImport = mathJsonImport(L"[\"If\",\"False\",[\"Sqrt\",9],4]");
-        testResult &= renamedImport.isSuccess() && renamedImport.getValue()->calculate() == 4;
+        testResult &= renamedImport->isSuccess() && renamedImport->getValue()->calculate() == 4;
     }
     ExpressionPtr restoredVocabulary = new_Expression(source, new_Function(L"kernel", L"sqrt(t^2)+1", L"t"));
     String block = mathJsonText(MathJSON::exportProgram(restoredVocabulary));
@@ -10605,11 +10605,11 @@ TEST_CASE("testApi0491", "[API]") {
     bool testResult = imported->calculate() == 14 && imported->getFunction(L"selected")->calculate(-1) == 1;
     String zeroDivisor = mathJsonReplace(valid, L"[\"Rational\",5,5]", L"[\"Rational\",0,5]");
     auto conditional = mathJsonImport(zeroDivisor);
-    testResult &= conditional.isSuccess() && conditional.getValue()->calculate() == 14
-            && std::isnan(conditional.getValue()->getFunction(L"selected")->calculate(-1));
+    testResult &= conditional->isSuccess() && conditional->getValue()->calculate() == 14
+            && std::isnan(conditional->getValue()->getFunction(L"selected")->calculate(-1));
     String invalid = mathJsonReplace(valid, L"[\"Rational\",5,5]", L"[\"Rational\",5,0]");
     auto rejected = mathJsonImport(invalid);
-    auto error = rejected.getError();
+    auto error = rejected->getError();
     testResult &= mathJsonError(rejected, L"UNSUPPORTED_NUMBER") && mathJsonEqual(L"/2/2/1/3/2/2", mathJsonText(error->getPath()))
             && error->getOffset() == invalid.find(L"[\"Rational\",5,0]") + String(L"[\"Rational\",5,").size();
     TestCommonTools::consolePrintTestApiEnd(testResult);
@@ -10627,7 +10627,7 @@ TEST_CASE("testApi0492", "[API]") {
     bool testResult = mathJsonEqual(expected, formula) && mathJsonEqual(expected, unsupported->getExpressionAsMathJSON())
             && mathJsonEqual(expected, MathJSON::exportProgram(unsupported))
             && mathJsonError(result, L"UNSUPPORTED_NODE")
-            && mathJsonEqual(L"Unsupported MathJSON construct", mathJsonText(result.getError()->getMessage()));
+            && mathJsonEqual(L"Unsupported MathJSON construct", mathJsonText(result->getError()->getMessage()));
     String invalidDefinition = L"[\"Error\",[\"ErrorCode\",{\"str\":\"mxparser:INVALID_ARGUMENT\"},"
             L"{\"str\":\"Invalid MathJSON conversion argument\"},{\"str\":\"\"},-1]]";
     testResult &= mathJsonEqual(invalidDefinition, MathJSON::exportDefinition(nullptr))
@@ -10638,10 +10638,10 @@ TEST_CASE("testApi0492", "[API]") {
     auto program = MathJSON::exportProgramWithDiagnostics(supported);
     ConstantPtr constant = new_Constant(L"exampleValue", 5);
     auto declaration = MathJSON::exportDefinitionWithDiagnostics(constant);
-    testResult &= exported.isSuccess() && exported.getError() == nullptr && exported.getDiagnostics().empty()
-            && mathJsonEqual(L"[\"Add\",2,3]", exported.getValue())
-            && program.isSuccess() && mathJsonEqual(MathJSON::exportProgram(supported), program.getValue())
-            && declaration.isSuccess() && mathJsonEqual(MathJSON::exportDefinition(constant), declaration.getValue());
+    testResult &= exported->isSuccess() && exported->getError() == nullptr && exported->getDiagnostics()->isEmpty()
+            && mathJsonEqual(L"[\"Add\",2,3]", exported->getValue())
+            && program->isSuccess() && mathJsonEqual(MathJSON::exportProgram(supported), program->getValue())
+            && declaration->isSuccess() && mathJsonEqual(MathJSON::exportDefinition(constant), declaration->getValue());
     String lexicalError = mathJsonText(MathJSON::exportExpression(new_Expression(L"1+\"")));
     testResult &= mathJsonStartsWith(lexicalError, L"[\"Error\",[\"ErrorCode\",{\"str\":\"mxparser:INVALID_MXPARSER_SOURCE\"}")
             && mathJsonContains(lexicalError, L"\\\"") && mathJsonContains(lexicalError, L"\\n")
@@ -10665,12 +10665,12 @@ TEST_CASE("testApi0493", "[API]") {
     MathJSON::ImportOptionsPtr options = MathJSON::ImportOptions::defaults()->withKilometresAsScalar(true);
     auto failed = mathJsonImportWithDiagnostics(invalid, options);
     bool testResult = mathJsonError(failed, L"UNSUPPORTED_NUMBER")
-            && mathJsonEqual(L"/2/2", mathJsonText(failed.getError()->getPath()))
-            && failed.getError()->getOffset() == invalid.rfind(L'0');
+            && mathJsonEqual(L"/2/2", mathJsonText(failed->getError()->getPath()))
+            && failed->getError()->getOffset() == invalid.rfind(L'0');
     String remote = L" {\"fn\":[\"Error\",{\"str\":\"external-error\"}]}";
     auto remoteFailure = mathJsonImportDefinition(remote);
-    testResult &= mathJsonError(remoteFailure, L"INPUT_ERROR") && mathJsonText(remoteFailure.getError()->getPath()).empty()
-            && remoteFailure.getError()->getOffset() == 1;
+    testResult &= mathJsonError(remoteFailure, L"INPUT_ERROR") && mathJsonText(remoteFailure->getError()->getPath()).empty()
+            && remoteFailure->getError()->getOffset() == 1;
     testResult &= mathJsonError(MathJSON::importExpression(StringPtr{}), L"INVALID_ARGUMENT")
             && mathJsonError(mathJsonImportWithDiagnostics(L"1", nullptr), L"INVALID_ARGUMENT")
             && mathJsonError(MathJSON::importDefinition(S(L"1"), ListPtr<PrimitiveElementPtr>{}), L"INVALID_ARGUMENT");
@@ -10679,12 +10679,12 @@ TEST_CASE("testApi0493", "[API]") {
             L"[\"Quantity\",2,{\"str\":\"km\"}]", options);
     auto definition = mathJsonImportDefinition(
             L"[\"Declare\",\"exampleValue\",{\"dict\":{\"value\":5}}]");
-    testResult &= clean.isSuccess() && clean.getError() == nullptr && clean.getValue()->calculate() == 5
-            && projected.isSuccess() && projected.getError() == nullptr && projected.getValue()->calculate() == 2000
-            && projected.getDiagnostics().size() == 1
-            && mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(projected.getDiagnostics()[0]->getCode()))
-            && definition.isSuccess() && definition.getError() == nullptr
-            && std::dynamic_pointer_cast<Argument>(definition.getValue()) && std::static_pointer_cast<Argument>(definition.getValue())->getArgumentValue() == 5;
+    testResult &= clean->isSuccess() && clean->getError() == nullptr && clean->getValue()->calculate() == 5
+            && projected->isSuccess() && projected->getError() == nullptr && projected->getValue()->calculate() == 2000
+            && projected->getDiagnostics()->size() == 1
+            && mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(projected->getDiagnostics()->get(0)->getCode()))
+            && definition->isSuccess() && definition->getError() == nullptr
+            && std::dynamic_pointer_cast<Argument>(definition->getValue()) && std::static_pointer_cast<Argument>(definition->getValue())->getArgumentValue() == 5;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10720,11 +10720,11 @@ TEST_CASE("testApi0494", "[API]") {
         for (std::size_t i = 0; i < languages.size(); i++) {
             mXparser::changeLanguageTo(S(languages[i]));
             auto imported = mathJsonImport(foreign);
-            auto importError = imported.getError();
+            auto importError = imported->getError();
             testResult &= mathJsonError(imported, L"UNSUPPORTED_NODE") && mathJsonEqual(messages[i], mathJsonText(importError->getMessage()))
                     && mathJsonEqual(L"/2", mathJsonText(importError->getPath())) && importError->getOffset() == foreign.find(L"[\"List\"");
             auto exported = MathJSON::exportExpressionWithDiagnostics(unsupported);
-            auto exportError = exported.getError();
+            auto exportError = exported->getError();
             String errorJson = L"[\"Error\",[\"ErrorCode\",{\"str\":\"mxparser:UNSUPPORTED_NODE\"},"
                     L"{\"str\":\"" + messages[i] + L"\"},{\"str\":\"\"},-1]]";
             testResult &= mathJsonError(exported, L"UNSUPPORTED_NODE") && mathJsonEqual(messages[i], mathJsonText(exportError->getMessage()))
@@ -10732,9 +10732,9 @@ TEST_CASE("testApi0494", "[API]") {
                     && mathJsonEqual(errorJson, MathJSON::exportExpression(unsupported))
                     && mathJsonEqual(L"[\"Add\",2,3]", MathJSON::exportExpression(supported));
             auto projected = mathJsonImportWithDiagnostics(quantity, options);
-            testResult &= projected.isSuccess() && projected.getDiagnostics().size() == 1;
-            if (projected.getDiagnostics().size() == 1) {
-                auto warning = projected.getDiagnostics()[0];
+            testResult &= projected->isSuccess() && projected->getDiagnostics()->size() == 1;
+            if (projected->getDiagnostics()->size() == 1) {
+                auto warning = projected->getDiagnostics()->get(0);
                 testResult &= mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(warning->getCode()))
                         && mathJsonEqual(warningMessages[i], mathJsonText(warning->getMessage()))
                         && mathJsonText(warning->getPath()).empty() && warning->getOffset() == 0;
@@ -10744,22 +10744,22 @@ TEST_CASE("testApi0494", "[API]") {
         custom->MATHJSON_UNRESOLVED_REFERENCE = S(L"Brak funkcji „{0}” ({0}).");
         StringModel::setStringResources(custom);
         auto missing = mathJsonImport(L"[\"sampleFunction\",1]");
-        testResult &= missing.isSuccess() && mathJsonWarning(missing, 0, L"UNRESOLVED_FUNCTION", L"")
-                && mathJsonEqual(L"Brak funkcji „sampleFunction” (sampleFunction).", mathJsonText(missing.getDiagnostics()[0]->getMessage()));
+        testResult &= missing->isSuccess() && mathJsonWarning(missing, 0, L"UNRESOLVED_FUNCTION", L"")
+                && mathJsonEqual(L"Brak funkcji „sampleFunction” (sampleFunction).", mathJsonText(missing->getDiagnostics()->get(0)->getMessage()));
         auto rational = mathJsonImport(L"[\"Rational\",1,0]");
         testResult &= mathJsonError(rational, L"UNSUPPORTED_NUMBER")
-                && mathJsonEqual(L"Nieobsługiwana liczba przy konwersji MathJSON", mathJsonText(rational.getError()->getMessage()));
+                && mathJsonEqual(L"Nieobsługiwana liczba przy konwersji MathJSON", mathJsonText(rational->getError()->getMessage()));
         custom->MATHJSON_UNSUPPORTED_NUMBER = nullptr;
         custom->MATHJSON_UNSUPPORTED_CONSTRUCT = nullptr;
         custom->MATHJSON_UNIT_PROJECTED_TO_SCALAR = nullptr;
         auto noErrorText = mathJsonImport(L"[\"Rational\",1,0]");
         auto noWarningText = mathJsonImportWithDiagnostics(quantity, options);
-        testResult &= mathJsonError(noErrorText, L"UNSUPPORTED_NUMBER") && mathJsonText(noErrorText.getError()->getMessage()).empty()
-                && mathJsonEqual(L"/2", mathJsonText(noErrorText.getError()->getPath())) && noErrorText.getError()->getOffset() == 14
+        testResult &= mathJsonError(noErrorText, L"UNSUPPORTED_NUMBER") && mathJsonText(noErrorText->getError()->getMessage()).empty()
+                && mathJsonEqual(L"/2", mathJsonText(noErrorText->getError()->getPath())) && noErrorText->getError()->getOffset() == 14
                 && mathJsonEqual(L"[\"Error\",[\"ErrorCode\",{\"str\":\"mxparser:UNSUPPORTED_NODE\"},{\"str\":\"\"},{\"str\":\"\"},-1]]", MathJSON::exportExpression(unsupported))
-                && noWarningText.isSuccess() && noWarningText.getDiagnostics().size() == 1
-                && mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(noWarningText.getDiagnostics()[0]->getCode()))
-                && mathJsonText(noWarningText.getDiagnostics()[0]->getMessage()).empty();
+                && noWarningText->isSuccess() && noWarningText->getDiagnostics()->size() == 1
+                && mathJsonEqual(L"UNIT_PROJECTED_TO_SCALAR", mathJsonText(noWarningText->getDiagnostics()->get(0)->getCode()))
+                && mathJsonText(noWarningText->getDiagnostics()->get(0)->getMessage()).empty();
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -10788,11 +10788,11 @@ TEST_CASE("testApi0495", "[API]") {
         ExpressionPtr original = new_Expression(cases[i][0]);
         auto exported = MathJSON::exportExpressionWithDiagnostics(original);
         auto imported = mathJsonImport(cases[i][1]);
-        testResult &= exported.isSuccess() && mathJsonEqual(cases[i][1], exported.getValue())
-                && imported.isSuccess();
-        if (imported.isSuccess()) {
+        testResult &= exported->isSuccess() && mathJsonEqual(cases[i][1], exported->getValue())
+                && imported->isSuccess();
+        if (imported->isSuccess()) {
             double originalValue = original->calculate();
-            double importedValue = imported.getValue()->calculate();
+            double importedValue = imported->getValue()->calculate();
             testResult &= std::isnan(expected[i])
                     ? std::isnan(originalValue) && std::isnan(importedValue)
                     : originalValue == expected[i] && importedValue == expected[i];
@@ -10803,19 +10803,19 @@ TEST_CASE("testApi0495", "[API]") {
     ArgumentPtr y = new_Argument(L"y", 3);
     ExpressionPtr original = new_Expression(L"x^y", x, y);
     auto power = mathJsonImport(powerJson, x, y);
-    testResult &= mathJsonEqual(powerJson, MathJSON::exportExpression(original)) && power.isSuccess();
-    if (power.isSuccess()) {
-        testResult &= original->calculate() == 8 && power.getValue()->calculate() == 8;
+    testResult &= mathJsonEqual(powerJson, MathJSON::exportExpression(original)) && power->isSuccess();
+    if (power->isSuccess()) {
+        testResult &= original->calculate() == 8 && power->getValue()->calculate() == 8;
         y->setArgumentValue(-3);
-        testResult &= original->calculate() == 0.125 && power.getValue()->calculate() == 0.125;
+        testResult &= original->calculate() == 0.125 && power->getValue()->calculate() == 0.125;
     }
     auto negativeRoot = mathJsonImport(L"[\"Root\",-8,3]");
-    testResult &= negativeRoot.isSuccess() && negativeRoot.getValue()->calculate() == -2;
+    testResult &= negativeRoot->isSuccess() && negativeRoot->getValue()->calculate() == -2;
     auto rationalBase = mathJsonImport(L"[\"Power\",[\"Rational\",0,1],0]");
-    testResult &= rationalBase.isSuccess() && rationalBase.getValue()->calculate() == 1;
+    testResult &= rationalBase->isSuccess() && rationalBase->getValue()->calculate() == 1;
     auto longSum = mathJsonImport(L"[\"Sum\",\"i\",[\"Limits\",\"i\",1,1001]]");
-    testResult &= longSum.isSuccess() && longSum.getValue()->calculate() == 501501;
-    testResult &= MathJSON::exportExpressionWithDiagnostics(new_Expression(L"sum(i,1,1001,i)")).isSuccess();
+    testResult &= longSum->isSuccess() && longSum->getValue()->calculate() == 501501;
+    testResult &= MathJSON::exportExpressionWithDiagnostics(new_Expression(L"sum(i,1,1001,i)"))->isSuccess();
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10838,16 +10838,16 @@ TEST_CASE("testApi0496", "[API]") {
         ExpressionPtr original = new_Expression(examples[i][0], n);
         auto imported = mathJsonImport(examples[i][1], n);
         auto exported = MathJSON::exportExpressionWithDiagnostics(original);
-        testResult &= original->calculate() == expected[i] && imported.isSuccess()
-                && imported.getValue()->calculate() == expected[i] && exported.isSuccess();
-        if (exported.isSuccess()) {
-            auto restored = mathJsonImport(exported.getValue(), n);
-            testResult &= restored.isSuccess() && restored.getValue()->calculate() == expected[i];
+        testResult &= original->calculate() == expected[i] && imported->isSuccess()
+                && imported->getValue()->calculate() == expected[i] && exported->isSuccess();
+        if (exported->isSuccess()) {
+            auto restored = mathJsonImport(exported->getValue(), n);
+            testResult &= restored->isSuccess() && restored->getValue()->calculate() == expected[i];
         }
     }
     auto dynamic = mathJsonImport(examples[0][1], n);
     n->setArgumentValue(6);
-    testResult &= dynamic.isSuccess() && dynamic.getValue()->calculate() == 21;
+    testResult &= dynamic->isSuccess() && dynamic->getValue()->calculate() == 21;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10873,20 +10873,20 @@ TEST_CASE("testApi0497", "[API]") {
     ArgumentPtr extended = new_Argument(L"hostValue", extension);
     auto ignored = mathJsonImport(L"[\"Add\",\"x\",2]", dependent, duplicate1, duplicate2, extended, x,
             PrimitiveElementPtr{}, new_Expression(L"7"));
-    bool testResult = ignored.isSuccess() && ignored.getValue()->calculate() == 12;
+    bool testResult = ignored->isSuccess() && ignored->getValue()->calculate() == 12;
     auto linkedDependent = mathJsonImport(L"\"valueY\"", dependent);
-    testResult &= linkedDependent.isSuccess() && linkedDependent.getValue()->getArgument(L"valueY") == dependent
-            && linkedDependent.getValue()->calculate() == 12;
+    testResult &= linkedDependent->isSuccess() && linkedDependent->getValue()->getArgument(L"valueY") == dependent
+            && linkedDependent->getValue()->calculate() == 12;
     auto linkedHost = mathJsonImport(L"\"hostValue\"", extended);
-    testResult &= linkedHost.isSuccess() && linkedHost.getValue()->getArgument(L"hostValue") == extended
+    testResult &= linkedHost->isSuccess() && linkedHost->getValue()->getArgument(L"hostValue") == extended
             && mathJsonWarning(linkedHost, 0, L"EXTERNAL_DEFINITION", L"") && host->failureKind == 1;
     auto duplicate = mathJsonImport(L"[\"Add\",1,\"valueZ\"]", duplicate1, duplicate2);
-    testResult &= mathJsonError(duplicate, L"NAME_COLLISION") && mathJsonEqual(L"/2", duplicate.getError()->getPath());
+    testResult &= mathJsonError(duplicate, L"NAME_COLLISION") && mathJsonEqual(L"/2", duplicate->getError()->getPath());
     auto repeated = mathJsonImport(L"\"x\"", x, x);
-    testResult &= repeated.isSuccess() && repeated.getValue()->calculate() == 10;
+    testResult &= repeated->isSuccess() && repeated->getValue()->calculate() == 10;
     ArgumentPtr subclass = std::make_shared<MathJsonHostArgument>();
     auto ignoredSubclass = mathJsonImport(L"1", subclass);
-    testResult &= ignoredSubclass.isSuccess() && ignoredSubclass.getValue()->calculate() == 1
+    testResult &= ignoredSubclass->isSuccess() && ignoredSubclass->getValue()->calculate() == 1
             && mathJsonEqual(L"1", MathJSON::exportExpression(new_Expression(L"1", subclass)));
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -10898,14 +10898,14 @@ TEST_CASE("testApi0498", "[API]") {
     TestCommonTools::consolePrintTestApiStart(498, testDescr);
     ArgumentPtr x = new_Argument(L"x", 7);
     auto unary = mathJsonImport(L"[\"Multiply\",[\"Add\",\"x\"]]", x);
-    bool testResult = unary.isSuccess() && unary.getValue()->calculate() == 7
-            && mathJsonEqual(L"\"x\"", MathJSON::exportExpression(unary.getValue()));
+    bool testResult = unary->isSuccess() && unary->getValue()->calculate() == 7
+            && mathJsonEqual(L"\"x\"", MathJSON::exportExpression(unary->getValue()));
     const std::vector<String> rationals = {L"[\"Rational\",9007199254740992,2]",
             L"[\"Rational\",{\"num\":\"1.8014398509481984e16\"},-2]"};
     const double expected[] = {4503599627370496.0, -9007199254740992.0};
     for (std::size_t i = 0; i < rationals.size(); i++) {
         auto rational = mathJsonImport(rationals[i]);
-        testResult &= rational.isSuccess() && rational.getValue()->calculate() == expected[i];
+        testResult &= rational->isSuccess() && rational->getValue()->calculate() == expected[i];
     }
     testResult &= mathJsonError(mathJsonImport(L"[\"Add\"]"), L"INVALID_ARITY");
     testResult &= mathJsonError(mathJsonImport(L"[\"Multiply\"]"), L"INVALID_ARITY");
@@ -10913,10 +10913,10 @@ TEST_CASE("testApi0498", "[API]") {
     testResult &= mathJsonError(mathJsonImport(L"[\"Rational\",2,0]"), L"UNSUPPORTED_NUMBER");
     ExpressionPtr fraction = new_Expression(L"9007199254740992_2");
     auto exported = MathJSON::exportExpressionWithDiagnostics(fraction);
-    testResult &= exported.isSuccess() && mathJsonStartsWith(mathJsonText(exported.getValue()), L"[\"Rational\",");
-    if (exported.isSuccess()) {
-        auto restored = mathJsonImport(exported.getValue());
-        testResult &= restored.isSuccess() && restored.getValue()->calculate() == expected[0];
+    testResult &= exported->isSuccess() && mathJsonStartsWith(mathJsonText(exported->getValue()), L"[\"Rational\",");
+    if (exported->isSuccess()) {
+        auto restored = mathJsonImport(exported->getValue());
+        testResult &= restored->isSuccess() && restored->getValue()->calculate() == expected[0];
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -10929,17 +10929,17 @@ TEST_CASE("testApi0499", "[API]") {
     auto first = mathJsonImport(L"1 true");
     auto second = mathJsonImport(L"[1,]");
     bool testResult = mathJsonError(first, L"INVALID_JSON") && mathJsonError(second, L"INVALID_JSON")
-            && mathJsonEqual(L"Invalid JSON syntax", first.getError()->getMessage())
-            && mathJsonEqual(first.getError()->getMessage(), second.getError()->getMessage())
-            && mathJsonText(first.getError()->getPath()).empty() && first.getError()->getOffset() == 2
-            && mathJsonEqual(L"/1", second.getError()->getPath()) && second.getError()->getOffset() == 3;
+            && mathJsonEqual(L"Invalid JSON syntax", first->getError()->getMessage())
+            && mathJsonEqual(first->getError()->getMessage(), second->getError()->getMessage())
+            && mathJsonText(first->getError()->getPath()).empty() && first->getError()->getOffset() == 2
+            && mathJsonEqual(L"/1", second->getError()->getPath()) && second->getError()->getOffset() == 3;
     auto shape = mathJsonImport(L"[\"Add\",1,true]");
     auto root = mathJsonImportDefinition(L"1");
     testResult &= mathJsonError(shape, L"INVALID_SHAPE") && mathJsonError(root, L"INVALID_ROOT")
-            && mathJsonEqual(L"Invalid MathJSON structure", shape.getError()->getMessage())
-            && mathJsonEqual(shape.getError()->getMessage(), root.getError()->getMessage())
-            && mathJsonEqual(L"/2", shape.getError()->getPath()) && shape.getError()->getOffset() == 9
-            && mathJsonText(root.getError()->getPath()).empty() && root.getError()->getOffset() == 0;
+            && mathJsonEqual(L"Invalid MathJSON structure", shape->getError()->getMessage())
+            && mathJsonEqual(shape->getError()->getMessage(), root->getError()->getMessage())
+            && mathJsonEqual(L"/2", shape->getError()->getPath()) && shape->getError()->getOffset() == 9
+            && mathJsonText(root->getError()->getPath()).empty() && root->getError()->getOffset() == 0;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -10974,16 +10974,16 @@ TEST_CASE("testApi0500", "[API]") {
             if (i >= 4) {
                 testResult &= original->checkSyntax() && mathJsonError(imported, L"UNSUPPORTED_PROGRAM")
                         && mathJsonError(exported, L"UNSUPPORTED_PROGRAM");
-                if (i == 4 && imported.getError() != nullptr)
-                    testResult &= mathJsonEqual(L"/1/2/1/1/1", imported.getError()->getPath());
+                if (i == 4 && imported->getError() != nullptr)
+                    testResult &= mathJsonEqual(L"/1/2/1/1/1", imported->getError()->getPath());
                 continue;
             }
-            testResult &= original->checkSyntax() && imported.isSuccess() && exported.isSuccess();
-            if (!imported.isSuccess() || !exported.isSuccess()) continue;
-            auto restored = mathJsonImport(exported.getValue());
-            testResult &= restored.isSuccess();
-            if (!restored.isSuccess()) continue;
-            for (const ExpressionPtr& expression : {original, imported.getValue(), restored.getValue()}) {
+            testResult &= original->checkSyntax() && imported->isSuccess() && exported->isSuccess();
+            if (!imported->isSuccess() || !exported->isSuccess()) continue;
+            auto restored = mathJsonImport(exported->getValue());
+            testResult &= restored->isSuccess();
+            if (!restored->isSuccess()) continue;
+            for (const ExpressionPtr& expression : {original, imported->getValue(), restored->getValue()}) {
                 FunctionPtr function = expression->getFunction(L"walk");
                 testResult &= function != nullptr && function->getFunction(L"walk") == function;
                 double first = expression->calculate(), second = expression->calculate();
@@ -11017,16 +11017,16 @@ TEST_CASE("testApi0501", "[API]") {
     argumentSource->failureKind = 1;
     auto formula = MathJSON::exportExpressionWithDiagnostics(augmented);
     auto program = MathJSON::exportProgramWithDiagnostics(augmented);
-    bool testResult = formula.isSuccess() && mathJsonEqual(L"[\"inc\",\"x\"]", formula.getValue())
-            && program.isSuccess() && mathJsonEqual(MathJSON::exportProgram(plain), program.getValue());
+    bool testResult = formula->isSuccess() && mathJsonEqual(L"[\"inc\",\"x\"]", formula->getValue())
+            && program->isSuccess() && mathJsonEqual(MathJSON::exportProgram(plain), program->getValue());
     auto definition = MathJSON::exportDefinitionWithDiagnostics(outer);
-    testResult &= definition.isSuccess()
-            && mathJsonEqual(MathJSON::exportDefinition(new_Function(L"outer(t)=t+1")), definition.getValue());
+    testResult &= definition->isSuccess()
+            && mathJsonEqual(MathJSON::exportDefinition(new_Function(L"outer(t)=t+1")), definition->getValue());
     auto referencedArgument = MathJSON::exportExpressionWithDiagnostics(usesArgument);
     auto referencedFunction = MathJSON::exportExpressionWithDiagnostics(usesFunction);
-    testResult &= referencedArgument.isSuccess() && mathJsonEqual(L"[\"Add\",\"unusedArg\",1]", referencedArgument.getValue())
+    testResult &= referencedArgument->isSuccess() && mathJsonEqual(L"[\"Add\",\"unusedArg\",1]", referencedArgument->getValue())
             && mathJsonWarning(referencedArgument, 0, L"EXTERNAL_DEFINITION", L"");
-    testResult &= referencedFunction.isSuccess() && mathJsonEqual(L"[\"unusedFn\",1]", referencedFunction.getValue())
+    testResult &= referencedFunction->isSuccess() && mathJsonEqual(L"[\"unusedFn\",1]", referencedFunction->getValue())
             && mathJsonWarning(referencedFunction, 0, L"EXTERNAL_DEFINITION", L"");
     testResult &= mathJsonError(MathJSON::exportProgramWithDiagnostics(usesArgument), L"UNSUPPORTED_PROGRAM")
             && mathJsonError(MathJSON::exportProgramWithDiagnostics(usesFunction), L"UNSUPPORTED_PROGRAM");
@@ -11045,21 +11045,21 @@ TEST_CASE("testApi0502", "[API]") {
     bool testResult = true;
     for (const String& example : examples) {
         auto imported = mathJsonImport(example);
-        testResult &= imported.isSuccess() && imported.getDiagnostics().empty();
-        if (imported.isSuccess()) {
-            double value = imported.getValue()->calculate();
+        testResult &= imported->isSuccess() && imported->getDiagnostics()->isEmpty();
+        if (imported->isSuccess()) {
+            double value = imported->getValue()->calculate();
             testResult &= value == 0 && !std::signbit(value);
         }
     }
     auto positive = mathJsonImportDefinition(L"[\"Declare\",\"valueX\",{\"dict\":{\"value\":1e-400}}]");
     auto negative = mathJsonImportDefinition(L"[\"Declare\",\"valueX\",{\"dict\":{\"value\":-1e-400}}]");
-    testResult &= positive.isSuccess() && negative.isSuccess();
-    if (positive.isSuccess()) {
-        double value = std::static_pointer_cast<Argument>(positive.getValue())->getArgumentValue();
+    testResult &= positive->isSuccess() && negative->isSuccess();
+    if (positive->isSuccess()) {
+        double value = std::static_pointer_cast<Argument>(positive->getValue())->getArgumentValue();
         testResult &= value == 0 && !std::signbit(value);
     }
-    if (negative.isSuccess()) {
-        double value = std::static_pointer_cast<Argument>(negative.getValue())->getArgumentValue();
+    if (negative->isSuccess()) {
+        double value = std::static_pointer_cast<Argument>(negative->getValue())->getArgumentValue();
         testResult &= value == 0 && std::signbit(value);
     }
     testResult &= mathJsonError(mathJsonImport(L"[\"Rational\",1,1e-400]"), L"UNSUPPORTED_NUMBER")
@@ -11088,26 +11088,26 @@ TEST_CASE("testApi0503", "[API]") {
         auto exported = MathJSON::exportExpressionWithDiagnostics(original);
         auto imported = mathJsonImport(cases[i][1]);
         testResult &= std::abs(original->calculate() - expected[i]) <= 1e-14;
-        testResult &= exported.isSuccess() && exported.getDiagnostics().empty() && mathJsonEqual(cases[i][1], exported.getValue());
-        testResult &= imported.isSuccess() && imported.getDiagnostics().empty()
-                && std::abs(imported.getValue()->calculate() - expected[i]) <= 1e-14;
+        testResult &= exported->isSuccess() && exported->getDiagnostics()->isEmpty() && mathJsonEqual(cases[i][1], exported->getValue());
+        testResult &= imported->isSuccess() && imported->getDiagnostics()->isEmpty()
+                && std::abs(imported->getValue()->calculate() - expected[i]) <= 1e-14;
     }
     mXparser::setDegreesMode();
     {
         const auto restore = mathJsonOnExit([] { mXparser::setRadiansMode(); });
         auto degrees = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"sin(30)"));
-        testResult &= degrees.isSuccess() && degrees.getDiagnostics().empty()
-                && mathJsonEqual(L"[\"Sin\",[\"Degrees\",30]]", degrees.getValue());
+        testResult &= degrees->isSuccess() && degrees->getDiagnostics()->isEmpty()
+                && mathJsonEqual(L"[\"Sin\",[\"Degrees\",30]]", degrees->getValue());
         auto imported = mathJsonImport(L"[\"Sin\",[\"Divide\",\"Pi\",2]]");
-        testResult &= imported.isSuccess() && std::abs(imported.getValue()->calculate() - 1) <= 1e-14;
-        auto restored = mathJsonImport(degrees.getValue());
-        testResult &= restored.isSuccess() && std::abs(restored.getValue()->calculate() - 0.5) <= 1e-14;
+        testResult &= imported->isSuccess() && std::abs(imported->getValue()->calculate() - 1) <= 1e-14;
+        auto restored = mathJsonImport(degrees->getValue());
+        testResult &= restored->isSuccess() && std::abs(restored->getValue()->calculate() - 0.5) <= 1e-14;
         auto cos = mathJsonImport(L"[\"Cos\",[\"Degrees\",60]]");
         auto tan = mathJsonImport(L"[\"Tan\",[\"Degrees\",45]]");
-        testResult &= cos.isSuccess() && std::abs(cos.getValue()->calculate() - 0.5) <= 1e-14
-                && tan.isSuccess() && std::abs(tan.getValue()->calculate() - 1) <= 1e-14;
+        testResult &= cos->isSuccess() && std::abs(cos->getValue()->calculate() - 0.5) <= 1e-14
+                && tan->isSuccess() && std::abs(tan->getValue()->calculate() - 1) <= 1e-14;
         auto nested = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"sin(rad(30))"));
-        testResult &= nested.isSuccess() && mathJsonEqual(L"[\"Sin\",[\"Degrees\",[\"Degrees\",30]]]", nested.getValue());
+        testResult &= nested->isSuccess() && mathJsonEqual(L"[\"Sin\",[\"Degrees\",[\"Degrees\",30]]]", nested->getValue());
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11119,35 +11119,35 @@ TEST_CASE("testApi0504", "[API]") {
     TestCommonTools::consolePrintTestApiStart(504, testDescr);
     String json = L"[\"Add\",[\"score\",2],\"offset\"]";
     auto imported = mathJsonImport(json);
-    bool testResult = imported.isSuccess() && mathJsonWarning(imported, 0, L"UNRESOLVED_FUNCTION", L"/1")
-            && mathJsonWarning(imported, 1, L"UNRESOLVED_SYMBOL", L"/2") && imported.getDiagnostics().size() == 2;
-    if (imported.isSuccess()) {
-        ExpressionPtr expression = imported.getValue();
+    bool testResult = imported->isSuccess() && mathJsonWarning(imported, 0, L"UNRESOLVED_FUNCTION", L"/1")
+            && mathJsonWarning(imported, 1, L"UNRESOLVED_SYMBOL", L"/2") && imported->getDiagnostics()->size() == 2;
+    if (imported->isSuccess()) {
+        ExpressionPtr expression = imported->getValue();
         auto missingFunctions = expression->getMissingUserDefinedFunctions();
         auto missingArguments = expression->getMissingUserDefinedArguments();
         testResult &= !expression->checkSyntax()
                 && missingFunctions->length == 1 && mathJsonEqual(L"score", (*missingFunctions)(0))
                 && missingArguments->length == 1 && mathJsonEqual(L"offset", (*missingArguments)(0));
         auto exported = MathJSON::exportExpressionWithDiagnostics(expression);
-        testResult &= exported.isSuccess() && mathJsonEqual(json, exported.getValue()) && exported.getDiagnostics().size() == 2;
+        testResult &= exported->isSuccess() && mathJsonEqual(json, exported->getValue()) && exported->getDiagnostics()->size() == 2;
         expression->addDefinitions(new_Function(L"score(t)=t^2"), new_Constant(L"offset", 1));
         testResult &= expression->checkSyntax() && expression->calculate() == 5;
     }
     auto variadic = mathJsonImport(L"[\"Add\",[\"score\",2],[\"score\",2,3]]");
-    testResult &= variadic.isSuccess() && variadic.getDiagnostics().size() == 1;
-    if (variadic.isSuccess()) {
-        variadic.getValue()->addDefinitions(new_Function(L"score(...)= [npar]"));
-        testResult &= variadic.getValue()->checkSyntax() && variadic.getValue()->calculate() == 3;
+    testResult &= variadic->isSuccess() && variadic->getDiagnostics()->size() == 1;
+    if (variadic->isSuccess()) {
+        variadic->getValue()->addDefinitions(new_Function(L"score(...)= [npar]"));
+        testResult &= variadic->getValue()->checkSyntax() && variadic->getValue()->calculate() == 3;
     }
     const std::vector<String> nested = {L"[\"score\",[\"offset\",2]]", L"[\"Sin\",[\"score\",2]]",
             L"[\"If\",\"True\",[\"score\",2],0]", L"[\"Sum\",[\"score\",\"j\"],[\"Limits\",\"j\",1,2]]"};
     const std::vector<double> expected = {81, std::sin(4), 4, 5};
     for (int i = 0; i < static_cast<int>(nested.size()); i++) {
         auto result = mathJsonImport(nested[i]);
-        testResult &= result.isSuccess();
-        if (result.isSuccess()) {
-            result.getValue()->addDefinitions(new_Function(L"score(t)=t^2"), new_Function(L"offset(t)=t+7"));
-            testResult &= result.getValue()->checkSyntax() && std::abs(result.getValue()->calculate() - expected[i]) <= 1e-14;
+        testResult &= result->isSuccess();
+        if (result->isSuccess()) {
+            result->getValue()->addDefinitions(new_Function(L"score(t)=t^2"), new_Function(L"offset(t)=t+7"));
+            testResult &= result->getValue()->checkSyntax() && std::abs(result->getValue()->calculate() - expected[i]) <= 1e-14;
         }
     }
     testResult &= mathJsonError(mathJsonImport(L"[\"Block\",[\"score\",2]]"), L"UNRESOLVED_FUNCTION");
@@ -11170,13 +11170,13 @@ TEST_CASE("testApi0505", "[API]") {
     argumentSource->failureKind = 1;
     String json = L"[\"Add\",\"hostValue\",[\"hostFn\",1]]";
     auto imported = mathJsonImport(json, extra, function);
-    bool testResult = imported.isSuccess() && mathJsonWarning(imported, 0, L"EXTERNAL_DEFINITION", L"/1")
+    bool testResult = imported->isSuccess() && mathJsonWarning(imported, 0, L"EXTERNAL_DEFINITION", L"/1")
             && mathJsonWarning(imported, 1, L"EXTERNAL_DEFINITION", L"/2");
-    if (imported.isSuccess()) {
-        ExpressionPtr expression = imported.getValue();
+    if (imported->isSuccess()) {
+        ExpressionPtr expression = imported->getValue();
         testResult &= expression->getArgument(L"hostValue") == extra && expression->getFunction(L"hostFn") == function;
         auto exported = MathJSON::exportExpressionWithDiagnostics(expression);
-        testResult &= exported.isSuccess() && mathJsonEqual(json, exported.getValue()) && exported.getDiagnostics().size() == 2;
+        testResult &= exported->isSuccess() && mathJsonEqual(json, exported->getValue()) && exported->getDiagnostics()->size() == 2;
         testResult &= argumentSource->failureKind == 1 && functionSource->metadata == metadata
                 && functionSource->calculations == 0 && functionSource->assignments == 0;
         argumentSource->failureKind = 0;
@@ -11192,24 +11192,24 @@ TEST_CASE("testApi0506", "[API]") {
     TestCommonTools::consolePrintTestApiStart(506, testDescr);
     ArgumentPtr tan = new_Argument(L"Tan", 2);
     auto scalar = mathJsonImport(L"[\"Add\",\"Tan\",1]", tan);
-    bool testResult = scalar.isSuccess() && scalar.getValue()->calculate() == 3;
+    bool testResult = scalar->isSuccess() && scalar->getValue()->calculate() == 3;
     FunctionPtr custom = new_Function(L"Tan(t)=t+1");
     StringPtr declaration = MathJSON::exportDefinition(custom);
     auto definition = mathJsonImportDefinition(declaration);
-    testResult &= definition.isSuccess() && std::dynamic_pointer_cast<Function>(definition.getValue())->calculate(2) == 3;
+    testResult &= definition->isSuccess() && std::dynamic_pointer_cast<Function>(definition->getValue())->calculate(2) == 3;
     testResult &= mathJsonError(mathJsonImport(L"[\"Sum\",\"Pi\",[\"Limits\",\"Pi\",1,3]]"), L"NAME_COLLISION");
     testResult &= mathJsonError(mathJsonImportDefinition(L"[\"DefineFunction\",\"turn\",[\"Function\",\"Pi\",\"Pi\"]]"), L"NAME_COLLISION");
     ArgumentPtr i = new_Argument(L"i", 2);
     auto symbol = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"i+1", i));
-    testResult &= symbol.isSuccess() && mathJsonEqual(L"[\"Add\",[\"MxParserSymbol\",\"i\"],1]", symbol.getValue())
+    testResult &= symbol->isSuccess() && mathJsonEqual(L"[\"Add\",[\"MxParserSymbol\",\"i\"],1]", symbol->getValue())
             && mathJsonWarning(symbol, 1, L"MXPARSER_EXTENSION", L"");
-    auto restoredSymbol = mathJsonImport(symbol.getValue(), i);
-    testResult &= restoredSymbol.isSuccess() && restoredSymbol.getValue()->calculate() == 3;
+    auto restoredSymbol = mathJsonImport(symbol->getValue(), i);
+    testResult &= restoredSymbol->isSuccess() && restoredSymbol->getValue()->calculate() == 3;
     String recursive = L"[\"Block\",[\"DefineFunction\",\"Sum\",[\"Function\",\"t\",\"t\"]],"
             L"[\"DefineFunction\",\"walk\",[\"Function\",[\"If\",[\"Less\",\"n\",1],0,"
             L"[\"MxParserCall\",\"Sum\",[\"walk\",[\"Subtract\",\"n\",1]]]],\"n\"]],[\"walk\",3]]";
     auto recursion = mathJsonImport(recursive);
-    testResult &= recursion.isSuccess() && recursion.getValue()->calculate() == 0;
+    testResult &= recursion->isSuccess() && recursion->getValue()->calculate() == 0;
     mXparser::setToOverrideBuiltinTokens();
     {
         const auto restore = mathJsonOnExit([] {
@@ -11219,18 +11219,18 @@ TEST_CASE("testApi0506", "[API]") {
         FunctionPtr sin = new_Function(L"sin(t)=t+1");
         ExpressionPtr overridden = new_Expression(L"sin(0)", sin);
         auto exported = MathJSON::exportExpressionWithDiagnostics(overridden);
-        testResult &= overridden->calculate() == 1 && exported.isSuccess()
-                && mathJsonEqual(L"[\"MxParserCall\",\"sin\",0]", exported.getValue())
+        testResult &= overridden->calculate() == 1 && exported->isSuccess()
+                && mathJsonEqual(L"[\"MxParserCall\",\"sin\",0]", exported->getValue())
                 && mathJsonWarning(exported, 1, L"MXPARSER_EXTENSION", L"");
-        auto restored = mathJsonImport(exported.getValue(), sin);
-        testResult &= restored.isSuccess() && restored.getValue()->calculate() == 1;
+        auto restored = mathJsonImport(exported->getValue(), sin);
+        testResult &= restored->isSuccess() && restored->getValue()->calculate() == 1;
         String mixed = L"[\"Add\",[\"Sin\",0],[\"MxParserCall\",\"sin\",0]]";
         testResult &= mathJsonError(mathJsonImport(mixed, sin), L"BUILTIN_UNAVAILABLE");
         mXparser::modifyBuiltinToken(Function1Arg::SIN_STR, S(L"sine"));
         auto renamed = mathJsonImport(mixed, sin);
-        testResult &= renamed.isSuccess() && renamed.getValue()->calculate() == 1;
+        testResult &= renamed->isSuccess() && renamed->getValue()->calculate() == 1;
         auto standard = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"sine(0)"));
-        testResult &= standard.isSuccess() && standard.getDiagnostics().empty() && mathJsonEqual(L"[\"Sin\",0]", standard.getValue());
+        testResult &= standard->isSuccess() && standard->getDiagnostics()->isEmpty() && mathJsonEqual(L"[\"Sin\",0]", standard->getValue());
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11242,19 +11242,19 @@ TEST_CASE("testApi0507", "[API]") {
     TestCommonTools::consolePrintTestApiStart(507, testDescr);
     ExpressionPtr original = new_Expression(L"2^^3+1");
     auto exported = MathJSON::exportExpressionWithDiagnostics(original);
-    bool testResult = exported.isSuccess() && mathJsonEqual(L"[\"Add\",[\"MxParserTetration\",2,3],1]", exported.getValue())
-            && exported.getDiagnostics().size() == 1 && mathJsonWarning(exported, 0, L"MXPARSER_EXTENSION", L"");
-    auto imported = mathJsonImport(exported.getValue());
-    testResult &= original->calculate() == 17 && imported.isSuccess() && imported.getValue()->calculate() == 17;
+    bool testResult = exported->isSuccess() && mathJsonEqual(L"[\"Add\",[\"MxParserTetration\",2,3],1]", exported->getValue())
+            && exported->getDiagnostics()->size() == 1 && mathJsonWarning(exported, 0, L"MXPARSER_EXTENSION", L"");
+    auto imported = mathJsonImport(exported->getValue());
+    testResult &= original->calculate() == 17 && imported->isSuccess() && imported->getValue()->calculate() == 17;
     testResult &= mathJsonError(mathJsonImport(L"[\"MxParserTetration\",2]"), L"INVALID_ARITY");
     const std::vector<String> chains = {L"2^^2^^2", L"2^^3!", L"2^-3^^2", L"2^^-1*3"};
     const std::vector<double> expected = {65536, 20922789888000.0, 0.9746546091224311, std::numeric_limits<double>::quiet_NaN()};
     for (int i = 0; i < static_cast<int>(chains.size()); i++) {
         ExpressionPtr chain = new_Expression(chains[i]);
         auto encoded = MathJSON::exportExpressionWithDiagnostics(chain);
-        auto decoded = mathJsonImport(encoded.getValue());
-        if (encoded.isSuccess() && decoded.isSuccess()) {
-            double value = decoded.getValue()->calculate();
+        auto decoded = mathJsonImport(encoded->getValue());
+        if (encoded->isSuccess() && decoded->isSuccess()) {
+            double value = decoded->getValue()->calculate();
             testResult &= std::isnan(expected[i]) ? std::isnan(value) && std::isnan(chain->calculate())
                     : std::abs(value - expected[i]) <= 1e-14 && std::abs(chain->calculate() - expected[i]) <= 1e-14;
         } else testResult = false;
@@ -11272,13 +11272,13 @@ TEST_CASE("testApi0508", "[API]") {
     f->addDefinitions(g, new_Function(L"unused(t)=t??3"));
     String wire = L"[\"DefineFunction\",\"f\",[\"Function\",[\"Add\",[\"g\",\"t\"],[\"g\",\"t\"]],\"t\"]]";
     auto exported = MathJSON::exportDefinitionWithDiagnostics(f);
-    bool testResult = f->calculate(2) == 4 && exported.isSuccess() && mathJsonEqual(wire, exported.getValue())
-            && exported.getDiagnostics().size() == 1 && mathJsonWarning(exported, 0, L"EXTERNAL_DEFINITION", L"");
-    auto imported = mathJsonImportDefinition(exported.getValue(), g);
-    testResult &= imported.isSuccess() && std::dynamic_pointer_cast<Function>(imported.getValue())->getFunction(L"g") == g
-            && std::dynamic_pointer_cast<Function>(imported.getValue())->calculate(2) == 4;
+    bool testResult = f->calculate(2) == 4 && exported->isSuccess() && mathJsonEqual(wire, exported->getValue())
+            && exported->getDiagnostics()->size() == 1 && mathJsonWarning(exported, 0, L"EXTERNAL_DEFINITION", L"");
+    auto imported = mathJsonImportDefinition(exported->getValue(), g);
+    testResult &= imported->isSuccess() && std::dynamic_pointer_cast<Function>(imported->getValue())->getFunction(L"g") == g
+            && std::dynamic_pointer_cast<Function>(imported->getValue())->calculate(2) == 4;
     auto open = mathJsonImportDefinition(wire);
-    testResult &= open.isSuccess() && open.getDiagnostics().size() == 1
+    testResult &= open->isSuccess() && open->getDiagnostics()->size() == 1
             && mathJsonWarning(open, 0, L"UNRESOLVED_FUNCTION", L"/2/1/1");
     testResult &= mathJsonError(MathJSON::exportDefinitionWithDiagnostics(new_Function(L"missing(t)=g(t)")), L"UNRESOLVED_FUNCTION");
     FunctionPtr wrongArity = new_Function(L"wrong(t)=g(t,t)");
@@ -11298,27 +11298,27 @@ TEST_CASE("testApi0509", "[API]") {
     bool testResult = true;
     for (const String& example : examples) {
         auto imported = mathJsonImport(example);
-        testResult &= imported.isSuccess() && imported.getDiagnostics().empty()
-                && mathJsonBits(imported.getValue()->calculate()) == 0;
+        testResult &= imported->isSuccess() && imported->getDiagnostics()->isEmpty()
+                && mathJsonBits(imported->getValue()->calculate()) == 0;
     }
     ExpressionPtr original = new_Expression(L"2*(-0.0)");
     auto exported = MathJSON::exportExpressionWithDiagnostics(original);
-    auto restored = mathJsonImport(exported.getValue());
-    testResult &= exported.isSuccess() && mathJsonEqual(L"[\"Multiply\",2,0]", exported.getValue())
-            && restored.isSuccess() && original->calculate() == restored.getValue()->calculate();
+    auto restored = mathJsonImport(exported->getValue());
+    testResult &= exported->isSuccess() && mathJsonEqual(L"[\"Multiply\",2,0]", exported->getValue())
+            && restored->isSuccess() && original->calculate() == restored->getValue()->calculate();
     ExpressionPtr signedPower = new_Expression(L"(-0.0)^(-1)");
     StringPtr normalizedPower = MathJSON::exportExpression(signedPower);
     auto restoredPower = mathJsonImport(normalizedPower);
     testResult &= std::isinf(signedPower->calculate())
             && mathJsonEqual(L"[\"Power\",0,-1]", normalizedPower)
-            && restoredPower.isSuccess() && restoredPower.getValue()->calculate() == std::numeric_limits<double>::infinity();
+            && restoredPower->isSuccess() && restoredPower->getValue()->calculate() == std::numeric_limits<double>::infinity();
     testResult &= mathJsonError(mathJsonImport(L"[\"Rational\",1,-0]"), L"UNSUPPORTED_NUMBER");
     ArgumentPtr signedValue = new_Argument(L"z", -0.0);
     String declaration = L"[\"Declare\",\"z\",[\"Dictionary\",[\"KeyValuePair\",\"value\",{\"num\":\"-0\"}]]]";
     testResult &= mathJsonEqual(declaration, MathJSON::exportDefinition(signedValue));
     auto imported = mathJsonImportDefinition(declaration);
-    testResult &= imported.isSuccess()
-            && mathJsonBits(std::dynamic_pointer_cast<Argument>(imported.getValue())->getArgumentValue()) == UINT64_C(0x8000000000000000);
+    testResult &= imported->isSuccess()
+            && mathJsonBits(std::dynamic_pointer_cast<Argument>(imported->getValue())->getArgumentValue()) == UINT64_C(0x8000000000000000);
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -11329,28 +11329,28 @@ TEST_CASE("testApi0510", "[API]") {
     TestCommonTools::consolePrintTestApiStart(510, testDescr);
     ArgumentPtr symbol = new_Argument(L"NaN", 7);
     auto exported = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"NaN+1", symbol));
-    bool testResult = exported.isSuccess()
-            && mathJsonEqual(L"[\"Add\",[\"MxParserSymbol\",{\"sym\":\"NaN\"}],1]", exported.getValue())
+    bool testResult = exported->isSuccess()
+            && mathJsonEqual(L"[\"Add\",[\"MxParserSymbol\",{\"sym\":\"NaN\"}],1]", exported->getValue())
             && mathJsonWarning(exported, 1, L"MXPARSER_EXTENSION", L"");
-    const std::vector<String> references = {mathJsonText(exported.getValue()), L"[\"Add\",[\"MxParserSymbol\",\"NaN\"],1]"};
+    const std::vector<String> references = {mathJsonText(exported->getValue()), L"[\"Add\",[\"MxParserSymbol\",\"NaN\"],1]"};
     for (const String& reference : references) {
         auto imported = mathJsonImport(reference, symbol);
-        testResult &= imported.isSuccess() && imported.getValue()->getArgument(L"NaN") == symbol
-                && imported.getValue()->calculate() == 8;
+        testResult &= imported->isSuccess() && imported->getValue()->getArgument(L"NaN") == symbol
+                && imported->getValue()->calculate() == 8;
     }
     auto program = MathJSON::exportProgramWithDiagnostics(new_Expression(L"NaN+1", symbol));
-    auto restoredProgram = mathJsonImport(program.getValue());
-    testResult &= program.isSuccess() && mathJsonContains(program.getValue(), L"[\"Declare\",{\"sym\":\"NaN\"},")
-            && restoredProgram.isSuccess() && restoredProgram.getValue()->calculate() == 8;
+    auto restoredProgram = mathJsonImport(program->getValue());
+    testResult &= program->isSuccess() && mathJsonContains(program->getValue(), L"[\"Declare\",{\"sym\":\"NaN\"},")
+            && restoredProgram->isSuccess() && restoredProgram->getValue()->calculate() == 8;
     FunctionPtr function = new_Function(L"Infinity(t)=t+1");
     String call = L"[\"MxParserCall\",{\"sym\":\"Infinity\"},2]";
     auto qualified = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"Infinity(2)", function));
-    testResult &= qualified.isSuccess() && mathJsonEqual(call, qualified.getValue())
+    testResult &= qualified->isSuccess() && mathJsonEqual(call, qualified->getValue())
             && mathJsonWarning(qualified, 1, L"MXPARSER_EXTENSION", L"");
     for (const String& reference : std::vector<String>{call, L"[\"MxParserCall\",\"Infinity\",2]"}) {
         auto imported = mathJsonImport(reference, function);
-        testResult &= imported.isSuccess() && imported.getValue()->getFunction(L"Infinity") == function
-                && imported.getValue()->calculate() == 3;
+        testResult &= imported->isSuccess() && imported->getValue()->getFunction(L"Infinity") == function
+                && imported->getValue()->calculate() == 3;
     }
     FunctionPtr wrapper = new_Function(L"MxParserSymbol(t)=t+1");
     testResult &= mathJsonEqual(L"[\"MxParserCall\",\"MxParserSymbol\",2]",
@@ -11377,11 +11377,11 @@ TEST_CASE("testApi0511", "[API]") {
     std::vector<String> blocks = {exported, L"[\"Block\"," + declaration + L"," + scalar + L"," + body + L"]"};
     for (const String& block : blocks) {
         auto imported = mathJsonImport(block);
-        testResult &= imported.isSuccess() && imported.getValue()->calculate() == 102
-                && imported.getValue()->getArgument(S(L"x"))->getArgumentValue() == 99;
+        testResult &= imported->isSuccess() && imported->getValue()->calculate() == 102
+                && imported->getValue()->getArgument(S(L"x"))->getArgumentValue() == 99;
     }
     auto imported = mathJsonImportDefinition(declaration, x);
-    testResult &= imported.isSuccess() && std::dynamic_pointer_cast<Function>(imported.getValue())->calculate(2) == 3
+    testResult &= imported->isSuccess() && std::dynamic_pointer_cast<Function>(imported->getValue())->calculate(2) == 3
             && x->getArgumentValue() == 99;
     testResult &= mathJsonError(mathJsonImportDefinition(L"[\"DefineFunction\",\"f\",[\"Function\",\"x\",\"x\",\"x\"]]"), L"NAME_COLLISION");
     TestCommonTools::consolePrintTestApiEnd(testResult);
@@ -11403,7 +11403,7 @@ TEST_CASE("testApi0512", "[API]") {
         String exported = mathJsonText(MathJSON::exportExpression(original));
         auto imported = mathJsonImport(exported);
         testResult &= original->calculate() == expected[i] && mathJsonEqual(wires[i], exported)
-                && imported.isSuccess() && imported.getValue()->calculate() == expected[i];
+                && imported->isSuccess() && imported->getValue()->calculate() == expected[i];
     }
     auto bare = mathJsonImport(L"[\"Less\",2,1]");
     std::vector<String> literals = {L"True", L"False"};
@@ -11412,13 +11412,13 @@ TEST_CASE("testApi0512", "[API]") {
         String scalarWire = L"[\"Boole\"," + bareLiteral + L"]";
         auto scalar = mathJsonImport(scalarWire);
         auto literal = mathJsonImport(bareLiteral);
-        testResult &= scalar.isSuccess() && scalar.getValue()->calculate() == 1 - i
-                && mathJsonEqual(scalarWire, MathJSON::exportExpression(scalar.getValue()))
-                && literal.isSuccess() && literal.getValue()->calculate() == 1 - i;
+        testResult &= scalar->isSuccess() && scalar->getValue()->calculate() == 1 - i
+                && mathJsonEqual(scalarWire, MathJSON::exportExpression(scalar->getValue()))
+                && literal->isSuccess() && literal->getValue()->calculate() == 1 - i;
     }
     auto embedded = mathJsonImport(L"[\"Add\",1,[\"Less\",1,2]]");
-    testResult &= bare.isSuccess() && bare.getValue()->calculate() == 0
-            && embedded.isSuccess() && embedded.getValue()->calculate() == 2
+    testResult &= bare->isSuccess() && bare->getValue()->calculate() == 0
+            && embedded->isSuccess() && embedded->getValue()->calculate() == 2
             && mathJsonError(mathJsonImport(L"[\"Less\",1,2,3]"), L"INVALID_ARITY")
             && mathJsonError(mathJsonImport(L"[\"Boole\"]"), L"INVALID_ARITY")
             && mathJsonError(mathJsonImport(L"[\"Boole\",\"True\",\"False\"]"), L"INVALID_ARITY")
@@ -11428,8 +11428,8 @@ TEST_CASE("testApi0512", "[API]") {
     auto restoredHost = mathJsonImport(qualified, host);
     auto standard = mathJsonImport(L"[\"Boole\",\"True\"]", host);
     testResult &= mathJsonEqual(L"[\"MxParserCall\",\"Boole\",2]", qualified)
-            && restoredHost.isSuccess() && restoredHost.getValue()->calculate() == 3
-            && standard.isSuccess() && standard.getValue()->calculate() == 1;
+            && restoredHost->isSuccess() && restoredHost->getValue()->calculate() == 3
+            && standard->isSuccess() && standard->getValue()->calculate() == 1;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -11446,7 +11446,7 @@ TEST_CASE("testApi0513", "[API]") {
         String exported = mathJsonText(MathJSON::exportExpression(original));
         auto imported = mathJsonImport(exported);
         testResult &= original->calculate() == 6 && mathJsonEqual(wires[i], exported)
-                && imported.isSuccess() && imported.getValue()->calculate() == 6;
+                && imported->isSuccess() && imported->getValue()->calculate() == 6;
     }
     testResult &= mathJsonError(MathJSON::exportExpressionWithDiagnostics(new_Expression(L"sum(i,1,3,i,(2-1))")), L"UNSUPPORTED_DOMAIN");
     TestCommonTools::consolePrintTestApiEnd(testResult);
@@ -11464,15 +11464,15 @@ TEST_CASE("testApi0514", "[API]") {
     bool testResult = true;
     for (const String& wire : std::vector<String>{sum, tupleSum, tupleProduct}) {
         auto result = mathJsonImport(wire, i);
-        testResult &= result.isSuccess() && result.getValue()->calculate() == 6
-                && result.getValue()->getArgument(L"i") == nullptr && i->getArgumentValue() == 7;
+        testResult &= result->isSuccess() && result->getValue()->calculate() == 6
+                && result->getValue()->getArgument(L"i") == nullptr && i->getArgumentValue() == 7;
     }
     auto collision = mathJsonImport(L"[\"Add\",\"i\"," + tupleSum + L"]", i);
-    testResult &= mathJsonError(collision, L"NAME_COLLISION") && mathJsonEqual(L"/2/2/1", collision.getError()->getPath());
+    testResult &= mathJsonError(collision, L"NAME_COLLISION") && mathJsonEqual(L"/2/2/1", collision->getError()->getPath());
     testResult &= mathJsonError(mathJsonImport(L"[\"Block\",[\"Declare\",\"i\",{\"dict\":{\"value\":7}}]," + sum + L"]"), L"NAME_COLLISION");
     String function = L"[\"DefineFunction\",\"localSum\",[\"Function\",[\"Multiply\",\"n\"," + tupleSum + L"],\"n\"]]";
     auto result = mathJsonImportDefinition(function, i);
-    testResult &= result.isSuccess() && std::dynamic_pointer_cast<Function>(result.getValue())->calculate(2) == 12;
+    testResult &= result->isSuccess() && std::dynamic_pointer_cast<Function>(result->getValue())->calculate(2) == 12;
     testResult &= mathJsonError(mathJsonImportDefinition(L"[\"DefineFunction\",\"i\",[\"Function\"," + sum + L",\"n\"]]"), L"NAME_COLLISION")
             && mathJsonError(mathJsonImport(L"[\"Sum\",\"i\",[\"Tuple\",\"i\",1]]"), L"INVALID_ARITY");
     TestCommonTools::consolePrintTestApiEnd(testResult);
@@ -11489,12 +11489,12 @@ TEST_CASE("testApi0515", "[API]") {
     bool testResult = true;
     for (const String& attributes : arguments) {
         auto result = mathJsonImportDefinition(prefix + attributes + L"]");
-        ArgumentPtr argument = std::dynamic_pointer_cast<Argument>(result.getValue());
-        testResult &= result.isSuccess() && argument && argument->getArgumentValue() == 7 && result.getDiagnostics().empty();
+        ArgumentPtr argument = std::dynamic_pointer_cast<Argument>(result->getValue());
+        testResult &= result->isSuccess() && argument && argument->getArgumentValue() == 7 && result->getDiagnostics()->isEmpty();
     }
     auto constant = mathJsonImportDefinition(prefix + L"{\"dict\":{\"value\":7,\"constant\":true}}]");
-    ConstantPtr constantValue = std::dynamic_pointer_cast<Constant>(constant.getValue());
-    testResult &= constant.isSuccess() && constantValue && constantValue->getConstantValue() == 7;
+    ConstantPtr constantValue = std::dynamic_pointer_cast<Constant>(constant->getValue());
+    testResult &= constant->isSuccess() && constantValue && constantValue->getConstantValue() == 7;
     testResult &= mathJsonError(mathJsonImportDefinition(prefix + L"{\"dict\":{\"value\":7,\"constant\":0}}]"), L"INVALID_SHAPE")
             && mathJsonError(mathJsonImportDefinition(prefix + L"[\"Dictionary\",[\"Tuple\",\"value\",7],[\"Tuple\",\"constant\",\"False\"],[\"Tuple\",\"constant\",\"True\"]]]"), L"INVALID_SHAPE")
             && mathJsonError(mathJsonImport(L"[\"If\",true,3,4]"), L"INVALID_SHAPE");
@@ -11515,7 +11515,7 @@ TEST_CASE("testApi0516", "[API]") {
         String exported = mathJsonText(MathJSON::exportExpression(source));
         auto restored = mathJsonImport(exported);
         testResult &= source->calculate() == expected[j] && mathJsonEqual(wires[j], exported)
-                && restored.isSuccess() && restored.getValue()->calculate() == expected[j];
+                && restored->isSuccess() && restored->getValue()->calculate() == expected[j];
     }
     mXparser::disableAlmostIntRounding();
     mXparser::disableCanonicalRounding();
@@ -11543,8 +11543,8 @@ TEST_CASE("testApi0517", "[API]") {
     ExpressionPtr source = new_Expression(L"1+2", custom);
     auto imported = mathJsonImport(L"[\"Add\",1,2]", custom);
     bool testResult = source->calculate() == 3 && mathJsonEqual(L"[\"Add\",1,2]", MathJSON::exportExpression(source))
-            && imported.isSuccess() && imported.getValue()->calculate() == 3
-            && imported.getValue()->getArgument(L"x") == nullptr && imported.getDiagnostics().empty();
+            && imported->isSuccess() && imported->getValue()->calculate() == 3
+            && imported->getValue()->getArgument(L"x") == nullptr && imported->getDiagnostics()->isEmpty();
     testResult &= mathJsonError(MathJSON::exportDefinitionWithDiagnostics(custom), L"UNSUPPORTED_PROGRAM");
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11561,20 +11561,20 @@ TEST_CASE("testApi0518", "[API]") {
     source->addFunctions(g);
     String wire = mathJsonText(MathJSON::exportDefinition(source));
     auto imported = mathJsonImportDefinition(wire);
-    bool testResult = source->calculate(3) == 13 && imported.isSuccess()
-            && imported.getDiagnostics().size() == 2
+    bool testResult = source->calculate(3) == 13 && imported->isSuccess()
+            && imported->getDiagnostics()->size() == 2
             && mathJsonWarning(imported, 0, L"UNRESOLVED_SYMBOL", L"/2/1/2")
             && mathJsonWarning(imported, 1, L"UNRESOLVED_FUNCTION", L"/2/1/3");
-    if (imported.isSuccess()) {
-        FunctionPtr restored = std::dynamic_pointer_cast<Function>(imported.getValue());
+    if (imported->isSuccess()) {
+        FunctionPtr restored = std::dynamic_pointer_cast<Function>(imported->getValue());
         testResult &= !restored->checkSyntax();
         restored->addArguments(y);
         restored->addFunctions(g);
         testResult &= restored->checkSyntax() && restored->calculate(3) == 13;
     }
     auto complete = mathJsonImportDefinition(wire, y, g);
-    testResult &= complete.isSuccess() && complete.getDiagnostics().empty()
-            && std::dynamic_pointer_cast<Function>(complete.getValue())->calculate(3) == 13
+    testResult &= complete->isSuccess() && complete->getDiagnostics()->isEmpty()
+            && std::dynamic_pointer_cast<Function>(complete->getValue())->calculate(3) == 13
             && mathJsonError(mathJsonImport(L"[\"Block\"," + wire + L",[\"f\",3]]"), L"UNRESOLVED_SYMBOL");
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11606,14 +11606,14 @@ TEST_CASE("testApi0519", "[API]") {
     for (int j = 0; j < 2; j++) {
         auto imported = mathJsonImport(wires[j]);
         testResult &= new_Expression(sources[j])->calculate() == expected[j]
-                && imported.isSuccess() && imported.getValue()->calculate() == expected[j];
-        if (imported.isSuccess()) {
-            auto restored = mathJsonImport(MathJSON::exportExpression(imported.getValue()));
-            testResult &= restored.isSuccess() && restored.getValue()->calculate() == expected[j];
+                && imported->isSuccess() && imported->getValue()->calculate() == expected[j];
+        if (imported->isSuccess()) {
+            auto restored = mathJsonImport(MathJSON::exportExpression(imported->getValue()));
+            testResult &= restored->isSuccess() && restored->getValue()->calculate() == expected[j];
         }
     }
     auto grouped = mathJsonImport(L"[\"Add\",1e16,[\"Add\",-1e16,1]]");
-    testResult &= grouped.isSuccess() && grouped.getValue()->calculate() == 0
+    testResult &= grouped->isSuccess() && grouped->getValue()->calculate() == 0
             && mathJsonError(mathJsonImport(tooDeep), L"RESOURCE_LIMIT");
     mXparser::enableCanonicalRounding();
     mXparser::enableAlmostIntRounding();
@@ -11649,13 +11649,13 @@ TEST_CASE("testApi0520", "[API]") {
                 auto exported = MathJSON::exportExpressionWithDiagnostics(source);
                 auto imported = mathJsonImport(wire, argument);
                 auto definition = mathJsonImportDefinition(declaration);
-                testResult &= source->calculate() == 3 && exported.isSuccess() && mathJsonEqual(wire, exported.getValue())
-                        && imported.isSuccess() && imported.getValue()->calculate() == 3
-                        && definition.isSuccess() && std::dynamic_pointer_cast<Argument>(definition.getValue())->getArgumentValue() == 2;
+                testResult &= source->calculate() == 3 && exported->isSuccess() && mathJsonEqual(wire, exported->getValue())
+                        && imported->isSuccess() && imported->getValue()->calculate() == 3
+                        && definition->isSuccess() && std::dynamic_pointer_cast<Argument>(definition->getValue())->getArgumentValue() == 2;
             }
         }
         auto cosine = mathJsonImport(cosineWire);
-        testResult &= activeNames == 1 && cosine.isSuccess() && cosine.getValue()->calculate() == 1;
+        testResult &= activeNames == 1 && cosine->isSuccess() && cosine->getValue()->calculate() == 1;
     }
     mXparser::removeBuiltinTokens(Function1Arg::COS_STR);
     mXparser::modifyBuiltinToken(Function1Arg::COS_STR, S(L"shifted"));
@@ -11665,7 +11665,7 @@ TEST_CASE("testApi0520", "[API]") {
             mXparser::unremoveBuiltinTokens(Function1Arg::COS_STR);
         });
         auto cosine = mathJsonImport(cosineWire);
-        testResult &= new_Expression(L"shifted(0)")->calculate() == 1 && cosine.isSuccess() && cosine.getValue()->calculate() == 1
+        testResult &= new_Expression(L"shifted(0)")->calculate() == 1 && cosine->isSuccess() && cosine->getValue()->calculate() == 1
                 && mathJsonError(mathJsonImportDefinition(shiftedDeclaration), L"NAME_COLLISION");
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
@@ -11685,9 +11685,9 @@ TEST_CASE("testApi0521", "[API]") {
     for (std::size_t i = 0; i < sources.size(); i++) {
         ExpressionPtr source = new_Expression(sources[i]);
         auto exported = MathJSON::exportExpressionWithDiagnostics(source);
-        auto imported = mathJsonImport(exported.getValue());
-        testResult &= source->calculate() == expected[i] && exported.isSuccess() && mathJsonEqual(wires[i], exported.getValue())
-                && imported.isSuccess() && imported.getValue()->calculate() == expected[i];
+        auto imported = mathJsonImport(exported->getValue());
+        testResult &= source->calculate() == expected[i] && exported->isSuccess() && mathJsonEqual(wires[i], exported->getValue())
+                && imported->isSuccess() && imported->getValue()->calculate() == expected[i];
     }
     mXparser::unmodifyBuiltinTokens(ConstantValue::TRUE_STR, ConstantValue::FALSE_STR);
     mXparser::removeBuiltinTokens(ConstantValue::TRUE_STR);
@@ -11710,8 +11710,8 @@ TEST_CASE("testApi0522", "[API]") {
     wire += L']';
     auto imported = mathJsonImport(wire);
     auto exported = MathJSON::exportExpressionWithDiagnostics(new_Expression(decimal));
-    bool testResult = imported.isSuccess() && imported.getValue()->calculate() == 800
-            && exported.isSuccess() && mathJsonEqual(L"1", exported.getValue())
+    bool testResult = imported->isSuccess() && imported->getValue()->calculate() == 800
+            && exported->isSuccess() && mathJsonEqual(L"1", exported->getValue())
             && mathJsonError(mathJsonImport(L"{\"num\":\"" + decimal + L"0\"}"), L"RESOURCE_LIMIT");
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11748,13 +11748,13 @@ TEST_CASE("testApi0523", "[API]") {
     String wire = L"[\"Add\",\"argX\",[\"Multiply\",\"constK\",[\"funF\",2]]]";
     auto exported = MathJSON::exportExpressionWithDiagnostics(source);
     auto imported = mathJsonImport(wire, x, k, f);
-    bool testResult = source->calculate() == 11 && exported.isSuccess() && mathJsonEqual(wire, exported.getValue())
-            && exported.getDiagnostics().size() == 3 && imported.isSuccess() && imported.getDiagnostics().size() == 3;
+    bool testResult = source->calculate() == 11 && exported->isSuccess() && mathJsonEqual(wire, exported->getValue())
+            && exported->getDiagnostics()->size() == 3 && imported->isSuccess() && imported->getDiagnostics()->size() == 3;
     for (int i = 0; i < 3 && testResult; i++)
-        testResult &= mathJsonEqual(L"EXTERNAL_DEFINITION", exported.getDiagnostics()[i]->getCode())
-                && mathJsonEqual(L"EXTERNAL_DEFINITION", imported.getDiagnostics()[i]->getCode());
-    if (imported.isSuccess()) {
-        ExpressionPtr restored = imported.getValue();
+        testResult &= mathJsonEqual(L"EXTERNAL_DEFINITION", exported->getDiagnostics()->get(i)->getCode())
+                && mathJsonEqual(L"EXTERNAL_DEFINITION", imported->getDiagnostics()->get(i)->getCode());
+    if (imported->isSuccess()) {
+        ExpressionPtr restored = imported->getValue();
         testResult &= restored->getArgument(L"argX") == x && restored->getConstant(L"constK") == k
                 && restored->getFunction(L"funF") == f && restored->calculate() == 11;
         x->setArgumentValue(7);
@@ -11766,13 +11766,13 @@ TEST_CASE("testApi0523", "[API]") {
     String pairWire = L"[\"Add\",\"argX\",\"otherX\"]";
     auto pairExport = MathJSON::exportExpressionWithDiagnostics(new_Expression(L"argX+otherX", x, other));
     auto pairImport = mathJsonImport(pairWire, x, other);
-    testResult &= *x == *other && pairExport.isSuccess() && mathJsonEqual(pairWire, pairExport.getValue())
-            && pairExport.getDiagnostics().size() == 2 && pairImport.isSuccess()
-            && pairImport.getValue()->getArgument(L"argX") == x && pairImport.getValue()->getArgument(L"otherX") == other
-            && pairImport.getDiagnostics().size() == 2 && pairImport.getValue()->calculate() == 12;
+    testResult &= *x == *other && pairExport->isSuccess() && mathJsonEqual(pairWire, pairExport->getValue())
+            && pairExport->getDiagnostics()->size() == 2 && pairImport->isSuccess()
+            && pairImport->getValue()->getArgument(L"argX") == x && pairImport->getValue()->getArgument(L"otherX") == other
+            && pairImport->getDiagnostics()->size() == 2 && pairImport->getValue()->calculate() == 12;
     auto unresolved = mathJsonImport(wire);
-    testResult &= unresolved.isSuccess() && unresolved.getDiagnostics().size() == 3
-            && !unresolved.getValue()->checkSyntax();
+    testResult &= unresolved->isSuccess() && unresolved->getDiagnostics()->size() == 3
+            && !unresolved->getValue()->checkSyntax();
     testResult &= mathJsonError(mathJsonImport(L"[\"funF\",1,2]", f), L"INVALID_ARITY");
     testResult &= mathJsonError(MathJSON::exportDefinitionWithDiagnostics(x), L"UNSUPPORTED_PROGRAM")
             && mathJsonError(MathJSON::exportDefinitionWithDiagnostics(k), L"UNSUPPORTED_PROGRAM")
@@ -11800,10 +11800,10 @@ TEST_CASE("testApi0524", "[API]") {
     ExpressionPtr source = new_Expression(L"curveF(2)", f);
     auto exported = MathJSON::exportExpressionWithDiagnostics(source);
     auto imported = mathJsonImport(wire, f);
-    bool testResult = source->calculate() == 4 && exported.isSuccess() && mathJsonEqual(wire, exported.getValue())
+    bool testResult = source->calculate() == 4 && exported->isSuccess() && mathJsonEqual(wire, exported->getValue())
             && mathJsonWarning(exported, 0, L"EXTERNAL_DEFINITION", L"")
-            && imported.isSuccess() && imported.getValue()->getFunction(L"curveF") == f
-            && imported.getValue()->calculate() == 4;
+            && imported->isSuccess() && imported->getValue()->getFunction(L"curveF") == f
+            && imported->getValue()->calculate() == 4;
     testResult &= mathJsonError(MathJSON::exportExpressionWithDiagnostics(new_Expression(L"curveF(2,3)", f)), L"INVALID_ARITY")
             && mathJsonError(mathJsonImport(L"[\"curveF\",2,3]", f), L"INVALID_ARITY")
             && mathJsonError(MathJSON::exportDefinitionWithDiagnostics(new_Function(L"outerF(t)=curveF(t,3)", f)), L"INVALID_ARITY")
@@ -11851,12 +11851,12 @@ TEST_CASE("testApi0526", "[API]") {
         auto program = mathJsonImport(MathJSON::exportProgram(source));
         String declaration = L"[\"DefineFunction\",\"outerF\",[\"Function\",[\"" + name + L"\",\"t\"],\"t\"]]";
         auto definition = mathJsonImportDefinition(declaration, scale);
-        testResult &= source->calculate() == 8 && exported.isSuccess() && mathJsonEqual(wire, exported.getValue())
-                && imported.isSuccess() && imported.getValue()->getArgument(L"_offset") == offset
-                && imported.getValue()->getFunction(name) == scale && imported.getValue()->calculate() == 8
-                && block.isSuccess() && block.getValue()->calculate() == 8
-                && program.isSuccess() && program.getValue()->calculate() == 8
-                && definition.isSuccess() && std::dynamic_pointer_cast<Function>(definition.getValue())->calculate(3) == 6;
+        testResult &= source->calculate() == 8 && exported->isSuccess() && mathJsonEqual(wire, exported->getValue())
+                && imported->isSuccess() && imported->getValue()->getArgument(L"_offset") == offset
+                && imported->getValue()->getFunction(name) == scale && imported->getValue()->calculate() == 8
+                && block->isSuccess() && block->getValue()->calculate() == 8
+                && program->isSuccess() && program->getValue()->calculate() == 8
+                && definition->isSuccess() && std::dynamic_pointer_cast<Function>(definition->getValue())->calculate(3) == 6;
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11872,8 +11872,8 @@ TEST_CASE("testApi0527", "[API]") {
     bool testResult = true;
     for (std::size_t i = 0; i < wires.size(); i++) {
         auto imported = mathJsonImport(wires[i]);
-        testResult &= imported.isSuccess() && imported.getValue()->calculate() == expected[i]
-                && mathJsonEqual(wires[i], MathJSON::exportExpression(imported.getValue()));
+        testResult &= imported->isSuccess() && imported->getValue()->calculate() == expected[i]
+                && mathJsonEqual(wires[i], MathJSON::exportExpression(imported->getValue()));
     }
     ArgumentPtr x = new_Argument(L"x", 3);
     FunctionPtr f = new_Function(L"f", L"x", mathJsonDefinitions(x));
@@ -11883,16 +11883,16 @@ TEST_CASE("testApi0527", "[API]") {
     ExpressionPtr source = new_Expression(L"(x)+(f(4))+((x)+(g(9)))", x, f, g);
     String wire = L"[\"Add\",\"x\",[\"f\",4],[\"Add\",\"x\",[\"g\",9]]]";
     auto exported = MathJSON::exportExpressionWithDiagnostics(source);
-    testResult &= exported.isSuccess() && mathJsonEqual(wire, exported.getValue())
+    testResult &= exported->isSuccess() && mathJsonEqual(wire, exported->getValue())
             && source->calculate() == 19 && x->getArgumentValue() == 4;
     x->setArgumentValue(3);
-    auto restored = mathJsonImport(exported.getValue(), x, f, g);
-    testResult &= restored.isSuccess() && restored.getValue()->calculate() == 19 && x->getArgumentValue() == 4;
+    auto restored = mathJsonImport(exported->getValue(), x, f, g);
+    testResult &= restored->isSuccess() && restored->getValue()->calculate() == 19 && x->getArgumentValue() == 4;
     x->setArgumentValue(3);
     String grouped = L"[\"Add\",[\"Add\",\"x\",[\"f\",4]],[\"Add\",\"x\",[\"g\",9]]]";
     auto importedGroup = mathJsonImport(grouped, x, f, g);
-    testResult &= importedGroup.isSuccess() && importedGroup.getValue()->calculate() == 19
-            && x->getArgumentValue() == 9 && mathJsonEqual(grouped, MathJSON::exportExpression(importedGroup.getValue()));
+    testResult &= importedGroup->isSuccess() && importedGroup->getValue()->calculate() == 19
+            && x->getArgumentValue() == 9 && mathJsonEqual(grouped, MathJSON::exportExpression(importedGroup->getValue()));
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -11910,8 +11910,8 @@ TEST_CASE("testApi0528", "[API]") {
     bool testResult = true;
     for (std::size_t i = 0; i < wires.size(); i++) {
         auto imported = mathJsonImport(wires[i]);
-        testResult &= imported.isSuccess() && mathJsonEqual(sources[i], imported.getValue()->getExpressionString())
-                && imported.getValue()->calculate() == values[i];
+        testResult &= imported->isSuccess() && mathJsonEqual(sources[i], imported->getValue()->getExpressionString())
+                && imported->getValue()->calculate() == values[i];
     }
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
@@ -11929,9 +11929,9 @@ TEST_CASE("testApi0529", "[API]") {
     h->setParametersNumber(1);
     String wire = L"[\"Add\",[\"Abs\",[\"h\",0]],[\"Max\",[\"Add\",[\"g\",9],0]]]";
     auto imported = mathJsonImport(wire, x, g, h);
-    bool testResult = imported.isSuccess()
-            && mathJsonEqual(L"(abs(h(0)))+(max((g(9))+(0)))", imported.getValue()->getExpressionString())
-            && imported.getValue()->calculate() == 18 && x->getArgumentValue() == 9;
+    bool testResult = imported->isSuccess()
+            && mathJsonEqual(L"(abs(h(0)))+(max((g(9))+(0)))", imported->getValue()->getExpressionString())
+            && imported->getValue()->calculate() == 18 && x->getArgumentValue() == 9;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
@@ -13096,3 +13096,61 @@ TEST_CASE("testApi0545", "[API]") {
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
+TEST_CASE("testApi0550", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "MathJSON C++ text overloads, direct definitions and shared conversion reports";
+    TestCommonTools::consolePrintTestApiStart(550, testDescr);
+
+    ArgumentPtr x = new_Argument("x", 2);
+    ConstantPtr offset = new_Constant("offsetMJ", 3);
+    FunctionPtr square = new_Function("squareMJ(t)=t^2");
+    const char* narrow = R"(["Add","x","offsetMJ",["squareMJ",2]])";
+    const Char* wide = LR"(["Add","x","offsetMJ",["squareMJ",2]])";
+    const auto definitions = mathJsonDefinitions(x, offset, square);
+    MathJSON::ResultPtr<ExpressionPtr> imported = MathJSON::importExpression(narrow, x, offset, square);
+    ExpressionPtr expression = mathJsonValue(imported);
+    bool testResult = expression->getArgument("x") == x && expression->calculate() == 9
+            && mathJsonValue(MathJSON::importExpression(wide, definitions))->calculate() == 9
+            && mathJsonValue(MathJSON::importExpression(std::string(narrow), x, offset, square))->calculate() == 9
+            && mathJsonValue(MathJSON::importExpression(String(wide), definitions))->calculate() == 9
+            && mathJsonValue(MathJSON::importExpression(S(wide), definitions))->calculate() == 9
+            && mathJsonValue(MathJSON::importExpression(R"(["Add",2,3])"))->calculate() == 5;
+    MathJSON::ResultPtr<ExpressionPtr> retained = imported;
+    imported.reset();
+    x->setArgumentValue(4);
+    testResult &= retained->getValue()->calculate() == 11;
+
+    const auto options = MathJSON::ImportOptions::defaults()->withKilometresAsScalar(true);
+    const auto projected = MathJSON::importExpressionWithOptions(
+            R"(["Add",["Quantity",2,{"str":"km"}],"x"])", options, x);
+    testResult &= mathJsonValue(projected)->calculate() == 2004
+            && mathJsonValue(MathJSON::importExpressionWithOptions(LR"(["Add",2,3])", options))->calculate() == 5;
+    auto warnings = projected->getDiagnostics();
+    testResult &= warnings->size() == 1 && mathJsonWarning(projected, 0, L"UNIT_PROJECTED_TO_SCALAR", L"/1");
+    warnings->clear();
+    testResult &= warnings->isEmpty() && projected->getDiagnostics()->size() == 1;
+
+    const MathJSON::ResultPtr<PrimitiveElementPtr> definition = MathJSON::importDefinition(
+            R"(["DefineFunction","shiftMJ",["Function",["Add","t","x"],"t"]])", x);
+    const FunctionPtr shift = std::dynamic_pointer_cast<Function>(mathJsonValue(definition));
+    testResult &= shift != nullptr && shift->calculate(2) == 6;
+
+    const MathJSON::ResultPtr<StringPtr> exported = MathJSON::exportExpressionWithDiagnostics(new_Expression("2+3"));
+    testResult &= mathJsonEqual(L"[\"Add\",2,3]", mathJsonValue(exported));
+    const char* missingNarrow = nullptr;
+    const Char* missingWide = nullptr;
+    testResult &= mathJsonValue(MathJSON::importExpression(narrow, ArgumentPtr{}, x, offset, square))->calculate() == 11;
+    testResult &= mathJsonError(MathJSON::importExpression(nullptr), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpression(missingNarrow, x), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importDefinition(missingWide, definitions), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpression(S(wide), nullptr), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpressionWithOptions(narrow, nullptr), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpressionWithOptions(narrow, options, nullptr), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpression(std::string("\xFF")), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpression("{\"num\":\"5\",\"comment\":\"\xED\xA0\x80\"}"), L"INVALID_ARGUMENT")
+            && mathJsonError(MathJSON::importExpression("\xC0\xB1"), L"INVALID_ARGUMENT");
+    testResult &= mathJsonValue(MathJSON::importExpression(u8"{\"num\":\"5\",\"comment\":\"\u03C0\U0001F600\"}"))->calculate() == 5;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

@@ -219,6 +219,7 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/CalcStepRecord.hpp"
+#include "org/mariuszgromada/math/mxparser/MathJSON.hpp"
 #include "org/mariuszgromada/math/mxparser/PrimitiveElement.hpp"
 #include "org/mariuszgromada/math/mxparser/parsertokens/Token.hpp"
 #include <memory>
@@ -229,6 +230,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 
 	template class List<PrimitiveElementPtr>;
 	template class List<CalcStepRecordPtr>;
+	template class List<MathJSON::DiagnosticPtr>;
 	template parsertokens::KeyWordPtr List<parsertokens::KeyWordPtr>::get(int) const;
 	template void List<parsertokens::TokenPtr>::clear();
 	#if defined(__MINGW32__) && !defined(__clang__)

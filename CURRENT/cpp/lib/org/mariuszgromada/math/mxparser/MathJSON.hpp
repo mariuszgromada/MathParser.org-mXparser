@@ -219,9 +219,13 @@
 #ifndef ORG_MARIUSZGROMADA_MATH_MXPARSER_MATHJSON_HPP
 #define ORG_MARIUSZGROMADA_MATH_MXPARSER_MATHJSON_HPP
 
+#include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
+#include <cstddef>
+#include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -234,16 +238,42 @@ namespace org::mariuszgromada::math::mxparser {
         friend class MathJSONUtils;
         friend class Expression;
 
+        static StringPtr importText(const StringPtr& json) { return json; }
+        static StringPtr importText(const String& json) { return S(json); }
+        static StringPtr importText(const Char* json) { return S(json); }
+        static StringPtr importText(const std::string& json) { return importUtf8(json); }
+        static StringPtr importText(const char* json) { return json == nullptr ? nullptr : importUtf8(json); }
+        static StringPtr importText(std::nullptr_t) { return nullptr; }
+        static StringPtr importUtf8(std::string_view json);
+
+        static wrapper::ListPtr<PrimitiveElementPtr> importDefinitions(
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions) { return definitions; }
+        static wrapper::ListPtr<PrimitiveElementPtr> importDefinitions(std::nullptr_t) { return nullptr; }
+
+        template<class... Definitions,
+                std::enable_if_t<(std::is_convertible_v<const Definitions&, PrimitiveElementPtr> && ...), int> = 0>
+        static wrapper::ListPtr<PrimitiveElementPtr> importDefinitions(const Definitions&... definitions) {
+            auto list = wrapper::new_List<PrimitiveElementPtr>(static_cast<int>(sizeof...(definitions)));
+            (list->add(PrimitiveElementPtr(definitions)), ...);
+            return list;
+        }
+
+        template<class Text, class... Definitions>
+        using ImportArguments = decltype(importText(std::declval<const Text&>()),
+                importDefinitions(std::declval<const Definitions&>()...));
+
     public:
         /** An immutable warning or error produced during MathJSON conversion. */
         class API_VISIBLE Diagnostic final {
             friend class MathJSONUtils;
+            friend class wrapper::List<std::shared_ptr<const Diagnostic>>;
             const String code;
             const String path;
             const int offset;
             const String message;
 
             Diagnostic(const String& code, const String& path, int offset, const String& message);
+            bool operator==(const Diagnostic& other) const { return this == &other; }
 
         public:
             /** The stable diagnostic code. */
@@ -290,44 +320,76 @@ namespace org::mariuszgromada::math::mxparser {
             [[nodiscard]] bool isSuccess() const { return error == nullptr; }
             [[nodiscard]] T getValue() const { return value; }
             [[nodiscard]] DiagnosticPtr getError() const { return error; }
-            /** Warnings in input order on success, or an empty list on failure. */
-            [[nodiscard]] std::vector<DiagnosticPtr> getDiagnostics() const { return diagnostics; }
+            /** A fresh list on each call, with warnings in input order. Empty on failure. */
+            [[nodiscard]] wrapper::ListPtr<DiagnosticPtr> getDiagnostics() const {
+                auto list = wrapper::new_List<DiagnosticPtr>(static_cast<int>(diagnostics.size()));
+                for (const auto& diagnostic : diagnostics) list->add(diagnostic);
+                return list;
+            }
         };
+
+        /** Shared immutable report, returned on both success and conversion failure. */
+        template<class T>
+        using ResultPtr = std::shared_ptr<const Result<T>>;
 
         /** Exports a formula referencing user definitions by name, or a root MathJSON Error. */
         [[nodiscard]] static StringPtr exportExpression(const ExpressionPtr& expression);
-        [[nodiscard]] static Result<StringPtr> exportExpressionWithDiagnostics(const ExpressionPtr& expression);
+        [[nodiscard]] static ResultPtr<StringPtr> exportExpressionWithDiagnostics(const ExpressionPtr& expression);
 
         /** Exports a closed Block with the definitions needed by the expression, or a root MathJSON Error. */
         [[nodiscard]] static StringPtr exportProgram(const ExpressionPtr& expression);
-        [[nodiscard]] static Result<StringPtr> exportProgramWithDiagnostics(const ExpressionPtr& expression);
+        [[nodiscard]] static ResultPtr<StringPtr> exportProgramWithDiagnostics(const ExpressionPtr& expression);
 
-        /** Imports a formula or closed Block using the default lossless options. */
-        [[nodiscard]] static Result<ExpressionPtr> importExpression(const StringPtr& json);
-        [[nodiscard]] static Result<ExpressionPtr> importExpression(const StringPtr& json,
+        /** Imports a formula or closed Block using the default options. */
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const StringPtr& json);
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const StringPtr& json,
                 const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+
+        /** Imports from StringPtr, String, const Char*, std::string or const char*.
+         * Narrow text is UTF-8. Null or invalid UTF-8 input returns INVALID_ARGUMENT.
+         * Pass a list or individual definitions.
+         */
+        template<class Text, class... Definitions, class = ImportArguments<Text, Definitions...>>
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const Text& json,
+                const Definitions&... definitions) {
+            return importExpression(importText(json), importDefinitions(definitions...));
+        }
 
         /** Imports a formula or closed Block with explicitly enabled conversion options. */
-        [[nodiscard]] static Result<ExpressionPtr> importExpressionWithOptions(const StringPtr& json,
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpressionWithOptions(const StringPtr& json,
                 const ImportOptionsPtr& options);
-        [[nodiscard]] static Result<ExpressionPtr> importExpressionWithOptions(const StringPtr& json,
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpressionWithOptions(const StringPtr& json,
                 const ImportOptionsPtr& options, const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
 
+        /** Same text and definition forms as importExpression, with explicit options. */
+        template<class Text, class... Definitions, class = ImportArguments<Text, Definitions...>>
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpressionWithOptions(const Text& json,
+                const ImportOptionsPtr& options, const Definitions&... definitions) {
+            return importExpressionWithOptions(importText(json), options, importDefinitions(definitions...));
+        }
+
         /** Imports one Declare or DefineFunction. */
-        [[nodiscard]] static Result<PrimitiveElementPtr> importDefinition(const StringPtr& json);
-        [[nodiscard]] static Result<PrimitiveElementPtr> importDefinition(const StringPtr& json,
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const StringPtr& json);
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const StringPtr& json,
                 const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+
+        /** Imports a declaration using the same text and definition forms as importExpression. */
+        template<class Text, class... Definitions, class = ImportArguments<Text, Definitions...>>
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const Text& json,
+                const Definitions&... definitions) {
+            return importDefinition(importText(json), importDefinitions(definitions...));
+        }
 
         /** Exports a supported scalar or function declaration, or a root MathJSON Error. */
         [[nodiscard]] static StringPtr exportDefinition(const PrimitiveElementPtr& definition);
-        [[nodiscard]] static Result<StringPtr> exportDefinitionWithDiagnostics(const PrimitiveElementPtr& definition);
+        [[nodiscard]] static ResultPtr<StringPtr> exportDefinitionWithDiagnostics(const PrimitiveElementPtr& definition);
 
     private:
         MathJSON() = delete;
-        static Result<StringPtr> exportExpressionWithDiagnostics(Expression& expression);
+        static ResultPtr<StringPtr> exportExpressionWithDiagnostics(Expression& expression);
         template<class T, class Op>
-        static Result<T> convert(Op&& conversion);
-        static StringPtr asJson(const Result<StringPtr>& result);
+        static ResultPtr<T> convert(Op&& conversion);
+        static StringPtr asJson(const ResultPtr<StringPtr>& result);
     };
 }
 

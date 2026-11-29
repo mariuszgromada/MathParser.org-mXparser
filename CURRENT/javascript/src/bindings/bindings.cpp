@@ -268,7 +268,7 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
             [](const MathJSONResult& self, const MathJSONResult& other) { return &self == &other; }));
     emscripten::function("api_C1_MJ_0001", &MemberCall<&Expression::getExpressionAsMathJSON>::call);
     emscripten::function("api_C1_MJ_0002", &StaticCall<&MathJSON::exportExpression>::call);
-    emscripten::function("api_C1_MJ_0003", &StaticCall<static_cast<MathJSON::Result<StringPtr> (*)(const ExpressionPtr&)>(&MathJSON::exportExpressionWithDiagnostics)>::call);
+    emscripten::function("api_C1_MJ_0003", &StaticCall<static_cast<MathJSON::ResultPtr<StringPtr> (*)(const ExpressionPtr&)>(&MathJSON::exportExpressionWithDiagnostics)>::call);
     emscripten::function("api_C1_MJ_0004", &StaticCall<&MathJSON::exportProgram>::call);
     emscripten::function("api_C1_MJ_0005", &StaticCall<&MathJSON::exportProgramWithDiagnostics>::call);
     emscripten::function("api_C1_MJ_0006", &mathJSImportExpression);
