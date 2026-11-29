@@ -241,8 +241,8 @@ const values = [], keep = p => {
 }, eq = (a, b) => {
     assert.deepEqual(a, b);
     checks++;
-}, reject = fn => {
-    assert.throws(fn, TypeError);
+}, reject = (fn, error = TypeError) => {
+    assert.throws(fn, error);
     negative++;
 };
 try {
@@ -267,6 +267,31 @@ try {
     const f = keep(new mx.Function('f(x)=x+1'));
     eq(f.calculate(3), 4);
     eq(f.calculate(keep(new mx.Argument('a', 4))), 5);
+    current = 'zero-argument calculation and overload boundaries';
+    const steps = keep(new mx.CalcStepsRegister());
+    eq(e.calculate(steps), 3);
+    eq(steps.result, 3);
+    eq(e.calculate(null), 3);
+    x.setArgumentValue(8);
+    eq(e.calculate(), 9);
+    eq(x.getArgumentValue(), 8);
+    eq(x.getArgumentValue(steps), 8);
+    eq(x.getArgumentValue(null), 8);
+    eq(f.calculate(), 5);
+    eq(f.calculate(steps), 5);
+    eq(steps.result, 5);
+    eq(f.calculate(null), NaN);
+    eq(f.calculate(), 5);
+    for (const [value, method] of [[e, 'calculate'], [x, 'getArgumentValue'], [f, 'calculate']]) {
+        reject(() => value[method](undefined));
+        reject(() => Reflect.apply(value[method], undefined, []));
+        reject(() => value[method].call(steps), {name: 'BindingError'});
+        const released = value.cloneHandle();
+        released.delete();
+        reject(() => value[method].call(released), {name: 'BindingError', message: /deleted object/});
+    }
+    x.setArgumentValue(2);
+    current = 'public core and managed overloads';
     eq(keep(new mx.Expression()).getArgumentsNumber(), 0);
     const c = keep(new mx.Constant('c', 3));
     reject(() => f.calculate(c));
