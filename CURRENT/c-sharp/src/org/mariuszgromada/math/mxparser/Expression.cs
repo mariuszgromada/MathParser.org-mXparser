@@ -7389,7 +7389,11 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.parsertokens.KeyWord.wordTypeId"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression.getHelp(string)"/>
 		public List<KeyWord> getKeyWords(String query) {
-			initParserKeyWords();
+			return getKeyWords(query, mXparser.getBuiltinTokensConfig());
+		}
+
+		internal List<KeyWord> getKeyWords(String query, mXparser.BuiltinTokensConfig builtinTokens) {
+			initParserKeyWords(builtinTokens);
 			return ExpressionUtils.getKeyWords(query, keyWordsList);
 		}
 		/*

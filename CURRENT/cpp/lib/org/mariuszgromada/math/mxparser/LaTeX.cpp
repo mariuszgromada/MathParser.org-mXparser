@@ -220,8 +220,18 @@
 #include "org/mariuszgromada/math/mxparser/LaTeXUtils.hpp"
 #include "org/mariuszgromada/math/mxparser/StringModel.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResources.hpp"
+#include "org/mariuszgromada/math/mxparser/Argument.hpp"
+#include "org/mariuszgromada/math/mxparser/Constant.hpp"
+#include "org/mariuszgromada/math/mxparser/Function.hpp"
 
 namespace org::mariuszgromada::math::mxparser {
+using wrapper::ListPtr;
+using wrapper::new_List;
+
+template<class T>
+LaTeX::ResultPtr<T> LaTeX::makeResult(T value, DiagnosticPtr error) {
+    return ResultPtr<T>(new Result<T>(std::move(value), std::move(error)));
+}
 
 StringPtr LaTeX::exportExpression(const ExpressionPtr& expression) {
     if (expression == nullptr) throw std::invalid_argument("Expression must not be null");
@@ -236,11 +246,11 @@ StringPtr LaTeX::exportExpression(Expression& expression) {
     }
 }
 
-LaTeX::Result<StringPtr> LaTeX::exportExpressionWithDiagnostics(const ExpressionPtr& expression) {
+LaTeX::ResultPtr<StringPtr> LaTeX::exportExpressionWithDiagnostics(const ExpressionPtr& expression) {
     if (expression == nullptr)
         return error(UTF("INVALID_ARGUMENT"), StringModel::getStringResources()->LATEX_INVALID_ARGUMENT, -1);
     try {
-        return Result<StringPtr>(LaTeXUtils::exportExpression(*expression), nullptr);
+        return makeResult<StringPtr>(LaTeXUtils::exportExpression(*expression), nullptr);
     } catch (const LaTeXUtils::ExportFailure& failure) {
         StringResourcesPtr resources = StringModel::getStringResources();
         if (failure.resourceLimit)
@@ -251,8 +261,136 @@ LaTeX::Result<StringPtr> LaTeX::exportExpressionWithDiagnostics(const Expression
     }
 }
 
-LaTeX::Result<StringPtr> LaTeX::error(const String& code, const StringPtr& message, int tokenIndex) {
-    return Result<StringPtr>(nullptr, DiagnosticPtr(new Diagnostic(code, message, -1, -1, tokenIndex)));
+LaTeX::ResultPtr<StringPtr> LaTeX::error(const String& code, const StringPtr& message, int tokenIndex) {
+    return makeResult<StringPtr>(nullptr, DiagnosticPtr(new Diagnostic(code, message, -1, -1, tokenIndex)));
+}
+
+template<class T, class Import>
+LaTeX::ResultPtr<T> LaTeX::importResult(Import run) {
+    try {
+        return run();
+    } catch (const LaTeXUtils::ImportFailure& failure) {
+        StringResourcesPtr resources = StringModel::getStringResources();
+        const Char* code = UTF("INVALID_SYNTAX");
+        StringPtr message = resources->LATEX_INVALID_SYNTAX;
+        switch (failure.code) {
+            case LaTeXUtils::ImportError::INVALID_ARGUMENT:
+                code = UTF("INVALID_ARGUMENT"); message = resources->LATEX_INVALID_ARGUMENT; break;
+            case LaTeXUtils::ImportError::UNSUPPORTED_NOTATION:
+                code = UTF("UNSUPPORTED_NOTATION"); message = resources->LATEX_UNSUPPORTED_NOTATION; break;
+            case LaTeXUtils::ImportError::AMBIGUOUS_NOTATION:
+                code = UTF("AMBIGUOUS_NOTATION"); message = resources->LATEX_AMBIGUOUS_NOTATION; break;
+            case LaTeXUtils::ImportError::RESOURCE_LIMIT:
+                code = UTF("RESOURCE_LIMIT"); message = resources->LATEX_RESOURCE_LIMIT; break;
+            default: break;
+        }
+        return makeResult<T>(nullptr, DiagnosticPtr(new Diagnostic(code, message, failure.offset, failure.end, -1)));
+    } catch (...) {
+        return makeResult<T>(nullptr, DiagnosticPtr(new Diagnostic(UTF("INVALID_SYNTAX"),
+                StringModel::getStringResources()->LATEX_INVALID_SYNTAX, -1, -1, -1)));
+    }
+}
+
+static StringPtr importUtf8Source(const char* latex) {
+    StringPtr source = S(latex);
+    // The factory decoder also accepts noncanonical byte sequences.
+    if (source != nullptr && UTF16toUTF8(*source) != latex)
+        throw LaTeXUtils::ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, -1, -1);
+    return source;
+}
+
+LaTeX::ResultPtr<ExpressionPtr> LaTeX::importExpression(const StringPtr& latex) {
+    return importExpression(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<ExpressionPtr> LaTeX::importExpression(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<ExpressionPtr>([&] {
+        return makeResult<ExpressionPtr>(LaTeXUtils::importExpression(latex, definitions), nullptr);
+    });
+}
+
+LaTeX::ResultPtr<ExpressionPtr> LaTeX::importExpression(const char* latex) {
+    return importExpression(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<ExpressionPtr> LaTeX::importExpression(const char* latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<ExpressionPtr>([&] { return importExpression(importUtf8Source(latex), definitions); });
+}
+
+LaTeX::ResultPtr<PrimitiveElementPtr> LaTeX::importDefinition(const StringPtr& latex) {
+    return importDefinition(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<PrimitiveElementPtr> LaTeX::importDefinition(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<PrimitiveElementPtr>([&] {
+        return makeResult<PrimitiveElementPtr>(
+                LaTeXUtils::importDefinition(latex, LaTeXUtils::DeclarationKind::ANY, definitions), nullptr);
+    });
+}
+
+LaTeX::ResultPtr<PrimitiveElementPtr> LaTeX::importDefinition(const char* latex) {
+    return importDefinition(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<PrimitiveElementPtr> LaTeX::importDefinition(const char* latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<PrimitiveElementPtr>([&] { return importDefinition(importUtf8Source(latex), definitions); });
+}
+
+LaTeX::ResultPtr<ArgumentPtr> LaTeX::importArgument(const StringPtr& latex) {
+    return importArgument(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<ArgumentPtr> LaTeX::importArgument(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<ArgumentPtr>([&] {
+        const auto definition = LaTeXUtils::importDefinition(latex, LaTeXUtils::DeclarationKind::ARGUMENT, definitions);
+        return makeResult<ArgumentPtr>(std::static_pointer_cast<Argument>(definition), nullptr);
+    });
+}
+
+LaTeX::ResultPtr<ArgumentPtr> LaTeX::importArgument(const char* latex) {
+    return importArgument(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<ArgumentPtr> LaTeX::importArgument(const char* latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<ArgumentPtr>([&] { return importArgument(importUtf8Source(latex), definitions); });
+}
+
+LaTeX::ResultPtr<FunctionPtr> LaTeX::importFunction(const StringPtr& latex) {
+    return importFunction(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<FunctionPtr> LaTeX::importFunction(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<FunctionPtr>([&] {
+        const auto definition = LaTeXUtils::importDefinition(latex, LaTeXUtils::DeclarationKind::FUNCTION, definitions);
+        return makeResult<FunctionPtr>(std::static_pointer_cast<Function>(definition), nullptr);
+    });
+}
+
+LaTeX::ResultPtr<FunctionPtr> LaTeX::importFunction(const char* latex) {
+    return importFunction(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<FunctionPtr> LaTeX::importFunction(const char* latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<FunctionPtr>([&] { return importFunction(importUtf8Source(latex), definitions); });
+}
+
+LaTeX::ResultPtr<ConstantPtr> LaTeX::importConstant(const StringPtr& latex) {
+    return importConstant(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<ConstantPtr> LaTeX::importConstant(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<ConstantPtr>([&] {
+        const auto definition = LaTeXUtils::importDefinition(latex, LaTeXUtils::DeclarationKind::CONSTANT, definitions);
+        return makeResult<ConstantPtr>(std::static_pointer_cast<Constant>(definition), nullptr);
+    });
+}
+
+LaTeX::ResultPtr<ConstantPtr> LaTeX::importConstant(const char* latex) {
+    return importConstant(latex, new_List<PrimitiveElementPtr>());
+}
+
+LaTeX::ResultPtr<ConstantPtr> LaTeX::importConstant(const char* latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    return importResult<ConstantPtr>([&] { return importConstant(importUtf8Source(latex), definitions); });
 }
 
 LaTeX::Diagnostic::Diagnostic(const String& code, const StringPtr& message, int offset, int endOffset, int tokenIndex)

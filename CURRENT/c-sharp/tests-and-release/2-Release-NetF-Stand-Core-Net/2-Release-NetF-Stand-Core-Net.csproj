@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFrameworks>net35;net462;net472;net481;netstandard2.1;netcoreapp3.1;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>MathParser.org-mXparser</AssemblyName>
@@ -45,7 +45,6 @@
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeXUtils.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeXUtils.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\MathJSON.cs" Link="src\org\mariuszgromada\math\mxparser\MathJSON.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\MathJSONUtils.cs" Link="src\org\mariuszgromada\math\mxparser\MathJSONUtils.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeXParser.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeXParser.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\ExpressionUtils.cs" Link="src\org\mariuszgromada\math\mxparser\ExpressionUtils.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Function.cs" Link="src\org\mariuszgromada\math\mxparser\Function.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\FunctionExtension.cs" Link="src\org\mariuszgromada\math\mxparser\FunctionExtension.cs" />

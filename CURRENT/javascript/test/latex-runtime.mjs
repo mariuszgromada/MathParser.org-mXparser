@@ -223,8 +223,51 @@ const mx = await initMxParser({print() {}, printErr() {}, onRuntimeInitialized()
 const baseline = native.count_emval_handles?.();
 const report = runLaTeXBehavior(mx);
 if (baseline !== undefined && native.count_emval_handles() !== baseline) throw new Error('SDK handle leak in LaTeX suite');
-// Native parser limits and iterative shared_ptr destruction, outside browser smoke.
-const flat = mx.LaTeXParser.parse(Array(50000).fill('x').join('+'));
-if (flat.getEndOffset() !== 99999) throw new Error('Large native structure lost its source range');
-flat.delete();
-console.log(JSON.stringify({...report, largeNativeNodes: 99999, sdkVal: baseline ?? null}));
+// Exercise the configured WASM stack in both Release and ASan.
+const forms = [
+    ['group', '(', ')'], ['negative', '-', ''], ['compact-head', '\\sin ', ''],
+    ['operator-call', '\\operatorname{f}(', ')'], ['scalable-group', '\\left(', '\\right)'],
+    ['square-root', '\\sqrt{', '}'], ['fraction', '\\frac{1}{', '}'],
+    ['sum', '\\sum_{i=0}^{1} ', ''], ['cases', '\\begin{cases}', '&1<2\\end{cases}'],
+    ['mixed', '', '']
+];
+const mixed = [forms[4], ['logical-negation', '\\neg ', ''], forms[2], forms[6]];
+function verifyResult(result, success, context, verifyValue = () => {}) {
+    const error = result.getError(), value = result.getValue();
+    try {
+        if (result.isSuccess() !== success || (success ? error !== null || value === null :
+            value !== null || error?.getCode() !== 'RESOURCE_LIMIT')) {
+            throw new Error('Unexpected import status for ' + context + ': ' + error?.getCode());
+        }
+        if (success) verifyValue(value);
+    } finally {
+        value?.delete();
+        error?.delete();
+        result.delete();
+    }
+}
+let depthChecks = 0;
+for (const [name, open, close] of forms) {
+    for (const depth of [60, 127, 128, 129, 300]) {
+        let start = '', end = '';
+        for (let i = 0; i < depth; ++i) {
+            const [, prefix, suffix] = name === 'mixed' ? mixed[i % mixed.length] : [name, open, close];
+            start += prefix;
+            end = suffix + end;
+        }
+        const text = start + 'x' + end, context = name + ' at depth ' + depth;
+        const success = depth <= (name === 'sum' ? 127 : 128);
+        verifyResult(mx.LaTeX.importExpression(text), success, context, value => {
+            if (!value.checkLexSyntax()) throw new Error('Invalid native syntax for ' + context);
+        });
+        verifyResult(mx.LaTeX.importDefinition('a=' + text), success, context + ' in a declaration');
+        depthChecks += 2;
+    }
+}
+const flat = Array(50000).fill('x').join('+');
+verifyResult(mx.LaTeX.importExpression(flat), true, 'large flat expression', value => {
+    if (value.getExpressionString() !== flat) throw new Error('Large native expression changed its emitted text');
+});
+verifyResult(mx.LaTeX.importExpression(flat + '+x'), false, 'flat expression over the node budget');
+if (baseline !== undefined && native.count_emval_handles() !== baseline) throw new Error('SDK handle leak in LaTeX limit tests');
+console.log(JSON.stringify({...report, depthChecks, flatTerms: 50000, sdkVal: baseline ?? null}));

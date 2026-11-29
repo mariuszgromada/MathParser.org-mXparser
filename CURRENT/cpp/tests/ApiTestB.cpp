@@ -7162,7 +7162,7 @@ TEST_CASE("testApi0387", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(true);
 }
 
-#include "org/mariuszgromada/math/mxparser/LaTeXSupport.hpp"
+#include "org/mariuszgromada/math/mxparser/LaTeXUtils.hpp"
 #include <future>
 
 namespace {
@@ -7189,11 +7189,6 @@ inline void latexEquals(double expected, double actual, double delta, Text conte
 void latexTrue(bool value, Text context = Text(UTF(""))) { INFO(latexContext(context)); CHECK(value); }
 void latexFalse(bool value, Text context = Text(UTF(""))) { INFO(latexContext(context)); CHECK_FALSE(value); }
 template<class E, class F> E latexThrows(F action, Text context = Text(UTF(""))) { INFO(latexContext(context)); try { action(); } catch (const E& error) { return error; } FAIL("Expected exception"); throw std::logic_error("Expected exception"); }
-Text kindName(LaTeXParser::Kind kind) {
-    static const std::vector<Text> names = {UTF("NUMBER"),UTF("SYMBOL"),UTF("POSITIVE"),UTF("NEGATIVE"),UTF("ADD"),UTF("SUBTRACT"),UTF("MULTIPLY"),UTF("DIVIDE"),UTF("POWER"),UTF("FACTORIAL"),UTF("PERCENT"),UTF("FLOOR"),UTF("REMAINDER")};
-    return names.at(CAST_INT(kind));
-}
-Text styleName(LaTeXParser::SymbolStyle style) { static const std::vector<Text> names = {UTF("DEFAULT"),UTF("ITALIC"),UTF("UPRIGHT")}; return names.at(CAST_INT(style)); }
 struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrentCalculationFlag(); mXparser::setRandomGenerator(new_Random()); } };
     // LaTeX API IDs 0388-0422 are reserved for matching Java/C#/C++ scenarios.
 
@@ -7657,60 +7652,91 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
-    /* Numeric interpretation of an already parsed tree. No LaTeX recognition,
-     * parser state or source binding rules remain in the test suite. */
-    static double latexArithmeticValue(LaTeXParser::NodePtr node, Map<Text, double> values) {
-        ReadOnlyListPtr<LaTeXParser::NodePtr> children = node->getChildren();
-        if (node->getKind() == LaTeXParser::Kind::NUMBER) return Double::parseDouble(node->getText());
-        if (node->getKind() == LaTeXParser::Kind::SYMBOL) {
-            latexTrue(values.containsKey(node->getText()), node->getText());
-            return values.get(node->getText());
+    static ExpressionPtr latexImport(const Text& source,
+            const ListPtr<PrimitiveElementPtr>& definitions = new_List<PrimitiveElementPtr>()) {
+        INFO(latexContext(source));
+        const auto result = LaTeX::importExpression(source.pointer(), definitions);
+        REQUIRE(result);
+        if (result->getError()) {
+            INFO(latexContext(result->getError()->getCode()));
+            REQUIRE(result->isSuccess());
         }
-        double left = latexArithmeticValue(children->get(0), values);
-        switch (node->getKind()) {
-            case LaTeXParser::Kind::POSITIVE: return left;
-            case LaTeXParser::Kind::NEGATIVE: return -left;
-            case LaTeXParser::Kind::PERCENT: return left / 100;
-            case LaTeXParser::Kind::FLOOR: return std::floor(left);
-            case LaTeXParser::Kind::FACTORIAL: {
-                double value = 1; for (int i = 2; i <= left; i++) value *= i; return value; }
-            default: break;
-        }
-        double right = latexArithmeticValue(children->get(1), values);
-        switch (node->getKind()) {
-            case LaTeXParser::Kind::ADD: return left + right;
-            case LaTeXParser::Kind::SUBTRACT: return left - right;
-            case LaTeXParser::Kind::MULTIPLY: return left * right;
-            case LaTeXParser::Kind::DIVIDE: return left / right;
-            case LaTeXParser::Kind::POWER: return std::pow(left, right);
-            case LaTeXParser::Kind::REMAINDER: return std::fmod(left, right);
-            default: throw latex_detail::logicError(Text(UTF("Unexpected arithmetic tree operation ")) + kindName(node->getKind()));
-        }
+        REQUIRE(result->isSuccess());
+        REQUIRE_FALSE(result->getError());
+        REQUIRE(result->getValue());
+        REQUIRE(result->getValue()->checkLexSyntax());
+        return result->getValue();
     }
+
+    template<class T>
+    static void latexImportError(const LaTeX::ResultPtr<T>& result, const Text& code, int start, int end) {
+        REQUIRE(result);
+        latexFalse(result->isSuccess());
+        latexFalse(result->getValue() != nullptr);
+        const auto error = result->getError();
+        REQUIRE(error);
+        latexEquals(code, error->getCode());
+        latexEquals(start, error->getOffset());
+        latexEquals(end, error->getEndOffset());
+        latexEquals(-1, error->getTokenIndex());
+        latexFalse(error->getMessage()->empty());
+    }
+
+    template<class T>
+    static StringPtr latexImportCode(const LaTeX::ResultPtr<T>& result) {
+        REQUIRE(result);
+        REQUIRE_FALSE(result->isSuccess());
+        REQUIRE(result->getError());
+        return result->getError()->getCode();
+    }
+
+    static ListPtr<PrimitiveElementPtr> importDefinitions(std::initializer_list<PrimitiveElementPtr> elements) {
+        ListPtr<PrimitiveElementPtr> definitions = new_List<PrimitiveElementPtr>();
+        for (const auto& element : elements) definitions->add(element);
+        return definitions;
+    }
+
+    static Text repeatLaTeX(const Text& text, int count) {
+        TextBuilder repeated;
+        for (int i = 0; i < count; i++) repeated.append(text);
+        return repeated.toString();
+    }
+
+    template<class T>
+    static void checkLaTeXImportFailure(const LaTeX::ResultPtr<T>& result, int length) {
+        REQUIRE(result);
+        latexFalse(result->getValue() != nullptr);
+        const auto error = result->getError();
+        REQUIRE(error);
+        latexFalse(error->getMessage()->empty());
+        latexEquals(-1, error->getTokenIndex());
+        latexTrue(error->getOffset() >= 0 && error->getEndOffset() >= error->getOffset() && error->getEndOffset() <= length);
+    }
+
     TEST_CASE("testApi0402", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("LaTeX export: arithmetic binding compared with independent values and evaluator"));
-        TestCommonTools::consolePrintTestApiStart(402, UTF16toUTF8(testDescr.str()));
-        Map<Text, double> values = {};
-        values.put(Text(UTF("a")), 2.0); values.put(Text(UTF("b")), 3.0); values.put(Text(UTF("c")), 2.0);
+        const char* testDescr = "LaTeX export and import: arithmetic binding compared with native evaluator";
+        TestCommonTools::consolePrintTestApiStart(402, testDescr);
+        ArgumentPtr a = new_Argument(textArg(Text(UTF("a"))), 2), b = new_Argument(textArg(Text(UTF("b"))), 3), c = new_Argument(textArg(Text(UTF("c"))), 2);
         std::vector<Text> operators = {Operator::PLUS_STR, Operator::MINUS_STR, Operator::MULTIPLY_STR,
-            Operator::DIVIDE_STR, Operator::DIVIDE_QUOTIENT_STR, Operator::MOD_STR, Operator::POWER_STR};
+                Operator::DIVIDE_STR, Operator::DIVIDE_QUOTIENT_STR, Operator::MOD_STR, Operator::POWER_STR};
         for (Text first : operators) for (Text second : operators) {
             for (Text source : std::vector<Text>{Text(UTF("a")) + first + Text(UTF("b")) + second + Text(UTF("c")),
                     Text(UTF("(a")) + first + Text(UTF("b)")) + second + Text(UTF("c")), Text(UTF("a")) + first + Text(UTF("(b")) + second + Text(UTF("c)"))}) {
-                ExpressionPtr e = new_Expression(textArg(source), new_Argument(textArg(Text(UTF("a=2")))), new_Argument(textArg(Text(UTF("b=3")))), new_Argument(textArg(Text(UTF("c=2")))));
+                ExpressionPtr e = new_Expression(textArg(source), a, b, c);
                 latexTrue(e->checkSyntax(), source);
-                double symbolic = latexArithmeticValue(LaTeXParser::parse(e->getExpressionAsLaTeX()), values);
-                latexEquals(symbolic, e->calculate(), 1e-10, source);
-                latexFalse(e->getExpressionAsLaTeX()->empty(), source);
+                latexEquals(e->calculate(), latexImport(e->getExpressionAsLaTeX(), importDefinitions({a, b, c}))->calculate(), 1e-10, source);
             }
         }
         for (Text source : std::vector<Text>{Text(UTF("-a^2")), Text(UTF("(-a)^2")), Text(UTF("a*-b")), Text(UTF("a^-b^c")), Text(UTF("a^b!")), Text(UTF("-2^2")), Text(UTF("2^-3!")), Text(UTF("a%*b"))}) {
-            ExpressionPtr e = new_Expression(textArg(source), new_Argument(textArg(Text(UTF("a=2")))), new_Argument(textArg(Text(UTF("b=3")))), new_Argument(textArg(Text(UTF("c=2")))));
+            ExpressionPtr e = new_Expression(textArg(source), a, b, c);
             latexTrue(e->checkSyntax(), source);
-            latexEquals(latexArithmeticValue(LaTeXParser::parse(e->getExpressionAsLaTeX()), values), e->calculate(), 1e-10, source);
+            latexEquals(e->calculate(), latexImport(e->getExpressionAsLaTeX(), importDefinitions({a, b, c}))->calculate(), 1e-10, source);
         }
+        latexEquals(Text(UTF("a/(b/c)")), latexImport(Text(UTF("a/\\frac{b}{c}")))->getExpressionString());
+        latexEquals(Text(UTF("(a^b)^c")), latexImport(Text(UTF("(a^b)^c")))->getExpressionString());
+        latexEquals(Text(UTF("-(a^2)")), latexImport(Text(UTF("-a^2")))->getExpressionString());
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
@@ -7929,266 +7955,235 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
-    static Text latexTreeShape(LaTeXParser::NodePtr node) {
-        if (node->getChildren()->isEmpty()) return kindName(node->getKind()) + Text(UTF(":")) + Text(node->getText());
-        TextBuilder shape = TextBuilder(kindName(node->getKind())).append(UTF('('));
-        for (int i = 0; i < node->getChildren()->size(); i++) {
-            if (i > 0) shape.append(UTF(','));
-            shape.append(latexTreeShape(node->getChildren()->get(i)));
-        }
-        return shape.append(UTF(')')).toString();
-    }
-
     TEST_CASE("testApi0412", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: arithmetic structure and grouping"));
-        TestCommonTools::consolePrintTestApiStart(412, UTF16toUTF8(testDescr.str()));
+        const char* testDescr = "LaTeX import: arithmetic structure and grouping";
+        TestCommonTools::consolePrintTestApiStart(412, testDescr);
         std::vector<std::vector<Text>> cases = {
-            {Text(UTF("\\frac{x+1}{y-2}")), Text(UTF("DIVIDE(ADD(SYMBOL:x,NUMBER:1),SUBTRACT(SYMBOL:y,NUMBER:2))"))},
-            {Text(UTF("\\frac{a}{b}\\cdot c")), Text(UTF("MULTIPLY(DIVIDE(SYMBOL:a,SYMBOL:b),SYMBOL:c)"))},
-            {Text(UTF("a/\\frac{b}{c}")), Text(UTF("DIVIDE(SYMBOL:a,DIVIDE(SYMBOL:b,SYMBOL:c))"))},
-            {Text(UTF("2(x+1)")), Text(UTF("MULTIPLY(NUMBER:2,ADD(SYMBOL:x,NUMBER:1))"))},
-            {Text(UTF("(a+b)c")), Text(UTF("MULTIPLY(ADD(SYMBOL:a,SYMBOL:b),SYMBOL:c)"))},
-            {Text(UTF("\\left\\lfloor\\frac{-a}{b}\\right\\rfloor")), Text(UTF("FLOOR(DIVIDE(NEGATIVE(SYMBOL:a),SYMBOL:b))"))},
-            {Text(UTF("\\lfloor x+1\\rfloor")), Text(UTF("FLOOR(ADD(SYMBOL:x,NUMBER:1))"))},
-            {Text(UTF("\\operatorname{rem}(a,b)")), Text(UTF("REMAINDER(SYMBOL:a,SYMBOL:b)"))},
-            {Text(UTF("\\operatorname{rem}\\left(a,b\\right)")), Text(UTF("REMAINDER(SYMBOL:a,SYMBOL:b)"))},
-            {Text(UTF("a\\,\\cdot\\!b")), Text(UTF("MULTIPLY(SYMBOL:a,SYMBOL:b)"))},
-            {Text(UTF("\\left(a+b\\right)/c")), Text(UTF("DIVIDE(ADD(SYMBOL:a,SYMBOL:b),SYMBOL:c)"))}
+            {Text(UTF("\\frac{x+1}{y-2}")), Text(UTF("(x+1)/(y-2)"))},
+            {Text(UTF("\\frac{a}{b}\\cdot c")), Text(UTF("a/b*c"))},
+            {Text(UTF("a/\\frac{b}{c}")), Text(UTF("a/(b/c)"))},
+            {Text(UTF("2(x+1)")), Text(UTF("2*(x+1)"))},
+            {Text(UTF("(a+b)c")), Text(UTF("(a+b)*c"))},
+            {Text(UTF("\\left\\lfloor\\frac{-a}{b}\\right\\rfloor")), Text(UTF("floor(-a/b)"))},
+            {Text(UTF("\\lfloor x+1\\rfloor")), Text(UTF("floor(x+1)"))},
+            {Text(UTF("\\operatorname{rem}(a,b)")), Text(Function2Arg::MOD_STR) + Text(UTF("(a,b)"))},
+            {Text(UTF("\\operatorname{rem}\\left(a,b\\right)")), Text(Function2Arg::MOD_STR) + Text(UTF("(a,b)"))},
+            {Text(UTF("a\\,\\cdot\\!b")), Text(UTF("a*b"))},
+            {Text(UTF("\\left(a+b\\right)/c")), Text(UTF("(a+b)/c"))}
         };
-        for (std::vector<Text> c : cases) latexEquals(c[1], latexTreeShape(LaTeXParser::parse(c[0])), c[0]);
+        for (std::vector<Text> c : cases) latexEquals(c[1], latexImport(c[0])->getExpressionString(), c[0]);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0413", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: TeX scripts, signs and juxtaposition"));
-        TestCommonTools::consolePrintTestApiStart(413, UTF16toUTF8(testDescr.str()));
+        const char* testDescr = "LaTeX import: TeX scripts, signs and juxtaposition";
+        TestCommonTools::consolePrintTestApiStart(413, testDescr);
         std::vector<std::vector<Text>> cases = {
-            {Text(UTF("x^12")), Text(UTF("MULTIPLY(POWER(SYMBOL:x,NUMBER:1),NUMBER:2)"))},
-            {Text(UTF("x^{12}")), Text(UTF("POWER(SYMBOL:x,NUMBER:12)"))},
-            {Text(UTF("x^{y^{z}}")), Text(UTF("POWER(SYMBOL:x,POWER(SYMBOL:y,SYMBOL:z))"))},
-            {Text(UTF("(x^y)^z")), Text(UTF("POWER(POWER(SYMBOL:x,SYMBOL:y),SYMBOL:z)"))},
-            {Text(UTF("-x^2")), Text(UTF("NEGATIVE(POWER(SYMBOL:x,NUMBER:2))"))},
-            {Text(UTF("(-x)^2")), Text(UTF("POWER(NEGATIVE(SYMBOL:x),NUMBER:2)"))},
-            {Text(UTF("x!^2")), Text(UTF("POWER(FACTORIAL(SYMBOL:x),NUMBER:2)"))},
-            {Text(UTF("x^2!")), Text(UTF("FACTORIAL(POWER(SYMBOL:x,NUMBER:2))"))},
-            {Text(UTF("x^{2!}")), Text(UTF("POWER(SYMBOL:x,FACTORIAL(NUMBER:2))"))},
-            {Text(UTF("xy")), Text(UTF("MULTIPLY(SYMBOL:x,SYMBOL:y)"))},
-            {Text(UTF("\\mathit{xy}")), Text(UTF("SYMBOL:xy"))},
-            {Text(UTF("1e3")), Text(UTF("MULTIPLY(MULTIPLY(NUMBER:1,SYMBOL:e),NUMBER:3)"))},
-            {Text(UTF("1\\times10^{-3}")), Text(UTF("MULTIPLY(NUMBER:1,POWER(NUMBER:10,NEGATIVE(NUMBER:3)))"))},
-            {Text(UTF("+x\\%")), Text(UTF("POSITIVE(PERCENT(SYMBOL:x))"))}
+            {Text(UTF("x^12")), Text(UTF("x^1*2"))}, {Text(UTF("x^{12}")), Text(UTF("x^12"))},
+            {Text(UTF("x^{y^{z}}")), Text(UTF("x^(y^z)"))}, {Text(UTF("(x^y)^z")), Text(UTF("(x^y)^z"))},
+            {Text(UTF("-x^2")), Text(UTF("-(x^2)"))}, {Text(UTF("(-x)^2")), Text(UTF("(-x)^2"))},
+            {Text(UTF("x!^2")), Text(UTF("(x!)^2"))}, {Text(UTF("x^2!")), Text(UTF("(x^2)!"))}, {Text(UTF("x^{2!}")), Text(UTF("x^(2!)"))},
+            {Text(UTF("xy")), Text(UTF("x*y"))}, {Text(UTF("\\mathit{xy}")), Text(UTF("xy"))}, {Text(UTF("1e3")), Text(UTF("1*e*3"))},
+            {Text(UTF("1\\times10^{-3}")), Text(UTF("1*10^(-3)"))}, {Text(UTF("+x\\%")), Text(UTF("+x%"))},
+            {Text(UTF("-2^2")), Text(UTF("-(2^2)"))}, {Text(UTF("5!=120")), Text(UTF("(5!)=120"))}, {Text(UTF("(2!)\\%")), Text(UTF("(2!)%"))},
+            {Text(UTF("(50\\%)!")), Text(UTF("(50%)!"))}, {Text(UTF("\\neg(\\neg p)")), Text(UTF("~(~p)"))}
         };
-        for (std::vector<Text> c : cases) latexEquals(c[1], latexTreeShape(LaTeXParser::parse(c[0])), c[0]);
+        for (std::vector<Text> c : cases) latexEquals(c[1], latexImport(c[0])->getExpressionString(), c[0]);
+        latexEquals(-4, latexImport(Text(UTF("-2^2")))->calculate());
+        latexEquals(1, latexImport(Text(UTF("5!=120")))->calculate());
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0414", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: names, exact source ranges and immutable nodes"));
-        TestCommonTools::consolePrintTestApiStart(414, UTF16toUTF8(testDescr.str()));
-        Text source = Text(UTF("  ( \\mathit{x\\_1} + .250 )  "));
-        LaTeXParser::NodePtr root = LaTeXParser::parse(source);
-        latexEquals(LaTeXParser::Kind::ADD, root->getKind());
-        latexEquals(2, root->getStartOffset());
-        latexEquals(source.length() - 2, root->getEndOffset());
-        latexEquals(source.substring(2, source.length() - 2), root->getSourceText());
-        LaTeXParser::NodePtr name = root->getChildren()->get(0);
-        latexEquals(Text(UTF("x_1")), name->getText());
-        latexEquals(source.indexOf(Text(UTF("\\mathit"))), name->getStartOffset());
-        latexEquals(Text(UTF("\\mathit{x\\_1}")), name->getSourceText());
-        latexEquals(Text(UTF(".250")), root->getChildren()->get(1)->getText());
-        latexEquals(Text(UTF("km")), LaTeXParser::parse(Text(UTF("\\mathrm{km}")))->getText());
-        latexEquals(Text(UTF("α")), LaTeXParser::parse(Text(UTF("α")))->getText());
-        (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(Text(UTF("\xD835\xDC65"))); });
-        (void)latexThrows<UnsupportedOperationException>([&] { return root->getChildren()->clear(); });
-        (void)latexThrows<UnsupportedOperationException>([&] { return name->getChildren()->add(root); });
+        const char* testDescr = "LaTeX import: names, numbers and exact error ranges";
+        TestCommonTools::consolePrintTestApiStart(414, testDescr);
+        latexEquals(Text(UTF("x_1+.250")), latexImport(Text(UTF("  ( \\mathit{x\\_1} + .250 )  ")))->getExpressionString());
+        latexEquals(Text(UTF("km")), latexImport(Text(UTF("\\mathrm{km}")))->getExpressionString());
+        latexEquals(Text(UTF("α")), latexImport(Text(UTF("α")))->getExpressionString());
+        latexEquals(Text(UTF("a_b")), latexImport(Text(UTF("a_b")))->getExpressionString());
+        latexEquals(Text(UTF("x_max")), latexImport(Text(UTF("x_{max}")))->getExpressionString());
+        latexImportError(LaTeX::importExpression(Text(UTF("\xD835\xDC65"))), Text(UTF("INVALID_SYNTAX")), 0, 2);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0415", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: strict subset, unsafe macros and located failures"));
-        TestCommonTools::consolePrintTestApiStart(415, UTF16toUTF8(testDescr.str()));
+        const char* testDescr = "LaTeX import: supported grammar, unsupported macros and located failures";
+        TestCommonTools::consolePrintTestApiStart(415, testDescr);
         std::vector<Text> invalid = {Text(UTF("")), Text(UTF("  ")), Text(UTF("a+")), Text(UTF("()")), Text(UTF("\\frac{x}")), Text(UTF("\\frac{}{y}")),
-            Text(UTF("\\operatorname{rem}(a,b,c)")), Text(UTF("x^{2}^{3}")), Text(UTF("x^")), Text(UTF("x^-1")), Text(UTF("a_b")), Text(UTF("\\sin x")),
-            Text(UTF("\\sqrt{x}")), Text(UTF("\\input{secret}")), Text(UTF("\\write18{cmd}")), Text(UTF("\\def\\x{x}")), Text(UTF("a%b")), Text(UTF("$x$")),
-            Text(UTF("\\cdotx")), Text(UTF("\\fracx{x}{y}")), Text(UTF("\\mathit{x_1}")), Text(UTF("\\mathit{}")), Text(UTF("f(x)")), Text(UTF("2f(x)")), Text(UTF("-f(x)")), Text(UTF("f^{2}(x)")),
-            Text(UTF("a\\left[b\\right]")), Text(UTF("\\left(a)")), Text(UTF("(a\\right)")), Text(UTF("1 2")), Text(UTF("x!!")), Text(UTF("\xD800"))};
-        for (Text source : invalid) (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(source); }, source);
-        (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(nullptr); });
-        latexTrue(latexMessage(latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(Text(UTF("a+"))); })).contains(Text(UTF("offset 2"))));
-        latexTrue(latexMessage(latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(Text(UTF("a+}"))); })).contains(Text(UTF("offset 2"))));
-        latexTrue(latexMessage(latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(Text(UTF("\\frac{x}"))); })).contains(Text(UTF("offset 8"))));
+            Text(UTF("x^{2}^{3}")), Text(UTF("x^")), Text(UTF("x^-1")), Text(UTF("a%b")), Text(UTF("\\mathit{}")), Text(UTF("\\left(a)")), Text(UTF("(a\\right)")), Text(UTF("1 2")), Text(UTF("x!!")), Text(UTF("\xD800"))};
+        for (Text source : invalid)
+            latexEquals(Text(UTF("INVALID_SYNTAX")), latexImportCode(LaTeX::importExpression(source)), source);
+        for (Text source : std::vector<Text>{Text(UTF("\\input{secret}")), Text(UTF("\\write18{cmd}")), Text(UTF("\\def\\x{x}")), Text(UTF("\\cdotx")), Text(UTF("\\fracx{x}{y}"))})
+            latexEquals(Text(UTF("UNSUPPORTED_NOTATION")), latexImportCode(LaTeX::importExpression(source)), source);
+        latexImportError(LaTeX::importExpression(nullptr), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        latexImportError(LaTeX::importExpression(Text(UTF("a+"))), Text(UTF("INVALID_SYNTAX")), 2, 2);
+        latexImportError(LaTeX::importExpression(Text(UTF("a+}"))), Text(UTF("INVALID_SYNTAX")), 2, 3);
+        latexImportError(LaTeX::importExpression(Text(UTF("\\frac{x}"))), Text(UTF("INVALID_SYNTAX")), 8, 8);
+        latexEquals(Text(UTF("AMBIGUOUS_NOTATION")), latexImportCode(LaTeX::importExpression(Text(UTF("f^{2}(x)")))));
+        for (Text source : std::vector<Text>{Text(UTF("f(x)")), Text(UTF("2f(x)")), Text(UTF("-f(x)")), Text(UTF("\\sin x")), Text(UTF("\\sqrt{x}")), Text(UTF("$x$")), Text(UTF("$$x$$")), Text(UTF("\\(x\\)")), Text(UTF("\\[x\\]"))})
+            latexImport(source);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0416", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: bounded recursive syntax and large flat structures"));
-        TestCommonTools::consolePrintTestApiStart(416, UTF16toUTF8(testDescr.str()));
+        const char* testDescr = "LaTeX import: bounded recursive syntax and large flat expressions";
+        TestCommonTools::consolePrintTestApiStart(416, testDescr);
         TextBuilder flat = TextBuilder(Text(UTF("x")));
         for (int i = 1; i < 50000; i++) flat.append(Text(UTF("+x")));
-        LaTeXParser::NodePtr root = LaTeXParser::parse(flat.toString());
-        latexEquals(LaTeXParser::Kind::ADD, root->getKind());
-        latexEquals(flat.length(), root->getEndOffset());
-        Stack<LaTeXParser::NodePtr> pending;
-        pending.push(root); int count = 0;
-        while (!pending.isEmpty()) { LaTeXParser::NodePtr node = pending.pop(); count++; for (LaTeXParser::NodePtr child : *node->getChildren()) pending.push(child); }
-        latexEquals(99999, count);
+        latexEquals(flat.toString(), latexImport(flat.toString())->getExpressionString());
         flat.append(Text(UTF("+x")));
-        (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(flat.toString()); });
+        latexEquals(Text(UTF("RESOURCE_LIMIT")), latexImportCode(LaTeX::importExpression(flat.toString())));
         TextBuilder deep = TextBuilder(Text(UTF("x")));
         for (int i = 0; i < 300; i++) { deep.insert(0, UTF('(')); deep.append(UTF(')')); }
-        (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(deep.toString()); });
-        TextBuilder signs = TextBuilder(); for (int i = 0; i < 300; i++) signs.append(UTF('-')); signs.append(UTF('x'));
-        (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(signs.toString()); });
-        std::vector<Char> huge(1000001); fillChars(huge, UTF(' '));
-        (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(textFromChars(huge)); });
+        latexEquals(Text(UTF("RESOURCE_LIMIT")), latexImportCode(LaTeX::importExpression(deep.toString())));
+        TextBuilder signs; for (int i = 0; i < 300; i++) signs.append(UTF('-')); signs.append(UTF('x'));
+        latexEquals(Text(UTF("RESOURCE_LIMIT")), latexImportCode(LaTeX::importExpression(signs.toString())));
+        Text huge = String(1000001, UTF(' '));
+        latexImportError(LaTeX::importExpression(huge), Text(UTF("RESOURCE_LIMIT")), 1000000, 1000001);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0417", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: preserves literals and unbound symbols without calculating"));
-        TestCommonTools::consolePrintTestApiStart(417, UTF16toUTF8(testDescr.str()));
-        LaTeXParser::NodePtr unbound = LaTeXParser::parse(Text(UTF("\\mathit{unboundName}^{99999999999999999999999999999}")));
-        latexEquals(Text(UTF("unboundName")), unbound->getChildren()->get(0)->getText());
-        latexEquals(Text(UTF("99999999999999999999999999999")), unbound->getChildren()->get(1)->getText());
-        latexEquals(Text(UTF("0002.300")), LaTeXParser::parse(Text(UTF("0002.300")))->getText());
-        latexEquals(LaTeXParser::Kind::DIVIDE, LaTeXParser::parse(Text(UTF("\\frac{1}{0}")))->getKind());
-        latexEquals(Text(UTF("DIVIDE(NUMBER:0,NUMBER:0)")), latexTreeShape(LaTeXParser::parse(Text(UTF("0/0")))));
-        LaTeXParser::NodePtr first = LaTeXParser::parse(Text(UTF("x+1"))), second = LaTeXParser::parse(Text(UTF("y+2")));
-        latexEquals(Text(UTF("ADD(SYMBOL:x,NUMBER:1)")), latexTreeShape(first));
-        latexEquals(Text(UTF("ADD(SYMBOL:y,NUMBER:2)")), latexTreeShape(second));
+        const char* testDescr = "LaTeX import: literals, missing names and domain errors";
+        TestCommonTools::consolePrintTestApiStart(417, testDescr);
+        ExpressionPtr unbound = latexImport(Text(UTF("\\mathit{unboundName}^{99999999999999999999999999999}")));
+        latexEquals(Text(UTF("unboundName^99999999999999999999999999999")), unbound->getExpressionString());
+        latexFalse(unbound->checkSyntax());
+        latexEquals(1, unbound->getMissingUserDefinedArguments()->length);
+        latexEquals(Text(UTF("unboundName")), (*unbound->getMissingUserDefinedArguments())(0));
+        latexEquals(Text(UTF("0002.300")), latexImport(Text(UTF("0002.300")))->getExpressionString());
+        latexTrue(Double::isNaN(latexImport(Text(UTF("\\frac{1}{0}")))->calculate()));
+        latexTrue(Double::isNaN(latexImport(Text(UTF("0/0")))->calculate()));
+        latexEquals(Text(UTF("x+1")), latexImport(Text(UTF("x+1")))->getExpressionString());
+        latexEquals(Text(UTF("y+2")), latexImport(Text(UTF("y+2")))->getExpressionString());
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0418", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("symbolic LaTeX parser: independent parallel parses"));
-        TestCommonTools::consolePrintTestApiStart(418, UTF16toUTF8(testDescr.str()));
-        std::vector<std::future<Text>> calls;
-        for (int i = 0; i < 32; i++) calls.push_back(std::async(std::launch::async, [] { return latexTreeShape(LaTeXParser::parse(Text(UTF("\\frac{x+1}{y}^{2}")))); }));
-        for (auto& value : calls) latexEquals(Text(UTF("POWER(DIVIDE(ADD(SYMBOL:x,NUMBER:1),SYMBOL:y),NUMBER:2)")), value.get());
+        const char* testDescr = "LaTeX import: independent parallel conversions";
+        TestCommonTools::consolePrintTestApiStart(418, testDescr);
+        std::vector<std::future<StringPtr>> calls;
+        for (int i = 0; i < 32; i++) calls.push_back(std::async(std::launch::async, [] {
+            const auto result = LaTeX::importExpression(S(UTF("\\frac{x+1}{y}^{2}")));
+            return result->isSuccess() && result->getValue()->checkLexSyntax()
+                    ? result->getValue()->getExpressionString() : StringPtr{};
+        }));
+        for (auto& value : calls) latexEquals(Text(UTF("((x+1)/y)^2")), value.get());
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0419", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("experimental LaTeX parser: explicit symbol typography survives grouping"));
-        TestCommonTools::consolePrintTestApiStart(419, UTF16toUTF8(testDescr.str()));
+        const char* testDescr = "LaTeX import: mathematical names and font boundaries";
+        TestCommonTools::consolePrintTestApiStart(419, testDescr);
         std::vector<std::vector<Text>> cases = {
-            {Text(UTF("e")), Text(UTF("e")), Text(UTF("DEFAULT"))}, {Text(UTF("\\mathrm{e}")), Text(UTF("e")), Text(UTF("UPRIGHT"))}, {Text(UTF("\\mathit{e}")), Text(UTF("e")), Text(UTF("ITALIC"))},
-            {Text(UTF("\\mathrm e")), Text(UTF("e")), Text(UTF("UPRIGHT"))}, {Text(UTF("\\mathit e")), Text(UTF("e")), Text(UTF("ITALIC"))},
-            {Text(UTF("\\mathrm{km}")), Text(UTF("km")), Text(UTF("UPRIGHT"))}, {Text(UTF("\\mathit{km}")), Text(UTF("km")), Text(UTF("ITALIC"))},
-            {Text(UTF("(\\mathrm e)")), Text(UTF("e")), Text(UTF("UPRIGHT"))}, {Text(UTF("{\\mathit{e}}")), Text(UTF("e")), Text(UTF("ITALIC"))},
-            {Text(UTF("\\left(\\mathrm{km}\\right)")), Text(UTF("km")), Text(UTF("UPRIGHT"))},
-            {Text(UTF("\\mathrm α")), Text(UTF("α")), Text(UTF("UPRIGHT"))}, {Text(UTF("\\mathit{\\_}")), Text(UTF("_")), Text(UTF("ITALIC"))}
+            {Text(UTF("e")), Text(UTF("e"))}, {Text(UTF("\\mathrm{e}")), Text(UTF("e"))}, {Text(UTF("\\mathit{e}")), Text(UTF("e"))}, {Text(UTF("\\mathrm e")), Text(UTF("e"))}, {Text(UTF("\\mathit e")), Text(UTF("e"))},
+            {Text(UTF("\\mathrm{km}")), Text(UTF("km"))}, {Text(UTF("\\mathit{km}")), Text(UTF("km"))}, {Text(UTF("(\\mathrm e)")), Text(UTF("e"))}, {Text(UTF("{\\mathit{e}}")), Text(UTF("e"))},
+            {Text(UTF("\\left(\\mathrm{km}\\right)")), Text(UTF("km"))}, {Text(UTF("\\mathrm α")), Text(UTF("α"))}, {Text(UTF("\\mathit{\\_}")), Text(UTF("_"))},
+            {Text(UTF("\\mathrm e^{2}")), Text(UTF("e^2"))}, {Text(UTF("ax^2+bx+c")), Text(UTF("a*x^2+b*x+c"))}, {Text(UTF("F_1")), Text(UTF("F_1"))}, {Text(UTF("B(a,b)")), Text(UTF("B(a,b)"))},
+            {Text(UTF("\\gamma+\\varphi+\\Omega")), Text(UTF("γ+φ+Ω"))}, {Text(UTF("\\pi(x)")), Text(UTF("pi*x"))}, {Text(UTF("\\operatorname{Pi}(x)")), Text(UTF("Pi(x)"))}
         };
-        for (std::vector<Text> c : cases) {
-            LaTeXParser::NodePtr node = LaTeXParser::parse(c[0]);
-            latexEquals(LaTeXParser::Kind::SYMBOL, node->getKind(), c[0]);
-            latexEquals(c[1], node->getText(), c[0]);
-            latexEquals(c[2], styleName(node->getSymbolStyle()), c[0]);
-            latexEquals(c[0], node->getSourceText(), c[0]);
-        }
-        LaTeXParser::NodePtr power = LaTeXParser::parse(Text(UTF("\\mathrm e^{2}")));
-        latexEquals(LaTeXParser::Kind::POWER, power->getKind());
-        latexEquals(LaTeXParser::SymbolStyle::DEFAULT, power->getSymbolStyle());
-        latexEquals(LaTeXParser::SymbolStyle::UPRIGHT, power->getChildren()->get(0)->getSymbolStyle());
+        for (std::vector<Text> c : cases) latexEquals(c[1], latexImport(c[0])->getExpressionString(), c[0]);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0420", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("experimental LaTeX parser: exhaustive closed BMP alphabet matches parser metadata"));
-        TestCommonTools::consolePrintTestApiStart(420, UTF16toUTF8(testDescr.str()));
-        Pattern reference = Pattern(Text(UTF("[A-Za-z]|")) + Text(ParserSymbol::UNICODE_NAME_REG_EXP));
+        const char* testDescr = "LaTeX import: exhaustive BMP names match parser metadata";
+        TestCommonTools::consolePrintTestApiStart(420, testDescr);
+        const Pattern reference(ParserSymbol::nameOnlyTokenRegExp);
         int symbols = 0, unicode = 0, numbers = 0;
         for (int code = 0; code <= 0xffff; code++) {
             Text input = charText(static_cast<Char>(code));
             if (reference.matches(input)) {
-                LaTeXParser::NodePtr node = LaTeXParser::parse(input);
-                latexEquals(LaTeXParser::Kind::SYMBOL, node->getKind(), Text(UTF("Character ")) + code);
-                latexEquals(input, node->getText());
-                latexEquals(1, node->getEndOffset());
-                latexEquals(LaTeXParser::SymbolStyle::DEFAULT, node->getSymbolStyle());
+                latexEquals(input, latexImport(input)->getExpressionString(), Text(UTF("Character ")) + code);
                 symbols++; if (code > 127) unicode++;
             } else if (code >= UTF('0') && code <= UTF('9')) {
-                latexEquals(LaTeXParser::Kind::NUMBER, LaTeXParser::parse(input)->getKind()); numbers++;
-            } else (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(input); }, Text(UTF("Character ")) + code);
+                latexEquals(input, latexImport(input)->getExpressionString()); numbers++;
+            } else latexFalse(LaTeX::importExpression(input)->isSuccess(), Text(UTF("Character ")) + code);
         }
-        latexEquals(112, symbols);
+        latexEquals(113, symbols);
         latexEquals(60, unicode);
         latexEquals(10, numbers);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0421", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("experimental LaTeX parser: quoted names and font command token boundaries"));
-        TestCommonTools::consolePrintTestApiStart(421, UTF16toUTF8(testDescr.str()));
+        const char* testDescr = "LaTeX import: whole names, whitespace and registered units";
+        TestCommonTools::consolePrintTestApiStart(421, testDescr);
         std::vector<Text> names = {Text(UTF("x")), Text(UTF("speed")), Text(UTF("ABC123")), Text(UTF("x_1")), Text(UTF("_")), Text(UTF("_123")), Text(UTF("α")), Text(UTF("∑")), Text(UTF("ⅇ"))};
         for (Text name : names) {
             latexTrue(name.matches(ParserSymbol::nameOnlyTokenRegExp), name);
-            Text input = Text(UTF("\\mathit{")) + name.replace(Text(UTF("_")), Text(UTF("\\_"))) + Text(UTF("}"));
-            LaTeXParser::NodePtr node = LaTeXParser::parse(input);
-            latexEquals(name, node->getText());
-            latexEquals(LaTeXParser::SymbolStyle::ITALIC, node->getSymbolStyle());
+            latexEquals(name, latexImport(Text(UTF("\\mathit{")) + name.replace(UTF("_"), UTF("\\_")) + Text(UTF("}")))->getExpressionString());
         }
-        LaTeXParser::NodePtr product = LaTeXParser::parse(Text(UTF("\\mathrm km")));
-        latexEquals(LaTeXParser::Kind::MULTIPLY, product->getKind());
-        latexEquals(Text(UTF("k")), product->getChildren()->get(0)->getText());
-        latexEquals(LaTeXParser::SymbolStyle::UPRIGHT, product->getChildren()->get(0)->getSymbolStyle());
-        latexEquals(Text(UTF("m")), product->getChildren()->get(1)->getText());
-        latexEquals(LaTeXParser::SymbolStyle::DEFAULT, product->getChildren()->get(1)->getSymbolStyle());
+        latexEquals(Text(UTF("k*m")), latexImport(Text(UTF("\\mathrm km")))->getExpressionString());
+        for (Text source : std::vector<Text>{Text(UTF("2\\mathrm{km}")), Text(UTF("2 \\mathrm{km}")), Text(UTF("2\\,\\mathrm{km}"))})
+            latexEquals(Text(UTF("2*km")), latexImport(source)->getExpressionString());
+        latexEquals(Text(UTF("2*")) + Text(Unit::KILOMETRE_STR), latexImport(Text(UTF("2[\\mathrm{km}]")))->getExpressionString());
+        latexEquals(Text(UTF("1/")) + Text(Unit::KILOMETRE_PER_HOUR_STR), latexImport(Text(UTF("1/\\mathrm{km}/\\mathrm{h}")))->getExpressionString());
+        latexEquals(Text(Unit::GALLON_STR), latexImport(Text(UTF("\\mathrm{gal}_{\\mathrm{US}}")))->getExpressionString());
         std::vector<Text> invalid = {Text(UTF("\\mathrm")), Text(UTF("\\mathit")), Text(UTF("\\mathrmex")), Text(UTF("\\mathrm 3")), Text(UTF("\\mathit{x٣}")),
-            Text(UTF("\\mathit{ł}")), Text(UTF("\\mathrm{中}")), Text(UTF("\\mathit{ℵ}")), Text(UTF("\\mathit{αx}")), Text(UTF("\\mathit{xα}")),
-            Text(UTF("\\mathit{αβ}")), Text(UTF("\\mathrm{1x}")), Text(UTF("\\mathrm{a_b}")), Text(UTF("\\mathit{\\input{x}}")), Text(UTF("\\mathrm\\quad e")), Text(UTF("\\mathrm\\,e")), Text(UTF("\\mathit\\quad\\_"))};
-        for (Text input : invalid) (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(input); }, input);
+            Text(UTF("\\mathit{ł}")), Text(UTF("\\mathrm{中}")), Text(UTF("\\mathit{ℵ}")), Text(UTF("\\mathit{αx}")), Text(UTF("\\mathit{xα}")), Text(UTF("\\mathit{αβ}")),
+            Text(UTF("\\mathrm{1x}")), Text(UTF("\\mathit{\\input{x}}")), Text(UTF("\\mathrm\\quad e")), Text(UTF("\\mathrm\\,e")), Text(UTF("\\mathit\\quad\\_"))};
+        for (Text input : invalid) latexFalse(LaTeX::importExpression(input)->isSuccess(), input);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
     }
+
     TEST_CASE("testApi0422", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        Text testDescr = Text(UTF("experimental LaTeX parser: portable ASCII whitespace and invalid Unicode offsets"));
-        TestCommonTools::consolePrintTestApiStart(422, UTF16toUTF8(testDescr.str()));
-        for (Char c : std::vector<Char>{UTF(' '), UTF('\t'), UTF('\n'), UTF('\r'), UTF('\f'), UTF('\x000b')}) {
-            LaTeXParser::NodePtr node = LaTeXParser::parse(c + Text(UTF("x")) + c + Text(UTF("+")) + c + Text(UTF("1")) + c);
-            latexEquals(LaTeXParser::Kind::ADD, node->getKind());
-        }
-        for (Text input : std::vector<Text>{Text(UTF("x\x00a0+1")), Text(UTF("x\x2003+1")), Text(UTF("x\x3000+1")), Text(UTF("x+\xD835\xDC65")), Text(UTF("x+\xDC65")), Text(UTF("x+中"))}) {
-            std::invalid_argument error = latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(input); });
+        const char* testDescr = "LaTeX import: ASCII whitespace and UTF-16 error offsets";
+        TestCommonTools::consolePrintTestApiStart(422, testDescr);
+        for (Char c : std::vector<Char>{UTF(' '), UTF('\t'), UTF('\n'), UTF('\r'), UTF('\f'), UTF('\u000b')})
+            latexEquals(Text(UTF("x+1")), latexImport(c + Text(UTF("x")) + c + Text(UTF("+")) + c + Text(UTF("1")) + c)->getExpressionString());
+        for (Text input : std::vector<Text>{Text(UTF("x\u00a0+1")), Text(UTF("x\u2003+1")), Text(UTF("x\u3000+1")), Text(UTF("x+\xD835\xDC65")), Text(UTF("x+\xDC65")), Text(UTF("x+中"))}) {
             int expectedOffset = input.charAt(1) == UTF('+') ? 2 : 1;
-            latexTrue(latexMessage(error).contains(Text(UTF("offset ")) + expectedOffset), latexMessage(error));
+            int width = input.equals(Text(UTF("x+\xD835\xDC65"))) ? 2 : 1;
+            latexImportError(LaTeX::importExpression(input), Text(UTF("INVALID_SYNTAX")), expectedOffset, expectedOffset + width);
         }
-        latexEquals(LaTeXParser::Kind::ADD, LaTeXParser::parse(Text(UTF("x\\quad+\\qquad 1")))->getKind());
-        for (Text input : std::vector<Text>{Text(UTF("x^\\quad2")), Text(UTF("x^\\,2")), Text(UTF("\\frac\\quad{x}{y}")),
-                Text(UTF("\\frac{x}\\quad{y}")), Text(UTF("\\operatorname\\quad{rem}(x,y)"))})
-            (void)latexThrows<std::invalid_argument>([&] { return LaTeXParser::parse(input); }, input);
+        latexImportError(LaTeX::importExpression(Text(UTF("\\(x+\xD835\xDC65\\)"))), Text(UTF("INVALID_SYNTAX")), 4, 6);
+        latexImportError(LaTeX::importExpression(Text(UTF("$x+$"))), Text(UTF("INVALID_SYNTAX")), 3, 3);
+        latexEquals(Text(UTF("x+1")), latexImport(Text(UTF("x\\quad+\\qquad 1")))->getExpressionString());
+        for (Text input : std::vector<Text>{Text(UTF("x^\\quad2")), Text(UTF("x^\\,2")), Text(UTF("\\frac\\quad{x}{y}")), Text(UTF("\\frac{x}\\quad{y}")), Text(UTF("\\operatorname\\quad{rem}(x,y)"))})
+            latexFalse(LaTeX::importExpression(input)->isSuccess(), input);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
@@ -12646,10 +12641,11 @@ TEST_CASE("testApi0543", "[API]") {
     REQUIRE(testResult);
 }
 
-static LaTeX::DiagnosticPtr assertLaTeXError(const LaTeX::Result<StringPtr>& result, Text code, int tokenIndex) {
-    latexFalse(result.isSuccess());
-    REQUIRE(result.getValue() == nullptr);
-    LaTeX::DiagnosticPtr error = result.getError();
+static LaTeX::DiagnosticPtr assertLaTeXError(const LaTeX::ResultPtr<StringPtr>& result, Text code, int tokenIndex) {
+    REQUIRE(result);
+    latexFalse(result->isSuccess());
+    REQUIRE(result->getValue() == nullptr);
+    LaTeX::DiagnosticPtr error = result->getError();
     REQUIRE(error != nullptr);
     latexEquals(code, error->getCode());
     latexEquals(-1, error->getOffset());
@@ -12667,12 +12663,13 @@ TEST_CASE("testApi0544", "[API]") {
         ExpressionPtr expression = new_Expression(textArg(source));
         Text expected = expression->getExpressionAsLaTeX();
         latexEquals(expected, LaTeX::exportExpression(expression));
-        LaTeX::Result<StringPtr> result = LaTeX::exportExpressionWithDiagnostics(expression);
-        latexTrue(result.isSuccess());
-        latexEquals(expected, result.getValue());
-        REQUIRE(result.getError() == nullptr);
+        LaTeX::ResultPtr<StringPtr> result = LaTeX::exportExpressionWithDiagnostics(expression);
+        REQUIRE(result);
+        latexTrue(result->isSuccess());
+        latexEquals(expected, result->getValue());
+        REQUIRE(result->getError() == nullptr);
     }
-    latexEquals(Text(UTF("")), LaTeX::exportExpressionWithDiagnostics(new_Expression(UTF(""))).getValue());
+    latexEquals(Text(UTF("")), LaTeX::exportExpressionWithDiagnostics(new_Expression(UTF("")))->getValue());
     Ptr<LaTeXFunctionExtension> extension = std::make_shared<LaTeXFunctionExtension>();
     const FunctionExtensionPtr callback = extension;
     FunctionPtr f = new_Function(textArg(Text(UTF("custom"))), callback);
@@ -12685,7 +12682,7 @@ TEST_CASE("testApi0544", "[API]") {
     latexEquals(Text(UTF("\\operatorname{custom}(x)")), LaTeX::exportExpression(expression));
     latexEquals(expectedCalls, extension->metadata - before);
     before = extension->metadata;
-    latexEquals(Text(UTF("\\operatorname{custom}(x)")), LaTeX::exportExpressionWithDiagnostics(expression).getValue());
+    latexEquals(Text(UTF("\\operatorname{custom}(x)")), LaTeX::exportExpressionWithDiagnostics(expression)->getValue());
     latexEquals(expectedCalls, extension->metadata - before);
     latexEquals(0, extension->calculations);
     latexEquals(0, extension->assignments);
@@ -12712,7 +12709,7 @@ TEST_CASE("testApi0545", "[API]") {
     latexEquals(Text(resources->LATEX_INVALID_MXPARSER_SOURCE),
             assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(noSource), Text(UTF("INVALID_MXPARSER_SOURCE")), -1)->getMessage());
     noSource->setExpressionString(S(UTF("1")));
-    latexEquals(Text(UTF("1")), LaTeX::exportExpressionWithDiagnostics(noSource).getValue());
+    latexEquals(Text(UTF("1")), LaTeX::exportExpressionWithDiagnostics(noSource)->getValue());
     ExpressionPtr malformed = new_Expression(UTF("a*"));
     latexEquals(std::string("LaTeX export: missing operand or adjacent expressions (token 1)"),
             latexThrows<std::logic_error>([&] { (void)LaTeX::exportExpression(malformed); }).what());
@@ -12737,16 +12734,16 @@ TEST_CASE("testApi0545", "[API]") {
         digits.push_back(UTF('1'));
         name.push_back(UTF('x'));
     }
-    latexEquals(Text(digits), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(digits)))).getValue());
+    latexEquals(Text(digits), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(digits))))->getValue());
     latexEquals(Text(UTF("\\sin ") + digits), LaTeX::exportExpressionWithDiagnostics(
-            new_Expression(textArg(Text(UTF("sin(") + digits + UTF(")"))))).getValue());
+            new_Expression(textArg(Text(UTF("sin(") + digits + UTF(")")))))->getValue());
     latexEquals(Text(digits + UTF("\\times 10^{2}")), LaTeX::exportExpressionWithDiagnostics(
-            new_Expression(textArg(Text(digits + UTF("e2"))))).getValue());
+            new_Expression(textArg(Text(digits + UTF("e2")))))->getValue());
     latexEquals(Text(UTF("\\frac{") + digits + UTF("}{2}")), LaTeX::exportExpressionWithDiagnostics(
-            new_Expression(textArg(Text(digits + UTF("_2"))))).getValue());
+            new_Expression(textArg(Text(digits + UTF("_2")))))->getValue());
     ExpressionPtr longName = new_Expression(textArg(Text(name)));
     longName->disableImpliedMultiplicationMode();
-    latexEquals(Text(UTF("\\mathit{") + name + UTF("}")), LaTeX::exportExpressionWithDiagnostics(longName).getValue());
+    latexEquals(Text(UTF("\\mathit{") + name + UTF("}")), LaTeX::exportExpressionWithDiagnostics(longName)->getValue());
     for (int i = 4096; i <= 100000; i++) {
         digits.push_back(UTF('1'));
         name.push_back(UTF('x'));
@@ -12764,10 +12761,10 @@ TEST_CASE("testApi0545", "[API]") {
         String numerator = digits.substr(0, length - 2);
         String identifier = name.substr(0, length);
         longName->setExpressionString(identifier);
-        latexEquals(Text(decimal), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(decimal)))).getValue());
+        latexEquals(Text(decimal), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(decimal))))->getValue());
         latexEquals(Text(UTF("\\frac{") + numerator + UTF("}{2}")),
-                LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(numerator + UTF("_2"))))).getValue());
-        latexEquals(Text(UTF("\\mathit{") + identifier + UTF("}")), LaTeX::exportExpressionWithDiagnostics(longName).getValue());
+                LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(numerator + UTF("_2")))))->getValue());
+        latexEquals(Text(UTF("\\mathit{") + identifier + UTF("}")), LaTeX::exportExpressionWithDiagnostics(longName)->getValue());
     }
     String zeros;
     String hex;
@@ -12776,18 +12773,18 @@ TEST_CASE("testApi0545", "[API]") {
     String exponent = digits.substr(0, 4096);
     String sine = *Function1Arg::SIN_STR + UTF("(x)") + *Operator::POWER_STR;
     latexEquals(Text(UTF("\\sin^{") + exponent + UTF("}x")),
-            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(sine + exponent)))).getValue());
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(sine + exponent))))->getValue());
     latexEquals(Text(UTF("(\\sin x)^{") + zeros + UTF("}")),
-            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(sine + zeros)))).getValue());
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(sine + zeros))))->getValue());
     String bits = digits.substr(0, 600);
     String binaryLaTeX = UTF("(\\mathrm{") + bits + UTF("})_{2}");
     String hexLaTeX = UTF("(\\mathrm{") + hex + UTF("})_{16}");
-    latexEquals(Text(binaryLaTeX), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("b2.") + bits)))).getValue());
-    latexEquals(Text(hexLaTeX), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("h.") + hex)))).getValue());
+    latexEquals(Text(binaryLaTeX), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("b2.") + bits))))->getValue());
+    latexEquals(Text(hexLaTeX), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("h.") + hex))))->getValue());
     latexEquals(Text(binaryLaTeX + UTF("\\cdot 2")),
-            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("b2.") + bits + UTF("2"))))).getValue());
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("b2.") + bits + UTF("2")))))->getValue());
     latexEquals(Text(hexLaTeX + UTF("\\cdot Z")),
-            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("h.") + hex + UTF("Z"))))).getValue());
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("h.") + hex + UTF("Z")))))->getValue());
     {
         struct RestoreResources {
             const StringResourcesPtr& original;
@@ -12796,12 +12793,306 @@ TEST_CASE("testApi0545", "[API]") {
         StringResourcesPtr translated = StringResources::languagePolish();
         StringModel::setStringResources(translated);
         LaTeX::DiagnosticPtr error = assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(nullptr), Text(UTF("INVALID_ARGUMENT")), -1);
-        latexEquals(Text(UTF("Nieprawidłowy argument eksportu LaTeX")), error->getMessage());
+        latexEquals(Text(UTF("Nieprawidłowy argument konwersji LaTeX")), error->getMessage());
+        latexEquals(Text(error->getMessage()), LaTeX::importExpression(nullptr)->getError()->getMessage());
+        latexEquals(Text(UTF("Przekroczono limit zasobów konwersji LaTeX")),
+                LaTeX::importExpression(S(nested))->getError()->getMessage());
         translated->LATEX_INVALID_ARGUMENT = nullptr;
-        latexEquals(Text(UTF("")), LaTeX::exportExpressionWithDiagnostics(nullptr).getError()->getMessage());
-        latexEquals(Text(UTF("Nieprawidłowy argument eksportu LaTeX")), error->getMessage());
+        latexEquals(Text(UTF("")), LaTeX::exportExpressionWithDiagnostics(nullptr)->getError()->getMessage());
+        latexEquals(Text(UTF("Nieprawidłowy argument konwersji LaTeX")), error->getMessage());
     }
     testResult = true;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+    TEST_CASE("testApi0546", "[API]") {
+        TestCommonTools::testApiSettingsInit();
+        bool testResult = false;
+        const char* testDescr = "LaTeX import definitions: types, local parameters and live dependencies";
+        TestCommonTools::consolePrintTestApiStart(546, testDescr);
+        latexTrue(std::dynamic_pointer_cast<Argument>(LaTeX::importDefinition(Text(UTF("a=2")))->getValue()) != nullptr);
+        latexTrue(std::dynamic_pointer_cast<Function>(LaTeX::importDefinition(Text(UTF("f(x)=x^2")))->getValue()) != nullptr);
+        latexTrue(std::dynamic_pointer_cast<Constant>(LaTeX::importDefinition(Text(UTF("[\\mathrm{u}]=5")))->getValue()) != nullptr);
+        latexEquals(-2, LaTeX::importArgument(Text(UTF("a=-2")))->getValue()->getArgumentValue());
+        latexTrue(Double::isNaN(LaTeX::importArgument(Text(UTF("a=\\mathrm{NaN}")))->getValue()->getArgumentValue()));
+        ConstantPtr constant = LaTeX::importConstant(Text(UTF("[\\mathrm{u}]=-5")))->getValue();
+        latexEquals(Text(UTF("[u]")), constant->getConstantName());
+        latexEquals(-5, constant->getConstantValue());
+        ArgumentPtr a = new_Argument(textArg(Text(UTF("a"))), 3), ignored = new_Argument(textArg(Text(UTF("x"))), 99);
+        FunctionPtr f = LaTeX::importFunction(Text(UTF("f(x)=a*x")), importDefinitions({a, ignored, nullptr}))->getValue();
+        latexEquals(1, f->getParametersNumber());
+        latexEquals(Text(UTF("x")), f->getParameterName(0));
+        latexEquals(12, f->calculate(4));
+        latexEquals(99, ignored->getArgumentValue());
+        a->setArgumentValue(5);
+        latexEquals(20, f->calculate(4));
+        FunctionPtr variadic = LaTeX::importFunction(Text(UTF("f(\\ldots)=n_{\\mathrm{args}}+\\operatorname{par}(1)")))->getValue();
+        latexEquals(7, variadic->calculate(4, 5, 6));
+        ArgumentPtr dependent = LaTeX::importArgument(Text(UTF("y=2x")), importDefinitions({ignored}))->getValue();
+        latexEquals(Argument::DEPENDENT_ARGUMENT, dependent->getArgumentType());
+        latexEquals(198, dependent->getArgumentValue());
+        latexEquals(Argument::DEPENDENT_ARGUMENT, LaTeX::importArgument(Text(UTF("a=2\\times10^3")))->getValue()->getArgumentType());
+        latexEquals(Argument::DEPENDENT_ARGUMENT, LaTeX::importArgument(Text(UTF("a=2+3")))->getValue()->getArgumentType());
+        latexEquals(1, LaTeX::importArgument(Text(UTF("b=(a=5)")), importDefinitions({a}))->getValue()->getArgumentValue());
+        latexImportError(LaTeX::importFunction(Text(UTF("a=2"))), Text(UTF("INVALID_SYNTAX")), 0, 1);
+        latexImportError(LaTeX::importArgument(Text(UTF("f(x)=x^2"))), Text(UTF("INVALID_SYNTAX")), 0, 4);
+        latexImportError(LaTeX::importConstant(Text(UTF("f(x)=x^2"))), Text(UTF("INVALID_SYNTAX")), 0, 4);
+        latexImportError(LaTeX::importArgument(Text(UTF("[\\mathrm{u}]=5"))), Text(UTF("INVALID_SYNTAX")), 0, 12);
+        latexImportError(LaTeX::importArgument(Text(UTF("a=\\frac{x}"))), Text(UTF("INVALID_SYNTAX")), 10, 10);
+        latexImportError(LaTeX::importFunction(Text(UTF("f(x)=\\frac{x}"))), Text(UTF("INVALID_SYNTAX")), 13, 13);
+        latexImportError(LaTeX::importConstant(Text(UTF("[\\mathrm{u}]=\\frac{x}"))), Text(UTF("INVALID_SYNTAX")), 21, 21);
+        latexImportError(LaTeX::importDefinition(Text(UTF("a=x=2"))), Text(UTF("INVALID_SYNTAX")), 3, 4);
+        latexImportError(LaTeX::importDefinition(Text(UTF("a=2")), nullptr), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        latexImportError(LaTeX::importFunction(Text(UTF("f(\\pi)=\\pi"))), Text(UTF("INVALID_SYNTAX")), 2, 5);
+        latexEquals(Text(UTF("π")), LaTeX::importFunction(Text(UTF("f(\\mathit{\\pi})=\\mathit{\\pi}^2")))->getValue()->getParameterName(0));
+        latexFalse(LaTeX::importConstant(Text(UTF("[\\mathrm{u}]=2+3")))->isSuccess());
+        testResult = true;
+        TestCommonTools::consolePrintTestApiEnd(testResult);
+        latexTrue(testResult);
+    }
+
+    TEST_CASE("testApi0547", "[API]") {
+        TestCommonTools::testApiSettingsInit();
+        bool testResult = false;
+        const char* testDescr = "LaTeX import: compact heads, native bindings, calculus and cases";
+        TestCommonTools::consolePrintTestApiStart(547, testDescr);
+        std::vector<std::vector<Text>> cases = {
+            {Text(UTF("\\sin 2x")), Text(Function1Arg::SIN_STR) + Text(UTF("(2*x)"))},
+            {Text(UTF("\\sin 2\\pi")), Text(Function1Arg::SIN_STR) + Text(UTF("(2*")) + Text(ConstantValue::PI_STR) + Text(UTF(")"))},
+            {Text(UTF("\\ln 2x")), Text(Function1Arg::LN_STR) + Text(UTF("(2*x)"))}, {Text(UTF("\\ln B(a,b)")), Text(Function1Arg::LN_STR) + Text(UTF("(B(a,b))"))},
+            {Text(UTF("\\sin x\\cdot y")), Text(Function1Arg::SIN_STR) + Text(UTF("(x)*y"))},
+            {Text(UTF("\\sin \\cos x")), Text(Function1Arg::SIN_STR) + Text(UTF("(")) + Text(Function1Arg::COS_STR) + Text(UTF("(x))"))},
+            {Text(UTF("\\sin^{-1}x")), Text(Function1Arg::ASIN_STR) + Text(UTF("(x)"))}, {Text(UTF("\\sin^{2}x")), Text(Function1Arg::SIN_STR) + Text(UTF("(x)^2"))},
+            {Text(UTF("(\\sin x)^{-1}")), Text(Function1Arg::SIN_STR) + Text(UTF("(x)^(-1)"))},
+            {Text(UTF("\\log_2 x")), Text(Function1Arg::LOG2_STR) + Text(UTF("(x)"))}, {Text(UTF("\\log_{10}(x)")), Text(Function1Arg::LOG10_STR) + Text(UTF("(x)"))},
+            {Text(UTF("\\log_{b}\\left(x\\right)")), Text(Function2Arg::LOG_STR) + Text(UTF("(b,x)"))},
+            {Text(UTF("1/2\\times10^{3}")), Text(UTF("1/2*10^3"))}, {Text(UTF("2e-1")), Text(UTF("2*e-1"))}, {Text(UTF("2\\,\\frac{1}{3}")), Text(UTF("2*(1/3)"))},
+            {Text(UTF("0<x\\le1")), Text(UTF("(0<x)&(x<=1)"))}, {Text(UTF("0<x\\le1<y")), Text(UTF("(0<x)&(x<=1)&(1<y)"))},
+            {Text(UTF("\\int_0^1 x\\,dx")), Text(CalculusOperator::INT_STR) + Text(UTF("(x,x,0,1)"))},
+            {Text(UTF("\\int_0^1 x\\,\\mathrm{d}x")), Text(CalculusOperator::INT_STR) + Text(UTF("(x,x,0,1)"))},
+            {Text(UTF("\\int_0^1 \\sin x\\,dx")), Text(CalculusOperator::INT_STR) + Text(UTF("(")) + Text(Function1Arg::SIN_STR) + Text(UTF("(x),x,0,1)"))},
+            {Text(UTF("\\int_0^1 \\sum_{i=1}^{3} x^i\\,dx")), Text(CalculusOperator::INT_STR) + Text(UTF("(")) + Text(CalculusOperator::SUM_STR) + Text(UTF("(i,1,3,x^i),x,0,1)"))},
+            {Text(UTF("\\int_1^2 \\log_2 x\\,dx")), Text(CalculusOperator::INT_STR) + Text(UTF("(")) + Text(Function1Arg::LOG2_STR) + Text(UTF("(x),x,1,2)"))},
+            {Text(UTF("\\frac{d}{dx}(x^2)")), Text(CalculusOperator::DER_STR) + Text(UTF("(x^2,x)"))},
+            {Text(UTF("\\frac{\\mathrm d^{2}}{\\mathrm d x^{2}}[x^2]")), Text(CalculusOperator::DERN_STR) + Text(UTF("(x^2,2,x)"))},
+            {Text(UTF("\\left.\\frac{\\mathrm d}{\\mathrm d x}[x^{2}]\\right\\rvert_{x=2}")), Text(CalculusOperator::DER_STR) + Text(UTF("(x^2,x,2)"))},
+            {Text(UTF("\\begin{cases}3&\\text{if }1<2\\\\4&\\text{otherwise}\\end{cases}")), Text(Function3Arg::IF_STR) + Text(UTF("(1<2,3,4)"))},
+            {Text(UTF("\\begin{cases}3&1<2\\\\4&\\text{else if }2<1\\\\5&\\text{otherwise}\\end{cases}")), Text(FunctionVariadic::IFF_STR) + Text(UTF("(1<2,3,2<1,4,1,5)"))},
+            {Text(UTF("\\begin{cases}3&1<2\\\\\\text{undefined}&\\text{otherwise}\\end{cases}")), Text(FunctionVariadic::IFF_STR) + Text(UTF("(1<2,3)"))}
+        };
+        for (std::vector<Text> row : cases) latexEquals(row[1], latexImport(row[0])->getExpressionString(), row[0]);
+        ArgumentPtr i = new_Argument(textArg(Text(UTF("i"))), 99);
+        latexEquals(6, latexImport(Text(UTF("\\sum_{i=1}^{3} i")), importDefinitions({i}))->calculate());
+        latexEquals(99, i->getArgumentValue());
+        latexEquals(24, latexImport(Text(UTF("\\prod_{i=1}^{4} i")))->calculate());
+        latexEquals(500, latexImport(Text(UTF("1/2\\times10^3")))->calculate());
+        mXparser::setRadiansMode();
+        latexEquals(0.5, latexImport(Text(UTF("\\sin(30^{\\circ})")))->calculate(), 1e-12);
+        mXparser::setDegreesMode();
+        latexEquals(0.0091384, latexImport(Text(UTF("\\sin(30^{\\circ})")))->calculate(), 1e-6);
+        mXparser::setRadiansMode();
+        ExpressionPtr open = latexImport(Text(UTF("\\mathit{beta}+\\operatorname{custom}(2)+[\\mathrm{qvc}]")));
+        latexFalse(open->checkSyntax());
+        latexEquals(1, open->getMissingUserDefinedArguments()->length);
+        latexEquals(Text(UTF("beta")), (*open->getMissingUserDefinedArguments())(0));
+        latexEquals(1, open->getMissingUserDefinedFunctions()->length);
+        latexEquals(Text(UTF("custom")), (*open->getMissingUserDefinedFunctions())(0));
+        latexEquals(1, open->getMissingUserDefinedUnits()->length);
+        latexEquals(Text(UTF("[qvc]")), (*open->getMissingUserDefinedUnits())(0));
+        open->addDefinitions(new_Argument(textArg(Text(UTF("beta"))), 3), new_Function(textArg(Text(UTF("custom(x)=x^2")))), new_Constant(textArg(Text(UTF("[qvc]"))), 4));
+        latexEquals(11, open->calculate());
+        latexFalse(latexImport(Text(UTF("\\operatorname{atan2}(1)")))->checkSyntax());
+        auto callback = std::make_shared<LaTeXFunctionExtension>();
+        const FunctionExtensionPtr extension = callback;
+        FunctionPtr custom = new_Function(textArg(Text(UTF("custom"))), extension);
+        int metadata = callback->metadata;
+        latexTrue(LaTeX::importFunction(Text(UTF("f(x)=\\operatorname{custom}(x)")), importDefinitions({custom}))->isSuccess());
+        latexTrue(LaTeX::importArgument(Text(UTF("a=\\operatorname{custom}(2)")), importDefinitions({custom}))->isSuccess());
+        latexTrue(LaTeX::importExpression(Text(UTF("\\operatorname{custom}(2)")), importDefinitions({custom}))->isSuccess());
+        latexEquals(metadata, callback->metadata);
+        latexEquals(0, callback->calculations);
+        latexEquals(0, callback->assignments);
+        ArgumentPtr a = new_Argument(textArg(Text(UTF("a"))), 1), b = new_Argument(textArg(Text(UTF("b"))), 2);
+        ArgumentPtr p = new_Argument(textArg(Text(UTF("p"))), 0), q = new_Argument(textArg(Text(UTF("q"))), 2);
+        latexEquals(1, latexImport(Text(UTF("\\operatorname{bitAnd}(a,b)<1")), importDefinitions({a, b}))->calculate());
+        latexEquals(0, latexImport(Text(UTF("\\operatorname{bitAnd}(a,b)\\land q")), importDefinitions({a, b, q}))->calculate());
+        latexEquals(1, latexImport(Text(UTF("\\neg p<q")), importDefinitions({p, q}))->calculate());
+        ExpressionPtr bit = new_Expression(textArg(Text(UTF("(a")) + Text(BitwiseOperator::AND_STR) + Text(UTF("b)")) + Text(BinaryRelation::LT_STR) + Text(UTF("1"))), a, b);
+        ExpressionPtr negation = new_Expression(textArg(Text(BooleanOperator::NEG_STR) + Text(UTF("p")) + Text(BinaryRelation::LT_STR) + Text(UTF("q"))), p, q);
+        latexEquals(bit->calculate(), latexImport(LaTeX::exportExpression(bit), importDefinitions({a, b}))->calculate());
+        latexEquals(negation->calculate(), latexImport(LaTeX::exportExpression(negation), importDefinitions({p, q}))->calculate());
+        ArgumentPtr x = new_Argument(textArg(Text(UTF("x"))), 0.5);
+        {
+            struct RestoreRename { ~RestoreRename() { mXparser::unmodifyBuiltinTokens(Function1Arg::SIN_STR); } } restore;
+            mXparser::modifyBuiltinToken(Function1Arg::SIN_STR, Text(UTF("sine")));
+            latexEquals(Text(UTF("sine(x)")), latexImport(Text(UTF("\\sin x")), importDefinitions({x}))->getExpressionString());
+            ExpressionPtr openSin = latexImport(Text(UTF("\\operatorname{sin}(x)")), importDefinitions({x}));
+            latexEquals(Text(Function1Arg::SIN_STR) + Text(UTF("(x)")), openSin->getExpressionString());
+            latexFalse(openSin->checkSyntax());
+            latexEquals(std::sin(0.5), latexImport(Text(UTF("\\operatorname{sine}(x)")), importDefinitions({x}))->calculate(), 1e-12);
+            FunctionPtr sin = new_Function(textArg(Text(Function1Arg::SIN_STR) + Text(UTF("(x)=10+x"))));
+            ExpressionPtr original = new_Expression(textArg(Text(Function1Arg::SIN_STR) + Text(UTF("(x)"))), x, sin);
+            latexEquals(original->calculate(), latexImport(LaTeX::exportExpression(original), importDefinitions({x, sin}))->calculate());
+        }
+        {
+            struct RestoreRemovals { ~RestoreRemovals() { mXparser::unremoveAllBuiltinTokens(); } } restore;
+            mXparser::removeBuiltinTokens(Function1Arg::TAN_STR, Function1Arg::SIN_STR);
+            latexEquals(Text(Function1Arg::TG_STR) + Text(UTF("(x)")), latexImport(Text(UTF("\\tan x")), importDefinitions({x}))->getExpressionString());
+            FunctionPtr sin = new_Function(textArg(Text(Function1Arg::SIN_STR) + Text(UTF("(x)=10+x"))));
+            latexImportError(LaTeX::importExpression(Text(UTF("\\sin x")), importDefinitions({x, sin})), Text(UTF("INVALID_SYNTAX")), 0, 6);
+            latexEquals(10.5, latexImport(Text(UTF("\\operatorname{sin}(x)")), importDefinitions({x, sin}))->calculate());
+        }
+        {
+            struct RestoreOverride { ~RestoreOverride() { mXparser::setNotToOverrideBuiltinTokens(); } } restore;
+            mXparser::setToOverrideBuiltinTokens();
+            FunctionPtr tan = new_Function(textArg(Text(Function1Arg::TAN_STR) + Text(UTF("(x)=10+x"))));
+            latexEquals(std::tan(0.5), latexImport(Text(UTF("\\tan x")), importDefinitions({x, tan}))->calculate(), 1e-12);
+            latexEquals(10.5, latexImport(Text(UTF("\\operatorname{tan}(x)")), importDefinitions({x, tan}))->calculate());
+            FunctionPtr sin = new_Function(textArg(Text(Function1Arg::SIN_STR) + Text(UTF("(x)=10+x"))));
+            latexImportError(LaTeX::importExpression(Text(UTF("\\sin x")), importDefinitions({x, sin})), Text(UTF("INVALID_SYNTAX")), 0, 6);
+        }
+        testResult = true;
+        TestCommonTools::consolePrintTestApiEnd(testResult);
+        latexTrue(testResult);
+    }
+
+    TEST_CASE("testApi0548", "[API]") {
+        TestCommonTools::testApiSettingsInit();
+        bool testResult = false;
+        const char* testDescr = "LaTeX import diagnostics: malformed corpus, bounded input and localized messages";
+        TestCommonTools::consolePrintTestApiStart(548, testDescr);
+        std::vector<std::vector<Text>> invalid = {
+            {Text(UTF("")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF(" ")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("\\")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("\\frac{x}")), Text(UTF("INVALID_SYNTAX"))},
+            {Text(UTF("\\left(x")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("\\begin{cases}1&x>0")), Text(UTF("INVALID_SYNTAX"))},
+            {Text(UTF("$x")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("\\(x\\]")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("x+\xD800")), Text(UTF("INVALID_SYNTAX"))},
+            {Text(UTF("\\???")), Text(UTF("UNSUPPORTED_NOTATION"))}, {Text(UTF("\\begin{matrix}1\\end{matrix}")), Text(UTF("UNSUPPORTED_NOTATION"))},
+            {Text(UTF("\\begin{pmatrix}1\\end{pmatrix}")), Text(UTF("UNSUPPORTED_NOTATION"))}, {Text(UTF("\\begin{bmatrix}1\\end{bmatrix}")), Text(UTF("UNSUPPORTED_NOTATION"))},
+            {Text(UTF("\\log x")), Text(UTF("AMBIGUOUS_NOTATION"))}, {Text(UTF("f^{-1}(x)")), Text(UTF("AMBIGUOUS_NOTATION"))}, {Text(UTF("\\ln^{-1}(x)")), Text(UTF("AMBIGUOUS_NOTATION"))},
+            {Text(UTF("x=y=z")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("x\\ne y<z")), Text(UTF("INVALID_SYNTAX"))}, {Text(UTF("\\frac{d^2}{dx^3}(x)")), Text(UTF("INVALID_SYNTAX"))}
+        };
+        for (std::vector<Text> row : invalid) {
+            latexEquals(row[1], latexImportCode(LaTeX::importExpression(row[0])), row[0]);
+            latexEquals(row[1], latexImportCode(LaTeX::importDefinition(Text(UTF("a=")) + row[0])), row[0]);
+        }
+        latexImportError(LaTeX::importDefinition(nullptr), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        latexImportError(LaTeX::importExpression(Text(UTF("1")), nullptr), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        Text deep = repeatLaTeX(Text(UTF("(")), 10000) + Text(UTF("x")) + repeatLaTeX(Text(UTF(")")), 10000);
+        latexEquals(Text(UTF("RESOURCE_LIMIT")), latexImportCode(LaTeX::importExpression(deep)));
+        latexEquals(Text(UTF("RESOURCE_LIMIT")), latexImportCode(LaTeX::importDefinition(Text(UTF("a=")) + deep)));
+        latexFalse(LaTeX::importExpression(repeatLaTeX(Text(UTF("1")), 4096) + Text(UTF(".")))->isSuccess());
+        latexEquals(repeatLaTeX(Text(UTF("1")), 4096), latexImport(repeatLaTeX(Text(UTF("1")), 4096))->getExpressionString());
+        std::vector<Text> fragments = {Text(UTF("(")), Text(UTF(")")), Text(UTF("{")), Text(UTF("}")), Text(UTF("$")), Text(UTF("\\")), Text(UTF("\\frac")), Text(UTF("\\mathrm")), Text(UTF("x")), Text(UTF("1")), Text(UTF("=")), Text(UTF("\xD800")), Text(UTF("\xDC65")), Text(UTF("\u00a0")), Text(UTF("+"))};
+        uint32_t seed = 0x273;
+        for (int i = 0; i < 240; i++) {
+            TextBuilder text;
+            for (int j = 0; j <= i % 9; j++) {
+                seed = seed * 1664525u + 1013904223u;
+                text.append(fragments[(seed >> 16) % fragments.size()]);
+            }
+            Text input = text.toString();
+            LaTeX::ResultPtr<ExpressionPtr> expression = LaTeX::importExpression(input);
+            REQUIRE(expression);
+            if (expression->isSuccess()) {
+                REQUIRE_FALSE(expression->getError());
+                latexTrue(expression->getValue()->checkLexSyntax());
+            } else checkLaTeXImportFailure(expression, input.length());
+            LaTeX::ResultPtr<PrimitiveElementPtr> definition = LaTeX::importDefinition(Text(UTF("a=")) + input);
+            REQUIRE(definition);
+            if (definition->isSuccess()) {
+                REQUIRE_FALSE(definition->getError());
+                latexTrue(std::dynamic_pointer_cast<Argument>(definition->getValue()) != nullptr);
+            } else checkLaTeXImportFailure(definition, input.length() + 2);
+        }
+        StringResourcesPtr previous = StringModel::getStringResources(), custom = StringResources::languagePolish();
+        {
+            struct RestoreResources {
+                const StringResourcesPtr& previous;
+                ~RestoreResources() { StringModel::setStringResources(previous); }
+            } restore{previous};
+            StringModel::setStringResources(custom);
+            LaTeX::DiagnosticPtr error = LaTeX::importExpression(Text(UTF("a+")))->getError();
+            latexEquals(Text(UTF("Nieprawidłowa składnia LaTeX")), error->getMessage());
+            custom->LATEX_INVALID_SYNTAX = nullptr;
+            latexEquals(Text(UTF("")), LaTeX::importExpression(Text(UTF("a+")))->getError()->getMessage());
+            latexEquals(Text(UTF("Nieprawidłowa składnia LaTeX")), error->getMessage());
+        }
+        testResult = true;
+        TestCommonTools::consolePrintTestApiEnd(testResult);
+        latexTrue(testResult);
+    }
+
+    TEST_CASE("testApi0549", "[API]") {
+        TestCommonTools::testApiSettingsInit();
+        bool testResult = false;
+        const char* testDescr = "LaTeX import in C++: UTF-8 overloads, shared results and definitions";
+        TestCommonTools::consolePrintTestApiStart(549, testDescr);
+        const ArgumentPtr a = new_Argument("a", 3);
+        const ListPtr<PrimitiveElementPtr> definitions = importDefinitions({a});
+
+        const ExpressionPtr expression = LaTeX::importExpression(u8"α+1")->getValue();
+        REQUIRE(expression);
+        latexEquals(Text(UTF("α+1")), expression->getExpressionString());
+        const ExpressionPtr dependentExpression = LaTeX::importExpression("2a", definitions)->getValue();
+        REQUIRE(dependentExpression);
+        latexEquals(6, dependentExpression->calculate());
+
+        const ArgumentPtr definition = std::dynamic_pointer_cast<Argument>(LaTeX::importDefinition("b=4")->getValue());
+        REQUIRE(definition);
+        latexEquals(4, definition->getArgumentValue());
+        const ArgumentPtr dependentDefinition = std::dynamic_pointer_cast<Argument>(
+                LaTeX::importDefinition("b=a+1", definitions)->getValue());
+        REQUIRE(dependentDefinition);
+        latexEquals(4, dependentDefinition->getArgumentValue());
+
+        const ArgumentPtr argument = LaTeX::importArgument("b=-2")->getValue();
+        REQUIRE(argument);
+        latexEquals(-2, argument->getArgumentValue());
+        const ArgumentPtr dependentArgument = LaTeX::importArgument("b=2a", definitions)->getValue();
+        REQUIRE(dependentArgument);
+        latexEquals(6, dependentArgument->getArgumentValue());
+
+        const FunctionPtr function = LaTeX::importFunction("f(x)=x^2")->getValue();
+        REQUIRE(function);
+        latexEquals(25, function->calculate(5));
+        LaTeX::ResultPtr<FunctionPtr> functionResult = LaTeX::importFunction("f(x)=a*x", definitions);
+        REQUIRE(functionResult);
+        const LaTeX::ResultPtr<FunctionPtr> sharedResult = functionResult;
+        functionResult.reset();
+        REQUIRE(sharedResult->isSuccess());
+        REQUIRE(sharedResult->getError() == nullptr);
+        const FunctionPtr dependentFunction = sharedResult->getValue();
+        REQUIRE(dependentFunction);
+        latexEquals(12, dependentFunction->calculate(4));
+        a->setArgumentValue(5);
+        latexEquals(20, dependentFunction->calculate(4));
+
+        const ConstantPtr constant = LaTeX::importConstant(R"([\mathrm{custom}]=-5)")->getValue();
+        REQUIRE(constant);
+        latexEquals(-5, constant->getConstantValue());
+        const ConstantPtr constantWithDefinitions = LaTeX::importConstant(R"([\mathrm{custom}]=8)", definitions)->getValue();
+        REQUIRE(constantWithDefinitions);
+        latexEquals(8, constantWithDefinitions->getConstantValue());
+
+        const char* missing = nullptr;
+        latexImportError(LaTeX::importFunction(nullptr), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        latexImportError(LaTeX::importFunction(missing, definitions), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        latexImportError(LaTeX::importFunction("f(x)=x^2", nullptr), Text(UTF("INVALID_ARGUMENT")), -1, -1);
+        latexImportError(LaTeX::importExpression("a+"), Text(UTF("INVALID_SYNTAX")), 2, 2);
+        latexImportError(LaTeX::importExpression(u8"α+"), Text(UTF("INVALID_SYNTAX")), 2, 2);
+
+        const Text invalidSyntax(UTF("INVALID_SYNTAX"));
+        latexImportError(LaTeX::importExpression("\xFF"), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importExpression("\xC0\xB1", definitions), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importDefinition("a=\xC3"), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importDefinition("a=\xF0\x9F", definitions), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importArgument("a=\x80"), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importArgument("a=\xC3", definitions), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importFunction("f(x)=\xFF"), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importFunction("f(x)=\x80", definitions), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importConstant("[\\mathrm{custom}]=\xC3"), invalidSyntax, -1, -1);
+        latexImportError(LaTeX::importConstant("[\\mathrm{custom}]=\xF0\x9F", definitions), invalidSyntax, -1, -1);
+        testResult = true;
+        TestCommonTools::consolePrintTestApiEnd(testResult);
+        latexTrue(testResult);
+    }

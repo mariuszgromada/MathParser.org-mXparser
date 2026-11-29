@@ -240,6 +240,7 @@ internal sealed class LaTeXUtils {
 	private static readonly Regex FRACTION = new Regex("\\A(?:[+-]?" + ParserSymbol.FRACTION + ")\\z");
 	private static readonly FrozenMap<long, Rule> RULES = makeRules();
 	private static readonly FrozenMap<String, String> UNICODE_NAMES = makeUnicodeNames();
+	private static readonly FrozenMap<String, String> GREEK_SYMBOLS = invertUnicodeNames();
 
 	/// <remarks><para>Version: 6.2.0</para></remarks>
 	private enum Style {
@@ -1725,6 +1726,9 @@ internal sealed class LaTeXUtils {
 	private sealed class FrozenMap<K, V> where V : class {
 		private readonly Dictionary<K, V> values;
 		internal FrozenMap(Dictionary<K, V> values) { this.values = new Dictionary<K, V>(values); }
+		internal bool containsKey(K key) { return values.ContainsKey(key); }
+		internal IEnumerable<KeyValuePair<K, V>> entries() { return values; }
+
 		internal V get(K key) { V value; return values.TryGetValue(key, out value) ? value : null; }
 	}
 	/// <remarks><para>Version: 6.2.0</para></remarks>
@@ -1760,6 +1764,1296 @@ internal sealed class LaTeXUtils {
 		object last = output[output.Count - 1]; output.RemoveAt(output.Count - 1); return last;
 	}
 	private static bool matches(String value, String pattern) { return Regex.IsMatch(value, "\\A(?:" + pattern + ")\\z"); }
+	private static FrozenMap<String, String> invertUnicodeNames() {
+		Dictionary<String, String> commands = new Dictionary<String, String>();
+		foreach (KeyValuePair<String, String> entry in UNICODE_NAMES.entries()) {
+			String command = entry.Value;
+			if (command.StartsWith("\\", StringComparison.Ordinal) && command.IndexOf('{') < 0) commands[command] = entry.Key;
+		}
+		return new FrozenMap<String, String>(commands);
+	}
+
+	private static String greekSymbol(String token) {
+		return GREEK_SYMBOLS.get(token);
+	}
+
+	/// <summary>LaTeX input grammar and its native expression emitter.</summary>
+	internal static class Import {
+	    private const int MAX_INPUT = 1_000_000;
+	    private const int MAX_NODES = 100_000;
+	    private const int MAX_DEPTH = 128;
+	    private const int MAX_BODY = 4_000_000;
+	    private const int MAX_BODY_DEPTH = 256;
+	    private const int MAX_BODY_TOKENS = 100_000;
+	    private static readonly Regex UNICODE_NAME = new Regex("\\A(?:" + ParserSymbol.UNICODE_NAME_REG_EXP + ")\\z");
+	    private const String LP = ParserSymbol.LEFT_PARENTHESES_STR;
+	    private const String RP = ParserSymbol.RIGHT_PARENTHESES_STR;
+	    private const String COMMA = ParserSymbol.COMMA_STR;
+
+	    internal enum Error { INVALID_ARGUMENT, INVALID_SYNTAX, UNSUPPORTED_NOTATION, AMBIGUOUS_NOTATION, RESOURCE_LIMIT }
+
+	    internal sealed class Failure : Exception {
+		        internal readonly Error code;
+	        internal readonly int offset;
+	        internal readonly int end;
+
+	        internal Failure(Error code, int offset, int end) {
+	            this.code = code;
+	            this.offset = offset;
+	            this.end = end;
+	        }
+	    }
+
+	    internal static Expression expression(String latex, PrimitiveElement[] definitions) {
+	        Parser parser = input(latex, definitions);
+	        Node root = parser.formula();
+	        Expression expression = checkBody(new Expression(emit(root, parser.spellings)), root);
+	        expression.addDefinitions(nonNull(definitions, new HashSet<String>()));
+	        return expression;
+	    }
+
+	    internal static T definition<T>(String latex, Type expected, PrimitiveElement[] definitions) where T : PrimitiveElement {
+	        Parser parser = input(latex, definitions);
+	        Declaration declaration = parser.declaration();
+	        Node root = declaration.body;
+	        Type kind = declaration.parameters != null ? typeof(Function)
+	                : declaration.bracketed ? typeof(Constant) : typeof(Argument);
+	        if (expected != typeof(PrimitiveElement) && expected != kind)
+	            throw new Failure(Error.INVALID_SYNTAX, declaration.start, declaration.headerEnd);
+	        if (kind == typeof(Constant) && !validName(slice(declaration.name, 1, declaration.name.Length - 1)))
+	            throw new Failure(Error.INVALID_SYNTAX, declaration.start, declaration.headerEnd);
+	        if (kind == typeof(Function)) parser.spellings.function(declaration.name, declaration.parameters);
+	        String text = emit(root, parser.spellings);
+	        PrimitiveElement result;
+	        if (kind == typeof(Function)) {
+	            Function function = declaration.variadic
+	                    ? new Function(declaration.name + LP + "..." + RP + BinaryRelation.EQ_STR + "0")
+	                    : new Function(declaration.name, text, declaration.parameters);
+	            Expression body = function.functionExpression;
+	            body.setExpressionString(text);
+	            checkBody(body, root);
+	            function.addDefinitions(nonNull(definitions, new HashSet<String>(declaration.parameters)));
+	            result = function;
+	        } else if (literal(root)) {
+	            checkBody(new Expression(text), root);
+	            double value = root.text.Equals(ConstantValue.NAN_STR) ? Double.NaN : Double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+	            if (kind == typeof(Constant)) result = new Constant(declaration.name, value);
+	            else result = new Argument(declaration.name, value);
+	        } else {
+	            if (kind == typeof(Constant)) throw new Failure(Error.INVALID_SYNTAX, root.start, root.end);
+	            Argument argument = new Argument(declaration.name, text);
+	            checkBody(argument.argumentExpression, root);
+	            argument.addDefinitions(nonNull(definitions, new HashSet<String>()));
+	            result = argument;
+	        }
+	        return (T)result;
+	    }
+
+	    private static Parser input(String latex, PrimitiveElement[] definitions) {
+	        if (latex == null || definitions == null) throw new Failure(Error.INVALID_ARGUMENT, -1, -1);
+	        if (latex.Length > MAX_INPUT) throw new Failure(Error.RESOURCE_LIMIT, MAX_INPUT, latex.Length);
+	        return new Parser(latex, definitions);
+	    }
+
+	    private static PrimitiveElement[] nonNull(PrimitiveElement[] definitions, HashSet<String> formals) {
+	        List<PrimitiveElement> elements = new List<PrimitiveElement>();
+	        foreach (PrimitiveElement element in definitions)
+	            if (element != null && (!(element is Argument) || !formals.Contains(((Argument) element).getArgumentName())))
+	                elements.Add(element);
+	        return elements.ToArray();
+	    }
+
+	    private static Expression checkBody(Expression expression, Node root) {
+	        expression.disableImpliedMultiplicationMode();
+	        expression.disableAttemptToFixExpStrMode();
+	        if (!expression.checkLexSyntax()) throw new Failure(Error.INVALID_SYNTAX, root.start, root.end);
+	        return expression;
+	    }
+
+	    private static bool literal(Node root) {
+	        return root.kind == Kind.NUMBER || (root.kind == Kind.ATOM || root.kind == Kind.BRACKET) && root.text.Equals(ConstantValue.NAN_STR)
+	                || root.kind == Kind.PREFIX && root.binding == SIGN && root.children[0].kind == Kind.NUMBER;
+	    }
+
+	    private enum Kind { NUMBER, SYMBOL, UPRIGHT, BRACKET, ATOM, CALL, USER_CALL, PREFIX, POSTFIX, BINARY }
+
+	    private const int BIT = 9, LOGIC = 10, RELATION = 20, NOT = 21, SUM = 30, PRODUCT = 40,
+	            SIGN = 50, POWER = 60, POSTFIX = 70, ATOM = 80;
+	    private const int NORMAL = 0, COMPACT = 1, DIFFERENTIAL = 2, DECLARATION = 4;
+
+	    private sealed class Node {
+	        internal readonly Kind kind;
+	        internal readonly String text;
+	        internal readonly int binding;
+	        internal readonly int start;
+	        internal readonly int end;
+	        internal readonly Node[] children;
+
+	        internal Node(Kind kind, String text, int binding, int start, int end, params Node[] children) {
+	            this.kind = kind;
+	            this.text = text;
+	            this.binding = binding;
+	            this.start = start;
+	            this.end = end;
+	            this.children = children;
+	        }
+	    }
+
+	    private sealed class Declaration {
+	        internal readonly String name;
+	        internal readonly bool bracketed;
+	        internal readonly bool variadic;
+	        internal readonly String[] parameters;
+	        internal readonly Node body;
+	        internal readonly int start;
+	        internal readonly int headerEnd;
+
+	        internal Declaration(String name, bool bracketed, bool variadic, String[] parameters, Node body, int start, int headerEnd) {
+	            this.name = name;
+	            this.bracketed = bracketed;
+	            this.variadic = variadic;
+	            this.parameters = parameters;
+	            this.body = body;
+	            this.start = start;
+	            this.headerEnd = headerEnd;
+	        }
+	    }
+
+	    private static class DefaultSpellings {
+	        internal static readonly Dictionary<String, KeyWord> BY_NAME = byName(ExpressionUtils.getBaseKeyWordsList(false, true, true));
+	    }
+
+	    private static Dictionary<String, KeyWord> byName(List<KeyWord> keywords) {
+	        Dictionary<String, KeyWord> entries = new Dictionary<String, KeyWord>();
+	        foreach (KeyWord keyword in keywords)
+	            if (!entries.ContainsKey(keyword.wordString)) entries.Add(keyword.wordString, keyword);
+	        return entries;
+	    }
+
+	    private sealed class Spellings {
+	        private readonly mXparser.BuiltinTokensConfig config = mXparser.getBuiltinTokensConfig();
+	        private static readonly HashSet<String> EMPTY = new HashSet<String>();
+	        private readonly HashSet<String> shadowed;
+	        private bool udf;
+	        private List<KeyWord> active;
+	        private Dictionary<String, KeyWord> activeByName;
+
+	        internal Spellings(PrimitiveElement[] definitions) {
+	            shadowed = config.overrideBuiltinTokens ? new HashSet<String>() : EMPTY;
+	            if (!config.overrideBuiltinTokens) return;
+	            foreach (PrimitiveElement element in definitions) {
+	                if (element is Argument) shadowed.Add(((Argument) element).getArgumentName());
+	                else if (element is Function) shadowed.Add(((Function) element).getFunctionName());
+	                else if (element is Constant) shadowed.Add(((Constant) element).getConstantName());
+	            }
+	        }
+
+	        internal void function(String name, String[] parameters) {
+	            udf = true;
+	            active = null;
+	            activeByName = null;
+	            if (config.overrideBuiltinTokens) {
+	                shadowed.Add(name);
+	                shadowed.UnionWith(parameters);
+	            }
+	        }
+
+	        private void load() {
+	            if (active != null) return;
+	            Expression dictionary = new Expression("");
+	            dictionary.UDFExpression = udf;
+	            active = dictionary.getKeyWords(StringInvariant.EMPTY, config);
+	            activeByName = byName(active);
+	        }
+
+	        internal bool known(String name) {
+	            if (DefaultSpellings.BY_NAME.ContainsKey(name)) return true;
+	            if (!config.hasTokenChanges()) return false;
+	            load();
+	            return activeByName.ContainsKey(name);
+	        }
+
+	        internal String resolve(Node node) {
+	            String name = node.text;
+	            bool shadow = shadowed.Contains(name);
+	            if (!shadow && !config.hasTokenChanges()) return name;
+	            KeyWord original;
+	            if (!DefaultSpellings.BY_NAME.TryGetValue(name, out original)) return name;
+	            load();
+	            KeyWord exact;
+	            activeByName.TryGetValue(name, out exact);
+	            if (!shadow && sameKey(exact, original)) return name;
+	            foreach (KeyWord keyword in active)
+	                if (sameKey(keyword, original) && !shadowed.Contains(keyword.wordString)) return keyword.wordString;
+	            throw new Failure(Error.INVALID_SYNTAX, node.start, node.end);
+	        }
+
+	        private bool sameKey(KeyWord a, KeyWord b) {
+	            return a != null && a.wordTypeId == b.wordTypeId && a.wordId == b.wordId;
+	        }
+	    }
+
+	    private sealed class Op {
+	        internal readonly String spelling;
+	        internal readonly int binding;
+
+	        internal Op(String spelling, int binding) {
+	            this.spelling = spelling;
+	            this.binding = binding;
+	        }
+	    }
+
+	    private static readonly FrozenMap<String, Op> OPERATORS = operators();
+	    private static readonly Op IMPLICIT = new Op(Operator.MULTIPLY_STR, PRODUCT);
+
+	    private static FrozenMap<String, Op> operators() {
+	        Dictionary<String, Op> map = new Dictionary<String, Op>();
+	        map["+"] = new Op(Operator.PLUS_STR, SUM);
+	        map["-"] = new Op(Operator.MINUS_STR, SUM);
+	        map["*"] = new Op(Operator.MULTIPLY_STR, PRODUCT);
+	        map["/"] = new Op(Operator.DIVIDE_STR, PRODUCT);
+	        map["\\cdot"] = new Op(Operator.MULTIPLY_STR, PRODUCT);
+	        map["\\times"] = new Op(Operator.MULTIPLY_STR, PRODUCT);
+	        map["="] = new Op(BinaryRelation.EQ_STR, RELATION);
+	        map["<"] = new Op(BinaryRelation.LT_STR, RELATION);
+	        map[">"] = new Op(BinaryRelation.GT_STR, RELATION);
+	        map["\\ne"] = new Op(BinaryRelation.NEQ_STR, RELATION);
+	        map["\\neq"] = map["\\ne"];
+	        map["\\le"] = new Op(BinaryRelation.LEQ_STR, RELATION);
+	        map["\\leq"] = map["\\le"];
+	        map["\\ge"] = new Op(BinaryRelation.GEQ_STR, RELATION);
+	        map["\\geq"] = map["\\ge"];
+	        map["\\land"] = new Op(BooleanOperator.AND_STR, LOGIC + 2);
+	        map["\\wedge"] = map["\\land"];
+	        map["\\lor"] = new Op(BooleanOperator.OR_STR, LOGIC + 1);
+	        map["\\vee"] = map["\\lor"];
+	        map["\\uparrow"] = new Op(BooleanOperator.NAND_STR, LOGIC + 2);
+	        map["\\downarrow"] = new Op(BooleanOperator.NOR_STR, LOGIC + 1);
+	        map["\\oplus"] = new Op(BooleanOperator.XOR_STR, LOGIC + 1);
+	        map["\\Rightarrow"] = new Op(BooleanOperator.IMP_STR, LOGIC);
+	        map["\\Leftarrow"] = new Op(BooleanOperator.CIMP_STR, LOGIC);
+	        map["\\nRightarrow"] = new Op(BooleanOperator.NIMP_STR, LOGIC);
+	        map["\\nLeftarrow"] = new Op(BooleanOperator.CNIMP_STR, LOGIC);
+	        map["\\Leftrightarrow"] = new Op(BooleanOperator.EQV_STR, LOGIC);
+	        return new FrozenMap<String, Op>(map);
+	    }
+
+	    private sealed class Piece {
+	        internal readonly Node node;
+	        internal readonly String text;
+	        internal readonly bool grouped;
+	        internal readonly int depth;
+
+	        internal Piece(Node node, String text, bool grouped, int depth) {
+	            this.node = node;
+	            this.text = text;
+	            this.grouped = grouped;
+	            this.depth = depth;
+	        }
+	    }
+
+	    private static void emitText(Stack<Piece> stack, String text) {
+	        stack.Push(new Piece(null, text, false, 0));
+	    }
+
+	    private static bool groupChild(Node parent, Node child, int index) {
+	        if (parent.kind == Kind.CALL) return false;
+	        if (parent.kind == Kind.PREFIX && parent.binding == SIGN && child.binding == POWER) return true;
+	        if (parent.kind == Kind.PREFIX && (parent.text.Equals(BooleanOperator.NEG_STR)
+	                || parent.text.Equals(BitwiseOperator.COMPL_STR)) && child.binding < ATOM) return true;
+	        if (parent.kind == Kind.POSTFIX && child.binding == POSTFIX) return true;
+	        if (parent.kind == Kind.BINARY && (parent.binding == RELATION || parent.binding == POWER)
+	                && child.kind == Kind.POSTFIX) return true;
+	        if (parent.kind == Kind.BINARY && parent.binding < RELATION && child.binding == RELATION) return true;
+	        return child.binding < parent.binding || child.binding == parent.binding
+	                && (parent.kind != Kind.BINARY || index == 1 || parent.binding == POWER
+	                || parent.binding <= RELATION && !parent.text.Equals(child.text));
+	    }
+
+	    private static String emit(Node root, Spellings spellings) {
+	        StringBuilder body = new StringBuilder();
+	        Stack<Piece> stack = new Stack<Piece>();
+	        stack.Push(new Piece(root, null, false, 0));
+	        int tokens = 0;
+	        while (stack.Count != 0) {
+	            Piece piece = stack.Pop();
+	            if (piece.node == null) {
+	                tokens++;
+	                if (tokens > MAX_BODY_TOKENS || piece.text.Length > MAX_BODY - body.Length)
+	                    throw new Failure(Error.RESOURCE_LIMIT, root.start, root.end);
+	                body.Append(piece.text);
+	                continue;
+	            }
+	            Node node = piece.node;
+	            bool call = node.kind == Kind.CALL || node.kind == Kind.USER_CALL;
+	            int depth = piece.depth + (piece.grouped ? 1 : 0) + (call ? 1 : 0);
+	            if (depth > MAX_BODY_DEPTH) throw new Failure(Error.RESOURCE_LIMIT, node.start, node.end);
+	            if (piece.grouped) emitText(stack, RP);
+	            switch (node.kind) {
+	                case Kind.CALL:
+	                case Kind.USER_CALL:
+	                    emitText(stack, RP);
+	                    for (int i = node.children.Length - 1; i >= 0; i--) {
+	                        stack.Push(new Piece(node.children[i], null, false, depth));
+	                        if (i > 0) emitText(stack, COMMA);
+	                    }
+	                    emitText(stack, LP);
+	                    emitText(stack, spellings == null || node.kind == Kind.USER_CALL ? node.text : spellings.resolve(node));
+	                    break;
+	                case Kind.BINARY:
+	                    stack.Push(new Piece(node.children[1], null, groupChild(node, node.children[1], 1), depth));
+	                    emitText(stack, node.text);
+	                    stack.Push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    break;
+	                case Kind.PREFIX:
+	                    stack.Push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    emitText(stack, node.text);
+	                    break;
+	                case Kind.POSTFIX:
+	                    emitText(stack, node.text);
+	                    stack.Push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    break;
+	                case Kind.ATOM:
+	                    emitText(stack, spellings == null ? node.text : spellings.resolve(node));
+	                    break;
+	                default:
+	                    emitText(stack, node.text);
+	                    break;
+	            }
+	            if (piece.grouped) emitText(stack, LP);
+	        }
+	        return body.ToString();
+	    }
+
+	    private sealed class Parser {
+	        internal readonly String source;
+	        internal readonly Spellings spellings;
+	        internal readonly int start;
+	        internal readonly int limit;
+	        int position;
+	        int nodes;
+	        int depth;
+	        int plainRunEnd;
+
+	        internal Parser(String source, PrimitiveElement[] definitions) {
+	            this.source = source;
+	            spellings = new Spellings(definitions);
+	            int begin = 0, end = source.Length;
+	            while (begin < end && space(source[begin])) begin++;
+	            while (end > begin && space(source[end - 1])) end--;
+	            String open = "", close = "";
+	            if (startsAt(source, "$$", begin)) { open = "$$"; close = "$$"; }
+	            else if (startsAt(source, "$", begin)) { open = "$"; close = "$"; }
+	            else if (startsAt(source, "\\(", begin)) { open = "\\("; close = "\\)"; }
+	            else if (startsAt(source, "\\[", begin)) { open = "\\["; close = "\\]"; }
+	            if (open.Length != 0) {
+	                if (end - begin < open.Length + close.Length || !startsAt(source, close, end - close.Length))
+	                    throw new Failure(Error.INVALID_SYNTAX, end, end);
+	                begin += open.Length;
+	                end -= close.Length;
+	            }
+	            start = begin;
+	            limit = end;
+	            position = begin;
+	        }
+
+	        internal Node formula() {
+	            Node value = binary(LOGIC, NORMAL);
+	            if (peek().Length != 0) throw failure(Error.INVALID_SYNTAX);
+	            return value;
+	        }
+
+	        internal Declaration declaration() {
+	            String first = peek();
+	            int begin = position;
+	            bool bracketed = first.Equals("[");
+	            String name = bracketed ? bracket().text : declarationName();
+	            String[] parameters = null;
+	            bool variadic = false;
+	            if (!bracketed && take("(")) {
+	                List<String> names = new List<String>();
+	                if (take("\\ldots") || take("\\dots") || take("…")) variadic = true;
+	                else if (startsAt(source, "...", position)) { position += 3; variadic = true; }
+	                if (!variadic && !peek().Equals(")")) {
+	                    do {
+	                        if (names.Count >= MAX_NODES) throw failure(Error.RESOURCE_LIMIT);
+	                        names.Add(declarationName());
+	                    } while (take(","));
+	                }
+	                need(")");
+	                parameters = names.ToArray();
+	            }
+	            int headerEnd = position;
+	            need("=");
+	            Node body = binary(LOGIC, DECLARATION);
+	            if (peek().Length != 0) throw failure(Error.INVALID_SYNTAX);
+	            return new Declaration(name, bracketed, variadic, parameters, body, begin, headerEnd);
+	        }
+
+	        String declarationName() {
+	            String first = peek();
+	            int begin = position;
+	            String name;
+	            if (take("\\mathit") || take("\\mathrm") || take("\\operatorname")) name = fontName(false);
+	            else if (first.StartsWith("\\", StringComparison.Ordinal)) {
+	                position += first.Length;
+	                name = greek(first);
+	                if (name == null || first.Equals("\\pi")) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            } else {
+	                if (position >= limit || !nameStart(source[position])) throw failure(Error.INVALID_SYNTAX);
+	                position++;
+	                if (asciiNameStart(source[begin])) {
+	                    while (position < limit && (asciiLetter(source[position]) || digit(source[position]))) position++;
+	                }
+	                name = slice(source, begin, position);
+	            }
+	            if (take("_")) name = indexedName(name, subscriptName(), begin);
+	            if (!validName(name)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            return name;
+	        }
+
+	        Node binary(int minimum, int mode) {
+	            Node left = unary(mode);
+	            while (true) {
+	                String token = peek();
+	                bool juxtaposed = !OPERATORS.containsKey(token);
+	                Op @operator = juxtaposed ? IMPLICIT : OPERATORS.get(token);
+	                if (@operator.binding < minimum || (mode & COMPACT) != 0 && !juxtaposed || (mode & DECLARATION) != 0 && token.Equals("=")) return left;
+	                if (juxtaposed) {
+	                    if (!atomStart(token, mode)) return left;
+	                    if (left.kind == Kind.NUMBER && left.end < position && numberStart(token)
+	                            && space(source[position - 1]) && !closedGroup(left.end, position))
+	                        throw failure(Error.INVALID_SYNTAX);
+	                } else position += token.Length;
+	                Node right = binary(@operator.binding + 1, mode);
+	                if (@operator.binding == RELATION) left = relations(left, @operator, right, mode);
+	                else left = combine(@operator, left, right);
+	            }
+	        }
+
+	        bool closedGroup(int from, int to) {
+	            for (int i = from; i < to; i++) {
+	                char c = source[i];
+	                if (c == ')' || c == '}' || c == ']') return true;
+	            }
+	            return false;
+	        }
+
+	        Node relations(Node left, Op @operator, Node right, int mode) {
+	            Node result = combine(@operator, left, right);
+	            while (true) {
+	                String token = peek();
+	                Op next = OPERATORS.get(token);
+	                if (next == null || next.binding != RELATION || (mode & DECLARATION) != 0 && token.Equals("=")) return result;
+	                if (equality(@operator) || equality(next)) throw failure(Error.INVALID_SYNTAX);
+	                position += token.Length;
+	                Node end = binary(RELATION + 1, mode);
+	                result = combine(new Op(BooleanOperator.AND_STR, LOGIC + 2), result, combine(next, right, end));
+	                @operator = next;
+	                right = end;
+	            }
+	        }
+
+	        bool equality(Op op) {
+	            return op.spelling.Equals(BinaryRelation.EQ_STR) || op.spelling.Equals(BinaryRelation.NEQ_STR);
+	        }
+
+	        Node unary(int mode) {
+	            String token = peek();
+	            int begin = position;
+	            if (token.Equals("+") || token.Equals("-") || token.Equals("\\neg") || token.Equals("\\lnot")) {
+	                position += token.Length;
+	                enter();
+	                bool logical = token.Length > 1;
+	                Node operand = logical ? binary(RELATION + 1, mode) : unary(mode);
+	                depth--;
+	                String @operator = logical ? BooleanOperator.NEG_STR : OPERATORS.get(token).spelling;
+	                return node(Kind.PREFIX, @operator, logical ? NOT : SIGN, begin, operand.end, operand);
+	            }
+	            return postfix(atom(mode));
+	        }
+
+	        Node postfix(Node value) {
+	            bool superscript = false, postfix = false;
+	            while (true) {
+	                String token = peek();
+	                if (token.Equals("^")) {
+	                    if (superscript) throw failure(Error.INVALID_SYNTAX);
+	                    position++;
+	                    String angular = angularScript();
+	                    if (angular != null) {
+	                        Node unit = node(Kind.ATOM, angular, ATOM, position, position);
+	                        value = combine(IMPLICIT, value, unit);
+	                    } else {
+	                        Node exponent = script();
+	                        if (isName(value) && callStarts()) throw failure(Error.AMBIGUOUS_NOTATION);
+	                        value = combine(new Op(Operator.POWER_STR, POWER), value, exponent);
+	                    }
+	                    superscript = true;
+	                    postfix = false;
+	                } else if (token.Equals("!") || token.Equals("\\%")) {
+	                    if (postfix) throw failure(Error.INVALID_SYNTAX);
+	                    position += token.Length;
+	                    value = node(Kind.POSTFIX, token.Equals("!") ? Operator.FACT_STR : Operator.PERC_STR,
+	                            POSTFIX, value.start, position, value);
+	                    postfix = true;
+	                } else return value;
+	            }
+	        }
+
+	        Node script() {
+	            argumentSpace();
+	            if (position < limit && source[position] == '{') return group("{", "}", false);
+	            int at = position;
+	            if (position < limit && digit(source[position])) {
+	                position++;
+	                return node(Kind.NUMBER, slice(source, at, position), ATOM, at, position);
+	            }
+	            if (position < limit && nameStart(source[position])) {
+	                position++;
+	                return node(Kind.SYMBOL, slice(source, at, position), ATOM, at, position);
+	            }
+	            String token = control(position);
+	            if (token.Equals("\\pi") || token.Equals("\\hbar") || greek(token) != null) return atom(NORMAL);
+	            throw failure(Error.INVALID_SYNTAX);
+	        }
+
+	        String angularScript() {
+	            int restore = position;
+	            bool braced = take("{");
+	            String token = peek();
+	            String unit = token.Equals("\\circ") ? Unit.DEGREE_ARC_STR : token.Equals("\\prime") ? Unit.MINUTE_ARC_STR : null;
+	            if (unit != null) {
+	                position += token.Length;
+	                if (unit.Equals(Unit.MINUTE_ARC_STR) && take("\\prime")) unit = Unit.SECOND_ARC_STR;
+	                if (!braced || take("}")) return unit;
+	            }
+	            position = restore;
+	            return null;
+	        }
+
+	        Node group(String begin, String end, bool scalable) {
+	            need(begin);
+	            enter();
+	            Node value = binary(LOGIC, NORMAL);
+	            if (scalable) need("\\right");
+	            need(end);
+	            depth--;
+	            return value;
+	        }
+
+	        Node requiredGroup() {
+	            argumentSpace();
+	            if (position >= limit || source[position] != '{') throw failure(Error.INVALID_SYNTAX);
+	            return group("{", "}", false);
+	        }
+
+	        Node combine(Op op, Node left, Node right) {
+	            return node(Kind.BINARY, op.spelling, op.binding, left.start, right.end, left, right);
+	        }
+
+	        Node call(String nativeName, int begin, params Node[] arguments) {
+	            return node(Kind.CALL, nativeName, ATOM, begin, position, arguments);
+	        }
+
+	        Node node(Kind kind, String name, int binding, int begin, int end, params Node[] children) {
+	            if (++nodes > MAX_NODES) throw failure(Error.RESOURCE_LIMIT);
+	            return new Node(kind, name, binding, begin, end, children);
+	        }
+
+	        void enter() {
+	            if (depth >= MAX_DEPTH) throw failure(Error.RESOURCE_LIMIT);
+	            depth++;
+	        }
+
+	        bool callStarts() {
+	            String token = peek();
+	            if (token.Equals("(")) return true;
+	            if (!token.Equals("\\left")) return false;
+	            int next = position + token.Length;
+	            while (next < limit && space(source[next])) next++;
+	            return next < limit && source[next] == '(';
+	        }
+
+	        Node[] arguments() {
+	            bool scalable = take("\\left");
+	            need("(");
+	            enter();
+	            List<Node> result = new List<Node>();
+	            if (!peek().Equals(")") && !peek().Equals("\\right")) {
+	                do { result.Add(binary(LOGIC, NORMAL)); } while (take(","));
+	            }
+	            if (scalable) need("\\right");
+	            need(")");
+	            depth--;
+	            return result.ToArray();
+	        }
+
+	        bool isName(Node node) {
+	            return node.kind == Kind.SYMBOL || node.kind == Kind.UPRIGHT;
+	        }
+
+	        String peek() {
+	            gap();
+	            if (position == limit) return "";
+	            if (source[position] == '\\') return control(position);
+	            return slice(source, position, position + 1);
+	        }
+
+	        bool take(String token) {
+	            if (!peek().Equals(token)) return false;
+	            position += token.Length;
+	            return true;
+	        }
+
+	        void need(String token) {
+	            if (!take(token)) throw failure(Error.INVALID_SYNTAX);
+	        }
+
+	        void gap() {
+	            argumentSpace();
+	            while (position < limit && source[position] == '\\') {
+	                String token = control(position);
+	                if (!token.Equals("\\,") && !token.Equals("\\;") && !token.Equals("\\:") && !token.Equals("\\!")
+	                        && !token.Equals("\\ ") && !token.Equals("\\quad") && !token.Equals("\\qquad")) return;
+	                position += token.Length;
+	                argumentSpace();
+	            }
+	        }
+
+	        void argumentSpace() {
+	            while (position < limit && space(source[position])) position++;
+	        }
+
+	        String control(int at) {
+	            if (at >= limit || source[at] != '\\') return "";
+	            int end = at + 1;
+	            if (end < limit && asciiLetter(source[end])) {
+	                do { end++; } while (end < limit && asciiLetter(source[end]));
+	            } else if (end < limit) end++;
+	            return slice(source, at, end);
+	        }
+
+	        Failure failure(Error code) {
+	            int at = position;
+	            int end = at;
+	            if (at < limit) {
+	                char c = source[at];
+	                if (c == '\\') end += control(at).Length;
+	                else if (at + 1 < limit && Char.IsSurrogatePair(c, source[at + 1])) end += 2;
+	                else end++;
+	            }
+	            return new Failure(code, at, end);
+	        }
+
+	        String closingBar = "";
+
+	        bool atomStart(String token, int mode) {
+	                if ((mode & DIFFERENTIAL) != 0 && differentialStarts()) return false;
+	            if (token.Length == 0 || token.Equals(closingBar)) return false;
+	            if (numberStart(token) || token.Equals("(") || token.Equals("{") || token.Equals("[") || token.Equals("|")
+	                    || token.Length == 1 && nameStart(token[0])) return true;
+	            return token.StartsWith("\\", StringComparison.Ordinal) && !token.Equals("\\right") && !token.Equals("\\end")
+	                    && !token.Equals("\\rfloor") && !token.Equals("\\rceil") && !token.Equals("\\rvert")
+	                    && !token.Equals("\\)") && !token.Equals("\\]") && !token.Equals("\\\\");
+	        }
+
+	        Node atom(int mode) {
+	            String token = peek();
+	            int begin = position;
+	            if (numberStart(token)) return number();
+	            if (token.Equals("(")) return group("(", ")", false);
+	            if (token.Equals("[")) return bracket();
+	            if (token.Equals("{")) {
+	                int restore = position;
+	                position++;
+	                if (take("}") && take("^")) {
+	                    String angular = angularScript();
+	                    if (angular == null) throw failure(Error.INVALID_SYNTAX);
+	                    return node(Kind.ATOM, angular, ATOM, begin, position);
+	                }
+	                position = restore;
+	                return group("{", "}", false);
+	            }
+	            if (token.Equals("|")) return fenced("|", "|", Function1Arg.ABS_STR, false, begin);
+	            if (token.Length == 1 && nameStart(token[0])) return bareName();
+	            if (!token.StartsWith("\\", StringComparison.Ordinal) || token.Equals("\\")) throw failure(Error.INVALID_SYNTAX);
+	            position += token.Length;
+	            switch (token) {
+	                case "\\mathit":
+	                case "\\mathrm":
+	                    return styledName(token.Equals("\\mathrm"), begin);
+	                case "\\operatorname":
+	                    return namedCall(begin, mode);
+	                case "\\frac":
+	                case "\\dfrac":
+	                case "\\tfrac":
+	                    return fraction(begin);
+	                case "\\sqrt":
+	                    Node degree = peek().Equals("[") ? group("[", "]", false) : null;
+	                    Node radicand = requiredGroup();
+	                    return degree == null ? call(Function1Arg.SQRT_STR, begin, radicand)
+	                            : call(Function2Arg.ROOT_STR, begin, degree, radicand);
+	                case "\\binom":
+	                    return call(Function2Arg.BINOM_COEFF_STR, begin, requiredGroup(), requiredGroup());
+	                case "\\log":
+	                    return logarithm(begin, mode);
+	                case "\\left":
+	                    return scalable(begin);
+	                case "\\lfloor":
+	                    position = begin;
+	                    return fenced("\\lfloor", "\\rfloor", Function1Arg.FLOOR_STR, false, begin);
+	                case "\\lceil":
+	                    position = begin;
+	                    return fenced("\\lceil", "\\rceil", Function1Arg.CEIL_STR, false, begin);
+	                case "\\lvert":
+	                    position = begin;
+	                    return fenced("\\lvert", "\\rvert", Function1Arg.ABS_STR, false, begin);
+	                case "\\pi":
+	                    return node(Kind.ATOM, ConstantValue.PI_STR, ATOM, begin, position);
+	                case "\\hbar":
+	                    return node(Kind.ATOM, ConstantValue.PLANCK_CONSTANT_REDUCED_STR, ATOM, begin, position);
+	                case "\\sum":
+	                case "\\prod":
+	                    return range(token.Equals("\\sum") ? CalculusOperator.SUM_STR : CalculusOperator.PROD_STR, begin, mode);
+	                case "\\int":
+	                    return integral(begin, mode);
+	                case "\\begin":
+	                    return cases(begin);
+	                case "\\_":
+	                    return namedNode("_", false, begin);
+	                default:
+	                    Head head = HEADS.get(token.Substring(1));
+	                    if (head != null) return application(head, begin, mode);
+	                    String symbol = greek(token);
+	                    if (symbol != null) return namedNode(symbol, false, begin);
+	                    if (token.Equals("\\right") || token.Equals("\\end") || token.Equals("\\(") || token.Equals("\\[")
+	                            || token.Equals("\\)") || token.Equals("\\]")
+	                            || token.Equals("\\\\") || token.Equals("\\rfloor") || token.Equals("\\rceil") || token.Equals("\\rvert"))
+	                        throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	                    throw new Failure(Error.UNSUPPORTED_NOTATION, begin, position);
+	            }
+	        }
+
+	        Node number() {
+	            int begin = position;
+	            while (position < limit && digit(source[position])) position++;
+	            if (position < limit && source[position] == '.') {
+	                position++;
+	                int fraction = position;
+	                while (position < limit && digit(source[position])) position++;
+	                if (fraction == position) throw failure(Error.INVALID_SYNTAX);
+	            }
+	            return node(Kind.NUMBER, slice(source, begin, position), ATOM, begin, position);
+	        }
+
+	        Node bareName() {
+	            int begin = position++;
+	            int single = position;
+	            if (begin >= plainRunEnd && asciiLetter(source[begin])) {
+	                while (position < limit && (asciiLetter(source[position]) || digit(source[position]))) position++;
+	                int end = position;
+	                if (callStarts()) position = end;
+	                else {
+	                    plainRunEnd = end;
+	                    position = single;
+	                }
+	            }
+	            return namedNode(slice(source, begin, position), false, begin);
+	        }
+
+	        Node styledName(bool upright, int begin) {
+	            String name = fontName(false);
+	            if (upright) {
+	                if (name.Equals("true")) return node(Kind.ATOM, ConstantValue.TRUE_STR, ATOM, begin, position);
+	                if (name.Equals("false")) return node(Kind.ATOM, ConstantValue.FALSE_STR, ATOM, begin, position);
+	                if (name.Equals("NaN")) return node(Kind.ATOM, ConstantValue.NAN_STR, ATOM, begin, position);
+	                if (name.Equals("e")) return node(Kind.ATOM, ConstantValue.EULER_STR, ATOM, begin, position);
+	                String unit = compoundUnit(name);
+	                if (unit != null) return node(Kind.ATOM, unit, ATOM, begin, position);
+	            }
+	            return namedNode(name, upright, begin);
+	        }
+
+	        Node namedNode(String name, bool upright, int begin) {
+	            if (take("_")) {
+	                String index = subscriptName();
+	                if (name.Equals("n") && index.Equals("args"))
+	                    return node(Kind.ATOM, ConstantValue.NPAR_STR, ATOM, begin, position);
+	                name = indexedName(name, index, begin);
+	            }
+	            if (!validName(name)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            if (callStarts()) {
+	                Node[] args = arguments();
+	                return node(Kind.USER_CALL, name, ATOM, begin, position, args);
+	            }
+	            return node(upright ? Kind.UPRIGHT : Kind.SYMBOL, name, ATOM, begin, position);
+	        }
+
+	        String indexedName(String name, String index, int begin) {
+	            String full = name + "_" + index;
+	            if (!validName(full)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            return full;
+	        }
+
+	        String subscriptName() {
+	            argumentSpace();
+	            if (position == limit) throw failure(Error.INVALID_SYNTAX);
+	            if (source[position] == '{') return fontName(false);
+	            char c = source[position];
+	            if (!namePart(c)) throw failure(Error.INVALID_SYNTAX);
+	            position++;
+	            return c.ToString();
+	        }
+
+	        String fontName(bool punctuation) {
+	            argumentSpace();
+	            if (position == limit) throw failure(Error.INVALID_SYNTAX);
+	            if (source[position] != '{') {
+	                if (startsAt(source, "\\_", position)) { position += 2; return "_"; }
+	                char c = source[position];
+	                if (!namePart(c) && !unicodeName(c)) throw failure(Error.INVALID_SYNTAX);
+	                position++;
+	                return c.ToString();
+	            }
+	            int begin = position++;
+	            StringBuilder name = new StringBuilder();
+	            argumentSpace();
+	            if (startsAt(source, "\\mathrm", position) && control(position).Equals("\\mathrm")) {
+	                position += "\\mathrm".Length;
+	                enter();
+	                String inner = fontName(punctuation);
+	                need("}");
+	                depth--;
+	                return inner;
+	            }
+	            while (position < limit) {
+	                char c = source[position];
+	                if (c == '}') {
+	                    if (name.Length == 0) throw failure(Error.INVALID_SYNTAX);
+	                    position++;
+	                    return name.ToString();
+	                }
+	                if (space(c)) {
+	                    argumentSpace();
+	                    if (position < limit && source[position] == '}' && name.Length > 0) continue;
+	                    throw failure(Error.INVALID_SYNTAX);
+	                }
+	                if (c == '\\') {
+	                    String token = control(position);
+	                    String unicode = greek(token);
+	                    if (token.Equals("\\_") || punctuation && (token.Equals("\\%") || token.Equals("\\#") || token.Equals("\\&")))
+	                        name.Append(token[1]);
+	                    else if (unicode != null) name.Append(unicode);
+	                    else throw failure(Error.INVALID_SYNTAX);
+	                    position += token.Length;
+	                } else if (namePart(c) || unicodeName(c) || punctuation && ".-/+%'*".IndexOf(c) >= 0) {
+	                    name.Append(c);
+	                    position++;
+	                } else throw failure(Error.INVALID_SYNTAX);
+	            }
+	            throw new Failure(Error.INVALID_SYNTAX, Math.Max(begin + 1, position), position);
+	        }
+
+	        Node bracket() {
+	            int begin = position;
+	            need("[");
+	            String name;
+	            if (take("\\mathrm") || take("\\mathit")) name = fontName(true);
+	            else {
+	                int at = position;
+	                while (position < limit && (namePart(source[position]) || unicodeName(source[position]))) position++;
+	                if (at == position) throw failure(Error.INVALID_SYNTAX);
+	                name = slice(source, at, position);
+	            }
+	            need("]");
+	            String nativeName = "[" + name + "]";
+	            if (!validName(name) && !known(nativeName)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            return node(Kind.BRACKET, nativeName, ATOM, begin, position);
+	        }
+
+	        bool known(String name) {
+	            return spellings.known(name);
+	        }
+
+	        Node namedCall(int begin, int mode) {
+	            String name = fontName(true);
+	            if (name.Equals("first")) {
+	                if (!take("_")) throw failure(Error.AMBIGUOUS_NOTATION);
+	                need("{");
+	                if (!take("\\ne") && !take("\\neq")) throw failure(Error.INVALID_SYNTAX);
+	                need("\\mathrm");
+	                if (!fontName(false).Equals("NaN")) throw failure(Error.INVALID_SYNTAX);
+	                need("}");
+	                return call(FunctionVariadic.COALESCE_STR, begin, arguments());
+	            }
+	            if (name.Equals("rem")) return call(Function2Arg.MOD_STR, begin, arguments());
+	            String bit = BITS.get(name);
+	            if (bit != null) {
+	                Node[] args = arguments();
+	                if (bit.Equals(BitwiseOperator.COMPL_STR) && args.Length == 1)
+	                    return node(Kind.PREFIX, bit, SIGN, begin, position, args[0]);
+	                if (!bit.Equals(BitwiseOperator.COMPL_STR) && args.Length == 2)
+	                    return combine(new Op(bit, BIT), args[0], args[1]);
+	                throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            }
+	            Head head = HEADS.get(name);
+	            if (head != null && !callStarts()) return application(head, begin, mode);
+	            if (!validName(name) && !known(name)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            if (take("^")) throw failure(Error.AMBIGUOUS_NOTATION);
+	            Node[] namedArguments = arguments();
+	            return node(Kind.USER_CALL, name, ATOM, begin, position, namedArguments);
+	        }
+
+	        Node application(Head head, int begin, int mode) {
+	            Node exponent = take("^") ? script() : null;
+	            String name = head.spelling;
+	            if (exponent != null && negativeOne(exponent)) {
+	                if (head.inverse == null) throw new Failure(Error.AMBIGUOUS_NOTATION, exponent.start, exponent.end);
+	                name = head.inverse;
+	                exponent = null;
+	            }
+	            Node[] args;
+	            if (callStarts()) args = arguments();
+	            else {
+	                if (!head.compact && !peek().Equals("{")) throw failure(Error.INVALID_SYNTAX);
+	                enter();
+	                args = new Node[] {peek().Equals("{") ? requiredGroup() : binary(PRODUCT, COMPACT | (mode & DIFFERENTIAL))};
+	                depth--;
+	            }
+	            if (name.Equals(Function1Arg.GAMMA_STR) && args.Length == 2) name = Function2Arg.INC_GAMMA_UPPER_STR;
+	            Node result = call(name, begin, args);
+	            return exponent == null ? result : combine(new Op(Operator.POWER_STR, POWER), result, exponent);
+	        }
+
+	        Node logarithm(int begin, int mode) {
+	            if (!take("_")) throw new Failure(Error.AMBIGUOUS_NOTATION, begin, position);
+	            Node logBase = script();
+	            enter();
+	            Node value = callStarts() ? group("(", ")", take("\\left")) : binary(PRODUCT, COMPACT | (mode & DIFFERENTIAL));
+	            depth--;
+	            if (logBase.kind == Kind.NUMBER && logBase.text.Equals("2")) return call(Function1Arg.LOG2_STR, begin, value);
+	            if (logBase.kind == Kind.NUMBER && logBase.text.Equals("10")) return call(Function1Arg.LOG10_STR, begin, value);
+	            return call(Function2Arg.LOG_STR, begin, logBase, value);
+	        }
+
+	        Node scalable(int begin) {
+	            String token = peek();
+	            switch (token) {
+	                case "(": return group("(", ")", true);
+	                case "\\lfloor": return fenced(token, "\\rfloor", Function1Arg.FLOOR_STR, true, begin);
+	                case "\\lceil": return fenced(token, "\\rceil", Function1Arg.CEIL_STR, true, begin);
+	                case "\\lvert": return fenced(token, "\\rvert", Function1Arg.ABS_STR, true, begin);
+	                case "|": return fenced(token, "|", Function1Arg.ABS_STR, true, begin);
+	                case ".": return evaluatedDerivative(begin);
+	                default: throw failure(Error.INVALID_SYNTAX);
+	            }
+	        }
+
+	        Node fenced(String open, String close, String name, bool scalable, int begin) {
+	            need(open);
+	            enter();
+	            String previous = closingBar;
+	            closingBar = close;
+	            Node value = binary(LOGIC, NORMAL);
+	            closingBar = previous;
+	            if (scalable) need("\\right");
+	            need(close);
+	            depth--;
+	            return call(name, begin, value);
+	        }
+
+	        Node range(String name, int begin, int mode) {
+	            need("_");
+	            need("{");
+	            enter();
+	            int variableStart = position;
+	            String variable = declarationName();
+	            Node index = node(Kind.SYMBOL, variable, ATOM, variableStart, position);
+	            need("=");
+	            Node lower = binary(LOGIC, NORMAL);
+	            need("}");
+	            need("^");
+	            Node upper = script();
+	            Node value = binary(PRODUCT, mode & (COMPACT | DIFFERENTIAL));
+	            depth--;
+	            return call(name, begin, index, lower, upper, value);
+	        }
+
+	        Node integral(int begin, int mode) {
+	            need("_");
+	            enter();
+	            Node lower = script();
+	            need("^");
+	            Node upper = script();
+	            peek();
+	            if (differentialStarts()) throw failure(Error.INVALID_SYNTAX);
+	            Node body = binary(LOGIC, DIFFERENTIAL);
+	            if (!differentialStarts()) throw failure(Error.INVALID_SYNTAX);
+	            if (take("\\mathrm")) fontName(false);
+	            else position++;
+	            int variableStart = position;
+	            String name = declarationName();
+	            Node variable = node(Kind.SYMBOL, name, ATOM, variableStart, position);
+	            depth--;
+	            return call(CalculusOperator.INT_STR, begin, body, variable, lower, upper);
+	        }
+
+	        bool differentialStarts() {
+	            int saved = position;
+	            bool marker = false;
+	            if (position < limit && source[position] == 'd') {
+	                position++;
+	                marker = true;
+	            } else if (startsAt(source, "\\mathrm", position) && control(position).Equals("\\mathrm")) {
+	                position += "\\mathrm".Length;
+	                argumentSpace();
+	                if (startsAt(source, "{d}", position)) { position += 3; marker = true; }
+	                else if (position < limit && source[position] == 'd') { position++; marker = true; }
+	            }
+	            if (marker) {
+	                String token = peek();
+	                marker = token.Length == 1 && nameStart(token[0]) || token.Equals("\\mathit")
+	                        || token.Equals("\\mathrm") || greek(token) != null;
+	            }
+	            position = saved;
+	            return marker;
+	        }
+
+	        Node fraction(int begin) {
+	            Node top = requiredGroup();
+	            Node bottom = requiredGroup();
+	            Node order = derivativeOrder(top);
+	            String token = peek();
+	            if (order != null && bottom.kind == Kind.BINARY && bottom.text.Equals(Operator.MULTIPLY_STR)
+	                    && differentialName(bottom.children[0]) && (token.Equals("(") || token.Equals("["))) {
+	                Node symbol = bottom.children[1];
+	                Node bottomOrder = null;
+	                if (symbol.kind == Kind.BINARY && symbol.text.Equals(Operator.POWER_STR)) {
+	                    bottomOrder = symbol.children[1];
+	                    symbol = symbol.children[0];
+	                }
+	                if (!isName(symbol) || !emit(order, null).Equals(bottomOrder == null ? "1" : emit(bottomOrder, null)))
+	                    throw new Failure(Error.INVALID_SYNTAX, bottom.start, bottom.end);
+	                Node body = token.Equals("(") ? group("(", ")", false) : group("[", "]", false);
+	                return order.kind == Kind.NUMBER && order.text.Equals("1") && bottomOrder == null
+	                        ? call(CalculusOperator.DER_STR, begin, body, symbol)
+	                        : call(CalculusOperator.DERN_STR, begin, body, order, symbol);
+	            }
+	            return combine(new Op(Operator.DIVIDE_STR, PRODUCT), top, bottom);
+	        }
+
+	        Node derivativeOrder(Node node) {
+	            if (differentialName(node)) return new Node(Kind.NUMBER, "1", ATOM, node.start, node.end);
+	            if (node.kind == Kind.BINARY && node.text.Equals(Operator.POWER_STR) && differentialName(node.children[0]))
+	                return node.children[1];
+	            return null;
+	        }
+
+	        bool differentialName(Node node) {
+	            return isName(node) && node.text.Equals("d");
+	        }
+
+	        Node evaluatedDerivative(int begin) {
+	            need(".");
+	            need("\\frac");
+	            Node derivative = fraction(begin);
+	            if (derivative.kind != Kind.CALL || !derivative.text.Equals(CalculusOperator.DER_STR))
+	                throw new Failure(Error.INVALID_SYNTAX, derivative.start, derivative.end);
+	            need("\\right");
+	            if (!take("\\rvert")) need("|");
+	            need("_");
+	            need("{");
+	            String variable = declarationName();
+	            if (!variable.Equals(derivative.children[1].text)) throw failure(Error.INVALID_SYNTAX);
+	            need("=");
+	            enter();
+	            Node point = binary(LOGIC, NORMAL);
+	            need("}");
+	            depth--;
+	            return call(CalculusOperator.DER_STR, begin, derivative.children[0], derivative.children[1], point);
+	        }
+
+	        Node cases(int begin) {
+	            if (!fontName(false).Equals("cases")) throw new Failure(Error.UNSUPPORTED_NOTATION, begin, position);
+	            enter();
+	            List<Node> pairs = new List<Node>();
+	            Node otherwise = null;
+	            while (true) {
+	                bool undefined = take("\\text");
+	                if (undefined && !readLabel().Equals("undefined")) throw failure(Error.INVALID_SYNTAX);
+	                Node value = undefined ? null : binary(LOGIC, NORMAL);
+	                need("&");
+	                String label = take("\\text") ? readLabel() : "";
+	                if (label.Equals("otherwise")) {
+	                    if (pairs.Count == 0) throw failure(Error.INVALID_SYNTAX);
+	                    otherwise = value;
+	                    break;
+	                }
+	                if (undefined || label.Length != 0 && !label.Equals("if") && !label.Equals("else if"))
+	                    throw failure(Error.INVALID_SYNTAX);
+	                pairs.Add(binary(LOGIC, NORMAL));
+	                pairs.Add(value);
+	                if (!take("\\\\")) break;
+	            }
+	            need("\\end");
+	            if (!fontName(false).Equals("cases")) throw failure(Error.INVALID_SYNTAX);
+	            depth--;
+	            if (pairs.Count == 2 && otherwise != null) return call(Function3Arg.IF_STR, begin, pairs[0], pairs[1], otherwise);
+	            if (otherwise != null) {
+	                pairs.Add(node(Kind.NUMBER, "1", ATOM, otherwise.start, otherwise.start));
+	                pairs.Add(otherwise);
+	            }
+	            return call(FunctionVariadic.IFF_STR, begin, pairs.ToArray());
+	        }
+
+	        String readLabel() {
+	            need("{");
+	            int at = position;
+	            while (position < limit && (asciiLetter(source[position]) || space(source[position]))) position++;
+	            String label = slice(source, at, position).Trim();
+	            need("}");
+	            return label;
+	        }
+
+	        String compoundUnit(String name) {
+	            int restore = position;
+	            if (name.Equals("gal") || name.Equals("pint") || name.Equals("a")) {
+	                if (!take("_")) return null;
+	                String subscript = subscriptName();
+	                if (name.Equals("gal") && subscript.Equals("US")) return Unit.GALLON_STR;
+	                if (name.Equals("pint") && subscript.Equals("US")) return Unit.PINT_STR;
+	                if (name.Equals("a") && subscript.Equals("J")) return Unit.JULIAN_YEAR_STR;
+	                position = restore;
+	                return null;
+	            }
+	            if (!name.Equals("m") && !name.Equals("km") && !name.Equals("mi")) return null;
+	            if (!take("/") || !take("\\mathrm")) { position = restore; return null; }
+	            String denominator = fontName(false);
+	            if (name.Equals("m") ? !denominator.Equals("s") : !denominator.Equals("h")) {
+	                position = restore;
+	                return null;
+	            }
+	            bool squared = false;
+	            if (take("^")) {
+	                int scriptStart = position;
+	                argumentSpace();
+	                bool braces = take("{");
+	                if (take("2") && (!braces || take("}"))) squared = true;
+	                else position = scriptStart - 1;
+	            }
+	            if (name.Equals("m")) return squared ? Unit.METRE_PER_SECOND2_STR : Unit.METRE_PER_SECOND_STR;
+	            if (name.Equals("km")) return squared ? Unit.KILOMETRE_PER_HOUR2_STR : Unit.KILOMETRE_PER_HOUR_STR;
+	            return squared ? Unit.MILE_PER_HOUR2_STR : Unit.MILE_PER_HOUR_STR;
+	        }
+	    }
+
+	    private static bool space(char c) {
+	        return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\u000b';
+	    }
+
+	    private static bool digit(char c) { return StringUtils.is0To9Digit(c); }
+	    private static bool asciiLetter(char c) { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'; }
+	    private static bool asciiNameStart(char c) { return asciiLetter(c) || c == '_'; }
+	    private static bool namePart(char c) { return asciiNameStart(c) || digit(c); }
+	    private static bool unicodeName(char c) { return c >= 128 && UNICODE_NAME.IsMatch(c.ToString()); }
+	    private static bool nameStart(char c) { return asciiNameStart(c) || unicodeName(c); }
+	    private static bool numberStart(String token) { return token.Length == 1 && (digit(token[0]) || token.Equals(".")); }
+
+	    private static bool validName(String name) {
+	        if (name.Length == 0) return false;
+	        char first = name[0];
+	        if (!asciiNameStart(first)) return name.Length == 1 && unicodeName(first);
+	        for (int i = 1; i < name.Length; i++) if (!namePart(name[i])) return false;
+	        return true;
+	    }
+
+	    private static String greek(String token) {
+	        return LaTeXUtils.greekSymbol(token);
+	    }
+
+	    private static bool negativeOne(Node value) {
+	        return value.kind == Kind.PREFIX && value.text.Equals(Operator.MINUS_STR)
+	                && value.children[0].kind == Kind.NUMBER && value.children[0].text.Equals("1");
+	    }
+
+	    private sealed class Head {
+	        internal readonly String spelling;
+	        internal readonly String inverse;
+	        internal readonly bool compact;
+
+	        internal Head(String spelling, String inverse, bool compact) {
+	            this.spelling = spelling;
+	            this.inverse = inverse;
+	            this.compact = compact;
+	        }
+	    }
+
+	    private static readonly FrozenMap<String, Head> HEADS = heads();
+	    private static readonly FrozenMap<String, String> BITS = bits();
+
+	    private static FrozenMap<String, Head> heads() {
+	        Dictionary<String, Head> map = new Dictionary<String, Head>();
+	        map["sin"] = new Head(Function1Arg.SIN_STR, Function1Arg.ASIN_STR, true);
+	        map["cos"] = new Head(Function1Arg.COS_STR, Function1Arg.ACOS_STR, true);
+	        map["tan"] = new Head(Function1Arg.TAN_STR, Function1Arg.ATAN_STR, true);
+	        map["cot"] = new Head(Function1Arg.CTAN_STR, Function1Arg.ACTAN_STR, true);
+	        map["sec"] = new Head(Function1Arg.SEC_STR, Function1Arg.ARCSEC_STR, true);
+	        map["csc"] = new Head(Function1Arg.COSEC_STR, Function1Arg.ARCCSC_STR, true);
+	        map["sinh"] = new Head(Function1Arg.SINH_STR, Function1Arg.ASINH_STR, true);
+	        map["cosh"] = new Head(Function1Arg.COSH_STR, Function1Arg.ACOSH_STR, true);
+	        map["tanh"] = new Head(Function1Arg.TANH_STR, Function1Arg.ATANH_STR, true);
+	        map["coth"] = new Head(Function1Arg.CTANH_STR, Function1Arg.ACTANH_STR, true);
+	        map["sech"] = new Head(Function1Arg.SECH_STR, Function1Arg.ASECH_STR, true);
+	        map["csch"] = new Head(Function1Arg.CSCH_STR, Function1Arg.ACSCH_STR, true);
+	        map["erf"] = new Head(Function1Arg.GAUSS_ERF_STR, Function1Arg.GAUSS_ERF_INV_STR, true);
+	        map["erfc"] = new Head(Function1Arg.GAUSS_ERFC_STR, Function1Arg.GAUSS_ERFC_INV_STR, true);
+	        map["ln"] = new Head(Function1Arg.LN_STR, null, true);
+	        map["exp"] = new Head(Function1Arg.EXP_STR, null, true);
+	        map["arcsin"] = new Head(Function1Arg.ASIN_STR, null, true);
+	        map["arccos"] = new Head(Function1Arg.ACOS_STR, null, true);
+	        map["arctan"] = new Head(Function1Arg.ATAN_STR, null, true);
+	        map["arccot"] = new Head(Function1Arg.ACTAN_STR, null, true);
+	        map["arcsec"] = new Head(Function1Arg.ARCSEC_STR, null, true);
+	        map["arccsc"] = new Head(Function1Arg.ARCCSC_STR, null, true);
+	        map["arsinh"] = new Head(Function1Arg.ASINH_STR, null, true);
+	        map["arcosh"] = new Head(Function1Arg.ACOSH_STR, null, true);
+	        map["artanh"] = new Head(Function1Arg.ATANH_STR, null, true);
+	        map["arcoth"] = new Head(Function1Arg.ACTANH_STR, null, true);
+	        map["arsech"] = new Head(Function1Arg.ASECH_STR, null, true);
+	        map["arcsch"] = new Head(Function1Arg.ACSCH_STR, null, true);
+	        map["min"] = new Head(FunctionVariadic.MIN_STR, null, false);
+	        map["max"] = new Head(FunctionVariadic.MAX_STR, null, false);
+	        map["gcd"] = new Head(FunctionVariadic.GCD_STR, null, false);
+	        map["Gamma"] = new Head(Function1Arg.GAMMA_STR, null, false);
+	        return new FrozenMap<String, Head>(map);
+	    }
+
+	    private static FrozenMap<String, String> bits() {
+	        Dictionary<String, String> map = new Dictionary<String, String>();
+	        map["bitNot"] = BitwiseOperator.COMPL_STR;
+	        map["bitAnd"] = BitwiseOperator.AND_STR;
+	        map["bitXor"] = BitwiseOperator.XOR_STR;
+	        map["bitOr"] = BitwiseOperator.OR_STR;
+	        map["shl"] = BitwiseOperator.LEFT_SHIFT_STR;
+	        map["ashr"] = BitwiseOperator.RIGHT_SHIFT_STR;
+	        map["bitNand"] = BitwiseOperator.NAND_STR;
+	        map["bitNor"] = BitwiseOperator.NOR_STR;
+	        map["bitXnor"] = BitwiseOperator.XNOR_STR;
+	        return new FrozenMap<String, String>(map);
+	    }
+
+
+        private static String slice(String text, int begin, int end) {
+            return text.Substring(begin, end - begin);
+        }
+
+        private static bool startsAt(String text, String value, int position) {
+            return position <= text.Length - value.Length
+                && String.CompareOrdinal(text, position, value, 0, value.Length) == 0;
+        }
+
+	}
 }
 
 }

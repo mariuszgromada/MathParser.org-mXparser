@@ -219,16 +219,23 @@
 #pragma once
 #include "BindingSupport.hpp"
 #include "org/mariuszgromada/math/mxparser/LaTeX.hpp"
-#include "org/mariuszgromada/math/mxparser/LaTeXParser.hpp"
+#include <variant>
 
 namespace mx_binding {
-    using LaTeXExportResult = LaTeX::Result<StringPtr>;
-    using LaTeXExportResultPtr = std::shared_ptr<LaTeXExportResult>;
+    using LaTeXResult = std::variant<
+            LaTeX::ResultPtr<StringPtr>,
+            LaTeX::ResultPtr<ExpressionPtr>,
+            LaTeX::ResultPtr<PrimitiveElementPtr>,
+            LaTeX::ResultPtr<ArgumentPtr>,
+            LaTeX::ResultPtr<FunctionPtr>,
+            LaTeX::ResultPtr<ConstantPtr>>;
+    using LaTeXResultPtr = std::shared_ptr<LaTeXResult>;
+    using LaTeXDefinitions = wrapper::ListPtr<PrimitiveElementPtr>;
 
-    template<>
-    struct Conversion<LaTeXExportResult> {
-        static val write(const LaTeXExportResult& result) {
-            return val(std::make_shared<LaTeXExportResult>(result));
+    template<class T>
+    struct Conversion<LaTeX::ResultPtr<T>> {
+        static val write(LaTeX::ResultPtr<T> result) {
+            return val(std::make_shared<LaTeXResult>(std::move(result)));
         }
     };
 
@@ -237,15 +244,26 @@ namespace mx_binding {
     struct NativeMemberDomain<&Expression::getExpressionAsLaTeX> : RequiredExpressionTextDomain {
     };
 
-    // D1 immutable collection snapshot. Each entry remains an owning native
-    // shared_ptr handle; no JS object graph or ReadOnlyList implementation.
-    template<>
-    /** @version        6.2.0 */
-    struct Conversion<wrapper::ReadOnlyListPtr<LaTeXParser::NodePtr>> {
-        static val write(const wrapper::ReadOnlyListPtr<LaTeXParser::NodePtr>& value) {
-            val result = val::array();
-            for (const auto& node : *value) result.call<void>("push", Conversion<LaTeXParser::NodePtr>::write(node));
-            return result;
-        }
-    };
+    template<class T, LaTeX::ResultPtr<T> (*Method)(const StringPtr&, const LaTeXDefinitions&)>
+    val latexImport(val arguments) {
+        const auto source = importUtf16Source(arguments[0]);
+        const auto definitions = Conversion<LaTeXDefinitions>::read(arguments[1]);
+        return Conversion<LaTeX::ResultPtr<T>>::write(Method(source, definitions));
+    }
+
+    inline val latexIsSuccess(const LaTeXResultPtr& self, val) {
+        return std::visit([](const auto& result) { return val(result->isSuccess()); }, *self);
+    }
+
+    inline val latexGetValue(const LaTeXResultPtr& self, val) {
+        return std::visit([](const auto& result) {
+            return Conversion<decltype(result->getValue())>::write(result->getValue());
+        }, *self);
+    }
+
+    inline val latexGetError(const LaTeXResultPtr& self, val) {
+        return std::visit([](const auto& result) {
+            return Conversion<LaTeX::DiagnosticPtr>::write(result->getError());
+        }, *self);
+    }
 }

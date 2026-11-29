@@ -697,7 +697,7 @@ export async function initMxParser(options = {}) {
     function wrap(value, type) {
         if (value === null) return null;
         if (type.kind === 'long_double') return longDoubleValue(value);
-        if (type.kind === 'mathjson_value')
+        if (type.kind === 'conversion_value')
             return typeof value === 'string' ? value : wrap(value, {kind: 'handle', name: 'PrimitiveElement'});
         if (type.kind === 'array') {
             const snapshot = value.map(item => wrap(item, type.element));
@@ -1973,16 +1973,6 @@ export async function initMxParser(options = {}) {
         }
     };
     classes.Random = concrete('Random', classes.IRandom);
-    /** Opaque, immutable parser nodes are created exclusively by native parse().
-     * @version        6.2.0
-     */
-    classes.LaTeXNode = class extends NativeHandle {
-        constructor(token, value) {
-            if (token !== constructing) throw new TypeError('LaTeXParser.Node has no public constructor; use LaTeXParser.parse');
-            super(token, value);
-        }
-    };
-    owners.LaTeXParser = Object.create(null);
     for (const [owner, names] of [
         ['MathJSON', ['ImportOptions', 'Result', 'Diagnostic']],
         ['LaTeX', ['Result', 'Diagnostic']]
@@ -2078,6 +2068,21 @@ export async function initMxParser(options = {}) {
                         catch { /* Let the native facade classify invalid arguments. */ }
                     }
                     return wrap(call(() => native[first.export]([expression])), first.result);
+                }
+            });
+            continue;
+        }
+        if (first.static && first.owner === 'LaTeX' && first.name.startsWith('import')) {
+            Object.defineProperty(target, first.name, {
+                configurable: true, value: function (latex, ...definitions) {
+                    let source = null, nativeDefinitions = null;
+                    try {
+                        const container = definitions.length === 1 &&
+                            (definitions[0] === null || Array.isArray(definitions[0])) ? definitions[0] : definitions;
+                        nativeDefinitions = unwrap(container, first.parameters[1]);
+                        source = unwrap(latex, first.parameters[0]);
+                    } catch { /* Let the native facade classify invalid arguments. */ }
+                    return wrap(call(() => native[first.export]([source, nativeDefinitions])), first.result);
                 }
             });
             continue;

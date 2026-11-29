@@ -220,7 +220,7 @@ using System;
 
 namespace org.mariuszgromada.math.mxparser {
 
-/// <summary>Exports mXparser expressions as mathematical LaTeX fragments.</summary>
+/// <summary>Converts between mathematical LaTeX fragments and mXparser expressions or definitions.</summary>
 /// <remarks>Since 6.2.0.</remarks>
 public sealed class LaTeX {
     /// <summary>Exports an expression without math-mode delimiters.</summary>
@@ -254,6 +254,80 @@ public sealed class LaTeX {
         } catch (Exception) {
             return error("INVALID_MXPARSER_SOURCE", StringModel.getStringResources().LATEX_INVALID_MXPARSER_SOURCE, -1);
         }
+    }
+
+    /// <summary>Imports a scalar LaTeX formula with optional math-mode delimiters.</summary>
+    /// <param name="latex">The formula.</param>
+    /// <param name="definitions">Optional native elements referenced by the formula.</param>
+    /// <returns>A lexically valid expression or one diagnostic.</returns>
+    public static Result<Expression> importExpression(String latex, params PrimitiveElement[] definitions) {
+        try {
+            return new Result<Expression>(LaTeXUtils.Import.expression(latex, definitions), null);
+        } catch (LaTeXUtils.Import.Failure failure) {
+            return importError<Expression>(failure);
+        } catch (Exception) {
+            return invalidImport<Expression>();
+        }
+    }
+
+    /// <summary>Imports one argument, function or bracketed constant declaration.</summary>
+    /// <param name="latex">The declaration.</param>
+    /// <param name="definitions">Optional native elements referenced by the body.</param>
+    /// <returns>The declared element or one diagnostic.</returns>
+    public static Result<PrimitiveElement> importDefinition(String latex, params PrimitiveElement[] definitions) {
+        return importDefinition<PrimitiveElement>(latex, definitions);
+    }
+
+    /// <summary>Imports one free or dependent argument declaration.</summary>
+    /// <param name="latex">The declaration.</param>
+    /// <param name="definitions">Optional native elements referenced by the body.</param>
+    /// <returns>The declared argument or one diagnostic.</returns>
+    public static Result<Argument> importArgument(String latex, params PrimitiveElement[] definitions) {
+        return importDefinition<Argument>(latex, definitions);
+    }
+
+    /// <summary>Imports one function declaration.</summary>
+    /// <param name="latex">The declaration.</param>
+    /// <param name="definitions">Optional native elements referenced by the body.</param>
+    /// <returns>The declared function or one diagnostic.</returns>
+    public static Result<Function> importFunction(String latex, params PrimitiveElement[] definitions) {
+        return importDefinition<Function>(latex, definitions);
+    }
+
+    /// <summary>Imports one bracketed constant declaration.</summary>
+    /// <param name="latex">The declaration.</param>
+    /// <param name="definitions">Optional native elements.</param>
+    /// <returns>The declared constant or one diagnostic.</returns>
+    public static Result<Constant> importConstant(String latex, params PrimitiveElement[] definitions) {
+        return importDefinition<Constant>(latex, definitions);
+    }
+
+    private static Result<T> importDefinition<T>(String latex, PrimitiveElement[] definitions) where T : PrimitiveElement {
+        try {
+            return new Result<T>(LaTeXUtils.Import.definition<T>(latex, typeof(T), definitions), null);
+        } catch (LaTeXUtils.Import.Failure failure) {
+            return importError<T>(failure);
+        } catch (Exception) {
+            return invalidImport<T>();
+        }
+    }
+
+    private static Result<T> importError<T>(LaTeXUtils.Import.Failure failure) where T : PrimitiveElement {
+        StringResources resources = StringModel.getStringResources();
+        String message;
+        switch (failure.code) {
+            case LaTeXUtils.Import.Error.INVALID_ARGUMENT: message = resources.LATEX_INVALID_ARGUMENT; break;
+            case LaTeXUtils.Import.Error.UNSUPPORTED_NOTATION: message = resources.LATEX_UNSUPPORTED_NOTATION; break;
+            case LaTeXUtils.Import.Error.AMBIGUOUS_NOTATION: message = resources.LATEX_AMBIGUOUS_NOTATION; break;
+            case LaTeXUtils.Import.Error.RESOURCE_LIMIT: message = resources.LATEX_RESOURCE_LIMIT; break;
+            default: message = resources.LATEX_INVALID_SYNTAX; break;
+        }
+        return new Result<T>(null, new Diagnostic(failure.code.ToString(), message, failure.offset, failure.end, -1));
+    }
+
+    private static Result<T> invalidImport<T>() where T : PrimitiveElement {
+        return new Result<T>(null, new Diagnostic("INVALID_SYNTAX", StringModel.getStringResources().LATEX_INVALID_SYNTAX,
+                -1, -1, -1));
     }
 
     private static Result<String> error(String code, String message, int tokenIndex) {

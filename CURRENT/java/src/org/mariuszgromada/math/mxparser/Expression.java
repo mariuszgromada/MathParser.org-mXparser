@@ -8561,7 +8561,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @see Expression#getHelp(String)
 	 */
 	public List<KeyWord> getKeyWords(String query) {
-		initParserKeyWords();
+		return getKeyWords(query, mXparser.getBuiltinTokensConfig());
+	}
+
+	List<KeyWord> getKeyWords(String query, mXparser.BuiltinTokensConfig builtinTokens) {
+		initParserKeyWords(builtinTokens);
 		return ExpressionUtils.getKeyWords(query, keyWordsList);
 	}
 	/*

@@ -217,6 +217,20 @@
  */
 package org.mariuszgromada.math.mxparser;
 
+import java.util.Arrays;
+import org.mariuszgromada.math.mxparser.parsertokens.BinaryRelation;
+import org.mariuszgromada.math.mxparser.parsertokens.BitwiseOperator;
+import org.mariuszgromada.math.mxparser.parsertokens.BooleanOperator;
+import org.mariuszgromada.math.mxparser.parsertokens.CalculusOperator;
+import org.mariuszgromada.math.mxparser.parsertokens.ConstantValue;
+import org.mariuszgromada.math.mxparser.parsertokens.Function1Arg;
+import org.mariuszgromada.math.mxparser.parsertokens.Function2Arg;
+import org.mariuszgromada.math.mxparser.parsertokens.Function3Arg;
+import org.mariuszgromada.math.mxparser.parsertokens.FunctionVariadic;
+import org.mariuszgromada.math.mxparser.parsertokens.KeyWord;
+import org.mariuszgromada.math.mxparser.parsertokens.Operator;
+import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
+import org.mariuszgromada.math.mxparser.parsertokens.Unit;
 import org.mariuszgromada.math.mxparser.parsertokens.*;
 
 import java.util.ArrayDeque;
@@ -247,6 +261,7 @@ final class LaTeXUtils {
 	private static final Pattern FRACTION = Pattern.compile("[+-]?" + ParserSymbol.FRACTION);
 	private static final Map<Long, Rule> RULES = makeRules();
 	private static final Map<String, String> UNICODE_NAMES = makeUnicodeNames();
+	private static final Map<String, String> GREEK_SYMBOLS = invertUnicodeNames();
 
 	/** @version        6.2.0 */
 	private enum Style {
@@ -1728,5 +1743,1284 @@ final class LaTeXUtils {
 		if (t.tokenTypeId == BitwiseOperator.TYPE_ID)
 			return id == BitwiseOperator.COMPL_ID ? Binding.BIT_COMPLEMENT : Binding.BIT_BINARY;
 		throw error(index, "unknown operator");
+	}
+
+	private static Map<String, String> invertUnicodeNames() {
+		Map<String, String> commands = new HashMap<>();
+		for (Map.Entry<String, String> entry : UNICODE_NAMES.entrySet()) {
+			String command = entry.getValue();
+			if (command.startsWith("\\") && command.indexOf('{') < 0) commands.put(command, entry.getKey());
+		}
+		return Collections.unmodifiableMap(commands);
+	}
+
+	private static String greekSymbol(String token) {
+		return GREEK_SYMBOLS.get(token);
+	}
+
+	/** LaTeX input grammar and its native expression emitter. */
+	static final class Import {
+	    private static final int MAX_INPUT = 1_000_000;
+	    private static final int MAX_NODES = 100_000;
+	    private static final int MAX_DEPTH = 128;
+	    private static final int MAX_BODY = 4_000_000;
+	    private static final int MAX_BODY_DEPTH = 256;
+	    private static final int MAX_BODY_TOKENS = 100_000;
+	    private static final Pattern UNICODE_NAME = Pattern.compile(ParserSymbol.UNICODE_NAME_REG_EXP);
+	    private static final String LP = ParserSymbol.LEFT_PARENTHESES_STR;
+	    private static final String RP = ParserSymbol.RIGHT_PARENTHESES_STR;
+	    private static final String COMMA = ParserSymbol.COMMA_STR;
+
+	    enum Error { INVALID_ARGUMENT, INVALID_SYNTAX, UNSUPPORTED_NOTATION, AMBIGUOUS_NOTATION, RESOURCE_LIMIT }
+
+	    static final class Failure extends RuntimeException {
+	        private static final long serialVersionUID = 1L;
+	        final Error code;
+	        final int offset;
+	        final int end;
+
+	        Failure(Error code, int offset, int end) {
+	            super(null, null, false, false);
+	            this.code = code;
+	            this.offset = offset;
+	            this.end = end;
+	        }
+	    }
+
+	    static Expression expression(String latex, PrimitiveElement[] definitions) {
+	        Parser parser = input(latex, definitions);
+	        Node root = parser.formula();
+	        Expression expression = checked(new Expression(emit(root, parser.spellings)), root);
+	        expression.addDefinitions(nonNull(definitions, Collections.emptySet()));
+	        return expression;
+	    }
+
+	    static <T extends PrimitiveElement> T definition(String latex, Class<T> expected, PrimitiveElement[] definitions) {
+	        Parser parser = input(latex, definitions);
+	        Declaration declaration = parser.declaration();
+	        Node root = declaration.body;
+	        Class<? extends PrimitiveElement> kind = declaration.parameters != null ? Function.class
+	                : declaration.bracketed ? Constant.class : Argument.class;
+	        if (expected != PrimitiveElement.class && expected != kind)
+	            throw new Failure(Error.INVALID_SYNTAX, declaration.start, declaration.headerEnd);
+	        if (kind == Constant.class && !validName(declaration.name.substring(1, declaration.name.length() - 1)))
+	            throw new Failure(Error.INVALID_SYNTAX, declaration.start, declaration.headerEnd);
+	        if (kind == Function.class) parser.spellings.function(declaration.name, declaration.parameters);
+	        String text = emit(root, parser.spellings);
+	        PrimitiveElement result;
+	        if (kind == Function.class) {
+	            Function function = declaration.variadic
+	                    ? new Function(declaration.name + LP + "..." + RP + BinaryRelation.EQ_STR + "0")
+	                    : new Function(declaration.name, text, declaration.parameters);
+	            Expression body = function.functionExpression;
+	            body.setExpressionString(text);
+	            checked(body, root);
+	            function.addDefinitions(nonNull(definitions, new HashSet<>(Arrays.asList(declaration.parameters))));
+	            result = function;
+	        } else if (literal(root)) {
+	            checked(new Expression(text), root);
+	            double value = root.text.equals(ConstantValue.NAN_STR) ? Double.NaN : Double.parseDouble(text);
+	            if (kind == Constant.class) result = new Constant(declaration.name, value);
+	            else result = new Argument(declaration.name, value);
+	        } else {
+	            if (kind == Constant.class) throw new Failure(Error.INVALID_SYNTAX, root.start, root.end);
+	            Argument argument = new Argument(declaration.name, text);
+	            checked(argument.argumentExpression, root);
+	            argument.addDefinitions(nonNull(definitions, Collections.emptySet()));
+	            result = argument;
+	        }
+	        return expected.cast(result);
+	    }
+
+	    private static Parser input(String latex, PrimitiveElement[] definitions) {
+	        if (latex == null || definitions == null) throw new Failure(Error.INVALID_ARGUMENT, -1, -1);
+	        if (latex.length() > MAX_INPUT) throw new Failure(Error.RESOURCE_LIMIT, MAX_INPUT, latex.length());
+	        return new Parser(latex, definitions);
+	    }
+
+	    private static PrimitiveElement[] nonNull(PrimitiveElement[] definitions, Set<String> formals) {
+	        List<PrimitiveElement> elements = new ArrayList<>();
+	        for (PrimitiveElement element : definitions)
+	            if (element != null && (!(element instanceof Argument) || !formals.contains(((Argument) element).getArgumentName())))
+	                elements.add(element);
+	        return elements.toArray(new PrimitiveElement[0]);
+	    }
+
+	    private static Expression checked(Expression expression, Node root) {
+	        expression.disableImpliedMultiplicationMode();
+	        expression.disableAttemptToFixExpStrMode();
+	        if (!expression.checkLexSyntax()) throw new Failure(Error.INVALID_SYNTAX, root.start, root.end);
+	        return expression;
+	    }
+
+	    private static boolean literal(Node root) {
+	        return root.kind == Kind.NUMBER || (root.kind == Kind.ATOM || root.kind == Kind.BRACKET) && root.text.equals(ConstantValue.NAN_STR)
+	                || root.kind == Kind.PREFIX && root.binding == SIGN && root.children[0].kind == Kind.NUMBER;
+	    }
+
+	    private enum Kind { NUMBER, SYMBOL, UPRIGHT, BRACKET, ATOM, CALL, USER_CALL, PREFIX, POSTFIX, BINARY }
+
+	    private static final int BIT = 9, LOGIC = 10, RELATION = 20, NOT = 21, SUM = 30, PRODUCT = 40,
+	            SIGN = 50, POWER = 60, POSTFIX = 70, ATOM = 80;
+	    private static final int NORMAL = 0, COMPACT = 1, DIFFERENTIAL = 2, DECLARATION = 4;
+
+	    private static final class Node {
+	        final Kind kind;
+	        final String text;
+	        final int binding;
+	        final int start;
+	        final int end;
+	        final Node[] children;
+
+	        Node(Kind kind, String text, int binding, int start, int end, Node... children) {
+	            this.kind = kind;
+	            this.text = text;
+	            this.binding = binding;
+	            this.start = start;
+	            this.end = end;
+	            this.children = children;
+	        }
+	    }
+
+	    private static final class Declaration {
+	        final String name;
+	        final boolean bracketed;
+	        final boolean variadic;
+	        final String[] parameters;
+	        final Node body;
+	        final int start;
+	        final int headerEnd;
+
+	        Declaration(String name, boolean bracketed, boolean variadic, String[] parameters, Node body, int start, int headerEnd) {
+	            this.name = name;
+	            this.bracketed = bracketed;
+	            this.variadic = variadic;
+	            this.parameters = parameters;
+	            this.body = body;
+	            this.start = start;
+	            this.headerEnd = headerEnd;
+	        }
+	    }
+
+	    private static final class DefaultSpellings {
+	        static final Map<String, KeyWord> BY_NAME = byName(ExpressionUtils.getBaseKeyWordsList(false, true, true));
+	    }
+
+	    private static Map<String, KeyWord> byName(List<KeyWord> keywords) {
+	        Map<String, KeyWord> entries = new HashMap<>();
+	        for (KeyWord keyword : keywords) entries.putIfAbsent(keyword.wordString, keyword);
+	        return entries;
+	    }
+
+	    private static final class Spellings {
+	        final mXparser.BuiltinTokensConfig config = mXparser.getBuiltinTokensConfig();
+	        final Set<String> shadowed = config.overrideBuiltinTokens ? new HashSet<>() : Collections.emptySet();
+	        boolean udf;
+	        List<KeyWord> active;
+	        Map<String, KeyWord> activeByName;
+
+	        Spellings(PrimitiveElement[] definitions) {
+	            if (!config.overrideBuiltinTokens) return;
+	            for (PrimitiveElement element : definitions) {
+	                if (element instanceof Argument) shadowed.add(((Argument) element).getArgumentName());
+	                else if (element instanceof Function) shadowed.add(((Function) element).getFunctionName());
+	                else if (element instanceof Constant) shadowed.add(((Constant) element).getConstantName());
+	            }
+	        }
+
+	        void function(String name, String[] parameters) {
+	            udf = true;
+	            active = null;
+	            activeByName = null;
+	            if (config.overrideBuiltinTokens) {
+	                shadowed.add(name);
+	                Collections.addAll(shadowed, parameters);
+	            }
+	        }
+
+	        void load() {
+	            if (active != null) return;
+	            Expression dictionary = new Expression("");
+	            dictionary.UDFExpression = udf;
+	            active = dictionary.getKeyWords(StringInvariant.EMPTY, config);
+	            activeByName = byName(active);
+	        }
+
+	        boolean known(String name) {
+	            if (DefaultSpellings.BY_NAME.containsKey(name)) return true;
+	            if (!config.hasTokenChanges()) return false;
+	            load();
+	            return activeByName.containsKey(name);
+	        }
+
+	        String resolve(Node node) {
+	            String name = node.text;
+	            boolean shadow = shadowed.contains(name);
+	            if (!shadow && !config.hasTokenChanges()) return name;
+	            KeyWord original = DefaultSpellings.BY_NAME.get(name);
+	            if (original == null) return name;
+	            load();
+	            KeyWord exact = activeByName.get(name);
+	            if (!shadow && sameKey(exact, original)) return name;
+	            for (KeyWord keyword : active)
+	                if (sameKey(keyword, original) && !shadowed.contains(keyword.wordString)) return keyword.wordString;
+	            throw new Failure(Error.INVALID_SYNTAX, node.start, node.end);
+	        }
+
+	        private boolean sameKey(KeyWord a, KeyWord b) {
+	            return a != null && a.wordTypeId == b.wordTypeId && a.wordId == b.wordId;
+	        }
+	    }
+
+	    private static final class Op {
+	        final String spelling;
+	        final int binding;
+
+	        Op(String spelling, int binding) {
+	            this.spelling = spelling;
+	            this.binding = binding;
+	        }
+	    }
+
+	    private static final Map<String, Op> OPERATORS = operators();
+	    private static final Op IMPLICIT = new Op(Operator.MULTIPLY_STR, PRODUCT);
+
+	    private static Map<String, Op> operators() {
+	        Map<String, Op> map = new HashMap<>();
+	        map.put("+", new Op(Operator.PLUS_STR, SUM));
+	        map.put("-", new Op(Operator.MINUS_STR, SUM));
+	        map.put("*", new Op(Operator.MULTIPLY_STR, PRODUCT));
+	        map.put("/", new Op(Operator.DIVIDE_STR, PRODUCT));
+	        map.put("\\cdot", new Op(Operator.MULTIPLY_STR, PRODUCT));
+	        map.put("\\times", new Op(Operator.MULTIPLY_STR, PRODUCT));
+	        map.put("=", new Op(BinaryRelation.EQ_STR, RELATION));
+	        map.put("<", new Op(BinaryRelation.LT_STR, RELATION));
+	        map.put(">", new Op(BinaryRelation.GT_STR, RELATION));
+	        map.put("\\ne", new Op(BinaryRelation.NEQ_STR, RELATION));
+	        map.put("\\neq", map.get("\\ne"));
+	        map.put("\\le", new Op(BinaryRelation.LEQ_STR, RELATION));
+	        map.put("\\leq", map.get("\\le"));
+	        map.put("\\ge", new Op(BinaryRelation.GEQ_STR, RELATION));
+	        map.put("\\geq", map.get("\\ge"));
+	        map.put("\\land", new Op(BooleanOperator.AND_STR, LOGIC + 2));
+	        map.put("\\wedge", map.get("\\land"));
+	        map.put("\\lor", new Op(BooleanOperator.OR_STR, LOGIC + 1));
+	        map.put("\\vee", map.get("\\lor"));
+	        map.put("\\uparrow", new Op(BooleanOperator.NAND_STR, LOGIC + 2));
+	        map.put("\\downarrow", new Op(BooleanOperator.NOR_STR, LOGIC + 1));
+	        map.put("\\oplus", new Op(BooleanOperator.XOR_STR, LOGIC + 1));
+	        map.put("\\Rightarrow", new Op(BooleanOperator.IMP_STR, LOGIC));
+	        map.put("\\Leftarrow", new Op(BooleanOperator.CIMP_STR, LOGIC));
+	        map.put("\\nRightarrow", new Op(BooleanOperator.NIMP_STR, LOGIC));
+	        map.put("\\nLeftarrow", new Op(BooleanOperator.CNIMP_STR, LOGIC));
+	        map.put("\\Leftrightarrow", new Op(BooleanOperator.EQV_STR, LOGIC));
+	        return Collections.unmodifiableMap(map);
+	    }
+
+	    private static final class Piece {
+	        final Node node;
+	        final String text;
+	        final boolean grouped;
+	        final int depth;
+
+	        Piece(Node node, String text, boolean grouped, int depth) {
+	            this.node = node;
+	            this.text = text;
+	            this.grouped = grouped;
+	            this.depth = depth;
+	        }
+	    }
+
+	    private static void emitText(ArrayDeque<Piece> stack, String text) {
+	        stack.push(new Piece(null, text, false, 0));
+	    }
+
+	    private static boolean groupChild(Node parent, Node child, int index) {
+	        if (parent.kind == Kind.CALL) return false;
+	        if (parent.kind == Kind.PREFIX && parent.binding == SIGN && child.binding == POWER) return true;
+	        if (parent.kind == Kind.PREFIX && (parent.text.equals(BooleanOperator.NEG_STR)
+	                || parent.text.equals(BitwiseOperator.COMPL_STR)) && child.binding < ATOM) return true;
+	        if (parent.kind == Kind.POSTFIX && child.binding == POSTFIX) return true;
+	        if (parent.kind == Kind.BINARY && (parent.binding == RELATION || parent.binding == POWER)
+	                && child.kind == Kind.POSTFIX) return true;
+	        if (parent.kind == Kind.BINARY && parent.binding < RELATION && child.binding == RELATION) return true;
+	        return child.binding < parent.binding || child.binding == parent.binding
+	                && (parent.kind != Kind.BINARY || index == 1 || parent.binding == POWER
+	                || parent.binding <= RELATION && !parent.text.equals(child.text));
+	    }
+
+	    private static String emit(Node root, Spellings spellings) {
+	        StringBuilder body = new StringBuilder();
+	        ArrayDeque<Piece> stack = new ArrayDeque<>();
+	        stack.push(new Piece(root, null, false, 0));
+	        int tokens = 0;
+	        while (!stack.isEmpty()) {
+	            Piece piece = stack.pop();
+	            if (piece.node == null) {
+	                tokens++;
+	                if (tokens > MAX_BODY_TOKENS || piece.text.length() > MAX_BODY - body.length())
+	                    throw new Failure(Error.RESOURCE_LIMIT, root.start, root.end);
+	                body.append(piece.text);
+	                continue;
+	            }
+	            Node node = piece.node;
+	            boolean call = node.kind == Kind.CALL || node.kind == Kind.USER_CALL;
+	            int depth = piece.depth + (piece.grouped ? 1 : 0) + (call ? 1 : 0);
+	            if (depth > MAX_BODY_DEPTH) throw new Failure(Error.RESOURCE_LIMIT, node.start, node.end);
+	            if (piece.grouped) emitText(stack, RP);
+	            switch (node.kind) {
+	                case CALL:
+	                case USER_CALL:
+	                    emitText(stack, RP);
+	                    for (int i = node.children.length - 1; i >= 0; i--) {
+	                        stack.push(new Piece(node.children[i], null, false, depth));
+	                        if (i > 0) emitText(stack, COMMA);
+	                    }
+	                    emitText(stack, LP);
+	                    emitText(stack, spellings == null || node.kind == Kind.USER_CALL ? node.text : spellings.resolve(node));
+	                    break;
+	                case BINARY:
+	                    stack.push(new Piece(node.children[1], null, groupChild(node, node.children[1], 1), depth));
+	                    emitText(stack, node.text);
+	                    stack.push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    break;
+	                case PREFIX:
+	                    stack.push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    emitText(stack, node.text);
+	                    break;
+	                case POSTFIX:
+	                    emitText(stack, node.text);
+	                    stack.push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    break;
+	                case ATOM:
+	                    emitText(stack, spellings == null ? node.text : spellings.resolve(node));
+	                    break;
+	                default:
+	                    emitText(stack, node.text);
+	            }
+	            if (piece.grouped) emitText(stack, LP);
+	        }
+	        return body.toString();
+	    }
+
+	    private static final class Parser {
+	        final String source;
+	        final Spellings spellings;
+	        final int start;
+	        final int limit;
+	        int position;
+	        int nodes;
+	        int depth;
+	        int plainRunEnd;
+
+	        Parser(String source, PrimitiveElement[] definitions) {
+	            this.source = source;
+	            spellings = new Spellings(definitions);
+	            int begin = 0, end = source.length();
+	            while (begin < end && space(source.charAt(begin))) begin++;
+	            while (end > begin && space(source.charAt(end - 1))) end--;
+	            String open = "", close = "";
+	            if (source.startsWith("$$", begin)) { open = "$$"; close = "$$"; }
+	            else if (source.startsWith("$", begin)) { open = "$"; close = "$"; }
+	            else if (source.startsWith("\\(", begin)) { open = "\\("; close = "\\)"; }
+	            else if (source.startsWith("\\[", begin)) { open = "\\["; close = "\\]"; }
+	            if (!open.isEmpty()) {
+	                if (end - begin < open.length() + close.length() || !source.startsWith(close, end - close.length()))
+	                    throw new Failure(Error.INVALID_SYNTAX, end, end);
+	                begin += open.length();
+	                end -= close.length();
+	            }
+	            start = begin;
+	            limit = end;
+	            position = begin;
+	        }
+
+	        Node formula() {
+	            Node value = binary(LOGIC, NORMAL);
+	            if (!peek().isEmpty()) throw failure(Error.INVALID_SYNTAX);
+	            return value;
+	        }
+
+	        Declaration declaration() {
+	            String first = peek();
+	            int begin = position;
+	            boolean bracketed = first.equals("[");
+	            String name = bracketed ? bracket().text : declarationName();
+	            String[] parameters = null;
+	            boolean variadic = false;
+	            if (!bracketed && take("(")) {
+	                List<String> names = new ArrayList<>();
+	                if (take("\\ldots") || take("\\dots") || take("…")) variadic = true;
+	                else if (source.startsWith("...", position)) { position += 3; variadic = true; }
+	                if (!variadic && !peek().equals(")")) {
+	                    do {
+	                        if (names.size() >= MAX_NODES) throw failure(Error.RESOURCE_LIMIT);
+	                        names.add(declarationName());
+	                    } while (take(","));
+	                }
+	                need(")");
+	                parameters = names.toArray(new String[0]);
+	            }
+	            int headerEnd = position;
+	            need("=");
+	            Node body = binary(LOGIC, DECLARATION);
+	            if (!peek().isEmpty()) throw failure(Error.INVALID_SYNTAX);
+	            return new Declaration(name, bracketed, variadic, parameters, body, begin, headerEnd);
+	        }
+
+	        String declarationName() {
+	            String first = peek();
+	            int begin = position;
+	            String name;
+	            if (take("\\mathit") || take("\\mathrm") || take("\\operatorname")) name = fontName(false);
+	            else if (first.startsWith("\\")) {
+	                position += first.length();
+	                name = greek(first);
+	                if (name == null || first.equals("\\pi")) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            } else {
+	                if (position >= limit || !nameStart(source.charAt(position))) throw failure(Error.INVALID_SYNTAX);
+	                position++;
+	                if (asciiNameStart(source.charAt(begin))) {
+	                    while (position < limit && (asciiLetter(source.charAt(position)) || digit(source.charAt(position)))) position++;
+	                }
+	                name = source.substring(begin, position);
+	            }
+	            if (take("_")) name = indexedName(name, subscriptName(), begin);
+	            if (!validName(name)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            return name;
+	        }
+
+	        Node binary(int minimum, int mode) {
+	            Node left = unary(mode);
+	            while (true) {
+	                String token = peek();
+	                boolean implicit = !OPERATORS.containsKey(token);
+	                Op operator = implicit ? IMPLICIT : OPERATORS.get(token);
+	                if (operator.binding < minimum || (mode & COMPACT) != 0 && !implicit || (mode & DECLARATION) != 0 && token.equals("=")) return left;
+	                if (implicit) {
+	                    if (!atomStart(token, mode)) return left;
+	                    if (left.kind == Kind.NUMBER && left.end < position && numberStart(token)
+	                            && space(source.charAt(position - 1)) && !closedGroup(left.end, position))
+	                        throw failure(Error.INVALID_SYNTAX);
+	                } else position += token.length();
+	                Node right = binary(operator.binding + 1, mode);
+	                if (operator.binding == RELATION) left = relations(left, operator, right, mode);
+	                else left = operator(operator, left, right);
+	            }
+	        }
+
+	        boolean closedGroup(int from, int to) {
+	            for (int i = from; i < to; i++) {
+	                char c = source.charAt(i);
+	                if (c == ')' || c == '}' || c == ']') return true;
+	            }
+	            return false;
+	        }
+
+	        Node relations(Node left, Op operator, Node right, int mode) {
+	            Node result = operator(operator, left, right);
+	            while (true) {
+	                String token = peek();
+	                Op next = OPERATORS.get(token);
+	                if (next == null || next.binding != RELATION || (mode & DECLARATION) != 0 && token.equals("=")) return result;
+	                if (equality(operator) || equality(next)) throw failure(Error.INVALID_SYNTAX);
+	                position += token.length();
+	                Node end = binary(RELATION + 1, mode);
+	                result = operator(new Op(BooleanOperator.AND_STR, LOGIC + 2), result, operator(next, right, end));
+	                operator = next;
+	                right = end;
+	            }
+	        }
+
+	        boolean equality(Op op) {
+	            return op.spelling.equals(BinaryRelation.EQ_STR) || op.spelling.equals(BinaryRelation.NEQ_STR);
+	        }
+
+	        Node unary(int mode) {
+	            String token = peek();
+	            int begin = position;
+	            if (token.equals("+") || token.equals("-") || token.equals("\\neg") || token.equals("\\lnot")) {
+	                position += token.length();
+	                enter();
+	                boolean logical = token.length() > 1;
+	                Node operand = logical ? binary(RELATION + 1, mode) : unary(mode);
+	                depth--;
+	                String operator = logical ? BooleanOperator.NEG_STR : OPERATORS.get(token).spelling;
+	                return node(Kind.PREFIX, operator, logical ? NOT : SIGN, begin, operand.end, operand);
+	            }
+	            return postfix(atom(mode));
+	        }
+
+	        Node postfix(Node value) {
+	            boolean superscript = false, postfix = false;
+	            while (true) {
+	                String token = peek();
+	                if (token.equals("^")) {
+	                    if (superscript) throw failure(Error.INVALID_SYNTAX);
+	                    position++;
+	                    String angular = angularScript();
+	                    if (angular != null) {
+	                        Node unit = node(Kind.ATOM, angular, ATOM, position, position);
+	                        value = operator(IMPLICIT, value, unit);
+	                    } else {
+	                        Node exponent = script();
+	                        if (isName(value) && callStarts()) throw failure(Error.AMBIGUOUS_NOTATION);
+	                        value = operator(new Op(Operator.POWER_STR, POWER), value, exponent);
+	                    }
+	                    superscript = true;
+	                    postfix = false;
+	                } else if (token.equals("!") || token.equals("\\%")) {
+	                    if (postfix) throw failure(Error.INVALID_SYNTAX);
+	                    position += token.length();
+	                    value = node(Kind.POSTFIX, token.equals("!") ? Operator.FACT_STR : Operator.PERC_STR,
+	                            POSTFIX, value.start, position, value);
+	                    postfix = true;
+	                } else return value;
+	            }
+	        }
+
+	        Node script() {
+	            argumentSpace();
+	            if (position < limit && source.charAt(position) == '{') return group("{", "}", false);
+	            int at = position;
+	            if (position < limit && digit(source.charAt(position))) {
+	                position++;
+	                return node(Kind.NUMBER, source.substring(at, position), ATOM, at, position);
+	            }
+	            if (position < limit && nameStart(source.charAt(position))) {
+	                position++;
+	                return node(Kind.SYMBOL, source.substring(at, position), ATOM, at, position);
+	            }
+	            String token = control(position);
+	            if (token.equals("\\pi") || token.equals("\\hbar") || greek(token) != null) return atom(NORMAL);
+	            throw failure(Error.INVALID_SYNTAX);
+	        }
+
+	        String angularScript() {
+	            int restore = position;
+	            boolean braced = take("{");
+	            String token = peek();
+	            String unit = token.equals("\\circ") ? Unit.DEGREE_ARC_STR : token.equals("\\prime") ? Unit.MINUTE_ARC_STR : null;
+	            if (unit != null) {
+	                position += token.length();
+	                if (unit.equals(Unit.MINUTE_ARC_STR) && take("\\prime")) unit = Unit.SECOND_ARC_STR;
+	                if (!braced || take("}")) return unit;
+	            }
+	            position = restore;
+	            return null;
+	        }
+
+	        Node group(String begin, String end, boolean scalable) {
+	            need(begin);
+	            enter();
+	            Node value = binary(LOGIC, NORMAL);
+	            if (scalable) need("\\right");
+	            need(end);
+	            depth--;
+	            return value;
+	        }
+
+	        Node requiredGroup() {
+	            argumentSpace();
+	            if (position >= limit || source.charAt(position) != '{') throw failure(Error.INVALID_SYNTAX);
+	            return group("{", "}", false);
+	        }
+
+	        Node operator(Op op, Node left, Node right) {
+	            return node(Kind.BINARY, op.spelling, op.binding, left.start, right.end, left, right);
+	        }
+
+	        Node call(String nativeName, int begin, Node... arguments) {
+	            return node(Kind.CALL, nativeName, ATOM, begin, position, arguments);
+	        }
+
+	        Node node(Kind kind, String name, int binding, int begin, int end, Node... children) {
+	            if (++nodes > MAX_NODES) throw failure(Error.RESOURCE_LIMIT);
+	            return new Node(kind, name, binding, begin, end, children);
+	        }
+
+	        void enter() {
+	            if (depth >= MAX_DEPTH) throw failure(Error.RESOURCE_LIMIT);
+	            depth++;
+	        }
+
+	        boolean callStarts() {
+	            String token = peek();
+	            if (token.equals("(")) return true;
+	            if (!token.equals("\\left")) return false;
+	            int next = position + token.length();
+	            while (next < limit && space(source.charAt(next))) next++;
+	            return next < limit && source.charAt(next) == '(';
+	        }
+
+	        Node[] arguments() {
+	            boolean scalable = take("\\left");
+	            need("(");
+	            enter();
+	            List<Node> result = new ArrayList<>();
+	            if (!peek().equals(")") && !peek().equals("\\right")) {
+	                do { result.add(binary(LOGIC, NORMAL)); } while (take(","));
+	            }
+	            if (scalable) need("\\right");
+	            need(")");
+	            depth--;
+	            return result.toArray(new Node[0]);
+	        }
+
+	        boolean isName(Node node) {
+	            return node.kind == Kind.SYMBOL || node.kind == Kind.UPRIGHT;
+	        }
+
+	        String peek() {
+	            gap();
+	            if (position == limit) return "";
+	            if (source.charAt(position) == '\\') return control(position);
+	            return source.substring(position, position + 1);
+	        }
+
+	        boolean take(String token) {
+	            if (!peek().equals(token)) return false;
+	            position += token.length();
+	            return true;
+	        }
+
+	        void need(String token) {
+	            if (!take(token)) throw failure(Error.INVALID_SYNTAX);
+	        }
+
+	        void gap() {
+	            argumentSpace();
+	            while (position < limit && source.charAt(position) == '\\') {
+	                String token = control(position);
+	                if (!token.equals("\\,") && !token.equals("\\;") && !token.equals("\\:") && !token.equals("\\!")
+	                        && !token.equals("\\ ") && !token.equals("\\quad") && !token.equals("\\qquad")) return;
+	                position += token.length();
+	                argumentSpace();
+	            }
+	        }
+
+	        void argumentSpace() {
+	            while (position < limit && space(source.charAt(position))) position++;
+	        }
+
+	        String control(int at) {
+	            if (at >= limit || source.charAt(at) != '\\') return "";
+	            int end = at + 1;
+	            if (end < limit && asciiLetter(source.charAt(end))) {
+	                do { end++; } while (end < limit && asciiLetter(source.charAt(end)));
+	            } else if (end < limit) end++;
+	            return source.substring(at, end);
+	        }
+
+	        Failure failure(Error code) {
+	            int at = position;
+	            int end = at;
+	            if (at < limit) {
+	                char c = source.charAt(at);
+	                if (c == '\\') end += control(at).length();
+	                else if (at + 1 < limit && Character.isSurrogatePair(c, source.charAt(at + 1))) end += 2;
+	                else end++;
+	            }
+	            return new Failure(code, at, end);
+	        }
+
+	        String closingBar = "";
+
+	        boolean atomStart(String token, int mode) {
+	                if ((mode & DIFFERENTIAL) != 0 && differentialStarts()) return false;
+	            if (token.isEmpty() || token.equals(closingBar)) return false;
+	            if (numberStart(token) || token.equals("(") || token.equals("{") || token.equals("[") || token.equals("|")
+	                    || token.length() == 1 && nameStart(token.charAt(0))) return true;
+	            return token.startsWith("\\") && !token.equals("\\right") && !token.equals("\\end")
+	                    && !token.equals("\\rfloor") && !token.equals("\\rceil") && !token.equals("\\rvert")
+	                    && !token.equals("\\)") && !token.equals("\\]") && !token.equals("\\\\");
+	        }
+
+	        Node atom(int mode) {
+	            String token = peek();
+	            int begin = position;
+	            if (numberStart(token)) return number();
+	            if (token.equals("(")) return group("(", ")", false);
+	            if (token.equals("[")) return bracket();
+	            if (token.equals("{")) {
+	                int restore = position;
+	                position++;
+	                if (take("}") && take("^")) {
+	                    String angular = angularScript();
+	                    if (angular == null) throw failure(Error.INVALID_SYNTAX);
+	                    return node(Kind.ATOM, angular, ATOM, begin, position);
+	                }
+	                position = restore;
+	                return group("{", "}", false);
+	            }
+	            if (token.equals("|")) return fenced("|", "|", Function1Arg.ABS_STR, false, begin);
+	            if (token.length() == 1 && nameStart(token.charAt(0))) return bareName();
+	            if (!token.startsWith("\\") || token.equals("\\")) throw failure(Error.INVALID_SYNTAX);
+	            position += token.length();
+	            switch (token) {
+	                case "\\mathit":
+	                case "\\mathrm":
+	                    return styledName(token.equals("\\mathrm"), begin);
+	                case "\\operatorname":
+	                    return namedCall(begin, mode);
+	                case "\\frac":
+	                case "\\dfrac":
+	                case "\\tfrac":
+	                    return fraction(begin);
+	                case "\\sqrt":
+	                    Node degree = peek().equals("[") ? group("[", "]", false) : null;
+	                    Node radicand = requiredGroup();
+	                    return degree == null ? call(Function1Arg.SQRT_STR, begin, radicand)
+	                            : call(Function2Arg.ROOT_STR, begin, degree, radicand);
+	                case "\\binom":
+	                    return call(Function2Arg.BINOM_COEFF_STR, begin, requiredGroup(), requiredGroup());
+	                case "\\log":
+	                    return logarithm(begin, mode);
+	                case "\\left":
+	                    return scalable(begin);
+	                case "\\lfloor":
+	                    position = begin;
+	                    return fenced("\\lfloor", "\\rfloor", Function1Arg.FLOOR_STR, false, begin);
+	                case "\\lceil":
+	                    position = begin;
+	                    return fenced("\\lceil", "\\rceil", Function1Arg.CEIL_STR, false, begin);
+	                case "\\lvert":
+	                    position = begin;
+	                    return fenced("\\lvert", "\\rvert", Function1Arg.ABS_STR, false, begin);
+	                case "\\pi":
+	                    return node(Kind.ATOM, ConstantValue.PI_STR, ATOM, begin, position);
+	                case "\\hbar":
+	                    return node(Kind.ATOM, ConstantValue.PLANCK_CONSTANT_REDUCED_STR, ATOM, begin, position);
+	                case "\\sum":
+	                case "\\prod":
+	                    return range(token.equals("\\sum") ? CalculusOperator.SUM_STR : CalculusOperator.PROD_STR, begin, mode);
+	                case "\\int":
+	                    return integral(begin, mode);
+	                case "\\begin":
+	                    return cases(begin);
+	                case "\\_":
+	                    return namedNode("_", false, begin);
+	                default:
+	                    Head head = HEADS.get(token.substring(1));
+	                    if (head != null) return application(head, begin, mode);
+	                    String symbol = greek(token);
+	                    if (symbol != null) return namedNode(symbol, false, begin);
+	                    if (token.equals("\\right") || token.equals("\\end") || token.equals("\\(") || token.equals("\\[")
+	                            || token.equals("\\)") || token.equals("\\]")
+	                            || token.equals("\\\\") || token.equals("\\rfloor") || token.equals("\\rceil") || token.equals("\\rvert"))
+	                        throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	                    throw new Failure(Error.UNSUPPORTED_NOTATION, begin, position);
+	            }
+	        }
+
+	        Node number() {
+	            int begin = position;
+	            while (position < limit && digit(source.charAt(position))) position++;
+	            if (position < limit && source.charAt(position) == '.') {
+	                position++;
+	                int fraction = position;
+	                while (position < limit && digit(source.charAt(position))) position++;
+	                if (fraction == position) throw failure(Error.INVALID_SYNTAX);
+	            }
+	            return node(Kind.NUMBER, source.substring(begin, position), ATOM, begin, position);
+	        }
+
+	        Node bareName() {
+	            int begin = position++;
+	            int single = position;
+	            if (begin >= plainRunEnd && asciiLetter(source.charAt(begin))) {
+	                while (position < limit && (asciiLetter(source.charAt(position)) || digit(source.charAt(position)))) position++;
+	                int end = position;
+	                if (callStarts()) position = end;
+	                else {
+	                    plainRunEnd = end;
+	                    position = single;
+	                }
+	            }
+	            return namedNode(source.substring(begin, position), false, begin);
+	        }
+
+	        Node styledName(boolean upright, int begin) {
+	            String name = fontName(false);
+	            if (upright) {
+	                if (name.equals("true")) return node(Kind.ATOM, ConstantValue.TRUE_STR, ATOM, begin, position);
+	                if (name.equals("false")) return node(Kind.ATOM, ConstantValue.FALSE_STR, ATOM, begin, position);
+	                if (name.equals("NaN")) return node(Kind.ATOM, ConstantValue.NAN_STR, ATOM, begin, position);
+	                if (name.equals("e")) return node(Kind.ATOM, ConstantValue.EULER_STR, ATOM, begin, position);
+	                String unit = compoundUnit(name);
+	                if (unit != null) return node(Kind.ATOM, unit, ATOM, begin, position);
+	            }
+	            return namedNode(name, upright, begin);
+	        }
+
+	        Node namedNode(String name, boolean upright, int begin) {
+	            if (take("_")) {
+	                String index = subscriptName();
+	                if (name.equals("n") && index.equals("args"))
+	                    return node(Kind.ATOM, ConstantValue.NPAR_STR, ATOM, begin, position);
+	                name = indexedName(name, index, begin);
+	            }
+	            if (!validName(name)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            if (callStarts()) {
+	                Node[] args = arguments();
+	                return node(Kind.USER_CALL, name, ATOM, begin, position, args);
+	            }
+	            return node(upright ? Kind.UPRIGHT : Kind.SYMBOL, name, ATOM, begin, position);
+	        }
+
+	        String indexedName(String name, String index, int begin) {
+	            String full = name + "_" + index;
+	            if (!validName(full)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            return full;
+	        }
+
+	        String subscriptName() {
+	            argumentSpace();
+	            if (position == limit) throw failure(Error.INVALID_SYNTAX);
+	            if (source.charAt(position) == '{') return fontName(false);
+	            char c = source.charAt(position);
+	            if (!namePart(c)) throw failure(Error.INVALID_SYNTAX);
+	            position++;
+	            return String.valueOf(c);
+	        }
+
+	        String fontName(boolean punctuation) {
+	            argumentSpace();
+	            if (position == limit) throw failure(Error.INVALID_SYNTAX);
+	            if (source.charAt(position) != '{') {
+	                if (source.startsWith("\\_", position)) { position += 2; return "_"; }
+	                char c = source.charAt(position);
+	                if (!namePart(c) && !unicodeName(c)) throw failure(Error.INVALID_SYNTAX);
+	                position++;
+	                return String.valueOf(c);
+	            }
+	            int begin = position++;
+	            StringBuilder name = new StringBuilder();
+	            argumentSpace();
+	            if (source.startsWith("\\mathrm", position) && control(position).equals("\\mathrm")) {
+	                position += "\\mathrm".length();
+	                enter();
+	                String inner = fontName(punctuation);
+	                need("}");
+	                depth--;
+	                return inner;
+	            }
+	            while (position < limit) {
+	                char c = source.charAt(position);
+	                if (c == '}') {
+	                    if (name.length() == 0) throw failure(Error.INVALID_SYNTAX);
+	                    position++;
+	                    return name.toString();
+	                }
+	                if (space(c)) {
+	                    argumentSpace();
+	                    if (position < limit && source.charAt(position) == '}' && name.length() > 0) continue;
+	                    throw failure(Error.INVALID_SYNTAX);
+	                }
+	                if (c == '\\') {
+	                    String token = control(position);
+	                    String unicode = greek(token);
+	                    if (token.equals("\\_") || punctuation && (token.equals("\\%") || token.equals("\\#") || token.equals("\\&")))
+	                        name.append(token.charAt(1));
+	                    else if (unicode != null) name.append(unicode);
+	                    else throw failure(Error.INVALID_SYNTAX);
+	                    position += token.length();
+	                } else if (namePart(c) || unicodeName(c) || punctuation && ".-/+%'*".indexOf(c) >= 0) {
+	                    name.append(c);
+	                    position++;
+	                } else throw failure(Error.INVALID_SYNTAX);
+	            }
+	            throw new Failure(Error.INVALID_SYNTAX, Math.max(begin + 1, position), position);
+	        }
+
+	        Node bracket() {
+	            int begin = position;
+	            need("[");
+	            String name;
+	            if (take("\\mathrm") || take("\\mathit")) name = fontName(true);
+	            else {
+	                int at = position;
+	                while (position < limit && (namePart(source.charAt(position)) || unicodeName(source.charAt(position)))) position++;
+	                if (at == position) throw failure(Error.INVALID_SYNTAX);
+	                name = source.substring(at, position);
+	            }
+	            need("]");
+	            String nativeName = "[" + name + "]";
+	            if (!validName(name) && !known(nativeName)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            return node(Kind.BRACKET, nativeName, ATOM, begin, position);
+	        }
+
+	        boolean known(String name) {
+	            return spellings.known(name);
+	        }
+
+	        Node namedCall(int begin, int mode) {
+	            String name = fontName(true);
+	            if (name.equals("first")) {
+	                if (!take("_")) throw failure(Error.AMBIGUOUS_NOTATION);
+	                need("{");
+	                if (!take("\\ne") && !take("\\neq")) throw failure(Error.INVALID_SYNTAX);
+	                need("\\mathrm");
+	                if (!fontName(false).equals("NaN")) throw failure(Error.INVALID_SYNTAX);
+	                need("}");
+	                return call(FunctionVariadic.COALESCE_STR, begin, arguments());
+	            }
+	            if (name.equals("rem")) return call(Function2Arg.MOD_STR, begin, arguments());
+	            String bit = BITS.get(name);
+	            if (bit != null) {
+	                Node[] args = arguments();
+	                if (bit.equals(BitwiseOperator.COMPL_STR) && args.length == 1)
+	                    return node(Kind.PREFIX, bit, SIGN, begin, position, args[0]);
+	                if (!bit.equals(BitwiseOperator.COMPL_STR) && args.length == 2)
+	                    return operator(new Op(bit, BIT), args[0], args[1]);
+	                throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            }
+	            Head head = HEADS.get(name);
+	            if (head != null && !callStarts()) return application(head, begin, mode);
+	            if (!validName(name) && !known(name)) throw new Failure(Error.INVALID_SYNTAX, begin, position);
+	            if (take("^")) throw failure(Error.AMBIGUOUS_NOTATION);
+	            Node[] args = arguments();
+	            return node(Kind.USER_CALL, name, ATOM, begin, position, args);
+	        }
+
+	        Node application(Head head, int begin, int mode) {
+	            Node exponent = take("^") ? script() : null;
+	            String name = head.spelling;
+	            if (exponent != null && negativeOne(exponent)) {
+	                if (head.inverse == null) throw new Failure(Error.AMBIGUOUS_NOTATION, exponent.start, exponent.end);
+	                name = head.inverse;
+	                exponent = null;
+	            }
+	            Node[] args;
+	            if (callStarts()) args = arguments();
+	            else {
+	                if (!head.compact && !peek().equals("{")) throw failure(Error.INVALID_SYNTAX);
+	                enter();
+	                args = new Node[] {peek().equals("{") ? requiredGroup() : binary(PRODUCT, COMPACT | (mode & DIFFERENTIAL))};
+	                depth--;
+	            }
+	            if (name.equals(Function1Arg.GAMMA_STR) && args.length == 2) name = Function2Arg.INC_GAMMA_UPPER_STR;
+	            Node result = call(name, begin, args);
+	            return exponent == null ? result : operator(new Op(Operator.POWER_STR, POWER), result, exponent);
+	        }
+
+	        Node logarithm(int begin, int mode) {
+	            if (!take("_")) throw new Failure(Error.AMBIGUOUS_NOTATION, begin, position);
+	            Node base = script();
+	            enter();
+	            Node value = callStarts() ? group("(", ")", take("\\left")) : binary(PRODUCT, COMPACT | (mode & DIFFERENTIAL));
+	            depth--;
+	            if (base.kind == Kind.NUMBER && base.text.equals("2")) return call(Function1Arg.LOG2_STR, begin, value);
+	            if (base.kind == Kind.NUMBER && base.text.equals("10")) return call(Function1Arg.LOG10_STR, begin, value);
+	            return call(Function2Arg.LOG_STR, begin, base, value);
+	        }
+
+	        Node scalable(int begin) {
+	            String token = peek();
+	            switch (token) {
+	                case "(": return group("(", ")", true);
+	                case "\\lfloor": return fenced(token, "\\rfloor", Function1Arg.FLOOR_STR, true, begin);
+	                case "\\lceil": return fenced(token, "\\rceil", Function1Arg.CEIL_STR, true, begin);
+	                case "\\lvert": return fenced(token, "\\rvert", Function1Arg.ABS_STR, true, begin);
+	                case "|": return fenced(token, "|", Function1Arg.ABS_STR, true, begin);
+	                case ".": return evaluatedDerivative(begin);
+	                default: throw failure(Error.INVALID_SYNTAX);
+	            }
+	        }
+
+	        Node fenced(String open, String close, String name, boolean scalable, int begin) {
+	            need(open);
+	            enter();
+	            String previous = closingBar;
+	            closingBar = close;
+	            Node value = binary(LOGIC, NORMAL);
+	            closingBar = previous;
+	            if (scalable) need("\\right");
+	            need(close);
+	            depth--;
+	            return call(name, begin, value);
+	        }
+
+	        Node range(String name, int begin, int mode) {
+	            need("_");
+	            need("{");
+	            enter();
+	            int variableStart = position;
+	            String variable = declarationName();
+	            Node index = node(Kind.SYMBOL, variable, ATOM, variableStart, position);
+	            need("=");
+	            Node lower = binary(LOGIC, NORMAL);
+	            need("}");
+	            need("^");
+	            Node upper = script();
+	            Node value = binary(PRODUCT, mode & (COMPACT | DIFFERENTIAL));
+	            depth--;
+	            return call(name, begin, index, lower, upper, value);
+	        }
+
+	        Node integral(int begin, int mode) {
+	            need("_");
+	            enter();
+	            Node lower = script();
+	            need("^");
+	            Node upper = script();
+	            peek();
+	            if (differentialStarts()) throw failure(Error.INVALID_SYNTAX);
+	            Node body = binary(LOGIC, DIFFERENTIAL);
+	            if (!differentialStarts()) throw failure(Error.INVALID_SYNTAX);
+	            if (take("\\mathrm")) fontName(false);
+	            else position++;
+	            int variableStart = position;
+	            String name = declarationName();
+	            Node variable = node(Kind.SYMBOL, name, ATOM, variableStart, position);
+	            depth--;
+	            return call(CalculusOperator.INT_STR, begin, body, variable, lower, upper);
+	        }
+
+	        boolean differentialStarts() {
+	            int saved = position;
+	            boolean marker = false;
+	            if (position < limit && source.charAt(position) == 'd') {
+	                position++;
+	                marker = true;
+	            } else if (source.startsWith("\\mathrm", position) && control(position).equals("\\mathrm")) {
+	                position += "\\mathrm".length();
+	                argumentSpace();
+	                if (source.startsWith("{d}", position)) { position += 3; marker = true; }
+	                else if (position < limit && source.charAt(position) == 'd') { position++; marker = true; }
+	            }
+	            if (marker) {
+	                String token = peek();
+	                marker = token.length() == 1 && nameStart(token.charAt(0)) || token.equals("\\mathit")
+	                        || token.equals("\\mathrm") || greek(token) != null;
+	            }
+	            position = saved;
+	            return marker;
+	        }
+
+	        Node fraction(int begin) {
+	            Node top = requiredGroup();
+	            Node bottom = requiredGroup();
+	            Node order = derivativeOrder(top);
+	            String token = peek();
+	            if (order != null && bottom.kind == Kind.BINARY && bottom.text.equals(Operator.MULTIPLY_STR)
+	                    && differentialName(bottom.children[0]) && (token.equals("(") || token.equals("["))) {
+	                Node symbol = bottom.children[1];
+	                Node bottomOrder = null;
+	                if (symbol.kind == Kind.BINARY && symbol.text.equals(Operator.POWER_STR)) {
+	                    bottomOrder = symbol.children[1];
+	                    symbol = symbol.children[0];
+	                }
+	                if (!isName(symbol) || !emit(order, null).equals(bottomOrder == null ? "1" : emit(bottomOrder, null)))
+	                    throw new Failure(Error.INVALID_SYNTAX, bottom.start, bottom.end);
+	                Node body = token.equals("(") ? group("(", ")", false) : group("[", "]", false);
+	                return order.kind == Kind.NUMBER && order.text.equals("1") && bottomOrder == null
+	                        ? call(CalculusOperator.DER_STR, begin, body, symbol)
+	                        : call(CalculusOperator.DERN_STR, begin, body, order, symbol);
+	            }
+	            return operator(new Op(Operator.DIVIDE_STR, PRODUCT), top, bottom);
+	        }
+
+	        Node derivativeOrder(Node node) {
+	            if (differentialName(node)) return new Node(Kind.NUMBER, "1", ATOM, node.start, node.end);
+	            if (node.kind == Kind.BINARY && node.text.equals(Operator.POWER_STR) && differentialName(node.children[0]))
+	                return node.children[1];
+	            return null;
+	        }
+
+	        boolean differentialName(Node node) {
+	            return isName(node) && node.text.equals("d");
+	        }
+
+	        Node evaluatedDerivative(int begin) {
+	            need(".");
+	            need("\\frac");
+	            Node derivative = fraction(begin);
+	            if (derivative.kind != Kind.CALL || !derivative.text.equals(CalculusOperator.DER_STR))
+	                throw new Failure(Error.INVALID_SYNTAX, derivative.start, derivative.end);
+	            need("\\right");
+	            if (!take("\\rvert")) need("|");
+	            need("_");
+	            need("{");
+	            String variable = declarationName();
+	            if (!variable.equals(derivative.children[1].text)) throw failure(Error.INVALID_SYNTAX);
+	            need("=");
+	            enter();
+	            Node point = binary(LOGIC, NORMAL);
+	            need("}");
+	            depth--;
+	            return call(CalculusOperator.DER_STR, begin, derivative.children[0], derivative.children[1], point);
+	        }
+
+	        Node cases(int begin) {
+	            if (!fontName(false).equals("cases")) throw new Failure(Error.UNSUPPORTED_NOTATION, begin, position);
+	            enter();
+	            List<Node> pairs = new ArrayList<>();
+	            Node otherwise = null;
+	            while (true) {
+	                boolean undefined = take("\\text");
+	                if (undefined && !label().equals("undefined")) throw failure(Error.INVALID_SYNTAX);
+	                Node value = undefined ? null : binary(LOGIC, NORMAL);
+	                need("&");
+	                String label = take("\\text") ? label() : "";
+	                if (label.equals("otherwise")) {
+	                    if (pairs.isEmpty()) throw failure(Error.INVALID_SYNTAX);
+	                    otherwise = value;
+	                    break;
+	                }
+	                if (undefined || !label.isEmpty() && !label.equals("if") && !label.equals("else if"))
+	                    throw failure(Error.INVALID_SYNTAX);
+	                pairs.add(binary(LOGIC, NORMAL));
+	                pairs.add(value);
+	                if (!take("\\\\")) break;
+	            }
+	            need("\\end");
+	            if (!fontName(false).equals("cases")) throw failure(Error.INVALID_SYNTAX);
+	            depth--;
+	            if (pairs.size() == 2 && otherwise != null) return call(Function3Arg.IF_STR, begin, pairs.get(0), pairs.get(1), otherwise);
+	            if (otherwise != null) {
+	                pairs.add(node(Kind.NUMBER, "1", ATOM, otherwise.start, otherwise.start));
+	                pairs.add(otherwise);
+	            }
+	            return call(FunctionVariadic.IFF_STR, begin, pairs.toArray(new Node[0]));
+	        }
+
+	        String label() {
+	            need("{");
+	            int at = position;
+	            while (position < limit && (asciiLetter(source.charAt(position)) || space(source.charAt(position)))) position++;
+	            String label = source.substring(at, position).trim();
+	            need("}");
+	            return label;
+	        }
+
+	        String compoundUnit(String name) {
+	            int restore = position;
+	            if (name.equals("gal") || name.equals("pint") || name.equals("a")) {
+	                if (!take("_")) return null;
+	                String subscript = subscriptName();
+	                if (name.equals("gal") && subscript.equals("US")) return Unit.GALLON_STR;
+	                if (name.equals("pint") && subscript.equals("US")) return Unit.PINT_STR;
+	                if (name.equals("a") && subscript.equals("J")) return Unit.JULIAN_YEAR_STR;
+	                position = restore;
+	                return null;
+	            }
+	            if (!name.equals("m") && !name.equals("km") && !name.equals("mi")) return null;
+	            if (!take("/") || !take("\\mathrm")) { position = restore; return null; }
+	            String denominator = fontName(false);
+	            if (name.equals("m") ? !denominator.equals("s") : !denominator.equals("h")) {
+	                position = restore;
+	                return null;
+	            }
+	            boolean squared = false;
+	            if (take("^")) {
+	                int scriptStart = position;
+	                argumentSpace();
+	                boolean braces = take("{");
+	                if (take("2") && (!braces || take("}"))) squared = true;
+	                else position = scriptStart - 1;
+	            }
+	            if (name.equals("m")) return squared ? Unit.METRE_PER_SECOND2_STR : Unit.METRE_PER_SECOND_STR;
+	            if (name.equals("km")) return squared ? Unit.KILOMETRE_PER_HOUR2_STR : Unit.KILOMETRE_PER_HOUR_STR;
+	            return squared ? Unit.MILE_PER_HOUR2_STR : Unit.MILE_PER_HOUR_STR;
+	        }
+	    }
+
+	    private static boolean space(char c) {
+	        return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == '\u000b';
+	    }
+
+	    private static boolean digit(char c) { return StringUtils.is0To9Digit(c); }
+	    private static boolean asciiLetter(char c) { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'; }
+	    private static boolean asciiNameStart(char c) { return asciiLetter(c) || c == '_'; }
+	    private static boolean namePart(char c) { return asciiNameStart(c) || digit(c); }
+	    private static boolean unicodeName(char c) { return c >= 128 && UNICODE_NAME.matcher(String.valueOf(c)).matches(); }
+	    private static boolean nameStart(char c) { return asciiNameStart(c) || unicodeName(c); }
+	    private static boolean numberStart(String token) { return token.length() == 1 && (digit(token.charAt(0)) || token.equals(".")); }
+
+	    private static boolean validName(String name) {
+	        if (name.isEmpty()) return false;
+	        char first = name.charAt(0);
+	        if (!asciiNameStart(first)) return name.length() == 1 && unicodeName(first);
+	        for (int i = 1; i < name.length(); i++) if (!namePart(name.charAt(i))) return false;
+	        return true;
+	    }
+
+	    private static String greek(String token) {
+	        return LaTeXUtils.greekSymbol(token);
+	    }
+
+	    private static boolean negativeOne(Node value) {
+	        return value.kind == Kind.PREFIX && value.text.equals(Operator.MINUS_STR)
+	                && value.children[0].kind == Kind.NUMBER && value.children[0].text.equals("1");
+	    }
+
+	    private static final class Head {
+	        final String spelling;
+	        final String inverse;
+	        final boolean compact;
+
+	        Head(String spelling, String inverse, boolean compact) {
+	            this.spelling = spelling;
+	            this.inverse = inverse;
+	            this.compact = compact;
+	        }
+	    }
+
+	    private static final Map<String, Head> HEADS = heads();
+	    private static final Map<String, String> BITS = bits();
+
+	    private static Map<String, Head> heads() {
+	        Map<String, Head> map = new HashMap<>();
+	        map.put("sin", new Head(Function1Arg.SIN_STR, Function1Arg.ASIN_STR, true));
+	        map.put("cos", new Head(Function1Arg.COS_STR, Function1Arg.ACOS_STR, true));
+	        map.put("tan", new Head(Function1Arg.TAN_STR, Function1Arg.ATAN_STR, true));
+	        map.put("cot", new Head(Function1Arg.CTAN_STR, Function1Arg.ACTAN_STR, true));
+	        map.put("sec", new Head(Function1Arg.SEC_STR, Function1Arg.ARCSEC_STR, true));
+	        map.put("csc", new Head(Function1Arg.COSEC_STR, Function1Arg.ARCCSC_STR, true));
+	        map.put("sinh", new Head(Function1Arg.SINH_STR, Function1Arg.ASINH_STR, true));
+	        map.put("cosh", new Head(Function1Arg.COSH_STR, Function1Arg.ACOSH_STR, true));
+	        map.put("tanh", new Head(Function1Arg.TANH_STR, Function1Arg.ATANH_STR, true));
+	        map.put("coth", new Head(Function1Arg.CTANH_STR, Function1Arg.ACTANH_STR, true));
+	        map.put("sech", new Head(Function1Arg.SECH_STR, Function1Arg.ASECH_STR, true));
+	        map.put("csch", new Head(Function1Arg.CSCH_STR, Function1Arg.ACSCH_STR, true));
+	        map.put("erf", new Head(Function1Arg.GAUSS_ERF_STR, Function1Arg.GAUSS_ERF_INV_STR, true));
+	        map.put("erfc", new Head(Function1Arg.GAUSS_ERFC_STR, Function1Arg.GAUSS_ERFC_INV_STR, true));
+	        map.put("ln", new Head(Function1Arg.LN_STR, null, true));
+	        map.put("exp", new Head(Function1Arg.EXP_STR, null, true));
+	        map.put("arcsin", new Head(Function1Arg.ASIN_STR, null, true));
+	        map.put("arccos", new Head(Function1Arg.ACOS_STR, null, true));
+	        map.put("arctan", new Head(Function1Arg.ATAN_STR, null, true));
+	        map.put("arccot", new Head(Function1Arg.ACTAN_STR, null, true));
+	        map.put("arcsec", new Head(Function1Arg.ARCSEC_STR, null, true));
+	        map.put("arccsc", new Head(Function1Arg.ARCCSC_STR, null, true));
+	        map.put("arsinh", new Head(Function1Arg.ASINH_STR, null, true));
+	        map.put("arcosh", new Head(Function1Arg.ACOSH_STR, null, true));
+	        map.put("artanh", new Head(Function1Arg.ATANH_STR, null, true));
+	        map.put("arcoth", new Head(Function1Arg.ACTANH_STR, null, true));
+	        map.put("arsech", new Head(Function1Arg.ASECH_STR, null, true));
+	        map.put("arcsch", new Head(Function1Arg.ACSCH_STR, null, true));
+	        map.put("min", new Head(FunctionVariadic.MIN_STR, null, false));
+	        map.put("max", new Head(FunctionVariadic.MAX_STR, null, false));
+	        map.put("gcd", new Head(FunctionVariadic.GCD_STR, null, false));
+	        map.put("Gamma", new Head(Function1Arg.GAMMA_STR, null, false));
+	        return Collections.unmodifiableMap(map);
+	    }
+
+	    private static Map<String, String> bits() {
+	        Map<String, String> map = new HashMap<>();
+	        map.put("bitNot", BitwiseOperator.COMPL_STR);
+	        map.put("bitAnd", BitwiseOperator.AND_STR);
+	        map.put("bitXor", BitwiseOperator.XOR_STR);
+	        map.put("bitOr", BitwiseOperator.OR_STR);
+	        map.put("shl", BitwiseOperator.LEFT_SHIFT_STR);
+	        map.put("ashr", BitwiseOperator.RIGHT_SHIFT_STR);
+	        map.put("bitNand", BitwiseOperator.NAND_STR);
+	        map.put("bitNor", BitwiseOperator.NOR_STR);
+	        map.put("bitXnor", BitwiseOperator.XNOR_STR);
+	        return Collections.unmodifiableMap(map);
+	    }
+
+	    private Import() {}
 	}
 }

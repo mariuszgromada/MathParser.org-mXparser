@@ -225,7 +225,8 @@
 
 namespace org::mariuszgromada::math::mxparser {
 
-    /** Exports mXparser expressions as mathematical LaTeX fragments.
+    /** Converts between mXparser expressions or declarations and mathematical LaTeX fragments.
+     * Import offsets are UTF-16 indices, including for UTF-8 input. Invalid UTF-8 has no offset.
      * \since 6.2.0
      */
     class API_VISIBLE LaTeX final {
@@ -277,6 +278,10 @@ namespace org::mariuszgromada::math::mxparser {
             [[nodiscard]] DiagnosticPtr getError() const { return error; }
         };
 
+        /** Shared immutable result of a LaTeX conversion. */
+        template<class T>
+        using ResultPtr = std::shared_ptr<const Result<T>>;
+
         /** Exports a fragment without math-mode delimiters, or an empty string for empty input.
          * Uses the expression's tokenization and extension metadata without evaluating it.
          * @throws std::invalid_argument if the expression is null
@@ -285,12 +290,67 @@ namespace org::mariuszgromada::math::mxparser {
         [[nodiscard]] static StringPtr exportExpression(const ExpressionPtr& expression);
 
         /** Exports a fragment without math-mode delimiters, or returns one diagnostic. */
-        [[nodiscard]] static Result<StringPtr> exportExpressionWithDiagnostics(const ExpressionPtr& expression);
+        [[nodiscard]] static ResultPtr<StringPtr> exportExpressionWithDiagnostics(const ExpressionPtr& expression);
+
+        /** Imports one expression. Supplied native definitions remain shared with the caller. */
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const StringPtr& latex);
+        /** Imports one expression with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const StringPtr& latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one expression from UTF-8 text. */
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const char* latex);
+        /** Imports one expression from UTF-8 text with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const char* latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one argument, function or bracketed constant declaration. */
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const StringPtr& latex);
+        /** Imports one declaration with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const StringPtr& latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one declaration from UTF-8 text. */
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const char* latex);
+        /** Imports one declaration from UTF-8 text with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const char* latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one argument declaration. */
+        [[nodiscard]] static ResultPtr<ArgumentPtr> importArgument(const StringPtr& latex);
+        /** Imports one argument declaration with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<ArgumentPtr> importArgument(const StringPtr& latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one argument declaration from UTF-8 text. */
+        [[nodiscard]] static ResultPtr<ArgumentPtr> importArgument(const char* latex);
+        /** Imports one argument declaration from UTF-8 text with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<ArgumentPtr> importArgument(const char* latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one function declaration. */
+        [[nodiscard]] static ResultPtr<FunctionPtr> importFunction(const StringPtr& latex);
+        /** Imports one function declaration with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<FunctionPtr> importFunction(const StringPtr& latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one function declaration from UTF-8 text. */
+        [[nodiscard]] static ResultPtr<FunctionPtr> importFunction(const char* latex);
+        /** Imports one function declaration from UTF-8 text with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<FunctionPtr> importFunction(const char* latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one bracketed constant declaration. */
+        [[nodiscard]] static ResultPtr<ConstantPtr> importConstant(const StringPtr& latex);
+        /** Imports one bracketed constant declaration with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<ConstantPtr> importConstant(const StringPtr& latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+        /** Imports one bracketed constant declaration from UTF-8 text. */
+        [[nodiscard]] static ResultPtr<ConstantPtr> importConstant(const char* latex);
+        /** Imports one bracketed constant declaration from UTF-8 text with the supplied native definitions. */
+        [[nodiscard]] static ResultPtr<ConstantPtr> importConstant(const char* latex,
+                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
 
     private:
         LaTeX() = delete;
         static StringPtr exportExpression(Expression& expression);
-        static Result<StringPtr> error(const String& code, const StringPtr& message, int tokenIndex);
+        static ResultPtr<StringPtr> error(const String& code, const StringPtr& message, int tokenIndex);
+        template<class T>
+        static ResultPtr<T> makeResult(T value, DiagnosticPtr error);
+        template<class T, class Import>
+        static ResultPtr<T> importResult(Import run);
     };
 }
 

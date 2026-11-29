@@ -405,9 +405,12 @@ public class StringResources {
     }
 
     // LaTeX diagnostics
-    static final String DEFAULT_LATEX_INVALID_ARGUMENT = "Invalid LaTeX export argument";
-    static final String DEFAULT_LATEX_RESOURCE_LIMIT = "LaTeX export resource limit exceeded";
+    static final String DEFAULT_LATEX_INVALID_ARGUMENT = "Invalid LaTeX conversion argument";
+    static final String DEFAULT_LATEX_RESOURCE_LIMIT = "LaTeX conversion resource limit exceeded";
     static final String DEFAULT_LATEX_INVALID_MXPARSER_SOURCE = "Invalid mXparser source for LaTeX export";
+    static final String DEFAULT_LATEX_INVALID_SYNTAX = "Invalid LaTeX syntax";
+    static final String DEFAULT_LATEX_UNSUPPORTED_NOTATION = "Unsupported LaTeX notation";
+    static final String DEFAULT_LATEX_AMBIGUOUS_NOTATION = "Ambiguous LaTeX notation";
 
     // MathJSON diagnostics
     static final String DEFAULT_MATHJSON_INVALID_ARGUMENT = "Invalid MathJSON conversion argument";
@@ -1027,12 +1030,18 @@ public class StringResources {
     static final String DEFAULT_UNIT_SECOND_ARC = "Second of arc";
 
     // LaTeX diagnostics
-    /** Default message: Invalid LaTeX export argument. */
+    /** Default message: Invalid LaTeX conversion argument. */
     public String LATEX_INVALID_ARGUMENT = DEFAULT_LATEX_INVALID_ARGUMENT;
-    /** Default message: LaTeX export resource limit exceeded. */
+    /** Default message: LaTeX conversion resource limit exceeded. */
     public String LATEX_RESOURCE_LIMIT = DEFAULT_LATEX_RESOURCE_LIMIT;
     /** Default message: Invalid mXparser source for LaTeX export. */
     public String LATEX_INVALID_MXPARSER_SOURCE = DEFAULT_LATEX_INVALID_MXPARSER_SOURCE;
+    /** Default message: Invalid LaTeX syntax. */
+    public String LATEX_INVALID_SYNTAX = DEFAULT_LATEX_INVALID_SYNTAX;
+    /** Default message: Unsupported LaTeX notation. */
+    public String LATEX_UNSUPPORTED_NOTATION = DEFAULT_LATEX_UNSUPPORTED_NOTATION;
+    /** Default message: Ambiguous LaTeX notation. */
+    public String LATEX_AMBIGUOUS_NOTATION = DEFAULT_LATEX_AMBIGUOUS_NOTATION;
 
     // MathJSON diagnostics. Templates with {0} take one argument.
     /** Default message: Invalid MathJSON conversion argument. */
@@ -3322,6 +3331,9 @@ public class StringResources {
         printCurrentVsDefault("LATEX_INVALID_ARGUMENT", stringResources.LATEX_INVALID_ARGUMENT, DEFAULT_LATEX_INVALID_ARGUMENT, printDefault);
         printCurrentVsDefault("LATEX_RESOURCE_LIMIT", stringResources.LATEX_RESOURCE_LIMIT, DEFAULT_LATEX_RESOURCE_LIMIT, printDefault);
         printCurrentVsDefault("LATEX_INVALID_MXPARSER_SOURCE", stringResources.LATEX_INVALID_MXPARSER_SOURCE, DEFAULT_LATEX_INVALID_MXPARSER_SOURCE, printDefault);
+        printCurrentVsDefault("LATEX_INVALID_SYNTAX", stringResources.LATEX_INVALID_SYNTAX, DEFAULT_LATEX_INVALID_SYNTAX, printDefault);
+        printCurrentVsDefault("LATEX_UNSUPPORTED_NOTATION", stringResources.LATEX_UNSUPPORTED_NOTATION, DEFAULT_LATEX_UNSUPPORTED_NOTATION, printDefault);
+        printCurrentVsDefault("LATEX_AMBIGUOUS_NOTATION", stringResources.LATEX_AMBIGUOUS_NOTATION, DEFAULT_LATEX_AMBIGUOUS_NOTATION, printDefault);
 
         printCurrentVsDefault("MATHJSON_INVALID_ARGUMENT", stringResources.MATHJSON_INVALID_ARGUMENT, DEFAULT_MATHJSON_INVALID_ARGUMENT, printDefault);
         printCurrentVsDefault("MATHJSON_INVALID_JSON", stringResources.MATHJSON_INVALID_JSON, DEFAULT_MATHJSON_INVALID_JSON, printDefault);

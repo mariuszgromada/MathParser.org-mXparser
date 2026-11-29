@@ -237,23 +237,14 @@ namespace mx_binding {
         }
     };
 
-    // The imported JSON is a sequence of UTF-16 units. Embind's wchar_t
-    // conversion on WASM combines surrogates before the native JSON reader
-    // can validate them. Preserve the units, including malformed ones.
-    inline StringPtr mathJSONSource(const val& value) {
-        if (value.isNull()) return nullptr;
-        const auto units = value.as<std::u16string>();
-        return S(String(units.begin(), units.end()));
-    }
-
     inline val mathJSImportExpression(val arguments) {
-        const auto source = mathJSONSource(arguments[0]);
+        const auto source = importUtf16Source(arguments[0]);
         const auto definitions = Conversion<MathJSONDefinitions>::read(arguments[1]);
         return Conversion<MathJSON::Result<ExpressionPtr>>::write(MathJSON::importExpression(source, definitions));
     }
 
     inline val mathJSImportExpressionWithDiagnostics(val arguments) {
-        const auto source = mathJSONSource(arguments[0]);
+        const auto source = importUtf16Source(arguments[0]);
         const auto options = Conversion<MathJSON::ImportOptionsPtr>::read(arguments[1]);
         const auto definitions = Conversion<MathJSONDefinitions>::read(arguments[2]);
         return Conversion<MathJSON::Result<ExpressionPtr>>::write(
@@ -261,7 +252,7 @@ namespace mx_binding {
     }
 
     inline val mathJSImportDefinition(val arguments) {
-        const auto source = mathJSONSource(arguments[0]);
+        const auto source = importUtf16Source(arguments[0]);
         const auto definitions = Conversion<MathJSONDefinitions>::read(arguments[1]);
         return Conversion<MathJSON::Result<PrimitiveElementPtr>>::write(MathJSON::importDefinition(source, definitions));
     }

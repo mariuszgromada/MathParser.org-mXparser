@@ -236,9 +236,12 @@ namespace org.mariuszgromada.math.mxparser {
         internal StringResourcesFrench() {
             USER_LANGUAGE = "Français";
             // LaTeX diagnostics
-            LATEX_INVALID_ARGUMENT = "Argument d’exportation LaTeX non valide";
-            LATEX_RESOURCE_LIMIT = "Limite de ressources pour l’exportation LaTeX dépassée";
+            LATEX_INVALID_ARGUMENT = "Argument de conversion LaTeX non valide";
+            LATEX_RESOURCE_LIMIT = "Limite de ressources pour la conversion LaTeX dépassée";
             LATEX_INVALID_MXPARSER_SOURCE = "Expression mXparser non valide pour l’exportation LaTeX";
+            LATEX_INVALID_SYNTAX = "Syntaxe LaTeX invalide";
+            LATEX_UNSUPPORTED_NOTATION = "Notation LaTeX non prise en charge";
+            LATEX_AMBIGUOUS_NOTATION = "Notation LaTeX ambiguë";
 
             // MathJSON diagnostics
             MATHJSON_INVALID_ARGUMENT = "Argument de conversion MathJSON non valide";

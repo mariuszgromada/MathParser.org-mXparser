@@ -221,6 +221,7 @@ import {spawn} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm} from 'node:fs/promises';
 import {resolve, join, relative, isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import latexReference from '../test/latex-reference.json' with {type: 'json'};
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const executable = process.argv[2] ?? process.env.BROWSER;
@@ -320,7 +321,10 @@ try {
     }
     console.log(JSON.stringify({...report, browser: executable}));
     if (!report || report.status !== 'PASS' || report.checks < requiredChecks
-        || targetPath === '/' && (report.latex?.status !== 'PASS' || report.latex?.exports !== 232 || report.latex?.shapes !== 25 || report.latex?.aliases !== 529 || report.scenarios?.length !== 10 || report.nancoalAtan2?.status !== 'PASS' || report.nancoalAtan2?.scenarios?.length !== 12 || report.worker?.status !== 'PASS' || report.worker?.checks !== 13)
+        || targetPath === '/' && (report.latex?.status !== 'PASS' ||
+            report.latex?.exports !== latexReference.exports.length || report.latex?.imports !== latexReference.imports.length ||
+            report.latex?.aliases !== 529 || report.scenarios?.length !== 10 || report.nancoalAtan2?.status !== 'PASS' ||
+            report.nancoalAtan2?.scenarios?.length !== 12 || report.worker?.status !== 'PASS' || report.worker?.checks !== 13)
         || report.crossOriginIsolated !== (process.env.MXPARSER_ISOLATED === '1')) {
         const summary = {status: report?.status, checks: report?.checks, error: report?.error,
             failedIds: report?.report?.tests?.filter(x => x.status === 'FAIL').map(x => x.cpp_id)};

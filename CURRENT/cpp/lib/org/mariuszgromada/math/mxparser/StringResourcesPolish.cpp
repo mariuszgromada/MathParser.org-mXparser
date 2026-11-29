@@ -824,9 +824,12 @@ namespace org::mariuszgromada::math::mxparser {
 		UNIT_SECOND_ARC = S(UTF("Sekunda kątowa"));
 
 		// LaTeX diagnostics
-		LATEX_INVALID_ARGUMENT = S(UTF("Nieprawidłowy argument eksportu LaTeX"));
-		LATEX_RESOURCE_LIMIT = S(UTF("Przekroczono limit zasobów eksportu LaTeX"));
+		LATEX_INVALID_ARGUMENT = S(UTF("Nieprawidłowy argument konwersji LaTeX"));
+		LATEX_RESOURCE_LIMIT = S(UTF("Przekroczono limit zasobów konwersji LaTeX"));
 		LATEX_INVALID_MXPARSER_SOURCE = S(UTF("Nieprawidłowe wyrażenie mXparser do eksportu LaTeX"));
+		LATEX_INVALID_SYNTAX = S(UTF("Nieprawidłowa składnia LaTeX"));
+		LATEX_UNSUPPORTED_NOTATION = S(UTF("Nieobsługiwana notacja LaTeX"));
+		LATEX_AMBIGUOUS_NOTATION = S(UTF("Niejednoznaczna notacja LaTeX"));
 
 		// MathJSON diagnostics
 		MATHJSON_INVALID_ARGUMENT = S(UTF("Nieprawidłowy argument konwersji MathJSON"));

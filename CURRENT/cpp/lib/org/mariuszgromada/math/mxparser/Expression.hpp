@@ -3002,6 +3002,7 @@ namespace org::mariuszgromada::math::mxparser {
 		void bitwiseCalc(int pos);
 		void initParserKeyWords();
 		void initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
+		ListPtr<KeyWordPtr> getKeyWords(const StringPtr &query, const BuiltinTokensConfigPtr &builtinTokens);
 		void modifyParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
 		void validateParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
 		struct ImpliedMultiplicationNames;

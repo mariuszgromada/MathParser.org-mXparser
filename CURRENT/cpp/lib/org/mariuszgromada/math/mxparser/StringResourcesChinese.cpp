@@ -810,9 +810,12 @@ namespace org::mariuszgromada::math::mxparser {
 		UNIT_SECOND_ARC = S(UTF("角秒"));
 
 		// LaTeX diagnostics
-		LATEX_INVALID_ARGUMENT = S(UTF("LaTeX 导出参数无效"));
-		LATEX_RESOURCE_LIMIT = S(UTF("超出 LaTeX 导出资源限制"));
+		LATEX_INVALID_ARGUMENT = S(UTF("LaTeX 转换参数无效"));
+		LATEX_RESOURCE_LIMIT = S(UTF("超出 LaTeX 转换资源限制"));
 		LATEX_INVALID_MXPARSER_SOURCE = S(UTF("用于 LaTeX 导出的 mXparser 源表达式无效"));
+		LATEX_INVALID_SYNTAX = S(UTF("LaTeX 语法无效"));
+		LATEX_UNSUPPORTED_NOTATION = S(UTF("不支持的 LaTeX 表示法"));
+		LATEX_AMBIGUOUS_NOTATION = S(UTF("有歧义的 LaTeX 表示法"));
 
 		// MathJSON diagnostics
 		MATHJSON_INVALID_ARGUMENT = S(UTF("MathJSON 转换参数无效"));

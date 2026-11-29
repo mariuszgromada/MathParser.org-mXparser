@@ -1203,193 +1203,229 @@
       "expected": "\\operatorname{first}_{\\ne\\mathrm{NaN}}(a,\\operatorname{first}_{\\ne\\mathrm{NaN}}(b,c))"
     }
   ],
-  "shapes": [
+  "importApiTestSha256": "2f5f297dfb87a954225c24a76c6091bae5f87a9b0960998ae30e22f77b7852c7",
+  "imports": [
     {
       "test": "0412",
       "input": "\\frac{x+1}{y-2}",
-      "expected": "DIVIDE(ADD(SYMBOL:x,NUMBER:1),SUBTRACT(SYMBOL:y,NUMBER:2))"
+      "expected": "(x+1)/(y-2)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "\\frac{a}{b}\\cdot c",
-      "expected": "MULTIPLY(DIVIDE(SYMBOL:a,SYMBOL:b),SYMBOL:c)"
+      "expected": "a/b*c",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "a/\\frac{b}{c}",
-      "expected": "DIVIDE(SYMBOL:a,DIVIDE(SYMBOL:b,SYMBOL:c))"
+      "expected": "a/(b/c)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "2(x+1)",
-      "expected": "MULTIPLY(NUMBER:2,ADD(SYMBOL:x,NUMBER:1))"
+      "expected": "2*(x+1)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "(a+b)c",
-      "expected": "MULTIPLY(ADD(SYMBOL:a,SYMBOL:b),SYMBOL:c)"
+      "expected": "(a+b)*c",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "\\left\\lfloor\\frac{-a}{b}\\right\\rfloor",
-      "expected": "FLOOR(DIVIDE(NEGATIVE(SYMBOL:a),SYMBOL:b))"
+      "expected": "floor(-a/b)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "\\lfloor x+1\\rfloor",
-      "expected": "FLOOR(ADD(SYMBOL:x,NUMBER:1))"
+      "expected": "floor(x+1)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "\\operatorname{rem}(a,b)",
-      "expected": "REMAINDER(SYMBOL:a,SYMBOL:b)"
+      "expected": "mod(a,b)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "\\operatorname{rem}\\left(a,b\\right)",
-      "expected": "REMAINDER(SYMBOL:a,SYMBOL:b)"
+      "expected": "mod(a,b)",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "a\\,\\cdot\\!b",
-      "expected": "MULTIPLY(SYMBOL:a,SYMBOL:b)"
+      "expected": "a*b",
+      "syntax": false
     },
     {
       "test": "0412",
       "input": "\\left(a+b\\right)/c",
-      "expected": "DIVIDE(ADD(SYMBOL:a,SYMBOL:b),SYMBOL:c)"
+      "expected": "(a+b)/c",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "x^12",
-      "expected": "MULTIPLY(POWER(SYMBOL:x,NUMBER:1),NUMBER:2)"
+      "expected": "x^1*2",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "x^{12}",
-      "expected": "POWER(SYMBOL:x,NUMBER:12)"
+      "expected": "x^12",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "x^{y^{z}}",
-      "expected": "POWER(SYMBOL:x,POWER(SYMBOL:y,SYMBOL:z))"
+      "expected": "x^(y^z)",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "(x^y)^z",
-      "expected": "POWER(POWER(SYMBOL:x,SYMBOL:y),SYMBOL:z)"
+      "expected": "(x^y)^z",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "-x^2",
-      "expected": "NEGATIVE(POWER(SYMBOL:x,NUMBER:2))"
+      "expected": "-(x^2)",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "(-x)^2",
-      "expected": "POWER(NEGATIVE(SYMBOL:x),NUMBER:2)"
+      "expected": "(-x)^2",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "x!^2",
-      "expected": "POWER(FACTORIAL(SYMBOL:x),NUMBER:2)"
+      "expected": "(x!)^2",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "x^2!",
-      "expected": "FACTORIAL(POWER(SYMBOL:x,NUMBER:2))"
+      "expected": "(x^2)!",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "x^{2!}",
-      "expected": "POWER(SYMBOL:x,FACTORIAL(NUMBER:2))"
+      "expected": "x^(2!)",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "xy",
-      "expected": "MULTIPLY(SYMBOL:x,SYMBOL:y)"
+      "expected": "x*y",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "\\mathit{xy}",
-      "expected": "SYMBOL:xy"
+      "expected": "xy",
+      "syntax": false
     },
     {
       "test": "0413",
       "input": "1e3",
-      "expected": "MULTIPLY(MULTIPLY(NUMBER:1,SYMBOL:e),NUMBER:3)"
+      "expected": "1*e*3",
+      "syntax": true
     },
     {
       "test": "0413",
       "input": "1\\times10^{-3}",
-      "expected": "MULTIPLY(NUMBER:1,POWER(NUMBER:10,NEGATIVE(NUMBER:3)))"
+      "expected": "1*10^(-3)",
+      "syntax": true
     },
     {
       "test": "0413",
       "input": "+x\\%",
-      "expected": "POSITIVE(PERCENT(SYMBOL:x))"
+      "expected": "+x%",
+      "syntax": false
+    },
+    {
+      "test": "0419",
+      "input": "e",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "\\mathrm{e}",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "\\mathit{e}",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "\\mathrm e",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "\\mathit e",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "\\mathrm{km}",
+      "expected": "km",
+      "syntax": false
+    },
+    {
+      "test": "0419",
+      "input": "\\mathit{km}",
+      "expected": "km",
+      "syntax": false
+    },
+    {
+      "test": "0419",
+      "input": "(\\mathrm e)",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "{\\mathit{e}}",
+      "expected": "e",
+      "syntax": true
+    },
+    {
+      "test": "0419",
+      "input": "\\left(\\mathrm{km}\\right)",
+      "expected": "km",
+      "syntax": false
+    },
+    {
+      "test": "0419",
+      "input": "\\mathrm \u03b1",
+      "expected": "\u03b1",
+      "syntax": false
+    },
+    {
+      "test": "0419",
+      "input": "\\mathit{\\_}",
+      "expected": "_",
+      "syntax": false
     }
-  ],
-  "styles": [
-    [
-      "e",
-      "e",
-      "DEFAULT"
-    ],
-    [
-      "\\mathrm{e}",
-      "e",
-      "UPRIGHT"
-    ],
-    [
-      "\\mathit{e}",
-      "e",
-      "ITALIC"
-    ],
-    [
-      "\\mathrm e",
-      "e",
-      "UPRIGHT"
-    ],
-    [
-      "\\mathit e",
-      "e",
-      "ITALIC"
-    ],
-    [
-      "\\mathrm{km}",
-      "km",
-      "UPRIGHT"
-    ],
-    [
-      "\\mathit{km}",
-      "km",
-      "ITALIC"
-    ],
-    [
-      "(\\mathrm e)",
-      "e",
-      "UPRIGHT"
-    ],
-    [
-      "{\\mathit{e}}",
-      "e",
-      "ITALIC"
-    ],
-    [
-      "\\left(\\mathrm{km}\\right)",
-      "km",
-      "UPRIGHT"
-    ],
-    [
-      "\\mathrm \u03b1",
-      "\u03b1",
-      "UPRIGHT"
-    ],
-    [
-      "\\mathit{\\_}",
-      "_",
-      "ITALIC"
-    ]
   ]
 }

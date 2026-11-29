@@ -5751,7 +5751,11 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE ListPtr<KeyWordPtr> Expression::getKeyWords(const StringPtr &query) {
-		initParserKeyWords();
+		return getKeyWords(query, mXparser::getBuiltinTokensConfig());
+	}
+
+	ListPtr<KeyWordPtr> Expression::getKeyWords(const StringPtr &query, const BuiltinTokensConfigPtr &builtinTokens) {
+		initParserKeyWords(builtinTokens);
 		return ExpressionUtils::getKeyWords(query, keyWordsList);
 	}
 

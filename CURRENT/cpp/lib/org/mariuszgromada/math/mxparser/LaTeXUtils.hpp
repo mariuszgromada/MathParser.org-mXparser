@@ -220,8 +220,173 @@
 #include "aliases/AliasesTypesStd.hpp"
 #include "aliases/AliasesTypesUser.hpp"
 #include <stdexcept>
+#include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
+#include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
+#include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
+#include <algorithm>
+#include <any>
+#include <queue>
+#include <regex>
+#include <unordered_map>
+#include <unordered_set>
+// Private Java-runtime adapters; no grammar or mathematical interpretation.
+namespace org::mariuszgromada::math::mxparser::latex_detail {
+using namespace stringutils;
+using namespace wrapper;
+/**
+ * \version 6.2.0
+ */
+class Text {
+    Ptr<const String> value;
+public:
+    Text() = default;
+    Text(std::nullptr_t) { }
+    Text(const String& value) : value(std::make_shared<const String>(value)) { }
+    Text(const Char* value) : Text(String(value)) { }
+    Text(Ptr<const String> value) : value(value) { }
+    Ptr<const String> shared() const { return value; }
+    Text(const StringPtr& value) : value(value ? std::make_shared<const String>(*value) : nullptr) { }
+    const String& str() const { return *value; }
+    operator StringPtr() const { return pointer(); }
+    StringPtr pointer() const { return value ? S(*value) : nullptr; }
+    int length() const { return CAST_INT(value->length()); }
+    bool isEmpty() const { return value->empty(); }
+    Char charAt(int index) const { return value->at(index); }
+    Text substring(int start) const { return value->substr(start); }
+    Text substring(int start, int end) const { return value->substr(start, end - start); }
+    bool startsWith(const Text& prefix) const { return StringUtils::startsWith(str(), prefix.str()); }
+    bool startsWith(const Text& prefix, int offset) const { return offset <= length() && str().compare(offset, prefix.length(), prefix.str()) == 0; }
+    bool contains(const Text& text) const { return StringUtils::contains(str(),text.str()); }
+    bool endsWith(const Text& suffix) const { return StringUtils::endsWith(str(), suffix.str()); }
+    int indexOf(Char c, int start = 0) const { auto p = str().find(c, start); return p == String::npos ? -1 : CAST_INT(p); }
+    int indexOf(const Text& text) const { auto p = str().find(text.str()); return p == String::npos ? -1 : CAST_INT(p); }
+    bool equals(const Text& other) const { return value == other.value || (value && other.value && str() == other.str()); }
+    bool equalsIgnoreCase(const Text& other) const {
+        if (length() != other.length()) return false;
+        for (int i = 0; i < length(); i++) {
+            Char a = charAt(i), b = other.charAt(i);
+            if (a >= UTF('A') && a <= UTF('Z')) a += UTF('a') - UTF('A');
+            if (b >= UTF('A') && b <= UTF('Z')) b += UTF('a') - UTF('A');
+            if (a != b) return false;
+        }
+        return true;
+    }
+    bool matches(const Text& pattern) const { return StringUtils::regexMatch(str(), pattern.str()); }
+    Text replace(const Text& a, const Text& b) const { return StringUtils::replace(str(), a.str(), b.str()); }
+    std::vector<Text> split(const Text& separator, int) const {
+        std::vector<Text> result; size_t start = 0, end;
+        while ((end = str().find(separator.str(), start)) != String::npos) { result.emplace_back(str().substr(start, end - start)); start = end + separator.length(); }
+        result.emplace_back(str().substr(start)); return result;
+    }
+    int compareTo(const Text& other) const { return str().compare(other.str()); }
+    bool operator==(const Text& other) const { return equals(other); }
+    bool operator!=(const Text& other) const { return !equals(other); }
+    bool operator==(std::nullptr_t) const { return !value; }
+    bool operator!=(std::nullptr_t) const { return value != nullptr; }
+    friend Text operator+(const Text& a, const Text& b) { return a.str() + b.str(); }
+    friend Text operator+(const Text& a, Char b) { return a.str() + String(1,b); }
+    friend Text operator+(const Text& a, int b) { return a.str() + std::to_wstring(b); }
+    friend Text operator+(Char a, const Text& b) { return String(1, a) + b.str(); }
+};
+inline std::logic_error logicError(const Text& message) { return std::logic_error(UTF16toUTF8(message.str())); }
+inline std::invalid_argument invalidArgument(const Text& message) { return std::invalid_argument(UTF16toUTF8(message.str())); }
+inline bool operator==(const StringPtr& a, const Text& b) { return Text(a).equals(b); }
+/**
+ * \version 6.2.0
+ */
+class TextBuilder {
+    String value;
+public:
+    TextBuilder() = default;
+    explicit TextBuilder(const Text& text) : value(text.str()) { }
+    int length() const { return CAST_INT(value.length()); }
+    Char charAt(int index) const { return value.at(index); }
+    void setLength(int length) { value.resize(length); }
+    Text substring(int start, int end) const { return value.substr(start, end - start); }
+    Text toString() const { return value; }
+    TextBuilder& append(const Text& text) { value.append(text.str()); return *this; }
+    TextBuilder& append(const Char* text) { value.append(text); return *this; }
+    TextBuilder& append(Char c) { value.push_back(c); return *this; }
+    void insert(int index, Char c) { value.insert(value.begin() + index, c); }
+    TextBuilder& append(double n) { return append(Text(wrapper::Double::toString(n))); }
+    TextBuilder& append(int n) { value.append(std::to_wstring(n)); return *this; }
+    TextBuilder& append(const std::any& text) { return append(std::any_cast<Text>(text)); }
+};
+/**
+ * \version 6.2.0
+ */
+class Pattern {
+    std::wregex expression;
+public:
+    explicit Pattern(const Text& text) : expression(UTF("^(") + text.str() + UTF(")$")) { }
+    bool matches(const Text& source) const { return std::regex_match(source.str(), expression); }
+};
+/**
+ * \version 6.2.0
+ */
+template<class T> struct Hash : std::hash<T> { };
+/**
+ * \version 6.2.0
+ */
+template<> struct Hash<Text> { size_t operator()(const Text& t) const { return std::hash<String>{}(t.str()); } };
+/**
+ * \version 6.2.0
+ */
+template<class K, class V> class Map {
+    std::unordered_map<K, V, Hash<K>> values;
+public:
+    V get(const K& key) const { auto it = values.find(key); return it == values.end() ? V{} : it->second; }
+    bool containsKey(const K& key) const { return values.find(key) != values.end(); }
+    const auto& entries() const { return values; }
+    void putIfAbsent(const K& key, const V& value) { values.emplace(key,value); }
+    V put(const K& key, const V& value) { V previous = get(key); values[key] = value; return previous; }
+};
+/**
+ * \version 6.2.0
+ */
+template<class T> class Set {
+    std::unordered_set<T, Hash<T>> values;
+public:
+    int size() const { return CAST_INT(values.size()); }
+    bool add(const T& value) { return values.insert(value).second; }
+    bool contains(const T& value) const { return values.find(value) != values.end(); }
+};
+/**
+ * \version 6.2.0
+ */
+template<class T> class Stack {
+    StackPtr<T> values = new_Stack<T>();
+public:
+    void push(const T& value) { values->push(value); }
+    T pop() { T value = values->top(); values->pop(); return value; }
+    T peek() const { return values->top(); }
+    bool isEmpty() const { return values->isEmpty(); }
+    int size() const { return values->size(); }
+};
+inline int compare(int a, int b) { return (a > b) - (a < b); }
+inline int digit(Char c, int base) {
+    int v = c >= UTF('0') && c <= UTF('9') ? c - UTF('0') : c >= UTF('a') && c <= UTF('z') ? c - UTF('a') + 10 : c >= UTF('A') && c <= UTF('Z') ? c - UTF('A') + 10 : 36;
+    return v < base ? v : -1;
+}
+inline bool isDigit(Char c) { return c >= UTF('0') && c <= UTF('9'); }
+inline bool isLetter(Char c) { return c >= UTF('a') && c <= UTF('z') || c >= UTF('A') && c <= UTF('Z'); }
+// Reference-counted trees can be very deep. Flatten only their destruction,
+// using nonowning links after refcount zero, with no allocation or GC/registry.
+/**
+ * \version 6.2.0
+ */
+template<class T> struct IterativeDelete {
+    void operator()(T* node) const noexcept {
+        static thread_local T** pending = nullptr;
+        if (pending) { node->deleteNext = *pending; *pending = node; return; }
+        T* head = node; pending = &head;
+        while (head) { T* current = head; head = current->deleteNext; delete current; }
+        pending = nullptr;
+    }
+};
+}
+
 namespace org::mariuszgromada::math::mxparser {
-namespace latex_detail { class Text; }
 /**
  * Internal formatting of the runtime token stream.
  * \version 6.2.0
@@ -238,7 +403,24 @@ public:
         ExportFailure(int tokenIndex, const String& reason, bool resourceLimit);
     };
 
+    enum class ImportError { INVALID_ARGUMENT, INVALID_SYNTAX, UNSUPPORTED_NOTATION, AMBIGUOUS_NOTATION, RESOURCE_LIMIT };
+    enum class DeclarationKind { ANY, ARGUMENT, FUNCTION, CONSTANT };
+    class ImportSpellings;
+
+    class ImportFailure final : public std::exception {
+    public:
+        const ImportError code;
+        const int offset;
+        const int end;
+
+        ImportFailure(ImportError code, int offset, int end) : code(code), offset(offset), end(end) {}
+    };
+
     static StringPtr exportExpression(Expression& expression);
+    static ExpressionPtr importExpression(const StringPtr& latex, const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+    static PrimitiveElementPtr importDefinition(const StringPtr& latex, DeclarationKind expected,
+                                                const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
+    static latex_detail::Text greekSymbol(const latex_detail::Text& token);
     static bool matchesName(const latex_detail::Text& text);
     static bool matchesDecimal(const latex_detail::Text& text);
     static bool matchesFraction(const latex_detail::Text& text);

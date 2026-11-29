@@ -323,48 +323,20 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_MJ_0082_get", &FieldAccess<&StringResources::MATHJSON_UNIT_PROJECTED_TO_SCALAR>::get);
     emscripten::function("api_C1_MJ_0082_set", &FieldAccess<&StringResources::MATHJSON_UNIT_PROJECTED_TO_SCALAR>::set);
     // Public Java/C# LaTeX surface. No exporter internals or C++ list API.
-    emscripten::class_<LaTeXParser::Node>("NativeLaTeXNode")
-        .smart_ptr<LaTeXParser::NodePtr>("LaTeXNodePtr")
-        .function("nativeAliasOf", emscripten::optional_override(
-            [](const LaTeXParser::Node& self, const LaTeXParser::Node& other) { return &self == &other; }));
     emscripten::function("api_C1_LTX_0001", &MemberCall<&Expression::getExpressionAsLaTeX>::call);
-    emscripten::function("api_C1_LTX_0002", &StaticCall<static_cast<LaTeXParser::NodePtr (*)(const StringPtr&)>(&LaTeXParser::parse)>::call);
-    emscripten::function("api_C1_LTX_0003", &MemberCall<&LaTeXParser::Node::getKind>::call);
-    emscripten::function("api_C1_LTX_0004", &MemberCall<&LaTeXParser::Node::getText>::call);
-    emscripten::function("api_C1_LTX_0005", &MemberCall<&LaTeXParser::Node::getSymbolStyle>::call);
-    emscripten::function("api_C1_LTX_0006", &MemberCall<&LaTeXParser::Node::getChildren>::call);
-    emscripten::function("api_C1_LTX_0007", &MemberCall<&LaTeXParser::Node::getStartOffset>::call);
-    emscripten::function("api_C1_LTX_0008", &MemberCall<&LaTeXParser::Node::getEndOffset>::call);
-    emscripten::function("api_C1_LTX_0009", &MemberCall<&LaTeXParser::Node::getSourceText>::call);
-    emscripten::function("api_C1_LTX_0010_get", +[]() { return static_cast<int>(LaTeXParser::Kind::NUMBER); });
-    emscripten::function("api_C1_LTX_0011_get", +[]() { return static_cast<int>(LaTeXParser::Kind::SYMBOL); });
-    emscripten::function("api_C1_LTX_0012_get", +[]() { return static_cast<int>(LaTeXParser::Kind::POSITIVE); });
-    emscripten::function("api_C1_LTX_0013_get", +[]() { return static_cast<int>(LaTeXParser::Kind::NEGATIVE); });
-    emscripten::function("api_C1_LTX_0014_get", +[]() { return static_cast<int>(LaTeXParser::Kind::ADD); });
-    emscripten::function("api_C1_LTX_0015_get", +[]() { return static_cast<int>(LaTeXParser::Kind::SUBTRACT); });
-    emscripten::function("api_C1_LTX_0016_get", +[]() { return static_cast<int>(LaTeXParser::Kind::MULTIPLY); });
-    emscripten::function("api_C1_LTX_0017_get", +[]() { return static_cast<int>(LaTeXParser::Kind::DIVIDE); });
-    emscripten::function("api_C1_LTX_0018_get", +[]() { return static_cast<int>(LaTeXParser::Kind::POWER); });
-    emscripten::function("api_C1_LTX_0019_get", +[]() { return static_cast<int>(LaTeXParser::Kind::FACTORIAL); });
-    emscripten::function("api_C1_LTX_0020_get", +[]() { return static_cast<int>(LaTeXParser::Kind::PERCENT); });
-    emscripten::function("api_C1_LTX_0021_get", +[]() { return static_cast<int>(LaTeXParser::Kind::FLOOR); });
-    emscripten::function("api_C1_LTX_0022_get", +[]() { return static_cast<int>(LaTeXParser::Kind::REMAINDER); });
-    emscripten::function("api_C1_LTX_0023_get", +[]() { return static_cast<int>(LaTeXParser::SymbolStyle::DEFAULT); });
-    emscripten::function("api_C1_LTX_0024_get", +[]() { return static_cast<int>(LaTeXParser::SymbolStyle::ITALIC); });
-    emscripten::function("api_C1_LTX_0025_get", +[]() { return static_cast<int>(LaTeXParser::SymbolStyle::UPRIGHT); });
     emscripten::class_<LaTeX::Diagnostic>("NativeLaTeXDiagnostic")
         .smart_ptr<LaTeX::DiagnosticPtr>("LaTeXDiagnosticPtr")
         .function("nativeAliasOf", emscripten::optional_override(
             [](const LaTeX::Diagnostic& self, const LaTeX::Diagnostic& other) { return &self == &other; }));
-    emscripten::class_<LaTeXExportResult>("NativeLaTeXResult")
-        .smart_ptr<LaTeXExportResultPtr>("LaTeXExportResultPtr")
+    emscripten::class_<LaTeXResult>("NativeLaTeXResult")
+        .smart_ptr<LaTeXResultPtr>("LaTeXResultPtr")
         .function("nativeAliasOf", emscripten::optional_override(
-            [](const LaTeXExportResult& self, const LaTeXExportResult& other) { return &self == &other; }));
+            [](const LaTeXResult& self, const LaTeXResult& other) { return &self == &other; }));
     emscripten::function("api_C1_LTX_0026", &StaticCall<static_cast<StringPtr (*)(const ExpressionPtr&)>(&LaTeX::exportExpression)>::call);
     emscripten::function("api_C1_LTX_0027", &StaticCall<&LaTeX::exportExpressionWithDiagnostics>::call);
-    emscripten::function("api_C1_LTX_0028", &MemberCall<&LaTeXExportResult::isSuccess>::call);
-    emscripten::function("api_C1_LTX_0029", &MemberCall<&LaTeXExportResult::getValue>::call);
-    emscripten::function("api_C1_LTX_0030", &MemberCall<&LaTeXExportResult::getError>::call);
+    emscripten::function("api_C1_LTX_0028", &latexIsSuccess);
+    emscripten::function("api_C1_LTX_0029", &latexGetValue);
+    emscripten::function("api_C1_LTX_0030", &latexGetError);
     emscripten::function("api_C1_LTX_0031", &ConstSharedMemberCall<&LaTeX::Diagnostic::getCode>::call);
     emscripten::function("api_C1_LTX_0032", &ConstSharedMemberCall<&LaTeX::Diagnostic::getMessage>::call);
     emscripten::function("api_C1_LTX_0033", &ConstSharedMemberCall<&LaTeX::Diagnostic::getOffset>::call);
@@ -376,6 +348,17 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_LTX_0037_set", &FieldAccess<&StringResources::LATEX_RESOURCE_LIMIT>::set);
     emscripten::function("api_C1_LTX_0038_get", &FieldAccess<&StringResources::LATEX_INVALID_MXPARSER_SOURCE>::get);
     emscripten::function("api_C1_LTX_0038_set", &FieldAccess<&StringResources::LATEX_INVALID_MXPARSER_SOURCE>::set);
+    emscripten::function("api_C1_LTX_0039", &latexImport<ExpressionPtr, &LaTeX::importExpression>);
+    emscripten::function("api_C1_LTX_0040", &latexImport<PrimitiveElementPtr, &LaTeX::importDefinition>);
+    emscripten::function("api_C1_LTX_0041", &latexImport<ArgumentPtr, &LaTeX::importArgument>);
+    emscripten::function("api_C1_LTX_0042", &latexImport<FunctionPtr, &LaTeX::importFunction>);
+    emscripten::function("api_C1_LTX_0043", &latexImport<ConstantPtr, &LaTeX::importConstant>);
+    emscripten::function("api_C1_LTX_0044_get", &FieldAccess<&StringResources::LATEX_INVALID_SYNTAX>::get);
+    emscripten::function("api_C1_LTX_0044_set", &FieldAccess<&StringResources::LATEX_INVALID_SYNTAX>::set);
+    emscripten::function("api_C1_LTX_0045_get", &FieldAccess<&StringResources::LATEX_UNSUPPORTED_NOTATION>::get);
+    emscripten::function("api_C1_LTX_0045_set", &FieldAccess<&StringResources::LATEX_UNSUPPORTED_NOTATION>::set);
+    emscripten::function("api_C1_LTX_0046_get", &FieldAccess<&StringResources::LATEX_AMBIGUOUS_NOTATION>::get);
+    emscripten::function("api_C1_LTX_0046_set", &FieldAccess<&StringResources::LATEX_AMBIGUOUS_NOTATION>::set);
     emscripten::function("ctor_StdLocale", &constructStdLocale);
     emscripten::function("native_stdLocale_name", &stdLocaleName);
     emscripten::function("factory_StdString", &stdStringFactory);

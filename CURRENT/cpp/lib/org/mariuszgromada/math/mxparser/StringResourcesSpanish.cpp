@@ -824,9 +824,12 @@ namespace org::mariuszgromada::math::mxparser {
 		UNIT_SECOND_ARC = S(UTF("Segundo de arco"));
 
 		// LaTeX diagnostics
-		LATEX_INVALID_ARGUMENT = S(UTF("Argumento de exportación LaTeX no válido"));
-		LATEX_RESOURCE_LIMIT = S(UTF("Límite de recursos para la exportación LaTeX superado"));
+		LATEX_INVALID_ARGUMENT = S(UTF("Argumento de conversión LaTeX no válido"));
+		LATEX_RESOURCE_LIMIT = S(UTF("Límite de recursos para la conversión LaTeX superado"));
 		LATEX_INVALID_MXPARSER_SOURCE = S(UTF("Expresión de mXparser no válida para exportar a LaTeX"));
+		LATEX_INVALID_SYNTAX = S(UTF("Sintaxis LaTeX no válida"));
+		LATEX_UNSUPPORTED_NOTATION = S(UTF("Notación LaTeX no admitida"));
+		LATEX_AMBIGUOUS_NOTATION = S(UTF("Notación LaTeX ambigua"));
 
 		// MathJSON diagnostics
 		MATHJSON_INVALID_ARGUMENT = S(UTF("Argumento de conversión MathJSON no válido"));

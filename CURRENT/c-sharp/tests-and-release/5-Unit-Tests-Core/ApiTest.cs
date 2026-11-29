@@ -11593,61 +11593,51 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
-    /* Numeric interpretation of an already parsed tree. No LaTeX recognition,
-     * parser state or source binding rules remain in the test suite. */
-    private static double latexArithmeticValue(LaTeXParser.Node node, Dictionary<String, double> values) {
-        IList<LaTeXParser.Node> children = node.getChildren();
-        if (node.getKind() == LaTeXParser.Kind.NUMBER) return double.Parse(node.getText(), CultureInfo.InvariantCulture);
-        if (node.getKind() == LaTeXParser.Kind.SYMBOL) {
-            Assert.IsTrue(values.ContainsKey(node.getText()), node.getText());
-            return values[node.getText()];
-        }
-        double left = latexArithmeticValue(children[0], values);
-        switch (node.getKind()) {
-            case LaTeXParser.Kind.POSITIVE: return left;
-            case LaTeXParser.Kind.NEGATIVE: return -left;
-            case LaTeXParser.Kind.PERCENT: return left / 100;
-            case LaTeXParser.Kind.FLOOR: return Math.Floor(left);
-            case LaTeXParser.Kind.FACTORIAL:
-                double value = 1; for (int i = 2; i <= left; i++) value *= i; return value;
-            default: break;
-        }
-        double right = latexArithmeticValue(children[1], values);
-        switch (node.getKind()) {
-            case LaTeXParser.Kind.ADD: return left + right;
-            case LaTeXParser.Kind.SUBTRACT: return left - right;
-            case LaTeXParser.Kind.MULTIPLY: return left * right;
-            case LaTeXParser.Kind.DIVIDE: return left / right;
-            case LaTeXParser.Kind.POWER: return Math.Pow(left, right);
-            case LaTeXParser.Kind.REMAINDER: return left % right;
-            default: throw new AssertFailedException("Unexpected arithmetic tree operation " + node.getKind());
-        }
+    private static Expression latexImport(String source, params PrimitiveElement[] definitions) {
+        LaTeX.Result<Expression> result = LaTeX.importExpression(source, definitions);
+        Assert.IsTrue(result.isSuccess(), source + ": " + (result.getError() == null ? "" : result.getError().getCode()));
+        Assert.IsNull(result.getError(), source);
+        Assert.IsTrue(result.getValue().checkLexSyntax(), source);
+        return result.getValue();
     }
+
+    private static void latexImportError<T>(LaTeX.Result<T> result, String code, int start, int end) where T : PrimitiveElement {
+        Assert.IsFalse(result.isSuccess());
+        Assert.IsNull(result.getValue());
+        LaTeX.Diagnostic error = result.getError();
+        Assert.IsNotNull(error);
+        Assert.AreEqual(code, error.getCode());
+        Assert.AreEqual(start, error.getOffset());
+        Assert.AreEqual(end, error.getEndOffset());
+        Assert.AreEqual(-1, error.getTokenIndex());
+        Assert.IsTrue(error.getMessage().Length != 0);
+    }
+
     [TestMethod]
     public void testApi0402() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "LaTeX export: arithmetic binding compared with independent values and evaluator";
+        String testDescr = "LaTeX export and import: arithmetic binding compared with native evaluator";
         TestCommonTools.consolePrintTestApiStart(402, testDescr);
-        Dictionary<String, double> values = new Dictionary<String, double>();
-        values["a"] = 2.0; values["b"] = 3.0; values["c"] = 2.0;
+        Argument a = new Argument("a", 2), b = new Argument("b", 3), c = new Argument("c", 2);
         String[] operators = {Operator.PLUS_STR, Operator.MINUS_STR, Operator.MULTIPLY_STR,
-            Operator.DIVIDE_STR, Operator.DIVIDE_QUOTIENT_STR, Operator.MOD_STR, Operator.POWER_STR};
+                Operator.DIVIDE_STR, Operator.DIVIDE_QUOTIENT_STR, Operator.MOD_STR, Operator.POWER_STR};
         foreach (String first in operators) foreach (String second in operators) {
             foreach (String source in new String[]{"a" + first + "b" + second + "c",
                     "(a" + first + "b)" + second + "c", "a" + first + "(b" + second + "c)"}) {
-                Expression e = new Expression(source, new Argument("a=2"), new Argument("b=3"), new Argument("c=2"));
+                Expression e = new Expression(source, a, b, c);
                 Assert.IsTrue(e.checkSyntax(), source);
-                double symbolic = latexArithmeticValue(LaTeXParser.parse(e.getExpressionAsLaTeX()), values);
-                Assert.AreEqual(symbolic, e.calculate(), 1e-10, source);
-                Assert.IsFalse((e.getExpressionAsLaTeX().Length == 0), source);
+                Assert.AreEqual(e.calculate(), latexImport(e.getExpressionAsLaTeX(), a, b, c).calculate(), 1e-10, source);
             }
         }
         foreach (String source in new String[]{"-a^2", "(-a)^2", "a*-b", "a^-b^c", "a^b!", "-2^2", "2^-3!", "a%*b"}) {
-            Expression e = new Expression(source, new Argument("a=2"), new Argument("b=3"), new Argument("c=2"));
+            Expression e = new Expression(source, a, b, c);
             Assert.IsTrue(e.checkSyntax(), source);
-            Assert.AreEqual(latexArithmeticValue(LaTeXParser.parse(e.getExpressionAsLaTeX()), values), e.calculate(), 1e-10, source);
+            Assert.AreEqual(e.calculate(), latexImport(e.getExpressionAsLaTeX(), a, b, c).calculate(), 1e-10, source);
         }
+        Assert.AreEqual("a/(b/c)", latexImport("a/\\frac{b}{c}").getExpressionString());
+        Assert.AreEqual("(a^b)^c", latexImport("(a^b)^c").getExpressionString());
+        Assert.AreEqual("-(a^2)", latexImport("-a^2").getExpressionString());
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
@@ -11874,282 +11864,246 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
-    private static String latexTreeShape(LaTeXParser.Node node) {
-        if ((node.getChildren().Count == 0)) return node.getKind().ToString() + ":" + node.getText();
-        StringBuilder shape = new StringBuilder(node.getKind().ToString()).Append('(');
-        for (int i = 0; i < node.getChildren().Count; i++) {
-            if (i > 0) shape.Append(',');
-            shape.Append(latexTreeShape(node.getChildren()[i]));
-        }
-        return shape.Append(')').ToString();
-    }
-
     [TestMethod]
     public void testApi0412() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: arithmetic structure and grouping";
+        String testDescr = "LaTeX import: arithmetic structure and grouping";
         TestCommonTools.consolePrintTestApiStart(412, testDescr);
         String[][] cases = {
-            new String[]{"\\frac{x+1}{y-2}", "DIVIDE(ADD(SYMBOL:x,NUMBER:1),SUBTRACT(SYMBOL:y,NUMBER:2))"},
-            new String[]{"\\frac{a}{b}\\cdot c", "MULTIPLY(DIVIDE(SYMBOL:a,SYMBOL:b),SYMBOL:c)"},
-            new String[]{"a/\\frac{b}{c}", "DIVIDE(SYMBOL:a,DIVIDE(SYMBOL:b,SYMBOL:c))"},
-            new String[]{"2(x+1)", "MULTIPLY(NUMBER:2,ADD(SYMBOL:x,NUMBER:1))"},
-            new String[]{"(a+b)c", "MULTIPLY(ADD(SYMBOL:a,SYMBOL:b),SYMBOL:c)"},
-            new String[]{"\\left\\lfloor\\frac{-a}{b}\\right\\rfloor", "FLOOR(DIVIDE(NEGATIVE(SYMBOL:a),SYMBOL:b))"},
-            new String[]{"\\lfloor x+1\\rfloor", "FLOOR(ADD(SYMBOL:x,NUMBER:1))"},
-            new String[]{"\\operatorname{rem}(a,b)", "REMAINDER(SYMBOL:a,SYMBOL:b)"},
-            new String[]{"\\operatorname{rem}\\left(a,b\\right)", "REMAINDER(SYMBOL:a,SYMBOL:b)"},
-            new String[]{"a\\,\\cdot\\!b", "MULTIPLY(SYMBOL:a,SYMBOL:b)"},
-            new String[]{"\\left(a+b\\right)/c", "DIVIDE(ADD(SYMBOL:a,SYMBOL:b),SYMBOL:c)"}
+            new String[] {"\\frac{x+1}{y-2}", "(x+1)/(y-2)"},
+            new String[] {"\\frac{a}{b}\\cdot c", "a/b*c"},
+            new String[] {"a/\\frac{b}{c}", "a/(b/c)"},
+            new String[] {"2(x+1)", "2*(x+1)"},
+            new String[] {"(a+b)c", "(a+b)*c"},
+            new String[] {"\\left\\lfloor\\frac{-a}{b}\\right\\rfloor", "floor(-a/b)"},
+            new String[] {"\\lfloor x+1\\rfloor", "floor(x+1)"},
+            new String[] {"\\operatorname{rem}(a,b)", Function2Arg.MOD_STR + "(a,b)"},
+            new String[] {"\\operatorname{rem}\\left(a,b\\right)", Function2Arg.MOD_STR + "(a,b)"},
+            new String[] {"a\\,\\cdot\\!b", "a*b"},
+            new String[] {"\\left(a+b\\right)/c", "(a+b)/c"}
         };
-        foreach (String[] c in cases) Assert.AreEqual(c[1], latexTreeShape(LaTeXParser.parse(c[0])), c[0]);
+        foreach (String[] c in cases) Assert.AreEqual(c[1], latexImport(c[0]).getExpressionString(), c[0]);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0413() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: TeX scripts, signs and juxtaposition";
+        String testDescr = "LaTeX import: TeX scripts, signs and juxtaposition";
         TestCommonTools.consolePrintTestApiStart(413, testDescr);
         String[][] cases = {
-            new String[]{"x^12", "MULTIPLY(POWER(SYMBOL:x,NUMBER:1),NUMBER:2)"},
-            new String[]{"x^{12}", "POWER(SYMBOL:x,NUMBER:12)"},
-            new String[]{"x^{y^{z}}", "POWER(SYMBOL:x,POWER(SYMBOL:y,SYMBOL:z))"},
-            new String[]{"(x^y)^z", "POWER(POWER(SYMBOL:x,SYMBOL:y),SYMBOL:z)"},
-            new String[]{"-x^2", "NEGATIVE(POWER(SYMBOL:x,NUMBER:2))"},
-            new String[]{"(-x)^2", "POWER(NEGATIVE(SYMBOL:x),NUMBER:2)"},
-            new String[]{"x!^2", "POWER(FACTORIAL(SYMBOL:x),NUMBER:2)"},
-            new String[]{"x^2!", "FACTORIAL(POWER(SYMBOL:x,NUMBER:2))"},
-            new String[]{"x^{2!}", "POWER(SYMBOL:x,FACTORIAL(NUMBER:2))"},
-            new String[]{"xy", "MULTIPLY(SYMBOL:x,SYMBOL:y)"},
-            new String[]{"\\mathit{xy}", "SYMBOL:xy"},
-            new String[]{"1e3", "MULTIPLY(MULTIPLY(NUMBER:1,SYMBOL:e),NUMBER:3)"},
-            new String[]{"1\\times10^{-3}", "MULTIPLY(NUMBER:1,POWER(NUMBER:10,NEGATIVE(NUMBER:3)))"},
-            new String[]{"+x\\%", "POSITIVE(PERCENT(SYMBOL:x))"}
+            new String[] {"x^12", "x^1*2"}, new String[] {"x^{12}", "x^12"},
+            new String[] {"x^{y^{z}}", "x^(y^z)"}, new String[] {"(x^y)^z", "(x^y)^z"},
+            new String[] {"-x^2", "-(x^2)"}, new String[] {"(-x)^2", "(-x)^2"},
+            new String[] {"x!^2", "(x!)^2"}, new String[] {"x^2!", "(x^2)!"}, new String[] {"x^{2!}", "x^(2!)"},
+            new String[] {"xy", "x*y"}, new String[] {"\\mathit{xy}", "xy"}, new String[] {"1e3", "1*e*3"},
+            new String[] {"1\\times10^{-3}", "1*10^(-3)"}, new String[] {"+x\\%", "+x%"},
+            new String[] {"-2^2", "-(2^2)"}, new String[] {"5!=120", "(5!)=120"}, new String[] {"(2!)\\%", "(2!)%"},
+            new String[] {"(50\\%)!", "(50%)!"}, new String[] {"\\neg(\\neg p)", "~(~p)"}
         };
-        foreach (String[] c in cases) Assert.AreEqual(c[1], latexTreeShape(LaTeXParser.parse(c[0])), c[0]);
+        foreach (String[] c in cases) Assert.AreEqual(c[1], latexImport(c[0]).getExpressionString(), c[0]);
+        Assert.AreEqual(-4, latexImport("-2^2").calculate());
+        Assert.AreEqual(1, latexImport("5!=120").calculate());
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0414() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: names, exact source ranges and immutable nodes";
+        String testDescr = "LaTeX import: names, numbers and exact error ranges";
         TestCommonTools.consolePrintTestApiStart(414, testDescr);
-        String source = "  ( \\mathit{x\\_1} + .250 )  ";
-        LaTeXParser.Node root = LaTeXParser.parse(source);
-        Assert.AreEqual(LaTeXParser.Kind.ADD, root.getKind());
-        Assert.AreEqual(2, root.getStartOffset());
-        Assert.AreEqual(source.Length - 2, root.getEndOffset());
-        Assert.AreEqual(source.Substring(2, (source.Length - 2) - (2)), root.getSourceText());
-        LaTeXParser.Node name = root.getChildren()[0];
-        Assert.AreEqual("x_1", name.getText());
-        Assert.AreEqual(source.IndexOf("\\mathit"), name.getStartOffset());
-        Assert.AreEqual("\\mathit{x\\_1}", name.getSourceText());
-        Assert.AreEqual(".250", root.getChildren()[1].getText());
-        Assert.AreEqual("km", LaTeXParser.parse("\\mathrm{km}").getText());
-        Assert.AreEqual("α", LaTeXParser.parse("α").getText());
-        Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse("\uD835\uDC65"));
-        Assert.ThrowsException<NotSupportedException>( () => root.getChildren().Clear());
-        Assert.ThrowsException<NotSupportedException>( () => name.getChildren().Add(root));
+        Assert.AreEqual("x_1+.250", latexImport("  ( \\mathit{x\\_1} + .250 )  ").getExpressionString());
+        Assert.AreEqual("km", latexImport("\\mathrm{km}").getExpressionString());
+        Assert.AreEqual("α", latexImport("α").getExpressionString());
+        Assert.AreEqual("a_b", latexImport("a_b").getExpressionString());
+        Assert.AreEqual("x_max", latexImport("x_{max}").getExpressionString());
+        latexImportError(LaTeX.importExpression("\uD835\uDC65"), "INVALID_SYNTAX", 0, 2);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0415() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: strict subset, unsafe macros and located failures";
+        String testDescr = "LaTeX import: supported grammar, unsupported macros and located failures";
         TestCommonTools.consolePrintTestApiStart(415, testDescr);
         String[] invalid = {"", "  ", "a+", "()", "\\frac{x}", "\\frac{}{y}",
-            "\\operatorname{rem}(a,b,c)", "x^{2}^{3}", "x^", "x^-1", "a_b", "\\sin x",
-            "\\sqrt{x}", "\\input{secret}", "\\write18{cmd}", "\\def\\x{x}", "a%b", "$x$",
-            "\\cdotx", "\\fracx{x}{y}", "\\mathit{x_1}", "\\mathit{}", "f(x)", "2f(x)", "-f(x)", "f^{2}(x)",
-            "a\\left[b\\right]", "\\left(a)", "(a\\right)", "1 2", "x!!", "\uD800"};
-        foreach (String source in invalid) Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(source), source);
-        Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(null));
-        Assert.IsTrue(Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse("a+")).Message.Contains("offset 2"));
-        Assert.IsTrue(Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse("a+}")).Message.Contains("offset 2"));
-        Assert.IsTrue(Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse("\\frac{x}")).Message.Contains("offset 8"));
+            "x^{2}^{3}", "x^", "x^-1", "a%b", "\\mathit{}", "\\left(a)", "(a\\right)", "1 2", "x!!", "\uD800"};
+        foreach (String source in invalid)
+            Assert.AreEqual("INVALID_SYNTAX", LaTeX.importExpression(source).getError().getCode(), source);
+        foreach (String source in new String[]{"\\input{secret}", "\\write18{cmd}", "\\def\\x{x}", "\\cdotx", "\\fracx{x}{y}"})
+            Assert.AreEqual("UNSUPPORTED_NOTATION", LaTeX.importExpression(source).getError().getCode(), source);
+        latexImportError(LaTeX.importExpression(null), "INVALID_ARGUMENT", -1, -1);
+        latexImportError(LaTeX.importExpression("a+"), "INVALID_SYNTAX", 2, 2);
+        latexImportError(LaTeX.importExpression("a+}"), "INVALID_SYNTAX", 2, 3);
+        latexImportError(LaTeX.importExpression("\\frac{x}"), "INVALID_SYNTAX", 8, 8);
+        Assert.AreEqual("AMBIGUOUS_NOTATION", LaTeX.importExpression("f^{2}(x)").getError().getCode());
+        foreach (String source in new String[]{"f(x)", "2f(x)", "-f(x)", "\\sin x", "\\sqrt{x}", "$x$", "$$x$$", "\\(x\\)", "\\[x\\]"})
+            latexImport(source);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0416() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: bounded recursive syntax and large flat structures";
+        String testDescr = "LaTeX import: bounded recursive syntax and large flat expressions";
         TestCommonTools.consolePrintTestApiStart(416, testDescr);
         StringBuilder flat = new StringBuilder("x");
         for (int i = 1; i < 50000; i++) flat.Append("+x");
-        LaTeXParser.Node root = LaTeXParser.parse(flat.ToString());
-        Assert.AreEqual(LaTeXParser.Kind.ADD, root.getKind());
-        Assert.AreEqual(flat.Length, root.getEndOffset());
-        Stack<LaTeXParser.Node> pending = new Stack<LaTeXParser.Node>();
-        pending.Push(root); int count = 0;
-        while (!(pending.Count == 0)) { LaTeXParser.Node node = pending.Pop(); count++; foreach (LaTeXParser.Node child in node.getChildren()) pending.Push(child); }
-        Assert.AreEqual(99999, count);
+        Assert.AreEqual(flat.ToString(), latexImport(flat.ToString()).getExpressionString());
         flat.Append("+x");
-        Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(flat.ToString()));
+        Assert.AreEqual("RESOURCE_LIMIT", LaTeX.importExpression(flat.ToString()).getError().getCode());
         StringBuilder deep = new StringBuilder("x");
         for (int i = 0; i < 300; i++) { deep.Insert(0, '('); deep.Append(')'); }
-        Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(deep.ToString()));
+        Assert.AreEqual("RESOURCE_LIMIT", LaTeX.importExpression(deep.ToString()).getError().getCode());
         StringBuilder signs = new StringBuilder(); for (int i = 0; i < 300; i++) signs.Append('-'); signs.Append('x');
-        Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(signs.ToString()));
-        char[] huge = new char[1000001]; for (int i = 0; i < huge.Length; i++) huge[i] = ' ';
-        Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(new String(huge)));
+        Assert.AreEqual("RESOURCE_LIMIT", LaTeX.importExpression(signs.ToString()).getError().getCode());
+        String huge = new String(' ', 1000001);
+        latexImportError(LaTeX.importExpression(huge), "RESOURCE_LIMIT", 1000000, 1000001);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0417() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: preserves literals and unbound symbols without calculating";
+        String testDescr = "LaTeX import: literals, missing names and domain errors";
         TestCommonTools.consolePrintTestApiStart(417, testDescr);
-        LaTeXParser.Node unbound = LaTeXParser.parse("\\mathit{unboundName}^{99999999999999999999999999999}");
-        Assert.AreEqual("unboundName", unbound.getChildren()[0].getText());
-        Assert.AreEqual("99999999999999999999999999999", unbound.getChildren()[1].getText());
-        Assert.AreEqual("0002.300", LaTeXParser.parse("0002.300").getText());
-        Assert.AreEqual(LaTeXParser.Kind.DIVIDE, LaTeXParser.parse("\\frac{1}{0}").getKind());
-        Assert.AreEqual("DIVIDE(NUMBER:0,NUMBER:0)", latexTreeShape(LaTeXParser.parse("0/0")));
-        LaTeXParser.Node first = LaTeXParser.parse("x+1"), second = LaTeXParser.parse("y+2");
-        Assert.AreEqual("ADD(SYMBOL:x,NUMBER:1)", latexTreeShape(first));
-        Assert.AreEqual("ADD(SYMBOL:y,NUMBER:2)", latexTreeShape(second));
+        Expression unbound = latexImport("\\mathit{unboundName}^{99999999999999999999999999999}");
+        Assert.AreEqual("unboundName^99999999999999999999999999999", unbound.getExpressionString());
+        Assert.IsFalse(unbound.checkSyntax());
+        CollectionAssert.AreEqual(new String[]{"unboundName"}, unbound.getMissingUserDefinedArguments());
+        Assert.AreEqual("0002.300", latexImport("0002.300").getExpressionString());
+        Assert.IsTrue(Double.IsNaN(latexImport("\\frac{1}{0}").calculate()));
+        Assert.IsTrue(Double.IsNaN(latexImport("0/0").calculate()));
+        Assert.AreEqual("x+1", latexImport("x+1").getExpressionString());
+        Assert.AreEqual("y+2", latexImport("y+2").getExpressionString());
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0418() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "symbolic LaTeX parser: independent parallel parses";
+        String testDescr = "LaTeX import: independent parallel conversions";
         TestCommonTools.consolePrintTestApiStart(418, testDescr);
         List<System.Threading.Tasks.Task<String>> calls = new List<System.Threading.Tasks.Task<String>>();
-        for (int i = 0; i < 32; i++) calls.Add(System.Threading.Tasks.Task.Run(() => latexTreeShape(LaTeXParser.parse("\\frac{x+1}{y}^{2}"))));
-        foreach (System.Threading.Tasks.Task<String> value in calls) Assert.AreEqual("POWER(DIVIDE(ADD(SYMBOL:x,NUMBER:1),SYMBOL:y),NUMBER:2)", value.Result);
+        for (int i = 0; i < 32; i++)
+            calls.Add(System.Threading.Tasks.Task.Run(() => latexImport("\\frac{x+1}{y}^{2}").getExpressionString()));
+        foreach (System.Threading.Tasks.Task<String> value in calls) Assert.AreEqual("((x+1)/y)^2", value.Result);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0419() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "experimental LaTeX parser: explicit symbol typography survives grouping";
+        String testDescr = "LaTeX import: mathematical names and font boundaries";
         TestCommonTools.consolePrintTestApiStart(419, testDescr);
         String[][] cases = {
-            new String[]{"e", "e", "DEFAULT"}, new String[]{"\\mathrm{e}", "e", "UPRIGHT"}, new String[]{"\\mathit{e}", "e", "ITALIC"},
-            new String[]{"\\mathrm e", "e", "UPRIGHT"}, new String[]{"\\mathit e", "e", "ITALIC"},
-            new String[]{"\\mathrm{km}", "km", "UPRIGHT"}, new String[]{"\\mathit{km}", "km", "ITALIC"},
-            new String[]{"(\\mathrm e)", "e", "UPRIGHT"}, new String[]{"{\\mathit{e}}", "e", "ITALIC"},
-            new String[]{"\\left(\\mathrm{km}\\right)", "km", "UPRIGHT"},
-            new String[]{"\\mathrm α", "α", "UPRIGHT"}, new String[]{"\\mathit{\\_}", "_", "ITALIC"}
+            new String[] {"e", "e"}, new String[] {"\\mathrm{e}", "e"}, new String[] {"\\mathit{e}", "e"}, new String[] {"\\mathrm e", "e"}, new String[] {"\\mathit e", "e"},
+            new String[] {"\\mathrm{km}", "km"}, new String[] {"\\mathit{km}", "km"}, new String[] {"(\\mathrm e)", "e"}, new String[] {"{\\mathit{e}}", "e"},
+            new String[] {"\\left(\\mathrm{km}\\right)", "km"}, new String[] {"\\mathrm α", "α"}, new String[] {"\\mathit{\\_}", "_"},
+            new String[] {"\\mathrm e^{2}", "e^2"}, new String[] {"ax^2+bx+c", "a*x^2+b*x+c"}, new String[] {"F_1", "F_1"}, new String[] {"B(a,b)", "B(a,b)"},
+            new String[] {"\\gamma+\\varphi+\\Omega", "γ+φ+Ω"}, new String[] {"\\pi(x)", "pi*x"}, new String[] {"\\operatorname{Pi}(x)", "Pi(x)"}
         };
-        foreach (String[] c in cases) {
-            LaTeXParser.Node node = LaTeXParser.parse(c[0]);
-            Assert.AreEqual(LaTeXParser.Kind.SYMBOL, node.getKind(), c[0]);
-            Assert.AreEqual(c[1], node.getText(), c[0]);
-            Assert.AreEqual(c[2], node.getSymbolStyle().ToString(), c[0]);
-            Assert.AreEqual(c[0], node.getSourceText(), c[0]);
-        }
-        LaTeXParser.Node power = LaTeXParser.parse("\\mathrm e^{2}");
-        Assert.AreEqual(LaTeXParser.Kind.POWER, power.getKind());
-        Assert.AreEqual(LaTeXParser.SymbolStyle.DEFAULT, power.getSymbolStyle());
-        Assert.AreEqual(LaTeXParser.SymbolStyle.UPRIGHT, power.getChildren()[0].getSymbolStyle());
+        foreach (String[] c in cases) Assert.AreEqual(c[1], latexImport(c[0]).getExpressionString(), c[0]);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0420() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "experimental LaTeX parser: exhaustive closed BMP alphabet matches parser metadata";
+        String testDescr = "LaTeX import: exhaustive BMP names match parser metadata";
         TestCommonTools.consolePrintTestApiStart(420, testDescr);
-        Regex reference = new Regex("\\A(?:[A-Za-z]|" + ParserSymbol.UNICODE_NAME_REG_EXP + ")\\z");
+        System.Text.RegularExpressions.Regex reference = new System.Text.RegularExpressions.Regex("\\A(?:" + ParserSymbol.nameOnlyTokenRegExp + ")\\z");
         int symbols = 0, unicode = 0, numbers = 0;
         for (int code = 0; code <= 0xffff; code++) {
-            String input = Convert.ToString((char)code);
+            String input = ((char)code).ToString();
             if (reference.IsMatch(input)) {
-                LaTeXParser.Node node = LaTeXParser.parse(input);
-                Assert.AreEqual(LaTeXParser.Kind.SYMBOL, node.getKind(), "Character " + code);
-                Assert.AreEqual(input, node.getText());
-                Assert.AreEqual(1, node.getEndOffset());
-                Assert.AreEqual(LaTeXParser.SymbolStyle.DEFAULT, node.getSymbolStyle());
+                Assert.AreEqual(input, latexImport(input).getExpressionString(), "Character " + code);
                 symbols++; if (code > 127) unicode++;
             } else if (code >= '0' && code <= '9') {
-                Assert.AreEqual(LaTeXParser.Kind.NUMBER, LaTeXParser.parse(input).getKind()); numbers++;
-            } else Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(input), "Character " + code);
+                Assert.AreEqual(input, latexImport(input).getExpressionString()); numbers++;
+            } else Assert.IsFalse(LaTeX.importExpression(input).isSuccess(), "Character " + code);
         }
-        Assert.AreEqual(112, symbols);
+        Assert.AreEqual(113, symbols);
         Assert.AreEqual(60, unicode);
         Assert.AreEqual(10, numbers);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
     [TestMethod]
     public void testApi0421() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "experimental LaTeX parser: quoted names and font command token boundaries";
+        String testDescr = "LaTeX import: whole names, whitespace and registered units";
         TestCommonTools.consolePrintTestApiStart(421, testDescr);
         String[] names = {"x", "speed", "ABC123", "x_1", "_", "_123", "α", "∑", "ⅇ"};
         foreach (String name in names) {
-            Assert.IsTrue(Regex.IsMatch(name, "\\A(?:" + ParserSymbol.nameOnlyTokenRegExp + ")\\z"), name);
-            String input = "\\mathit{" + name.Replace("_", "\\_") + "}";
-            LaTeXParser.Node node = LaTeXParser.parse(input);
-            Assert.AreEqual(name, node.getText());
-            Assert.AreEqual(LaTeXParser.SymbolStyle.ITALIC, node.getSymbolStyle());
+            Assert.IsTrue(StringUtils.regexMatch(name, ParserSymbol.nameOnlyTokenRegExp), name);
+            Assert.AreEqual(name, latexImport("\\mathit{" + name.Replace("_", "\\_") + "}").getExpressionString());
         }
-        LaTeXParser.Node product = LaTeXParser.parse("\\mathrm km");
-        Assert.AreEqual(LaTeXParser.Kind.MULTIPLY, product.getKind());
-        Assert.AreEqual("k", product.getChildren()[0].getText());
-        Assert.AreEqual(LaTeXParser.SymbolStyle.UPRIGHT, product.getChildren()[0].getSymbolStyle());
-        Assert.AreEqual("m", product.getChildren()[1].getText());
-        Assert.AreEqual(LaTeXParser.SymbolStyle.DEFAULT, product.getChildren()[1].getSymbolStyle());
+        Assert.AreEqual("k*m", latexImport("\\mathrm km").getExpressionString());
+        foreach (String source in new String[]{"2\\mathrm{km}", "2 \\mathrm{km}", "2\\,\\mathrm{km}"})
+            Assert.AreEqual("2*km", latexImport(source).getExpressionString());
+        Assert.AreEqual("2*" + Unit.KILOMETRE_STR, latexImport("2[\\mathrm{km}]").getExpressionString());
+        Assert.AreEqual("1/" + Unit.KILOMETRE_PER_HOUR_STR, latexImport("1/\\mathrm{km}/\\mathrm{h}").getExpressionString());
+        Assert.AreEqual(Unit.GALLON_STR, latexImport("\\mathrm{gal}_{\\mathrm{US}}").getExpressionString());
         String[] invalid = {"\\mathrm", "\\mathit", "\\mathrmex", "\\mathrm 3", "\\mathit{x٣}",
-            "\\mathit{ł}", "\\mathrm{中}", "\\mathit{ℵ}", "\\mathit{αx}", "\\mathit{xα}",
-            "\\mathit{αβ}", "\\mathrm{1x}", "\\mathrm{a_b}", "\\mathit{\\input{x}}", "\\mathrm\\quad e", "\\mathrm\\,e", "\\mathit\\quad\\_"};
-        foreach (String input in invalid) Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(input), input);
-        testResult = true;
-        TestCommonTools.consolePrintTestApiEnd(testResult);
-        Assert.IsTrue(testResult);
-    }
-    [TestMethod]
-    public void testApi0422() {
-        TestCommonTools.testApiSettingsInit();
-        bool testResult = false;
-        String testDescr = "experimental LaTeX parser: portable ASCII whitespace and invalid Unicode offsets";
-        TestCommonTools.consolePrintTestApiStart(422, testDescr);
-        foreach (char c in new char[]{' ', '\t', '\n', '\r', '\f', '\u000b'}) {
-            LaTeXParser.Node node = LaTeXParser.parse(c + "x" + c + "+" + c + "1" + c);
-            Assert.AreEqual(LaTeXParser.Kind.ADD, node.getKind());
-        }
-        foreach (String input in new String[]{"x\u00a0+1", "x\u2003+1", "x\u3000+1", "x+\uD835\uDC65", "x+\uDC65", "x+中"}) {
-            ArgumentException error = Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(input));
-            int expectedOffset = input[1] == '+' ? 2 : 1;
-            Assert.IsTrue(error.Message.Contains("offset " + expectedOffset), error.Message);
-        }
-        Assert.AreEqual(LaTeXParser.Kind.ADD, LaTeXParser.parse("x\\quad+\\qquad 1").getKind());
-        foreach (String input in new String[]{"x^\\quad2", "x^\\,2", "\\frac\\quad{x}{y}",
-                "\\frac{x}\\quad{y}", "\\operatorname\\quad{rem}(x,y)"})
-            Assert.ThrowsException<ArgumentException>( () => LaTeXParser.parse(input), input);
+            "\\mathit{ł}", "\\mathrm{中}", "\\mathit{ℵ}", "\\mathit{αx}", "\\mathit{xα}", "\\mathit{αβ}",
+            "\\mathrm{1x}", "\\mathit{\\input{x}}", "\\mathrm\\quad e", "\\mathrm\\,e", "\\mathit\\quad\\_"};
+        foreach (String input in invalid) Assert.IsFalse(LaTeX.importExpression(input).isSuccess(), input);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0422() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "LaTeX import: ASCII whitespace and UTF-16 error offsets";
+        TestCommonTools.consolePrintTestApiStart(422, testDescr);
+        foreach (char c in new char[]{' ', '\t', '\n', '\r', '\f', '\u000b'})
+            Assert.AreEqual("x+1", latexImport(c + "x" + c + "+" + c + "1" + c).getExpressionString());
+        foreach (String input in new String[]{"x\u00a0+1", "x\u2003+1", "x\u3000+1", "x+\uD835\uDC65", "x+\uDC65", "x+中"}) {
+            int expectedOffset = input[1] == '+' ? 2 : 1;
+            int width = input.Equals("x+\uD835\uDC65") ? 2 : 1;
+            latexImportError(LaTeX.importExpression(input), "INVALID_SYNTAX", expectedOffset, expectedOffset + width);
+        }
+        latexImportError(LaTeX.importExpression("\\(x+\uD835\uDC65\\)"), "INVALID_SYNTAX", 4, 6);
+        latexImportError(LaTeX.importExpression("$x+$"), "INVALID_SYNTAX", 3, 3);
+        Assert.AreEqual("x+1", latexImport("x\\quad+\\qquad 1").getExpressionString());
+        foreach (String input in new String[]{"x^\\quad2", "x^\\,2", "\\frac\\quad{x}{y}", "\\frac{x}\\quad{y}", "\\operatorname\\quad{rem}(x,y)"})
+            Assert.IsFalse(LaTeX.importExpression(input).isSuccess(), input);
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
 
     // Cancellation resource/synchronization adapters remain inside the existing API suite.
     private sealed class CancelDomain : IDisposable {
@@ -16303,10 +16257,13 @@ namespace org.mariuszgromada.math.mxparser.test {
                 StringResources translated = StringResources.languagePolish();
                 StringModel.setStringResources(translated);
                 LaTeX.Diagnostic error = assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(null), "INVALID_ARGUMENT", -1);
-                Assert.AreEqual("Nieprawidłowy argument eksportu LaTeX", error.getMessage());
+                Assert.AreEqual("Nieprawidłowy argument konwersji LaTeX", error.getMessage());
+                Assert.AreEqual(error.getMessage(), LaTeX.importExpression(null).getError().getMessage());
+                Assert.AreEqual("Przekroczono limit zasobów konwersji LaTeX",
+                        LaTeX.importExpression(nested.ToString()).getError().getMessage());
                 translated.LATEX_INVALID_ARGUMENT = null;
                 Assert.AreEqual("", LaTeX.exportExpressionWithDiagnostics(null).getError().getMessage());
-                Assert.AreEqual("Nieprawidłowy argument eksportu LaTeX", error.getMessage());
+                Assert.AreEqual("Nieprawidłowy argument konwersji LaTeX", error.getMessage());
             } finally { StringModel.setStringResources(resources); }
             testResult = true;
             TestCommonTools.consolePrintTestApiEnd(testResult);
@@ -16372,5 +16329,228 @@ namespace org.mariuszgromada.math.mxparser.test {
             return !result.isSuccess() && object.ReferenceEquals(result.getValue(), null) && (result.getDiagnostics().Count == 0)
                     && result.getError() != null && code.Equals(result.getError().getCode());
         }
+
+    [TestMethod]
+    public void testApi0546() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "LaTeX import definitions: types, local parameters and live dependencies";
+        TestCommonTools.consolePrintTestApiStart(546, testDescr);
+        Assert.IsTrue(LaTeX.importDefinition("a=2").getValue() is Argument);
+        Assert.IsTrue(LaTeX.importDefinition("f(x)=x^2").getValue() is Function);
+        Assert.IsTrue(LaTeX.importDefinition("[\\mathrm{u}]=5").getValue() is Constant);
+        Assert.AreEqual(-2, LaTeX.importArgument("a=-2").getValue().getArgumentValue());
+        Assert.IsTrue(Double.IsNaN(LaTeX.importArgument("a=\\mathrm{NaN}").getValue().getArgumentValue()));
+        Constant constant = LaTeX.importConstant("[\\mathrm{u}]=-5").getValue();
+        Assert.AreEqual("[u]", constant.getConstantName());
+        Assert.AreEqual(-5, constant.getConstantValue());
+        Argument a = new Argument("a", 3), ignored = new Argument("x", 99);
+        Function f = LaTeX.importFunction("f(x)=a*x", a, ignored, null).getValue();
+        Assert.AreEqual(1, f.getParametersNumber());
+        Assert.AreEqual("x", f.getParameterName(0));
+        Assert.AreEqual(12, f.calculate(4));
+        Assert.AreEqual(99, ignored.getArgumentValue());
+        a.setArgumentValue(5);
+        Assert.AreEqual(20, f.calculate(4));
+        Function variadic = LaTeX.importFunction("f(\\ldots)=n_{\\mathrm{args}}+\\operatorname{par}(1)").getValue();
+        Assert.AreEqual(7, variadic.calculate(4, 5, 6));
+        Argument dependent = LaTeX.importArgument("y=2x", ignored).getValue();
+        Assert.AreEqual(Argument.DEPENDENT_ARGUMENT, dependent.getArgumentType());
+        Assert.AreEqual(198, dependent.getArgumentValue());
+        Assert.AreEqual(Argument.DEPENDENT_ARGUMENT, LaTeX.importArgument("a=2\\times10^3").getValue().getArgumentType());
+        Assert.AreEqual(Argument.DEPENDENT_ARGUMENT, LaTeX.importArgument("a=2+3").getValue().getArgumentType());
+        Assert.AreEqual(1, LaTeX.importArgument("b=(a=5)", a).getValue().getArgumentValue());
+        latexImportError(LaTeX.importFunction("a=2"), "INVALID_SYNTAX", 0, 1);
+        latexImportError(LaTeX.importArgument("f(x)=x^2"), "INVALID_SYNTAX", 0, 4);
+        latexImportError(LaTeX.importConstant("f(x)=x^2"), "INVALID_SYNTAX", 0, 4);
+        latexImportError(LaTeX.importArgument("[\\mathrm{u}]=5"), "INVALID_SYNTAX", 0, 12);
+        latexImportError(LaTeX.importArgument("a=\\frac{x}"), "INVALID_SYNTAX", 10, 10);
+        latexImportError(LaTeX.importFunction("f(x)=\\frac{x}"), "INVALID_SYNTAX", 13, 13);
+        latexImportError(LaTeX.importConstant("[\\mathrm{u}]=\\frac{x}"), "INVALID_SYNTAX", 21, 21);
+        latexImportError(LaTeX.importDefinition("a=x=2"), "INVALID_SYNTAX", 3, 4);
+        latexImportError(LaTeX.importDefinition("a=2", (PrimitiveElement[]) null), "INVALID_ARGUMENT", -1, -1);
+        latexImportError(LaTeX.importFunction("f(\\pi)=\\pi"), "INVALID_SYNTAX", 2, 5);
+        Assert.AreEqual("π", LaTeX.importFunction("f(\\mathit{\\pi})=\\mathit{\\pi}^2").getValue().getParameterName(0));
+        Assert.IsFalse(LaTeX.importConstant("[\\mathrm{u}]=2+3").isSuccess());
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0547() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "LaTeX import: compact heads, native bindings, calculus and cases";
+        TestCommonTools.consolePrintTestApiStart(547, testDescr);
+        String[][] cases = {
+            new String[] {"\\sin 2x", Function1Arg.SIN_STR + "(2*x)"},
+            new String[] {"\\sin 2\\pi", Function1Arg.SIN_STR + "(2*" + ConstantValue.PI_STR + ")"},
+            new String[] {"\\ln 2x", Function1Arg.LN_STR + "(2*x)"}, new String[] {"\\ln B(a,b)", Function1Arg.LN_STR + "(B(a,b))"},
+            new String[] {"\\sin x\\cdot y", Function1Arg.SIN_STR + "(x)*y"},
+            new String[] {"\\sin \\cos x", Function1Arg.SIN_STR + "(" + Function1Arg.COS_STR + "(x))"},
+            new String[] {"\\sin^{-1}x", Function1Arg.ASIN_STR + "(x)"}, new String[] {"\\sin^{2}x", Function1Arg.SIN_STR + "(x)^2"},
+            new String[] {"(\\sin x)^{-1}", Function1Arg.SIN_STR + "(x)^(-1)"},
+            new String[] {"\\log_2 x", Function1Arg.LOG2_STR + "(x)"}, new String[] {"\\log_{10}(x)", Function1Arg.LOG10_STR + "(x)"},
+            new String[] {"\\log_{b}\\left(x\\right)", Function2Arg.LOG_STR + "(b,x)"},
+            new String[] {"1/2\\times10^{3}", "1/2*10^3"}, new String[] {"2e-1", "2*e-1"}, new String[] {"2\\,\\frac{1}{3}", "2*(1/3)"},
+            new String[] {"0<x\\le1", "(0<x)&(x<=1)"}, new String[] {"0<x\\le1<y", "(0<x)&(x<=1)&(1<y)"},
+            new String[] {"\\int_0^1 x\\,dx", CalculusOperator.INT_STR + "(x,x,0,1)"},
+            new String[] {"\\int_0^1 x\\,\\mathrm{d}x", CalculusOperator.INT_STR + "(x,x,0,1)"},
+            new String[] {"\\int_0^1 \\sin x\\,dx", CalculusOperator.INT_STR + "(" + Function1Arg.SIN_STR + "(x),x,0,1)"},
+            new String[] {"\\int_0^1 \\sum_{i=1}^{3} x^i\\,dx", CalculusOperator.INT_STR + "(" + CalculusOperator.SUM_STR + "(i,1,3,x^i),x,0,1)"},
+            new String[] {"\\int_1^2 \\log_2 x\\,dx", CalculusOperator.INT_STR + "(" + Function1Arg.LOG2_STR + "(x),x,1,2)"},
+            new String[] {"\\frac{d}{dx}(x^2)", CalculusOperator.DER_STR + "(x^2,x)"},
+            new String[] {"\\frac{\\mathrm d^{2}}{\\mathrm d x^{2}}[x^2]", CalculusOperator.DERN_STR + "(x^2,2,x)"},
+            new String[] {"\\left.\\frac{\\mathrm d}{\\mathrm d x}[x^{2}]\\right\\rvert_{x=2}", CalculusOperator.DER_STR + "(x^2,x,2)"},
+            new String[] {"\\begin{cases}3&\\text{if }1<2\\\\4&\\text{otherwise}\\end{cases}", Function3Arg.IF_STR + "(1<2,3,4)"},
+            new String[] {"\\begin{cases}3&1<2\\\\4&\\text{else if }2<1\\\\5&\\text{otherwise}\\end{cases}", FunctionVariadic.IFF_STR + "(1<2,3,2<1,4,1,5)"},
+            new String[] {"\\begin{cases}3&1<2\\\\\\text{undefined}&\\text{otherwise}\\end{cases}", FunctionVariadic.IFF_STR + "(1<2,3)"}
+        };
+        foreach (String[] row in cases) Assert.AreEqual(row[1], latexImport(row[0]).getExpressionString(), row[0]);
+        Argument i = new Argument("i", 99);
+        Assert.AreEqual(6, latexImport("\\sum_{i=1}^{3} i", i).calculate());
+        Assert.AreEqual(99, i.getArgumentValue());
+        Assert.AreEqual(24, latexImport("\\prod_{i=1}^{4} i").calculate());
+        Assert.AreEqual(500, latexImport("1/2\\times10^3").calculate());
+        mXparser.setRadiansMode();
+        Assert.AreEqual(0.5, latexImport("\\sin(30^{\\circ})").calculate(), 1e-12);
+        mXparser.setDegreesMode();
+        Assert.AreEqual(0.0091384, latexImport("\\sin(30^{\\circ})").calculate(), 1e-6);
+        mXparser.setRadiansMode();
+        Expression open = latexImport("\\mathit{beta}+\\operatorname{custom}(2)+[\\mathrm{qvc}]");
+        Assert.IsFalse(open.checkSyntax());
+        CollectionAssert.AreEqual(new String[]{"beta"}, open.getMissingUserDefinedArguments());
+        CollectionAssert.AreEqual(new String[]{"custom"}, open.getMissingUserDefinedFunctions());
+        CollectionAssert.AreEqual(new String[]{"[qvc]"}, open.getMissingUserDefinedUnits());
+        open.addDefinitions(new Argument("beta", 3), new Function("custom(x)=x^2"), new Constant("[qvc]", 4));
+        Assert.AreEqual(11, open.calculate());
+        Assert.IsFalse(latexImport("\\operatorname{atan2}(1)").checkSyntax());
+        LaTeXFunctionExtension callback = new LaTeXFunctionExtension();
+        Function custom = new Function("custom", callback);
+        int metadata = callback.metadata;
+        Assert.IsTrue(LaTeX.importFunction("f(x)=\\operatorname{custom}(x)", custom).isSuccess());
+        Assert.IsTrue(LaTeX.importArgument("a=\\operatorname{custom}(2)", custom).isSuccess());
+        Assert.IsTrue(LaTeX.importExpression("\\operatorname{custom}(2)", custom).isSuccess());
+        Assert.AreEqual(metadata, callback.metadata);
+        Assert.AreEqual(0, callback.calculations);
+        Assert.AreEqual(0, callback.assignments);
+        Argument a = new Argument("a", 1), b = new Argument("b", 2);
+        Argument p = new Argument("p", 0), q = new Argument("q", 2);
+        Assert.AreEqual(1, latexImport("\\operatorname{bitAnd}(a,b)<1", a, b).calculate());
+        Assert.AreEqual(0, latexImport("\\operatorname{bitAnd}(a,b)\\land q", a, b, q).calculate());
+        Assert.AreEqual(1, latexImport("\\neg p<q", p, q).calculate());
+        Expression bit = new Expression("(a" + BitwiseOperator.AND_STR + "b)" + BinaryRelation.LT_STR + "1", a, b);
+        Expression negation = new Expression(BooleanOperator.NEG_STR + "p" + BinaryRelation.LT_STR + "q", p, q);
+        Assert.AreEqual(bit.calculate(), latexImport(LaTeX.exportExpression(bit), a, b).calculate());
+        Assert.AreEqual(negation.calculate(), latexImport(LaTeX.exportExpression(negation), p, q).calculate());
+        Argument x = new Argument("x", 0.5);
+        try {
+            mXparser.modifyBuiltinToken(Function1Arg.SIN_STR, "sine");
+            Assert.AreEqual("sine(x)", latexImport("\\sin x", x).getExpressionString());
+            Expression openSin = latexImport("\\operatorname{sin}(x)", x);
+            Assert.AreEqual(Function1Arg.SIN_STR + "(x)", openSin.getExpressionString());
+            Assert.IsFalse(openSin.checkSyntax());
+            Assert.AreEqual(Math.Sin(0.5), latexImport("\\operatorname{sine}(x)", x).calculate(), 1e-12);
+            Function sin = new Function(Function1Arg.SIN_STR + "(x)=10+x");
+            Expression original = new Expression(Function1Arg.SIN_STR + "(x)", x, sin);
+            Assert.AreEqual(original.calculate(), latexImport(LaTeX.exportExpression(original), x, sin).calculate());
+        } finally { mXparser.unmodifyBuiltinTokens(Function1Arg.SIN_STR); }
+        try {
+            mXparser.removeBuiltinTokens(Function1Arg.TAN_STR, Function1Arg.SIN_STR);
+            Assert.AreEqual(Function1Arg.TG_STR + "(x)", latexImport("\\tan x", x).getExpressionString());
+            Function sin = new Function(Function1Arg.SIN_STR + "(x)=10+x");
+            latexImportError(LaTeX.importExpression("\\sin x", x, sin), "INVALID_SYNTAX", 0, 6);
+            Assert.AreEqual(10.5, latexImport("\\operatorname{sin}(x)", x, sin).calculate());
+        } finally { mXparser.unremoveAllBuiltinTokens(); }
+        try {
+            mXparser.setToOverrideBuiltinTokens();
+            Function tan = new Function(Function1Arg.TAN_STR + "(x)=10+x");
+            Assert.AreEqual(Math.Tan(0.5), latexImport("\\tan x", x, tan).calculate(), 1e-12);
+            Assert.AreEqual(10.5, latexImport("\\operatorname{tan}(x)", x, tan).calculate());
+            Function sin = new Function(Function1Arg.SIN_STR + "(x)=10+x");
+            latexImportError(LaTeX.importExpression("\\sin x", x, sin), "INVALID_SYNTAX", 0, 6);
+        } finally { mXparser.setNotToOverrideBuiltinTokens(); }
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0548() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "LaTeX import diagnostics: malformed corpus, bounded input and localized messages";
+        TestCommonTools.consolePrintTestApiStart(548, testDescr);
+        String[][] invalid = {
+            new String[] {"", "INVALID_SYNTAX"}, new String[] {" ", "INVALID_SYNTAX"}, new String[] {"\\", "INVALID_SYNTAX"}, new String[] {"\\frac{x}", "INVALID_SYNTAX"},
+            new String[] {"\\left(x", "INVALID_SYNTAX"}, new String[] {"\\begin{cases}1&x>0", "INVALID_SYNTAX"},
+            new String[] {"$x", "INVALID_SYNTAX"}, new String[] {"\\(x\\]", "INVALID_SYNTAX"}, new String[] {"x+\uD800", "INVALID_SYNTAX"},
+            new String[] {"\\???", "UNSUPPORTED_NOTATION"}, new String[] {"\\begin{matrix}1\\end{matrix}", "UNSUPPORTED_NOTATION"},
+            new String[] {"\\begin{pmatrix}1\\end{pmatrix}", "UNSUPPORTED_NOTATION"}, new String[] {"\\begin{bmatrix}1\\end{bmatrix}", "UNSUPPORTED_NOTATION"},
+            new String[] {"\\log x", "AMBIGUOUS_NOTATION"}, new String[] {"f^{-1}(x)", "AMBIGUOUS_NOTATION"}, new String[] {"\\ln^{-1}(x)", "AMBIGUOUS_NOTATION"},
+            new String[] {"x=y=z", "INVALID_SYNTAX"}, new String[] {"x\\ne y<z", "INVALID_SYNTAX"}, new String[] {"\\frac{d^2}{dx^3}(x)", "INVALID_SYNTAX"}
+        };
+        foreach (String[] row in invalid) {
+            Assert.AreEqual(row[1], LaTeX.importExpression(row[0]).getError().getCode(), row[0]);
+            Assert.AreEqual(row[1], LaTeX.importDefinition("a=" + row[0]).getError().getCode(), row[0]);
+        }
+        latexImportError(LaTeX.importDefinition(null), "INVALID_ARGUMENT", -1, -1);
+        latexImportError(LaTeX.importExpression("1", (PrimitiveElement[]) null), "INVALID_ARGUMENT", -1, -1);
+        String deep = repeatLaTeX("(", 10000) + "x" + repeatLaTeX(")", 10000);
+        Assert.AreEqual("RESOURCE_LIMIT", LaTeX.importExpression(deep).getError().getCode());
+        Assert.AreEqual("RESOURCE_LIMIT", LaTeX.importDefinition("a=" + deep).getError().getCode());
+        Assert.IsFalse(LaTeX.importExpression(repeatLaTeX("1", 4096) + ".").isSuccess());
+        Assert.AreEqual(repeatLaTeX("1", 4096), latexImport(repeatLaTeX("1", 4096)).getExpressionString());
+        String[] fragments = {"(", ")", "{", "}", "$", "\\", "\\frac", "\\mathrm", "x", "1", "=", "\uD800", "\uDC65", "\u00a0", "+"};
+        int seed = 0x273;
+        for (int i = 0; i < 240; i++) {
+            StringBuilder text = new StringBuilder();
+            for (int j = 0; j <= i % 9; j++) {
+                seed = unchecked(seed * 1664525 + 1013904223);
+                text.Append(fragments[(int)(((uint)seed >> 16) % (uint)fragments.Length)]);
+            }
+            String input = text.ToString();
+            LaTeX.Result<Expression> expression = LaTeX.importExpression(input);
+            if (expression.isSuccess()) {
+                Assert.IsNull(expression.getError());
+                Assert.IsTrue(expression.getValue().checkLexSyntax());
+            } else checkLaTeXImportFailure(expression, input.Length);
+            LaTeX.Result<PrimitiveElement> definition = LaTeX.importDefinition("a=" + input);
+            if (definition.isSuccess()) {
+                Assert.IsNull(definition.getError());
+                Assert.IsTrue(definition.getValue() is Argument);
+            } else checkLaTeXImportFailure(definition, input.Length + 2);
+        }
+        StringResources previous = StringModel.getStringResources(), custom = StringResources.languagePolish();
+        try {
+            StringModel.setStringResources(custom);
+            LaTeX.Diagnostic error = LaTeX.importExpression("a+").getError();
+            Assert.AreEqual("Nieprawidłowa składnia LaTeX", error.getMessage());
+            custom.LATEX_INVALID_SYNTAX = null;
+            Assert.AreEqual("", LaTeX.importExpression("a+").getError().getMessage());
+            Assert.AreEqual("Nieprawidłowa składnia LaTeX", error.getMessage());
+        } finally { StringModel.setStringResources(previous); }
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    private static String repeatLaTeX(String text, int count) {
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < count; i++) result.Append(text);
+        return result.ToString();
+    }
+
+    private static void checkLaTeXImportFailure<T>(LaTeX.Result<T> result, int length) where T : PrimitiveElement {
+        Assert.IsNull(result.getValue());
+        LaTeX.Diagnostic error = result.getError();
+        Assert.IsNotNull(error);
+        Assert.IsTrue(error.getMessage().Length != 0);
+        Assert.AreEqual(-1, error.getTokenIndex());
+        Assert.IsTrue(error.getOffset() >= 0 && error.getEndOffset() >= error.getOffset() && error.getEndOffset() <= length);
+    }
+
+
 }
 }

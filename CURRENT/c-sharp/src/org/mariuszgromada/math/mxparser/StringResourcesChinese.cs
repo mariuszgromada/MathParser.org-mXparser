@@ -236,9 +236,12 @@ namespace org.mariuszgromada.math.mxparser {
         internal StringResourcesChinese() {
 			USER_LANGUAGE = "中文";
 			// LaTeX diagnostics
-			LATEX_INVALID_ARGUMENT = "LaTeX 导出参数无效";
-			LATEX_RESOURCE_LIMIT = "超出 LaTeX 导出资源限制";
+			LATEX_INVALID_ARGUMENT = "LaTeX 转换参数无效";
+			LATEX_RESOURCE_LIMIT = "超出 LaTeX 转换资源限制";
 			LATEX_INVALID_MXPARSER_SOURCE = "用于 LaTeX 导出的 mXparser 源表达式无效";
+			LATEX_INVALID_SYNTAX = "LaTeX 语法无效";
+			LATEX_UNSUPPORTED_NOTATION = "不支持的 LaTeX 表示法";
+			LATEX_AMBIGUOUS_NOTATION = "有歧义的 LaTeX 表示法";
 
             // MathJSON diagnostics
             MATHJSON_INVALID_ARGUMENT = "MathJSON 转换参数无效";

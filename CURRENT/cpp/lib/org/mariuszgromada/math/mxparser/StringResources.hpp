@@ -921,9 +921,12 @@ namespace org::mariuszgromada::math::mxparser {
 		StringPtr UNIT_SECOND_ARC;
 
 		// LaTeX diagnostics
-		/** Default message: Invalid LaTeX export argument. */ StringPtr LATEX_INVALID_ARGUMENT;
-		/** Default message: LaTeX export resource limit exceeded. */ StringPtr LATEX_RESOURCE_LIMIT;
+		/** Default message: Invalid LaTeX conversion argument. */ StringPtr LATEX_INVALID_ARGUMENT;
+		/** Default message: LaTeX conversion resource limit exceeded. */ StringPtr LATEX_RESOURCE_LIMIT;
 		/** Default message: Invalid mXparser source for LaTeX export. */ StringPtr LATEX_INVALID_MXPARSER_SOURCE;
+		/** Default message: Invalid LaTeX syntax. */ StringPtr LATEX_INVALID_SYNTAX;
+		/** Default message: Unsupported LaTeX notation. */ StringPtr LATEX_UNSUPPORTED_NOTATION;
+		/** Default message: Ambiguous LaTeX notation. */ StringPtr LATEX_AMBIGUOUS_NOTATION;
 
 		// MathJSON diagnostics
 		StringPtr MATHJSON_INVALID_ARGUMENT;
@@ -1577,6 +1580,9 @@ namespace org::mariuszgromada::math::mxparser {
 		static StringPtr DEFAULT_LATEX_INVALID_ARGUMENT;
 		static StringPtr DEFAULT_LATEX_RESOURCE_LIMIT;
 		static StringPtr DEFAULT_LATEX_INVALID_MXPARSER_SOURCE;
+		static StringPtr DEFAULT_LATEX_INVALID_SYNTAX;
+		static StringPtr DEFAULT_LATEX_UNSUPPORTED_NOTATION;
+		static StringPtr DEFAULT_LATEX_AMBIGUOUS_NOTATION;
 
 		static StringPtr DEFAULT_MATHJSON_INVALID_ARGUMENT;
 		static StringPtr DEFAULT_MATHJSON_INVALID_JSON;

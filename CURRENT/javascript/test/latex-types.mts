@@ -216,77 +216,67 @@
  * - online store: https://payhip.com/infima
  */
 
-import {initMxParser, type LaTeX, type LaTeXParser, type Expression} from '@mathparser.org/mxparser';
+import {
+    initMxParser, type LaTeX, type Argument, type Constant, type Expression, type Function, type PrimitiveElement,
+} from '@mathparser.org/mxparser';
+
 const mx = await initMxParser();
-const e: Expression = new mx.Expression('sin(x)^2+cos(x)^2');
-const text: string = e.getExpressionAsLaTeX();
-const root: LaTeXParser.Node = mx.LaTeXParser.parse('x+1');
-const kind: LaTeXParser.Kind = root.getKind();
-const style: LaTeXParser.SymbolStyle = root.getSymbolStyle();
-const children: readonly LaTeXParser.Node[] = root.getChildren();
-const copy: LaTeXParser.Node = root.cloneHandle();
-const source: string = root.getSourceText();
-const start: number = root.getStartOffset(), end: number = root.getEndOffset();
-const same: boolean = root.isAliasOf(copy);
-const direct: string = mx.LaTeX.exportExpression(e);
-const exported: LaTeX.Result<string> = mx.LaTeX.exportExpressionWithDiagnostics(e);
-const exportAlias: LaTeX.Result<string> = exported.cloneHandle();
-const fragment: string | null = exported.getValue();
-const success: boolean = exported.isSuccess();
-const invalid: LaTeX.Result<string> = mx.LaTeX.exportExpressionWithDiagnostics(null);
-const diagnostic: LaTeX.Diagnostic | null = invalid.getError();
-if (diagnostic !== null) {
-    const clone: LaTeX.Diagnostic = diagnostic.cloneHandle();
-    const code: string = clone.getCode(), message: string = clone.getMessage();
-    const start: number = clone.getOffset(), end: number = clone.getEndOffset(), token: number = clone.getTokenIndex();
-    void code; void message; void start; void end; void token;
-    clone.delete(); diagnostic.delete();
+const x = new mx.Argument('x', 3);
+const expressionResult: LaTeX.Result<Expression> = mx.LaTeX.importExpression('\\frac{x+1}{2}', x);
+const expressionFromList: LaTeX.Result<Expression> = mx.LaTeX.importExpression('x^2', [x, null] as const);
+const badArgument: LaTeX.Result<Expression> = mx.LaTeX.importExpression('x^2', null);
+const definition: LaTeX.Result<PrimitiveElement> = mx.LaTeX.importDefinition('a=2');
+const importedArgument: LaTeX.Result<Argument> = mx.LaTeX.importArgument('a=x+2', [x]);
+const importedConstant: LaTeX.Result<Constant> = mx.LaTeX.importConstant('[\\mathrm{k}]=2');
+const importedFunction: LaTeX.Result<Function> = mx.LaTeX.importFunction('f(t)=x*t', x);
+const copy: LaTeX.Result<Function> = importedFunction.cloneHandle();
+copy.getValue()?.delete();
+copy.delete();
+const a: Argument | null = importedArgument.getValue();
+const c: Constant | null = importedConstant.getValue();
+const f: Function | null = importedFunction.getValue();
+const e: Expression | null = expressionResult.getValue();
+const diagnostics: LaTeX.Diagnostic | null = badArgument.getError();
+const diagnosticCopy: LaTeX.Diagnostic | undefined = diagnostics?.cloneHandle();
+const offset: number | undefined = diagnostics?.getOffset();
+const endOffset: number | undefined = diagnostics?.getEndOffset();
+const tokenIndex: number | undefined = diagnostics?.getTokenIndex();
+if (e) {
+    const latex: string = mx.LaTeX.exportExpression(e);
+    const exported: LaTeX.Result<string> = mx.LaTeX.exportExpressionWithDiagnostics(e);
+    const value: string | null = exported.getValue();
+    void [latex, value, e.getExpressionAsLaTeX()];
+    exported.delete();
 }
-const resources = mx.StringResources.languagePolish();
-if (resources === null) throw new Error('Expected Polish string resources');
-const message: string | null = resources.LATEX_INVALID_MXPARSER_SOURCE;
-resources.LATEX_INVALID_ARGUMENT = message;
-resources.LATEX_RESOURCE_LIMIT = null;
-void text; void kind; void style; void source; void start; void end; void same;
-void direct; void fragment; void success;
+const resources = mx.StringModel.getStringResources();
+if (!resources) throw new Error('Missing active StringResources');
+resources.LATEX_INVALID_SYNTAX = resources.LATEX_UNSUPPORTED_NOTATION;
+const ambiguousMessage: string | null = resources.LATEX_AMBIGUOUS_NOTATION;
+resources.delete();
+void [offset, endOffset, tokenIndex, ambiguousMessage, mx.LaTeX.Result.prototype, mx.LaTeX.Diagnostic.prototype];
+
 if (false) {
-    // @ts-expect-error parser is a static public API, not a constructor
-    new mx.LaTeXParser();
-    // @ts-expect-error nodes have no public constructor
-    new mx.LaTeXParser.Node();
-    // @ts-expect-error immutable child collection
-    children.push(root);
-    // @ts-expect-error closed symbol style
-    const bad: LaTeXParser.SymbolStyle = 3;
-    // @ts-expect-error no mutable nodes
-    root.setText('y');
-    // @ts-expect-error native exporter implementation stays internal
-    mx.LaTeXExporter;
-    // @ts-expect-error native factory stays internal
-    mx.LaTeXParser.new_Node;
-    // @ts-expect-error no C++ transport overloads
-    mx.LaTeXParser.parse(5);
-    // @ts-expect-error export takes no formatting arguments
-    e.getExpressionAsLaTeX({});
-    // @ts-expect-error nested types have no unrelated top-level alias
-    mx.Node;
-    // @ts-expect-error the export facade is static
-    new mx.LaTeX();
-    // @ts-expect-error results and diagnostics are created by native conversion
+    // @ts-expect-error Native result handle types retain the imported value type.
+    const wrongResult: LaTeX.Result<Constant> = importedArgument;
+    // @ts-expect-error A generic declaration must be narrowed before calling Argument methods.
+    definition.getValue()?.getArgumentValue();
+    // @ts-expect-error Formula input must be a string or null.
+    mx.LaTeX.importExpression(12);
+    // @ts-expect-error Imported definitions are native PrimitiveElement handles.
+    mx.LaTeX.importFunction('f(x)=x^2', [12]);
+    // @ts-expect-error No public parser/AST API remains.
+    mx.LaTeXParser;
+    // @ts-expect-error No public constructor for native result handles.
     new mx.LaTeX.Result();
-    // @ts-expect-error diagnostics have no public constructor
+    // @ts-expect-error No public constructor for native diagnostics.
     new mx.LaTeX.Diagnostic();
-    // @ts-expect-error diagnostic export accepts an Expression or null
-    mx.LaTeX.exportExpressionWithDiagnostics('1+2');
-    // @ts-expect-error plain export accepts an Expression or null
-    mx.LaTeX.exportExpression(1);
-    // @ts-expect-error a failed result has no string value
-    const value: string = exported.getValue();
-    // @ts-expect-error translation fields accept string or null
-    resources.LATEX_RESOURCE_LIMIT = 1;
-    // @ts-expect-error nested diagnostic has no unrelated top-level alias
-    mx.Diagnostic;
+    // @ts-expect-error The export expression overload accepts an Expression.
+    mx.LaTeX.exportExpression(12);
+    // @ts-expect-error Private implementation helpers are not public.
+    mx.LaTeXUtils;
+    void wrongResult;
 }
-resources.delete(); invalid.delete(); exportAlias.delete(); exported.delete();
-for (const child of children) child.delete();
-copy.delete(); root.delete(); e.delete();
+for (const handle of [diagnosticCopy, diagnostics, a, c, f, e, expressionResult,
+    expressionFromList, badArgument, definition, importedArgument, importedConstant, importedFunction, x]) {
+    handle?.delete();
+}

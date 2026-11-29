@@ -243,6 +243,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	class API_VISIBLE Function : public PrimitiveElement {
 		friend class MathJSONUtils;
+		friend class LaTeXUtils;
 		ADD_FRIENDS_OF(Function);
 		friend struct OwnershipTestAccess;
 

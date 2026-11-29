@@ -364,6 +364,14 @@ namespace mx_binding {
         static val write(const StringPtr &value) { return value ? val(*value) : val::null(); }
     };
 
+    // Import readers validate original UTF-16, including unpaired surrogates.
+    // Embind's wchar_t conversion can combine surrogates before validation.
+    inline StringPtr importUtf16Source(const val& value) {
+        if (value.isNull()) return nullptr;
+        const auto units = value.as<std::u16string>();
+        return S(String(units.begin(), units.end()));
+    }
+
     template<class T>
     struct Conversion<std::shared_ptr<T> > {
         static std::shared_ptr<T> read(const val &value) {

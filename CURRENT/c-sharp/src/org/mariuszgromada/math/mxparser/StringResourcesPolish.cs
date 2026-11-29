@@ -236,9 +236,12 @@ namespace org.mariuszgromada.math.mxparser {
         internal StringResourcesPolish() {
             USER_LANGUAGE = "Polski";
             // LaTeX diagnostics
-            LATEX_INVALID_ARGUMENT = "Nieprawidłowy argument eksportu LaTeX";
-            LATEX_RESOURCE_LIMIT = "Przekroczono limit zasobów eksportu LaTeX";
+            LATEX_INVALID_ARGUMENT = "Nieprawidłowy argument konwersji LaTeX";
+            LATEX_RESOURCE_LIMIT = "Przekroczono limit zasobów konwersji LaTeX";
             LATEX_INVALID_MXPARSER_SOURCE = "Nieprawidłowe wyrażenie mXparser do eksportu LaTeX";
+            LATEX_INVALID_SYNTAX = "Nieprawidłowa składnia LaTeX";
+            LATEX_UNSUPPORTED_NOTATION = "Nieobsługiwana notacja LaTeX";
+            LATEX_AMBIGUOUS_NOTATION = "Niejednoznaczna notacja LaTeX";
 
             // MathJSON diagnostics
             MATHJSON_INVALID_ARGUMENT = "Nieprawidłowy argument konwersji MathJSON";

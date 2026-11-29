@@ -216,7 +216,6 @@
  * - online store: https://payhip.com/infima
  */
 #include "LaTeXUtils.hpp"
-#include "LaTeXSupport.hpp"
 #include "wrapper/ReadOnlyList.hpp"
 #include "wrapper/Integer.hpp"
 #include "Expression.hpp"
@@ -240,6 +239,14 @@
 #include "parsertokens/Unit.hpp"
 #include "parsertokens/ConstantValue.hpp"
 #include "parsertokens/RandomVariable.hpp"
+#include "ExpressionUtils.hpp"
+#include "StringModel.hpp"
+#include "macro/MacroStaticVarsInit.hpp"
+#include "wrapper/Double.hpp"
+#include "parsertokens/KeyWord.hpp"
+#include <limits>
+#include <optional>
+
 namespace org::mariuszgromada::math::mxparser {
 using namespace parsertokens; using namespace wrapper; using namespace latex_detail;
 namespace {
@@ -1785,6 +1792,18 @@ StringPtr LaTeXUtils::exportExpression(Expression& expression) {
     return ExporterImplementation::format(expression.getCopyOfInitialTokens()).pointer();
 }
 
+Text LaTeXUtils::greekSymbol(const Text& token) {
+    static const Map<Text, Text> commands = [] {
+        Map<Text, Text> inverse;
+        for (const auto& entry : ExporterImplementation::UNICODE_NAMES().entries()) {
+            const Text& command = entry.second;
+            if (command.startsWith(UTF("\\")) && command.indexOf(UTF('{')) < 0) inverse.put(command, entry.first);
+        }
+        return inverse;
+    }();
+    return commands.get(token);
+}
+
 // Native std::wregex can exhaust its stack on long tokens. For the stock patterns,
 // use the same lexemes as the tokenizer without traversing them recursively.
 bool LaTeXUtils::matchesName(const Text& text) {
@@ -1818,5 +1837,1344 @@ bool LaTeXUtils::matchesFraction(const Text& text) {
         return Expression::findFractionLiteralEnd(text.pointer(), start) == text.length() - 1;
     }
     return pattern.matches(text);
+}
+}
+
+namespace org::mariuszgromada::math::mxparser {
+using expressionutils::ExpressionUtils;
+using namespace latex_detail;
+using namespace parsertokens;
+using namespace wrapper;
+
+namespace {
+using ImportError = LaTeXUtils::ImportError;
+using ImportFailure = LaTeXUtils::ImportFailure;
+using DeclarationKind = LaTeXUtils::DeclarationKind;
+
+constexpr int MAX_INPUT = 1000000;
+constexpr int MAX_NODES = 100000;
+constexpr int MAX_DEPTH = 128;
+constexpr int MAX_BODY = 4000000;
+constexpr int MAX_BODY_DEPTH = 256;
+constexpr int MAX_BODY_TOKENS = 100000;
+constexpr int BIT = 9, LOGIC = 10, RELATION = 20, NOT = 21, SUM = 30, PRODUCT = 40,
+        SIGN = 50, POWER = 60, POSTFIX = 70, ATOM = 80;
+constexpr int NORMAL = 0, COMPACT = 1, DIFFERENTIAL = 2, DECLARATION = 4;
+
+Text LP() { return ParserSymbol::LEFT_PARENTHESES_STR; }
+Text RP() { return ParserSymbol::RIGHT_PARENTHESES_STR; }
+Text COMMA() { return ParserSymbol::COMMA_STR; }
+
+enum class Kind { NUMBER, SYMBOL, UPRIGHT, BRACKET, ATOM, CALL, USER_CALL, PREFIX, POSTFIX, BINARY };
+
+struct Node;
+using NodePtr = Ptr<Node>;
+
+struct Node {
+    const Kind kind;
+    const Text text;
+    const int binding;
+    const int start;
+    const int end;
+    const std::vector<NodePtr> children;
+    Node* deleteNext = nullptr;
+
+    Node(Kind kind, Text text, int binding, int start, int end, const std::vector<NodePtr>& children = {})
+        : kind(kind), text(std::move(text)), binding(binding), start(start), end(end), children(children) {}
+};
+
+struct Declaration {
+    Text name;
+    bool bracketed;
+    bool variadic;
+    std::optional<std::vector<Text>> parameters;
+    NodePtr body;
+    int start;
+    int headerEnd;
+};
+
+Map<Text, KeyWordPtr> byName(const ListPtr<KeyWordPtr>& keywords) {
+    Map<Text, KeyWordPtr> entries;
+    for (const KeyWordPtr& keyword : *keywords) entries.putIfAbsent(keyword->wordString, keyword);
+    return entries;
+}
+
+const Map<Text, KeyWordPtr>& defaultSpellings() {
+    static const auto entries = byName(ExpressionUtils::getBaseKeyWordsList(false, true, true));
+    return entries;
+}
+} // namespace
+
+class LaTeXUtils::ImportSpellings {
+    const mXparser::BuiltinTokensConfigPtr config = mXparser::getBuiltinTokensConfig();
+    Set<Text> shadowed;
+    bool udf = false;
+    ListPtr<KeyWordPtr> active;
+    Map<Text, KeyWordPtr> activeByName;
+
+public:
+    explicit ImportSpellings(const ListPtr<PrimitiveElementPtr>& definitions) {
+        if (!config->overrideBuiltinTokens) return;
+        for (const PrimitiveElementPtr& element : *definitions) {
+            StringPtr name;
+            if (auto argument = std::dynamic_pointer_cast<Argument>(element)) name = argument->getArgumentName();
+            else if (auto function = std::dynamic_pointer_cast<Function>(element)) name = function->getFunctionName();
+            else if (auto constant = std::dynamic_pointer_cast<Constant>(element)) name = constant->getConstantName();
+            if (name) shadowed.add(name);
+        }
+    }
+
+    void function(const Text& name, const std::vector<Text>& parameters) {
+        udf = true;
+        active.reset();
+        activeByName = {};
+        if (config->overrideBuiltinTokens) {
+            shadowed.add(name);
+            for (const Text& parameter : parameters) shadowed.add(parameter);
+        }
+    }
+
+    bool known(const Text& name) {
+        if (defaultSpellings().containsKey(name)) return true;
+        if (!config->hasTokenChanges()) return false;
+        load();
+        return activeByName.containsKey(name);
+    }
+
+    Text resolve(const NodePtr& node) {
+        const Text& name = node->text;
+        bool shadow = shadowed.contains(name);
+        if (!shadow && !config->hasTokenChanges()) return name;
+        KeyWordPtr original = defaultSpellings().get(name);
+        if (!original) return name;
+        load();
+        KeyWordPtr exact = activeByName.get(name);
+        if (!shadow && sameKey(exact, original)) return name;
+        for (const KeyWordPtr& keyword : *active)
+            if (sameKey(keyword, original) && !shadowed.contains(keyword->wordString)) return keyword->wordString;
+        throw ImportFailure(ImportError::INVALID_SYNTAX, node->start, node->end);
+    }
+
+private:
+    void load() {
+        if (active) return;
+        const StringPtr empty = S(UTF(""));
+        ExpressionPtr dictionary = new_Expression(empty);
+        dictionary->UDFExpression = udf;
+        active = dictionary->getKeyWords(empty, config);
+        activeByName = byName(active);
+    }
+
+    bool sameKey(const KeyWordPtr& a, const KeyWordPtr& b) const {
+        return a && a->wordTypeId == b->wordTypeId && a->wordId == b->wordId;
+    }
+};
+
+namespace {
+using Spellings = LaTeXUtils::ImportSpellings;
+
+struct Op {
+    const Text spelling;
+    const int binding;
+
+    Op(Text spelling, int binding) : spelling(std::move(spelling)), binding(binding) {}
+};
+
+using OpPtr = Ptr<const Op>;
+
+OpPtr op(Text spelling, int binding) { return std::make_shared<const Op>(std::move(spelling), binding); }
+
+const OpPtr& IMPLICIT() {
+    static const OpPtr value = op(Operator::MULTIPLY_STR, PRODUCT);
+    return value;
+}
+
+struct Head {
+    const Text spelling;
+    const Text inverse;
+    const bool compact;
+
+    Head(Text spelling, Text inverse, bool compact)
+        : spelling(std::move(spelling)), inverse(std::move(inverse)), compact(compact) {}
+};
+
+using HeadPtr = Ptr<const Head>;
+
+HeadPtr head(Text spelling, Text inverse, bool compact) {
+    return std::make_shared<const Head>(std::move(spelling), std::move(inverse), compact);
+}
+
+const Map<Text, OpPtr>& OPERATORS() {
+    static const Map<Text, OpPtr> rules = [] {
+        Map<Text, OpPtr> map;
+        map.put(UTF("+"), op(Operator::PLUS_STR, SUM));
+        map.put(UTF("-"), op(Operator::MINUS_STR, SUM));
+        map.put(UTF("*"), op(Operator::MULTIPLY_STR, PRODUCT));
+        map.put(UTF("/"), op(Operator::DIVIDE_STR, PRODUCT));
+        map.put(UTF("\\cdot"), op(Operator::MULTIPLY_STR, PRODUCT));
+        map.put(UTF("\\times"), op(Operator::MULTIPLY_STR, PRODUCT));
+        map.put(UTF("="), op(BinaryRelation::EQ_STR, RELATION));
+        map.put(UTF("<"), op(BinaryRelation::LT_STR, RELATION));
+        map.put(UTF(">"), op(BinaryRelation::GT_STR, RELATION));
+        map.put(UTF("\\ne"), op(BinaryRelation::NEQ_STR, RELATION));
+        map.put(UTF("\\neq"), map.get(UTF("\\ne")));
+        map.put(UTF("\\le"), op(BinaryRelation::LEQ_STR, RELATION));
+        map.put(UTF("\\leq"), map.get(UTF("\\le")));
+        map.put(UTF("\\ge"), op(BinaryRelation::GEQ_STR, RELATION));
+        map.put(UTF("\\geq"), map.get(UTF("\\ge")));
+        map.put(UTF("\\land"), op(BooleanOperator::AND_STR, LOGIC + 2));
+        map.put(UTF("\\wedge"), map.get(UTF("\\land")));
+        map.put(UTF("\\lor"), op(BooleanOperator::OR_STR, LOGIC + 1));
+        map.put(UTF("\\vee"), map.get(UTF("\\lor")));
+        map.put(UTF("\\uparrow"), op(BooleanOperator::NAND_STR, LOGIC + 2));
+        map.put(UTF("\\downarrow"), op(BooleanOperator::NOR_STR, LOGIC + 1));
+        map.put(UTF("\\oplus"), op(BooleanOperator::XOR_STR, LOGIC + 1));
+        map.put(UTF("\\Rightarrow"), op(BooleanOperator::IMP_STR, LOGIC));
+        map.put(UTF("\\Leftarrow"), op(BooleanOperator::CIMP_STR, LOGIC));
+        map.put(UTF("\\nRightarrow"), op(BooleanOperator::NIMP_STR, LOGIC));
+        map.put(UTF("\\nLeftarrow"), op(BooleanOperator::CNIMP_STR, LOGIC));
+        map.put(UTF("\\Leftrightarrow"), op(BooleanOperator::EQV_STR, LOGIC));
+        return map;
+    }();
+    return rules;
+}
+
+const Map<Text, HeadPtr>& HEADS() {
+    static const Map<Text, HeadPtr> rules = [] {
+        Map<Text, HeadPtr> map;
+        map.put(UTF("sin"), head(Function1Arg::SIN_STR, Function1Arg::ASIN_STR, true));
+        map.put(UTF("cos"), head(Function1Arg::COS_STR, Function1Arg::ACOS_STR, true));
+        map.put(UTF("tan"), head(Function1Arg::TAN_STR, Function1Arg::ATAN_STR, true));
+        map.put(UTF("cot"), head(Function1Arg::CTAN_STR, Function1Arg::ACTAN_STR, true));
+        map.put(UTF("sec"), head(Function1Arg::SEC_STR, Function1Arg::ARCSEC_STR, true));
+        map.put(UTF("csc"), head(Function1Arg::COSEC_STR, Function1Arg::ARCCSC_STR, true));
+        map.put(UTF("sinh"), head(Function1Arg::SINH_STR, Function1Arg::ASINH_STR, true));
+        map.put(UTF("cosh"), head(Function1Arg::COSH_STR, Function1Arg::ACOSH_STR, true));
+        map.put(UTF("tanh"), head(Function1Arg::TANH_STR, Function1Arg::ATANH_STR, true));
+        map.put(UTF("coth"), head(Function1Arg::CTANH_STR, Function1Arg::ACTANH_STR, true));
+        map.put(UTF("sech"), head(Function1Arg::SECH_STR, Function1Arg::ASECH_STR, true));
+        map.put(UTF("csch"), head(Function1Arg::CSCH_STR, Function1Arg::ACSCH_STR, true));
+        map.put(UTF("erf"), head(Function1Arg::GAUSS_ERF_STR, Function1Arg::GAUSS_ERF_INV_STR, true));
+        map.put(UTF("erfc"), head(Function1Arg::GAUSS_ERFC_STR, Function1Arg::GAUSS_ERFC_INV_STR, true));
+        map.put(UTF("ln"), head(Function1Arg::LN_STR, nullptr, true));
+        map.put(UTF("exp"), head(Function1Arg::EXP_STR, nullptr, true));
+        map.put(UTF("arcsin"), head(Function1Arg::ASIN_STR, nullptr, true));
+        map.put(UTF("arccos"), head(Function1Arg::ACOS_STR, nullptr, true));
+        map.put(UTF("arctan"), head(Function1Arg::ATAN_STR, nullptr, true));
+        map.put(UTF("arccot"), head(Function1Arg::ACTAN_STR, nullptr, true));
+        map.put(UTF("arcsec"), head(Function1Arg::ARCSEC_STR, nullptr, true));
+        map.put(UTF("arccsc"), head(Function1Arg::ARCCSC_STR, nullptr, true));
+        map.put(UTF("arsinh"), head(Function1Arg::ASINH_STR, nullptr, true));
+        map.put(UTF("arcosh"), head(Function1Arg::ACOSH_STR, nullptr, true));
+        map.put(UTF("artanh"), head(Function1Arg::ATANH_STR, nullptr, true));
+        map.put(UTF("arcoth"), head(Function1Arg::ACTANH_STR, nullptr, true));
+        map.put(UTF("arsech"), head(Function1Arg::ASECH_STR, nullptr, true));
+        map.put(UTF("arcsch"), head(Function1Arg::ACSCH_STR, nullptr, true));
+        map.put(UTF("min"), head(FunctionVariadic::MIN_STR, nullptr, false));
+        map.put(UTF("max"), head(FunctionVariadic::MAX_STR, nullptr, false));
+        map.put(UTF("gcd"), head(FunctionVariadic::GCD_STR, nullptr, false));
+        map.put(UTF("Gamma"), head(Function1Arg::GAMMA_STR, nullptr, false));
+        return map;
+    }();
+    return rules;
+}
+
+const Map<Text, Text>& BITS() {
+    static const Map<Text, Text> rules = [] {
+        Map<Text, Text> map;
+        map.put(UTF("bitNot"), BitwiseOperator::COMPL_STR);
+        map.put(UTF("bitAnd"), BitwiseOperator::AND_STR);
+        map.put(UTF("bitXor"), BitwiseOperator::XOR_STR);
+        map.put(UTF("bitOr"), BitwiseOperator::OR_STR);
+        map.put(UTF("shl"), BitwiseOperator::LEFT_SHIFT_STR);
+        map.put(UTF("ashr"), BitwiseOperator::RIGHT_SHIFT_STR);
+        map.put(UTF("bitNand"), BitwiseOperator::NAND_STR);
+        map.put(UTF("bitNor"), BitwiseOperator::NOR_STR);
+        map.put(UTF("bitXnor"), BitwiseOperator::XNOR_STR);
+        return map;
+    }();
+    return rules;
+}
+
+bool space(Char c) { return c == UTF(' ') || c >= UTF('\t') && c <= UTF('\r'); }
+bool digit(Char c) { return StringUtils::is0To9Digit(c); }
+bool asciiLetter(Char c) { return c >= UTF('a') && c <= UTF('z') || c >= UTF('A') && c <= UTF('Z'); }
+bool asciiNameStart(Char c) { return asciiLetter(c) || c == UTF('_'); }
+bool namePart(Char c) { return asciiNameStart(c) || digit(c); }
+
+bool unicodeName(Char c) {
+    static const Pattern unicode(ParserSymbol::UNICODE_NAME_REG_EXP);
+    return c >= 128 && unicode.matches(Text(String(1, c)));
+}
+
+bool nameStart(Char c) { return asciiNameStart(c) || unicodeName(c); }
+bool numberStart(const Text& token) {
+    return token.length() == 1 && (digit(token.charAt(0)) || token.equals(UTF(".")));
+}
+
+bool validName(const Text& name) {
+    if (name.isEmpty()) return false;
+    Char first = name.charAt(0);
+    if (!asciiNameStart(first)) return name.length() == 1 && unicodeName(first);
+    for (int i = 1; i < name.length(); i++) if (!namePart(name.charAt(i))) return false;
+    return true;
+}
+
+Text greek(const Text& token) { return LaTeXUtils::greekSymbol(token); }
+
+bool negativeOne(const NodePtr& value) {
+    return value->kind == Kind::PREFIX && value->text.equals(Operator::MINUS_STR)
+            && value->children[0]->kind == Kind::NUMBER && value->children[0]->text.equals(UTF("1"));
+}
+
+bool surrogatePair(Char first, Char second) {
+    return first >= 0xd800 && first <= 0xdbff && second >= 0xdc00 && second <= 0xdfff;
+}
+
+Text trim(const Text& text) {
+    int first = 0, end = text.length();
+    while (first < end && space(text.charAt(first))) first++;
+    while (end > first && space(text.charAt(end - 1))) end--;
+    return text.substring(first, end);
+}
+
+struct Piece {
+    NodePtr node;
+    Text text;
+    bool grouped;
+    int depth;
+};
+
+void emitText(Stack<Piece>& stack, const Text& text) {
+    stack.push({nullptr, text, false, 0});
+}
+
+bool groupChild(const NodePtr& parent, const NodePtr& child, int index) {
+    if (parent->kind == Kind::CALL) return false;
+    if (parent->kind == Kind::PREFIX && parent->binding == SIGN && child->binding == POWER) return true;
+    if (parent->kind == Kind::PREFIX && (parent->text.equals(BooleanOperator::NEG_STR)
+            || parent->text.equals(BitwiseOperator::COMPL_STR)) && child->binding < ATOM) return true;
+    if (parent->kind == Kind::POSTFIX && child->binding == POSTFIX) return true;
+    if (parent->kind == Kind::BINARY && (parent->binding == RELATION || parent->binding == POWER)
+            && child->kind == Kind::POSTFIX) return true;
+    if (parent->kind == Kind::BINARY && parent->binding < RELATION && child->binding == RELATION) return true;
+    return child->binding < parent->binding || child->binding == parent->binding
+            && (parent->kind != Kind::BINARY || index == 1 || parent->binding == POWER
+            || parent->binding <= RELATION && !parent->text.equals(child->text));
+}
+
+Text emit(const NodePtr& root, Spellings* spellings) {
+    TextBuilder body;
+    Stack<Piece> stack;
+    stack.push({root, nullptr, false, 0});
+    int tokens = 0;
+    while (!stack.isEmpty()) {
+        Piece piece = stack.pop();
+        if (piece.node == nullptr) {
+            tokens++;
+            if (tokens > MAX_BODY_TOKENS || piece.text.length() > MAX_BODY - body.length())
+                throw ImportFailure(ImportError::RESOURCE_LIMIT, root->start, root->end);
+            body.append(piece.text);
+            continue;
+        }
+        NodePtr node = piece.node;
+        bool call = node->kind == Kind::CALL || node->kind == Kind::USER_CALL;
+        int depth = piece.depth + (piece.grouped ? 1 : 0) + (call ? 1 : 0);
+        if (depth > MAX_BODY_DEPTH) throw ImportFailure(ImportError::RESOURCE_LIMIT, node->start, node->end);
+        if (piece.grouped) emitText(stack, RP());
+        switch (node->kind) {
+            case Kind::CALL:
+            case Kind::USER_CALL:
+                emitText(stack, RP());
+                for (int i = static_cast<int>(node->children.size()) - 1; i >= 0; i--) {
+                    stack.push({node->children[i], nullptr, false, depth});
+                    if (i > 0) emitText(stack, COMMA());
+                }
+                emitText(stack, LP());
+                emitText(stack, spellings == nullptr || node->kind == Kind::USER_CALL ? node->text : spellings->resolve(node));
+                break;
+            case Kind::BINARY:
+                stack.push({node->children[1], nullptr, groupChild(node, node->children[1], 1), depth});
+                emitText(stack, node->text);
+                stack.push({node->children[0], nullptr, groupChild(node, node->children[0], 0), depth});
+                break;
+            case Kind::PREFIX:
+                stack.push({node->children[0], nullptr, groupChild(node, node->children[0], 0), depth});
+                emitText(stack, node->text);
+                break;
+            case Kind::POSTFIX:
+                emitText(stack, node->text);
+                stack.push({node->children[0], nullptr, groupChild(node, node->children[0], 0), depth});
+                break;
+            case Kind::ATOM:
+                emitText(stack, spellings == nullptr ? node->text : spellings->resolve(node));
+                break;
+            default: emitText(stack, node->text);
+        }
+        if (piece.grouped) emitText(stack, LP());
+    }
+    return body.toString();
+}
+
+
+class Parser {
+public:
+    const Text source;
+    Spellings spellings;
+    int limit;
+    int position;
+    int nodes = 0;
+    int depth = 0;
+    int plainRunEnd = 0;
+
+    explicit Parser(Text value, const ListPtr<PrimitiveElementPtr>& definitions)
+        : source(std::move(value)), spellings(definitions) {
+        int begin = 0, end = source.length();
+        while (begin < end && space(source.charAt(begin))) begin++;
+        while (end > begin && space(source.charAt(end - 1))) end--;
+        Text open = UTF(""), close = UTF("");
+        if (source.startsWith(UTF("$$"), begin)) { open = UTF("$$"); close = UTF("$$"); }
+        else if (source.startsWith(UTF("$"), begin)) { open = UTF("$"); close = UTF("$"); }
+        else if (source.startsWith(UTF("\\("), begin)) { open = UTF("\\("); close = UTF("\\)"); }
+        else if (source.startsWith(UTF("\\["), begin)) { open = UTF("\\["); close = UTF("\\]"); }
+        if (!open.isEmpty()) {
+            if (end - begin < open.length() + close.length() || !source.startsWith(close, end - close.length()))
+                throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, end, end);
+            begin += open.length();
+            end -= close.length();
+        }
+        limit = end;
+        position = begin;
+    }
+
+    NodePtr formula() {
+        NodePtr value = binary(LOGIC, NORMAL);
+        if (!peek().isEmpty()) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        return value;
+    }
+
+    Declaration declaration() {
+        Text first = peek();
+        int begin = position;
+        bool bracketed = first.equals(UTF("["));
+        Text name = bracketed ? bracket()->text : declarationName();
+        std::optional<std::vector<Text>> parameters;
+        bool variadic = false;
+        if (!bracketed && take(UTF("("))) {
+            std::vector<Text> names;
+            if (take(UTF("\\ldots")) || take(UTF("\\dots")) || take(UTF("…"))) variadic = true;
+            else if (source.startsWith(UTF("..."), position)) { position += 3; variadic = true; }
+            if (!variadic && !peek().equals(UTF(")"))) {
+                do {
+                    if (names.size() >= MAX_NODES) throw failure(LaTeXUtils::ImportError::RESOURCE_LIMIT);
+                    names.push_back(declarationName());
+                } while (take(UTF(",")));
+            }
+            need(UTF(")"));
+            parameters = names;
+        }
+        int headerEnd = position;
+        need(UTF("="));
+        NodePtr body = binary(LOGIC, DECLARATION);
+        if (!peek().isEmpty()) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        return Declaration{name, bracketed, variadic, parameters, body, begin, headerEnd};
+    }
+
+    Text declarationName() {
+        Text first = peek();
+        int begin = position;
+        Text name;
+        if (take(UTF("\\mathit")) || take(UTF("\\mathrm")) || take(UTF("\\operatorname"))) name = fontName(false);
+        else if (first.startsWith(UTF("\\"))) {
+            position += first.length();
+            name = greek(first);
+            if (name == nullptr || first.equals(UTF("\\pi"))) throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        } else {
+            if (position >= limit || !nameStart(source.charAt(position))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            position++;
+            if (asciiNameStart(source.charAt(begin))) {
+                while (position < limit && (asciiLetter(source.charAt(position)) || digit(source.charAt(position)))) position++;
+            }
+            name = source.substring(begin, position);
+        }
+        if (take(UTF("_"))) name = indexedName(name, subscriptName(), begin);
+        if (!validName(name)) throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        return name;
+    }
+
+    NodePtr binary(int minimum, int mode) {
+        NodePtr left = unary(mode);
+        while (true) {
+            Text token = peek();
+            bool implicit = !OPERATORS().containsKey(token);
+            OpPtr operation = implicit ? IMPLICIT() : OPERATORS().get(token);
+            if (operation->binding < minimum || (mode & COMPACT) != 0 && !implicit || (mode & DECLARATION) != 0 && token.equals(UTF("="))) return left;
+            if (implicit) {
+                if (!atomStart(token, mode)) return left;
+                if (left->kind == Kind::NUMBER && left->end < position && numberStart(token)
+                        && space(source.charAt(position - 1)) && !closedGroup(left->end, position))
+                    throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            } else position += token.length();
+            NodePtr right = binary(operation->binding + 1, mode);
+            if (operation->binding == RELATION) left = relations(left, operation, right, mode);
+            else left = combine(operation, left, right);
+        }
+    }
+
+    bool closedGroup(int from, int to) {
+        for (int i = from; i < to; i++) {
+            Char c = source.charAt(i);
+            if (c == UTF(')') || c == UTF('}') || c == UTF(']')) return true;
+        }
+        return false;
+    }
+
+    NodePtr relations(NodePtr left, OpPtr operation, NodePtr right, int mode) {
+        NodePtr result = combine(operation, left, right);
+        while (true) {
+            Text token = peek();
+            OpPtr next = OPERATORS().get(token);
+            if (next == nullptr || next->binding != RELATION || (mode & DECLARATION) != 0 && token.equals(UTF("="))) return result;
+            if (equality(operation) || equality(next)) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            position += token.length();
+            NodePtr end = binary(RELATION + 1, mode);
+            result = combine(op(BooleanOperator::AND_STR, LOGIC + 2), result, combine(next, right, end));
+            operation = next;
+            right = end;
+        }
+    }
+
+    bool equality(OpPtr op) {
+        return op->spelling.equals(BinaryRelation::EQ_STR) || op->spelling.equals(BinaryRelation::NEQ_STR);
+    }
+
+    NodePtr unary(int mode) {
+        Text token = peek();
+        int begin = position;
+        if (token.equals(UTF("+")) || token.equals(UTF("-")) || token.equals(UTF("\\neg")) || token.equals(UTF("\\lnot"))) {
+            position += token.length();
+            enter();
+            bool logical = token.length() > 1;
+            NodePtr operand = logical ? binary(RELATION + 1, mode) : unary(mode);
+            depth--;
+            Text operation = logical ? Text(BooleanOperator::NEG_STR) : OPERATORS().get(token)->spelling;
+            return node(Kind::PREFIX, operation, logical ? NOT : SIGN, begin, operand->end, operand);
+        }
+        return postfix(atom(mode));
+    }
+
+    NodePtr postfix(NodePtr value) {
+        bool superscript = false, postfix = false;
+        while (true) {
+            Text token = peek();
+            if (token.equals(UTF("^"))) {
+                if (superscript) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+                position++;
+                Text angular = angularScript();
+                if (angular != nullptr) {
+                    NodePtr unit = node(Kind::ATOM, angular, ATOM, position, position);
+                    value = combine(IMPLICIT(), value, unit);
+                } else {
+                    NodePtr exponent = script();
+                    if (isName(value) && callStarts()) throw failure(LaTeXUtils::ImportError::AMBIGUOUS_NOTATION);
+                    value = combine(op(Operator::POWER_STR, POWER), value, exponent);
+                }
+                superscript = true;
+                postfix = false;
+            } else if (token.equals(UTF("!")) || token.equals(UTF("\\%"))) {
+                if (postfix) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+                position += token.length();
+                value = node(Kind::POSTFIX, token.equals(UTF("!")) ? Operator::FACT_STR : Operator::PERC_STR,
+                        POSTFIX, value->start, position, value);
+                postfix = true;
+            } else return value;
+        }
+    }
+
+    NodePtr script() {
+        argumentSpace();
+        if (position < limit && source.charAt(position) == UTF('{')) return group(UTF("{"), UTF("}"), false);
+        int at = position;
+        if (position < limit && digit(source.charAt(position))) {
+            position++;
+            return node(Kind::NUMBER, source.substring(at, position), ATOM, at, position);
+        }
+        if (position < limit && nameStart(source.charAt(position))) {
+            position++;
+            return node(Kind::SYMBOL, source.substring(at, position), ATOM, at, position);
+        }
+        Text token = control(position);
+        if (token.equals(UTF("\\pi")) || token.equals(UTF("\\hbar")) || greek(token) != nullptr) return atom(NORMAL);
+        throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+    }
+
+    Text angularScript() {
+        int restore = position;
+        bool braced = take(UTF("{"));
+        Text token = peek();
+        Text unit = token.equals(UTF("\\circ")) ? Unit::DEGREE_ARC_STR : token.equals(UTF("\\prime")) ? Unit::MINUTE_ARC_STR : nullptr;
+        if (unit != nullptr) {
+            position += token.length();
+            if (unit.equals(Unit::MINUTE_ARC_STR) && take(UTF("\\prime"))) unit = Unit::SECOND_ARC_STR;
+            if (!braced || take(UTF("}"))) return unit;
+        }
+        position = restore;
+        return nullptr;
+    }
+
+    NodePtr group(Text begin, Text end, bool scalable) {
+        need(begin);
+        enter();
+        NodePtr value = binary(LOGIC, NORMAL);
+        if (scalable) need(UTF("\\right"));
+        need(end);
+        depth--;
+        return value;
+    }
+
+    NodePtr requiredGroup() {
+        argumentSpace();
+        if (position >= limit || source.charAt(position) != UTF('{')) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        return group(UTF("{"), UTF("}"), false);
+    }
+
+    NodePtr combine(OpPtr op, NodePtr left, NodePtr right) {
+        return node(Kind::BINARY, op->spelling, op->binding, left->start, right->end, left, right);
+    }
+
+    NodePtr call(Text name, int begin, const std::vector<NodePtr>& arguments) {
+        return node(Kind::CALL, name, ATOM, begin, position, arguments);
+    }
+
+    template<typename... Children>
+    NodePtr call(Text name, int begin, Children... children) {
+        return call(name, begin, std::vector<NodePtr>{children...});
+    }
+
+    NodePtr node(Kind kind, Text name, int binding, int begin, int end, const std::vector<NodePtr>& children) {
+        if (++nodes > MAX_NODES) throw failure(LaTeXUtils::ImportError::RESOURCE_LIMIT);
+        return NodePtr(new Node(kind, name, binding, begin, end, children), IterativeDelete<Node>{});
+    }
+
+    template<typename... Children>
+    NodePtr node(Kind kind, Text name, int binding, int begin, int end, Children... children) {
+        return node(kind, name, binding, begin, end, std::vector<NodePtr>{children...});
+    }
+
+    void enter() {
+        if (depth >= MAX_DEPTH) throw failure(LaTeXUtils::ImportError::RESOURCE_LIMIT);
+        depth++;
+    }
+
+    bool callStarts() {
+        Text token = peek();
+        if (token.equals(UTF("("))) return true;
+        if (!token.equals(UTF("\\left"))) return false;
+        int next = position + token.length();
+        while (next < limit && space(source.charAt(next))) next++;
+        return next < limit && source.charAt(next) == UTF('(');
+    }
+
+    std::vector<NodePtr> arguments() {
+        bool scalable = take(UTF("\\left"));
+        need(UTF("("));
+        enter();
+        std::vector<NodePtr> result;
+        if (!peek().equals(UTF(")")) && !peek().equals(UTF("\\right"))) {
+            do { result.push_back(binary(LOGIC, NORMAL)); } while (take(UTF(",")));
+        }
+        if (scalable) need(UTF("\\right"));
+        need(UTF(")"));
+        depth--;
+        return result;
+    }
+
+    bool isName(NodePtr node) {
+        return node->kind == Kind::SYMBOL || node->kind == Kind::UPRIGHT;
+    }
+
+    Text peek() {
+        gap();
+        if (position == limit) return UTF("");
+        if (source.charAt(position) == UTF('\\')) return control(position);
+        return source.substring(position, position + 1);
+    }
+
+    bool take(Text token) {
+        if (!peek().equals(token)) return false;
+        position += token.length();
+        return true;
+    }
+
+    void need(Text token) {
+        if (!take(token)) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+    }
+
+    void gap() {
+        argumentSpace();
+        while (position < limit && source.charAt(position) == UTF('\\')) {
+            Text token = control(position);
+            if (!token.equals(UTF("\\,")) && !token.equals(UTF("\\;")) && !token.equals(UTF("\\:")) && !token.equals(UTF("\\!"))
+                    && !token.equals(UTF("\\ ")) && !token.equals(UTF("\\quad")) && !token.equals(UTF("\\qquad"))) return;
+            position += token.length();
+            argumentSpace();
+        }
+    }
+
+    void argumentSpace() {
+        while (position < limit && space(source.charAt(position))) position++;
+    }
+
+    Text control(int at) {
+        if (at >= limit || source.charAt(at) != UTF('\\')) return UTF("");
+        int end = at + 1;
+        if (end < limit && asciiLetter(source.charAt(end))) {
+            do { end++; } while (end < limit && asciiLetter(source.charAt(end)));
+        } else if (end < limit) end++;
+        return source.substring(at, end);
+    }
+
+    ImportFailure failure(LaTeXUtils::ImportError code) {
+        int at = position;
+        int end = at;
+        if (at < limit) {
+            Char c = source.charAt(at);
+            if (c == UTF('\\')) end += control(at).length();
+            else if (at + 1 < limit && surrogatePair(c, source.charAt(at + 1))) end += 2;
+            else end++;
+        }
+        return ImportFailure(code, at, end);
+    }
+
+    Text closingBar = UTF("");
+
+    bool atomStart(Text token, int mode) {
+        if ((mode & DIFFERENTIAL) != 0 && differentialStarts()) return false;
+        if (token.isEmpty() || token.equals(closingBar)) return false;
+        if (numberStart(token) || token.equals(UTF("(")) || token.equals(UTF("{")) || token.equals(UTF("[")) || token.equals(UTF("|"))
+                || token.length() == 1 && nameStart(token.charAt(0))) return true;
+        return token.startsWith(UTF("\\")) && !token.equals(UTF("\\right")) && !token.equals(UTF("\\end"))
+                && !token.equals(UTF("\\rfloor")) && !token.equals(UTF("\\rceil")) && !token.equals(UTF("\\rvert"))
+                && !token.equals(UTF("\\)")) && !token.equals(UTF("\\]")) && !token.equals(UTF("\\\\"));
+    }
+
+    NodePtr atom(int mode) {
+        Text token = peek();
+        int begin = position;
+        if (numberStart(token)) return number();
+        if (token.equals(UTF("("))) return group(UTF("("), UTF(")"), false);
+        if (token.equals(UTF("["))) return bracket();
+        if (token.equals(UTF("{"))) {
+            int restore = position;
+            position++;
+            if (take(UTF("}")) && take(UTF("^"))) {
+                Text angular = angularScript();
+                if (angular == nullptr) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+                return node(Kind::ATOM, angular, ATOM, begin, position);
+            }
+            position = restore;
+            return group(UTF("{"), UTF("}"), false);
+        }
+        if (token.equals(UTF("|"))) return fenced(UTF("|"), UTF("|"), Function1Arg::ABS_STR, false, begin);
+        if (token.length() == 1 && nameStart(token.charAt(0))) return bareName();
+        if (!token.startsWith(UTF("\\")) || token.equals(UTF("\\"))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        position += token.length();
+        if (token.equals(UTF("\\mathit")) || token.equals(UTF("\\mathrm"))) {
+                return styledName(token.equals(UTF("\\mathrm")), begin);
+        } else if (token.equals(UTF("\\operatorname"))) {
+                return namedCall(begin, mode);
+        } else if (token.equals(UTF("\\frac")) || token.equals(UTF("\\dfrac")) || token.equals(UTF("\\tfrac"))) {
+                return fraction(begin);
+        } else if (token.equals(UTF("\\sqrt"))) {
+                NodePtr degree = peek().equals(UTF("[")) ? group(UTF("["), UTF("]"), false) : nullptr;
+                NodePtr radicand = requiredGroup();
+                return degree == nullptr ? call(Function1Arg::SQRT_STR, begin, radicand)
+                        : call(Function2Arg::ROOT_STR, begin, degree, radicand);
+        } else if (token.equals(UTF("\\binom"))) {
+                NodePtr top = requiredGroup();
+                NodePtr bottom = requiredGroup();
+                return call(Function2Arg::BINOM_COEFF_STR, begin, top, bottom);
+        } else if (token.equals(UTF("\\log"))) {
+                return logarithm(begin, mode);
+        } else if (token.equals(UTF("\\left"))) {
+                return scalable(begin);
+        } else if (token.equals(UTF("\\lfloor"))) {
+                position = begin;
+                return fenced(UTF("\\lfloor"), UTF("\\rfloor"), Function1Arg::FLOOR_STR, false, begin);
+        } else if (token.equals(UTF("\\lceil"))) {
+                position = begin;
+                return fenced(UTF("\\lceil"), UTF("\\rceil"), Function1Arg::CEIL_STR, false, begin);
+        } else if (token.equals(UTF("\\lvert"))) {
+                position = begin;
+                return fenced(UTF("\\lvert"), UTF("\\rvert"), Function1Arg::ABS_STR, false, begin);
+        } else if (token.equals(UTF("\\pi"))) {
+                return node(Kind::ATOM, ConstantValue::PI_STR, ATOM, begin, position);
+        } else if (token.equals(UTF("\\hbar"))) {
+                return node(Kind::ATOM, ConstantValue::PLANCK_CONSTANT_REDUCED_STR, ATOM, begin, position);
+        } else if (token.equals(UTF("\\sum")) || token.equals(UTF("\\prod"))) {
+                return range(token.equals(UTF("\\sum")) ? CalculusOperator::SUM_STR : CalculusOperator::PROD_STR, begin, mode);
+        } else if (token.equals(UTF("\\int"))) {
+                return integral(begin, mode);
+        } else if (token.equals(UTF("\\begin"))) {
+                return cases(begin);
+        } else if (token.equals(UTF("\\_"))) {
+                return namedNode(UTF("_"), false, begin);
+        } else {
+                HeadPtr head = HEADS().get(token.substring(1));
+                if (head != nullptr) return application(head, begin, mode);
+                Text symbol = greek(token);
+                if (symbol != nullptr) return namedNode(symbol, false, begin);
+                if (token.equals(UTF("\\right")) || token.equals(UTF("\\end")) || token.equals(UTF("\\(")) || token.equals(UTF("\\["))
+                        || token.equals(UTF("\\)")) || token.equals(UTF("\\]"))
+                        || token.equals(UTF("\\\\")) || token.equals(UTF("\\rfloor")) || token.equals(UTF("\\rceil")) || token.equals(UTF("\\rvert")))
+                    throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+                throw ImportFailure(LaTeXUtils::ImportError::UNSUPPORTED_NOTATION, begin, position);
+        }
+    }
+
+    NodePtr number() {
+        int begin = position;
+        while (position < limit && digit(source.charAt(position))) position++;
+        if (position < limit && source.charAt(position) == UTF('.')) {
+            position++;
+            int fraction = position;
+            while (position < limit && digit(source.charAt(position))) position++;
+            if (fraction == position) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        }
+        return node(Kind::NUMBER, source.substring(begin, position), ATOM, begin, position);
+    }
+
+    NodePtr bareName() {
+        int begin = position++;
+        int single = position;
+        if (begin >= plainRunEnd && asciiLetter(source.charAt(begin))) {
+            while (position < limit && (asciiLetter(source.charAt(position)) || digit(source.charAt(position)))) position++;
+            int end = position;
+            if (callStarts()) position = end;
+            else {
+                plainRunEnd = end;
+                position = single;
+            }
+        }
+        return namedNode(source.substring(begin, position), false, begin);
+    }
+
+    NodePtr styledName(bool upright, int begin) {
+        Text name = fontName(false);
+        if (upright) {
+            if (name.equals(UTF("true"))) return node(Kind::ATOM, ConstantValue::TRUE_STR, ATOM, begin, position);
+            if (name.equals(UTF("false"))) return node(Kind::ATOM, ConstantValue::FALSE_STR, ATOM, begin, position);
+            if (name.equals(UTF("NaN"))) return node(Kind::ATOM, ConstantValue::NAN_STR, ATOM, begin, position);
+            if (name.equals(UTF("e"))) return node(Kind::ATOM, ConstantValue::EULER_STR, ATOM, begin, position);
+            Text unit = compoundUnit(name);
+            if (unit != nullptr) return node(Kind::ATOM, unit, ATOM, begin, position);
+        }
+        return namedNode(name, upright, begin);
+    }
+
+    NodePtr namedNode(Text name, bool upright, int begin) {
+        if (take(UTF("_"))) {
+            Text index = subscriptName();
+            if (name.equals(UTF("n")) && index.equals(UTF("args")))
+                return node(Kind::ATOM, ConstantValue::NPAR_STR, ATOM, begin, position);
+            name = indexedName(name, index, begin);
+        }
+        if (!validName(name)) throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        if (callStarts()) {
+            auto args = arguments();
+            return node(Kind::USER_CALL, name, ATOM, begin, position, args);
+        }
+        return node(upright ? Kind::UPRIGHT : Kind::SYMBOL, name, ATOM, begin, position);
+    }
+
+    Text indexedName(Text name, Text index, int begin) {
+        Text full = name + UTF("_") + index;
+        if (!validName(full)) throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        return full;
+    }
+
+    Text subscriptName() {
+        argumentSpace();
+        if (position == limit) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        if (source.charAt(position) == UTF('{')) return fontName(false);
+        Char c = source.charAt(position);
+        if (!namePart(c)) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        position++;
+        return Text(String(1, c));
+    }
+
+    Text fontName(bool punctuation) {
+        argumentSpace();
+        if (position == limit) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        if (source.charAt(position) != UTF('{')) {
+            if (source.startsWith(UTF("\\_"), position)) { position += 2; return UTF("_"); }
+            Char c = source.charAt(position);
+            if (!namePart(c) && !unicodeName(c)) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            position++;
+            return Text(String(1, c));
+        }
+        int begin = position++;
+        TextBuilder name = TextBuilder();
+        argumentSpace();
+        if (source.startsWith(UTF("\\mathrm"), position) && control(position).equals(UTF("\\mathrm"))) {
+            position += Text(UTF("\\mathrm")).length();
+            enter();
+            Text inner = fontName(punctuation);
+            need(UTF("}"));
+            depth--;
+            return inner;
+        }
+        while (position < limit) {
+            Char c = source.charAt(position);
+            if (c == UTF('}')) {
+                if (name.length() == 0) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+                position++;
+                return name.toString();
+            }
+            if (space(c)) {
+                argumentSpace();
+                if (position < limit && source.charAt(position) == UTF('}') && name.length() > 0) continue;
+                throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            }
+            if (c == UTF('\\')) {
+                Text token = control(position);
+                Text unicode = greek(token);
+                if (token.equals(UTF("\\_")) || punctuation && (token.equals(UTF("\\%")) || token.equals(UTF("\\#")) || token.equals(UTF("\\&"))))
+                    name.append(token.charAt(1));
+                else if (unicode != nullptr) name.append(unicode);
+                else throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+                position += token.length();
+            } else if (namePart(c) || unicodeName(c) || punctuation && Text(UTF(".-/+%'*")).indexOf(c) >= 0) {
+                name.append(c);
+                position++;
+            } else throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        }
+        throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, std::max(begin + 1, position), position);
+    }
+
+    NodePtr bracket() {
+        int begin = position;
+        need(UTF("["));
+        Text name;
+        if (take(UTF("\\mathrm")) || take(UTF("\\mathit"))) name = fontName(true);
+        else {
+            int at = position;
+            while (position < limit && (namePart(source.charAt(position)) || unicodeName(source.charAt(position)))) position++;
+            if (at == position) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            name = source.substring(at, position);
+        }
+        need(UTF("]"));
+        Text nativeName = UTF("[") + name + UTF("]");
+        if (!validName(name) && !known(nativeName)) throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        return node(Kind::BRACKET, nativeName, ATOM, begin, position);
+    }
+
+    bool known(Text name) {
+        return spellings.known(name);
+    }
+
+    NodePtr namedCall(int begin, int mode) {
+        Text name = fontName(true);
+        if (name.equals(UTF("first"))) {
+            if (!take(UTF("_"))) throw failure(LaTeXUtils::ImportError::AMBIGUOUS_NOTATION);
+            need(UTF("{"));
+            if (!take(UTF("\\ne")) && !take(UTF("\\neq"))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            need(UTF("\\mathrm"));
+            if (!fontName(false).equals(UTF("NaN"))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            need(UTF("}"));
+            return call(FunctionVariadic::COALESCE_STR, begin, arguments());
+        }
+        if (name.equals(UTF("rem"))) return call(Function2Arg::MOD_STR, begin, arguments());
+        Text bit = BITS().get(name);
+        if (bit != nullptr) {
+            std::vector<NodePtr> args = arguments();
+            if (bit.equals(BitwiseOperator::COMPL_STR) && args.size() == 1)
+                return node(Kind::PREFIX, bit, SIGN, begin, position, args[0]);
+            if (!bit.equals(BitwiseOperator::COMPL_STR) && args.size() == 2)
+                return combine(op(bit, BIT), args[0], args[1]);
+            throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        }
+        HeadPtr head = HEADS().get(name);
+        if (head != nullptr && !callStarts()) return application(head, begin, mode);
+        if (!validName(name) && !known(name)) throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, begin, position);
+        if (take(UTF("^"))) throw failure(LaTeXUtils::ImportError::AMBIGUOUS_NOTATION);
+        auto args = arguments();
+        return node(Kind::USER_CALL, name, ATOM, begin, position, args);
+    }
+
+    NodePtr application(const HeadPtr& head, int begin, int mode) {
+        NodePtr exponent = take(UTF("^")) ? script() : nullptr;
+        Text name = head->spelling;
+        if (exponent != nullptr && negativeOne(exponent)) {
+            if (head->inverse == nullptr) throw ImportFailure(LaTeXUtils::ImportError::AMBIGUOUS_NOTATION, exponent->start, exponent->end);
+            name = head->inverse;
+            exponent = nullptr;
+        }
+        std::vector<NodePtr> args;
+        if (callStarts()) args = arguments();
+        else {
+            if (!head->compact && !peek().equals(UTF("{"))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            enter();
+            args = std::vector<NodePtr>{peek().equals(UTF("{")) ? requiredGroup() : binary(PRODUCT, COMPACT | (mode & DIFFERENTIAL))};
+            depth--;
+        }
+        if (name.equals(Function1Arg::GAMMA_STR) && args.size() == 2) name = Function2Arg::INC_GAMMA_UPPER_STR;
+        NodePtr result = call(name, begin, args);
+        return exponent == nullptr ? result : combine(op(Operator::POWER_STR, POWER), result, exponent);
+    }
+
+    NodePtr logarithm(int begin, int mode) {
+        if (!take(UTF("_"))) throw ImportFailure(LaTeXUtils::ImportError::AMBIGUOUS_NOTATION, begin, position);
+        NodePtr base = script();
+        enter();
+        NodePtr value = callStarts() ? group(UTF("("), UTF(")"), take(UTF("\\left"))) : binary(PRODUCT, COMPACT | (mode & DIFFERENTIAL));
+        depth--;
+        if (base->kind == Kind::NUMBER && base->text.equals(UTF("2"))) return call(Function1Arg::LOG2_STR, begin, value);
+        if (base->kind == Kind::NUMBER && base->text.equals(UTF("10"))) return call(Function1Arg::LOG10_STR, begin, value);
+        return call(Function2Arg::LOG_STR, begin, base, value);
+    }
+
+    NodePtr scalable(int begin) {
+        Text token = peek();
+        if (token.equals(UTF("("))) {
+                return group(UTF("("), UTF(")"), true);
+        } else if (token.equals(UTF("\\lfloor"))) {
+                return fenced(token, UTF("\\rfloor"), Function1Arg::FLOOR_STR, true, begin);
+        } else if (token.equals(UTF("\\lceil"))) {
+                return fenced(token, UTF("\\rceil"), Function1Arg::CEIL_STR, true, begin);
+        } else if (token.equals(UTF("\\lvert"))) {
+                return fenced(token, UTF("\\rvert"), Function1Arg::ABS_STR, true, begin);
+        } else if (token.equals(UTF("|"))) {
+                return fenced(token, UTF("|"), Function1Arg::ABS_STR, true, begin);
+        } else if (token.equals(UTF("."))) {
+                return evaluatedDerivative(begin);
+        } else {
+                throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        }
+    }
+
+    NodePtr fenced(Text open, Text close, Text name, bool scalable, int begin) {
+        need(open);
+        enter();
+        Text previous = closingBar;
+        closingBar = close;
+        NodePtr value = binary(LOGIC, NORMAL);
+        closingBar = previous;
+        if (scalable) need(UTF("\\right"));
+        need(close);
+        depth--;
+        return call(name, begin, value);
+    }
+
+    NodePtr range(Text name, int begin, int mode) {
+        need(UTF("_"));
+        need(UTF("{"));
+        enter();
+        int variableStart = position;
+        Text variable = declarationName();
+        NodePtr index = node(Kind::SYMBOL, variable, ATOM, variableStart, position);
+        need(UTF("="));
+        NodePtr lower = binary(LOGIC, NORMAL);
+        need(UTF("}"));
+        need(UTF("^"));
+        NodePtr upper = script();
+        NodePtr value = binary(PRODUCT, mode & (COMPACT | DIFFERENTIAL));
+        depth--;
+        return call(name, begin, index, lower, upper, value);
+    }
+
+    NodePtr integral(int begin, int mode) {
+        need(UTF("_"));
+        enter();
+        NodePtr lower = script();
+        need(UTF("^"));
+        NodePtr upper = script();
+        peek();
+        if (differentialStarts()) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        NodePtr body = binary(LOGIC, DIFFERENTIAL);
+        if (!differentialStarts()) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        if (take(UTF("\\mathrm"))) fontName(false);
+        else position++;
+        int variableStart = position;
+        Text name = declarationName();
+        NodePtr variable = node(Kind::SYMBOL, name, ATOM, variableStart, position);
+        depth--;
+        return call(CalculusOperator::INT_STR, begin, body, variable, lower, upper);
+    }
+
+    bool differentialStarts() {
+        int saved = position;
+        bool marker = false;
+        if (position < limit && source.charAt(position) == UTF('d')) {
+            position++;
+            marker = true;
+        }
+        else if (source.startsWith(UTF("\\mathrm"), position) && control(position).equals(UTF("\\mathrm"))) {
+            position += Text(UTF("\\mathrm")).length();
+            argumentSpace();
+            if (source.startsWith(UTF("{d}"), position)) { position += 3; marker = true; }
+            else if (position < limit && source.charAt(position) == UTF('d')) { position++; marker = true; }
+        }
+        if (marker) {
+            Text token = peek();
+            marker = token.length() == 1 && nameStart(token.charAt(0)) || token.equals(UTF("\\mathit"))
+                    || token.equals(UTF("\\mathrm")) || greek(token) != nullptr;
+        }
+        position = saved;
+        return marker;
+    }
+
+    NodePtr fraction(int begin) {
+        NodePtr top = requiredGroup();
+        NodePtr bottom = requiredGroup();
+        NodePtr order = derivativeOrder(top);
+        Text token = peek();
+        if (order != nullptr && bottom->kind == Kind::BINARY && bottom->text.equals(Operator::MULTIPLY_STR)
+                && differentialName(bottom->children[0]) && (token.equals(UTF("(")) || token.equals(UTF("[")))) {
+            NodePtr symbol = bottom->children[1];
+            NodePtr bottomOrder = nullptr;
+            if (symbol->kind == Kind::BINARY && symbol->text.equals(Operator::POWER_STR)) {
+                bottomOrder = symbol->children[1];
+                symbol = symbol->children[0];
+            }
+            if (!isName(symbol) || !emit(order, nullptr).equals(bottomOrder == nullptr ? UTF("1") : emit(bottomOrder, nullptr)))
+                throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, bottom->start, bottom->end);
+            NodePtr body = token.equals(UTF("(")) ? group(UTF("("), UTF(")"), false) : group(UTF("["), UTF("]"), false);
+            return order->kind == Kind::NUMBER && order->text.equals(UTF("1")) && bottomOrder == nullptr
+                    ? call(CalculusOperator::DER_STR, begin, body, symbol)
+                    : call(CalculusOperator::DERN_STR, begin, body, order, symbol);
+        }
+        return combine(op(Operator::DIVIDE_STR, PRODUCT), top, bottom);
+    }
+
+    NodePtr derivativeOrder(NodePtr node) {
+        if (differentialName(node)) return std::make_shared<Node>(Kind::NUMBER, UTF("1"), ATOM, node->start, node->end);
+        if (node->kind == Kind::BINARY && node->text.equals(Operator::POWER_STR) && differentialName(node->children[0]))
+            return node->children[1];
+        return nullptr;
+    }
+
+    bool differentialName(NodePtr node) {
+        return isName(node) && node->text.equals(UTF("d"));
+    }
+
+    NodePtr evaluatedDerivative(int begin) {
+        need(UTF("."));
+        need(UTF("\\frac"));
+        NodePtr derivative = fraction(begin);
+        if (derivative->kind != Kind::CALL || !derivative->text.equals(CalculusOperator::DER_STR))
+            throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, derivative->start, derivative->end);
+        need(UTF("\\right"));
+        if (!take(UTF("\\rvert"))) need(UTF("|"));
+        need(UTF("_"));
+        need(UTF("{"));
+        Text variable = declarationName();
+        if (!variable.equals(derivative->children[1]->text)) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        need(UTF("="));
+        enter();
+        NodePtr point = binary(LOGIC, NORMAL);
+        need(UTF("}"));
+        depth--;
+        return call(CalculusOperator::DER_STR, begin, derivative->children[0], derivative->children[1], point);
+    }
+
+    NodePtr cases(int begin) {
+        if (!fontName(false).equals(UTF("cases"))) throw ImportFailure(LaTeXUtils::ImportError::UNSUPPORTED_NOTATION, begin, position);
+        enter();
+        std::vector<NodePtr> pairs;
+        NodePtr otherwise = nullptr;
+        while (true) {
+            bool undefined = take(UTF("\\text"));
+            if (undefined && !label().equals(UTF("undefined"))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            NodePtr value = undefined ? nullptr : binary(LOGIC, NORMAL);
+            need(UTF("&"));
+            Text labelText = take(UTF("\\text")) ? label() : UTF("");
+            if (labelText.equals(UTF("otherwise"))) {
+                if (pairs.empty()) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+                otherwise = value;
+                break;
+            }
+            if (undefined || !labelText.isEmpty() && !labelText.equals(UTF("if")) && !labelText.equals(UTF("else if")))
+                throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+            pairs.push_back(binary(LOGIC, NORMAL));
+            pairs.push_back(value);
+            if (!take(UTF("\\\\"))) break;
+        }
+        need(UTF("\\end"));
+        if (!fontName(false).equals(UTF("cases"))) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
+        depth--;
+        if (pairs.size() == 2 && otherwise != nullptr) return call(Function3Arg::IF_STR, begin, pairs[0], pairs[1], otherwise);
+        if (otherwise != nullptr) {
+            pairs.push_back(node(Kind::NUMBER, UTF("1"), ATOM, otherwise->start, otherwise->start));
+            pairs.push_back(otherwise);
+        }
+        return call(FunctionVariadic::IFF_STR, begin, pairs);
+    }
+
+    Text label() {
+        need(UTF("{"));
+        int at = position;
+        while (position < limit && (asciiLetter(source.charAt(position)) || space(source.charAt(position)))) position++;
+        Text label = trim(source.substring(at, position));
+        need(UTF("}"));
+        return label;
+    }
+
+    Text compoundUnit(Text name) {
+        int restore = position;
+        if (name.equals(UTF("gal")) || name.equals(UTF("pint")) || name.equals(UTF("a"))) {
+            if (!take(UTF("_"))) return nullptr;
+            Text subscript = subscriptName();
+            if (name.equals(UTF("gal")) && subscript.equals(UTF("US"))) return Unit::GALLON_STR;
+            if (name.equals(UTF("pint")) && subscript.equals(UTF("US"))) return Unit::PINT_STR;
+            if (name.equals(UTF("a")) && subscript.equals(UTF("J"))) return Unit::JULIAN_YEAR_STR;
+            position = restore;
+            return nullptr;
+        }
+        if (!name.equals(UTF("m")) && !name.equals(UTF("km")) && !name.equals(UTF("mi"))) return nullptr;
+        if (!take(UTF("/")) || !take(UTF("\\mathrm"))) { position = restore; return nullptr; }
+        Text denominator = fontName(false);
+        if (name.equals(UTF("m")) ? !denominator.equals(UTF("s")) : !denominator.equals(UTF("h"))) {
+            position = restore;
+            return nullptr;
+        }
+        bool squared = false;
+        if (take(UTF("^"))) {
+            int scriptStart = position;
+            argumentSpace();
+            bool braces = take(UTF("{"));
+            if (take(UTF("2")) && (!braces || take(UTF("}")))) squared = true;
+            else position = scriptStart - 1;
+        }
+        if (name.equals(UTF("m"))) return squared ? Unit::METRE_PER_SECOND2_STR : Unit::METRE_PER_SECOND_STR;
+        if (name.equals(UTF("km"))) return squared ? Unit::KILOMETRE_PER_HOUR2_STR : Unit::KILOMETRE_PER_HOUR_STR;
+        return squared ? Unit::MILE_PER_HOUR2_STR : Unit::MILE_PER_HOUR_STR;
+    }
+};
+
+Parser input(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    if (!latex || !definitions) throw ImportFailure(ImportError::INVALID_ARGUMENT, -1, -1);
+    // Use UTF-16 offsets even when Char is wider than a Java char.
+    size_t length = latex->size();
+    if constexpr (sizeof(Char) > 2) {
+        for (Char c : *latex) if (static_cast<uint32_t>(c) > 0xffff && static_cast<uint32_t>(c) <= 0x10ffff) length++;
+    }
+    if (length > MAX_INPUT)
+        throw ImportFailure(ImportError::RESOURCE_LIMIT, MAX_INPUT,
+                            static_cast<int>(std::min(length, static_cast<size_t>(std::numeric_limits<int>::max()))));
+
+    STATIC_VARS_INITI_DEPENDENCY(ParserSymbol);
+    STATIC_VARS_INITI_DEPENDENCY(Operator);
+    STATIC_VARS_INITI_DEPENDENCY(BinaryRelation);
+    STATIC_VARS_INITI_DEPENDENCY(BooleanOperator);
+    STATIC_VARS_INITI_DEPENDENCY(BitwiseOperator);
+    STATIC_VARS_INITI_DEPENDENCY(Function1Arg);
+    STATIC_VARS_INITI_DEPENDENCY(Function2Arg);
+    STATIC_VARS_INITI_DEPENDENCY(Function3Arg);
+    STATIC_VARS_INITI_DEPENDENCY(FunctionVariadic);
+    STATIC_VARS_INITI_DEPENDENCY(ConstantValue);
+    STATIC_VARS_INITI_DEPENDENCY(CalculusOperator);
+    STATIC_VARS_INITI_DEPENDENCY(Unit);
+    STATIC_VARS_INITI_DEPENDENCY(StringModel);
+    if constexpr (sizeof(Char) > 2) {
+        String units;
+        units.reserve(length);
+        for (Char c : *latex) {
+            uint32_t code = static_cast<uint32_t>(c);
+            if (code > 0xffff && code <= 0x10ffff) {
+                code -= 0x10000;
+                units.push_back(static_cast<Char>(0xd800 + (code >> 10)));
+                units.push_back(static_cast<Char>(0xdc00 + (code & 1023)));
+            } else units.push_back(c);
+        }
+        return Parser(Text(units), definitions);
+    }
+    return Parser(Text(latex), definitions);
+}
+
+ListPtr<PrimitiveElementPtr> nonNull(const ListPtr<PrimitiveElementPtr>& definitions, const Set<Text>& formals) {
+    ListPtr<PrimitiveElementPtr> elements = new_List<PrimitiveElementPtr>();
+    for (const PrimitiveElementPtr& element : *definitions) {
+        if (!element) continue;
+        ArgumentPtr argument = std::dynamic_pointer_cast<Argument>(element);
+        if (argument) {
+            StringPtr name = argument->getArgumentName();
+            if (name && formals.contains(name)) continue;
+        }
+        elements->add(element);
+    }
+    return elements;
+}
+
+ExpressionPtr checked(const ExpressionPtr& expression, const NodePtr& root) {
+    expression->disableImpliedMultiplicationMode();
+    expression->disableAttemptToFixExpStrMode();
+    if (!expression->checkLexSyntax()) throw ImportFailure(ImportError::INVALID_SYNTAX, root->start, root->end);
+    return expression;
+}
+
+bool literal(const NodePtr& root) {
+    return root->kind == Kind::NUMBER || (root->kind == Kind::ATOM || root->kind == Kind::BRACKET)
+            && root->text.equals(ConstantValue::NAN_STR)
+            || root->kind == Kind::PREFIX && root->binding == SIGN && root->children[0]->kind == Kind::NUMBER;
+}
+} // namespace
+
+ExpressionPtr LaTeXUtils::importExpression(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
+    Parser parser = input(latex, definitions);
+    NodePtr root = parser.formula();
+    const StringPtr text = emit(root, &parser.spellings).pointer();
+    ExpressionPtr expression = checked(new_Expression(text), root);
+    const ListPtr<PrimitiveElementPtr> elements = nonNull(definitions, {});
+    expression->addDefinitions(elements);
+    return expression;
+}
+
+PrimitiveElementPtr LaTeXUtils::importDefinition(const StringPtr& latex, DeclarationKind expected,
+                                                const ListPtr<PrimitiveElementPtr>& definitions) {
+    Parser parser = input(latex, definitions);
+    Declaration declaration = parser.declaration();
+    NodePtr root = declaration.body;
+    DeclarationKind kind = declaration.parameters ? DeclarationKind::FUNCTION
+            : declaration.bracketed ? DeclarationKind::CONSTANT : DeclarationKind::ARGUMENT;
+    if (expected != DeclarationKind::ANY && expected != kind)
+        throw ImportFailure(ImportError::INVALID_SYNTAX, declaration.start, declaration.headerEnd);
+    if (kind == DeclarationKind::CONSTANT && !validName(declaration.name.substring(1, declaration.name.length() - 1)))
+        throw ImportFailure(ImportError::INVALID_SYNTAX, declaration.start, declaration.headerEnd);
+    if (kind == DeclarationKind::FUNCTION) parser.spellings.function(declaration.name, *declaration.parameters);
+    const StringPtr text = emit(root, &parser.spellings).pointer();
+    const StringPtr name = declaration.name.pointer();
+    PrimitiveElementPtr result;
+    if (kind == DeclarationKind::FUNCTION) {
+        ListPtr<StringPtr> parameters = new_List<StringPtr>();
+        for (const Text& parameter : *declaration.parameters) parameters->add(parameter.pointer());
+        const ListPtr<StringPtr>& formals = parameters;
+        const StringPtr variadic = declaration.variadic
+                ? (declaration.name + LP() + UTF("...") + RP() + Text(BinaryRelation::EQ_STR) + UTF("0")).pointer()
+                : nullptr;
+        FunctionPtr function = declaration.variadic ? new_Function(variadic) : new_Function(name, text, formals);
+        ExpressionPtr body = function->functionExpression;
+        body->setExpressionString(text);
+        checked(body, root);
+        Set<Text> formalNames;
+        for (const Text& parameter : *declaration.parameters) formalNames.add(parameter);
+        const ListPtr<PrimitiveElementPtr> elements = nonNull(definitions, formalNames);
+        function->addDefinitions(elements);
+        result = function;
+    } else if (literal(root)) {
+        checked(new_Expression(text), root);
+        double value = root->text.equals(ConstantValue::NAN_STR) ? Double::NaN : Double::parseDouble(text);
+        if (kind == DeclarationKind::CONSTANT) result = new_Constant(name, value);
+        else result = new_Argument(name, value);
+    } else {
+        if (kind == DeclarationKind::CONSTANT) throw ImportFailure(ImportError::INVALID_SYNTAX, root->start, root->end);
+        const ListPtr<PrimitiveElementPtr> empty = new_List<PrimitiveElementPtr>();
+        ArgumentPtr argument = new_Argument(name, text, empty);
+        checked(argument->argumentExpression, root);
+        const ListPtr<PrimitiveElementPtr> elements = nonNull(definitions, {});
+        argument->addDefinitions(elements);
+        result = argument;
+    }
+    return result;
 }
 }

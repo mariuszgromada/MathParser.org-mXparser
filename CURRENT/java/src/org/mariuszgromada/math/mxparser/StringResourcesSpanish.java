@@ -241,9 +241,12 @@ class StringResourcesSpanish extends StringResources {
     StringResourcesSpanish() {
         USER_LANGUAGE = "Español";
         // LaTeX diagnostics
-        LATEX_INVALID_ARGUMENT = "Argumento de exportación LaTeX no válido";
-        LATEX_RESOURCE_LIMIT = "Límite de recursos para la exportación LaTeX superado";
+        LATEX_INVALID_ARGUMENT = "Argumento de conversión LaTeX no válido";
+        LATEX_RESOURCE_LIMIT = "Límite de recursos para la conversión LaTeX superado";
         LATEX_INVALID_MXPARSER_SOURCE = "Expresión de mXparser no válida para exportar a LaTeX";
+        LATEX_INVALID_SYNTAX = "Sintaxis LaTeX no válida";
+        LATEX_UNSUPPORTED_NOTATION = "Notación LaTeX no admitida";
+        LATEX_AMBIGUOUS_NOTATION = "Notación LaTeX ambigua";
 
         // MathJSON diagnostics
         MATHJSON_INVALID_ARGUMENT = "Argumento de conversión MathJSON no válido";

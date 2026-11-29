@@ -243,6 +243,7 @@ namespace org::mariuszgromada::math::mxparser {
 	class API_VISIBLE mXparser {
 		friend struct CancellationTestAccess;
 		friend class EvaluationContext;
+		friend class LaTeXUtils;
 		ADD_FRIENDS_OF(mXparser);
 
 	public:

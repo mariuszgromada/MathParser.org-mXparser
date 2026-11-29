@@ -4132,6 +4132,9 @@ export interface StringResources extends NativeHandleBase {
     "LATEX_INVALID_ARGUMENT": string | null;
     "LATEX_RESOURCE_LIMIT": string | null;
     "LATEX_INVALID_MXPARSER_SOURCE": string | null;
+    "LATEX_INVALID_SYNTAX": string | null;
+    "LATEX_UNSUPPORTED_NOTATION": string | null;
+    "LATEX_AMBIGUOUS_NOTATION": string | null;
     "MATHJSON_INVALID_ARGUMENT": string | null;
     "MATHJSON_INVALID_JSON": string | null;
     "MATHJSON_INVALID_SHAPE": string | null;
@@ -18910,7 +18913,7 @@ export namespace LaTeX {
     interface Result<T> extends NativeHandle {
         cloneHandle(): Result<T>;
         "isSuccess"(): boolean;
-        /** The converted value, or null on failure. */
+        /** The converted value, or null on failure. Release returned native handles separately. */
         "getValue"(): T | null;
         /** The conversion error, or null on success. Release it separately with delete(). */
         "getError"(): Diagnostic | null;
@@ -18924,102 +18927,21 @@ export interface LaTeXStatics {
     "exportExpression"(expression: Expression | null): string;
     /** Exports a fragment or returns one diagnostic. Release the result with delete(). */
     "exportExpressionWithDiagnostics"(expression: Expression | null): LaTeX.Result<string>;
-}
-
-/** Experimental arithmetic LaTeX subset; not a full TeX importer.
- * API/subset/metadata may evolve. Offsets count UTF-16 code units.
- * @version        6.2.0
- */
-export namespace LaTeXParser {
-    /** Experimental immutable parser node.
-     * @version        6.2.0
-     */
-    interface Node extends NativeHandle {
-        /**
-         * Creates another owning handle to the same native object; it does not clone the object.
-         * @returns An alias handle. Release it separately with delete().
-         * @throws {TypeError} If this handle has been deleted.
-         */
-        cloneHandle(): Node;
-        /**
-         * Returns the mathematical operation represented by this node.
-         * @returns The operation kind; no numerical value is computed.
-         */
-        "getKind"(): Kind;
-        /**
-         * Returns the number spelling or decoded symbol name.
-         * @returns The original number spelling, decoded symbol name, or an empty string for an operation.
-         */
-        "getText"(): string;
-        /**
-         * Returns the source typography of a symbol.
-         * @returns The typography for a SYMBOL node, or DEFAULT for other kinds; no constant or unit meaning
-         *   is inferred.
-         */
-        "getSymbolStyle"(): SymbolStyle;
-        /**
-         * Returns the operands in mathematical order.
-         * @returns A frozen JavaScript array of owning child handles in mathematical order. Release every
-         *   returned handle with delete().
-         */
-        "getChildren"(): readonly Node[];
-        /**
-         * Returns the inclusive start of this node in the source.
-         * @returns The zero-based UTF-16 start offset.
-         */
-        "getStartOffset"(): number;
-        /**
-         * Returns the exclusive end of this node in the source.
-         * @returns The zero-based UTF-16 end offset.
-         */
-        "getEndOffset"(): number;
-        /**
-         * Returns the exact source text covered by this node.
-         * @returns The original source spelling, including any enclosing grouping.
-         */
-        "getSourceText"(): string;
-    }
-    type Kind = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-    interface KindStatics {
-        readonly NUMBER: 0;
-        readonly SYMBOL: 1;
-        readonly POSITIVE: 2;
-        readonly NEGATIVE: 3;
-        readonly ADD: 4;
-        readonly SUBTRACT: 5;
-        readonly MULTIPLY: 6;
-        readonly DIVIDE: 7;
-        readonly POWER: 8;
-        readonly FACTORIAL: 9;
-        readonly PERCENT: 10;
-        readonly FLOOR: 11;
-        readonly REMAINDER: 12;
-    }
-    type SymbolStyle = 0 | 1 | 2;
-    interface SymbolStyleStatics {
-        readonly DEFAULT: 0;
-        readonly ITALIC: 1;
-        readonly UPRIGHT: 2;
-    }
-}
-/** Experimental parser; unsupported input throws a native invalid_argument Error.
- * @version        6.2.0
- */
-export interface LaTeXParserStatics {
-    /**
-     * Parses one nonempty mathematical fragment into an immutable structure. Delimiters such as $...$ and full
-     * documents are outside this subset.
-     * @param latex - Mathematical LaTeX fragment.
-     * @returns The symbolic structure, without calculation or simplification. Release the returned node handle
-     *   with delete().
-     * @throws {Error} Named `std::invalid_argument`: For null/empty input, unsupported syntax, malformed input or a
-     *   resource limit; message includes a UTF-16 offset.
-     * @throws {TypeError} If the input is neither a string nor null.
-     */
-    "parse"(latex: string | null): LaTeXParser.Node;
-    readonly Node: { readonly prototype: LaTeXParser.Node };
-    readonly Kind: LaTeXParser.KindStatics;
-    readonly SymbolStyle: LaTeXParser.SymbolStyleStatics;
+    /** Imports a formula. Use checkSyntax() to resolve the names in the resulting expression. */
+    "importExpression"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Expression>;
+    "importExpression"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Expression>;
+    /** Imports an Argument, Function or Constant declaration. */
+    "importDefinition"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<PrimitiveElement>;
+    "importDefinition"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<PrimitiveElement>;
+    /** Imports an argument declaration. */
+    "importArgument"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Argument>;
+    "importArgument"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Argument>;
+    /** Imports a function declaration. */
+    "importFunction"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Function>;
+    "importFunction"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Function>;
+    /** Imports a constant declaration. */
+    "importConstant"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Constant>;
+    "importConstant"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Constant>;
 }
 
 /**
@@ -19028,7 +18950,6 @@ export interface LaTeXParserStatics {
  */
 export interface MxParser {
     readonly LaTeX: LaTeXStatics;
-    readonly LaTeXParser: LaTeXParserStatics;
     readonly MathJSON: MathJSONStatics;
     /**
      * Module-local virtual filesystem shared with native file operations; paths do not address host files.
