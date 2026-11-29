@@ -11145,7 +11145,7 @@ public final class ApiTest {
         return e;
     }
     private static String latexExport(String source) {
-        String text = latexExpression(source).getExpressionAsLaTeX();
+        String text = LaTeX.exportExpression(latexExpression(source));
         return text;
     }
     private static long latexTokenKey(int type, int id) { return ((long)type << 32) | (id & 0xffffffffL); }
@@ -11512,9 +11512,14 @@ public final class ApiTest {
     }
     private static final class LaTeXFunctionExtension implements FunctionExtension {
         int calculations, assignments, metadata;
+        boolean failMetadata;
         public int getParametersNumber() { return 1; }
         public void setParameterValue(int index, double value) { assignments++; }
-        public String getParameterName(int index) { metadata++; return "x"; }
+        public String getParameterName(int index) {
+            metadata++;
+            if (failMetadata) throw new IllegalStateException("test metadata failure");
+            return "x";
+        }
         public double calculate() { calculations++; return 42; }
         public LaTeXFunctionExtension clone() { return new LaTeXFunctionExtension(); }
     }
@@ -16088,6 +16093,159 @@ public final class ApiTest {
         Assertions.assertEquals(first + first + "a,b),c)", latexExport(left));
         Assertions.assertEquals(latexExport(left), latexExport("a" + coalesce + "b" + coalesce + "c"));
         Assertions.assertEquals(first + "a," + first + "b,c))", latexExport(right));
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0544() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "LaTeX export facade: compatible rendering and token metadata";
+        TestCommonTools.consolePrintTestApiStart(544, testDescr);
+        for (String source : new String[]{"", "2^-a*3", "max(2^3!,2^-x)", "root(3,x)"}) {
+            Expression expression = new Expression(source);
+            String expected = expression.getExpressionAsLaTeX();
+            Assertions.assertEquals(expected, LaTeX.exportExpression(expression));
+            LaTeX.Result<String> result = LaTeX.exportExpressionWithDiagnostics(expression);
+            Assertions.assertTrue(result.isSuccess());
+            Assertions.assertEquals(expected, result.getValue());
+            Assertions.assertNull(result.getError());
+        }
+        Assertions.assertEquals("", LaTeX.exportExpressionWithDiagnostics(new Expression("")).getValue());
+        LaTeXFunctionExtension extension = new LaTeXFunctionExtension();
+        Function f = new Function("custom", extension);
+        Expression expression = new Expression("custom(x)", f);
+        int before = extension.metadata;
+        expression.getCopyOfInitialTokens();
+        int expectedCalls = extension.metadata - before;
+        Assertions.assertTrue(expectedCalls > 0);
+        before = extension.metadata;
+        Assertions.assertEquals("\\operatorname{custom}(x)", LaTeX.exportExpression(expression));
+        Assertions.assertEquals(expectedCalls, extension.metadata - before);
+        before = extension.metadata;
+        Assertions.assertEquals("\\operatorname{custom}(x)", LaTeX.exportExpressionWithDiagnostics(expression).getValue());
+        Assertions.assertEquals(expectedCalls, extension.metadata - before);
+        Assertions.assertEquals(0, extension.calculations);
+        Assertions.assertEquals(0, extension.assignments);
+        extension.failMetadata = true;
+        assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(expression), "INVALID_MXPARSER_SOURCE", -1);
+        Assertions.assertEquals("test metadata failure", Assertions.assertThrows(IllegalStateException.class,
+                () -> expression.getExpressionAsLaTeX()).getMessage());
+        testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    private static LaTeX.Diagnostic assertLaTeXError(LaTeX.Result<String> result, String code, int tokenIndex) {
+        Assertions.assertFalse(result.isSuccess());
+        Assertions.assertNull(result.getValue());
+        LaTeX.Diagnostic error = result.getError();
+        Assertions.assertNotNull(error);
+        Assertions.assertEquals(code, error.getCode());
+        Assertions.assertEquals(-1, error.getOffset());
+        Assertions.assertEquals(-1, error.getEndOffset());
+        Assertions.assertEquals(tokenIndex, error.getTokenIndex());
+        return error;
+    }
+
+    @Test
+    public void testApi0545() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "LaTeX export facade: localized structured conversion errors";
+        TestCommonTools.consolePrintTestApiStart(545, testDescr);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> LaTeX.exportExpression(null));
+        StringResources resources = StringModel.getStringResources();
+        Assertions.assertEquals(resources.LATEX_INVALID_ARGUMENT,
+                assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(null), "INVALID_ARGUMENT", -1).getMessage());
+        Expression noSource = new Expression("1");
+        noSource.setExpressionString(null);
+        Assertions.assertEquals(resources.LATEX_INVALID_MXPARSER_SOURCE,
+                assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(noSource), "INVALID_MXPARSER_SOURCE", -1).getMessage());
+        noSource.setExpressionString("1");
+        Assertions.assertEquals("1", LaTeX.exportExpressionWithDiagnostics(noSource).getValue());
+        Expression malformed = new Expression("a*");
+        Assertions.assertEquals("LaTeX export: missing operand or adjacent expressions (token 1)",
+                Assertions.assertThrows(IllegalStateException.class, () -> LaTeX.exportExpression(malformed)).getMessage());
+        Assertions.assertEquals(resources.LATEX_INVALID_MXPARSER_SOURCE,
+                assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(malformed), "INVALID_MXPARSER_SOURCE", 1).getMessage());
+        assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression("f(1+,,2)")), "INVALID_MXPARSER_SOURCE", 5);
+        StringBuilder nested = new StringBuilder();
+        for (int i = 0; i < 10000; i++) nested.append('(');
+        nested.append('x');
+        for (int i = 0; i < 10000; i++) nested.append(')');
+        Assertions.assertEquals(resources.LATEX_RESOURCE_LIMIT,
+                assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression(nested.toString())), "RESOURCE_LIMIT", 256).getMessage());
+        StringBuilder flat = new StringBuilder("x");
+        for (int i = 0; i < 50000; i++) flat.append("+x");
+        assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression(flat.toString())), "RESOURCE_LIMIT", -1);
+        StringBuilder continued = new StringBuilder("ConFrac(x");
+        for (int i = 0; i < 300; i++) continued.append(",x");
+        continued.append(')');
+        assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression(continued.toString())), "RESOURCE_LIMIT", -1);
+        StringBuilder digits = new StringBuilder();
+        StringBuilder name = new StringBuilder();
+        for (int i = 0; i < 4096; i++) {
+            digits.append('1');
+            name.append('x');
+        }
+        Assertions.assertEquals(digits.toString(), LaTeX.exportExpressionWithDiagnostics(new Expression(digits.toString())).getValue());
+        Assertions.assertEquals("\\sin " + digits, LaTeX.exportExpressionWithDiagnostics(new Expression("sin(" + digits + ")")).getValue());
+        Assertions.assertEquals(digits + "\\times 10^{2}", LaTeX.exportExpressionWithDiagnostics(new Expression(digits + "e2")).getValue());
+        Assertions.assertEquals("\\frac{" + digits + "}{2}", LaTeX.exportExpressionWithDiagnostics(new Expression(digits + "_2")).getValue());
+        Expression longName = new Expression(name.toString());
+        longName.disableImpliedMultiplicationMode();
+        Assertions.assertEquals("\\mathit{" + name + "}", LaTeX.exportExpressionWithDiagnostics(longName).getValue());
+        for (int i = 4096; i <= 100000; i++) {
+            digits.append('1');
+            name.append('x');
+        }
+        Expression oversizedNumber = new Expression(digits.toString());
+        assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(oversizedNumber), "RESOURCE_LIMIT", 0);
+        Assertions.assertEquals("LaTeX export: literal budget exceeded (token 0)",
+                Assertions.assertThrows(IllegalStateException.class, () -> LaTeX.exportExpression(oversizedNumber)).getMessage());
+        longName.setExpressionString(name.toString());
+        assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(longName), "RESOURCE_LIMIT", 0);
+        Assertions.assertEquals("LaTeX export: invalid identifier (token 0)",
+                Assertions.assertThrows(IllegalStateException.class, () -> LaTeX.exportExpression(longName)).getMessage());
+        for (int length : new int[]{128, 129}) {
+            String decimal = digits.substring(0, length);
+            String numerator = digits.substring(0, length - 2);
+            String identifier = name.substring(0, length);
+            longName.setExpressionString(identifier);
+            Assertions.assertEquals(decimal, LaTeX.exportExpressionWithDiagnostics(new Expression(decimal)).getValue());
+            Assertions.assertEquals("\\frac{" + numerator + "}{2}",
+                    LaTeX.exportExpressionWithDiagnostics(new Expression(numerator + "_2")).getValue());
+            Assertions.assertEquals("\\mathit{" + identifier + "}", LaTeX.exportExpressionWithDiagnostics(longName).getValue());
+        }
+        StringBuilder zeros = new StringBuilder();
+        StringBuilder hex = new StringBuilder();
+        for (int i = 0; i < 4096; i++) zeros.append('0');
+        for (int i = 0; i < 600; i++) hex.append('F');
+        String exponent = digits.substring(0, 4096);
+        String sine = Function1Arg.SIN_STR + "(x)" + Operator.POWER_STR;
+        Assertions.assertEquals("\\sin^{" + exponent + "}x",
+                LaTeX.exportExpressionWithDiagnostics(new Expression(sine + exponent)).getValue());
+        Assertions.assertEquals("(\\sin x)^{" + zeros + "}",
+                LaTeX.exportExpressionWithDiagnostics(new Expression(sine + zeros)).getValue());
+        String bits = digits.substring(0, 600);
+        String binaryLaTeX = "(\\mathrm{" + bits + "})_{2}";
+        String hexLaTeX = "(\\mathrm{" + hex + "})_{16}";
+        Assertions.assertEquals(binaryLaTeX, LaTeX.exportExpressionWithDiagnostics(new Expression("b2." + bits)).getValue());
+        Assertions.assertEquals(hexLaTeX, LaTeX.exportExpressionWithDiagnostics(new Expression("h." + hex)).getValue());
+        Assertions.assertEquals(binaryLaTeX + "\\cdot 2", LaTeX.exportExpressionWithDiagnostics(new Expression("b2." + bits + "2")).getValue());
+        Assertions.assertEquals(hexLaTeX + "\\cdot Z", LaTeX.exportExpressionWithDiagnostics(new Expression("h." + hex + "Z")).getValue());
+        try {
+            StringResources translated = StringResources.languagePolish();
+            StringModel.setStringResources(translated);
+            LaTeX.Diagnostic error = assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(null), "INVALID_ARGUMENT", -1);
+            Assertions.assertEquals("Nieprawidłowy argument eksportu LaTeX", error.getMessage());
+            translated.LATEX_INVALID_ARGUMENT = null;
+            Assertions.assertEquals("", LaTeX.exportExpressionWithDiagnostics(null).getError().getMessage());
+            Assertions.assertEquals("Nieprawidłowy argument eksportu LaTeX", error.getMessage());
+        } finally { StringModel.setStringResources(resources); }
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);

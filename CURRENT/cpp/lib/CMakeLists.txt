@@ -541,8 +541,10 @@ add_library(MathParserOrgMxParser SHARED
 		org/mariuszgromada/math/mxparser/FunctionExtensionVariadic.hpp
 		org/mariuszgromada/math/mxparser/LaTeXParser.cpp
 		org/mariuszgromada/math/mxparser/LaTeXParser.hpp
-		org/mariuszgromada/math/mxparser/LaTeXExporter.cpp
-		org/mariuszgromada/math/mxparser/LaTeXExporter.hpp
+		org/mariuszgromada/math/mxparser/LaTeX.cpp
+		org/mariuszgromada/math/mxparser/LaTeX.hpp
+		org/mariuszgromada/math/mxparser/LaTeXUtils.cpp
+		org/mariuszgromada/math/mxparser/LaTeXUtils.hpp
 		org/mariuszgromada/math/mxparser/MathJSON.cpp
 		org/mariuszgromada/math/mxparser/MathJSON.hpp
 		org/mariuszgromada/math/mxparser/MathJSONUtils.cpp

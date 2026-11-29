@@ -240,6 +240,11 @@ package org.mariuszgromada.math.mxparser;
 class StringResourcesPolish extends StringResources {
     StringResourcesPolish() {
         USER_LANGUAGE = "Polski";
+        // LaTeX diagnostics
+        LATEX_INVALID_ARGUMENT = "Nieprawidłowy argument eksportu LaTeX";
+        LATEX_RESOURCE_LIMIT = "Przekroczono limit zasobów eksportu LaTeX";
+        LATEX_INVALID_MXPARSER_SOURCE = "Nieprawidłowe wyrażenie mXparser do eksportu LaTeX";
+
         // MathJSON diagnostics
         MATHJSON_INVALID_ARGUMENT = "Nieprawidłowy argument konwersji MathJSON";
         MATHJSON_INVALID_JSON = "Nieprawidłowa składnia JSON";

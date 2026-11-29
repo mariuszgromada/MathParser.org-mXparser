@@ -216,7 +216,7 @@
  * - online store: https://payhip.com/infima
  */
 
-import {initMxParser, type LaTeXParser, type Expression} from '@mathparser.org/mxparser';
+import {initMxParser, type LaTeX, type LaTeXParser, type Expression} from '@mathparser.org/mxparser';
 const mx = await initMxParser();
 const e: Expression = new mx.Expression('sin(x)^2+cos(x)^2');
 const text: string = e.getExpressionAsLaTeX();
@@ -228,7 +228,27 @@ const copy: LaTeXParser.Node = root.cloneHandle();
 const source: string = root.getSourceText();
 const start: number = root.getStartOffset(), end: number = root.getEndOffset();
 const same: boolean = root.isAliasOf(copy);
+const direct: string = mx.LaTeX.exportExpression(e);
+const exported: LaTeX.Result<string> = mx.LaTeX.exportExpressionWithDiagnostics(e);
+const exportAlias: LaTeX.Result<string> = exported.cloneHandle();
+const fragment: string | null = exported.getValue();
+const success: boolean = exported.isSuccess();
+const invalid: LaTeX.Result<string> = mx.LaTeX.exportExpressionWithDiagnostics(null);
+const diagnostic: LaTeX.Diagnostic | null = invalid.getError();
+if (diagnostic !== null) {
+    const clone: LaTeX.Diagnostic = diagnostic.cloneHandle();
+    const code: string = clone.getCode(), message: string = clone.getMessage();
+    const start: number = clone.getOffset(), end: number = clone.getEndOffset(), token: number = clone.getTokenIndex();
+    void code; void message; void start; void end; void token;
+    clone.delete(); diagnostic.delete();
+}
+const resources = mx.StringResources.languagePolish();
+if (resources === null) throw new Error('Expected Polish string resources');
+const message: string | null = resources.LATEX_INVALID_MXPARSER_SOURCE;
+resources.LATEX_INVALID_ARGUMENT = message;
+resources.LATEX_RESOURCE_LIMIT = null;
 void text; void kind; void style; void source; void start; void end; void same;
+void direct; void fragment; void success;
 if (false) {
     // @ts-expect-error parser is a static public API, not a constructor
     new mx.LaTeXParser();
@@ -250,6 +270,23 @@ if (false) {
     e.getExpressionAsLaTeX({});
     // @ts-expect-error nested types have no unrelated top-level alias
     mx.Node;
+    // @ts-expect-error the export facade is static
+    new mx.LaTeX();
+    // @ts-expect-error results and diagnostics are created by native conversion
+    new mx.LaTeX.Result();
+    // @ts-expect-error diagnostics have no public constructor
+    new mx.LaTeX.Diagnostic();
+    // @ts-expect-error diagnostic export accepts an Expression or null
+    mx.LaTeX.exportExpressionWithDiagnostics('1+2');
+    // @ts-expect-error plain export accepts an Expression or null
+    mx.LaTeX.exportExpression(1);
+    // @ts-expect-error a failed result has no string value
+    const value: string = exported.getValue();
+    // @ts-expect-error translation fields accept string or null
+    resources.LATEX_RESOURCE_LIMIT = 1;
+    // @ts-expect-error nested diagnostic has no unrelated top-level alias
+    mx.Diagnostic;
 }
+resources.delete(); invalid.delete(); exportAlias.delete(); exported.delete();
 for (const child of children) child.delete();
 copy.delete(); root.delete(); e.delete();

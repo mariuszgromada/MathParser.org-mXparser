@@ -7086,7 +7086,7 @@ namespace org.mariuszgromada.math.mxparser {
 		///         identifier is invalid, or a rendering resource budget is exceeded.</exception>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public String getExpressionAsLaTeX() {
-			return LaTeXExporter.format(getCopyOfInitialTokens());
+			return LaTeX.exportExpression(this);
 		}
 
         /// <summary>Exports this expression as MathJSON, or returns a root Error.</summary>

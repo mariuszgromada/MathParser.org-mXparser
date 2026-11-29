@@ -809,6 +809,11 @@ namespace org::mariuszgromada::math::mxparser {
 		UNIT_MINUTE_ARC = S(UTF("角分"));
 		UNIT_SECOND_ARC = S(UTF("角秒"));
 
+		// LaTeX diagnostics
+		LATEX_INVALID_ARGUMENT = S(UTF("LaTeX 导出参数无效"));
+		LATEX_RESOURCE_LIMIT = S(UTF("超出 LaTeX 导出资源限制"));
+		LATEX_INVALID_MXPARSER_SOURCE = S(UTF("用于 LaTeX 导出的 mXparser 源表达式无效"));
+
 		// MathJSON diagnostics
 		MATHJSON_INVALID_ARGUMENT = S(UTF("MathJSON 转换参数无效"));
 		MATHJSON_INVALID_JSON = S(UTF("JSON 语法无效"));

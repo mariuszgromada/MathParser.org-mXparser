@@ -235,6 +235,11 @@ namespace org.mariuszgromada.math.mxparser {
     internal class StringResourcesGerman : StringResources{
         internal StringResourcesGerman() {
             USER_LANGUAGE = "Deutsch";
+            // LaTeX diagnostics
+            LATEX_INVALID_ARGUMENT = "Ungültiges Argument für den LaTeX-Export";
+            LATEX_RESOURCE_LIMIT = "Ressourcenlimit für den LaTeX-Export überschritten";
+            LATEX_INVALID_MXPARSER_SOURCE = "Ungültiger mXparser-Ausdruck für den LaTeX-Export";
+
             // MathJSON diagnostics
             MATHJSON_INVALID_ARGUMENT = "Ungültiges Argument für die MathJSON-Konvertierung";
             MATHJSON_INVALID_JSON = "Ungültige JSON-Syntax";

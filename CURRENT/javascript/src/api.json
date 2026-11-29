@@ -29,7 +29,10 @@
       "MathJSON",
       "MathJSONImportOptions",
       "MathJSONResult",
-      "MathJSONDiagnostic"
+      "MathJSONDiagnostic",
+      "LaTeX",
+      "LaTeXResult",
+      "LaTeXDiagnostic"
     ],
     "transport_classes": [
       "Random",
@@ -100,7 +103,10 @@
       "MathJSON",
       "MathJSON::ImportOptions",
       "MathJSON::Result",
-      "MathJSON::Diagnostic"
+      "MathJSON::Diagnostic",
+      "LaTeX",
+      "LaTeX::Result",
+      "LaTeX::Diagnostic"
     ],
     "infrastructure_roots": [
       "FS",
@@ -23248,6 +23254,190 @@
           "line": 974,
           "language": "csharp"
         }
+      ],
+      "LaTeX|exportExpression|static": [
+        {
+          "parameters": [
+            {
+              "kind": "handle",
+              "name": "Expression",
+              "nullable": true
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 236,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "handle",
+              "name": "Expression",
+              "nullable": true
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 232,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX|exportExpressionWithDiagnostics|static": [
+        {
+          "parameters": [
+            {
+              "kind": "handle",
+              "name": "Expression",
+              "nullable": true
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 251,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "handle",
+              "name": "Expression",
+              "nullable": true
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 244,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Result|isSuccess|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 284,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 275,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Result|getValue|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 287,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 278,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Result|getError|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 290,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 281,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Diagnostic|getCode|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 310,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 301,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Diagnostic|getMessage|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 313,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 304,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Diagnostic|getOffset|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 316,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 307,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Diagnostic|getEndOffset|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 319,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 310,
+          "language": "csharp"
+        }
+      ],
+      "LaTeX::Diagnostic|getTokenIndex|instance": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/LaTeX.java",
+          "line": 322,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/LaTeX.cs",
+          "line": 313,
+          "language": "csharp"
+        }
       ]
     },
     "constructors": {
@@ -25507,7 +25697,9 @@
       "LaTeXParser::SymbolStyle",
       "MathJSON::ImportOptions",
       "MathJSON::Result",
-      "MathJSON::Diagnostic"
+      "MathJSON::Diagnostic",
+      "LaTeX::Result",
+      "LaTeX::Diagnostic"
     ],
     "latex_extension_review": {
       "managed_public_methods": 9,
@@ -25624,6 +25816,26 @@
         "api_C1_10210"
       ],
       "policy": "Settings and localized resources are direct native bindings. The evaluation context is internal."
+    },
+    "latex_export_review": {
+      "native_cpp_snapshot": "82799d408fda1196611e813dddd3c703f0b7e025f815f93cddde00e544fd502a",
+      "added_public_methods": 10,
+      "added_public_fields": 3,
+      "exports": [
+        "api_C1_LTX_0026",
+        "api_C1_LTX_0027",
+        "api_C1_LTX_0028",
+        "api_C1_LTX_0029",
+        "api_C1_LTX_0030",
+        "api_C1_LTX_0031",
+        "api_C1_LTX_0032",
+        "api_C1_LTX_0033",
+        "api_C1_LTX_0034",
+        "api_C1_LTX_0035",
+        "api_C1_LTX_0036",
+        "api_C1_LTX_0037",
+        "api_C1_LTX_0038"
+      ]
     }
   },
   "parse_exception_arrays": true,
@@ -26041,7 +26253,9 @@
     "LaTeXNode": "LaTeXParser::Node",
     "MathJSONImportOptions": "MathJSON::ImportOptions",
     "MathJSONResult": "MathJSON::Result",
-    "MathJSONDiagnostic": "MathJSON::Diagnostic"
+    "MathJSONDiagnostic": "MathJSON::Diagnostic",
+    "LaTeXResult": "LaTeX::Result",
+    "LaTeXDiagnostic": "LaTeX::Diagnostic"
   },
   "native_equality": {},
   "arrays": {
@@ -100710,6 +100924,210 @@
         "C1-LTX-0025"
       ],
       "export": "api_C1_LTX_0025"
+    },
+    {
+      "owner": "LaTeX",
+      "name": "exportExpression",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "handle",
+          "name": "Expression",
+          "nullable": true
+        }
+      ],
+      "result": {
+        "kind": "string"
+      },
+      "native_ids": [
+        "C1-LTX-0026"
+      ],
+      "export": "api_C1_LTX_0026"
+    },
+    {
+      "owner": "LaTeX",
+      "name": "exportExpressionWithDiagnostics",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "handle",
+          "name": "Expression",
+          "nullable": true
+        }
+      ],
+      "result": {
+        "kind": "handle",
+        "name": "LaTeXResult"
+      },
+      "native_ids": [
+        "C1-LTX-0027"
+      ],
+      "export": "api_C1_LTX_0027"
+    },
+    {
+      "owner": "LaTeX::Result",
+      "name": "isSuccess",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "boolean"
+      },
+      "native_ids": [
+        "C1-LTX-0028"
+      ],
+      "export": "api_C1_LTX_0028"
+    },
+    {
+      "owner": "LaTeX::Result",
+      "name": "getValue",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-LTX-0029"
+      ],
+      "export": "api_C1_LTX_0029"
+    },
+    {
+      "owner": "LaTeX::Result",
+      "name": "getError",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "handle",
+        "name": "LaTeXDiagnostic",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-LTX-0030"
+      ],
+      "export": "api_C1_LTX_0030"
+    },
+    {
+      "owner": "LaTeX::Diagnostic",
+      "name": "getCode",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "string"
+      },
+      "native_ids": [
+        "C1-LTX-0031"
+      ],
+      "export": "api_C1_LTX_0031"
+    },
+    {
+      "owner": "LaTeX::Diagnostic",
+      "name": "getMessage",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "string"
+      },
+      "native_ids": [
+        "C1-LTX-0032"
+      ],
+      "export": "api_C1_LTX_0032"
+    },
+    {
+      "owner": "LaTeX::Diagnostic",
+      "name": "getOffset",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-LTX-0033"
+      ],
+      "export": "api_C1_LTX_0033"
+    },
+    {
+      "owner": "LaTeX::Diagnostic",
+      "name": "getEndOffset",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-LTX-0034"
+      ],
+      "export": "api_C1_LTX_0034"
+    },
+    {
+      "owner": "LaTeX::Diagnostic",
+      "name": "getTokenIndex",
+      "kind": "method",
+      "static": false,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-LTX-0035"
+      ],
+      "export": "api_C1_LTX_0035"
+    },
+    {
+      "owner": "StringResources",
+      "name": "LATEX_INVALID_ARGUMENT",
+      "kind": "field",
+      "static": false,
+      "readonly": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-LTX-0036"
+      ],
+      "export": "api_C1_LTX_0036"
+    },
+    {
+      "owner": "StringResources",
+      "name": "LATEX_RESOURCE_LIMIT",
+      "kind": "field",
+      "static": false,
+      "readonly": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-LTX-0037"
+      ],
+      "export": "api_C1_LTX_0037"
+    },
+    {
+      "owner": "StringResources",
+      "name": "LATEX_INVALID_MXPARSER_SOURCE",
+      "kind": "field",
+      "static": false,
+      "readonly": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-LTX-0038"
+      ],
+      "export": "api_C1_LTX_0038"
     },
     {
       "owner": "Argument",

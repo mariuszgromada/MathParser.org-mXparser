@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXExporter.hpp        6.2.0    2026-11-13
+ * @(#)LaTeX.hpp        6.2.0    2026-11-23
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -215,19 +215,83 @@
  * - online store: https://mathparser.org/order-commercial-license
  * - online store: https://payhip.com/infima
  */
-#ifndef MXPARSER_LATEX_EXPORTER_HPP
-#define MXPARSER_LATEX_EXPORTER_HPP
-#include "aliases/AliasesTypesStd.hpp"
-#include "aliases/AliasesTypesUser.hpp"
+
+#ifndef MXPARSER_LATEX_HPP
+#define MXPARSER_LATEX_HPP
+
+#include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
+#include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
+#include <utility>
+
 namespace org::mariuszgromada::math::mxparser {
-// Internal exporter; only the existing Expression owns its public entry point.
-/**
- * \version 6.2.0
- */
-class LaTeXExporter {
-    friend class Expression;
-    LaTeXExporter() = delete;
-    static StringPtr format(const wrapper::ListPtr<parsertokens::TokenPtr>& tokens);
-};
+
+    /** Exports mXparser expressions as mathematical LaTeX fragments.
+     * \since 6.2.0
+     */
+    class API_VISIBLE LaTeX final {
+        friend class Expression;
+
+    public:
+        /** An immutable error produced during LaTeX conversion. */
+        class API_VISIBLE Diagnostic final {
+            friend class LaTeX;
+            const String code;
+            const String message;
+            const int offset;
+            const int endOffset;
+            const int tokenIndex;
+
+            Diagnostic(const String& code, const StringPtr& message, int offset, int endOffset, int tokenIndex);
+
+        public:
+            /** The stable diagnostic code. */
+            [[nodiscard]] StringPtr getCode() const;
+            /** The message from the active string resources, possibly empty. */
+            [[nodiscard]] StringPtr getMessage() const;
+            /** The zero-based UTF-16 input offset, or -1 if unavailable. */
+            [[nodiscard]] int getOffset() const;
+            /** The exclusive UTF-16 input end offset, or -1 if unavailable. */
+            [[nodiscard]] int getEndOffset() const;
+            /** The zero-based mXparser token index, or -1 if unavailable. */
+            [[nodiscard]] int getTokenIndex() const;
+        };
+
+        using DiagnosticPtr = std::shared_ptr<const Diagnostic>;
+
+        /** Outcome of a LaTeX conversion. @tparam T The successful value type. */
+        template<class T>
+        class Result final {
+            friend class LaTeX;
+            const T value;
+            const DiagnosticPtr error;
+
+            Result(T value, DiagnosticPtr error)
+                : value(std::move(value)), error(std::move(error)) {}
+
+        public:
+            /** Whether conversion succeeded. */
+            [[nodiscard]] bool isSuccess() const { return error == nullptr; }
+            /** The converted value, or a null pointer on failure. */
+            [[nodiscard]] T getValue() const { return value; }
+            /** The conversion error, or a null pointer on success. */
+            [[nodiscard]] DiagnosticPtr getError() const { return error; }
+        };
+
+        /** Exports a fragment without math-mode delimiters, or an empty string for empty input.
+         * Uses the expression's tokenization and extension metadata without evaluating it.
+         * @throws std::invalid_argument if the expression is null
+         * @throws std::logic_error if the expression cannot be rendered or a resource limit is exceeded
+         */
+        [[nodiscard]] static StringPtr exportExpression(const ExpressionPtr& expression);
+
+        /** Exports a fragment without math-mode delimiters, or returns one diagnostic. */
+        [[nodiscard]] static Result<StringPtr> exportExpressionWithDiagnostics(const ExpressionPtr& expression);
+
+    private:
+        LaTeX() = delete;
+        static StringPtr exportExpression(Expression& expression);
+        static Result<StringPtr> error(const String& code, const StringPtr& message, int tokenIndex);
+    };
 }
+
 #endif

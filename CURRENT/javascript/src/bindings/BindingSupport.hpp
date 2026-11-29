@@ -743,6 +743,20 @@ namespace mx_binding {
         }
     };
 
+    // Keep the original control block when a native getter takes an immutable owner.
+    template<auto Member>
+    struct ConstSharedMemberCall;
+
+    template<class C, class R, class... A, R(C::*Member)(A...) const>
+    struct ConstSharedMemberCall<Member> {
+        static val call(std::shared_ptr<const C> self, val values) {
+            auto converted = arguments<A...>(values, std::index_sequence_for<A...>{});
+            return std::apply([&](auto&... args) {
+                return Conversion<R>::write(std::invoke(Member, *self, args...));
+            }, converted);
+        }
+    };
+
     // A native byte-widened wchar_t can lie outside JS's code-point range.
     // Validate the original result before Embind allocates its wire string:
     // UTF32ToString otherwise throws before _embind_register_std_wstring frees it.

@@ -837,6 +837,10 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr StringResources::DEFAULT_UNIT_MINUTE_ARC = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_UNIT_SECOND_ARC = nullptr;
 
+	API_VISIBLE StringPtr StringResources::DEFAULT_LATEX_INVALID_ARGUMENT = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_LATEX_RESOURCE_LIMIT = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_LATEX_INVALID_MXPARSER_SOURCE = nullptr;
+
 	API_VISIBLE StringPtr StringResources::DEFAULT_MATHJSON_INVALID_ARGUMENT = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_MATHJSON_INVALID_JSON = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_MATHJSON_INVALID_SHAPE = nullptr;
@@ -1475,6 +1479,10 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_UNIT_DEGREE_ARC = S(UTF("Degree of arc"));
 		DEFAULT_UNIT_MINUTE_ARC = S(UTF("Minute of arc"));
 		DEFAULT_UNIT_SECOND_ARC = S(UTF("Second of arc"));
+
+		DEFAULT_LATEX_INVALID_ARGUMENT = S(UTF("Invalid LaTeX export argument"));
+		DEFAULT_LATEX_RESOURCE_LIMIT = S(UTF("LaTeX export resource limit exceeded"));
+		DEFAULT_LATEX_INVALID_MXPARSER_SOURCE = S(UTF("Invalid mXparser source for LaTeX export"));
 
 		DEFAULT_MATHJSON_INVALID_ARGUMENT = S(UTF("Invalid MathJSON conversion argument"));
 		DEFAULT_MATHJSON_INVALID_JSON = S(UTF("Invalid JSON syntax"));
@@ -3909,6 +3917,10 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		UNIT_SECOND_ARC = DEFAULT_UNIT_SECOND_ARC;
 
+		LATEX_INVALID_ARGUMENT = DEFAULT_LATEX_INVALID_ARGUMENT;
+		LATEX_RESOURCE_LIMIT = DEFAULT_LATEX_RESOURCE_LIMIT;
+		LATEX_INVALID_MXPARSER_SOURCE = DEFAULT_LATEX_INVALID_MXPARSER_SOURCE;
+
 		MATHJSON_INVALID_ARGUMENT = DEFAULT_MATHJSON_INVALID_ARGUMENT;
 		MATHJSON_INVALID_JSON = DEFAULT_MATHJSON_INVALID_JSON;
 		MATHJSON_INVALID_SHAPE = DEFAULT_MATHJSON_INVALID_SHAPE;
@@ -4563,6 +4575,10 @@ namespace org::mariuszgromada::math::mxparser {
 		printCurrentVsDefault(UTF("UNIT_DEGREE_ARC"), stringResources.UNIT_DEGREE_ARC, DEFAULT_UNIT_DEGREE_ARC, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("UNIT_MINUTE_ARC"), stringResources.UNIT_MINUTE_ARC, DEFAULT_UNIT_MINUTE_ARC, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("UNIT_SECOND_ARC"), stringResources.UNIT_SECOND_ARC, DEFAULT_UNIT_SECOND_ARC, printDefault, printAsSrc);
+
+		printCurrentVsDefault(UTF("LATEX_INVALID_ARGUMENT"), stringResources.LATEX_INVALID_ARGUMENT, DEFAULT_LATEX_INVALID_ARGUMENT, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("LATEX_RESOURCE_LIMIT"), stringResources.LATEX_RESOURCE_LIMIT, DEFAULT_LATEX_RESOURCE_LIMIT, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("LATEX_INVALID_MXPARSER_SOURCE"), stringResources.LATEX_INVALID_MXPARSER_SOURCE, DEFAULT_LATEX_INVALID_MXPARSER_SOURCE, printDefault, printAsSrc);
 
 		printCurrentVsDefault(UTF("MATHJSON_INVALID_ARGUMENT"), stringResources.MATHJSON_INVALID_ARGUMENT, DEFAULT_MATHJSON_INVALID_ARGUMENT, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("MATHJSON_INVALID_JSON"), stringResources.MATHJSON_INVALID_JSON, DEFAULT_MATHJSON_INVALID_JSON, printDefault, printAsSrc);

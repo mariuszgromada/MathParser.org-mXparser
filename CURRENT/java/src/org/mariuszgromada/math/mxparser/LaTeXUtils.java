@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXExporter.java        6.2.0    2026-11-11
+ * @(#)LaTeXUtils.java        6.2.0    2026-11-11
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -234,8 +234,8 @@ import java.util.regex.Pattern;
  *
  * @version        6.2.0
  */
-final class LaTeXExporter {
-	private LaTeXExporter() { }
+final class LaTeXUtils {
+	private LaTeXUtils() { }
 	private static final int MAX_TOKENS = 100000;
 	private static final int MAX_DEPTH = 256;
 	// These describe mathematical presentation, not runtime reduction priority.
@@ -767,8 +767,8 @@ final class LaTeXExporter {
 		return Collections.unmodifiableMap(rules);
 	}
 
-	static String format(List<Token> tokens) {
-		Node root = reconstruct(tokens);
+	static String exportExpression(Expression expression) {
+		Node root = reconstruct(expression.getCopyOfInitialTokens());
 		return root == null ? "" : new Renderer(root).render();
 	}
 
@@ -802,8 +802,15 @@ final class LaTeXExporter {
 	private static boolean headExponent(Node n) {
 		Rule r = rule(n.token);
 		if (identifier(n) && (r == null || r.atomicPresentation)) return true;
-		return unsignedNumber(n) && n.token.tokenStr.matches("[0-9]+")
-				&& !n.token.tokenStr.matches("0+");
+		if (!unsignedNumber(n)) return false;
+		String exponent = n.token.tokenStr;
+		boolean nonzero = false;
+		for (int i = 0; i < exponent.length(); i++) {
+			char digit = exponent.charAt(i);
+			if (!StringUtils.is0To9Digit(digit)) return false;
+			if (digit != '0') nonzero = true;
+		}
+		return nonzero;
 	}
 	private static boolean negative(Node n) {
 		return (n.form == Form.PREFIX && is(n, Operator.TYPE_ID, Operator.MINUS_ID))
@@ -930,11 +937,11 @@ final class LaTeXExporter {
 					// A TeX control word consumes subsequent ASCII letters. Check the
 					// actual emitted boundary, including operands of postfix operators.
 					if (!text.isEmpty() && asciiLetter(text.charAt(0)) && endsControlWord(result)) result.append(' ');
-					if (text.length() > MAX_OUTPUT - result.length()) throw error(0, "output budget exceeded");
+					if (text.length() > MAX_OUTPUT - result.length()) throw resourceLimit(-1, "output budget exceeded");
 					for (int i = 0; i < text.length(); i++) {
 						if (text.charAt(i) == '{' && ++outputDepth > MAX_DEPTH)
-							throw error(0, "presentation nesting budget exceeded");
-						if (text.charAt(i) == '}' && --outputDepth < 0) throw error(0, "unbalanced rendering rule");
+							throw resourceLimit(-1, "presentation nesting budget exceeded");
+						if (text.charAt(i) == '}' && --outputDepth < 0) throw error(-1, "unbalanced rendering rule");
 					}
 					result.append(text);
 				} else {
@@ -948,7 +955,7 @@ final class LaTeXExporter {
 					for (int i = output.size() - 1; i >= 0; i--) pending.push(output.get(i));
 				}
 			}
-			if (outputDepth != 0) throw error(0, "unbalanced rendering rule");
+			if (outputDepth != 0) throw error(-1, "unbalanced rendering rule");
 			return result.toString();
 		}
 		private void emit(List<Object> out, Visit v) {
@@ -1338,7 +1345,7 @@ final class LaTeXExporter {
 
 	private static String number(Node n) { return numberText(n.token.tokenStr, n.index); }
 	private static String numberText(String s, int index) {
-		if (s.length() > 100000) throw error(index, "literal budget exceeded");
+		if (s.length() > 100000) throw resourceLimit(index, "literal budget exceeded");
 		if (DECIMAL.matcher(s).matches()) {
 			int e = Math.max(s.indexOf('e'), s.indexOf('E'));
 			if (e >= 0) return decimalText(s.substring(0, e)) + "\\times 10^{" + s.substring(e + 1) + "}";
@@ -1382,7 +1389,8 @@ final class LaTeXExporter {
 	private static String name(String source, boolean function, int index) {
 		boolean bracketed = source.startsWith("[") && source.endsWith("]");
 		String s = bracketed ? source.substring(1, source.length() - 1) : source;
-		if (s.length() > 100000 || !NAME.matcher(s).matches()) throw error(index, "invalid identifier");
+		if (s.length() > 100000) throw resourceLimit(index, "invalid identifier");
+		if (!NAME.matcher(s).matches()) throw error(index, "invalid identifier");
 		String unicode = UNICODE_NAMES.get(s);
 		if (unicode != null) return bracketed ? "[" + unicode + "]" : function ? "\\operatorname{" + unicode + "}" : unicode;
 		String safe = s.replace("_", "\\_");
@@ -1448,8 +1456,24 @@ final class LaTeXExporter {
 		}
 	}
 
-	static IllegalStateException error(int index, String reason) {
-		return new IllegalStateException("LaTeX export: " + reason + " (token " + index + ")");
+	static final class ExportFailure extends RuntimeException {
+		private static final long serialVersionUID = 1L;
+		final int tokenIndex;
+		final boolean resourceLimit;
+
+		private ExportFailure(int tokenIndex, String reason, boolean resourceLimit) {
+			super("LaTeX export: " + reason + " (token " + Math.max(tokenIndex, 0) + ")");
+			this.tokenIndex = tokenIndex;
+			this.resourceLimit = resourceLimit;
+		}
+	}
+
+	private static ExportFailure error(int index, String reason) {
+		return new ExportFailure(index, reason, false);
+	}
+
+	private static ExportFailure resourceLimit(int index, String reason) {
+		return new ExportFailure(index, reason, true);
 	}
 
 	private static boolean isCall(Token token) {
@@ -1475,8 +1499,8 @@ final class LaTeXExporter {
 
 	/** Delimiters and levels come from mXparser; no source text is parsed here. */
 	static Node reconstruct(List<Token> tokens) {
-		if (tokens == null) throw error(0, "missing token stream");
-		if (tokens.size() > MAX_TOKENS) throw error(0, "token budget exceeded");
+		if (tokens == null) throw error(-1, "missing token stream");
+		if (tokens.size() > MAX_TOKENS) throw resourceLimit(-1, "token budget exceeded");
 		ArrayDeque<Scope> scopes = new ArrayDeque<>();
 		scopes.push(new Scope(null, 0, -1));
 		for (int i = 0; i < tokens.size(); i++) {
@@ -1487,10 +1511,10 @@ final class LaTeXExporter {
 			if (isCall(t)) {
 				if (i + 1 >= tokens.size() || !tokens.get(i + 1).isLeftParenthesis())
 					throw error(i, "function requires an argument list");
-				if (scopes.size() > MAX_DEPTH) throw error(i, "nesting budget exceeded");
+				if (scopes.size() > MAX_DEPTH) throw resourceLimit(i, "nesting budget exceeded");
 				scopes.push(new Scope(t, i, tokens.get(++i).tokenLevel));
 			} else if (t.isLeftParenthesis()) {
-				if (scopes.size() > MAX_DEPTH) throw error(i, "nesting budget exceeded");
+				if (scopes.size() > MAX_DEPTH) throw resourceLimit(i, "nesting budget exceeded");
 				scopes.push(new Scope(null, i, t.tokenLevel));
 			} else if (t.isParameterSeparator()) {
 				if (scope.call == null || t.tokenLevel != scope.level)

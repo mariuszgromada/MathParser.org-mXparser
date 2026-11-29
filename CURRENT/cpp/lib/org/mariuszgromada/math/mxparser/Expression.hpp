@@ -241,6 +241,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	class API_VISIBLE Expression : public PrimitiveElement {
 		friend class MathJSONUtils;
+		friend class LaTeXUtils;
 		friend class EvaluationContext;
 		ADD_FRIENDS_OF(Expression);
 		friend struct OwnershipTestAccess;
@@ -3012,6 +3013,7 @@ namespace org::mariuszgromada::math::mxparser {
 		bool checkFraction(const TokenPtr &token);
 		static int findDecimalLiteralEnd(const StringPtr &str, int start, bool allowTrailingDot);
 		static int findFractionLiteralEnd(const StringPtr &str, int start);
+		static int findOtherBaseLiteralEnd(const StringPtr &str, int start);
 		void initialTokensAdd(const TokenPtr &token);
 		void assignKnownKeyword(const TokenPtr &token, const KeyWordPtr &keyWord);
 		KeyWordPtr tryFindKnownKeyword(const StringPtr &tokenStr, const ArrayPtr<int> &asciiCandidates);

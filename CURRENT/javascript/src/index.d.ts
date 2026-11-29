@@ -4129,6 +4129,9 @@ export interface StringResources extends NativeHandleBase {
     cloneHandle(): StringResources;
 
     "USER_LANGUAGE": string | null;
+    "LATEX_INVALID_ARGUMENT": string | null;
+    "LATEX_RESOURCE_LIMIT": string | null;
+    "LATEX_INVALID_MXPARSER_SOURCE": string | null;
     "MATHJSON_INVALID_ARGUMENT": string | null;
     "MATHJSON_INVALID_JSON": string | null;
     "MATHJSON_INVALID_SHAPE": string | null;
@@ -18888,6 +18891,41 @@ export interface MathJSONStatics {
     "exportDefinitionWithDiagnostics"(definition: PrimitiveElement | null): MathJSON.Result<string>;
 }
 
+/** Native LaTeX conversion results and diagnostics. */
+export namespace LaTeX {
+    interface Diagnostic extends NativeHandle {
+        cloneHandle(): Diagnostic;
+        /** Stable diagnostic code. */
+        "getCode"(): string;
+        /** Message from the active mXparser StringResources at conversion time. */
+        "getMessage"(): string;
+        /** Zero-based UTF-16 input offset, or -1 if unavailable. */
+        "getOffset"(): number;
+        /** Exclusive UTF-16 input end offset, or -1 if unavailable. */
+        "getEndOffset"(): number;
+        /** Zero-based mXparser token index, or -1 if unavailable. */
+        "getTokenIndex"(): number;
+    }
+
+    interface Result<T> extends NativeHandle {
+        cloneHandle(): Result<T>;
+        "isSuccess"(): boolean;
+        /** The converted value, or null on failure. */
+        "getValue"(): T | null;
+        /** The conversion error, or null on success. Release it separately with delete(). */
+        "getError"(): Diagnostic | null;
+    }
+}
+
+export interface LaTeXStatics {
+    readonly Result: { readonly prototype: LaTeX.Result<unknown> };
+    readonly Diagnostic: { readonly prototype: LaTeX.Diagnostic };
+    /** Exports a fragment without math-mode delimiters. Throws if conversion fails. */
+    "exportExpression"(expression: Expression | null): string;
+    /** Exports a fragment or returns one diagnostic. Release the result with delete(). */
+    "exportExpressionWithDiagnostics"(expression: Expression | null): LaTeX.Result<string>;
+}
+
 /** Experimental arithmetic LaTeX subset; not a full TeX importer.
  * API/subset/metadata may evolve. Offsets count UTF-16 code units.
  * @version        6.2.0
@@ -18989,6 +19027,7 @@ export interface LaTeXParserStatics {
  * @version 6.2.0
  */
 export interface MxParser {
+    readonly LaTeX: LaTeXStatics;
     readonly LaTeXParser: LaTeXParserStatics;
     readonly MathJSON: MathJSONStatics;
     /**

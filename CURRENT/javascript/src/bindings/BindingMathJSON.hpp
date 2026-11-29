@@ -266,21 +266,6 @@ namespace mx_binding {
         return Conversion<MathJSON::Result<PrimitiveElementPtr>>::write(MathJSON::importDefinition(source, definitions));
     }
 
-    // Native options and diagnostics use shared_ptr<const T>. Read only the
-    // immutable owner, retaining its original control block through Embind.
-    template<auto Member>
-    struct MathJSONConstMemberCall;
-
-    template<class C, class R, class... A, R(C::*Member)(A...) const>
-    struct MathJSONConstMemberCall<Member> {
-        static val call(std::shared_ptr<const C> self, val values) {
-            auto converted = arguments<A...>(values, std::index_sequence_for<A...>{});
-            return std::apply([&](auto&... args) {
-                return Conversion<R>::write(std::invoke(Member, *self, args...));
-            }, converted);
-        }
-    };
-
     inline val mathJSONIsSuccess(const MathJSONResultPtr& self, val) {
         return std::visit([](const auto& result) { return val(result.isSuccess()); }, *self);
     }

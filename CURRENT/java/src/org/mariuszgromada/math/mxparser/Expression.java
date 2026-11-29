@@ -8145,7 +8145,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @since 6.2.0
 	 */
 	public String getExpressionAsLaTeX() {
-		return LaTeXExporter.format(getCopyOfInitialTokens());
+		return LaTeX.exportExpression(this);
 	}
 	/**
 	 * Exports the supported portion of this expression as MathJSON. User

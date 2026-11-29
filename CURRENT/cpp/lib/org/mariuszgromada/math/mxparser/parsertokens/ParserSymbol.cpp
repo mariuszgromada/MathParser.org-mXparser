@@ -220,12 +220,31 @@
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
+#include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 
 namespace org::mariuszgromada::math::mxparser::parsertokens {
 
 	StringPtr ParserSymbol::defaultArgumentNamePattern;
+	StringPtr ParserSymbol::defaultUnitNamePattern;
+	StringPtr ParserSymbol::defaultDecimalPattern;
+	StringPtr ParserSymbol::defaultFractionPattern;
+	StringPtr ParserSymbol::defaultOtherBasePattern;
 	StringPtr ParserSymbol::defaultNumberKeyword;
+
+	bool ParserSymbol::matchesLongAsciiName(const String& token, bool bracketed) {
+		if (bracketed && (token.size() < 3 || token.front() != UTF('[') || token.back() != UTF(']')))
+			return false;
+		const auto isNameStart = [](Char c) {
+			return (c >= UTF('a') && c <= UTF('z')) || (c >= UTF('A') && c <= UTF('Z')) || c == UTF('_');
+		};
+		const std::size_t start = bracketed ? 1 : 0;
+		const std::size_t end = token.size() - start;
+		if (start >= end || !isNameStart(token[start])) return false;
+		for (std::size_t i = start + 1; i < end; i++)
+			if (!isNameStart(token[i]) && !stringutils::StringUtils::is0To9Digit(token[i])) return false;
+		return true;
+	}
 
 	API_VISIBLE StringPtr ParserSymbol::NA = nullptr;
 	API_VISIBLE StringPtr ParserSymbol::EMPTY = nullptr;
@@ -422,6 +441,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		DEC_FRACT = UTF("(") + INTEGER + UTF(")?") + UTF("\\.") + INTEGER;
 		DEC_FRACT_OR_INT = UTF("(") + DEC_FRACT + UTF("|") + INTEGER + UTF(")");
 		DECIMAL_REG_EXP = UTF("[+-]?") + DEC_FRACT_OR_INT + UTF("([eE][+-]?") + INTEGER + UTF(")?");
+		defaultDecimalPattern = S(*DECIMAL_REG_EXP);
 		BASE1_REG_EXP = UTF("[+-]?[bB]1\\.(") + DIGIT_B1 + UTF(")*");
 		BASE2_REG_EXP = UTF("[+-]?[bB][2]?\\.") + DIGIT_B2 + UTF("(") + DIGIT_B2 + UTF(")*");
 		BASE3_REG_EXP = UTF("[+-]?[bB]3\\.") + DIGIT_B3 + UTF("(") + DIGIT_B3 + UTF(")*");
@@ -497,6 +517,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		+ UTF("|") + BASE35_REG_EXP
 		+ UTF("|") + BASE36_REG_EXP
 		+ UTF(")");
+		defaultOtherBasePattern = S(*BASE_OTHER_REG_EXP);
 
 		UNICODE_NAME_REG_EXP = S(UTF("(")) +
 		UTF("\u03b1") /* α */
@@ -562,10 +583,12 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		+ UTF(")");
 
 		FRACTION = UTF("(") + INTEGER + UTF("_)?") + INTEGER + UTF("_") + INTEGER;
+		defaultFractionPattern = S(*FRACTION);
 		nameOnlyTokenRegExp = S(UTF("(")) + UTF("([a-zA-Z_])+([a-zA-Z0-9_])*") + UTF("|") + UNICODE_NAME_REG_EXP +
 		UTF(")");
 		defaultArgumentNamePattern = std::make_shared<String>(*nameOnlyTokenRegExp);
 		unitOnlyTokenRegExp = UTF("\\[") + nameOnlyTokenRegExp + UTF("\\]");
+		defaultUnitNamePattern = S(*unitOnlyTokenRegExp);
 		nameOnlyTokenOptBracketsRegExp = UTF("(") + nameOnlyTokenRegExp + UTF("|") + unitOnlyTokenRegExp + UTF(")");
 		nameTokenRegExp = UTF("(\\s)*") + nameOnlyTokenRegExp + UTF("(\\s)*");
 		nameTokenOptBracketsRegExp = UTF("(\\s)*") + nameOnlyTokenOptBracketsRegExp + UTF("(\\s)*");

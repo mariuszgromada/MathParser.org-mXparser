@@ -1904,12 +1904,26 @@ namespace org::mariuszgromada::math::mxparser {
 			const TokenPtr& token = initialTokens->getRef(i);
 			token->looksLike = StringInvariant::EMPTY;
 			if (token->tokenTypeId == parsertokens::Token::NOT_MATCHED) {
-				if (!unitOnlyPattern) unitOnlyPattern.emplace(UTF("^(") + *ParserSymbol::unitOnlyTokenRegExp + UTF(")$"));
-				if (std::regex_match(*token->tokenStr, *unitOnlyPattern)) {
+				const String& text = *token->tokenStr;
+				const bool longToken = text.size() > ParserSymbol::MAX_NATIVE_REGEX_TOKEN_LENGTH;
+				bool isUnit;
+				if (longToken && *ParserSymbol::unitOnlyTokenRegExp == *ParserSymbol::defaultUnitNamePattern)
+					isUnit = ParserSymbol::matchesLongAsciiName(text, true);
+				else {
+					if (!unitOnlyPattern) unitOnlyPattern.emplace(UTF("^(") + *ParserSymbol::unitOnlyTokenRegExp + UTF(")$"));
+					isUnit = std::regex_match(text, *unitOnlyPattern);
+				}
+				if (isUnit) {
 					token->looksLike = UNITCONST;
 				} else {
-					if (!nameOnlyPattern) nameOnlyPattern.emplace(UTF("^(") + *ParserSymbol::nameOnlyTokenRegExp + UTF(")$"));
-					if (std::regex_match(*token->tokenStr, *nameOnlyPattern)) {
+					bool isName;
+					if (longToken && *ParserSymbol::nameOnlyTokenRegExp == *ParserSymbol::defaultArgumentNamePattern)
+						isName = ParserSymbol::matchesLongAsciiName(text, false);
+					else {
+						if (!nameOnlyPattern) nameOnlyPattern.emplace(UTF("^(") + *ParserSymbol::nameOnlyTokenRegExp + UTF(")$"));
+						isName = std::regex_match(text, *nameOnlyPattern);
+					}
+					if (isName) {
 						token->looksLike = ARGUMENT;
 						if (i < initialTokens->size() - 1) {
 							const TokenPtr& tokenNext = initialTokens->getRef(i + 1);

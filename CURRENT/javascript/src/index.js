@@ -1983,14 +1983,19 @@ export async function initMxParser(options = {}) {
         }
     };
     owners.LaTeXParser = Object.create(null);
-    owners.MathJSON = Object.create(null);
-    for (const name of ['ImportOptions', 'Result', 'Diagnostic']) {
-        classes['MathJSON' + name] = class extends NativeHandle {
-            constructor(token, value) {
-                if (token !== constructing) throw new TypeError('MathJSON.' + name + ' has no public constructor');
-                super(token, value);
-            }
-        };
+    for (const [owner, names] of [
+        ['MathJSON', ['ImportOptions', 'Result', 'Diagnostic']],
+        ['LaTeX', ['Result', 'Diagnostic']]
+    ]) {
+        owners[owner] = Object.create(null);
+        for (const name of names) {
+            classes[owner + name] = class extends NativeHandle {
+                constructor(token, value) {
+                    if (token !== constructing) throw new TypeError(owner + '.' + name + ' has no public constructor');
+                    super(token, value);
+                }
+            };
+        }
     }
     Object.defineProperty(classes.IRandom, 'implement', {
         value(implementation) {
@@ -2064,6 +2069,19 @@ export async function initMxParser(options = {}) {
     }
     for (const group of methods.values()) {
         const first = group[0], owner = owners[first.owner], target = first.static ? owner : owner.prototype;
+        if (first.static && first.owner === 'LaTeX' && first.name === 'exportExpressionWithDiagnostics') {
+            Object.defineProperty(target, first.name, {
+                configurable: true, value: function (...args) {
+                    let expression = null;
+                    if (args.length === 1) {
+                        try { expression = unwrap(args[0], first.parameters[0]); }
+                        catch { /* Let the native facade classify invalid arguments. */ }
+                    }
+                    return wrap(call(() => native[first.export]([expression])), first.result);
+                }
+            });
+            continue;
+        }
         const inherited = Object.getPrototypeOf(target)?.[first.name];
         let noArgumentCalculation;
         if (!first.static && (

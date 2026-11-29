@@ -216,7 +216,7 @@
  * - online store: https://payhip.com/infima
  */
 
-#include "org/mariuszgromada/math/mxparser/LaTeXExporter.hpp"
+#include "org/mariuszgromada/math/mxparser/LaTeX.hpp"
 #include "org/mariuszgromada/math/mxparser/MathJSON.hpp"
 #include "org/mariuszgromada/math/mxparser/Expression.hpp"
 // --------------------------------------------------------------------------
@@ -4626,6 +4626,24 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		return numEnd;
 	}
+
+	// Long stock other-base tokens cannot use the recursive native regex engine.
+	int Expression::findOtherBaseLiteralEnd(const StringPtr &str, int start) {
+		const int length = CAST_INT(str->length());
+		int dot = start + 1;
+		while (dot < length && dot - start <= 3 && (*str)[dot] != UTF('.')) dot++;
+		if (dot == length || dot - start > 3) return -1;
+		const int base = ExpressionUtils::getNumeralSystemBaseFromBaseInd(
+				StringUtils::toLowerCase(S(str->substr(start, dot - start))));
+		if (base == 0) return -1;
+		int end = dot + 1;
+		while (end < length) {
+			const int digit = NumberTheory::digitIndex((*str)[end]);
+			if (base == 1 ? digit != 1 : digit < 0 || digit >= base) break;
+			end++;
+		}
+		return end > dot + 1 || base == 1 ? end - 1 : -1;
+	}
 	/**
 	 * \brief Handles implied multiplication while adding single token to the tokens list
 	 * is checking preceding token
@@ -4903,6 +4921,10 @@ namespace org::mariuszgromada::math::mxparser {
 			int decimalEnd = canStartDecimal ? findDecimalLiteralEnd(token->tokenStr, lPos, false) : -1;
 			int fractionEnd = canStartFraction ? findFractionLiteralEnd(token->tokenStr, lPos) : -1;
 			int numberEnd = std::max(decimalEnd, fractionEnd);
+			const bool scanOtherBase = canStartOtherNumberBase
+					&& static_cast<std::size_t>(tokenStrLength - lPos) > ParserSymbol::MAX_NATIVE_REGEX_TOKEN_LENGTH
+					&& *ParserSymbol::BASE_OTHER_REG_EXP == *ParserSymbol::defaultOtherBasePattern;
+			const int otherBaseEnd = scanOtherBase ? findOtherBaseLiteralEnd(token->tokenStr, lPos) : -1;
 			for (rPos = canStartDecimal ? numberEnd + 1 : tokenStrLength; rPos > lPos; rPos--) {
 				substr = S(token->tokenStr->substr(lPos, rPos - lPos));
 				//  Longest possible decimal checking
@@ -4919,7 +4941,8 @@ namespace org::mariuszgromada::math::mxparser {
 				}
 				//  Longest possible other numeral base checking
 				if (canStartOtherNumberBase) {
-					otherNumberBaseFound = StringUtils::regexMatch(substr, ParserSymbol::BASE_OTHER_REG_EXP);
+					otherNumberBaseFound = scanOtherBase ? rPos == otherBaseEnd + 1
+							: StringUtils::regexMatch(substr, ParserSymbol::BASE_OTHER_REG_EXP);
 					if (otherNumberBaseFound)
 						break;
 				}
@@ -5572,7 +5595,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
     API_VISIBLE StringPtr Expression::getExpressionAsLaTeX() {
-        return LaTeXExporter::format(getCopyOfInitialTokens());
+        return LaTeX::exportExpression(*this);
     }
 
     API_VISIBLE StringPtr Expression::getExpressionAsMathJSON() {

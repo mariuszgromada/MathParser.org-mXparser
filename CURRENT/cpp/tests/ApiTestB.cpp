@@ -7207,7 +7207,7 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
         return e;
     }
     static Text latexExport(Text source) {
-        Text text = latexExpression(source)->getExpressionAsLaTeX();
+        Text text = LaTeX::exportExpression(latexExpression(source));
         return text;
     }
     static Long latexTokenKey(int type, int id) { return ((Long)type * 4294967296LL) | (id & 0xffffffffLL); }
@@ -7567,9 +7567,14 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
     }
     struct LaTeXFunctionExtension : FunctionExtension {
         int calculations = 0, assignments = 0, metadata = 0;
+        bool failMetadata = false;
         int getParametersNumber() override { return 1; }
         void setParameterValue(int index, double value) override { assignments++; }
-        StringPtr getParameterName(int index) override { metadata++; return S(UTF("x")); }
+        StringPtr getParameterName(int index) override {
+            metadata++;
+            if (failMetadata) throw std::logic_error("test metadata failure");
+            return S(UTF("x"));
+        }
         double calculate() override { calculations++; return 42; }
         FunctionExtensionPtr clone() override { return std::make_shared<LaTeXFunctionExtension>(); }
     };
@@ -12636,6 +12641,166 @@ TEST_CASE("testApi0543", "[API]") {
     latexEquals(first + first + Text(UTF("a,b),c)")), latexExport(left));
     latexEquals(latexExport(left), latexExport(Text(UTF("a")) + coalesce + Text(UTF("b")) + coalesce + Text(UTF("c"))));
     latexEquals(first + Text(UTF("a,")) + first + Text(UTF("b,c))")), latexExport(right));
+    testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+static LaTeX::DiagnosticPtr assertLaTeXError(const LaTeX::Result<StringPtr>& result, Text code, int tokenIndex) {
+    latexFalse(result.isSuccess());
+    REQUIRE(result.getValue() == nullptr);
+    LaTeX::DiagnosticPtr error = result.getError();
+    REQUIRE(error != nullptr);
+    latexEquals(code, error->getCode());
+    latexEquals(-1, error->getOffset());
+    latexEquals(-1, error->getEndOffset());
+    latexEquals(tokenIndex, error->getTokenIndex());
+    return error;
+}
+
+TEST_CASE("testApi0544", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "LaTeX export facade: compatible rendering and token metadata";
+    TestCommonTools::consolePrintTestApiStart(544, testDescr);
+    for (Text source : {Text(UTF("")), Text(UTF("2^-a*3")), Text(UTF("max(2^3!,2^-x)")), Text(UTF("root(3,x)"))}) {
+        ExpressionPtr expression = new_Expression(textArg(source));
+        Text expected = expression->getExpressionAsLaTeX();
+        latexEquals(expected, LaTeX::exportExpression(expression));
+        LaTeX::Result<StringPtr> result = LaTeX::exportExpressionWithDiagnostics(expression);
+        latexTrue(result.isSuccess());
+        latexEquals(expected, result.getValue());
+        REQUIRE(result.getError() == nullptr);
+    }
+    latexEquals(Text(UTF("")), LaTeX::exportExpressionWithDiagnostics(new_Expression(UTF(""))).getValue());
+    Ptr<LaTeXFunctionExtension> extension = std::make_shared<LaTeXFunctionExtension>();
+    const FunctionExtensionPtr callback = extension;
+    FunctionPtr f = new_Function(textArg(Text(UTF("custom"))), callback);
+    ExpressionPtr expression = new_Expression(UTF("custom(x)"), f);
+    int before = extension->metadata;
+    expression->getCopyOfInitialTokens();
+    int expectedCalls = extension->metadata - before;
+    latexTrue(expectedCalls > 0);
+    before = extension->metadata;
+    latexEquals(Text(UTF("\\operatorname{custom}(x)")), LaTeX::exportExpression(expression));
+    latexEquals(expectedCalls, extension->metadata - before);
+    before = extension->metadata;
+    latexEquals(Text(UTF("\\operatorname{custom}(x)")), LaTeX::exportExpressionWithDiagnostics(expression).getValue());
+    latexEquals(expectedCalls, extension->metadata - before);
+    latexEquals(0, extension->calculations);
+    latexEquals(0, extension->assignments);
+    extension->failMetadata = true;
+    assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(expression), Text(UTF("INVALID_MXPARSER_SOURCE")), -1);
+    latexEquals(std::string("test metadata failure"), latexThrows<std::logic_error>(
+            [&] { (void)expression->getExpressionAsLaTeX(); }).what());
+    testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0545", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "LaTeX export facade: localized structured conversion errors";
+    TestCommonTools::consolePrintTestApiStart(545, testDescr);
+    REQUIRE_THROWS_AS((void)LaTeX::exportExpression(nullptr), std::invalid_argument);
+    StringResourcesPtr resources = StringModel::getStringResources();
+    latexEquals(Text(resources->LATEX_INVALID_ARGUMENT),
+            assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(nullptr), Text(UTF("INVALID_ARGUMENT")), -1)->getMessage());
+    ExpressionPtr noSource = new_Expression(UTF("1"));
+    noSource->setExpressionString(StringPtr{});
+    latexEquals(Text(resources->LATEX_INVALID_MXPARSER_SOURCE),
+            assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(noSource), Text(UTF("INVALID_MXPARSER_SOURCE")), -1)->getMessage());
+    noSource->setExpressionString(S(UTF("1")));
+    latexEquals(Text(UTF("1")), LaTeX::exportExpressionWithDiagnostics(noSource).getValue());
+    ExpressionPtr malformed = new_Expression(UTF("a*"));
+    latexEquals(std::string("LaTeX export: missing operand or adjacent expressions (token 1)"),
+            latexThrows<std::logic_error>([&] { (void)LaTeX::exportExpression(malformed); }).what());
+    latexEquals(Text(resources->LATEX_INVALID_MXPARSER_SOURCE),
+            assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(malformed), Text(UTF("INVALID_MXPARSER_SOURCE")), 1)->getMessage());
+    assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(new_Expression(UTF("f(1+,,2)"))), Text(UTF("INVALID_MXPARSER_SOURCE")), 5);
+    String nested;
+    for (int i = 0; i < 10000; i++) nested.push_back(UTF('('));
+    nested.push_back(UTF('x'));
+    for (int i = 0; i < 10000; i++) nested.push_back(UTF(')'));
+    latexEquals(Text(resources->LATEX_RESOURCE_LIMIT),
+            assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(nested)))), Text(UTF("RESOURCE_LIMIT")), 256)->getMessage());
+    String flat = UTF("x");
+    for (int i = 0; i < 50000; i++) flat.append(UTF("+x"));
+    assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(flat)))), Text(UTF("RESOURCE_LIMIT")), -1);
+    String continued = UTF("ConFrac(x");
+    for (int i = 0; i < 300; i++) continued.append(UTF(",x"));
+    continued.push_back(UTF(')'));
+    assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(continued)))), Text(UTF("RESOURCE_LIMIT")), -1);
+    String digits, name;
+    for (int i = 0; i < 4096; i++) {
+        digits.push_back(UTF('1'));
+        name.push_back(UTF('x'));
+    }
+    latexEquals(Text(digits), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(digits)))).getValue());
+    latexEquals(Text(UTF("\\sin ") + digits), LaTeX::exportExpressionWithDiagnostics(
+            new_Expression(textArg(Text(UTF("sin(") + digits + UTF(")"))))).getValue());
+    latexEquals(Text(digits + UTF("\\times 10^{2}")), LaTeX::exportExpressionWithDiagnostics(
+            new_Expression(textArg(Text(digits + UTF("e2"))))).getValue());
+    latexEquals(Text(UTF("\\frac{") + digits + UTF("}{2}")), LaTeX::exportExpressionWithDiagnostics(
+            new_Expression(textArg(Text(digits + UTF("_2"))))).getValue());
+    ExpressionPtr longName = new_Expression(textArg(Text(name)));
+    longName->disableImpliedMultiplicationMode();
+    latexEquals(Text(UTF("\\mathit{") + name + UTF("}")), LaTeX::exportExpressionWithDiagnostics(longName).getValue());
+    for (int i = 4096; i <= 100000; i++) {
+        digits.push_back(UTF('1'));
+        name.push_back(UTF('x'));
+    }
+    ExpressionPtr oversizedNumber = new_Expression(textArg(Text(digits)));
+    assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(oversizedNumber), Text(UTF("RESOURCE_LIMIT")), 0);
+    latexEquals(std::string("LaTeX export: literal budget exceeded (token 0)"),
+            latexThrows<std::logic_error>([&] { (void)LaTeX::exportExpression(oversizedNumber); }).what());
+    longName->setExpressionString(name);
+    assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(longName), Text(UTF("RESOURCE_LIMIT")), 0);
+    latexEquals(std::string("LaTeX export: invalid identifier (token 0)"),
+            latexThrows<std::logic_error>([&] { (void)LaTeX::exportExpression(longName); }).what());
+    for (int length : {128, 129}) {
+        String decimal = digits.substr(0, length);
+        String numerator = digits.substr(0, length - 2);
+        String identifier = name.substr(0, length);
+        longName->setExpressionString(identifier);
+        latexEquals(Text(decimal), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(decimal)))).getValue());
+        latexEquals(Text(UTF("\\frac{") + numerator + UTF("}{2}")),
+                LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(numerator + UTF("_2"))))).getValue());
+        latexEquals(Text(UTF("\\mathit{") + identifier + UTF("}")), LaTeX::exportExpressionWithDiagnostics(longName).getValue());
+    }
+    String zeros;
+    String hex;
+    for (int i = 0; i < 4096; i++) zeros.push_back(UTF('0'));
+    for (int i = 0; i < 600; i++) hex.push_back(UTF('F'));
+    String exponent = digits.substr(0, 4096);
+    String sine = *Function1Arg::SIN_STR + UTF("(x)") + *Operator::POWER_STR;
+    latexEquals(Text(UTF("\\sin^{") + exponent + UTF("}x")),
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(sine + exponent)))).getValue());
+    latexEquals(Text(UTF("(\\sin x)^{") + zeros + UTF("}")),
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(sine + zeros)))).getValue());
+    String bits = digits.substr(0, 600);
+    String binaryLaTeX = UTF("(\\mathrm{") + bits + UTF("})_{2}");
+    String hexLaTeX = UTF("(\\mathrm{") + hex + UTF("})_{16}");
+    latexEquals(Text(binaryLaTeX), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("b2.") + bits)))).getValue());
+    latexEquals(Text(hexLaTeX), LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("h.") + hex)))).getValue());
+    latexEquals(Text(binaryLaTeX + UTF("\\cdot 2")),
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("b2.") + bits + UTF("2"))))).getValue());
+    latexEquals(Text(hexLaTeX + UTF("\\cdot Z")),
+            LaTeX::exportExpressionWithDiagnostics(new_Expression(textArg(Text(UTF("h.") + hex + UTF("Z"))))).getValue());
+    {
+        struct RestoreResources {
+            const StringResourcesPtr& original;
+            ~RestoreResources() { StringModel::setStringResources(original); }
+        } restore{resources};
+        StringResourcesPtr translated = StringResources::languagePolish();
+        StringModel::setStringResources(translated);
+        LaTeX::DiagnosticPtr error = assertLaTeXError(LaTeX::exportExpressionWithDiagnostics(nullptr), Text(UTF("INVALID_ARGUMENT")), -1);
+        latexEquals(Text(UTF("Nieprawidłowy argument eksportu LaTeX")), error->getMessage());
+        translated->LATEX_INVALID_ARGUMENT = nullptr;
+        latexEquals(Text(UTF("")), LaTeX::exportExpressionWithDiagnostics(nullptr).getError()->getMessage());
+        latexEquals(Text(UTF("Nieprawidłowy argument eksportu LaTeX")), error->getMessage());
+    }
     testResult = true;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);

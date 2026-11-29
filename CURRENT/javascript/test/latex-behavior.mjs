@@ -345,6 +345,133 @@ export function runLaTeXBehavior(mx) {
         equal(latex, 'a^{2}+1'); equal(e.getExpressionAsLaTeX(), latex); equal(e.calculate(), 10);
         // A recoverable native parse error does not poison this module.
         equal(shape(keep(mx.LaTeXParser.parse('1+2'))), 'ADD(NUMBER:1,NUMBER:2)');
+        release();
+
+        // ApiTest 0544/0545 through the public facade and the existing instance method.
+        const facade = mx.LaTeX;
+        equal('LaTeXUtils' in mx, false);
+        equal('Result' in mx, false);
+        equal('Diagnostic' in mx, false);
+        throws(() => new facade.Result(), /no public constructor/);
+        throws(() => new facade.Diagnostic(), /no public constructor/);
+        for (const source of ['', '2^-a*3', 'max(2^3!,2^-x)', 'root(3,x)']) {
+            const expression = keep(new mx.Expression(source));
+            const expected = expression.getExpressionAsLaTeX();
+            equal(facade.exportExpression(expression), expected);
+            const result = keep(facade.exportExpressionWithDiagnostics(expression));
+            equal(result.isSuccess(), true);
+            equal(result.getValue(), expected);
+            equal(result.getError(), null);
+        }
+        const failure = (result, code, tokenIndex) => {
+            keep(result);
+            equal(result.isSuccess(), false);
+            equal(result.getValue(), null);
+            const diagnostic = keep(result.getError());
+            equal(diagnostic.getCode(), code);
+            equal(diagnostic.getOffset(), -1);
+            equal(diagnostic.getEndOffset(), -1);
+            equal(diagnostic.getTokenIndex(), tokenIndex);
+            return diagnostic;
+        };
+        const deleted = keep(new mx.Expression('1'));
+        deleted.delete();
+        equal(throws(() => facade.exportExpression(null), /Expression must not be null/).name, 'std::invalid_argument');
+        for (const value of [null, undefined, 1, {}, Object.create(mx.Expression.prototype), deleted])
+            failure(facade.exportExpressionWithDiagnostics(value), 'INVALID_ARGUMENT', -1);
+        failure(facade.exportExpressionWithDiagnostics(), 'INVALID_ARGUMENT', -1);
+
+        const noSource = keep(new mx.Expression('1'));
+        failure(facade.exportExpressionWithDiagnostics(noSource, noSource), 'INVALID_ARGUMENT', -1);
+        noSource.setExpressionString(null);
+        failure(facade.exportExpressionWithDiagnostics(noSource), 'INVALID_MXPARSER_SOURCE', -1);
+        equal(throws(() => noSource.getExpressionAsLaTeX(), /non-null stored expression text/).name, 'std::invalid_argument');
+        equal(throws(() => facade.exportExpression(noSource), /expression text is null/).name, 'std::logic_error');
+        noSource.setExpressionString('1');
+        equal(keep(facade.exportExpressionWithDiagnostics(noSource)).getValue(), '1');
+
+        const malformed = keep(new mx.Expression('a*'));
+        equal(throws(() => facade.exportExpression(malformed), /missing operand or adjacent expressions \(token 1\)/).name,
+            'std::logic_error');
+        const failed = facade.exportExpressionWithDiagnostics(malformed);
+        const error = failure(failed, 'INVALID_MXPARSER_SOURCE', 1), copy = keep(failed.cloneHandle());
+        const errorCopy = keep(error.cloneHandle());
+        equal(copy === failed, false); equal(copy.isAliasOf(failed), true);
+        equal(errorCopy === error, false); equal(errorCopy.isAliasOf(error), true);
+        failed.delete(); copy.delete();
+        equal(error.getCode(), 'INVALID_MXPARSER_SOURCE');
+        error.delete();
+        equal(errorCopy.getTokenIndex(), 1);
+        failure(facade.exportExpressionWithDiagnostics(keep(new mx.Expression('f(1+,,2)'))), 'INVALID_MXPARSER_SOURCE', 5);
+        failure(facade.exportExpressionWithDiagnostics(keep(new mx.Expression('('.repeat(10000) + 'x' + ')'.repeat(10000)))),
+            'RESOURCE_LIMIT', 256);
+
+        const saved = keep(mx.StringModel.getStringResources()), custom = keep(mx.StringResources.languagePolish());
+        try {
+            const message = custom.LATEX_INVALID_MXPARSER_SOURCE;
+            equal(typeof custom.LATEX_INVALID_ARGUMENT, 'string');
+            equal(typeof custom.LATEX_RESOURCE_LIMIT, 'string');
+            mx.StringModel.setStringResources(custom);
+            const diagnostic = failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1);
+            equal(diagnostic.getMessage(), message);
+            custom.LATEX_INVALID_MXPARSER_SOURCE = null;
+            equal(failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1).getMessage(), '');
+            custom.LATEX_INVALID_MXPARSER_SOURCE = 'Błąd eksportu.';
+            equal(failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1).getMessage(), 'Błąd eksportu.');
+            equal(diagnostic.getMessage(), message);
+        } finally { mx.StringModel.setStringResources(saved); }
+
+        for (const length of [128, 129, 4096]) {
+            const digits = '1'.repeat(length), name = 'x'.repeat(length);
+            equal(facade.exportExpression(keep(new mx.Expression(digits))), digits);
+            const expression = keep(new mx.Expression(name));
+            expression.disableImpliedMultiplicationMode();
+            equal(facade.exportExpression(expression), '\\mathit{' + name + '}');
+            const numerator = digits.slice(2);
+            equal(facade.exportExpression(keep(new mx.Expression(numerator + '_2'))), '\\frac{' + numerator + '}{2}');
+        }
+        const digits = '1'.repeat(4096), zero = '0'.repeat(4096);
+        equal(facade.exportExpression(keep(new mx.Expression('sin(x)^' + digits))), '\\sin^{' + digits + '}x');
+        equal(facade.exportExpression(keep(new mx.Expression('sin(x)^' + zero))), '(\\sin x)^{' + zero + '}');
+        for (const [prefix, digit, base, suffix, suffixLaTeX] of [['b2.', '1', 2, '2', '2'], ['h.', 'F', 16, 'Z', 'Z']]) {
+            const number = digit.repeat(600), rendered = '(\\mathrm{' + number + '})_{' + base + '}';
+            equal(facade.exportExpression(keep(new mx.Expression(prefix + number))), rendered);
+            equal(facade.exportExpression(keep(new mx.Expression(prefix + number + suffix))), rendered + '\\cdot ' + suffixLaTeX);
+        }
+        const oversizedNumber = keep(new mx.Expression('1'.repeat(100001)));
+        const oversizedName = keep(new mx.Expression('x'.repeat(100001)));
+        oversizedName.disableImpliedMultiplicationMode();
+        failure(facade.exportExpressionWithDiagnostics(oversizedNumber), 'RESOURCE_LIMIT', 0);
+        failure(facade.exportExpressionWithDiagnostics(oversizedName), 'RESOURCE_LIMIT', 0);
+
+        class Extension extends mx.FunctionExtension {
+            metadata = 0;
+            calculations = 0;
+            assignments = 0;
+            failMetadata = false;
+            getParametersNumber() { return 1; }
+            getParameterName() {
+                this.metadata++;
+                if (this.failMetadata) throw new Error('test metadata failure');
+                return 'x';
+            }
+            setParameterValue() { this.assignments++; }
+            calculate() { this.calculations++; return 2; }
+            clone() { return new Extension(); }
+        }
+        const extension = new Extension(), callback = keep(new mx.Function('custom', extension));
+        const withExtension = keep(new mx.Expression('custom(x)', callback));
+        let before = extension.metadata;
+        withExtension.getCopyOfInitialTokens().forEach(keep);
+        const snapshotCalls = extension.metadata - before;
+        equal(snapshotCalls > 0, true);
+        before = extension.metadata;
+        equal(keep(facade.exportExpressionWithDiagnostics(withExtension)).getValue(), '\\operatorname{custom}(x)');
+        equal(extension.metadata - before, snapshotCalls);
+        equal(extension.calculations, 0); equal(extension.assignments, 0);
+        extension.failMetadata = true;
+        failure(facade.exportExpressionWithDiagnostics(withExtension), 'INVALID_MXPARSER_SOURCE', -1);
+        throws(() => facade.exportExpression(withExtension), /test metadata failure/);
         return {status: 'PASS', checks, exports, shapes, styles: reference.styles.length, aliases, keys: keys.size};
     } finally { release(); mx.mXparser.setDefaultOptions(); }
 }

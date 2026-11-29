@@ -404,6 +404,11 @@ public class StringResources {
         return bestMatchingLanguage(Locale.getDefault());
     }
 
+    // LaTeX diagnostics
+    static final String DEFAULT_LATEX_INVALID_ARGUMENT = "Invalid LaTeX export argument";
+    static final String DEFAULT_LATEX_RESOURCE_LIMIT = "LaTeX export resource limit exceeded";
+    static final String DEFAULT_LATEX_INVALID_MXPARSER_SOURCE = "Invalid mXparser source for LaTeX export";
+
     // MathJSON diagnostics
     static final String DEFAULT_MATHJSON_INVALID_ARGUMENT = "Invalid MathJSON conversion argument";
     static final String DEFAULT_MATHJSON_INVALID_JSON = "Invalid JSON syntax";
@@ -1020,6 +1025,14 @@ public class StringResources {
     static final String DEFAULT_UNIT_DEGREE_ARC = "Degree of arc";
     static final String DEFAULT_UNIT_MINUTE_ARC = "Minute of arc";
     static final String DEFAULT_UNIT_SECOND_ARC = "Second of arc";
+
+    // LaTeX diagnostics
+    /** Default message: Invalid LaTeX export argument. */
+    public String LATEX_INVALID_ARGUMENT = DEFAULT_LATEX_INVALID_ARGUMENT;
+    /** Default message: LaTeX export resource limit exceeded. */
+    public String LATEX_RESOURCE_LIMIT = DEFAULT_LATEX_RESOURCE_LIMIT;
+    /** Default message: Invalid mXparser source for LaTeX export. */
+    public String LATEX_INVALID_MXPARSER_SOURCE = DEFAULT_LATEX_INVALID_MXPARSER_SOURCE;
 
     // MathJSON diagnostics. Templates with {0} take one argument.
     /** Default message: Invalid MathJSON conversion argument. */
@@ -3306,6 +3319,10 @@ public class StringResources {
     private static void printResources(StringResources stringResources, boolean printDefault) {
         printCurrentVsDefault("USER_LANGUAGE", stringResources.USER_LANGUAGE, DEFAULT_USER_LANGUAGE, printDefault);
         /* ------------------------------------------------- */ StringUtils.consolePrintln(LINE_BREAK);
+        printCurrentVsDefault("LATEX_INVALID_ARGUMENT", stringResources.LATEX_INVALID_ARGUMENT, DEFAULT_LATEX_INVALID_ARGUMENT, printDefault);
+        printCurrentVsDefault("LATEX_RESOURCE_LIMIT", stringResources.LATEX_RESOURCE_LIMIT, DEFAULT_LATEX_RESOURCE_LIMIT, printDefault);
+        printCurrentVsDefault("LATEX_INVALID_MXPARSER_SOURCE", stringResources.LATEX_INVALID_MXPARSER_SOURCE, DEFAULT_LATEX_INVALID_MXPARSER_SOURCE, printDefault);
+
         printCurrentVsDefault("MATHJSON_INVALID_ARGUMENT", stringResources.MATHJSON_INVALID_ARGUMENT, DEFAULT_MATHJSON_INVALID_ARGUMENT, printDefault);
         printCurrentVsDefault("MATHJSON_INVALID_JSON", stringResources.MATHJSON_INVALID_JSON, DEFAULT_MATHJSON_INVALID_JSON, printDefault);
         printCurrentVsDefault("MATHJSON_INVALID_SHAPE", stringResources.MATHJSON_INVALID_SHAPE, DEFAULT_MATHJSON_INVALID_SHAPE, printDefault);

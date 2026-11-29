@@ -41,7 +41,8 @@
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\EvaluationContext.cs" Link="src\org\mariuszgromada\math\mxparser\EvaluationContext.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Constant.cs" Link="src\org\mariuszgromada\math\mxparser\Constant.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Expression.cs" Link="src\org\mariuszgromada\math\mxparser\Expression.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeXExporter.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeXExporter.cs" />
+    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeX.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeX.cs" />
+    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeXUtils.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeXUtils.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\MathJSON.cs" Link="src\org\mariuszgromada\math\mxparser\MathJSON.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\MathJSONUtils.cs" Link="src\org\mariuszgromada\math\mxparser\MathJSONUtils.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\LaTeXParser.cs" Link="src\org\mariuszgromada\math\mxparser\LaTeXParser.cs" />

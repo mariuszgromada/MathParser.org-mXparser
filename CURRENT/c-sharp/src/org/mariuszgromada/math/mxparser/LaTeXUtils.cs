@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXExporter.cs        6.2.0    2026-11-13
+ * @(#)LaTeXUtils.cs        6.2.0    2026-11-13
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -227,8 +227,8 @@ namespace org.mariuszgromada.math.mxparser {
 
 /// <summary>Internal, on-demand mathematical presentation of the runtime token stream.</summary>
 /// <remarks><para>Version: 6.2.0</para></remarks>
-internal sealed class LaTeXExporter {
-	private LaTeXExporter() { }
+internal sealed class LaTeXUtils {
+	private LaTeXUtils() { }
 	private const int MAX_TOKENS = 100000;
 	private const int MAX_DEPTH = 256;
 	// These describe mathematical presentation, not runtime reduction priority.
@@ -270,7 +270,7 @@ internal sealed class LaTeXExporter {
 			this.arities = (int[])arities.Clone();
 			this.listStart = listStart;
 			this.separator = separator;
-			this.atomicPresentation = LaTeXExporter.atomicPresentation(template);
+			this.atomicPresentation = LaTeXUtils.atomicPresentation(template);
 		}
 		internal bool accepts(int count) {
 			if (arities.Length == 0) return count >= 1;
@@ -761,8 +761,8 @@ internal sealed class LaTeXExporter {
 		return new FrozenMap<long, Rule>(rules);
 	}
 
-	internal static String format(List<Token> tokens) {
-		Node root = reconstruct(tokens);
+	internal static String exportExpression(Expression expression) {
+		Node root = reconstruct(expression.getCopyOfInitialTokens());
 		return root == null ? "" : new Renderer(root).render();
 	}
 
@@ -796,8 +796,15 @@ internal sealed class LaTeXExporter {
 	private static bool headExponent(Node n) {
 		Rule r = rule(n.token);
 		if (identifier(n) && (r == null || r.atomicPresentation)) return true;
-		return unsignedNumber(n) && matches(n.token.tokenStr, "[0-9]+")
-				&& !matches(n.token.tokenStr, "0+");
+		if (!unsignedNumber(n)) return false;
+		String exponent = n.token.tokenStr;
+		bool nonzero = false;
+		for (int i = 0; i < exponent.Length; i++) {
+			char digit = exponent[i];
+			if (!StringUtils.is0To9Digit(digit)) return false;
+			if (digit != '0') nonzero = true;
+		}
+		return nonzero;
 	}
 	private static bool negative(Node n) {
 		return (n.form == Form.PREFIX && @is(n, Operator.TYPE_ID, Operator.MINUS_ID))
@@ -922,11 +929,11 @@ internal sealed class LaTeXExporter {
 					// A TeX control word consumes subsequent ASCII letters. Check the
 					// actual emitted boundary, including operands of postfix operators.
 					if (!(text.Length == 0) && asciiLetter(text[0]) && endsControlWord(result)) result.Append(' ');
-					if (text.Length > MAX_OUTPUT - result.Length) throw error(0, "output budget exceeded");
+					if (text.Length > MAX_OUTPUT - result.Length) throw resourceLimit(-1, "output budget exceeded");
 					for (int i = 0; i < text.Length; i++) {
 						if (text[i] == '{' && ++outputDepth > MAX_DEPTH)
-							throw error(0, "presentation nesting budget exceeded");
-						if (text[i] == '}' && --outputDepth < 0) throw error(0, "unbalanced rendering rule");
+							throw resourceLimit(-1, "presentation nesting budget exceeded");
+						if (text[i] == '}' && --outputDepth < 0) throw error(-1, "unbalanced rendering rule");
 					}
 					result.Append(text);
 				} else {
@@ -940,7 +947,7 @@ internal sealed class LaTeXExporter {
 					for (int i = output.Count - 1; i >= 0; i--) pending.Push(output[i]);
 				}
 			}
-			if (outputDepth != 0) throw error(0, "unbalanced rendering rule");
+			if (outputDepth != 0) throw error(-1, "unbalanced rendering rule");
 			return result.ToString();
 		}
 		private void emit(List<object> @out, Visit v) {
@@ -1328,7 +1335,7 @@ internal sealed class LaTeXExporter {
 
 	private static String number(Node n) { return numberText(n.token.tokenStr, n.index); }
 	private static String numberText(String s, int index) {
-		if (s.Length > 100000) throw error(index, "literal budget exceeded");
+		if (s.Length > 100000) throw resourceLimit(index, "literal budget exceeded");
 		if (DECIMAL.IsMatch(s)) {
 			int e = Math.Max(s.IndexOf('e'), s.IndexOf('E'));
 			if (e >= 0) return decimalText(s.Substring(0, e)) + "\\times 10^{" + s.Substring(e + 1) + "}";
@@ -1372,7 +1379,8 @@ internal sealed class LaTeXExporter {
 	private static String name(String source, bool function, int index) {
 		bool bracketed = source.StartsWith("[", StringComparison.Ordinal) && source.EndsWith("]", StringComparison.Ordinal);
 		String s = bracketed ? source.Substring(1, source.Length - 2) : source;
-		if (s.Length > 100000 || !NAME.IsMatch(s)) throw error(index, "invalid identifier");
+		if (s.Length > 100000) throw resourceLimit(index, "invalid identifier");
+		if (!NAME.IsMatch(s)) throw error(index, "invalid identifier");
 		String unicode = UNICODE_NAMES.get(s);
 		if (unicode != null) return bracketed ? "[" + unicode + "]" : function ? "\\operatorname{" + unicode + "}" : unicode;
 		String safe = s.Replace("_", "\\_");
@@ -1438,8 +1446,23 @@ internal sealed class LaTeXExporter {
 		}
 	}
 
-	internal static InvalidOperationException error(int index, String reason) {
-		return new InvalidOperationException("LaTeX export: " + reason + " (token " + index + ")");
+	internal sealed class ExportFailure : Exception {
+		internal readonly int tokenIndex;
+		internal readonly bool resourceLimit;
+
+		internal ExportFailure(int tokenIndex, String reason, bool resourceLimit)
+			: base("LaTeX export: " + reason + " (token " + Math.Max(tokenIndex, 0) + ")") {
+			this.tokenIndex = tokenIndex;
+			this.resourceLimit = resourceLimit;
+		}
+	}
+
+	private static ExportFailure error(int index, String reason) {
+		return new ExportFailure(index, reason, false);
+	}
+
+	private static ExportFailure resourceLimit(int index, String reason) {
+		return new ExportFailure(index, reason, true);
 	}
 
 	private static bool isCall(Token token) {
@@ -1465,8 +1488,8 @@ internal sealed class LaTeXExporter {
 
 	/// <summary>Delimiters and levels come from mXparser; no source text is parsed here.</summary>
 	internal static Node reconstruct(List<Token> tokens) {
-		if (tokens == null) throw error(0, "missing token stream");
-		if (tokens.Count > MAX_TOKENS) throw error(0, "token budget exceeded");
+		if (tokens == null) throw error(-1, "missing token stream");
+		if (tokens.Count > MAX_TOKENS) throw resourceLimit(-1, "token budget exceeded");
 		Stack<Scope> scopes = new Stack<Scope>();
 		scopes.Push(new Scope(null, 0, -1));
 		for (int i = 0; i < tokens.Count; i++) {
@@ -1477,10 +1500,10 @@ internal sealed class LaTeXExporter {
 			if (isCall(t)) {
 				if (i + 1 >= tokens.Count || !tokens[i + 1].isLeftParenthesis())
 					throw error(i, "function requires an argument list");
-				if (scopes.Count > MAX_DEPTH) throw error(i, "nesting budget exceeded");
+				if (scopes.Count > MAX_DEPTH) throw resourceLimit(i, "nesting budget exceeded");
 				scopes.Push(new Scope(t, i, tokens[++i].tokenLevel));
 			} else if (t.isLeftParenthesis()) {
-				if (scopes.Count > MAX_DEPTH) throw error(i, "nesting budget exceeded");
+				if (scopes.Count > MAX_DEPTH) throw resourceLimit(i, "nesting budget exceeded");
 				scopes.Push(new Scope(null, i, t.tokenLevel));
 			} else if (t.isParameterSeparator()) {
 				if (scope.call == null || t.tokenLevel != scope.level)

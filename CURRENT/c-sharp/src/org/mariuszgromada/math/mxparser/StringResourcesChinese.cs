@@ -235,7 +235,12 @@ namespace org.mariuszgromada.math.mxparser {
     internal class StringResourcesChinese : StringResources {
         internal StringResourcesChinese() {
 			USER_LANGUAGE = "中文";
-			// MathJSON diagnostics
+			// LaTeX diagnostics
+			LATEX_INVALID_ARGUMENT = "LaTeX 导出参数无效";
+			LATEX_RESOURCE_LIMIT = "超出 LaTeX 导出资源限制";
+			LATEX_INVALID_MXPARSER_SOURCE = "用于 LaTeX 导出的 mXparser 源表达式无效";
+
+            // MathJSON diagnostics
             MATHJSON_INVALID_ARGUMENT = "MathJSON 转换参数无效";
             MATHJSON_INVALID_JSON = "JSON 语法无效";
             MATHJSON_INVALID_SHAPE = "MathJSON 结构无效";

@@ -218,9 +218,20 @@
 
 #pragma once
 #include "BindingSupport.hpp"
+#include "org/mariuszgromada/math/mxparser/LaTeX.hpp"
 #include "org/mariuszgromada/math/mxparser/LaTeXParser.hpp"
 
 namespace mx_binding {
+    using LaTeXExportResult = LaTeX::Result<StringPtr>;
+    using LaTeXExportResultPtr = std::shared_ptr<LaTeXExportResult>;
+
+    template<>
+    struct Conversion<LaTeXExportResult> {
+        static val write(const LaTeXExportResult& result) {
+            return val(std::make_shared<LaTeXExportResult>(result));
+        }
+    };
+
     template<>
     /** @version        6.2.0 */
     struct NativeMemberDomain<&Expression::getExpressionAsLaTeX> : RequiredExpressionTextDomain {

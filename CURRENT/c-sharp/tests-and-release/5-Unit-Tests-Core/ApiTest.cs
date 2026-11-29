@@ -11134,7 +11134,7 @@ namespace org.mariuszgromada.math.mxparser.test {
         return e;
     }
     private static String latexExport(String source) {
-        String text = latexExpression(source).getExpressionAsLaTeX();
+        String text = LaTeX.exportExpression(latexExpression(source));
         return text;
     }
     private static long latexTokenKey(int type, int id) { return ((long)type << 32) | (id & 0xffffffffL); }
@@ -11501,9 +11501,14 @@ namespace org.mariuszgromada.math.mxparser.test {
     }
     private sealed class LaTeXFunctionExtension : FunctionExtension {
         internal int calculations, assignments, metadata;
+        internal bool failMetadata;
         public int getParametersNumber() { return 1; }
         public void setParameterValue(int index, double value) { assignments++; }
-        public String getParameterName(int index) { metadata++; return "x"; }
+        public String getParameterName(int index) {
+            metadata++;
+            if (failMetadata) throw new InvalidOperationException("test metadata failure");
+            return "x";
+        }
         public double calculate() { calculations++; return 42; }
         public FunctionExtension clone() { return new LaTeXFunctionExtension(); }
     }
@@ -16150,6 +16155,159 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.AreEqual(first + first + "a,b),c)", latexExport(left));
             Assert.AreEqual(latexExport(left), latexExport("a" + coalesce + "b" + coalesce + "c"));
             Assert.AreEqual(first + "a," + first + "b,c))", latexExport(right));
+            testResult = true;
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testApi0544() {
+            TestCommonTools.testApiSettingsInit();
+            bool testResult = false;
+            String testDescr = "LaTeX export facade: compatible rendering and token metadata";
+            TestCommonTools.consolePrintTestApiStart(544, testDescr);
+            foreach (String source in new String[]{"", "2^-a*3", "max(2^3!,2^-x)", "root(3,x)"}) {
+                Expression expression = new Expression(source);
+                String expected = expression.getExpressionAsLaTeX();
+                Assert.AreEqual(expected, LaTeX.exportExpression(expression));
+                LaTeX.Result<String> result = LaTeX.exportExpressionWithDiagnostics(expression);
+                Assert.IsTrue(result.isSuccess());
+                Assert.AreEqual(expected, result.getValue());
+                Assert.IsNull(result.getError());
+            }
+            Assert.AreEqual("", LaTeX.exportExpressionWithDiagnostics(new Expression("")).getValue());
+            LaTeXFunctionExtension extension = new LaTeXFunctionExtension();
+            Function f = new Function("custom", extension);
+            Expression custom = new Expression("custom(x)", f);
+            int before = extension.metadata;
+            custom.getCopyOfInitialTokens();
+            int expectedCalls = extension.metadata - before;
+            Assert.IsTrue(expectedCalls > 0);
+            before = extension.metadata;
+            Assert.AreEqual("\\operatorname{custom}(x)", LaTeX.exportExpression(custom));
+            Assert.AreEqual(expectedCalls, extension.metadata - before);
+            before = extension.metadata;
+            Assert.AreEqual("\\operatorname{custom}(x)", LaTeX.exportExpressionWithDiagnostics(custom).getValue());
+            Assert.AreEqual(expectedCalls, extension.metadata - before);
+            Assert.AreEqual(0, extension.calculations);
+            Assert.AreEqual(0, extension.assignments);
+            extension.failMetadata = true;
+            assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(custom), "INVALID_MXPARSER_SOURCE", -1);
+            Assert.AreEqual("test metadata failure", Assert.ThrowsException<InvalidOperationException>(
+                    () => custom.getExpressionAsLaTeX()).Message);
+            testResult = true;
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        private static LaTeX.Diagnostic assertLaTeXError(LaTeX.Result<String> result, String code, int tokenIndex) {
+            Assert.IsFalse(result.isSuccess());
+            Assert.IsNull(result.getValue());
+            LaTeX.Diagnostic error = result.getError();
+            Assert.IsNotNull(error);
+            Assert.AreEqual(code, error.getCode());
+            Assert.AreEqual(-1, error.getOffset());
+            Assert.AreEqual(-1, error.getEndOffset());
+            Assert.AreEqual(tokenIndex, error.getTokenIndex());
+            return error;
+        }
+
+        [TestMethod]
+        public void testApi0545() {
+            TestCommonTools.testApiSettingsInit();
+            bool testResult = false;
+            String testDescr = "LaTeX export facade: localized structured conversion errors";
+            TestCommonTools.consolePrintTestApiStart(545, testDescr);
+            Assert.ThrowsException<ArgumentNullException>(() => LaTeX.exportExpression(null));
+            StringResources resources = StringModel.getStringResources();
+            Assert.AreEqual(resources.LATEX_INVALID_ARGUMENT,
+                    assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(null), "INVALID_ARGUMENT", -1).getMessage());
+            Expression noSource = new Expression("1");
+            noSource.setExpressionString(null);
+            Assert.AreEqual(resources.LATEX_INVALID_MXPARSER_SOURCE,
+                    assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(noSource), "INVALID_MXPARSER_SOURCE", -1).getMessage());
+            noSource.setExpressionString("1");
+            Assert.AreEqual("1", LaTeX.exportExpressionWithDiagnostics(noSource).getValue());
+            Expression malformed = new Expression("a*");
+            Assert.AreEqual("LaTeX export: missing operand or adjacent expressions (token 1)",
+                    Assert.ThrowsException<InvalidOperationException>(() => LaTeX.exportExpression(malformed)).Message);
+            Assert.AreEqual(resources.LATEX_INVALID_MXPARSER_SOURCE,
+                    assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(malformed), "INVALID_MXPARSER_SOURCE", 1).getMessage());
+            assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression("f(1+,,2)")), "INVALID_MXPARSER_SOURCE", 5);
+            StringBuilder nested = new StringBuilder();
+            for (int i = 0; i < 10000; i++) nested.Append('(');
+            nested.Append('x');
+            for (int i = 0; i < 10000; i++) nested.Append(')');
+            Assert.AreEqual(resources.LATEX_RESOURCE_LIMIT,
+                    assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression(nested.ToString())), "RESOURCE_LIMIT", 256).getMessage());
+            StringBuilder flat = new StringBuilder("x");
+            for (int i = 0; i < 50000; i++) flat.Append("+x");
+            assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression(flat.ToString())), "RESOURCE_LIMIT", -1);
+            StringBuilder continued = new StringBuilder("ConFrac(x");
+            for (int i = 0; i < 300; i++) continued.Append(",x");
+            continued.Append(')');
+            assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(new Expression(continued.ToString())), "RESOURCE_LIMIT", -1);
+            StringBuilder digits = new StringBuilder();
+            StringBuilder name = new StringBuilder();
+            for (int i = 0; i < 4096; i++) {
+                digits.Append('1');
+                name.Append('x');
+            }
+            Assert.AreEqual(digits.ToString(), LaTeX.exportExpressionWithDiagnostics(new Expression(digits.ToString())).getValue());
+            Assert.AreEqual("\\sin " + digits, LaTeX.exportExpressionWithDiagnostics(new Expression("sin(" + digits + ")")).getValue());
+            Assert.AreEqual(digits + "\\times 10^{2}", LaTeX.exportExpressionWithDiagnostics(new Expression(digits + "e2")).getValue());
+            Assert.AreEqual("\\frac{" + digits + "}{2}", LaTeX.exportExpressionWithDiagnostics(new Expression(digits + "_2")).getValue());
+            Expression longName = new Expression(name.ToString());
+            longName.disableImpliedMultiplicationMode();
+            Assert.AreEqual("\\mathit{" + name + "}", LaTeX.exportExpressionWithDiagnostics(longName).getValue());
+            for (int i = 4096; i <= 100000; i++) {
+                digits.Append('1');
+                name.Append('x');
+            }
+            Expression oversizedNumber = new Expression(digits.ToString());
+            assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(oversizedNumber), "RESOURCE_LIMIT", 0);
+            Assert.AreEqual("LaTeX export: literal budget exceeded (token 0)",
+                    Assert.ThrowsException<InvalidOperationException>(() => LaTeX.exportExpression(oversizedNumber)).Message);
+            longName.setExpressionString(name.ToString());
+            assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(longName), "RESOURCE_LIMIT", 0);
+            Assert.AreEqual("LaTeX export: invalid identifier (token 0)",
+                    Assert.ThrowsException<InvalidOperationException>(() => LaTeX.exportExpression(longName)).Message);
+            foreach (int length in new int[]{128, 129}) {
+                String decimalText = digits.ToString(0, length);
+                String numerator = digits.ToString(0, length - 2);
+                String identifier = name.ToString(0, length);
+                longName.setExpressionString(identifier);
+                Assert.AreEqual(decimalText, LaTeX.exportExpressionWithDiagnostics(new Expression(decimalText)).getValue());
+                Assert.AreEqual("\\frac{" + numerator + "}{2}",
+                        LaTeX.exportExpressionWithDiagnostics(new Expression(numerator + "_2")).getValue());
+                Assert.AreEqual("\\mathit{" + identifier + "}", LaTeX.exportExpressionWithDiagnostics(longName).getValue());
+            }
+            StringBuilder zeros = new StringBuilder();
+            StringBuilder hex = new StringBuilder();
+            for (int i = 0; i < 4096; i++) zeros.Append('0');
+            for (int i = 0; i < 600; i++) hex.Append('F');
+            String exponent = digits.ToString(0, 4096);
+            String sine = Function1Arg.SIN_STR + "(x)" + Operator.POWER_STR;
+            Assert.AreEqual("\\sin^{" + exponent + "}x",
+                    LaTeX.exportExpressionWithDiagnostics(new Expression(sine + exponent)).getValue());
+            Assert.AreEqual("(\\sin x)^{" + zeros + "}",
+                    LaTeX.exportExpressionWithDiagnostics(new Expression(sine + zeros)).getValue());
+            String bits = digits.ToString(0, 600);
+            String binaryLaTeX = "(\\mathrm{" + bits + "})_{2}";
+            String hexLaTeX = "(\\mathrm{" + hex + "})_{16}";
+            Assert.AreEqual(binaryLaTeX, LaTeX.exportExpressionWithDiagnostics(new Expression("b2." + bits)).getValue());
+            Assert.AreEqual(hexLaTeX, LaTeX.exportExpressionWithDiagnostics(new Expression("h." + hex)).getValue());
+            Assert.AreEqual(binaryLaTeX + "\\cdot 2", LaTeX.exportExpressionWithDiagnostics(new Expression("b2." + bits + "2")).getValue());
+            Assert.AreEqual(hexLaTeX + "\\cdot Z", LaTeX.exportExpressionWithDiagnostics(new Expression("h." + hex + "Z")).getValue());
+            try {
+                StringResources translated = StringResources.languagePolish();
+                StringModel.setStringResources(translated);
+                LaTeX.Diagnostic error = assertLaTeXError(LaTeX.exportExpressionWithDiagnostics(null), "INVALID_ARGUMENT", -1);
+                Assert.AreEqual("Nieprawidłowy argument eksportu LaTeX", error.getMessage());
+                translated.LATEX_INVALID_ARGUMENT = null;
+                Assert.AreEqual("", LaTeX.exportExpressionWithDiagnostics(null).getError().getMessage());
+                Assert.AreEqual("Nieprawidłowy argument eksportu LaTeX", error.getMessage());
+            } finally { StringModel.setStringResources(resources); }
             testResult = true;
             TestCommonTools.consolePrintTestApiEnd(testResult);
             Assert.IsTrue(testResult);

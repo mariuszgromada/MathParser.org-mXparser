@@ -823,6 +823,11 @@ namespace org::mariuszgromada::math::mxparser {
 		UNIT_MINUTE_ARC = S(UTF("Minute d'arc"));
 		UNIT_SECOND_ARC = S(UTF("Seconde d'arc"));
 
+		// LaTeX diagnostics
+		LATEX_INVALID_ARGUMENT = S(UTF("Argument d’exportation LaTeX non valide"));
+		LATEX_RESOURCE_LIMIT = S(UTF("Limite de ressources pour l’exportation LaTeX dépassée"));
+		LATEX_INVALID_MXPARSER_SOURCE = S(UTF("Expression mXparser non valide pour l’exportation LaTeX"));
+
 		// MathJSON diagnostics
 		MATHJSON_INVALID_ARGUMENT = S(UTF("Argument de conversion MathJSON non valide"));
 		MATHJSON_INVALID_JSON = S(UTF("Syntaxe JSON non valide"));

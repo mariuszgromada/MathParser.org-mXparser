@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXExporter.cpp        6.2.0    2026-11-13
+ * @(#)LaTeXUtils.cpp        6.2.0    2026-11-13
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -215,7 +215,7 @@
  * - online store: https://mathparser.org/order-commercial-license
  * - online store: https://payhip.com/infima
  */
-#include "LaTeXExporter.hpp"
+#include "LaTeXUtils.hpp"
 #include "LaTeXSupport.hpp"
 #include "wrapper/ReadOnlyList.hpp"
 #include "wrapper/Integer.hpp"
@@ -226,6 +226,7 @@
 #include "RecursiveArgument.hpp"
 #include "parsertokens/Token.hpp"
 #include "parsertokens/BitwiseOperator.hpp"
+#include <algorithm>
 #include <functional>
 #include "parsertokens/ParserSymbol.hpp"
 #include "parsertokens/Operator.hpp"
@@ -258,9 +259,6 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	static constexpr int LOGICAL = 20, RELATION = 30, NOT = 40, ADDITIVE = 50;
 	static constexpr int PRODUCT = 60, SIGN = 70, POWER = 80, POSTFIX = 90, ATOM = 100;
 	static constexpr int MAX_OUTPUT = 4000000;
-	static const Pattern& NAME() { STATIC_VARS_INITI_DEPENDENCY(ParserSymbol); static const Pattern value{Text(ParserSymbol::nameOnlyTokenRegExp)}; return value; }
-	static const Pattern& DECIMAL() { STATIC_VARS_INITI_DEPENDENCY(ParserSymbol); static const Pattern value{Text(ParserSymbol::DECIMAL_REG_EXP)}; return value; }
-	static const Pattern& FRACTION() { STATIC_VARS_INITI_DEPENDENCY(ParserSymbol); static const Pattern value{Text(UTF("[+-]?")) + Text(ParserSymbol::FRACTION)}; return value; }
 	static const Map<Long, RulePtr>& RULES() { static const auto value = makeRules(); return value; }
 	static const Map<Text, Text>& UNICODE_NAMES() { static const auto value = makeUnicodeNames(); return value; }
 
@@ -800,7 +798,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 				&& (Token::isIdentifier(n->token) || n->token->tokenTypeId == Token::NOT_MATCHED);
 	}
 	static bool decimalAtom(NodePtr n) {
-		return n->form == Form::ATOM && Token::isNumber(n->token) && DECIMAL().matches(Text(n->token->tokenStr));
+		return n->form == Form::ATOM && Token::isNumber(n->token) && LaTeXUtils::matchesDecimal(Text(n->token->tokenStr));
 	}
 	static bool unsignedNumber(NodePtr n) {
 		return decimalAtom(n) && !Text(n->token->tokenStr).startsWith(Text(UTF("-")))
@@ -822,8 +820,15 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	static bool headExponent(NodePtr n) {
 		RulePtr r = rule(n->token);
 		if (identifier(n) && (r == nullptr || r->atomicPresentation)) return true;
-		return unsignedNumber(n) && Text(n->token->tokenStr).matches(Text(UTF("[0-9]+")))
-				&& !Text(n->token->tokenStr).matches(Text(UTF("0+")));
+		if (!unsignedNumber(n)) return false;
+		const String& exponent = *n->token->tokenStr;
+		bool nonzero = false;
+		for (std::size_t i = 0; i < exponent.length(); i++) {
+			Char digit = exponent[i];
+			if (!stringutils::StringUtils::is0To9Digit(digit)) return false;
+			if (digit != UTF('0')) nonzero = true;
+		}
+		return nonzero;
 	}
 	static bool negative(NodePtr n) {
 		return (n->form == Form::PREFIX && is(n, Operator::TYPE_ID, Operator::MINUS_ID))
@@ -948,11 +953,11 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 					// A TeX control word consumes subsequent ASCII letters. Check the
 					// actual emitted boundary, including operands of postfix operators.
 					if (!text.isEmpty() && asciiLetter(text.charAt(0)) && endsControlWord(result)) result.append(UTF(' '));
-					if (text.length() > MAX_OUTPUT - result.length()) throw error(0, Text(UTF("output budget exceeded")));
+					if (text.length() > MAX_OUTPUT - result.length()) throw resourceLimit(-1, Text(UTF("output budget exceeded")));
 					for (int i = 0; i < text.length(); i++) {
 						if (text.charAt(i) == UTF('{') && ++outputDepth > MAX_DEPTH)
-							throw error(0, Text(UTF("presentation nesting budget exceeded")));
-						if (text.charAt(i) == UTF('}') && --outputDepth < 0) throw error(0, Text(UTF("unbalanced rendering rule")));
+							throw resourceLimit(-1, Text(UTF("presentation nesting budget exceeded")));
+						if (text.charAt(i) == UTF('}') && --outputDepth < 0) throw error(-1, Text(UTF("unbalanced rendering rule")));
 					}
 					result.append(text);
 				} else {
@@ -966,7 +971,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 					for (int i = output->size() - 1; i >= 0; i--) pending.push(output->get(i));
 				}
 			}
-			if (outputDepth != 0) throw error(0, Text(UTF("unbalanced rendering rule")));
+			if (outputDepth != 0) throw error(-1, Text(UTF("unbalanced rendering rule")));
 			return result.toString();
 		}
 		void emit(ListPtr<object> out, VisitPtr v) {
@@ -1355,13 +1360,13 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 
 	static Text number(NodePtr n) { return numberText(Text(n->token->tokenStr), n->index); }
 	static Text numberText(Text s, int index) {
-		if (s.length() > 100000) throw error(index, Text(UTF("literal budget exceeded")));
-		if (DECIMAL().matches(s)) {
+		if (s.length() > 100000) throw resourceLimit(index, Text(UTF("literal budget exceeded")));
+		if (LaTeXUtils::matchesDecimal(s)) {
 			int e = std::max(s.indexOf(UTF('e')), s.indexOf(UTF('E')));
 			if (e >= 0) return decimalText(s.substring(0, e)) + Text(UTF("\\times 10^{")) + s.substring(e + 1) + Text(UTF("}"));
 			return decimalText(s);
 		}
-		if (FRACTION().matches(s)) {
+		if (LaTeXUtils::matchesFraction(s)) {
 			std::vector<Text> parts = s.split(Text(UTF("_")), -1);
 			if (parts.size() == 2) return Text(UTF("\\frac{")) + parts[0] + Text(UTF("}{")) + parts[1] + Text(UTF("}"));
 			Text fraction = Text(UTF("\\frac{")) + parts[1] + Text(UTF("}{")) + parts[2] + Text(UTF("}"));
@@ -1399,7 +1404,8 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	static Text name(Text source, bool function, int index) {
 		bool bracketed = source.startsWith(Text(UTF("["))) && source.endsWith(Text(UTF("]")));
 		Text s = bracketed ? source.substring(1, source.length() - 1) : source;
-		if (s.length() > 100000 || !NAME().matches(s)) throw error(index, Text(UTF("invalid identifier")));
+		if (s.length() > 100000) throw resourceLimit(index, Text(UTF("invalid identifier")));
+		if (!LaTeXUtils::matchesName(s)) throw error(index, Text(UTF("invalid identifier")));
 		Text unicode = UNICODE_NAMES().get(s);
 		if (unicode != nullptr) return bracketed ? Text(UTF("[")) + unicode + Text(UTF("]")) : function ? Text(UTF("\\operatorname{")) + unicode + Text(UTF("}")) : unicode;
 		Text safe = s.replace(Text(UTF("_")), Text(UTF("\\_")));
@@ -1464,8 +1470,12 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		}
 	};
 
-	static std::logic_error error(int index, Text reason) {
-		return logicError(Text(UTF("LaTeX export: ")) + reason + Text(UTF(" (token ")) + index + Text(UTF(")")));
+	static LaTeXUtils::ExportFailure error(int index, Text reason) {
+		return LaTeXUtils::ExportFailure(index, reason.str(), false);
+	}
+
+	static LaTeXUtils::ExportFailure resourceLimit(int index, Text reason) {
+		return LaTeXUtils::ExportFailure(index, reason.str(), true);
 	}
 
 	static bool isCall(TokenPtr token) {
@@ -1493,8 +1503,8 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	 * \brief Delimiters and levels come from mXparser; no source text is parsed here.
 	 */
 	static NodePtr reconstruct(ListPtr<TokenPtr> tokens) {
-		if (tokens == nullptr) throw error(0, Text(UTF("missing token stream")));
-		if (tokens->size() > MAX_TOKENS) throw error(0, Text(UTF("token budget exceeded")));
+		if (tokens == nullptr) throw error(-1, Text(UTF("missing token stream")));
+		if (tokens->size() > MAX_TOKENS) throw resourceLimit(-1, Text(UTF("token budget exceeded")));
 		Stack<ScopePtr> scopes;
 		scopes.push(new_Scope(nullptr, 0, -1));
 		for (int i = 0; i < tokens->size(); i++) {
@@ -1505,13 +1515,13 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 			if (isCall(t)) {
 				if (i + 1 >= tokens->size() || !Token::isLeftParenthesis(tokens->get(i + 1)))
 					throw error(i, Text(UTF("function requires an argument list")));
-				if (scopes.size() > MAX_DEPTH) throw error(i, Text(UTF("nesting budget exceeded")));
+				if (scopes.size() > MAX_DEPTH) throw resourceLimit(i, Text(UTF("nesting budget exceeded")));
 				// Java evaluates the index argument before incrementing i in the level argument.
 				const int callIndex = i;
 				const int callLevel = tokens->get(++i)->tokenLevel;
 				scopes.push(new_Scope(t, callIndex, callLevel));
 			} else if (Token::isLeftParenthesis(t)) {
-				if (scopes.size() > MAX_DEPTH) throw error(i, Text(UTF("nesting budget exceeded")));
+				if (scopes.size() > MAX_DEPTH) throw resourceLimit(i, Text(UTF("nesting budget exceeded")));
 				scopes.push(new_Scope(nullptr, i, t->tokenLevel));
 			} else if (Token::isParameterSeparator(t)) {
 				if (scope->call == nullptr || t->tokenLevel != scope->level)
@@ -1763,5 +1773,50 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 };
 
 }
-StringPtr LaTeXExporter::format(const ListPtr<TokenPtr>& tokens) { return ExporterImplementation::format(tokens).pointer(); }
+LaTeXUtils::ExportFailure::ExportFailure(int tokenIndex, const String& reason, bool resourceLimit)
+    : std::runtime_error(UTF16toUTF8((Text(UTF("LaTeX export: ")) + Text(reason)
+            + Text(UTF(" (token ")) + std::max(tokenIndex, 0) + Text(UTF(")"))).str())),
+      tokenIndex(tokenIndex), resourceLimit(resourceLimit) {}
+
+StringPtr LaTeXUtils::exportExpression(Expression& expression) {
+    // Native tokenization dereferences the stored expression text.
+    if (!expression.getExpressionString())
+        throw ExportFailure(-1, UTF("expression text is null"), false);
+    return ExporterImplementation::format(expression.getCopyOfInitialTokens()).pointer();
+}
+
+// Native std::wregex can exhaust its stack on long tokens. For the stock patterns,
+// use the same lexemes as the tokenizer without traversing them recursively.
+bool LaTeXUtils::matchesName(const Text& text) {
+    STATIC_VARS_INITI_DEPENDENCY(ParserSymbol);
+    static const Text source(ParserSymbol::nameOnlyTokenRegExp);
+    static const Pattern pattern(source);
+    static const bool stock = source.str() == *ParserSymbol::defaultArgumentNamePattern;
+    if (text.str().size() > ParserSymbol::MAX_NATIVE_REGEX_TOKEN_LENGTH && stock)
+        return ParserSymbol::matchesLongAsciiName(text.str(), false);
+    return pattern.matches(text);
+}
+
+bool LaTeXUtils::matchesDecimal(const Text& text) {
+    STATIC_VARS_INITI_DEPENDENCY(ParserSymbol);
+    static const Text source(ParserSymbol::DECIMAL_REG_EXP);
+    static const Pattern pattern(source);
+    static const bool stock = source.str() == *ParserSymbol::defaultDecimalPattern;
+    if (text.str().size() > ParserSymbol::MAX_NATIVE_REGEX_TOKEN_LENGTH && stock)
+        return Expression::findDecimalLiteralEnd(text.pointer(), 0, false) == text.length() - 1;
+    return pattern.matches(text);
+}
+
+bool LaTeXUtils::matchesFraction(const Text& text) {
+    STATIC_VARS_INITI_DEPENDENCY(ParserSymbol);
+    static const Text source(ParserSymbol::FRACTION);
+    static const Pattern pattern(Text(UTF("[+-]?")) + source);
+    static const bool stock = source.str() == *ParserSymbol::defaultFractionPattern;
+    if (text.str().size() > ParserSymbol::MAX_NATIVE_REGEX_TOKEN_LENGTH && stock) {
+        const Char first = text.charAt(0);
+        const int start = first == UTF('+') || first == UTF('-') ? 1 : 0;
+        return Expression::findFractionLiteralEnd(text.pointer(), start) == text.length() - 1;
+    }
+    return pattern.matches(text);
+}
 }

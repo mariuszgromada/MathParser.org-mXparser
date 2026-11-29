@@ -920,6 +920,11 @@ namespace org::mariuszgromada::math::mxparser {
 		StringPtr UNIT_MINUTE_ARC;
 		StringPtr UNIT_SECOND_ARC;
 
+		// LaTeX diagnostics
+		/** Default message: Invalid LaTeX export argument. */ StringPtr LATEX_INVALID_ARGUMENT;
+		/** Default message: LaTeX export resource limit exceeded. */ StringPtr LATEX_RESOURCE_LIMIT;
+		/** Default message: Invalid mXparser source for LaTeX export. */ StringPtr LATEX_INVALID_MXPARSER_SOURCE;
+
 		// MathJSON diagnostics
 		StringPtr MATHJSON_INVALID_ARGUMENT;
 		StringPtr MATHJSON_INVALID_JSON;
@@ -1569,6 +1574,10 @@ namespace org::mariuszgromada::math::mxparser {
 		static StringPtr DEFAULT_UNIT_DEGREE_ARC;
 		static StringPtr DEFAULT_UNIT_MINUTE_ARC;
 		static StringPtr DEFAULT_UNIT_SECOND_ARC;
+		static StringPtr DEFAULT_LATEX_INVALID_ARGUMENT;
+		static StringPtr DEFAULT_LATEX_RESOURCE_LIMIT;
+		static StringPtr DEFAULT_LATEX_INVALID_MXPARSER_SOURCE;
+
 		static StringPtr DEFAULT_MATHJSON_INVALID_ARGUMENT;
 		static StringPtr DEFAULT_MATHJSON_INVALID_JSON;
 		static StringPtr DEFAULT_MATHJSON_INVALID_SHAPE;

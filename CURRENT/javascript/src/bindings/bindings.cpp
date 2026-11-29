@@ -277,15 +277,15 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_MJ_0009", &StaticCall<&MathJSON::exportDefinition>::call);
     emscripten::function("api_C1_MJ_0010", &StaticCall<&MathJSON::exportDefinitionWithDiagnostics>::call);
     emscripten::function("api_C1_MJ_0011", &StaticCall<&MathJSON::ImportOptions::defaults>::call);
-    emscripten::function("api_C1_MJ_0014", &MathJSONConstMemberCall<&MathJSON::ImportOptions::withKilometresAsScalar>::call);
+    emscripten::function("api_C1_MJ_0014", &ConstSharedMemberCall<&MathJSON::ImportOptions::withKilometresAsScalar>::call);
     emscripten::function("api_C1_MJ_0015", &mathJSONIsSuccess);
     emscripten::function("api_C1_MJ_0016", &mathJSONGetValue);
     emscripten::function("api_C1_MJ_0017", &mathJSONGetError);
     emscripten::function("api_C1_MJ_0018", &mathJSONGetDiagnostics);
-    emscripten::function("api_C1_MJ_0019", &MathJSONConstMemberCall<&MathJSON::Diagnostic::getCode>::call);
-    emscripten::function("api_C1_MJ_0020", &MathJSONConstMemberCall<&MathJSON::Diagnostic::getPath>::call);
-    emscripten::function("api_C1_MJ_0021", &MathJSONConstMemberCall<&MathJSON::Diagnostic::getOffset>::call);
-    emscripten::function("api_C1_MJ_0022", &MathJSONConstMemberCall<&MathJSON::Diagnostic::getMessage>::call);
+    emscripten::function("api_C1_MJ_0019", &ConstSharedMemberCall<&MathJSON::Diagnostic::getCode>::call);
+    emscripten::function("api_C1_MJ_0020", &ConstSharedMemberCall<&MathJSON::Diagnostic::getPath>::call);
+    emscripten::function("api_C1_MJ_0021", &ConstSharedMemberCall<&MathJSON::Diagnostic::getOffset>::call);
+    emscripten::function("api_C1_MJ_0022", &ConstSharedMemberCall<&MathJSON::Diagnostic::getMessage>::call);
     emscripten::function("api_C1_MJ_0178_get", &FieldAccess<&StringResources::MATHJSON_INVALID_ARGUMENT>::get);
     emscripten::function("api_C1_MJ_0178_set", &FieldAccess<&StringResources::MATHJSON_INVALID_ARGUMENT>::set);
     emscripten::function("api_C1_MJ_0179_get", &FieldAccess<&StringResources::MATHJSON_INVALID_JSON>::get);
@@ -352,6 +352,30 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_LTX_0023_get", +[]() { return static_cast<int>(LaTeXParser::SymbolStyle::DEFAULT); });
     emscripten::function("api_C1_LTX_0024_get", +[]() { return static_cast<int>(LaTeXParser::SymbolStyle::ITALIC); });
     emscripten::function("api_C1_LTX_0025_get", +[]() { return static_cast<int>(LaTeXParser::SymbolStyle::UPRIGHT); });
+    emscripten::class_<LaTeX::Diagnostic>("NativeLaTeXDiagnostic")
+        .smart_ptr<LaTeX::DiagnosticPtr>("LaTeXDiagnosticPtr")
+        .function("nativeAliasOf", emscripten::optional_override(
+            [](const LaTeX::Diagnostic& self, const LaTeX::Diagnostic& other) { return &self == &other; }));
+    emscripten::class_<LaTeXExportResult>("NativeLaTeXResult")
+        .smart_ptr<LaTeXExportResultPtr>("LaTeXExportResultPtr")
+        .function("nativeAliasOf", emscripten::optional_override(
+            [](const LaTeXExportResult& self, const LaTeXExportResult& other) { return &self == &other; }));
+    emscripten::function("api_C1_LTX_0026", &StaticCall<static_cast<StringPtr (*)(const ExpressionPtr&)>(&LaTeX::exportExpression)>::call);
+    emscripten::function("api_C1_LTX_0027", &StaticCall<&LaTeX::exportExpressionWithDiagnostics>::call);
+    emscripten::function("api_C1_LTX_0028", &MemberCall<&LaTeXExportResult::isSuccess>::call);
+    emscripten::function("api_C1_LTX_0029", &MemberCall<&LaTeXExportResult::getValue>::call);
+    emscripten::function("api_C1_LTX_0030", &MemberCall<&LaTeXExportResult::getError>::call);
+    emscripten::function("api_C1_LTX_0031", &ConstSharedMemberCall<&LaTeX::Diagnostic::getCode>::call);
+    emscripten::function("api_C1_LTX_0032", &ConstSharedMemberCall<&LaTeX::Diagnostic::getMessage>::call);
+    emscripten::function("api_C1_LTX_0033", &ConstSharedMemberCall<&LaTeX::Diagnostic::getOffset>::call);
+    emscripten::function("api_C1_LTX_0034", &ConstSharedMemberCall<&LaTeX::Diagnostic::getEndOffset>::call);
+    emscripten::function("api_C1_LTX_0035", &ConstSharedMemberCall<&LaTeX::Diagnostic::getTokenIndex>::call);
+    emscripten::function("api_C1_LTX_0036_get", &FieldAccess<&StringResources::LATEX_INVALID_ARGUMENT>::get);
+    emscripten::function("api_C1_LTX_0036_set", &FieldAccess<&StringResources::LATEX_INVALID_ARGUMENT>::set);
+    emscripten::function("api_C1_LTX_0037_get", &FieldAccess<&StringResources::LATEX_RESOURCE_LIMIT>::get);
+    emscripten::function("api_C1_LTX_0037_set", &FieldAccess<&StringResources::LATEX_RESOURCE_LIMIT>::set);
+    emscripten::function("api_C1_LTX_0038_get", &FieldAccess<&StringResources::LATEX_INVALID_MXPARSER_SOURCE>::get);
+    emscripten::function("api_C1_LTX_0038_set", &FieldAccess<&StringResources::LATEX_INVALID_MXPARSER_SOURCE>::set);
     emscripten::function("ctor_StdLocale", &constructStdLocale);
     emscripten::function("native_stdLocale_name", &stdLocaleName);
     emscripten::function("factory_StdString", &stdStringFactory);
