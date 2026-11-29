@@ -931,6 +931,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	private:
 		static const double EI_DBL_EPSILON;
 		static const double EI_EPSILON;
+		static constexpr int SPECIAL_FUNCTION_WORK_BLOCK = 64;
+		static double regularizedGammaNegativeShapeWithCancel(double s, double x, int cancelId, bool lower);
 		static const int doubleWidth;
 		static const double doublePrecision;
 		static const double GSL_DBL_EPSILON;

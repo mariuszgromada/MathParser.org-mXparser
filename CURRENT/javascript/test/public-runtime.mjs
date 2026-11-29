@@ -390,6 +390,35 @@ try {
         settings.setDefaultOptions();
     }
     eq(settings.getMaxAllowedErrorMessageLength(), 10000);
+    current = 'global evaluation work option';
+    const workExpression = keep(new mx.Expression('2+3'));
+    const workNested = keep(new mx.Expression('sum(i,1,3,sum(j,1,3,i+j))'));
+    const workResources = keep(mx.StringModel.getStringResources());
+    try {
+        eq(settings.getMaxAllowedEvaluationWork(), 600000000);
+        settings.setMaxAllowedEvaluationWork(3);
+        settings.setMaxAllowedEvaluationWork(-1);
+        eq(settings.getMaxAllowedEvaluationWork(), 3);
+        eq(workExpression.calculate(), NaN);
+        eq(workExpression.getErrorMessage().includes(workResources.EVALUATION_WORK_LIMIT_EXCEEDED), true);
+        settings.setMaxAllowedEvaluationWork(4);
+        eq(workExpression.calculate(), 5);
+        settings.setMaxAllowedEvaluationWork(1);
+        eq(workExpression.calculate(), NaN);
+        settings.setMaxAllowedEvaluationWork(8);
+        eq(workNested.calculate(), NaN);
+        eq(workNested.getErrorMessage().includes(workResources.EVALUATION_WORK_LIMIT_EXCEEDED), true);
+        settings.setMaxAllowedEvaluationWork(0);
+        eq(workNested.calculate(), 36);
+        eq(workNested.getErrorMessage().includes(workResources.EVALUATION_WORK_LIMIT_EXCEEDED), false);
+        settings.setDefaultMaxAllowedEvaluationWork();
+        eq(settings.getMaxAllowedEvaluationWork(), 600000000);
+        reject(() => settings.setMaxAllowedEvaluationWork('32'));
+        settings.setMaxAllowedEvaluationWork(1);
+    } finally {
+        settings.setDefaultOptions();
+    }
+    eq(settings.getMaxAllowedEvaluationWork(), 600000000);
     current = 'internal numerical derivative order limit';
     for (const name of ['DEFAULT_MAX_DERIVATIVE_ORDER', 'setMaxAllowedDerivativeOrder',
         'setDefaultMaxAllowedDerivativeOrder', 'getMaxAllowedDerivativeOrder']) eq(name in settings, false);

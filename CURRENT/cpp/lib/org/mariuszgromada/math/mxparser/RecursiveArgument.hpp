@@ -819,6 +819,7 @@ namespace org::mariuszgromada::math::mxparser {
 	private:
 		void rememberCalculatedValue(int index, double value) const;
 		double getArgumentValueCoreWithCancel(double index, int cancelId);
+		double calculateRecursiveValue(int idx, int cancelId);
 
 	};
 

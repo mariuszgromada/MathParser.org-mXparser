@@ -341,6 +341,7 @@ namespace org.mariuszgromada.math.mxparser {
             RECURSION_CALLS_COUNTER_EXCEEDED = "Die Anzahl der Rekursionsaufrufe wurde überschritten.";
             EVALUATION_DEPTH_LIMIT_EXCEEDED = "Die maximale Auswertungstiefe wurde überschritten.";
             EVALUATION_STACK_OVERFLOW = "Der Stapelspeicher wurde während der Auswertung erschöpft.";
+            EVALUATION_WORK_LIMIT_EXCEEDED = "Die Arbeitsgrenze für die Auswertung wurde überschritten.";
             DERIVATIVE_ORDER_LIMIT_EXCEEDED = "Die Ableitungsordnung überschreitet den zulässigen Höchstwert.";
             RECURSION_CALLS_COUNTER = "Rekursionsaufrufzähler";
             STARTING_CALCULATION_LOOP = "Starte Berechnungsschleife.";

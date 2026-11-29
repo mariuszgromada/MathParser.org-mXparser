@@ -15959,6 +15959,159 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult);
         }
 
+        [TestMethod]
+        public void testApi0538() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Evaluation work is shared and restored per operation";
+            TestCommonTools.consolePrintTestApiStart(538, testDescr);
+            int defaultWork = mXparser.getMaxAllowedEvaluationWork();
+            String exhausted = StringModel.getStringResources().EVALUATION_WORK_LIMIT_EXCEEDED;
+            Expression expression = new Expression("2+3");
+            Expression nested = new Expression("sum(i,1,3,sum(j,1,3,i+j))");
+            Argument index = new Argument("i", 0);
+            Expression sample = new Expression("i", index);
+            RecursiveArgument recursive = new RecursiveArgument("r(n)=n+1");
+            Expression recursiveExpression = new Expression("r(42)", recursive);
+            BudgetCallbackProbe probe = new BudgetCallbackProbe();
+            Expression fromCallback = new Expression("budgetProbe(1)", new Function("budgetProbe", probe));
+            bool testResult = defaultWork > 0;
+
+            mXparser.setMaxAllowedEvaluationWork(3);
+            testResult &= Double.IsNaN(expression.calculate()) && expression.getErrorMessage().Contains(exhausted);
+            mXparser.setMaxAllowedEvaluationWork(4);
+            testResult &= expression.calculate() == 5;
+            mXparser.setMaxAllowedEvaluationWork(2);
+            mXparser.setMaxAllowedEvaluationWork(-1);
+            testResult &= mXparser.getMaxAllowedEvaluationWork() == 2 && expression.calculate() == 5;
+            mXparser.setMaxAllowedEvaluationWork(1);
+            testResult &= Double.IsNaN(expression.calculate()) && expression.getErrorMessage().Contains(exhausted);
+            mXparser.setMaxAllowedEvaluationWork(8);
+            testResult &= Double.IsNaN(nested.calculate()) && nested.getErrorMessage().Contains(exhausted);
+            mXparser.setMaxAllowedEvaluationWork(3);
+            testResult &= MathFunctions.getFunctionValues(sample, index, 1, 3, 1) == null
+                    && sample.getErrorMessage().Contains(exhausted);
+            mXparser.setMaxAllowedEvaluationWork(32);
+            testResult &= Double.IsNaN(recursive.getArgumentValue(42));
+            testResult &= Double.IsNaN(recursiveExpression.calculate()) && recursiveExpression.getErrorMessage().Contains(exhausted);
+            testResult &= Double.IsNaN(fromCallback.calculate()) && fromCallback.getErrorMessage().Contains(exhausted)
+                    && probe.receivedNaN;
+
+            mXparser.setMaxAllowedEvaluationWork(0);
+            testResult &= expression.calculate() == 5 && !expression.getErrorMessage().Contains(exhausted);
+            testResult &= nested.calculate() == 36;
+            double[] values = MathFunctions.getFunctionValues(sample, index, 1, 3, 1);
+            testResult &= values != null && values.Length == 3 && values[0] == 1 && values[1] == 2 && values[2] == 3;
+            testResult &= recursive.getArgumentValue(42) == 43;
+            testResult &= !mXparser.isCurrentCalculationCancelled();
+            mXparser.setDefaultMaxAllowedEvaluationWork();
+            testResult &= mXparser.getMaxAllowedEvaluationWork() == defaultWork;
+            mXparser.setMaxAllowedEvaluationWork(1);
+            mXparser.setDefaultOptions();
+            testResult &= mXparser.getMaxAllowedEvaluationWork() == defaultWork;
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testApi0539() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Combinatorial values preserve depth, work and cancellation boundaries";
+            TestCommonTools.consolePrintTestApiStart(539, testDescr);
+            bool testResult = MathFunctions.eulerNumber(6, 3) == 302
+                    && MathFunctions.Stirling1Number(6, 3) == 225 && MathFunctions.Stirling2Number(6, 3) == 90;
+
+            mXparser.setMaxAllowedRecursionDepth(6);
+            testResult &= Double.IsNaN(MathFunctions.eulerNumber(6, 3));
+            testResult &= Double.IsNaN(MathFunctions.Stirling1Number(6, 3));
+            testResult &= Double.IsNaN(MathFunctions.Stirling2Number(6, 3));
+            mXparser.setMaxAllowedRecursionDepth(7);
+            testResult &= MathFunctions.eulerNumber(6, 3) == 302;
+            mXparser.setMaxAllowedEvaluationWork(19);
+            testResult &= Double.IsNaN(MathFunctions.Stirling1Number(6, 3));
+            testResult &= Double.IsNaN(MathFunctions.Stirling2Number(6, 3));
+            mXparser.setMaxAllowedEvaluationWork(20);
+            testResult &= MathFunctions.Stirling1Number(6, 3) == 225 && MathFunctions.Stirling2Number(6, 3) == 90;
+            mXparser.setMaxAllowedEvaluationWork(22);
+            testResult &= Double.IsNaN(MathFunctions.eulerNumber(6, 3));
+            mXparser.setMaxAllowedEvaluationWork(23);
+            testResult &= MathFunctions.eulerNumber(6, 3) == 302;
+            mXparser.cancelCurrentCalculation();
+            testResult &= Double.IsNaN(MathFunctions.eulerNumber(6, 3)) && MathFunctions.eulerNumber(0, 0) == 1;
+            mXparser.resetCancelCurrentCalculationFlag();
+            mXparser.setDefaultOptions();
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testApi0540() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Standalone numerical work is bounded before evaluation";
+            TestCommonTools.consolePrintTestApiStart(540, testDescr);
+            double harmonic = MathFunctions.harmonicNumber(40);
+            bool testResult = !Double.IsNaN(harmonic) && !Double.IsInfinity(harmonic) && MathFunctions.bellNumber(6) == 203;
+            mXparser.setMaxAllowedEvaluationWork(38);
+            testResult &= Double.IsNaN(MathFunctions.harmonicNumber(40));
+            mXparser.setMaxAllowedEvaluationWork(39);
+            testResult &= MathFunctions.harmonicNumber(40) == harmonic;
+            mXparser.setMaxAllowedEvaluationWork(20);
+            testResult &= Double.IsNaN(MathFunctions.bellNumber(6));
+            testResult &= Double.IsNaN(NumberTheory.primeCount(40.0));
+            mXparser.setMaxAllowedEvaluationWork(0);
+            testResult &= MathFunctions.bellNumber(6) == 203;
+            testResult &= NumberTheory.primeCount(40.0) == 12;
+            testResult &= !mXparser.isCurrentCalculationCancelled();
+            PrimesCache savedPrimesCache = mXparser.primesCache;
+            try {
+                mXparser.setNoPrimesCache();
+                mXparser.setMaxAllowedEvaluationWork(1);
+                testResult &= NumberTheory.primeTest(65537L);
+                testResult &= Double.IsNaN(NumberTheory.primeTest(65537.0));
+            } finally {
+                mXparser.initPrimesCache(savedPrimesCache);
+            }
+            mXparser.setDefaultOptions();
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testApi0542() {
+            TestCommonTools.testApiSettingsInit();
+            String testDescr = "Bounded log gamma preserves its result under a small work budget";
+            TestCommonTools.consolePrintTestApiStart(542, testDescr);
+            Expression logarithm = new Expression("logGamma(84)");
+            mXparser.setMaxAllowedEvaluationWork(0);
+            double direct = SpecialFunctions.logGamma(84);
+            double evaluated = logarithm.calculate();
+            bool testResult = !Double.IsNaN(direct) && !Double.IsInfinity(direct)
+                    && !Double.IsNaN(evaluated) && !Double.IsInfinity(evaluated);
+
+            mXparser.setMaxAllowedEvaluationWork(32);
+            testResult &= SpecialFunctions.logGamma(84) == direct && logarithm.calculate() == evaluated;
+            testResult &= new Expression("logGamma(84)").calculate() == evaluated;
+            testResult &= Double.IsNaN(MathFunctions.factorial(83)) && Double.IsNaN(SpecialFunctions.gamma(84));
+            mXparser.cancelCurrentCalculation();
+            testResult &= Double.IsNaN(SpecialFunctions.logGamma(84));
+            mXparser.resetCancelCurrentCalculationFlag();
+            mXparser.setDefaultOptions();
+            TestCommonTools.consolePrintTestApiEnd(testResult);
+            Assert.IsTrue(testResult);
+        }
+
+        private sealed class BudgetCallbackProbe : FunctionExtension {
+            internal bool receivedNaN;
+
+            public int getParametersNumber() { return 1; }
+            public String getParameterName(int index) { return "x"; }
+            public void setParameterValue(int index, double value) {}
+            public double calculate() {
+                receivedNaN = Double.IsNaN(MathFunctions.harmonicNumber(40));
+                return 17;
+            }
+            public FunctionExtension clone() { return new BudgetCallbackProbe(); }
+        }
+
         private sealed class EvaluationDepthProbe : FunctionExtension {
             private readonly Expression nested = new Expression("2+2");
             internal int samples;

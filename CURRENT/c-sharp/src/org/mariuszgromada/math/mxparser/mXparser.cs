@@ -408,6 +408,8 @@ namespace org.mariuszgromada.math.mxparser {
 		internal volatile static int MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
 		internal const int DEFAULT_MAX_EVALUATION_DEPTH = 256;
 		internal volatile static int MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
+		internal const int DEFAULT_MAX_EVALUATION_WORK = 600000000;
+		internal volatile static int MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
 		internal const int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 		internal const int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 		internal const int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
@@ -959,6 +961,25 @@ namespace org.mariuszgromada.math.mxparser {
 		public static int getMaxAllowedEvaluationDepth() {
 			return MAX_EVALUATION_DEPTH;
 		}
+		/// <summary>Sets the work units available to an evaluation operation and its nested calculations.
+		/// Work units account for evaluation steps and numerical work. The setting is captured when the operation begins.</summary>
+		/// <param name="maxAllowedEvaluationWork">Maximum work units, or zero to disable the work limit. Negative values have no effect.</param>
+		/// <remarks><para>Since: 6.2.0</para></remarks>
+		public static void setMaxAllowedEvaluationWork(int maxAllowedEvaluationWork) {
+			if (maxAllowedEvaluationWork < 0) return;
+			MAX_EVALUATION_WORK = maxAllowedEvaluationWork;
+		}
+		/// <summary>Restores the default maximum amount of evaluation work.</summary>
+		/// <remarks><para>Since: 6.2.0</para></remarks>
+		public static void setDefaultMaxAllowedEvaluationWork() {
+			MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
+		}
+		/// <summary>Returns the maximum amount of evaluation work allowed in one operation.</summary>
+		/// <returns>Maximum work units, or zero if the work limit is disabled.</returns>
+		/// <remarks><para>Since: 6.2.0</para></remarks>
+		public static int getMaxAllowedEvaluationWork() {
+			return MAX_EVALUATION_WORK;
+		}
 		/// <summary>Sets the maximum nesting depth checked before validating expression syntax.
 		/// Opening parentheses inside bracketed unit names also count toward this limit.</summary>
 		/// <param name="maxAllowedSyntaxNestingDepth">Depth from 1 to 256, inclusive.
@@ -1375,6 +1396,7 @@ namespace org.mariuszgromada.math.mxparser {
 			enableAlmostIntRounding();
 			setDefaultMaxAllowedRecursionDepth();
 			setDefaultMaxAllowedEvaluationDepth();
+			setDefaultMaxAllowedEvaluationWork();
 			setDefaultMaxAllowedFunctionValuesSamples();
 			setDefaultMaxAllowedAutomaticBaseValues();
 			setDefaultMaxAllowedErrorMessageLength();

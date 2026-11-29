@@ -2157,6 +2157,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	private:
 		friend class Statistics;
 		friend class NumberTheory;
+		friend class SpecialFunctions;
 		static double getFunctionValueWithCancel(const ExpressionPtr &f, const ArgumentPtr &x, double x0, int cancelId,
 				EvaluationContext& context);
 		static ArrayPtr<double> getFunctionValuesWithCancelInternal(const ExpressionPtr &f, const ArgumentPtr &index,
@@ -2164,9 +2165,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		                                                          bool stopOnCancellation);
 		static int MAX_RECURSION_CALLS;
 		static void refreshMaxAllowedRecursionDepth();
-		static double eulerNumberWithCancel(int n, int k, int recursionCall, int cancelId);
-		static double Stirling1NumberWithCancel(int n, int k, int recursionCall, int cancelId);
-		static double Stirling2NumberWithCancel(int n, int k, int recursionCall, int cancelId);
+		static bool hasNumericalWork(Long work);
+		static Long nestedBinomialWork(int order);
+		enum class CombinatorialNumber { EULER, STIRLING_FIRST, STIRLING_SECOND };
+		static double combinatorialNumberWithCancel(CombinatorialNumber kind, int n, int k, int cancelId);
+		static double factorialCoreWithCancel(int n, int cancelId);
+		static double binomCoeffCoreWithCancel(double n, Long k, int cancelId);
 		static double fibonacciNumberWithCancel(int n, int recursionCall, int cancelId);
 		static double lucasNumberWithCancel(int n, int recursionCall, int cancelId);
 		static double continuedPolynomialWithCancel(int n, const ArrayPtr<double> &x, int cancelId);

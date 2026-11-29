@@ -1392,18 +1392,23 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static bool primeTestWithCancel(long n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			return primeTestCoreWithCancel(n, cancelId, null, false) > 0;
+		}
+		private const int NUMBER_THEORY_WORK_BLOCK = 64;
+
+		private static int primeTestCoreWithCancel(long n, int cancelId, EvaluationContext work, bool allowStandaloneWorkLimit) {
 			/*
 			 * 2 is a prime :-)
 			 */
-			if (n == 2) return true;
+			if (n == 2) return 1;
 			/*
 			 * Even number is not a prime
 			 */
-			if (n % 2 == 0) return false;
+			if (n % 2 == 0) return 0;
 			/*
 			 * Everything <= 1 is not a prime
 			 */
-			if (n <= 1) return false;
+			if (n <= 1) return 0;
 			/*
 			 * Will be searching for divisors till sqrt(n)
 			 */
@@ -1416,43 +1421,59 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			 * If prime cache exist
 			 */
 			if (mXparser.primesCache != null)
-				if (mXparser.primesCache.cacheStatus == PrimesCache.CACHING_FINISHED) {
-					/*
-					 * If prime cache is ready and number we are querying
-					 * is in cache the cache answer will be returned
-					 */
-					if (n <= mXparser.primesCache.maxNumInCache)
-						return mXparser.primesCache.isPrime[(int)n];
-					else {
+				if ( mXparser.primesCache.cacheStatus == PrimesCache.CACHING_FINISHED ) {
 						/*
-						 * If number is bigger than maximum stored in cache
-						 * the we are querying each prime in cache
-						 * and checking if it is a divisor of n
+						 * If prime cache is ready and number we are querying
+						 * is in cache the cache answer will be returned
 						 */
-						long topCache = Math.Min(top, mXparser.primesCache.maxNumInCache);
-						long i;
-						for (i = 3; i <= topCache; i += 2) {
-							if (mXparser.primesCache.isPrime[(int)i])
-								if (n % i == 0) return false;
-							if (mXparser.isCalculationCancelled(cancelId)) return false;
+						if ( n <= mXparser.primesCache.maxNumInCache )
+							return mXparser.primesCache.isPrime[(int)n] ? 1 : 0;
+						else {
+							/*
+							 * If number is bigger than maximum stored in cache
+							 * the we are querying each prime in cache
+							 * and checking if it is a divisor of n
+							 */
+							long topCache = Math.Min(top, mXparser.primesCache.maxNumInCache);
+							if (work == null && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
+								work = EvaluationContext.numericalWork(allowStandaloneWorkLimit);
+						long nextCachedWorkCheck = 3;
+							long i;
+							for (i = 3; i <= topCache; i += 2) {
+							if (work != null && i == nextCachedWorkCheck) {
+									int block = work.reserveNumericalWorkBlock((int)Math.Min(NUMBER_THEORY_WORK_BLOCK, (topCache - i) / 2 + 1));
+									if (block == 0) return -1;
+								nextCachedWorkCheck += 2L * block;
+								}
+								if (mXparser.primesCache.isPrime[(int) i])
+									if (n % i == 0) return 0;
+								if (mXparser.isCalculationCancelled(cancelId)) return 0;
+							}
+							/*
+							 * If no prime divisor of n in primes cache
+							 * we are seting the odd end of prime cache
+							 */
+							primesCacheOddEnd = i;
 						}
-						/*
-						 * If no prime divisor of n in primes cache
-						 * we are seting the odd end of prime cache
-						 */
-						primesCacheOddEnd = i;
-					}
 				}
 			/*
 			 * Finally we are checking any odd number that
 			 * still left and is below sqrt(n) agains being
 			 * divisor of n
 			 */
+			if (work == null && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
+				work = EvaluationContext.numericalWork(allowStandaloneWorkLimit);
+			long nextWorkCheck = primesCacheOddEnd;
 			for (long i = primesCacheOddEnd; i <= top; i += 2) {
-				if (n % i == 0) return false;
-				if (mXparser.isCalculationCancelled(cancelId)) return false;
+				if (work != null && i == nextWorkCheck) {
+					int block = work.reserveNumericalWorkBlock((int)Math.Min(NUMBER_THEORY_WORK_BLOCK, (top - i) / 2 + 1));
+					if (block == 0) return -1;
+					nextWorkCheck += 2L * block;
+				}
+				if (n % i == 0) return 0;
+				if (mXparser.isCalculationCancelled(cancelId)) return 0;
 			}
-			return true;
+			return 1;
 		}
 		/// <summary>Prime test</summary>
 		/// <param name="n">The number to be tested.</param>
@@ -1485,12 +1506,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double primeTestWithCancel(double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n)) return Double.NaN;
-			bool isPrime = primeTestWithCancel((long)n, cancelId);
-			if (isPrime)
-				return 1;
-			else
-				return 0;
+			if ( Double.IsNaN(n) ) return Double.NaN;
+			int result = primeTestCoreWithCancel((long)n, cancelId, null, true);
+			return result < 0 ? Double.NaN : result;
 		}
 		/// <summary>Prime counting function</summary>
 		/// <param name="n">number</param>
@@ -1524,13 +1542,21 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static long primeCountWithCancel(long n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			long result = primeCountCoreWithCancel(n, cancelId);
+			return result < 0 ? 0L : result;
+		}
+		private static long primeCountCoreWithCancel(long n, int cancelId) {
 			if (n <= 1) return 0;
 			if (n == 2) return 1;
+			EvaluationContext work = n > 16 ? EvaluationContext.numericalWork() : null;
+			if (work != null && !work.tryConsumeNumericalWork(n - 2)) return -1;
 			long numberOfPrimes = 1;
-			for (long i = 3; i <= n; i++) {
+			for (long i = 3; ; i++) {
 				if (mXparser.isCalculationCancelled(cancelId)) return 0L;
-				if (primeTestWithCancel(i, cancelId))
-					numberOfPrimes++;
+				int result = primeTestCoreWithCancel(i, cancelId, work, false);
+				if (result < 0) return -1;
+				if (result > 0) numberOfPrimes++;
+				if (i == n) break;
 			}
 			return numberOfPrimes;
 		}
@@ -1565,7 +1591,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double primeCountWithCancel(double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			return primeCountWithCancel((long)n, cancelId);
+			long result = primeCountCoreWithCancel((long)n, cancelId);
+			return result < 0 ? Double.NaN : result;
 		}
 		class CanonicalAccumulator {
 			internal const bool SUMMATION = true;
@@ -3100,7 +3127,15 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						}
 			long n = number;
 			List<long> factorsList = new List<long>();
+			EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
+					? EvaluationContext.numericalWork() : null;
+			long nextWorkCheck = 2;
 			for (long i = 2; i <= n / i; i++) {
+				if (work != null && i == nextWorkCheck) {
+					int block = work.reserveNumericalWorkBlock((int)Math.Min(NUMBER_THEORY_WORK_BLOCK, (long)Math.Sqrt(n) - i + 1));
+					if (block == 0) return longZeroArray;
+					nextWorkCheck += block;
+				}
 				while (n % i == 0) {
 					factorsList.Add(i);
 					n /= i;
@@ -3170,7 +3205,16 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						}
 			double n = number;
 			List<double> factorsList = new List<double>();
+			EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
+					? EvaluationContext.numericalWork() : null;
+			double nextWorkCheck = 2.0;
 			for (double i = 2.0; i <= MathFunctions.floor(n / i); MathFunctions.floor(i++)) {
+				if (i == 9007199254740992.0) return doubleZeroArray;
+				if (work != null && i == nextWorkCheck) {
+					int block = work.reserveNumericalWorkBlock((int)Math.Min(NUMBER_THEORY_WORK_BLOCK, Math.Floor(Math.Sqrt(n)) - i + 1));
+					if (block == 0) return doubleZeroArray;
+					nextWorkCheck += block;
+				}
 				while (n % i == 0) {
 					factorsList.Add(i);
 					n = MathFunctions.floor(n / i);

@@ -217,6 +217,7 @@
  */
 package org.mariuszgromada.math.mxparser.mathcollection;
 
+import org.mariuszgromada.math.mxparser.EvaluationContext;
 import org.mariuszgromada.math.mxparser.mXparser;
 
 /**
@@ -288,6 +289,7 @@ public final class SpecialFunctions {
 	 */
 	private static final double EI_DBL_EPSILON = Math.ulp(1.0);
 	private static final double EI_EPSILON = 10.0 * EI_DBL_EPSILON;
+	private static final int SPECIAL_FUNCTION_WORK_BLOCK = 64;
 	/**
 	 * Supporting function
 	 * while Exponential integral function Ei(x) calculation
@@ -844,8 +846,12 @@ public final class SpecialFunctions {
 		if (x == Double.POSITIVE_INFINITY) return Double.POSITIVE_INFINITY;
 		if (x == Double.NEGATIVE_INFINITY) return Double.NaN;
 		if (x < 172.0 && MathFunctions.isInteger(x)) {
-			if (x >= 0)
-				return Math.log( Math.abs( gammaIntWithCancel( (long)(Math.round(x) ) , cancelId) ) );
+			if (x >= 0) {
+				int n = (int)Math.round(x);
+				// The fixed range already bounds the factorial used by logGamma.
+				double gamma = n >= 11 ? MathFunctions.factorialCoreWithCancel(n - 1, cancelId) : gammaIntWithCancel(n, cancelId);
+				return Math.log(Math.abs(gamma));
+			}
 			else
 				return Math.log( Math.abs( gammaIntWithCancel( -(long)(Math.round(-x) ) , cancelId) ) );
 		}
@@ -992,7 +998,7 @@ public final class SpecialFunctions {
 			if (sNext == s) return Double.NaN;
 			if (MathFunctions.isInteger(s))
 				return 1.0 - incompleteGammaUpperNegativeIntegerWithCancel(s, x, cancelId) / gammaWithCancel(s, cancelId);
-			return regularizedGammaLowerPWithCancel(sNext, x, cancelId) + ( Math.pow(x,  s) * Math.exp(-x) ) / ( s * gammaWithCancel(s, cancelId) );
+			return regularizedGammaNegativeShapeWithCancel(s, x, cancelId, true);
 		}
 
 		final double epsilon = 0.000000000000001;
@@ -1008,7 +1014,15 @@ public final class SpecialFunctions {
 			double r2 = s;
 			double c2 = 1;
 			double ans2 = 1;
+			EvaluationContext work = null;
+			int workInBlock = 0;
 			do {
+				if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+					if (work == null) work = EvaluationContext.numericalWork();
+					if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+					workInBlock = 0;
+				}
 				r2 = r2 + 1;
 				c2 = c2 * x / r2;
 				ans2 += c2;
@@ -1027,9 +1041,16 @@ public final class SpecialFunctions {
 		double ans = p2 / q2;
 
 		double error;
+		EvaluationContext work = null;
+		int workInBlock = 0;
 
         do {
         	if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+            if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+                if (work == null) work = EvaluationContext.numericalWork();
+                if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+                workInBlock = 0;
+            }
         	c++;
         	y += 1;
         	z += 2;
@@ -1245,7 +1266,7 @@ public final class SpecialFunctions {
 			if (sNext == s) return Double.NaN;
 			if (MathFunctions.isInteger(s))
 				return incompleteGammaUpperNegativeIntegerWithCancel(s, x, cancelId) / gammaWithCancel(s, cancelId);
-			return regularizedGammaUpperQWithCancel(sNext, x, cancelId) - ( Math.pow(x,  s) * Math.exp(-x) ) / ( s * gammaWithCancel(s, cancelId) );
+			return regularizedGammaNegativeShapeWithCancel(s, x, cancelId, false);
 		}
 
         double ax = s * Math.log(x) - x - logGammaWithCancel(s, cancelId);
@@ -1266,8 +1287,15 @@ public final class SpecialFunctions {
         double pkm1 = x + 1;
         double qkm1 = z * x;
         double ans = pkm1 / qkm1;
+        EvaluationContext work = null;
+        int workInBlock = 0;
         do {
         	if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+            if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+                if (work == null) work = EvaluationContext.numericalWork();
+                if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+                workInBlock = 0;
+            }
         	c = c + 1;
         	y = y + 1;
         	z = z + 2;
@@ -1295,6 +1323,24 @@ public final class SpecialFunctions {
         	}
         } while (t > igammaepsilon);
         return ans * ax;
+	}
+
+	private static double regularizedGammaNegativeShapeWithCancel(double s, double x, int cancelId, boolean lower) {
+		long shifts = (long)Math.ceil(-s);
+		// The unshifted formulas also handle a shape within the tolerance of zero.
+		if (MathFunctions.almostEqual(s + (shifts - 1), 0)) shifts--;
+		if (shifts > 16 && !EvaluationContext.consumeNumericalWork(shifts)) return Double.NaN;
+		double base = s + shifts;
+		double result = lower
+				? regularizedGammaLowerPWithCancel(base, x, cancelId)
+				: regularizedGammaUpperQWithCancel(base, x, cancelId);
+		for (long shift = shifts - 1; shift >= 0; shift--) {
+			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			double shape = s + shift;
+			double term = (Math.pow(x, shape) * Math.exp(-x)) / (shape * gammaWithCancel(shape, cancelId));
+			result = lower ? result + term : result - term;
+		}
+		return result;
 	}
 	/**
 	 * Incomplete upper gamma function
@@ -1603,6 +1649,8 @@ public final class SpecialFunctions {
 		long aInt = 0, bInt = 0;
 		if (aIsInt) aInt = (long)MathFunctions.integerPart(a);
 		if (bIsInt) bInt = (long)MathFunctions.integerPart(b);
+		if (aEq0 && bIsInt && bInt > 16 && !EvaluationContext.hasActiveOperation())
+			return EvaluationContext.calculateNumerical(null, () -> incompleteBetaWithCancel(a, b, x, cancelId));
 
 		long n;
 		if (aEq0 && bEq0) return Math.log( x / (1-x) );
@@ -1611,6 +1659,7 @@ public final class SpecialFunctions {
 			if (n >= 1) {
 				if (n == 1) return Math.log(x);
 				if (n == 2) return Math.log(x) + x;
+				if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 				double v = Math.log(x);
 				for (long i = 1; i <= n-1; i++)
 					v -= MathFunctions.binomCoeffWithCancel(n-1, i, cancelId) * Math.pow(-1, i) * ( Math.pow(x, i) / i );
@@ -1630,6 +1679,7 @@ public final class SpecialFunctions {
 			if (n >= 1) {
 				if (n == 1) return -Math.log(1-x);
 				if (n == 2) return -Math.log(1-x) - x;
+				if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 				double v = -Math.log(1-x);
 				for (long i = 1; i <= n-1; i++)
 					v -= Math.pow(x, i) / i;
@@ -1739,9 +1789,16 @@ public final class SpecialFunctions {
 
 		d = 1.0/d;
 		double h = d;
+		EvaluationContext work = null;
+		int workInBlock = 0;
 
 		for (int m = 1, m2 = 2; m <= 50000; m++, m2 += 2) {
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+				if (work == null) work = EvaluationContext.numericalWork();
+				if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+				workInBlock = 0;
+			}
 			double aa = m*(b - m)*x/((qam + m2)*(a + m2));
 			d = 1.0 + (aa*d);
 
@@ -2083,12 +2140,23 @@ public final class SpecialFunctions {
 		if (Double.isNaN(precision)) return Double.NaN;
 		if (maxIterations < 1) return Double.NaN;
 		if (precision < 0) return Double.NaN;
+		if (maxIterations > 16 && !EvaluationContext.hasActiveOperation())
+			return EvaluationContext.calculateNumerical(null,
+					() -> hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, cancelId));
+		EvaluationContext work = maxIterations > 16 ? EvaluationContext.current() : null;
+		double nextWorkCheck = 0;
 		double y, yp, n;
 		boolean done;
 		y = 0;
 		done = false;
 		for (n = 0; n < maxIterations && !done; n = n + 1){
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			if (n == 9007199254740992.0) return Double.NaN;
+			if (work != null && n == nextWorkCheck) {
+				int block = work.reserveNumericalWorkBlock((int)Math.min(SPECIAL_FUNCTION_WORK_BLOCK, Math.ceil(maxIterations - n)));
+				if (block == 0) return Double.NaN;
+				nextWorkCheck += block;
+			}
 			yp = MathFunctions.factorialRisingWithCancel(a, n, cancelId) * MathFunctions.factorialRisingWithCancel(b, n, cancelId) / MathFunctions.factorialRisingWithCancel(c, n, cancelId) * Math.pow(z, n) / MathFunctions.factorialWithCancel(n, cancelId);
 			if(Math.abs(yp) < precision)
 				done = true;

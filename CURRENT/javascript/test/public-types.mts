@@ -236,6 +236,16 @@ mx.mXparser.setDefaultMaxAllowedErrorMessageLength();
 void [functionValuesSamplesLimit, automaticBaseValuesLimit, errorMessageLengthLimit];
 // @ts-expect-error the native diagnostic limit takes an integer value
 mx.mXparser.setMaxAllowedErrorMessageLength('64');
+mx.mXparser.setMaxAllowedEvaluationWork(32);
+const evaluationWork: number = mx.mXparser.getMaxAllowedEvaluationWork();
+mx.mXparser.setDefaultMaxAllowedEvaluationWork();
+const evaluationWorkResources = mx.StringModel.getStringResources();
+if (evaluationWorkResources === null) throw new Error('Expected the active string resources');
+const evaluationWorkMessage: string | null = evaluationWorkResources.EVALUATION_WORK_LIMIT_EXCEEDED;
+evaluationWorkResources.delete();
+void [evaluationWork, evaluationWorkMessage];
+// @ts-expect-error the native evaluation work option takes an integer value
+mx.mXparser.setMaxAllowedEvaluationWork('32');
 mx.mXparser.setMaxAllowedSyntaxNestingDepth(32);
 const syntaxNestingDepth: number = mx.mXparser.getMaxAllowedSyntaxNestingDepth();
 mx.mXparser.setDefaultMaxAllowedSyntaxNestingDepth();

@@ -5906,7 +5906,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 	}
 
-	private int calculateFirstAndFullyCompile(CalcStepsRegister calcStepsRegister, String stepDescription) {
+	private int calculateFirstAndFullyCompile(CalcStepsRegister calcStepsRegister, String stepDescription,
+	                                         EvaluationContext context) {
 		/*
 		 * position for particular tokens types
 		 */
@@ -5955,6 +5956,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			}
 
 			tokensNumber = tokensList.size();
+			context.consumeWork(tokensNumber);
 			boolean canReuseLevelRange = reuseLevelRange && !verboseMode;
 			firstPos = -1;
 			maxPartLevel = -1;
@@ -6318,8 +6320,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return -1;
 	}
 
-	private int applySequenceFromCompilation(CalcStepsRegister calcStepsRegister, String stepDescription) {
+	private int applySequenceFromCompilation(CalcStepsRegister calcStepsRegister, String stepDescription,
+	                                         EvaluationContext context) {
 		List<CompiledElement> plan = initialCompilationDetails.compiledElements;
+		context.consumeWork(plan.size());
 		if (tokensList.size() >= 64 && calcStepsRegister == null && !verboseMode && !internalClone
 				&& activeCalculations == 1) {
 			int firstArithmetic = plan.size() - tokensList.size() / 2;
@@ -6526,9 +6530,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 		int stepsRegisteredCounter;
 		if (isFullyCompiled) {
-			stepsRegisteredCounter = applySequenceFromCompilation(calcStepsRegister, stepDescription);
+			stepsRegisteredCounter = applySequenceFromCompilation(calcStepsRegister, stepDescription, context);
 		} else {
-			stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription);
+			stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription, context);
 		}
 		if (stepsRegisteredCounter < 0) {
 			if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)

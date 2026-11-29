@@ -343,6 +343,8 @@ public final class mXparser {
 	static volatile int MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
 	static final int DEFAULT_MAX_EVALUATION_DEPTH = 256;
 	static volatile int MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
+	static final int DEFAULT_MAX_EVALUATION_WORK = 600000000;
+	static volatile int MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
 	static final int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 	static final int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 	static final int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
@@ -1026,6 +1028,36 @@ public final class mXparser {
 		return MAX_EVALUATION_DEPTH;
 	}
 	/**
+	 * Sets the number of work units available to an evaluation operation and its nested
+	 * calculations. Work units account for evaluation steps and numerical work.
+	 * The setting is captured when the operation begins.
+	 *
+	 * @param maxAllowedEvaluationWork maximum work units, or zero to disable the
+	 *                                 work limit. Negative values have no effect.
+	 * @since 6.2.0
+	 */
+	public static void setMaxAllowedEvaluationWork(int maxAllowedEvaluationWork) {
+		if (maxAllowedEvaluationWork < 0) return;
+		MAX_EVALUATION_WORK = maxAllowedEvaluationWork;
+	}
+	/**
+	 * Restores the default maximum amount of evaluation work.
+	 *
+	 * @since 6.2.0
+	 */
+	public static void setDefaultMaxAllowedEvaluationWork() {
+		MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
+	}
+	/**
+	 * Returns the maximum amount of evaluation work allowed in one operation.
+	 *
+	 * @return maximum work units, or zero if the work limit is disabled
+	 * @since 6.2.0
+	 */
+	public static int getMaxAllowedEvaluationWork() {
+		return MAX_EVALUATION_WORK;
+	}
+	/**
 	 * Sets the maximum nesting depth checked before validating expression syntax.
 	 * Opening parentheses inside bracketed unit names also count toward this limit.
 	 *
@@ -1597,6 +1629,7 @@ public final class mXparser {
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
 		setDefaultMaxAllowedEvaluationDepth();
+		setDefaultMaxAllowedEvaluationWork();
 		setDefaultMaxAllowedFunctionValuesSamples();
 		setDefaultMaxAllowedAutomaticBaseValues();
 		setDefaultMaxAllowedErrorMessageLength();

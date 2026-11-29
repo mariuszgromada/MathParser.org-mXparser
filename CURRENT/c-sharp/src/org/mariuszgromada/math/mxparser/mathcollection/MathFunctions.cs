@@ -260,6 +260,17 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			MAX_RECURSION_CALLS = mXparser.getMaxAllowedRecursionDepth();
 		}
 
+		private static bool hasNumericalWork(long work) {
+			// Small fixed amounts of numerical work are covered by the caller's evaluation step.
+			return work <= 16 || EvaluationContext.consumeNumericalWork(work);
+		}
+
+		private static long nestedBinomialWork(int order) {
+			long rows = order + 1L;
+			if (rows > 1000000) return Int64.MaxValue;
+			return rows * (rows + 1) * (2 * rows + 1) / 6 - order;
+		}
+
 		internal static bool isNotInDecimalRange(double x) {
 			if (Double.IsNaN(x)) return true;
 			if (Double.IsInfinity(x)) return true;
@@ -460,6 +471,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (n > 1) {
 				n -= 1;
 				if ((long)(n + 1) * (n + 1) >= int.MaxValue) return Double.NaN;
+				if (!hasNumericalWork((long)n * (n + 1) / 2 + 2L * (n + 1))) return Double.NaN;
 				// Bell(25) is the last Bell number representable by a signed long.
 				if (n < 25) {
 					long[] previousLong = new long[n+1];
@@ -576,29 +588,54 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double eulerNumberWithCancel(int n, int k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			refreshMaxAllowedRecursionDepth();
-			return eulerNumberWithCancel(n, k, 1, cancelId);
+			return combinatorialNumberWithCancel(CombinatorialNumber.EULER, n, k, cancelId);
 		}
-		private static double eulerNumberWithCancel(int n, int k, int recursionCall, int cancelId) {
-			if (recursionCall > MAX_RECURSION_CALLS)
-				return Double.NaN;
-			if (n < 0)
-				return Double.NaN;
-			if (k < 0)
-				return 0;
-			if (n == 0)
-				if (k == 0)
-					return 1;
-				else
-					return 0;
+
+		private enum CombinatorialNumber { EULER, STIRLING_FIRST, STIRLING_SECOND }
+
+		private static double combinatorialNumberWithCancel(CombinatorialNumber kind, int n, int k, int cancelId) {
+			int recursionLimit = mXparser.getMaxAllowedRecursionDepth();
+			if (recursionLimit < 1) return Double.NaN;
+			bool euler = kind == CombinatorialNumber.EULER;
+			if (euler) {
+				if (n < 0) return Double.NaN;
+				if (k < 0) return 0;
+			} else if (k > n) return 0;
+			if (n == 0) return k == 0 ? 1 : 0;
+			if (!euler && k == 0) return 0;
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-			double e1 = eulerNumberWithCancel(n - 1, k, recursionCall + 1, cancelId);
-			if (Double.IsNaN(e1))
-				return Double.NaN;
-			double e2 = eulerNumberWithCancel(n - 1, k - 1, recursionCall + 1, cancelId);
-			if (Double.IsNaN(e2))
-				return Double.NaN;
-			return (k + 1) * e1 + (n - k) * e2;
+			// The former recurrence visits its deepest base case at depth n + 1.
+			if (n < 0 || n >= recursionLimit) return Double.NaN;
+
+			int lastOffset = k >= 0 ? Math.Min(n, k) : n;
+			if (lastOffset > Int32.MaxValue - 10) return Double.NaN;
+			int rowSize = lastOffset + 2;
+			// The clipped triangular region has this many cells before the Stirling cut-off.
+			long work = (lastOffset + 1L) * (2L * n - lastOffset) / 2;
+			if (!euler && k > 0) work -= (long) k * (k - 1) / 2;
+			if (!EvaluationContext.consumeNumericalWork(work + rowSize)) return Double.NaN;
+
+			double[] row = new double[rowSize];
+			if (k >= 0 && k <= n) row[k] = 1;
+			bool stirlingFirst = kind == CombinatorialNumber.STIRLING_FIRST;
+			for (int level = 1; level <= n; level++) {
+				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				int firstOffset = !euler && k >= 0 ? Math.Max(0, k - level) : 0;
+				int endOffset = Math.Min(n - level, lastOffset);
+				// Walking from left to right keeps the next cell of the previous row available.
+				for (int offset = firstOffset; offset <= endOffset; offset++) {
+					int column = unchecked(k - offset);
+					if (euler) {
+						row[offset] = unchecked(column + 1) * row[offset] + (level - column) * row[offset + 1];
+					} else if (column > level || column == 0) {
+						row[offset] = 0;
+					} else {
+						int factor = stirlingFirst ? level - 1 : column;
+						row[offset] = factor * row[offset] + row[offset + 1];
+					}
+				}
+			}
+			return row[0];
 		}
 		/// <summary>Euler numbers</summary>
 		/// <param name="n">the n function param</param>
@@ -671,6 +708,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double factorialWithCancel(int n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			if (n >= 2 && (n == Int32.MaxValue || !hasNumericalWork(n))) return Double.NaN;
+			return factorialCoreWithCancel(n, cancelId);
+		}
+
+		internal static double factorialCoreWithCancel(int n, int cancelId) {
 			double f = Double.NaN;
 			if (n >= 0)
 				if (n < 2) f = 1;
@@ -757,6 +799,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(n)) return Double.NaN;
 			if (n < 0) return Double.NaN;
 			if (BinaryRelations.isEqualOrAlmost(n, 0)) return 1.0;
+			if (n > 9007199254740992.0 || !hasNumericalWork((long)n)) return Double.NaN;
 			double k, y;
 			y = 1;
 			for (k = 0; k <= n - 1; k = k + 1) {
@@ -802,6 +845,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(n)) return Double.NaN;
 			if (n < 0) return Double.NaN;
 			if (BinaryRelations.isEqualOrAlmost(n, 0)) return 1.0;
+			if (n > 9007199254740992.0 || !hasNumericalWork((long)n)) return Double.NaN;
 			double k, y;
 			y = 1;
 			for (k = 0; k <= n - 1; k = k + 1) {
@@ -847,6 +891,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double binomCoeffWithCancel(double n, long k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			if (k == Int64.MaxValue) return Double.NaN;
+			long work = k <= 1 ? k : (k <= Int64.MaxValue / 2 ? 2 * k : Int64.MaxValue);
+			if (!Double.IsNaN(n) && !hasNumericalWork(work)) return Double.NaN;
+			return binomCoeffCoreWithCancel(n, k, cancelId);
+		}
+		private static double binomCoeffCoreWithCancel(double n, long k, int cancelId) {
 			if (Double.IsNaN(n))
 				return Double.NaN;
 			double result = Double.NaN;
@@ -948,6 +998,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return Double.NaN;
 			double result = Double.NaN;
 			if ( k >= 0 ){
+				if (!hasNumericalWork(k)) return Double.NaN;
 				double numerator = 1;
 				if (k > 0 )
 					for (long i = 0; i <= k-1; i++) {
@@ -1037,10 +1088,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			double result = Double.NaN;
 			if ( (m >= 0) && (n >= 0) ) {
+				if (m == Int32.MaxValue || !hasNumericalWork(nestedBinomialWork(m))) return Double.NaN;
 				result = 0;
 				for (int k = 0; k <= m; k++)
 					for (int v = 0; v <= k; v++) {
-						result += Math.Pow(-1, v) * binomCoeffWithCancel(k, v, cancelId)
+						result += Math.Pow(-1, v) * binomCoeffCoreWithCancel(k, v, cancelId)
 							* (Math.Pow(n + v, m) / (k + 1));
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					}
@@ -1127,26 +1179,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double Stirling1NumberWithCancel(int n, int k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			refreshMaxAllowedRecursionDepth();
-			return Stirling1NumberWithCancel(n, k, 1, cancelId);
-		}
-		private static double Stirling1NumberWithCancel(int n, int k, int recursionCall, int cancelId) {
-			if (recursionCall > MAX_RECURSION_CALLS)
-				return Double.NaN;
-			if (k > n) return 0;
-			if (n == 0)
-				if (k == 0) return 1;
-				else return 0;
-			if (k == 0) return 0;
-
-			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-			double s1 = Stirling1NumberWithCancel(n - 1, k, recursionCall + 1, cancelId);
-			if (Double.IsNaN(s1))
-				return Double.NaN;
-			double s2 = Stirling1NumberWithCancel(n - 1, k - 1, recursionCall + 1, cancelId);
-			if (Double.IsNaN(s2))
-				return Double.NaN;
-			return (n - 1) * s1 + s2;
+			return combinatorialNumberWithCancel(CombinatorialNumber.STIRLING_FIRST, n, k, cancelId);
 		}
 		/// <summary>Stirling numbers of the first kind</summary>
 		/// <param name="n">the n function parameter</param>
@@ -1228,27 +1261,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double Stirling2NumberWithCancel(int n, int k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			refreshMaxAllowedRecursionDepth();
-			return Stirling2NumberWithCancel(n, k, 1, cancelId);
-		}
-		private static double Stirling2NumberWithCancel(int n, int k, int recursionCall, int cancelId) {
-			if (recursionCall > MAX_RECURSION_CALLS)
-				return Double.NaN;
-			if (k > n) return 0;
-			if (n == 0)
-				if (k == 0) return 1;
-				else return 0;
-			if (k == 0) return 0;
-
-			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-			double s1 = Stirling2NumberWithCancel(n - 1, k, recursionCall + 1, cancelId);
-			if (Double.IsNaN(s1))
-				return Double.NaN;
-			double s2 = Stirling2NumberWithCancel(n - 1, k - 1, recursionCall + 1, cancelId);
-			if (Double.IsNaN(s2))
-				return Double.NaN;
-			return k * s1 + s2;
-
+			return combinatorialNumberWithCancel(CombinatorialNumber.STIRLING_SECOND, n, k, cancelId);
 		}
 		/// <summary>Stirling numbers of the second kind</summary>
 		/// <param name="n">the n function parameter</param>
@@ -1327,9 +1340,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			double result = Double.NaN;
 			if (k >= 0 && k <= n) {
+				if (k == Int32.MaxValue || !hasNumericalWork((k + 1L) * (k + 1L) - (k > 0 ? 1 : 0)))
+					return Double.NaN;
 				result = 0;
 				for (int v = 0; v <= k; v++) {
-					result += Math.Pow(-1, v + k) * Math.Pow(v + 1, n) * binomCoeffWithCancel(k, v, cancelId);
+					result += Math.Pow(-1, v + k) * Math.Pow(v + 1, n) * binomCoeffCoreWithCancel(k, v, cancelId);
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				}
 			}
@@ -1412,6 +1427,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return 0;
 			if (n == 1)
 				return 1;
+			if (!hasNumericalWork(n - 1L)) return Double.NaN;
 			double h = 1;
 			for (double k = 2.0; k <= n; k++) {
 				h += 1.0 / k;
@@ -1498,6 +1514,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return 0;
 			if (n == 1)
 				return 1;
+			if (!hasNumericalWork(n - 1L)) return Double.NaN;
 			double h = 1;
 			for (double k = 2.0; k <= n; k++) {
 				h += 1 / power(k, x);
@@ -1614,6 +1631,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return 1;
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			if (n > MAX_RECURSION_CALLS - recursionCall + 1) return Double.NaN;
+			if (n == Int32.MaxValue || !hasNumericalWork(n - 1L)) return Double.NaN;
 			double previous = 0;
 			double result = 1;
 			for (int i = 2; i <= n; i++) {
@@ -1716,6 +1734,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return 1;
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			if (n > MAX_RECURSION_CALLS - recursionCall + 1) return Double.NaN;
+			if (n == Int32.MaxValue || !hasNumericalWork(n - 1L)) return Double.NaN;
 			double previous = 2;
 			double result = 1;
 			for (int i = 2; i <= n; i++) {
@@ -1945,11 +1964,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return Double.NaN;
 			double sumTotal = Double.NaN;
 			if (m >= 0) {
+				if (m == Int32.MaxValue || !hasNumericalWork(nestedBinomialWork(m))) return Double.NaN;
 				sumTotal = 0;
 				for (int n = 0; n <= m; n++) {
 					double sumPartial = 0;
 					for (int k = 0; k <= n; k++) {
-						sumPartial += Math.Pow(-1, k) * binomCoeffWithCancel(n, k, cancelId) * Math.Pow(x+k, m);
+						sumPartial += Math.Pow(-1, k) * binomCoeffCoreWithCancel(n, k, cancelId) * Math.Pow(x+k, m);
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					}
 					sumPartial /= Math.Pow(2, n);
@@ -2349,6 +2369,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			}
 			if (abs(a) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON) return 0;
 			if (n == 1) return a;
+			if (n >= 9007199254740992.0 || !hasNumericalWork((long)n - 1)) return Double.NaN;
 			double r = a;
 			for (double i = 2; i <= n; i++) {
 				r = Math.Pow(a, r);
@@ -3479,36 +3500,47 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			int arrayLengthLimit = Int32.MaxValue - 8;
 			if (sampleLimit == 0 || sampleLimit > arrayLengthLimit)
 				sampleLimit = arrayLengthLimit;
+			EvaluationContext context = EvaluationContext.current();
+			int countLimit = context.limitWorkSize(sampleLimit);
 			int n = 1; // Include the endpoint before counting the other samples.
-			if (to >= from && delta > 0) {
-				for (double i = from; i < to; ) {
-					if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
-						return null;
-					double next = i + delta;
-					if (next == i) return null;
-					n++;
-					i = next;
-				}
-			} else if (to <= from && delta < 0) {
-				for (double i = from; i > to; ) {
-					if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
-						return null;
-					double next = i + delta;
-					if (next == i) return null;
-					n++;
-					i = next;
-				}
-			} else return null;
+			try {
+				if (to >= from && delta > 0) {
+					for (double i = from; i < to; ) {
+						if (n >= countLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId))) {
+							if (n >= countLimit && n < sampleLimit) context.consumeWork((long) n + 1);
+							return null;
+						}
+						double next = i + delta;
+						if (next == i) return null;
+						n++;
+						i = next;
+					}
+				} else if (to <= from && delta < 0) {
+					for (double i = from; i > to; ) {
+						if (n >= countLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId))) {
+							if (n >= countLimit && n < sampleLimit) context.consumeWork((long) n + 1);
+							return null;
+						}
+						double next = i + delta;
+						if (next == i) return null;
+						n++;
+						i = next;
+					}
+				} else return null;
+			} finally {
+				context.consumeWork(n - 1L);
+			}
 			if (n > 1 && stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
+			context.consumeWork(n);
 			double[] values = new double[n];
 			double sample = from;
 			for (int j = 0; j < n - 1; j++) {
 				if (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
-				values[j] = getFunctionValueWithCancel(f, index, sample, cancelId);
+				values[j] = getFunctionValueWithCancel(f, index, sample, cancelId, context);
 				sample += delta;
 			}
 			if (n > 1 && stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
-			values[n - 1] = getFunctionValueWithCancel(f, index, to, cancelId);
+			values[n - 1] = getFunctionValueWithCancel(f, index, to, cancelId, context);
 			return values;
 		}
 

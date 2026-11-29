@@ -219,9 +219,11 @@
 #ifndef ORG_MARIUSZGROMADA_MATH_MXPARSER_EVALUATIONCONTEXT_H
 #define ORG_MARIUSZGROMADA_MATH_MXPARSER_EVALUATIONCONTEXT_H
 
+#include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
 #include <cstdint>
 #include <functional>
+#include <optional>
 
 namespace org::mariuszgromada::math::mxparser {
 
@@ -232,6 +234,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 		static EvaluationContext& current();
 		static bool hasActiveOperation();
+		static bool consumeNumericalWork(Long work);
+		static EvaluationContext* numericalWork(std::optional<EvaluationContext>& standalone, bool allowStandalone = true);
 		static double calculateHostCallback(const std::function<double()>& calculation);
 		static void setHostParameter(const FunctionExtensionPtr& extension, int index, double value);
 		static double calculateNumerical(const ExpressionPtr& expression, const std::function<double()>& calculation);
@@ -242,31 +246,41 @@ namespace org::mariuszgromada::math::mxparser {
 		bool beginOperation();
 		void endOperation();
 		void enterExpression() {
-			if (stopped || depth >= maximumDepth) {
-				stopped = true;
+			if (stopReason != StopReason::NONE || depth >= maximumDepth || (remainingWork -= expressionWork) < 0) {
+				if (stopReason == StopReason::NONE)
+					stopReason = depth >= maximumDepth ? StopReason::DEPTH : StopReason::WORK;
 				throwStop();
 			}
 			++depth;
 		}
 		void leaveExpression() { --depth; }
 		void checkStopped() const {
-			if (stopped) throwStop();
+			if (stopReason != StopReason::NONE) throwStop();
 		}
+		void consumeWork(Long work);
+		bool tryConsumeNumericalWork(Long work);
+		int reserveNumericalWorkBlock(int preferred);
+		int limitWorkSize(int size) const;
 		bool isHostEntry() const { return depth == hostEntryDepth; }
 		std::uint64_t getIdentity() const { return identity; }
 		std::uint64_t getOperationNumber() const { return operationNumber; }
 		void reportStop(Expression& expression);
 
 	private:
-		EvaluationContext();
+		explicit EvaluationContext(bool standalone = false);
+		enum class StopReason { NONE, DEPTH, WORK };
 		int maximumDepth = 0;
 		int depth = 0;
+		Long remainingWork = 0;
+		int expressionWork = 0;
 		bool active = false;
-		bool stopped = false;
+		StopReason stopReason = StopReason::NONE;
 		const std::uint64_t identity;
 		std::uint64_t operationNumber = 0;
 		int hostEntryDepth = -1;
 		int numericalHostEntryDepth = -1;
+		void configureWork();
+		static EvaluationContext* activeContext();
 		[[noreturn]] static void throwStop();
 		template<typename Callback>
 		static auto callHostCallback(const Callback& callback) -> decltype(callback());

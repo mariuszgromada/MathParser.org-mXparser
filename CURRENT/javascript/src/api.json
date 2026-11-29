@@ -23192,6 +23192,62 @@
           "line": 1058,
           "language": "csharp"
         }
+      ],
+      "mXparser|setMaxAllowedEvaluationWork|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1039,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 962,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedEvaluationWork|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1048,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 968,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedEvaluationWork|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1057,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 974,
+          "language": "csharp"
+        }
       ]
     },
     "constructors": {
@@ -25557,6 +25613,17 @@
         "api_C1_10206"
       ],
       "policy": "All methods are direct native settings."
+    },
+    "evaluation_work_review": {
+      "native_cpp_snapshot": "36ead2e95e8fed47dc083a2eaa68b45350dbf68fc3aefa4bdccc68ff15f53f4b",
+      "added_public_members": 4,
+      "exports": [
+        "api_C1_10207",
+        "api_C1_10208",
+        "api_C1_10209",
+        "api_C1_10210"
+      ],
+      "policy": "Settings and localized resources are direct native bindings. The evaluation context is internal."
     }
   },
   "parse_exception_arrays": true,
@@ -106346,6 +106413,69 @@
         "C1-10206"
       ],
       "export": "api_C1_10206"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedEvaluationWork",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10207"
+      ],
+      "export": "api_C1_10207"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedEvaluationWork",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10208"
+      ],
+      "export": "api_C1_10208"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedEvaluationWork",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10209"
+      ],
+      "export": "api_C1_10209"
+    },
+    {
+      "owner": "StringResources",
+      "name": "EVALUATION_WORK_LIMIT_EXCEEDED",
+      "kind": "field",
+      "static": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": false,
+      "native_ids": [
+        "C1-10210"
+      ],
+      "export": "api_C1_10210"
     }
   ]
 }

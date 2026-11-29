@@ -341,6 +341,7 @@ namespace org.mariuszgromada.math.mxparser {
             RECURSION_CALLS_COUNTER_EXCEEDED = "Il numero massimo di chiamate ricorsive definito nel contatore è stato superato.";
             EVALUATION_DEPTH_LIMIT_EXCEEDED = "È stata superata la profondità massima di valutazione.";
             EVALUATION_STACK_OVERFLOW = "Lo stack si è esaurito durante la valutazione.";
+            EVALUATION_WORK_LIMIT_EXCEEDED = "È stato superato il limite di lavoro per la valutazione.";
             DERIVATIVE_ORDER_LIMIT_EXCEEDED = "L’ordine della derivata supera il massimo consentito.";
             RECURSION_CALLS_COUNTER = "Contatore delle chiamate ricorsive";
             STARTING_CALCULATION_LOOP = "Inizio del ciclo di calcolo.";

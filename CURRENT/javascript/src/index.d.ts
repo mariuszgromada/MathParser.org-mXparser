@@ -4220,6 +4220,7 @@ export interface StringResources extends NativeHandleBase {
     "ERROR_WHILE_EXECUTING_THE_CALCULATE": string | null;
     "RECURSION_CALLS_COUNTER_EXCEEDED": string | null;
     "EVALUATION_DEPTH_LIMIT_EXCEEDED": string | null;
+    "EVALUATION_WORK_LIMIT_EXCEEDED": string | null;
     "EVALUATION_STACK_OVERFLOW": string | null;
     "RECURSION_CALLS_COUNTER": string | null;
     "STARTING_CALCULATION_LOOP": string | null;
@@ -7516,6 +7517,10 @@ export interface mXparserStatics {
     /** Restores the default limit of 10000. */
     "setDefaultMaxAllowedErrorMessageLength"(): void;
     "getMaxAllowedErrorMessageLength"(): number;
+    /** Sets the shared work limit for each evaluation. Use 0 to disable this limit. */
+    "setMaxAllowedEvaluationWork"(maxAllowedEvaluationWork: number): void;
+    "setDefaultMaxAllowedEvaluationWork"(): void;
+    "getMaxAllowedEvaluationWork"(): number;
     /** Sets the expression syntax nesting limit to a depth from 1 to 256. */
     "setMaxAllowedSyntaxNestingDepth"(maxAllowedSyntaxNestingDepth: number): void;
     /** Restores the expression syntax nesting limit to 256. */

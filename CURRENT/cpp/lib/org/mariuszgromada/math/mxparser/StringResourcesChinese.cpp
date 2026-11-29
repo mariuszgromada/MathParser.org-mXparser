@@ -312,6 +312,7 @@ namespace org::mariuszgromada::math::mxparser {
 		RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("递归调用计数器超过允许的最大调用次数。"));
 		EVALUATION_DEPTH_LIMIT_EXCEEDED = S(UTF("超过允许的最大求值深度。"));
 		EVALUATION_STACK_OVERFLOW = S(UTF("求值期间堆栈空间耗尽。"));
+		EVALUATION_WORK_LIMIT_EXCEEDED = S(UTF("已超过求值工作量限制。"));
 		DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("导数阶数超过允许的上限。"));
 		RECURSION_CALLS_COUNTER = S(UTF("递归调用计数器"));
 		STARTING_CALCULATION_LOOP = S(UTF("开始计算循环。"));

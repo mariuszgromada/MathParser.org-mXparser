@@ -279,6 +279,17 @@ public final class MathFunctions {
 	private static void refreshMaxAllowedRecursionDepth() {
 		MAX_RECURSION_CALLS = mXparser.getMaxAllowedRecursionDepth();
 	}
+
+	private static boolean hasNumericalWork(long work) {
+		// Small fixed amounts of numerical work are covered by the caller's evaluation step.
+		return work <= 16 || EvaluationContext.consumeNumericalWork(work);
+	}
+
+	private static long nestedBinomialWork(int order) {
+		long rows = order + 1L;
+		if (rows > 1000000) return Long.MAX_VALUE;
+		return rows * (rows + 1) * (2 * rows + 1) / 6 - order;
+	}
 	/**
 	 * Addition a + b applying canonical rounding if canonical
 	 * rounding is enabled
@@ -452,6 +463,7 @@ public final class MathFunctions {
 		if (n > 1) {
 			n -= 1;
 			if ( (long)(n+1)*(n+1) >= Integer.MAX_VALUE ) return Double.NaN;
+			if (!hasNumericalWork((long) n * (n + 1) / 2 + 2L * (n + 1))) return Double.NaN;
 			// Bell(25) is the last Bell number representable by a signed long.
 			if (n < 25) {
 				long[] previous = new long[n+1];
@@ -585,29 +597,54 @@ public final class MathFunctions {
 	public static double eulerNumberWithCancel(int n, int k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		refreshMaxAllowedRecursionDepth();
-		return eulerNumberWithCancel(n, k, 1, cancelId);
+		return combinatorialNumberWithCancel(CombinatorialNumber.EULER, n, k, cancelId);
 	}
-	private static double eulerNumberWithCancel(int n, int k, int recursionCall, int cancelId) {
-		if (recursionCall > MAX_RECURSION_CALLS)
-			return Double.NaN;
-		if (n < 0)
-			return Double.NaN;
-		if (k < 0)
-			return 0;
-		if (n == 0)
-			if (k == 0)
-				return 1;
-			else
-				return 0;
+
+	private enum CombinatorialNumber { EULER, STIRLING_FIRST, STIRLING_SECOND }
+
+	private static double combinatorialNumberWithCancel(CombinatorialNumber kind, int n, int k, int cancelId) {
+		int recursionLimit = mXparser.getMaxAllowedRecursionDepth();
+		if (recursionLimit < 1) return Double.NaN;
+		boolean euler = kind == CombinatorialNumber.EULER;
+		if (euler) {
+			if (n < 0) return Double.NaN;
+			if (k < 0) return 0;
+		} else if (k > n) return 0;
+		if (n == 0) return k == 0 ? 1 : 0;
+		if (!euler && k == 0) return 0;
 		if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-		double e1 = eulerNumberWithCancel(n - 1, k, recursionCall+1, cancelId);
-		if (Double.isNaN(e1))
-			return Double.NaN;
-		double e2 = eulerNumberWithCancel(n - 1, k - 1, recursionCall + 1, cancelId);
-		if (Double.isNaN(e2))
-			return Double.NaN;
-		return (k + 1) * e1 + (n - k) * e2;
+		// The former recurrence visits its deepest base case at depth n + 1.
+		if (n < 0 || n >= recursionLimit) return Double.NaN;
+
+		int lastOffset = k >= 0 ? Math.min(n, k) : n;
+		if (lastOffset > Integer.MAX_VALUE - 10) return Double.NaN;
+		int rowSize = lastOffset + 2;
+		// The clipped triangular region has this many cells before the Stirling cut-off.
+		long work = (lastOffset + 1L) * (2L * n - lastOffset) / 2;
+		if (!euler && k > 0) work -= (long) k * (k - 1) / 2;
+		if (!EvaluationContext.consumeNumericalWork(work + rowSize)) return Double.NaN;
+
+		double[] row = new double[rowSize];
+		if (k >= 0 && k <= n) row[k] = 1;
+		boolean stirlingFirst = kind == CombinatorialNumber.STIRLING_FIRST;
+		for (int level = 1; level <= n; level++) {
+			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			int firstOffset = !euler && k >= 0 ? Math.max(0, k - level) : 0;
+			int endOffset = Math.min(n - level, lastOffset);
+			// Walking from left to right keeps the next cell of the previous row available.
+			for (int offset = firstOffset; offset <= endOffset; offset++) {
+				int column = k - offset;
+				if (euler) {
+					row[offset] = (column + 1) * row[offset] + (level - column) * row[offset + 1];
+				} else if (column > level || column == 0) {
+					row[offset] = 0;
+				} else {
+					int factor = stirlingFirst ? level - 1 : column;
+					row[offset] = factor * row[offset] + row[offset + 1];
+				}
+			}
+		}
+		return row[0];
 	}
 
 	/**
@@ -697,6 +734,11 @@ public final class MathFunctions {
 	public static double factorialWithCancel(int n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		if (n >= 2 && (n == Integer.MAX_VALUE || !hasNumericalWork(n))) return Double.NaN;
+		return factorialCoreWithCancel(n, cancelId);
+	}
+
+	static double factorialCoreWithCancel(int n, int cancelId) {
 		double f = Double.NaN;
 		if (n >= 0)
 			if (n < 2) f = 1;
@@ -796,6 +838,7 @@ public final class MathFunctions {
 		if (Double.isNaN(n)) return Double.NaN;
 		if (n < 0) return Double.NaN;
 		if (BinaryRelations.isEqualOrAlmost(n, 0)) return 1.0;
+		if (n > 9007199254740992.0 || !hasNumericalWork((long) n)) return Double.NaN;
 		double k, y;
 		y = 1;
 		for (k = 0; k <= n - 1; k = k + 1) {
@@ -846,6 +889,7 @@ public final class MathFunctions {
 		if (Double.isNaN(n)) return Double.NaN;
 		if (n < 0) return Double.NaN;
 		if (BinaryRelations.isEqualOrAlmost(n, 0)) return 1.0;
+		if (n > 9007199254740992.0 || !hasNumericalWork((long) n)) return Double.NaN;
 		double k, y;
 		y = 1;
 		for (k = 0; k <= n - 1; k = k + 1) {
@@ -898,6 +942,12 @@ public final class MathFunctions {
 	public static double binomCoeffWithCancel(double n, long k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		if (k == Long.MAX_VALUE) return Double.NaN;
+		long work = k <= 1 ? k : (k <= Long.MAX_VALUE / 2 ? 2 * k : Long.MAX_VALUE);
+		if (!Double.isNaN(n) && !hasNumericalWork(work)) return Double.NaN;
+		return binomCoeffCoreWithCancel(n, k, cancelId);
+	}
+	private static double binomCoeffCoreWithCancel(double n, long k, int cancelId) {
 		if (Double.isNaN(n))
 			return Double.NaN;
 		double result = Double.NaN;
@@ -1015,6 +1065,7 @@ public final class MathFunctions {
 			return Double.NaN;
 		double result = Double.NaN;
 		if ( k >= 0 ){
+			if (!hasNumericalWork(k)) return Double.NaN;
 			double numerator = 1;
 			if (k > 0 )
 				for (long i = 0; i <= k-1; i++) {
@@ -1120,10 +1171,11 @@ public final class MathFunctions {
 			throw new IllegalArgumentException("cancelId out of range");
 		double result = Double.NaN;
 		if ( (m >= 0) && (n >= 0) ) {
+			if (m == Integer.MAX_VALUE || !hasNumericalWork(nestedBinomialWork(m))) return Double.NaN;
 			result = 0;
 			for (int k = 0; k <= m; k++)
 				for (int v = 0; v <= k; v++) {
-					result += Math.pow(-1, v) * binomCoeffWithCancel(k, v, cancelId)
+					result += Math.pow(-1, v) * binomCoeffCoreWithCancel(k, v, cancelId)
 						* ( Math.pow(n + v, m) / (k + 1) );
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				}
@@ -1228,26 +1280,7 @@ public final class MathFunctions {
 	public static double Stirling1NumberWithCancel(int n, int k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		refreshMaxAllowedRecursionDepth();
-		return Stirling1NumberWithCancel(n, k, 1, cancelId);
-	}
-	private static double Stirling1NumberWithCancel(int n, int k, int recursionCall, int cancelId) {
-		if (recursionCall > MAX_RECURSION_CALLS)
-			return Double.NaN;
-		if (k > n) return 0;
-		if (n == 0)
-			if (k == 0) return 1;
-			else return 0;
-		if (k == 0) return 0;
-
-		if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-		double s1 = Stirling1NumberWithCancel(n - 1, k, recursionCall + 1, cancelId);
-		if (Double.isNaN(s1))
-			return Double.NaN;
-		double s2 = Stirling1NumberWithCancel(n - 1, k - 1, recursionCall + 1, cancelId);
-		if (Double.isNaN(s2))
-			return Double.NaN;
-		return (n - 1) * s1 + s2;
+		return combinatorialNumberWithCancel(CombinatorialNumber.STIRLING_FIRST, n, k, cancelId);
 	}
 	/**
 	 * Stirling numbers of the first kind
@@ -1347,26 +1380,7 @@ public final class MathFunctions {
 	public static double Stirling2NumberWithCancel(int n, int k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		refreshMaxAllowedRecursionDepth();
-		return Stirling2NumberWithCancel(n, k, 1, cancelId);
-	}
-	private static double Stirling2NumberWithCancel(int n, int k, int recursionCall, int cancelId) {
-		if (recursionCall > MAX_RECURSION_CALLS)
-			return Double.NaN;
-		if (k > n) return 0;
-		if (n == 0)
-			if (k == 0) return 1;
-			else return 0;
-		if (k == 0) return 0;
-
-		if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-		double s1 = Stirling2NumberWithCancel(n - 1, k, recursionCall + 1, cancelId);
-		if (Double.isNaN(s1))
-			return Double.NaN;
-		double s2 = Stirling2NumberWithCancel(n - 1, k - 1, recursionCall + 1, cancelId);
-		if (Double.isNaN(s2))
-			return Double.NaN;
-		return k * s1 + s2;
+		return combinatorialNumberWithCancel(CombinatorialNumber.STIRLING_SECOND, n, k, cancelId);
 	}
 	/**
 	 * Stirling numbers of the second kind
@@ -1461,9 +1475,11 @@ public final class MathFunctions {
 			throw new IllegalArgumentException("cancelId out of range");
 		double result = Double.NaN;
 		if (k >= 0 && k <= n) {
+			if (k == Integer.MAX_VALUE || !hasNumericalWork((k + 1L) * (k + 1L) - (k > 0 ? 1 : 0)))
+				return Double.NaN;
 			result = 0;
 			for (int v = 0; v <= k; v++) {
-				result += Math.pow(-1, v+k) * Math.pow(v+1, n) * binomCoeffWithCancel(k, v, cancelId);
+				result += Math.pow(-1, v+k) * Math.pow(v+1, n) * binomCoeffCoreWithCancel(k, v, cancelId);
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			}
 		}
@@ -1562,6 +1578,7 @@ public final class MathFunctions {
 			return 0;
 		if (n == 1)
 			return 1;
+		if (!hasNumericalWork(n - 1L)) return Double.NaN;
 		double h = 1;
 		for (double k = 2.0; k <= n; k++) {
 			h += 1.0 / k;
@@ -1664,6 +1681,7 @@ public final class MathFunctions {
 			return 0;
 		if (n == 1)
 			return 1;
+		if (!hasNumericalWork(n - 1L)) return Double.NaN;
 		double h = 1;
 		for (double k = 2.0; k <= n; k++) {
 			h += 1 / power(k, x);
@@ -1806,6 +1824,7 @@ public final class MathFunctions {
 			return 1;
 		if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 		if (n > MAX_RECURSION_CALLS - recursionCall + 1) return Double.NaN;
+		if (n == Integer.MAX_VALUE || !hasNumericalWork(n - 1L)) return Double.NaN;
 		double previous = 0;
 		double result = 1;
 		for (int i = 2; i <= n; i++) {
@@ -1926,6 +1945,7 @@ public final class MathFunctions {
 			return 1;
 		if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 		if (n > MAX_RECURSION_CALLS - recursionCall + 1) return Double.NaN;
+		if (n == Integer.MAX_VALUE || !hasNumericalWork(n - 1L)) return Double.NaN;
 		double previous = 2;
 		double result = 1;
 		for (int i = 2; i <= n; i++) {
@@ -2200,11 +2220,12 @@ public final class MathFunctions {
 			return Double.NaN;
 		double sumTotal = Double.NaN;
 		if (m >= 0) {
+			if (m == Integer.MAX_VALUE || !hasNumericalWork(nestedBinomialWork(m))) return Double.NaN;
 			sumTotal = 0;
 			for (int n = 0; n <= m; n++) {
 				double sumPartial = 0;
 				for (int k = 0; k <= n; k++) {
-					sumPartial += Math.pow(-1, k) * binomCoeffWithCancel(n, k, cancelId) * Math.pow(x+k, m);
+					sumPartial += Math.pow(-1, k) * binomCoeffCoreWithCancel(n, k, cancelId) * Math.pow(x+k, m);
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				}
 				sumPartial /= Math.pow(2, n);
@@ -2552,6 +2573,7 @@ public final class MathFunctions {
 		}
 		if (abs(a) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON) return 0;
 		if (n == 1) return a;
+		if (n >= 9007199254740992.0 || !hasNumericalWork((long) n - 1)) return Double.NaN;
 		double r = a;
 		for (double i = 2; i <= n; i++) {
 			r = Math.pow(a, r);
@@ -3872,36 +3894,47 @@ public final class MathFunctions {
 		int arrayLengthLimit = Integer.MAX_VALUE - 8;
 		if (sampleLimit == 0 || sampleLimit > arrayLengthLimit)
 			sampleLimit = arrayLengthLimit;
+		EvaluationContext context = EvaluationContext.current();
+		int countLimit = context.limitWorkSize(sampleLimit);
 		int n = 1; // Include the endpoint before counting the other samples.
-		if (to >= from && delta > 0) {
-			for (double i = from; i < to; ) {
-				if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
-					return null;
-				double next = i + delta;
-				if (next == i) return null;
-				n++;
-				i = next;
-			}
-		} else if (to <= from && delta < 0) {
-			for (double i = from; i > to; ) {
-				if (n == sampleLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)))
-					return null;
-				double next = i + delta;
-				if (next == i) return null;
-				n++;
-				i = next;
-			}
-		} else return null;
+		try {
+			if (to >= from && delta > 0) {
+				for (double i = from; i < to; ) {
+					if (n >= countLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId))) {
+						if (n >= countLimit && n < sampleLimit) context.consumeWork((long) n + 1);
+						return null;
+					}
+					double next = i + delta;
+					if (next == i) return null;
+					n++;
+					i = next;
+				}
+			} else if (to <= from && delta < 0) {
+				for (double i = from; i > to; ) {
+					if (n >= countLimit || (stopOnCancellation && mXparser.isCalculationCancelled(cancelId))) {
+						if (n >= countLimit && n < sampleLimit) context.consumeWork((long) n + 1);
+						return null;
+					}
+					double next = i + delta;
+					if (next == i) return null;
+					n++;
+					i = next;
+				}
+			} else return null;
+		} finally {
+			context.consumeWork(n - 1L);
+		}
 		if (n > 1 && stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
+		context.consumeWork(n);
 		double[] values = new double[n];
 		double i = from;
 		for (int j = 0; j < n - 1; j++) {
 			if (stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
-			values[j] = getFunctionValueWithCancel(f, index, i, cancelId);
+			values[j] = getFunctionValueWithCancel(f, index, i, cancelId, context);
 			i += delta;
 		}
 		if (n > 1 && stopOnCancellation && mXparser.isCalculationCancelled(cancelId)) return null;
-		values[n - 1] = getFunctionValueWithCancel(f, index, to, cancelId);
+		values[n - 1] = getFunctionValueWithCancel(f, index, to, cancelId, context);
 		return values;
 	}
 }

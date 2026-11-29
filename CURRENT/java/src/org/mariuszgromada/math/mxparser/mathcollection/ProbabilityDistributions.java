@@ -221,6 +221,7 @@ import java.util.Random;
 
 import org.mariuszgromada.math.mxparser.Constant;
 import org.mariuszgromada.math.mxparser.Expression;
+import org.mariuszgromada.math.mxparser.EvaluationContext;
 import org.mariuszgromada.math.mxparser.mXparser;
 import org.mariuszgromada.math.mxparser.parsertokens.RandomVariable;
 
@@ -815,6 +816,8 @@ public final class ProbabilityDistributions {
 
 		if (BinaryRelations.isEqualOrAlmost(p, 0.5))
 			return 0;
+		if (v > 32 && Double.isFinite(v) && !EvaluationContext.hasActiveOperation())
+			return EvaluationContext.calculateNumerical(null, () -> qntStudentTWithCancel(p, v, cancelId));
 
 		double q, a;
 		if( BinaryRelations.isEqualOrAlmost(v, 1.0) )
@@ -908,6 +911,8 @@ public final class ProbabilityDistributions {
 		k = Math.ceil( v / 2.0);
 		a = 1 - p;
 		if (a != 0.5) {
+			if (k > 9007199254740992.0 || (k > 16 && !EvaluationContext.consumeNumericalWork((long)(20 * k))))
+				return Double.NaN;
 			qi = Math.sqrt( 2.0 * Math.pow(1.0 - 2.0*a, 2.0)/(1.0 - Math.pow(1.0 - 2.0*a, 2.0)));
 			for (i = 0.0; i < 20.0; i = i + 1.0){
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;

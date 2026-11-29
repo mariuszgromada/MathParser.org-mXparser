@@ -2975,10 +2975,12 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		int calculateFirstAndFullyCompile(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription);
+		int calculateFirstAndFullyCompile(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription,
+				EvaluationContext& context);
 		bool isFlatAddSubPlan(const ListPtr<CompiledElementPtr> &plan, int firstArithmetic);
 		int applyFlatAddSubPlan(const ListPtr<CompiledElementPtr> &plan, int firstArithmetic);
-		int applySequenceFromCompilation(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription);
+		int applySequenceFromCompilation(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription,
+				EvaluationContext& context);
 
 		// ***********************************************************
 

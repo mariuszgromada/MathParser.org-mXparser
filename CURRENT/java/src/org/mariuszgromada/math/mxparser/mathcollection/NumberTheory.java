@@ -1538,18 +1538,23 @@ public final class NumberTheory {
 	public static boolean primeTestWithCancel(long n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		return primeTestCoreWithCancel(n, cancelId, null, false) > 0;
+	}
+	private static final int NUMBER_THEORY_WORK_BLOCK = 64;
+
+	private static int primeTestCoreWithCancel(long n, int cancelId, EvaluationContext work, boolean allowStandaloneWorkLimit) {
 		/*
 		 * 2 is a prime :-)
 		 */
-		if (n == 2) return true;
+		if (n == 2) return 1;
 		/*
 		 * Even number is not a prime
 		 */
-		if (n % 2 == 0) return false;
+		if (n % 2 == 0) return 0;
 		/*
 		 * Everything <= 1 is not a prime
 		 */
-		if (n <= 1) return false;
+		if (n <= 1) return 0;
 		/*
 		 * Will be searching for divisors till sqrt(n)
 		 */
@@ -1568,7 +1573,7 @@ public final class NumberTheory {
 					 * is in cache the cache answer will be returned
 					 */
 					if ( n <= mXparser.primesCache.maxNumInCache )
-						return mXparser.primesCache.isPrime[(int)n];
+						return mXparser.primesCache.isPrime[(int)n] ? 1 : 0;
 					else {
 						/*
 						 * If number is bigger than maximum stored in cache
@@ -1576,11 +1581,19 @@ public final class NumberTheory {
 						 * and checking if it is a divisor of n
 						 */
 						long topCache = Math.min(top, mXparser.primesCache.maxNumInCache);
+						if (work == null && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
+							work = EvaluationContext.numericalWork(allowStandaloneWorkLimit);
+						long nextWorkCheck = 3;
 						long i;
 						for (i = 3; i <= topCache; i+=2) {
+							if (work != null && i == nextWorkCheck) {
+								int block = work.reserveNumericalWorkBlock((int)Math.min(NUMBER_THEORY_WORK_BLOCK, (topCache - i) / 2 + 1));
+								if (block == 0) return -1;
+								nextWorkCheck += 2L * block;
+							}
 							if (mXparser.primesCache.isPrime[(int) i])
-								if (n % i == 0) return false;
-							if (mXparser.isCalculationCancelled(cancelId)) return false;
+								if (n % i == 0) return 0;
+							if (mXparser.isCalculationCancelled(cancelId)) return 0;
 						}
 						/*
 						 * If no prime divisor of n in primes cache
@@ -1594,11 +1607,19 @@ public final class NumberTheory {
 		 * still left and is below sqrt(n) agains being
 		 * divisor of n
 		 */
+		if (work == null && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
+			work = EvaluationContext.numericalWork(allowStandaloneWorkLimit);
+		long nextWorkCheck = primesCacheOddEnd;
 		for (long i = primesCacheOddEnd; i <= top; i+=2) {
-			if (n % i == 0) return false;
-			if (mXparser.isCalculationCancelled(cancelId)) return false;
+			if (work != null && i == nextWorkCheck) {
+				int block = work.reserveNumericalWorkBlock((int)Math.min(NUMBER_THEORY_WORK_BLOCK, (top - i) / 2 + 1));
+				if (block == 0) return -1;
+				nextWorkCheck += 2L * block;
+			}
+			if (n % i == 0) return 0;
+			if (mXparser.isCalculationCancelled(cancelId)) return 0;
 		}
-		return true;
+		return 1;
 	}
 	/**
 	 * Prime test
@@ -1640,11 +1661,8 @@ public final class NumberTheory {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
 		if ( Double.isNaN(n) ) return Double.NaN;
-		boolean isPrime = primeTestWithCancel((long)n, cancelId);
-		if (isPrime)
-			return 1;
-		else
-			return 0;
+		int result = primeTestCoreWithCancel((long)n, cancelId, null, true);
+		return result < 0 ? Double.NaN : result;
 	}
 	/**
 	 * Prime counting function
@@ -1686,13 +1704,21 @@ public final class NumberTheory {
 	public static long primeCountWithCancel(long n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		long result = primeCountCoreWithCancel(n, cancelId);
+		return result < 0 ? (long)Double.NaN : result;
+	}
+	private static long primeCountCoreWithCancel(long n, int cancelId) {
 		if (n <= 1) return 0;
 		if (n == 2) return 1;
+		EvaluationContext work = n > 16 ? EvaluationContext.numericalWork() : null;
+		if (work != null && !work.tryConsumeNumericalWork(n - 2)) return -1;
 		long numberOfPrimes = 1;
-		for (long i = 3; i <= n; i++) {
+		for (long i = 3; ; i++) {
 			if (mXparser.isCalculationCancelled(cancelId)) return (long)Double.NaN;
-			if(primeTestWithCancel(i, cancelId))
-				numberOfPrimes++;
+			int result = primeTestCoreWithCancel(i, cancelId, work, false);
+			if (result < 0) return -1;
+			if (result > 0) numberOfPrimes++;
+			if (i == n) break;
 		}
 		return numberOfPrimes;
 	}
@@ -1735,7 +1761,8 @@ public final class NumberTheory {
 	public static double primeCountWithCancel(double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		return primeCountWithCancel((long)n, cancelId);
+		long result = primeCountCoreWithCancel((long)n, cancelId);
+		return result < 0 ? Double.NaN : result;
 	}
 	private static final class DecimalProduct {
 		private static final int BLOCK_SIZE = 32;
@@ -3415,7 +3442,15 @@ public final class NumberTheory {
 					}
 		long n = number;
 		List<Long> factorsList = new ArrayList<>();
+		EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
+				? EvaluationContext.numericalWork() : null;
+		long nextWorkCheck = 2;
 		for (long i = 2; i <= n / i; i++) {
+			if (work != null && i == nextWorkCheck) {
+				int block = work.reserveNumericalWorkBlock((int)Math.min(NUMBER_THEORY_WORK_BLOCK, (long)Math.sqrt(n) - i + 1));
+				if (block == 0) return longZeroArray;
+				nextWorkCheck += block;
+			}
 			while (n % i == 0) {
 				factorsList.add(i);
 				n /= i;
@@ -3491,7 +3526,16 @@ public final class NumberTheory {
 					}
 		double n = number;
 		List<Double> factorsList = new ArrayList<>();
+		EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
+				? EvaluationContext.numericalWork() : null;
+		double nextWorkCheck = 2.0;
 		for (double i = 2.0; i <= MathFunctions.floor(n / i); MathFunctions.floor(i++)) {
+			if (i == 9007199254740992.0) return doubleZeroArray;
+			if (work != null && i == nextWorkCheck) {
+				int block = work.reserveNumericalWorkBlock((int)Math.min(NUMBER_THEORY_WORK_BLOCK, Math.floor(Math.sqrt(n)) - i + 1));
+				if (block == 0) return doubleZeroArray;
+				nextWorkCheck += block;
+			}
 			while (n % i == 0) {
 				factorsList.add(i);
 				n = MathFunctions.floor(n / i);

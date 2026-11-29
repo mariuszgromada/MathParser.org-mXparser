@@ -456,6 +456,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = "Recursion calls counter exceeded maximum calls allowed.";
         internal const String DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = "Maximum evaluation depth exceeded.";
         internal const String DEFAULT_EVALUATION_STACK_OVERFLOW = "The stack was exhausted during evaluation.";
+        internal const String DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED = "The evaluation work limit has been exceeded.";
         internal const String DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = "The derivative order exceeds the allowed maximum.";
         internal const String DEFAULT_RECURSION_CALLS_COUNTER = "Recursion calls counter";
         internal const String DEFAULT_STARTING_CALCULATION_LOOP = "Starting calculation loop.";
@@ -1166,6 +1167,7 @@ namespace org.mariuszgromada.math.mxparser {
         public String RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
         public String EVALUATION_DEPTH_LIMIT_EXCEEDED = DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED;
         public String EVALUATION_STACK_OVERFLOW = DEFAULT_EVALUATION_STACK_OVERFLOW;
+        public String EVALUATION_WORK_LIMIT_EXCEEDED = DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED;
         internal String DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
         /// <summary>Default String = "Recursion calls counter"</summary>
         public String RECURSION_CALLS_COUNTER = DEFAULT_RECURSION_CALLS_COUNTER;
@@ -2274,6 +2276,7 @@ namespace org.mariuszgromada.math.mxparser {
             printCurrentVsDefault("RECURSION_CALLS_COUNTER_EXCEEDED", stringResources.RECURSION_CALLS_COUNTER_EXCEEDED, DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED, printDefault);
             printCurrentVsDefault("EVALUATION_DEPTH_LIMIT_EXCEEDED", stringResources.EVALUATION_DEPTH_LIMIT_EXCEEDED, DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED, printDefault);
             printCurrentVsDefault("EVALUATION_STACK_OVERFLOW", stringResources.EVALUATION_STACK_OVERFLOW, DEFAULT_EVALUATION_STACK_OVERFLOW, printDefault);
+            printCurrentVsDefault("EVALUATION_WORK_LIMIT_EXCEEDED", stringResources.EVALUATION_WORK_LIMIT_EXCEEDED, DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED, printDefault);
             printCurrentVsDefault("DERIVATIVE_ORDER_LIMIT_EXCEEDED", stringResources.DERIVATIVE_ORDER_LIMIT_EXCEEDED, DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED, printDefault);
             printCurrentVsDefault("RECURSION_CALLS_COUNTER", stringResources.RECURSION_CALLS_COUNTER, DEFAULT_RECURSION_CALLS_COUNTER, printDefault);
             printCurrentVsDefault("STARTING_CALCULATION_LOOP", stringResources.STARTING_CALCULATION_LOOP, DEFAULT_STARTING_CALCULATION_LOOP, printDefault);

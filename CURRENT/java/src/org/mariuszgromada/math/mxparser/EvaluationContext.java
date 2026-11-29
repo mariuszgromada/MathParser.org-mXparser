@@ -240,9 +240,11 @@ public final class EvaluationContext {
 
 	private int maximumDepth;
 	private int depth;
+	private long remainingWork;
+	private int expressionWork;
 	private boolean active;
-	private boolean stopped;
-	private boolean stackOverflow;
+	private enum StopReason { DEPTH, STACK_OVERFLOW, WORK }
+	private StopReason stopReason;
 	private long operationNumber;
 	private int hostEntryDepth = -1;
 
@@ -271,18 +273,24 @@ public final class EvaluationContext {
 		active = true;
 		operationNumber++;
 		maximumDepth = mXparser.MAX_EVALUATION_DEPTH;
+		configureWork();
+		stopReason = null;
 		return true;
 	}
 
+	private void configureWork() {
+		remainingWork = mXparser.MAX_EVALUATION_WORK;
+		expressionWork = remainingWork == 0 ? 0 : 1;
+	}
+
 	void endOperation() {
-		stopped = false;
-		stackOverflow = false;
 		active = false;
 	}
 
 	void enterExpression() {
-		if (stopped || depth >= maximumDepth) {
-			stopped = true;
+		if (stopReason != null || depth >= maximumDepth || (remainingWork -= expressionWork) < 0) {
+			if (stopReason == null)
+				stopReason = depth >= maximumDepth ? StopReason.DEPTH : StopReason.WORK;
 			throw STOP;
 		}
 		depth++;
@@ -293,7 +301,59 @@ public final class EvaluationContext {
 	}
 
 	void checkStopped() {
-		if (stopped) throw STOP;
+		if (stopReason != null) throw STOP;
+	}
+
+	/** Internal accounting for work performed before or between expression evaluations. */
+	public void consumeWork(long work) {
+		if (!tryConsumeNumericalWork(work)) {
+			if (stopReason == null) stopReason = StopReason.WORK;
+			throw STOP;
+		}
+	}
+
+	/** Internal accounting used by a loop that maintains its own standalone allowance when needed. */
+	public boolean tryConsumeNumericalWork(long work) {
+		if (expressionWork == 0) return true;
+		if (work > remainingWork) {
+			if (active) {
+				if (stopReason == null) stopReason = StopReason.WORK;
+				if (!isHostEntry()) throw STOP;
+			}
+			return false;
+		}
+		remainingWork -= work;
+		return true;
+	}
+
+	/** Internal allowance for the next block when a loop can finish early. */
+	public int reserveNumericalWorkBlock(int preferred) {
+		if (expressionWork == 0) return preferred;
+		if (remainingWork <= 0) return tryConsumeNumericalWork(1) ? 1 : 0;
+		int block = (int)Math.min(preferred, remainingWork);
+		remainingWork -= block;
+		return block;
+	}
+
+	/** Internal access once before a variable-length numerical loop. */
+	public static EvaluationContext numericalWork() {
+		return numericalWork(true);
+	}
+
+	/** Internal access for numerical APIs whose standalone result has no failure value. */
+	public static EvaluationContext numericalWork(boolean allowStandalone) {
+		EvaluationContext context = activeContext();
+		if (context != null || !allowStandalone) return context;
+		context = new EvaluationContext();
+		context.configureWork();
+		return context;
+	}
+
+	/** Internal upper bound for a loop that counts buffered values before allocation. */
+	public int limitWorkSize(int size) {
+		checkStopped();
+		if (expressionWork == 0 || remainingWork >= size) return size;
+		return (int) remainingWork;
 	}
 
 	boolean isHostEntry() {
@@ -316,8 +376,7 @@ public final class EvaluationContext {
 	}
 
 	void stopAfterStackOverflow() {
-		if (!stopped) stackOverflow = true;
-		stopped = true;
+		if (stopReason == null) stopReason = StopReason.STACK_OVERFLOW;
 		throw STOP;
 	}
 
@@ -327,7 +386,11 @@ public final class EvaluationContext {
 
 	void reportStop(Expression expression) {
 		StringResources resources = StringModel.STRING_RESOURCES;
-		String reason = stackOverflow
+		if (stopReason == StopReason.WORK) {
+			expression.registerErrorWhileCalculate(resources.EVALUATION_WORK_LIMIT_EXCEEDED);
+			return;
+		}
+		String reason = stopReason == StopReason.STACK_OVERFLOW
 				? resources.EVALUATION_STACK_OVERFLOW
 				: resources.EVALUATION_DEPTH_LIMIT_EXCEEDED;
 		expression.registerErrorWhileCalculate(resources.ERROR_WHILE_EXECUTING_THE_CALCULATE
@@ -337,9 +400,22 @@ public final class EvaluationContext {
 
 	/** Internal bridge for numerical methods in the mathcollection package. */
 	public static boolean hasActiveOperation() {
+		EvaluationContext context = activeContext();
+		return context != null && !context.isHostEntry();
+	}
+
+	private static EvaluationContext activeContext() {
 		WeakReference<EvaluationContext> reference = threadContext.get();
 		EvaluationContext context = reference == null ? null : reference.get();
-		return context != null && context.active && !context.isHostEntry();
+		return context != null && context.active ? context : null;
+	}
+
+	/** Internal accounting for numerical functions that can also be called without an expression. */
+	public static boolean consumeNumericalWork(long work) {
+		EvaluationContext context = activeContext();
+		if (context != null) return context.tryConsumeNumericalWork(work);
+		int limit = mXparser.MAX_EVALUATION_WORK;
+		return limit == 0 || work <= limit;
 	}
 
 	/** Internal bridge for numerical methods in the mathcollection package. */
@@ -356,7 +432,7 @@ public final class EvaluationContext {
 			return result;
 		} catch (Stop stop) {
 			if (!owner && !hostEntry) throw stop;
-			context.reportStop(expression);
+			if (expression != null) context.reportStop(expression);
 			return Double.NaN;
 		} finally {
 			context.hostEntryDepth = previousHostEntryDepth;

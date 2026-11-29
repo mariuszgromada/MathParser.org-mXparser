@@ -228,9 +228,11 @@ namespace org.mariuszgromada.math.mxparser {
 
 		private int maximumDepth;
 		private int depth;
+		private long remainingWork;
+		private int expressionWork;
 		private bool active;
-		private bool stopped;
-		private bool stackOverflow;
+		private enum StopReason { NONE, DEPTH, STACK_OVERFLOW, WORK }
+		private StopReason stopReason;
 		private long operationNumber;
 		private int hostEntryDepth = -1;
 
@@ -256,18 +258,24 @@ namespace org.mariuszgromada.math.mxparser {
 			active = true;
 			operationNumber++;
 			maximumDepth = mXparser.MAX_EVALUATION_DEPTH;
+			configureWork();
+			stopReason = StopReason.NONE;
 			return true;
 		}
 
+		private void configureWork() {
+			remainingWork = mXparser.MAX_EVALUATION_WORK;
+			expressionWork = remainingWork == 0 ? 0 : 1;
+		}
+
 		internal void endOperation() {
-			stopped = false;
-			stackOverflow = false;
 			active = false;
 		}
 
 		internal void enterExpression() {
-			if (stopped || depth >= maximumDepth) {
-				stopped = true;
+			if (stopReason != StopReason.NONE || depth >= maximumDepth || (remainingWork -= expressionWork) < 0) {
+				if (stopReason == StopReason.NONE)
+					stopReason = depth >= maximumDepth ? StopReason.DEPTH : StopReason.WORK;
 				throw new Stop();
 			}
 			depth++;
@@ -278,11 +286,57 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		internal bool isStopped() {
-			return stopped;
+			return stopReason != StopReason.NONE;
 		}
 
 		internal void checkStopped() {
-			if (stopped) throw new Stop();
+			if (stopReason != StopReason.NONE) throw new Stop();
+		}
+
+		internal void consumeWork(long work) {
+			if (!tryConsumeNumericalWork(work)) {
+				if (stopReason == StopReason.NONE) stopReason = StopReason.WORK;
+				throw new Stop();
+			}
+		}
+
+		internal bool tryConsumeNumericalWork(long work) {
+			if (expressionWork == 0) return true;
+			if (work > remainingWork) {
+				if (active) {
+					if (stopReason == StopReason.NONE) stopReason = StopReason.WORK;
+					if (!isHostEntry()) throw new Stop();
+				}
+				return false;
+			}
+			remainingWork -= work;
+			return true;
+		}
+
+		internal int reserveNumericalWorkBlock(int preferred) {
+			if (expressionWork == 0) return preferred;
+			if (remainingWork <= 0) return tryConsumeNumericalWork(1) ? 1 : 0;
+			int block = (int)Math.Min(preferred, remainingWork);
+			remainingWork -= block;
+			return block;
+		}
+
+		internal static EvaluationContext numericalWork() {
+			return numericalWork(true);
+		}
+
+		internal static EvaluationContext numericalWork(bool allowStandalone) {
+			EvaluationContext context = activeContext();
+			if (context != null || !allowStandalone) return context;
+			context = new EvaluationContext();
+			context.configureWork();
+			return context;
+		}
+
+		internal int limitWorkSize(int size) {
+			checkStopped();
+			if (expressionWork == 0 || remainingWork >= size) return size;
+			return (int)remainingWork;
 		}
 
 		internal bool isHostEntry() {
@@ -305,8 +359,7 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		internal void stopAfterStackOverflow() {
-			if (!stopped) stackOverflow = true;
-			stopped = true;
+			if (stopReason == StopReason.NONE) stopReason = StopReason.STACK_OVERFLOW;
 			throw new Stop();
 		}
 
@@ -316,7 +369,11 @@ namespace org.mariuszgromada.math.mxparser {
 
 		internal void reportStop(Expression expression) {
 			StringResources resources = StringModel.STRING_RESOURCES;
-			String reason = stackOverflow
+			if (stopReason == StopReason.WORK) {
+				expression.registerErrorWhileCalculate(resources.EVALUATION_WORK_LIMIT_EXCEEDED);
+				return;
+			}
+			String reason = stopReason == StopReason.STACK_OVERFLOW
 					? resources.EVALUATION_STACK_OVERFLOW
 					: resources.EVALUATION_DEPTH_LIMIT_EXCEEDED;
 			expression.registerErrorWhileCalculate(resources.ERROR_WHILE_EXECUTING_THE_CALCULATE
@@ -325,9 +382,21 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		internal static bool hasActiveOperation() {
+			EvaluationContext context = activeContext();
+			return context != null && !context.isHostEntry();
+		}
+
+		private static EvaluationContext activeContext() {
 			WeakReference reference = threadContext;
 			EvaluationContext context = reference == null ? null : (EvaluationContext)reference.Target;
-			return context != null && context.active && !context.isHostEntry();
+			return context != null && context.active ? context : null;
+		}
+
+		internal static bool consumeNumericalWork(long work) {
+			EvaluationContext context = activeContext();
+			if (context != null) return context.tryConsumeNumericalWork(work);
+			int limit = mXparser.MAX_EVALUATION_WORK;
+			return limit == 0 || work <= limit;
 		}
 
 		internal static double calculateNumerical(Expression expression, Func<double> calculation) {
@@ -342,7 +411,7 @@ namespace org.mariuszgromada.math.mxparser {
 				context.checkStopped();
 				return result;
 			} catch (Stop) when (owner || hostEntry) {
-				context.reportStop(expression);
+				if (expression != null) context.reportStop(expression);
 				return Double.NaN;
 			} finally {
 				context.hostEntryDepth = previousHostEntryDepth;

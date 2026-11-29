@@ -340,6 +340,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr StringResources::DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_EVALUATION_STACK_OVERFLOW = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_RECURSION_CALLS_COUNTER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_STARTING_CALCULATION_LOOP = nullptr;
@@ -965,6 +966,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Recursion calls counter exceeded maximum calls allowed."));
 		DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = S(UTF("Maximum evaluation depth exceeded."));
 		DEFAULT_EVALUATION_STACK_OVERFLOW = S(UTF("The stack was exhausted during evaluation."));
+		DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED = S(UTF("The evaluation work limit has been exceeded."));
 		DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("The derivative order exceeds the allowed maximum."));
 		DEFAULT_RECURSION_CALLS_COUNTER = S(UTF("Recursion calls counter"));
 		DEFAULT_STARTING_CALCULATION_LOOP = S(UTF("Starting calculation loop."));
@@ -2013,6 +2015,7 @@ namespace org::mariuszgromada::math::mxparser {
 		RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
 		EVALUATION_DEPTH_LIMIT_EXCEEDED = DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED;
 		EVALUATION_STACK_OVERFLOW = DEFAULT_EVALUATION_STACK_OVERFLOW;
+		EVALUATION_WORK_LIMIT_EXCEEDED = DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED;
 		DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
 		/**
 		 * \brief Default = "Recursion calls counter"
@@ -4036,6 +4039,7 @@ namespace org::mariuszgromada::math::mxparser {
 		printCurrentVsDefault(UTF("RECURSION_CALLS_COUNTER_EXCEEDED"), stringResources.RECURSION_CALLS_COUNTER_EXCEEDED, DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("EVALUATION_DEPTH_LIMIT_EXCEEDED"), stringResources.EVALUATION_DEPTH_LIMIT_EXCEEDED, DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("EVALUATION_STACK_OVERFLOW"), stringResources.EVALUATION_STACK_OVERFLOW, DEFAULT_EVALUATION_STACK_OVERFLOW, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("EVALUATION_WORK_LIMIT_EXCEEDED"), stringResources.EVALUATION_WORK_LIMIT_EXCEEDED, DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("DERIVATIVE_ORDER_LIMIT_EXCEEDED"), stringResources.DERIVATIVE_ORDER_LIMIT_EXCEEDED, DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("RECURSION_CALLS_COUNTER"), stringResources.RECURSION_CALLS_COUNTER, DEFAULT_RECURSION_CALLS_COUNTER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("STARTING_CALCULATION_LOOP"), stringResources.STARTING_CALCULATION_LOOP, DEFAULT_STARTING_CALCULATION_LOOP, printDefault, printAsSrc);

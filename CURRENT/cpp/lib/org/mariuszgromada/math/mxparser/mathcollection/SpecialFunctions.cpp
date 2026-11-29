@@ -222,6 +222,7 @@
 #include "org/mariuszgromada/math/mxparser/mathcollection/BinaryRelations.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/Coefficients.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/Evaluate.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/MathConstants.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.hpp"
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
@@ -683,8 +684,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (x >= 172.0 && MathFunctions::isInteger(x))
 			(void)native_numeric_detail::checkedNativeLong(Math::round(x), "SpecialFunctions.logGamma");
 		if (x < 172.0 && MathFunctions::isInteger(x)) {
-			if (x >= 0)
-				return Math::log(Math::abs(gammaIntWithCancel(native_numeric_detail::checkedNativeLong(Math::round(x), "SpecialFunctions.logGamma"), cancelId)));
+			if (x >= 0) {
+				int n = CAST_INT(native_numeric_detail::checkedNativeLong(Math::round(x), "SpecialFunctions.logGamma"));
+				// The fixed range already bounds the factorial used by logGamma.
+				double gamma = n >= 11 ? MathFunctions::factorialCoreWithCancel(n - 1, cancelId) : gammaIntWithCancel(n, cancelId);
+				return Math::log(Math::abs(gamma));
+			}
 			else
 				return Math::log(Math::abs(gammaIntWithCancel(-native_numeric_detail::checkedNativeLong(Math::round(-x), "SpecialFunctions.gamma integer argument"), cancelId)));
 		}
@@ -774,7 +779,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			if (sNext == s) return Double::NaN;
 			if (MathFunctions::isInteger(s))
 				return 1.0 - incompleteGammaUpperNegativeIntegerWithCancel(s, x, cancelId) / gammaWithCancel(s, cancelId);
-			return regularizedGammaLowerPWithCancel(sNext, x, cancelId) + (Math::pow(x, s) * Math::exp(-x)) / (s * gammaWithCancel(s, cancelId));
+			return regularizedGammaNegativeShapeWithCancel(s, x, cancelId, true);
 		}
 
 		const double epsilon = 0.000000000000001;
@@ -790,7 +795,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			double r2 = s;
 			double c2 = 1;
 			double ans2 = 1;
+			std::optional<EvaluationContext> standalone;
+			EvaluationContext* work = nullptr;
+			int workInBlock = 0;
 			do {
+				if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+					if (work == nullptr) work = EvaluationContext::numericalWork(standalone);
+					if (!work->tryConsumeNumericalWork(workInBlock)) return Double::NaN;
+					workInBlock = 0;
+				}
 				r2 = r2 + 1;
 				c2 = c2 * x / r2;
 				ans2 += c2;
@@ -809,9 +823,17 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		double ans = p2 / q2;
 
 		double error;
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext* work = nullptr;
+		int workInBlock = 0;
 
 		do {
 			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+				if (work == nullptr) work = EvaluationContext::numericalWork(standalone);
+				if (!work->tryConsumeNumericalWork(workInBlock)) return Double::NaN;
+				workInBlock = 0;
+			}
 			c++;
 			y += 1;
 			z += 2;
@@ -938,7 +960,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			if (sNext == s) return Double::NaN;
 			if (MathFunctions::isInteger(s))
 				return incompleteGammaUpperNegativeIntegerWithCancel(s, x, cancelId) / gammaWithCancel(s, cancelId);
-			return regularizedGammaUpperQWithCancel(sNext, x, cancelId) - (Math::pow(x, s) * Math::exp(-x)) / (s * gammaWithCancel(s, cancelId));
+			return regularizedGammaNegativeShapeWithCancel(s, x, cancelId, false);
 		}
 
 		double ax = s * Math::log(x) - x - logGammaWithCancel(s, cancelId);
@@ -959,8 +981,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		double pkm1 = x + 1;
 		double qkm1 = z * x;
 		double ans = pkm1 / qkm1;
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext* work = nullptr;
+		int workInBlock = 0;
 		do {
 			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+				if (work == nullptr) work = EvaluationContext::numericalWork(standalone);
+				if (!work->tryConsumeNumericalWork(workInBlock)) return Double::NaN;
+				workInBlock = 0;
+			}
 			c = c + 1;
 			y = y + 1;
 			z = z + 2;
@@ -988,6 +1018,24 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			}
 		} while (t > igammaepsilon);
 		return ans * ax;
+	}
+
+	double SpecialFunctions::regularizedGammaNegativeShapeWithCancel(double s, double x, int cancelId, bool lower) {
+		Long shifts = CAST_LONG(Math::ceil(-s));
+		// The unshifted formulas also handle a shape within the tolerance of zero.
+		if (MathFunctions::almostEqual(s + CAST_DOUBLE(shifts - 1), 0)) shifts--;
+		if (shifts > 16 && !EvaluationContext::consumeNumericalWork(shifts)) return Double::NaN;
+		double base = s + CAST_DOUBLE(shifts);
+		double result = lower
+				? regularizedGammaLowerPWithCancel(base, x, cancelId)
+				: regularizedGammaUpperQWithCancel(base, x, cancelId);
+		for (Long shift = shifts - 1; shift >= 0; shift--) {
+			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			double shape = s + CAST_DOUBLE(shift);
+			double term = (Math::pow(x, shape) * Math::exp(-x)) / (shape * gammaWithCancel(shape, cancelId));
+			result = lower ? result + term : result - term;
+		}
+		return result;
 	}
 
 	API_VISIBLE double SpecialFunctions::incompleteGammaUpper(double s, double x) {
@@ -1144,6 +1192,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		Long aInt = 0, bInt = 0;
 		if (aIsInt) aInt = native_numeric_detail::checkedNativeLong(MathFunctions::integerPart(a), "SpecialFunctions.incompleteBeta");
 		if (bIsInt) bInt = native_numeric_detail::checkedNativeLong(MathFunctions::integerPart(b), "SpecialFunctions.incompleteBeta");
+		if (aEq0 && bIsInt && bInt > 16 && !EvaluationContext::hasActiveOperation())
+			return EvaluationContext::calculateNumerical(nullptr, [&] { return incompleteBetaWithCancel(a, b, x, cancelId); });
 
 		Long n;
 		if (aEq0 && bEq0) return Math::log(x / (1 - x));
@@ -1152,6 +1202,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			if (n >= 1) {
 				if (n == 1) return Math::log(x);
 				if (n == 2) return Math::log(x) + x;
+				if (n > 16 && !EvaluationContext::consumeNumericalWork(n - 1)) return Double::NaN;
 				double v = Math::log(x);
 				for (Long i = 1; i <= n - 1; i++)
 					v -= MathFunctions::binomCoeffWithCancel(CAST_DOUBLE(n) - 1, i, cancelId) * Math::pow(-1, i) * (Math::pow(x, i) / CAST_DOUBLE(i));
@@ -1171,6 +1222,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			if (n >= 1) {
 				if (n == 1) return -Math::log(1 - x);
 				if (n == 2) return -Math::log(1 - x) - x;
+				if (n > 16 && !EvaluationContext::consumeNumericalWork(n - 1)) return Double::NaN;
 				double v = -Math::log(1 - x);
 				for (Long i = 1; i <= n - 1; i++)
 					v -= Math::pow(x, i) / CAST_DOUBLE(i);
@@ -1249,8 +1301,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		d = 1.0 / d;
 		double h = d;
 
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext* work = nullptr;
+		int workInBlock = 0;
 		for (int m = 1, m2 = 2; m <= 50000; m++, m2 += 2) {
 			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+				if (work == nullptr) work = EvaluationContext::numericalWork(standalone);
+				if (!work->tryConsumeNumericalWork(workInBlock)) return Double::NaN;
+				workInBlock = 0;
+			}
 			double aa = m * (b - m) * x / ((qam + m2) * (a + m2));
 			d = 1.0 + (aa * d);
 
@@ -1509,12 +1569,24 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (Double::isNaN(precision)) return Double::NaN;
 		if (maxIterations < 1) return Double::NaN;
 		if (precision < 0) return Double::NaN;
+		if (maxIterations > 16 && !EvaluationContext::hasActiveOperation())
+			return EvaluationContext::calculateNumerical(nullptr,
+					[&] { return hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, cancelId); });
+		EvaluationContext* work = maxIterations > 16 ? &EvaluationContext::current() : nullptr;
+		double nextWorkCheck = 0;
 		double y, yp, n;
 		bool done;
 		y = 0;
 		done = false;
 		for (n = 0; n < maxIterations && !done; n = n + 1) {
 			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			if (n == 9007199254740992.0) return Double::NaN;
+			if (work != nullptr && n == nextWorkCheck) {
+				int block = work->reserveNumericalWorkBlock(CAST_INT(Math::min(
+						CAST_DOUBLE(SPECIAL_FUNCTION_WORK_BLOCK), Math::ceil(maxIterations - n))));
+				if (block == 0) return Double::NaN;
+				nextWorkCheck += block;
+			}
 			yp = MathFunctions::factorialRisingWithCancel(a, n, cancelId) * MathFunctions::factorialRisingWithCancel(b, n, cancelId) /
 			     MathFunctions::factorialRisingWithCancel(c, n, cancelId) * Math::pow(z, n) / MathFunctions::factorialWithCancel(n, cancelId);
 			if (Math::abs(yp) < precision)

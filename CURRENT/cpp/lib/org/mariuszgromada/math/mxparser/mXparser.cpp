@@ -341,6 +341,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE bool mXparser::almostIntRounding = true;
 	API_VISIBLE int mXparser::MAX_RECURSION_CALLS = DEFAULT_MAX_RECURSION_CALLS;
 	API_VISIBLE std::atomic<int> mXparser::MAX_EVALUATION_DEPTH{DEFAULT_MAX_EVALUATION_DEPTH};
+	API_VISIBLE std::atomic<int> mXparser::MAX_EVALUATION_WORK{DEFAULT_MAX_EVALUATION_WORK};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_NESTING_DEPTH{DEFAULT_MAX_SYNTAX_NESTING_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
@@ -698,6 +699,16 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int mXparser::getMaxAllowedEvaluationDepth() {
 		return MAX_EVALUATION_DEPTH.load(std::memory_order_relaxed);
 	}
+	API_VISIBLE void mXparser::setMaxAllowedEvaluationWork(int maxAllowedEvaluationWork) {
+		if (maxAllowedEvaluationWork < 0) return;
+		MAX_EVALUATION_WORK.store(maxAllowedEvaluationWork, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedEvaluationWork() {
+		MAX_EVALUATION_WORK.store(DEFAULT_MAX_EVALUATION_WORK, std::memory_order_relaxed);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedEvaluationWork() {
+		return MAX_EVALUATION_WORK.load(std::memory_order_relaxed);
+	}
 	API_VISIBLE void mXparser::setMaxAllowedSyntaxNestingDepth(int maxAllowedSyntaxNestingDepth) {
 		std::lock_guard<std::mutex> lock(syntaxOptionsLock);
 		if (maxAllowedSyntaxNestingDepth < 1 || maxAllowedSyntaxNestingDepth > DEFAULT_MAX_SYNTAX_NESTING_DEPTH
@@ -977,6 +988,7 @@ namespace org::mariuszgromada::math::mxparser {
 		enableAlmostIntRounding();
 		setDefaultMaxAllowedRecursionDepth();
 		setDefaultMaxAllowedEvaluationDepth();
+		setDefaultMaxAllowedEvaluationWork();
 		setDefaultMaxAllowedFunctionValuesSamples();
 		setDefaultMaxAllowedAutomaticBaseValues();
 		setDefaultMaxAllowedErrorMessageLength();

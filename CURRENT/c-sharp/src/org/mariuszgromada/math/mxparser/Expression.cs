@@ -4892,7 +4892,8 @@ namespace org.mariuszgromada.math.mxparser {
 				calcStepsRegister.errorMessage = errorMessage;
 			}
 		}
-		private int calculateFirstAndFullyCompile(CalcStepsRegister calcStepsRegister, String stepDescription) {
+		private int calculateFirstAndFullyCompile(CalcStepsRegister calcStepsRegister, String stepDescription,
+		                                         EvaluationContext context) {
 			/*
 			 * position for particular tokens types
 			 */
@@ -4942,6 +4943,7 @@ namespace org.mariuszgromada.math.mxparser {
 				}
 
 				tokensNumber = tokensList.Count;
+				context.consumeWork(tokensNumber);
 				bool canReuseLevelRange = reuseLevelRange && !verboseMode;
 				firstPos = -1;
 				maxPartLevel = -1;
@@ -5307,8 +5309,10 @@ namespace org.mariuszgromada.math.mxparser {
 			return -1;
 		}
 
-		private int applySequenceFromCompilation(CalcStepsRegister calcStepsRegister, String stepDescription) {
+		private int applySequenceFromCompilation(CalcStepsRegister calcStepsRegister, String stepDescription,
+		                                         EvaluationContext context) {
 			List<CompiledElement> plan = initialCompilationDetails.compiledElements;
+			context.consumeWork(plan.Count);
 			if (tokensList.Count >= 64 && calcStepsRegister == null && !verboseMode && !internalClone
 					&& activeCalculations == 1) {
 				int firstArithmetic = plan.Count - tokensList.Count / 2;
@@ -5515,9 +5519,9 @@ namespace org.mariuszgromada.math.mxparser {
 
 			int stepsRegisteredCounter;
             if (isFullyCompiled) {
-				stepsRegisteredCounter = applySequenceFromCompilation(calcStepsRegister, stepDescription);
+				stepsRegisteredCounter = applySequenceFromCompilation(calcStepsRegister, stepDescription, context);
 			} else {
-				stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription);
+				stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription, context);
 			}
 			if (stepsRegisteredCounter < 0) {
 				if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)

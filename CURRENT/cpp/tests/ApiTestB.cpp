@@ -12394,3 +12394,194 @@ TEST_CASE("testApi0537", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+namespace {
+    class BudgetCallbackProbe final : public FunctionExtension {
+    public:
+        bool receivedNaN = false;
+
+        int getParametersNumber() override { return 1; }
+        StringPtr getParameterName(int index) override { return S(UTF("x")); }
+        void setParameterValue(int index, double value) override {}
+        double calculate() override {
+            receivedNaN = Double::isNaN(MathFunctions::harmonicNumber(40));
+            return 17;
+        }
+        FunctionExtensionPtr clone() override { return std::make_shared<BudgetCallbackProbe>(); }
+    };
+}
+
+TEST_CASE("testApi0538", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Evaluation work is shared and restored per operation";
+    TestCommonTools::consolePrintTestApiStart(538, testDescr);
+    int defaultWork = mXparser::getMaxAllowedEvaluationWork();
+    StringPtr exhausted = StringModel::getStringResources()->EVALUATION_WORK_LIMIT_EXCEEDED;
+    ExpressionPtr expression = new_Expression(UTF("2+3"));
+    ExpressionPtr nested = new_Expression(UTF("sum(i,1,3,sum(j,1,3,i+j))"));
+    ArgumentPtr index = new_Argument(UTF("i"), 0.0);
+    ExpressionPtr sample = new_Expression(UTF("i"), index);
+    RecursiveArgumentPtr recursive = new_RecursiveArgument(UTF("r(n)=n+1"));
+    ExpressionPtr recursiveExpression = new_Expression(UTF("r(42)"), recursive);
+    auto probe = std::make_shared<BudgetCallbackProbe>();
+    const FunctionExtensionPtr extension = probe;
+    ExpressionPtr fromCallback = new_Expression(UTF("budgetProbe(1)"), new_Function(UTF("budgetProbe"), extension));
+    bool testResult = defaultWork > 0;
+
+    mXparser::setMaxAllowedEvaluationWork(3);
+    testResult &= Double::isNaN(expression->calculate()) && StringUtils::contains(expression->getErrorMessage(), exhausted);
+    mXparser::setMaxAllowedEvaluationWork(4);
+    testResult &= expression->calculate() == 5;
+    mXparser::setMaxAllowedEvaluationWork(2);
+    mXparser::setMaxAllowedEvaluationWork(-1);
+    testResult &= mXparser::getMaxAllowedEvaluationWork() == 2 && expression->calculate() == 5;
+    mXparser::setMaxAllowedEvaluationWork(1);
+    testResult &= Double::isNaN(expression->calculate()) && StringUtils::contains(expression->getErrorMessage(), exhausted);
+    mXparser::setMaxAllowedEvaluationWork(8);
+    testResult &= Double::isNaN(nested->calculate()) && StringUtils::contains(nested->getErrorMessage(), exhausted);
+    mXparser::setMaxAllowedEvaluationWork(3);
+    testResult &= MathFunctions::getFunctionValues(sample, index, 1, 3, 1) == nullptr
+            && StringUtils::contains(sample->getErrorMessage(), exhausted);
+    mXparser::setMaxAllowedEvaluationWork(32);
+    testResult &= Double::isNaN(recursive->getArgumentValue(42));
+    testResult &= Double::isNaN(recursiveExpression->calculate()) && StringUtils::contains(recursiveExpression->getErrorMessage(), exhausted);
+    testResult &= Double::isNaN(fromCallback->calculate()) && StringUtils::contains(fromCallback->getErrorMessage(), exhausted)
+            && probe->receivedNaN;
+
+    mXparser::setMaxAllowedEvaluationWork(0);
+    testResult &= expression->calculate() == 5 && !StringUtils::contains(expression->getErrorMessage(), exhausted);
+    testResult &= nested->calculate() == 36;
+    ArrayPtr<double> values = MathFunctions::getFunctionValues(sample, index, 1, 3, 1);
+    testResult &= values != nullptr && values->length == 3 && (*values)(0) == 1 && (*values)(1) == 2 && (*values)(2) == 3;
+    testResult &= recursive->getArgumentValue(42) == 43;
+    testResult &= !mXparser::isCurrentCalculationCancelled();
+    mXparser::setDefaultMaxAllowedEvaluationWork();
+    testResult &= mXparser::getMaxAllowedEvaluationWork() == defaultWork;
+    mXparser::setMaxAllowedEvaluationWork(1);
+    mXparser::setDefaultOptions();
+    testResult &= mXparser::getMaxAllowedEvaluationWork() == defaultWork;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0539", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Combinatorial values preserve depth, work and cancellation boundaries";
+    TestCommonTools::consolePrintTestApiStart(539, testDescr);
+    bool testResult = MathFunctions::eulerNumber(6, 3) == 302
+            && MathFunctions::Stirling1Number(6, 3) == 225 && MathFunctions::Stirling2Number(6, 3) == 90;
+
+    mXparser::setMaxAllowedRecursionDepth(6);
+    testResult &= Double::isNaN(MathFunctions::eulerNumber(6, 3));
+    testResult &= Double::isNaN(MathFunctions::Stirling1Number(6, 3));
+    testResult &= Double::isNaN(MathFunctions::Stirling2Number(6, 3));
+    mXparser::setMaxAllowedRecursionDepth(7);
+    testResult &= MathFunctions::eulerNumber(6, 3) == 302;
+    mXparser::setMaxAllowedEvaluationWork(19);
+    testResult &= Double::isNaN(MathFunctions::Stirling1Number(6, 3));
+    testResult &= Double::isNaN(MathFunctions::Stirling2Number(6, 3));
+    mXparser::setMaxAllowedEvaluationWork(20);
+    testResult &= MathFunctions::Stirling1Number(6, 3) == 225 && MathFunctions::Stirling2Number(6, 3) == 90;
+    mXparser::setMaxAllowedEvaluationWork(22);
+    testResult &= Double::isNaN(MathFunctions::eulerNumber(6, 3));
+    mXparser::setMaxAllowedEvaluationWork(23);
+    testResult &= MathFunctions::eulerNumber(6, 3) == 302;
+    mXparser::cancelCurrentCalculation();
+    testResult &= Double::isNaN(MathFunctions::eulerNumber(6, 3)) && MathFunctions::eulerNumber(0, 0) == 1;
+    mXparser::resetCancelCurrentCalculationFlag();
+    mXparser::setDefaultOptions();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0540", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Standalone numerical work is bounded before evaluation";
+    TestCommonTools::consolePrintTestApiStart(540, testDescr);
+    double harmonic = MathFunctions::harmonicNumber(40);
+    bool testResult = std::isfinite(harmonic) && MathFunctions::bellNumber(6) == 203;
+    mXparser::setMaxAllowedEvaluationWork(38);
+    testResult &= Double::isNaN(MathFunctions::harmonicNumber(40));
+    mXparser::setMaxAllowedEvaluationWork(39);
+    testResult &= MathFunctions::harmonicNumber(40) == harmonic;
+    mXparser::setMaxAllowedEvaluationWork(20);
+    testResult &= Double::isNaN(MathFunctions::bellNumber(6));
+    testResult &= Double::isNaN(NumberTheory::primeCount(40.0));
+    mXparser::setMaxAllowedEvaluationWork(0);
+    testResult &= MathFunctions::bellNumber(6) == 203;
+    testResult &= NumberTheory::primeCount(40.0) == 12;
+    testResult &= !mXparser::isCurrentCalculationCancelled();
+    {
+        struct RestorePrimesCache {
+            PrimesCachePtr savedPrimesCache = mXparser::primesCache;
+            ~RestorePrimesCache() { mXparser::initPrimesCache(savedPrimesCache); }
+        } restorePrimesCache;
+        mXparser::setNoPrimesCache();
+        mXparser::setMaxAllowedEvaluationWork(1);
+        testResult &= NumberTheory::primeTest(CAST_LONG(65537));
+        testResult &= Double::isNaN(NumberTheory::primeTest(65537.0));
+    }
+    mXparser::setDefaultOptions();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+namespace {
+    class NumericalArgumentFailure final : public ArgumentExtension {
+    public:
+        double getArgumentValue() override { throw 13; }
+        ArgumentExtensionPtr clone() override { return std::make_shared<NumericalArgumentFailure>(); }
+    };
+
+    class RecoverNumericalFailure final : public FunctionExtension {
+    public:
+        int getParametersNumber() override { return 1; }
+        StringPtr getParameterName(int index) override { return S(UTF("x")); }
+        void setParameterValue(int index, double value) override {}
+        double calculate() override {
+            const ArgumentExtensionPtr extension = std::make_shared<NumericalArgumentFailure>();
+            ArgumentPtr argument = new_Argument(UTF("x"), extension);
+            ExpressionPtr expression = new_Expression(UTF("x+1"), argument);
+            try {
+                return Calculus::forwardDifference(expression, argument);
+            } catch (int value) {
+                return value == 13 ? 7 : -1;
+            }
+        }
+        FunctionExtensionPtr clone() override { return std::make_shared<RecoverNumericalFailure>(); }
+    };
+}
+
+TEST_CASE("testApi0541", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "A numerical operation preserves the native callback exception type";
+    TestCommonTools::consolePrintTestApiStart(541, testDescr);
+    const FunctionExtensionPtr extension = std::make_shared<RecoverNumericalFailure>();
+    FunctionPtr function = new_Function(UTF("recovercalc"), extension);
+    ExpressionPtr expression = new_Expression(UTF("recovercalc(1)+1"), function);
+    bool testResult = expression->calculate() == 8 && expression->calculate() == 8;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0542", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Bounded log gamma preserves its result under a small work budget";
+    TestCommonTools::consolePrintTestApiStart(542, testDescr);
+    ExpressionPtr logarithm = new_Expression(UTF("logGamma(84)"));
+    mXparser::setMaxAllowedEvaluationWork(0);
+    double direct = SpecialFunctions::logGamma(84);
+    double evaluated = logarithm->calculate();
+    bool testResult = std::isfinite(direct) && std::isfinite(evaluated);
+
+    mXparser::setMaxAllowedEvaluationWork(32);
+    testResult &= SpecialFunctions::logGamma(84) == direct && logarithm->calculate() == evaluated;
+    testResult &= new_Expression(UTF("logGamma(84)"))->calculate() == evaluated;
+    testResult &= Double::isNaN(MathFunctions::factorial(83)) && Double::isNaN(SpecialFunctions::gamma(84));
+    mXparser::cancelCurrentCalculation();
+    testResult &= Double::isNaN(SpecialFunctions::logGamma(84));
+    mXparser::resetCancelCurrentCalculationFlag();
+    mXparser::setDefaultOptions();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

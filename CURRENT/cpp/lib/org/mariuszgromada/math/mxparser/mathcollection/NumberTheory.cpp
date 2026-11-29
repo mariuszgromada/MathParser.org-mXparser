@@ -978,22 +978,27 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE bool NumberTheory::primeTestWithCancel(Long n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
+		return primeTestCoreWithCancel(n, cancelId, nullptr, false) > 0;
+	}
+
+	int NumberTheory::primeTestCoreWithCancel(Long n, int cancelId, EvaluationContext* work, bool allowStandaloneWorkLimit) {
 		/*
 		 * 2 is a prime :-)
 		 */
-		if (n == 2) return true;
+		if (n == 2) return 1;
 		/*
 		 * Even number is not a prime
 		 */
-		if (n % 2 == 0) return false;
+		if (n % 2 == 0) return 0;
 		/*
 		 * Everything <= 1 is not a prime
 		 */
-		if (n <= 1) return false;
+		if (n <= 1) return 0;
 		/*
 		 * Will be searching for divisors till sqrt(n)
 		 */
 		Long top = CAST_LONG(Math::sqrt(n));
+		std::optional<EvaluationContext> standalone;
 		/*
 		 * Supporting variable indicating odd end of primes cache
 		 */
@@ -1002,43 +1007,59 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * If prime cache exist
 		 */
 		if (mXparser::primesCache != nullptr)
-			if (mXparser::primesCache->cacheStatus == PrimesCache::CACHING_FINISHED) {
-				/*
-				 * If prime cache is ready and number we are querying
-				 * is in cache the cache answer will be returned
-				 */
-				if (n <= mXparser::primesCache->maxNumInCache)
-					return (*mXparser::primesCache->isPrime)(CAST_INT(n));
-				else {
+			if ( mXparser::primesCache->cacheStatus == PrimesCache::CACHING_FINISHED ) {
 					/*
-					 * If number is bigger than maximum stored in cache
-					 * the we are querying each prime in cache
-					 * and checking if it is a divisor of n
+					 * If prime cache is ready and number we are querying
+					 * is in cache the cache answer will be returned
 					 */
-					Long topCache = Math::min(top, CAST_LONG(mXparser::primesCache->maxNumInCache));
-					Long i;
-					for (i = 3; i <= topCache; i += 2) {
-						if ((*mXparser::primesCache->isPrime)(CAST_INT(i)))
-							if (n % i == 0) return false;
-						if (mXparser::isCalculationCancelled(cancelId)) return false;
+					if ( n <= mXparser::primesCache->maxNumInCache )
+						return (*mXparser::primesCache->isPrime)(CAST_INT(n)) ? 1 : 0;
+					else {
+						/*
+						 * If number is bigger than maximum stored in cache
+						 * the we are querying each prime in cache
+						 * and checking if it is a divisor of n
+						 */
+						Long topCache = Math::min(top, CAST_LONG(mXparser::primesCache->maxNumInCache));
+						if (work == nullptr && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
+							work = EvaluationContext::numericalWork(standalone, allowStandaloneWorkLimit);
+						Long nextWorkCheck = 3;
+						Long i;
+						for (i = 3; i <= topCache; i += 2) {
+							if (work != nullptr && i == nextWorkCheck) {
+								int block = work->reserveNumericalWorkBlock((int)Math::min(CAST_LONG(NUMBER_THEORY_WORK_BLOCK), (topCache - i) / 2 + 1));
+								if (block == 0) return -1;
+								nextWorkCheck += 2L * block;
+							}
+							if ((*mXparser::primesCache->isPrime)(CAST_INT(i)))
+								if (n % i == 0) return 0;
+							if (mXparser::isCalculationCancelled(cancelId)) return 0;
+						}
+						/*
+						 * If no prime divisor of n in primes cache
+						 * we are seting the odd end of prime cache
+						 */
+						primesCacheOddEnd = i;
 					}
-					/*
-					 * If no prime divisor of n in primes cache
-					 * we are seting the odd end of prime cache
-					 */
-					primesCacheOddEnd = i;
-				}
 			}
 		/*
 		 * Finally we are checking any odd number that
 		 * still left and is below sqrt(n) agains being
 		 * divisor of n
 		 */
+		if (work == nullptr && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
+			work = EvaluationContext::numericalWork(standalone, allowStandaloneWorkLimit);
+		Long nextWorkCheck = primesCacheOddEnd;
 		for (Long i = primesCacheOddEnd; i <= top; i += 2) {
-			if (n % i == 0) return false;
-			if (mXparser::isCalculationCancelled(cancelId)) return false;
+			if (work != nullptr && i == nextWorkCheck) {
+				int block = work->reserveNumericalWorkBlock((int)Math::min(CAST_LONG(NUMBER_THEORY_WORK_BLOCK), (top - i) / 2 + 1));
+				if (block == 0) return -1;
+				nextWorkCheck += 2L * block;
+			}
+			if (n % i == 0) return 0;
+			if (mXparser::isCalculationCancelled(cancelId)) return 0;
 		}
-		return true;
+		return 1;
 	}
 
 	API_VISIBLE double NumberTheory::primeTest(double n) {
@@ -1049,11 +1070,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if (Double::isNaN(n)) return Double::NaN;
-		bool isPrime = primeTestWithCancel(native_numeric_detail::checkedNativeLong(n, "NumberTheory.primeTest"), cancelId);
-		if (isPrime)
-			return 1;
-		else
-			return 0;
+		int result = primeTestCoreWithCancel(native_numeric_detail::checkedNativeLong(n, "NumberTheory.primeTest"),
+				cancelId, nullptr, true);
+		return result < 0 ? Double::NaN : CAST_DOUBLE(result);
 	}
 
 	API_VISIBLE Long NumberTheory::primeCount(Long n) {
@@ -1063,13 +1082,23 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE Long NumberTheory::primeCountWithCancel(Long n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
+		Long result = primeCountCoreWithCancel(n, cancelId);
+		return result < 0 ? Long{0} : result;
+	}
+
+	Long NumberTheory::primeCountCoreWithCancel(Long n, int cancelId) {
 		if (n <= 1) return 0;
 		if (n == 2) return 1;
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext* work = n > 16 ? EvaluationContext::numericalWork(standalone) : nullptr;
+		if (work != nullptr && !work->tryConsumeNumericalWork(n - 2)) return -1;
 		Long numberOfPrimes = 1;
-		for (Long i = 3; i <= n; i++) {
+		for (Long i = 3; ; i++) {
 			if (mXparser::isCalculationCancelled(cancelId)) return Long{0};
-			if (primeTestWithCancel(i, cancelId))
-				numberOfPrimes++;
+			int result = primeTestCoreWithCancel(i, cancelId, work, false);
+			if (result < 0) return -1;
+			if (result > 0) numberOfPrimes++;
+			if (i == n) break;
 		}
 		return numberOfPrimes;
 	}
@@ -1082,7 +1111,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
 		if (Double::isNaN(n)) return 0.0;
-		return CAST_DOUBLE(primeCountWithCancel(native_numeric_detail::checkedNativeLong(n, "NumberTheory.primeCount"), cancelId));
+		Long result = primeCountCoreWithCancel(native_numeric_detail::checkedNativeLong(n, "NumberTheory.primeCount"), cancelId);
+		return result < 0 ? Double::NaN : CAST_DOUBLE(result);
 	}
 	namespace {
 		class CanonicalAccumulator final {
@@ -1972,7 +2002,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					}
 		Long n = number;
 		ListPtr<Long> factorsList = new_List<Long>();
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext* work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
+				? EvaluationContext::numericalWork(standalone) : nullptr;
+		Long nextWorkCheck = 2;
 		for (Long i = 2; i <= n / i; i++) {
+			if (work != nullptr && i == nextWorkCheck) {
+				int block = work->reserveNumericalWorkBlock((int)Math::min(CAST_LONG(NUMBER_THEORY_WORK_BLOCK), CAST_LONG(Math::sqrt(n)) - i + 1));
+				if (block == 0) return longZeroArray;
+				nextWorkCheck += block;
+			}
 			while (n % i == 0) {
 				factorsList->add(i);
 				n /= i;
@@ -2017,7 +2056,17 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					}
 		double n = number;
 		ListPtr<double> factorsList = new_List<double>();
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext* work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
+				? EvaluationContext::numericalWork(standalone) : nullptr;
+		double nextWorkCheck = 2.0;
 		for (double i = 2.0; i <= MathFunctions::floor(n / i); MathFunctions::floor(i++)) {
+			if (i == 9007199254740992.0) return doubleZeroArray;
+			if (work != nullptr && i == nextWorkCheck) {
+				int block = work->reserveNumericalWorkBlock((int)Math::min(CAST_DOUBLE(NUMBER_THEORY_WORK_BLOCK), Math::floor(Math::sqrt(n)) - i + 1));
+				if (block == 0) return doubleZeroArray;
+				nextWorkCheck += block;
+			}
 			while (Math::mod(n, i) == 0) {
 				factorsList->add(i);
 				n = MathFunctions::floor(n / i);

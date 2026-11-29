@@ -222,6 +222,7 @@
 #include "org/mariuszgromada/math/mxparser/StringModel.hpp"
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
+#include <algorithm>
 #include <atomic>
 #include <exception>
 #include <type_traits>
@@ -233,8 +234,8 @@ namespace org::mariuszgromada::math::mxparser {
 		std::atomic<std::uint64_t> nextEvaluationContextIdentity{1};
 	}
 
-	EvaluationContext::EvaluationContext()
-		: identity(nextEvaluationContextIdentity.fetch_add(1, std::memory_order_relaxed)) {}
+	EvaluationContext::EvaluationContext(bool standalone)
+		: identity(standalone ? 0 : nextEvaluationContextIdentity.fetch_add(1, std::memory_order_relaxed)) {}
 
 	EvaluationContext& EvaluationContext::current() {
 		static thread_local EvaluationContext context;
@@ -250,12 +251,60 @@ namespace org::mariuszgromada::math::mxparser {
 		active = true;
 		++operationNumber;
 		maximumDepth = mXparser::MAX_EVALUATION_DEPTH.load(std::memory_order_relaxed);
+		configureWork();
+		stopReason = StopReason::NONE;
 		return true;
 	}
 
+	void EvaluationContext::configureWork() {
+		remainingWork = mXparser::MAX_EVALUATION_WORK.load(std::memory_order_relaxed);
+		expressionWork = remainingWork == 0 ? 0 : 1;
+	}
+
 	void EvaluationContext::endOperation() {
-		stopped = false;
 		active = false;
+	}
+
+	void EvaluationContext::consumeWork(Long work) {
+		if (!tryConsumeNumericalWork(work)) {
+			if (stopReason == StopReason::NONE) stopReason = StopReason::WORK;
+			throwStop();
+		}
+	}
+
+	bool EvaluationContext::tryConsumeNumericalWork(Long work) {
+		if (expressionWork == 0) return true;
+		if (work > remainingWork) {
+			if (active) {
+				if (stopReason == StopReason::NONE) stopReason = StopReason::WORK;
+				if (!isHostEntry()) throwStop();
+			}
+			return false;
+		}
+		remainingWork -= work;
+		return true;
+	}
+
+	int EvaluationContext::reserveNumericalWorkBlock(int preferred) {
+		if (expressionWork == 0) return preferred;
+		if (remainingWork <= 0) return tryConsumeNumericalWork(1) ? 1 : 0;
+		int block = static_cast<int>(std::min<Long>(preferred, remainingWork));
+		remainingWork -= block;
+		return block;
+	}
+
+	EvaluationContext* EvaluationContext::numericalWork(std::optional<EvaluationContext>& standalone, bool allowStandalone) {
+		EvaluationContext* context = activeContext();
+		if (context != nullptr || !allowStandalone) return context;
+		standalone.emplace(EvaluationContext(true));
+		standalone->configureWork();
+		return &*standalone;
+	}
+
+	int EvaluationContext::limitWorkSize(int size) const {
+		checkStopped();
+		if (expressionWork == 0 || remainingWork >= size) return size;
+		return static_cast<int>(remainingWork);
 	}
 
 	[[noreturn]] void EvaluationContext::throwStop() {
@@ -307,6 +356,10 @@ namespace org::mariuszgromada::math::mxparser {
 
 	void EvaluationContext::reportStop(Expression& expression) {
 		const StringResourcesPtr resources = StringModel::getStringResources();
+		if (stopReason == StopReason::WORK) {
+			expression.registerErrorWhileCalculate(resources->EVALUATION_WORK_LIMIT_EXCEEDED);
+			return;
+		}
 		expression.registerErrorWhileCalculate(resources->ERROR_WHILE_EXECUTING_THE_CALCULATE
 				+ StringInvariant::SPACE + resources->EXCEPTION + StringInvariant::COLON_SPACE
 				+ resources->EVALUATION_DEPTH_LIMIT_EXCEEDED + StringInvariant::SPACE
@@ -314,8 +367,20 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	bool EvaluationContext::hasActiveOperation() {
-		const EvaluationContext& context = current();
-		return context.active && !context.isHostEntry();
+		const EvaluationContext* context = activeContext();
+		return context != nullptr && !context->isHostEntry();
+	}
+
+	EvaluationContext* EvaluationContext::activeContext() {
+		EvaluationContext& context = current();
+		return context.active ? &context : nullptr;
+	}
+
+	bool EvaluationContext::consumeNumericalWork(Long work) {
+		EvaluationContext* context = activeContext();
+		if (context != nullptr) return context->tryConsumeNumericalWork(work);
+		int limit = mXparser::MAX_EVALUATION_WORK.load(std::memory_order_relaxed);
+		return limit == 0 || work <= limit;
 	}
 
 	template<typename Result>

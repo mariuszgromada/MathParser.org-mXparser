@@ -2964,7 +2964,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE int Expression::calculateFirstAndFullyCompile(const CalcStepsRegisterPtr &calcStepsRegister,
-	                                              const StringPtr &stepDescription) {
+			const StringPtr &stepDescription, EvaluationContext& context) {
 		/*
 		 * position for particular tokens types
 		 */
@@ -3014,6 +3014,7 @@ namespace org::mariuszgromada::math::mxparser {
 			}
 
 			tokensNumber = tokensList->size();
+			context.consumeWork(tokensNumber);
 			bool canReuseLevelRange = reuseLevelRange && !verboseMode;
 			firstPos = -1;
 			maxPartLevel = -1;
@@ -3419,7 +3420,8 @@ namespace org::mariuszgromada::math::mxparser {
 		return -1;
 	}
 
-	API_VISIBLE int Expression::applySequenceFromCompilation(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription) {
+	API_VISIBLE int Expression::applySequenceFromCompilation(const CalcStepsRegisterPtr &calcStepsRegister,
+			const StringPtr &stepDescription, EvaluationContext& context) {
 		int stepsRegisteredCounter = 0;
 		CalcStepRecord::StepType stepTypePrev = CalcStepRecord::StepType::Unknown;
 		bool storeStepsInRegister = true;
@@ -3427,6 +3429,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (initialCompilationDetails == nullptr)
 			throw std::runtime_error("Initial compilation details must not be null");
 		ListPtr<CompiledElementPtr> compiledElements = initialCompilationDetails->compiledElements;
+		context.consumeWork(compiledElements->size());
 		if (tokensList->size() >= 64 && calcStepsRegister == nullptr && !verboseMode && !internalClone
 				&& activeCalculations == 1) {
 			int firstArithmetic = compiledElements->size() - tokensList->size() / 2;
@@ -3680,9 +3683,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		int stepsRegisteredCounter;
 		if (isFullyCompiled) {
-			stepsRegisteredCounter = applySequenceFromCompilation(calcStepsRegister, stepDescription);
+			stepsRegisteredCounter = applySequenceFromCompilation(calcStepsRegister, stepDescription, context);
 		} else {
-			stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription);
+			stepsRegisteredCounter = calculateFirstAndFullyCompile(calcStepsRegister, stepDescription, context);
 		}
 		if (stepsRegisteredCounter < 0) {
 			if (recursionCallsCounter != LOCAL_RECURSION_REJECTED)

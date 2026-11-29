@@ -312,6 +312,7 @@ namespace org::mariuszgromada::math::mxparser {
 		RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Le compteur d'appels récursifs a été dépassé."));
 		EVALUATION_DEPTH_LIMIT_EXCEEDED = S(UTF("La profondeur maximale d'évaluation a été dépassée."));
 		EVALUATION_STACK_OVERFLOW = S(UTF("La pile a été épuisée pendant l'évaluation."));
+		EVALUATION_WORK_LIMIT_EXCEEDED = S(UTF("La limite de travail de l'évaluation a été dépassée."));
 		DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("L’ordre de dérivation dépasse le maximum autorisé."));
 		RECURSION_CALLS_COUNTER = S(UTF("Compteur d'appels récursifs"));
 		STARTING_CALCULATION_LOOP = S(UTF("Début de la boucle de calcul."));

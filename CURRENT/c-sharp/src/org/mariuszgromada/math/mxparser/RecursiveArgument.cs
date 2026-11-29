@@ -355,8 +355,11 @@ namespace org.mariuszgromada.math.mxparser {
 				return;
 			// Reuse existing slots above the limit without growing the list automatically.
 			int limit = mXparser.MAX_AUTOMATIC_BASE_VALUES;
-			if (limit > 0 && index >= limit && index >= baseValues.Count)
+			int size = baseValues.Count;
+			if ((limit > 0 && index >= limit && index >= size) || index >= Int32.MaxValue - 8)
 				return;
+			// A normal cache append is covered by the evaluation entry. Account for wider gaps.
+			if (index - size >= 32) EvaluationContext.current().consumeWork((long)index - size + 1);
 			addBaseCase(index, value);
 		}
 		/// <summary>Clears all based cases and stored calculated values</summary>
@@ -447,30 +450,36 @@ namespace org.mariuszgromada.math.mxparser {
 				return Double.NaN;
 			}
 			try {
-				n.setArgumentValue(idx);
-				/*
-				 * create new expression
-				 */
-				Expression newExp = new Expression(
-						base.argumentExpression.expressionString
-						,base.argumentExpression.argumentsList
-						,base.argumentExpression.functionsList
-						,base.argumentExpression.constantsList
-						,Expression.INTERNAL
-						,base.argumentExpression.UDFExpression
-						,base.argumentExpression.UDFVariadicParamsAtRunTime);
-				newExp.setDescription(base.getArgumentName());
-				if (base.getVerboseMode())
-					newExp.setVerboseMode();
-				/*
-				 * perform recursive call
-				 */
-				double value = newExp.calculateWithCancel(cancelId);
-				rememberCalculatedValue(idx, value);
-				return value;
+				if (recursiveCounter == 0 && !EvaluationContext.hasActiveOperation())
+					return EvaluationContext.calculateNumerical(null, () => calculateRecursiveValue(idx, cancelId));
+				return calculateRecursiveValue(idx, cancelId);
 			} finally {
 				recursiveCounter--;
 			}
+		}
+
+		private double calculateRecursiveValue(int idx, int cancelId) {
+			n.setArgumentValue(idx);
+			/*
+			 * create new expression
+			 */
+			Expression newExp = new Expression(
+					base.argumentExpression.expressionString
+					,base.argumentExpression.argumentsList
+					,base.argumentExpression.functionsList
+					,base.argumentExpression.constantsList
+					,Expression.INTERNAL
+					,base.argumentExpression.UDFExpression
+					,base.argumentExpression.UDFVariadicParamsAtRunTime);
+			newExp.setDescription(base.getArgumentName());
+			if (base.getVerboseMode())
+				newExp.setVerboseMode();
+			/*
+			 * perform recursive call
+			 */
+			double value = newExp.calculateWithCancel(cancelId);
+			rememberCalculatedValue(idx, value);
+			return value;
 		}
         new internal RecursiveArgument cloneForThreadSafeInternal(CloneCache cloneCache) {
 			RecursiveArgument recursiveArgumentClone = (RecursiveArgument) cloneCache.getArgumentClone(this);

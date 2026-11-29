@@ -341,6 +341,7 @@ namespace org.mariuszgromada.math.mxparser {
 			RECURSION_CALLS_COUNTER_EXCEEDED = "递归调用计数器超过允许的最大调用次数。";
 			EVALUATION_DEPTH_LIMIT_EXCEEDED = "超过允许的最大求值深度。";
 			EVALUATION_STACK_OVERFLOW = "求值期间堆栈空间耗尽。";
+			EVALUATION_WORK_LIMIT_EXCEEDED = "已超过求值工作量限制。";
 			DERIVATIVE_ORDER_LIMIT_EXCEEDED = "导数阶数超过允许的上限。";
 			RECURSION_CALLS_COUNTER = "递归调用计数器";
 			STARTING_CALCULATION_LOOP = "开始计算循环。";

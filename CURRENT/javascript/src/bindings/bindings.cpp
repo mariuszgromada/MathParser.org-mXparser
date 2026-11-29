@@ -9059,4 +9059,9 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_10204", &StaticCall<&mXparser::setMaxAllowedErrorMessageLength>::call);
     emscripten::function("api_C1_10205", &StaticCall<&mXparser::setDefaultMaxAllowedErrorMessageLength>::call);
     emscripten::function("api_C1_10206", &StaticCall<&mXparser::getMaxAllowedErrorMessageLength>::call);
+    emscripten::function("api_C1_10207", &StaticCall<&mXparser::setMaxAllowedEvaluationWork>::call);
+    emscripten::function("api_C1_10208", &StaticCall<&mXparser::setDefaultMaxAllowedEvaluationWork>::call);
+    emscripten::function("api_C1_10209", &StaticCall<&mXparser::getMaxAllowedEvaluationWork>::call);
+    emscripten::function("api_C1_10210_get", &FieldAccess<&StringResources::EVALUATION_WORK_LIMIT_EXCEEDED>::get);
+    emscripten::function("api_C1_10210_set", &FieldAccess<&StringResources::EVALUATION_WORK_LIMIT_EXCEEDED>::set);
 }

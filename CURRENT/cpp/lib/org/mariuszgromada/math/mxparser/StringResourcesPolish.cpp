@@ -312,6 +312,7 @@ namespace org::mariuszgromada::math::mxparser {
 		RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Przekroczono maksymalną liczbę wywołań rekurencyjnych."));
 		EVALUATION_DEPTH_LIMIT_EXCEEDED = S(UTF("Przekroczono maksymalną głębokość obliczenia."));
 		EVALUATION_STACK_OVERFLOW = S(UTF("Podczas obliczenia zabrakło miejsca na stosie."));
+		EVALUATION_WORK_LIMIT_EXCEEDED = S(UTF("Przekroczono limit pracy obliczenia."));
 		DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("Rząd pochodnej przekracza dopuszczalne maksimum."));
 		RECURSION_CALLS_COUNTER = S(UTF("Licznik wywołań rekurencyjnych"));
 		STARTING_CALCULATION_LOOP = S(UTF("Rozpoczęcie pętli obliczeniowej."));

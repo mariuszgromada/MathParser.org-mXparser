@@ -274,6 +274,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>Constants for Exponential integral function Ei(x) calculation</summary>
 		private static readonly double EI_DBL_EPSILON = MathFunctions.ulp(1.0);
 		private static readonly double EI_EPSILON = 10.0 * EI_DBL_EPSILON;
+		private const int SPECIAL_FUNCTION_WORK_BLOCK = 64;
 		/// <summary>Supporting function
 		/// while Exponential integral function Ei(x) calculation</summary>
 		private static double continuedFractionEiWithCancel(double x, int cancelId) {
@@ -780,8 +781,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsPositiveInfinity(x)) return Double.PositiveInfinity;
 			if (Double.IsNegativeInfinity(x)) return Double.NaN;
 			if (x < 172.0 && MathFunctions.isInteger(x)) {
-				if (x >= 0)
-					return Math.Log( Math.Abs( gammaIntWithCancel( (long)(Math.Round(x) ) , cancelId) ) );
+				if (x >= 0) {
+					int n = (int)Math.Round(x);
+					// The fixed range already bounds the factorial used by logGamma.
+					double gamma = n >= 11 ? MathFunctions.factorialCoreWithCancel(n - 1, cancelId) : gammaIntWithCancel(n, cancelId);
+					return Math.Log(Math.Abs(gamma));
+				}
 				else
 					return Math.Log( Math.Abs( gammaIntWithCancel( -(long)(Math.Round(-x) ) , cancelId) ) );
 			}
@@ -918,7 +923,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				if (sNext == s) return Double.NaN;
 				if (MathFunctions.isInteger(s))
 					return 1.0 - incompleteGammaUpperNegativeIntegerWithCancel(s, x, cancelId) / gammaWithCancel(s, cancelId);
-				return regularizedGammaLowerPWithCancel(sNext, x, cancelId) + ( Math.Pow(x,  s) * Math.Exp(-x) ) / ( s * gammaWithCancel(s, cancelId) );
+				return regularizedGammaNegativeShapeWithCancel(s, x, cancelId, true);
 			}
 
 			const double epsilon = 0.000000000000001;
@@ -934,7 +939,15 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				double r2 = s;
 				double c2 = 1;
 				double ans2 = 1;
+				EvaluationContext work = null;
+				int workInBlock = 0;
 				do {
+					if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+						if (work == null) work = EvaluationContext.numericalWork();
+						if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+						workInBlock = 0;
+					}
 					r2 = r2 + 1;
 					c2 = c2 * x / r2;
 					ans2 += c2;
@@ -953,9 +966,16 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double ans = p2 / q2;
 
 			double error;
+			EvaluationContext fractionWork = null;
+			int fractionWorkInBlock = 0;
 
 			do {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				if (++fractionWorkInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+					if (fractionWork == null) fractionWork = EvaluationContext.numericalWork();
+					if (!fractionWork.tryConsumeNumericalWork(fractionWorkInBlock)) return Double.NaN;
+					fractionWorkInBlock = 0;
+				}
         		c++;
         		y += 1;
         		z += 2;
@@ -1156,7 +1176,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				if (sNext == s) return Double.NaN;
 				if (MathFunctions.isInteger(s))
 					return incompleteGammaUpperNegativeIntegerWithCancel(s, x, cancelId) / gammaWithCancel(s, cancelId);
-				return regularizedGammaUpperQWithCancel(sNext, x, cancelId) - ( Math.Pow(x,  s) * Math.Exp(-x) ) / ( s * gammaWithCancel(s, cancelId) );
+				return regularizedGammaNegativeShapeWithCancel(s, x, cancelId, false);
 			}
 
 			double ax = s * Math.Log(x) - x - logGammaWithCancel(s, cancelId);
@@ -1177,8 +1197,15 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double pkm1 = x + 1;
 			double qkm1 = z * x;
 			double ans = pkm1 / qkm1;
+			EvaluationContext work = null;
+			int workInBlock = 0;
 			do {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+					if (work == null) work = EvaluationContext.numericalWork();
+					if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+					workInBlock = 0;
+				}
         		c = c + 1;
         		y = y + 1;
         		z = z + 2;
@@ -1206,6 +1233,24 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
         		}
 			} while (t > igammaepsilon);
 			return ans * ax;
+		}
+
+		private static double regularizedGammaNegativeShapeWithCancel(double s, double x, int cancelId, bool lower) {
+			long shifts = (long)Math.Ceiling(-s);
+			// The unshifted formulas also handle a shape within the tolerance of zero.
+			if (MathFunctions.almostEqual(s + (shifts - 1), 0)) shifts--;
+			if (shifts > 16 && !EvaluationContext.consumeNumericalWork(shifts)) return Double.NaN;
+			double baseShape = s + shifts;
+			double result = lower
+					? regularizedGammaLowerPWithCancel(baseShape, x, cancelId)
+					: regularizedGammaUpperQWithCancel(baseShape, x, cancelId);
+			for (long shift = shifts - 1; shift >= 0; shift--) {
+				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				double shape = s + shift;
+				double term = (Math.Pow(x, shape) * Math.Exp(-x)) / (shape * gammaWithCancel(shape, cancelId));
+				result = lower ? result + term : result - term;
+			}
+			return result;
 		}
 		/// <summary>Incomplete upper gamma function</summary>
 		/// <param name="s">Argument value</param>
@@ -1484,6 +1529,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			long aInt = 0, bInt = 0;
 			if (aIsInt) aInt = (long)MathFunctions.integerPart(a);
 			if (bIsInt) bInt = (long)MathFunctions.integerPart(b);
+			if (aEq0 && bIsInt && bInt > 16 && !EvaluationContext.hasActiveOperation())
+				return EvaluationContext.calculateNumerical(null, () => incompleteBetaWithCancel(a, b, x, cancelId));
 
 			long n;
 			if (aEq0 && bEq0) return Math.Log( x / (1-x) );
@@ -1492,6 +1539,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				if (n >= 1) {
 					if (n == 1) return Math.Log(x);
 					if (n == 2) return Math.Log(x) + x;
+					if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 					double v = Math.Log(x);
 					for (long i = 1; i <= n-1; i++)
 						v -= MathFunctions.binomCoeffWithCancel(n-1, i, cancelId) * Math.Pow(-1, i) * ( Math.Pow(x, i) / i );
@@ -1511,6 +1559,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				if (n >= 1) {
 					if (n == 1) return -Math.Log(1-x);
 					if (n == 2) return -Math.Log(1-x) - x;
+					if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 					double v = -Math.Log(1-x);
 					for (long i = 1; i <= n-1; i++)
 						v -= Math.Pow(x, i) / i;
@@ -1633,8 +1682,15 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			d = 1.0/d;
 			double h = d;
 
+			EvaluationContext work = null;
+			int workInBlock = 0;
 			for (int m = 1, m2 = 2; m <= 50000; m++, m2 += 2) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				if (++workInBlock == SPECIAL_FUNCTION_WORK_BLOCK) {
+					if (work == null) work = EvaluationContext.numericalWork();
+					if (!work.tryConsumeNumericalWork(workInBlock)) return Double.NaN;
+					workInBlock = 0;
+				}
 				double aa = m*(b - m)*x/((qam + m2)*(a + m2));
 				d = 1.0 + (aa*d);
 
@@ -1945,12 +2001,23 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(precision)) return Double.NaN;
 			if (maxIterations < 1) return Double.NaN;
 			if (precision < 0) return Double.NaN;
+			if (maxIterations > 16 && !EvaluationContext.hasActiveOperation())
+				return EvaluationContext.calculateNumerical(null,
+						() => hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, cancelId));
+			EvaluationContext work = maxIterations > 16 ? EvaluationContext.current() : null;
+			double nextWorkCheck = 0;
 			double y, yp, n;
 			bool done;
 			y = 0;
 			done = false;
 			for (n = 0; n < maxIterations && !done; n = n + 1){
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				if (n == 9007199254740992.0) return Double.NaN;
+				if (work != null && n == nextWorkCheck) {
+					int block = work.reserveNumericalWorkBlock((int)Math.Min(SPECIAL_FUNCTION_WORK_BLOCK, Math.Ceiling(maxIterations - n)));
+					if (block == 0) return Double.NaN;
+					nextWorkCheck += block;
+				}
 				yp = MathFunctions.factorialRisingWithCancel(a, n, cancelId) * MathFunctions.factorialRisingWithCancel(b, n, cancelId) / MathFunctions.factorialRisingWithCancel(c, n, cancelId) * Math.Pow(z, n) / MathFunctions.factorialWithCancel(n, cancelId);
 				if(Math.Abs(yp) < precision)
 					done = true;

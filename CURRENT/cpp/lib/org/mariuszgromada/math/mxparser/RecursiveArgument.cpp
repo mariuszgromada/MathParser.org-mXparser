@@ -220,6 +220,8 @@
 #include "org/mariuszgromada/math/mxparser/RecursiveArgument.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/CloneCache.hpp"
+#include "org/mariuszgromada/math/mxparser/EvaluationContext.hpp"
+#include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
 
@@ -289,8 +291,11 @@ namespace org::mariuszgromada::math::mxparser {
 			return;
 		// Reuse existing slots above the limit without growing the list automatically.
 		int limit = mXparser::MAX_AUTOMATIC_BASE_VALUES.load(std::memory_order_relaxed);
-		if (limit > 0 && index >= limit && index >= baseValues->size())
+		int size = baseValues->size();
+		if ((limit > 0 && index >= limit && index >= size) || index >= Integer::MAX_VALUE - 8)
 			return;
+		// A normal cache append is covered by the evaluation entry. Account for wider gaps.
+		if (index - size >= 32) EvaluationContext::current().consumeWork(static_cast<Long>(index) - size + 1);
 		addBaseCase(index, value);
 	}
 
@@ -366,6 +371,12 @@ namespace org::mariuszgromada::math::mxparser {
 			int& counter;
 			~RestoreRecursiveCounter() { --counter; }
 		} restoreRecursiveCounter{recursiveCounter};
+		if (recursiveCounter == 0 && !EvaluationContext::hasActiveOperation())
+			return EvaluationContext::calculateNumerical(nullptr, [&] { return calculateRecursiveValue(idx, cancelId); });
+		return calculateRecursiveValue(idx, cancelId);
+	}
+
+	double RecursiveArgument::calculateRecursiveValue(int idx, int cancelId) {
 		n->setArgumentValue(idx);
 		/*
 		 * create new expressionR

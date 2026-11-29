@@ -851,6 +851,18 @@ namespace org::mariuszgromada::math::mxparser {
 		static int getMaxAllowedEvaluationDepth();
 
 		/**
+		 * \brief Sets work units available to an operation and its nested calculations.
+		 * Work units account for evaluation steps and numerical work. The setting is captured at entry.
+		 * \param maxAllowedEvaluationWork Maximum work units, or zero to disable the work limit. Negative values have no effect.
+		 * \since 6.2.0
+		 */
+		static void setMaxAllowedEvaluationWork(int maxAllowedEvaluationWork);
+		/** \brief Restores the default maximum amount of evaluation work. \since 6.2.0 */
+		static void setDefaultMaxAllowedEvaluationWork();
+		/** \brief Returns the work limit for one operation, or zero if disabled. \since 6.2.0 */
+		static int getMaxAllowedEvaluationWork();
+
+		/**
 		 * \brief Sets the maximum nesting depth checked before validating expression syntax.
 		 * Opening parentheses inside bracketed unit names also count toward this limit.
 		 * \param maxAllowedSyntaxNestingDepth Depth from 1 to 256, inclusive. Values outside this range have no effect.
@@ -2473,6 +2485,8 @@ namespace org::mariuszgromada::math::mxparser {
 		static int MAX_RECURSION_CALLS;
 		static constexpr int DEFAULT_MAX_EVALUATION_DEPTH = 256;
 		static std::atomic<int> MAX_EVALUATION_DEPTH;
+		static constexpr int DEFAULT_MAX_EVALUATION_WORK = 600000000;
+		static std::atomic<int> MAX_EVALUATION_WORK;
 		static constexpr int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 		static constexpr int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
 		static constexpr int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;

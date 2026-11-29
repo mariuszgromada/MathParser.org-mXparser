@@ -227,6 +227,8 @@
 #include <stdexcept>
 #include <string>
 
+namespace org::mariuszgromada::math::mxparser { class EvaluationContext; }
+
 namespace org::mariuszgromada::math::mxparser::mathcollection {
 	using namespace org::mariuszgromada::math::mxparser::wrapper;
 
@@ -2756,6 +2758,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		static StringPtr toMixedFractionString(double value);
 
 	private:
+		static constexpr int NUMBER_THEORY_WORK_BLOCK = 64;
+		static int primeTestCoreWithCancel(Long n, int cancelId, EvaluationContext* work, bool allowStandaloneWorkLimit);
+		static Long primeCountCoreWithCancel(Long n, int cancelId);
 		/**
 		 * \brief Initial search size 1 ... n for the toFraction method
 		 * \sa org::mariuszgromada::math::mxparser::mathcollection::NumberTheory::toFraction(double)

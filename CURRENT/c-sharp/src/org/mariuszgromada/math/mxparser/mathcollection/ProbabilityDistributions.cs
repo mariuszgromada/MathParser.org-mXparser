@@ -723,6 +723,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 
 			if (BinaryRelations.isEqualOrAlmost(p, 0.5))
 				return 0;
+			if (v > 32 && !Double.IsInfinity(v) && !EvaluationContext.hasActiveOperation())
+				return EvaluationContext.calculateNumerical(null, () => qntStudentTWithCancel(p, v, cancelId));
 
 			double q, a;
 			if( BinaryRelations.isEqualOrAlmost(v, 1.0) )
@@ -811,6 +813,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			k = Math.Ceiling( v / 2.0);
 			a = 1 - p;
 			if (a != 0.5) {
+				if (k > 9007199254740992.0 || (k > 16 && !EvaluationContext.consumeNumericalWork((long)(20 * k))))
+					return Double.NaN;
 				qi = Math.Sqrt( 2.0 * Math.Pow(1.0 - 2.0*a, 2.0)/(1.0 - Math.Pow(1.0 - 2.0*a, 2.0)));
 				for (i = 0.0; i < 20.0; i = i + 1.0){
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
