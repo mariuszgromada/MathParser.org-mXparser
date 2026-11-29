@@ -23397,7 +23397,8 @@ namespace org.mariuszgromada.math.mxparser.test {
 			Expression testExp = new Expression(expStr, x);
 			testExp.calculate();
 			double value = testExp.calculate();
-			double reg = Math.Tan(MathConstants.PIBY2);
+			// Force double precision before comparison on .NET Framework x86.
+			double reg = (double)Math.Tan(MathConstants.PIBY2);
 			if (value == reg)
 				testResult = true;
 			TestCommonTools.consolePrintTestExprEnd(value, reg, testResult, testExp);
