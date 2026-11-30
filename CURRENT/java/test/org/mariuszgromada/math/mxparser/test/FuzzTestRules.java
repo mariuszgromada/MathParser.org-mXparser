@@ -31,12 +31,13 @@ final class FuzzTestRules {
         final String id;
         final String kind;
         final String digest;
+        final long format;
         final List<Map<String, Object>> scenarios;
 
         Catalog(Path path, boolean control) throws IOException {
             Map<String, Object> catalog = object(FuzzTestJson.read(path));
             keys(catalog, "catalog", "format", "generator", "kind", "scenarios");
-            header(catalog, control);
+            format = header(catalog, control);
             id = string(catalog.get("catalog"));
             kind = string(catalog.get("kind"));
             digest = FuzzTestJson.sha256(FuzzTestJson.encode(catalog));
@@ -53,11 +54,12 @@ final class FuzzTestRules {
                     require(ranges.putIfAbsent(drawName, drawRange(draw)) == null, "Duplicate draw " + drawName);
                 }
                 try {
-                    validateSteps(scenario.get("steps"), ranges, control, false);
+                    validateSteps(scenario.get("steps"), ranges, control, false, format);
                 } catch (IllegalArgumentException e) {
                     throw new IllegalArgumentException(name + ": " + e.getMessage(), e);
                 }
             }
+            if (format == 2 && id.equals("mxparser-public-api-v2")) FuzzTestApi.validateInventory(scenarios);
         }
 
         Selection select(long start, long count, Set<String> names) {
@@ -108,7 +110,7 @@ final class FuzzTestRules {
                 }
                 steps.add(step);
             }
-            return fields("catalog", id, "draws", drawn, "format", 1, "generator", 1, "index", index,
+            return fields("catalog", id, "draws", drawn, "format", format, "generator", 1, "index", index,
                     "kind", kind, "rulesSha256", digest, "scenario", scenario.get("id"), "seed", seed, "steps", steps);
         }
     }
@@ -157,12 +159,12 @@ final class FuzzTestRules {
         Set<Long> indices = new HashSet<>();
         for (Map<String, Object> record : cases) {
             keys(record, "catalog", "draws", "format", "generator", "index", "kind", "rulesSha256", "scenario", "seed", "steps");
-            header(record, control);
+            long format = header(record, control);
             String seed = string(record.get("seed"));
             String digest = string(record.get("rulesSha256"));
             require(SEED.matcher(seed).matches(), "Invalid replay seed");
             require(DIGEST.matcher(digest).matches(), "Invalid replay rulesSha256");
-            for (String key : Arrays.asList("seed", "rulesSha256", "catalog")) {
+            for (String key : Arrays.asList("seed", "rulesSha256", "catalog", "format")) {
                 require(first.get(key).equals(record.get(key)), "Replay records must come from one run: " + key);
             }
             identifier(record.get("scenario"));
@@ -174,17 +176,19 @@ final class FuzzTestRules {
                 require(pair.size() == 2 && drawn.add(identifier(pair.get(0))), "Invalid replay draw");
                 integer(pair.get(1));
             }
-            validateSteps(record.get("steps"), Collections.emptyMap(), control, true);
+            validateSteps(record.get("steps"), Collections.emptyMap(), control, true, format);
         }
         return cases;
     }
 
-    private static void header(Map<String, Object> value, boolean control) {
-        require(integer(value.get("format")) == 1 && integer(value.get("generator")) == 1,
+    private static long header(Map<String, Object> value, boolean control) {
+        long format = integer(value.get("format"));
+        require((format == 1 || format == 2 && !control) && integer(value.get("generator")) == 1,
                 "Unsupported format or generator version");
         identifier(value.get("catalog"));
         require((control ? "control" : "normal").equals(value.get("kind")),
                 control ? "--control requires a control catalog or record" : "Expected kind=normal; controls require --control");
+        return format;
     }
 
     private static Range drawRange(Map<String, Object> draw) {
@@ -212,7 +216,7 @@ final class FuzzTestRules {
 
     private enum Binding { ARGUMENT, EXPRESSION, TEXT }
 
-    private static void validateSteps(Object value, Map<String, Range> draws, boolean control, boolean resolved) {
+    private static void validateSteps(Object value, Map<String, Range> draws, boolean control, boolean resolved, long format) {
         List<Map<String, Object>> steps = objects(value);
         require(!steps.isEmpty(), "Expected at least one step");
         Map<String, Binding> bindings = new HashMap<>();
@@ -221,6 +225,14 @@ final class FuzzTestRules {
             Binding bound = null;
             Object expect = step.get("expect");
             switch (op) {
+                case "api.invoke":
+                    require(format == 2, "API invocation requires format 2");
+                    keys(step, "op", "owner", "member", "signature", "oracle", "value");
+                    FuzzTestApi.validate(step);
+                    Range samples = resolved ? new Range(integer(step.get("value")), integer(step.get("value")))
+                            : number(step.get("value"), draws);
+                    require(samples.low >= 1 && samples.high <= 8, "API fixture variation must be within 1..8");
+                    break;
                 case "argument.new":
                     keys(step, "op", "as", "name", "value");
                     bound = Binding.ARGUMENT;

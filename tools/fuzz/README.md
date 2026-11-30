@@ -13,6 +13,22 @@ $worker = 'org.mariuszgromada.math.mxparser.test.FuzzTest'
 python tools/fuzz/run.py --out out/fuzz-java --rules tools/fuzz/fuzz-test-v1.json --cases 60 --seed 0000000000000000 -- java -cp $classpath $worker
 ~~~
 
+## Exercise the full Java public method inventory
+
+~~~powershell
+python tools/fuzz/run.py --out out/fuzz-java-api --rules tools/fuzz/fuzz-test-api-v2.json --cases 12000 --seed c0dec0def00dcafe -- java -cp $classpath $worker
+~~~
+
+The v2 catalog retains the six workflows and adds 943 public Java method signatures, including the 603 text or numeric overloads. It covers publicly accessible concrete library methods, with generated JavaCC classes, the tutorial and constructors outside this inventory. Each overload has a stable scenario ID and an exact descriptor. The first 949 indices select every scenario once. Subsequent indices repeat the round with new deterministic fixture variations.
+
+The API cases use small numeric domains, structured text, real expressions and definitions, and valid objects for the selected overload. Cases with a named oracle verify an independent result or observable state change. The other API cases test invocation and normal completion on their fixture inputs. For example, the catalog checks sampled expression values by arithmetic, new function definitions by evaluation, and conversion and serialization against independent expected values. Reflection resolves only exact public signatures declared by library classes.
+
+The v2 case record stores the overload, oracle and fixture variation for replay. Observations of timing and process-wide status may depend on earlier cases in the same worker. File-based serialization uses locally generated data and a temporary file next to the worker events. License confirmation exercises rejection of invalid signatures. The same launcher and replay command support v1 and v2 records.
+
+The standard v2 catalog checks its signatures against the compiled Java library before selecting any cases. Use `--scenario` to select from that inventory, even for a short run of a single overload.
+
+## Run options
+
 Use a new output directory for each run. The launcher supervises the Java process directly, so pass the Java executable after `--`. The launcher writes a report, per-process JSONL event files and console logs. An assertion, crash, timeout or unexpected exception also saves the prepared input as `case-<index>.json`. The launcher continues in a fresh process after a crash, timeout or unexpected exception. Case outcomes and worker exit codes are recorded in `report.json`. Unexpected exception stack traces are in the worker's stderr log.
 
 - `--cases N` counts matching cases. Repeat `--scenario ID` to select several scenarios. Use `--start I` to begin at a global index, or `--case I --seed HEX` to regenerate one case. The report records the effective seed.

@@ -29,5 +29,6 @@ cmake-build-*/
 !/tools/fuzz/README.md
 !/tools/fuzz/fuzz-test-v1.json
 !/tools/fuzz/fuzz-test-controls-v1.json
+!/tools/fuzz/fuzz-test-api-v2.json
 
 .understand-anything/

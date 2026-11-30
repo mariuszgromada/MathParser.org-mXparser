@@ -81,6 +81,7 @@ public final class FuzzTest {
             }
         }
         String runId = UUID.randomUUID().toString();
+        Path caseFiles = options.events.toAbsolutePath().getParent();
         try (BufferedWriter file = Files.newBufferedWriter(options.events, StandardCharsets.UTF_8, StandardOpenOption.CREATE_NEW,
                 StandardOpenOption.WRITE)) {
             Class.forName(mXparser.class.getName());
@@ -93,7 +94,7 @@ public final class FuzzTest {
             long mismatched = 0;
             long exceptions = 0;
             while (cases.hasNext() && exceptions == 0) {
-                Outcome outcome = executeCase(events, cases.next());
+                Outcome outcome = executeCase(events, cases.next(), caseFiles);
                 switch (outcome) {
                     case PASS: passed++; break;
                     case ASSERTION_FAILED: mismatched++; break;
@@ -118,7 +119,7 @@ public final class FuzzTest {
         }
     }
 
-    private static Outcome executeCase(Events events, Map<String, Object> record) throws IOException {
+    private static Outcome executeCase(Events events, Map<String, Object> record, Path caseFiles) throws IOException {
         long index = integer(record.get("index"));
         events.write("case.prepared", fields("index", index, "sha256", FuzzTestJson.sha256(FuzzTestJson.encode(record)),
                 "case", record));
@@ -135,7 +136,7 @@ public final class FuzzTest {
                 if (step == -1) {
                     mXparser.setDefaultOptions();
                     mXparser.disableAttemptToFixExpStrMode();
-                } else if (!executeOp(op, steps.get(step), bindings, observation)) {
+                } else if (!executeOp(op, steps.get(step), bindings, observation, caseFiles)) {
                     outcome = Outcome.ASSERTION_FAILED;
                 }
             } catch (Throwable e) {
@@ -162,13 +163,15 @@ public final class FuzzTest {
     }
 
     private static boolean executeOp(String op, Map<String, Object> step, Map<String, Object> bindings,
-                                     Map<String, Object> observation) {
+                                     Map<String, Object> observation, Path caseFiles) throws Throwable {
         String name = (String) step.get("name");
         String slot = (String) step.get("as");
         Object target = bindings.get(step.get("target"));
         Object expect = step.get("expect");
         if (step.containsKey("expect")) observation.put("expected", expect);
         switch (op) {
+            case "api.invoke":
+                return FuzzTestApi.invoke(step, observation, caseFiles);
             case "argument.new":
                 bindings.put(slot, new Argument(name, integer(step.get("value"))));
                 return true;
