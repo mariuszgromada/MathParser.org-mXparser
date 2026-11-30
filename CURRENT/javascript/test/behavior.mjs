@@ -255,6 +255,45 @@ export function runPublicBehavior(mx, {onScenario = () => {}} = {}) {
         for(const owner of[mx.mXparser,mx.NumberTheory]){equal(owner.convOthBase2Decimal(2,1,0,1),5);equal(owner.convOthBase2Decimal(2,[1,0,1]),5);equal(owner.convOthBase2Decimal('101',2),5);throws(()=>owner.convOthBase2Decimal(2,'1'),TypeError);}
         equal(mx.MathFunctions.continuedFraction(1,2,3),10/7);equal(mx.MathFunctions.continuedPolynomial(1,2,3),10);equal(Number.isNaN(mx.MathFunctions.continuedFraction()),true);equal(Number.isNaN(mx.MathFunctions.continuedPolynomial(null)),true);
     });
+    scenario('portable line counts and numeric byte conversions', () => {
+        // Native Api0557 and Api0558.
+        const lines = [['line4\nlast', 2], ['line4\r\nlast', 2], ['heading\nfirst\r\n', 3],
+            ['\n\r\n', 3], ['', 0], ['one line', 1], [null, -1]];
+        for (const [text, expected] of lines) equal(mx.StringUtils.countLines(text), expected);
+        equal(mx.StringUtils.numberToAsciiString(mx.int32(0)), '\0');
+        for (const owner of [mx.StringUtils, mx.mXparser]) {
+            equal(owner.numberToAsciiString(mx.int32(3)), String.fromCharCode(3));
+            equal(owner.numberToAsciiString(0x123n), String.fromCharCode(1, 0x23));
+            equal(owner.numberToAsciiString(0x123 + 0.75), String.fromCharCode(1, 0x23));
+        }
+        equal(mx.StringUtils.numberToAsciiString(0x48656c6c6fn), 'Hello');
+    });
+    scenario('Brent root accuracy and exhausted iterations', keep => {
+        // Native Api0559.
+        const x = keep(new mx.Argument('x', 42));
+        const exact = keep(new mx.Expression('x-3', x));
+        const reversed = keep(new mx.Expression('x-1', x));
+        equal(mx.Calculus.solveBrent(exact, x, 0, 4, 1e-8, 1), 3);
+        equal(mx.Calculus.solveBrentWithCancel(reversed, x, 4, 0, 1e-8, 1, 0), 1);
+        const scaled = keep(new mx.Expression('1e-170*(x-3)', x));
+        mx.mXparser.disableAlmostIntRounding();
+        mx.mXparser.disableCanonicalRounding();
+        try {
+            equal(Math.abs(mx.Calculus.solveBrent(scaled, x, 0, 4, 1e-175, 20) - 3) <= 1e-12, true);
+        } finally {
+            mx.mXparser.enableCanonicalRounding();
+            mx.mXparser.enableAlmostIntRounding();
+        }
+        const cubic = keep(new mx.Expression('x^3-x-2', x));
+        const eps = 1e-10;
+        const root = mx.Calculus.solveBrent(cubic, x, 0, 2, eps, 20);
+        equal(Math.abs(root - 1.5213797068045676) <= eps, true);
+        equal(mx.Calculus.solveBrent(cubic, x, 0, 2, eps, 1), NaN);
+        x.setArgumentValue(42);
+        const expression = keep(new mx.Expression('solve(x^2-2,x,0,2)', x));
+        equal(Math.abs(expression.calculate() - Math.sqrt(2)) <= 1e-9, true);
+        equal(x.getArgumentValue(), 42);
+    });
     scenario('callback failures cloning and reentry',keep=>{testCallbackRecovery(mx,equal,keep);testCloneContract(mx,equal,throws,keep);});
     scenario('mutual-cycle disconnection',keep=>{
         for(let i=0;i<100;i++){const f=keep(new mx.Function('first(t)=t+1')),g=keep(new mx.Function('second(t)=t+2'));try{f.addFunctions(g);g.addFunctions(f);equal(f.calculate(2),3);equal(g.calculate(2),4);}finally{f.removeFunctions(g);g.removeFunctions(f);g.delete();f.delete();}}

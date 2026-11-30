@@ -779,16 +779,21 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		return asciiString;
 	}
 
+	static StringPtr numericHexToAsciiString(StringPtr hexString) {
+		if (hexString->length() % 2 != 0) hexString = S(UTF("0")) + hexString;
+		return StringUtils::hexString2AsciiString(hexString);
+	}
+
 	API_VISIBLE StringPtr StringUtils::numberToAsciiString(int number) {
-		return hexString2AsciiString(numberToHexString(number));
+		return numericHexToAsciiString(numberToHexString(number));
 	}
 
 	API_VISIBLE StringPtr StringUtils::numberToAsciiString(Long number) {
-		return hexString2AsciiString(numberToHexString(number));
+		return numericHexToAsciiString(numberToHexString(number));
 	}
 
 	API_VISIBLE StringPtr StringUtils::numberToAsciiString(double number) {
-		return hexString2AsciiString(numberToHexString(number));
+		return numericHexToAsciiString(numberToHexString(number));
 	}
 
 	API_VISIBLE int StringUtils::countOccurrences(const StringPtr &str, const StringPtr &toFind) {
@@ -803,7 +808,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 	API_VISIBLE int StringUtils::countLines(const StringPtr &text) {
 		if (text == nullptr) return -1;
 		if (text->empty()) return 0;
-		return countOccurrences(text, StringInvariant::NEW_LINE) + 1;
+		return countOccurrences(text, S(UTF("\n"))) + 1;
 	}
 
 	API_VISIBLE bool StringUtils::contains(const String &bigString, const String &subString) {

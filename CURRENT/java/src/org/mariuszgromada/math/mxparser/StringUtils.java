@@ -844,6 +844,12 @@ public final class StringUtils {
         }
         return asciiString;
     }
+
+    private static String numericHexToAsciiString(String hexString) {
+        if (hexString.length() % 2 != 0) hexString = "0" + hexString;
+        return hexString2AsciiString(hexString);
+    }
+
     /**
      * Converts number into ASCII string, where each letter is
      * represented by two hex digits (byte) from the hex representation
@@ -853,7 +859,7 @@ public final class StringUtils {
      * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
      */
     public static String numberToAsciiString(int number) {
-        return hexString2AsciiString( numberToHexString(number) );
+        return numericHexToAsciiString(numberToHexString(number));
     }
     /**
      * Converts number into ASCII string, where each letter is
@@ -864,7 +870,7 @@ public final class StringUtils {
      * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
      */
     public static String numberToAsciiString(long number) {
-        return hexString2AsciiString( numberToHexString(number) );
+        return numericHexToAsciiString(numberToHexString(number));
     }
     /**
      * Converts (long)double number into ASCII string, where each letter is
@@ -875,7 +881,7 @@ public final class StringUtils {
      * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
      */
     public static String numberToAsciiString(double number) {
-        return hexString2AsciiString( numberToHexString(number) );
+        return numericHexToAsciiString(numberToHexString(number));
     }
     /**
      * Counts non-overlapping, case-sensitive occurrences of a substring.
@@ -900,6 +906,6 @@ public final class StringUtils {
     public static int countLines(String text) {
         if (text == null) return -1;
         if (text.isEmpty()) return 0;
-        return countOccurrences(text, StringInvariant.NEW_LINE) + 1;
+        return countOccurrences(text, "\n") + 1;
     }
 }

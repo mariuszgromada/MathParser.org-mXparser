@@ -16544,6 +16544,107 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0556() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "LaTeX round trip preserves signed operands after addition and subtraction";
+        TestCommonTools.consolePrintTestApiStart(556, testDescr);
+        Argument x = new Argument("x", 32);
+        Expression original = new Expression("(2)*x+(-23)", x);
+        original.disableAttemptToFixExpStrMode();
+        LaTeX.Result<String> exported = LaTeX.exportExpressionWithDiagnostics(original);
+        String[] source = {exported.getValue(), "2x-(-23)", "2x+(+3)", "2x-(+3)", "2x+(-x)",
+                "2x+(-x^2)", "2x+(-x)^2", "2x+(-x)/(-2)"};
+        double[] expected = {41, 87, 67, 61, 32, -960, 1088, 80};
+        StringBuilder failures = new StringBuilder();
+        if (!exported.isSuccess()) failures.Append("LaTeX export failed. ");
+        for (int i = 0; i < source.Length; i++) {
+            LaTeX.Result<Expression> imported = LaTeX.importExpression(source[i], x);
+            if (!imported.isSuccess()) {
+                failures.Append(source[i]).Append(": ").Append(imported.getError().getCode()).Append(". ");
+            } else {
+                double actual = imported.getValue().calculate();
+                if (actual != expected[i])
+                    failures.Append(source[i]).Append(": expected ").Append(expected[i]).Append(", got ").Append(actual).Append(". ");
+            }
+        }
+        LaTeX.Result<Function> definition = LaTeX.importFunction("f(t)=2t+(-3)");
+        if (!definition.isSuccess() || definition.getValue().calculate(4) != 5)
+            failures.Append("Signed operand in a function definition. ");
+        testResult = failures.Length == 0;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, failures.ToString());
+    }
+
+    [TestMethod]
+    public void testApi0557() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Text from different line-ending conventions has the same line count";
+        TestCommonTools.consolePrintTestApiStart(557, testDescr);
+        String[] text = {"line4\nlast", "line4\r\nlast", "heading\nfirst\r\n", "\n\r\n", "", "one line", null};
+        int[] expected = {2, 2, 3, 3, 0, 1, -1};
+        int[] actual = new int[text.Length];
+        for (int i = 0; i < text.Length; i++)
+            actual[i] = StringUtils.countLines(text[i]);
+        testResult = System.Linq.Enumerable.SequenceEqual(expected, actual);
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "Expected [" + String.Join(", ", expected) + "], got [" + String.Join(", ", actual) + "]");
+    }
+
+    [TestMethod]
+    public void testApi0558() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Numeric ASCII conversions keep whole byte pairs, including a leading zero nibble";
+        TestCommonTools.consolePrintTestApiStart(558, testDescr);
+        String lowByte = new String((char) 3, 1);
+        String twoBytes = new String(new char[]{(char) 1, (char) 0x23});
+        testResult = StringUtils.numberToAsciiString(0).Equals(new String((char) 0, 1))
+                && StringUtils.numberToAsciiString(3).Equals(lowByte)
+                && StringUtils.numberToAsciiString(0x123L).Equals(twoBytes)
+                && StringUtils.numberToAsciiString(0x123 + 0.75).Equals(twoBytes)
+                && mXparser.numberToAsciiString(3).Equals(lowByte)
+                && mXparser.numberToAsciiString(0x123L).Equals(twoBytes)
+                && mXparser.numberToAsciiString(0x123 + 0.75).Equals(twoBytes)
+                && StringUtils.numberToAsciiString(0x48656c6c6fL).Equals("Hello");
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0559() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Brent solving accepts an exact trial, tracks the bracket and reports exhausted iterations";
+        TestCommonTools.consolePrintTestApiStart(559, testDescr);
+        Argument x = new Argument("x", 42);
+        double exact = Calculus.solveBrent(new Expression("x-3", x), x, 0, 4, 1e-8, 1);
+        double reversed = Calculus.solveBrentWithCancel(new Expression("x-1", x), x, 4, 0, 1e-8, 1, 0);
+        mXparser.disableAlmostIntRounding();
+        mXparser.disableCanonicalRounding();
+        double scaled;
+        try {
+            scaled = Calculus.solveBrent(new Expression("1e-170*(x-3)", x), x, 0, 4, 1e-175, 20);
+        } finally {
+            mXparser.enableCanonicalRounding();
+            mXparser.enableAlmostIntRounding();
+        }
+        Expression cubic = new Expression("x^3-x-2", x);
+        double eps = 1e-10;
+        double root = Calculus.solveBrent(cubic, x, 0, 2, eps, 20);
+        double exhausted = Calculus.solveBrent(cubic, x, 0, 2, eps, 1);
+        x.setArgumentValue(42);
+        double fromExpression = new Expression("solve(x^2-2,x,0,2)", x).calculate();
+        testResult = exact == 3 && reversed == 1 && Math.Abs(scaled - 3) <= 1e-12
+                && Math.Abs(root - 1.5213797068045676) <= eps && Double.IsNaN(exhausted)
+                && Math.Abs(fromExpression - Math.Sqrt(2)) <= 1e-9 && x.getArgumentValue() == 42;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "Expected [3, 1, 3, 1.5213797068045676, NaN, sqrt(2), 42], got ["
+                + String.Join(", ", new double[]{exact, reversed, scaled, root, exhausted, fromExpression, x.getArgumentValue()}) + "]");
+    }
+
     private static String repeatLaTeX(String text, int count) {
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < count; i++) result.Append(text);

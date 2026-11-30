@@ -837,13 +837,19 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			return asciiString;
 		}
+
+		private static String numericHexToAsciiString(String hexString) {
+			if (hexString.Length % 2 != 0) hexString = "0" + hexString;
+			return hexString2AsciiString(hexString);
+		}
+
 		/// <summary>Converts number into ASCII string, where each letter is
 		/// represented by two hex digits (byte) from the hex representation
 		/// of the original number</summary>
 		/// <param name="number">Integer number (i.e. 310939249775 = '48656C6C6F')</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
 		public static String numberToAsciiString(int number) {
-			return hexString2AsciiString(numberToHexString(number));
+			return numericHexToAsciiString(numberToHexString(number));
 		}
 		/// <summary>Converts number into ASCII string, where each letter is
 		/// represented by two hex digits (byte) from the hex representation
@@ -851,7 +857,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="number">Long number (i.e. 310939249775 = '48656C6C6F')</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
 		public static String numberToAsciiString(long number) {
-			return hexString2AsciiString(numberToHexString(number));
+			return numericHexToAsciiString(numberToHexString(number));
 		}
 		/// <summary>Converts (long)double number into ASCII string, where each letter is
 		/// represented by two hex digits (byte) from the hex representation
@@ -859,7 +865,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="number">Double number (i.e. 310939249775 = '48656C6C6F')</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
 		public static String numberToAsciiString(double number) {
-			return hexString2AsciiString(numberToHexString(number));
+			return numericHexToAsciiString(numberToHexString(number));
 		}
         /// <summary>Counts non-overlapping, case-sensitive occurrences of a substring.</summary>
         /// <param name="str">The text to search.</param>
@@ -878,7 +884,7 @@ namespace org.mariuszgromada.math.mxparser {
         public static int countLines(String text) {
             if (text == null) return -1;
             if (text.Length == 0) return 0;
-            return countOccurrences(text, StringInvariant.NEW_LINE) + 1;
+            return countOccurrences(text, "\n") + 1;
         }
     }
 }

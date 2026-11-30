@@ -783,7 +783,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			bool mflag;
 			int iter;
 			/*
-			 * If b lower than b then swap
+			 * If b is lower than a, swap the endpoints.
 			 */
 			if (b < a) {
 				tmp = a;
@@ -798,10 +798,16 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (MathFunctions.abs(fa) <= eps) return a;
 			if (MathFunctions.abs(fb) <= eps) return b;
 			if (b == a) return Double.NaN;
+			if (Double.IsNaN(fa) || Double.IsNaN(fb)) {
+				// Preserve the existing fast return when a cancelled bound leaves NaN samples.
+				if (mXparser.isCalculationCancelled(cancelId))
+					return MathFunctions.roundWithCancel(b, MathFunctions.decimalDigitsBefore(eps) - 1, cancelId);
+				return Double.NaN;
+			}
 			/*
 			 * If root not bracketed the perform random search
 			 */
-			if (fa * fb > 0) {
+			if ((fa < 0) == (fb < 0)) {
 				bool rndflag = false;
 				double ap, bp;
 				for (int i = 0; i < maxSteps; i++) {
@@ -816,7 +822,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					fb = MathFunctions.getFunctionValueWithCancel(f, x, bp, cancelId);
 					if (MathFunctions.abs(fa) <= eps) return ap;
 					if (MathFunctions.abs(fb) <= eps) return bp;
-					if (fa * fb < 0) {
+					if (!Double.IsNaN(fa) && !Double.IsNaN(fb) && (fa < 0) != (fb < 0)) {
 						rndflag = true;
 						a = ap;
 						b = bp;
@@ -826,9 +832,6 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				}
 				if (!rndflag) return Double.NaN;
 			}
-			c = a;
-			d = c;
-			fc = MathFunctions.getFunctionValueWithCancel(f, x, c, cancelId);
 			if (MathFunctions.abs(fa) < MathFunctions.abs(fb)) {
 				tmp = a;
 				a = b;
@@ -837,6 +840,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				fa = fb;
 				fb = tmp;
 			}
+			c = a;
+			d = c;
+			fc = MathFunctions.getFunctionValueWithCancel(f, x, c, cancelId);
 			mflag = true;
 			iter = 0;
 			/*
@@ -850,21 +856,27 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					s = c0 + c1 + c2;
 				} else
 					s = b - (fb * (b - a)) / (fb - fa);
-				if ((s < (3 * (a + b) / 4) || s > b) ||
+				double limit = 0.75 * a + 0.25 * b;
+				if (Double.IsNaN(s) || Double.IsInfinity(s) || s <= Math.Min(limit, b) || s >= Math.Max(limit, b) ||
 						(mflag && MathFunctions.abs(s - b) >= (MathFunctions.abs(b - c) / 2)) ||
 						(!mflag && MathFunctions.abs(s - b) >= (MathFunctions.abs(c - d) / 2))) {
-					s = (a + b) / 2;
+					s = 0.5 * a + 0.5 * b;
+					if (s == a || s == b) return Double.NaN;
 					mflag = true;
 				} else
-					mflag = true;
+					mflag = false;
 				fs = MathFunctions.getFunctionValueWithCancel(f, x, s, cancelId);
+				if (Double.IsNaN(fs)) return Double.NaN;
 				d = c;
 				c = b;
 				fc = fb;
-				if ((fa * fs) < 0)
+				if ((fa < 0) != (fs < 0)) {
 					b = s;
-				else
+					fb = fs;
+				} else {
 					a = s;
+					fa = fs;
+				}
 				if (MathFunctions.abs(fa) < MathFunctions.abs(fb)) {
 					tmp = a;
 					a = b;
@@ -876,7 +888,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				iter++;
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			}
-			return MathFunctions.roundWithCancel(b, MathFunctions.decimalDigitsBefore(eps) - 1, cancelId);
+			if (MathFunctions.abs(fb) <= eps || MathFunctions.abs(b - a) <= eps) return b;
+			return Double.NaN;
 		}
 	}
 }

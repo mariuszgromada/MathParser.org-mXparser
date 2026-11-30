@@ -2086,9 +2086,15 @@ internal sealed class LaTeXUtils {
 	            }
 	            Node node = piece.node;
 	            bool call = node.kind == Kind.CALL || node.kind == Kind.USER_CALL;
-	            int depth = piece.depth + (piece.grouped ? 1 : 0) + (call ? 1 : 0);
+	            bool grouped = piece.grouped;
+	            if (!grouped && node.kind == Kind.PREFIX && node.binding == SIGN && body.Length > 0) {
+	                // The native lexer rejects adjacent additive and unary signs.
+	                char previous = body[body.Length - 1];
+	                grouped = previous == '+' || previous == '-';
+	            }
+	            int depth = piece.depth + (grouped ? 1 : 0) + (call ? 1 : 0);
 	            if (depth > MAX_BODY_DEPTH) throw new Failure(Error.RESOURCE_LIMIT, node.start, node.end);
-	            if (piece.grouped) emitText(stack, RP);
+	            if (grouped) emitText(stack, RP);
 	            switch (node.kind) {
 	                case Kind.CALL:
 	                case Kind.USER_CALL:
@@ -2120,7 +2126,7 @@ internal sealed class LaTeXUtils {
 	                    emitText(stack, node.text);
 	                    break;
 	            }
-	            if (piece.grouped) emitText(stack, LP);
+	            if (grouped) emitText(stack, LP);
 	        }
 	        return body.ToString();
 	    }

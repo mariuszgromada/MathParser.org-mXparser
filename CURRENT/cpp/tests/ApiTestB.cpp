@@ -13162,3 +13162,108 @@ TEST_CASE("testApi0550", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0556", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "LaTeX round trip preserves signed operands after addition and subtraction";
+    TestCommonTools::consolePrintTestApiStart(556, testDescr);
+    ArgumentPtr x = new_Argument("x", 32);
+    ExpressionPtr original = new_Expression("(2)*x+(-23)", x);
+    original->disableAttemptToFixExpStrMode();
+    auto exported = LaTeX::exportExpressionWithDiagnostics(original);
+    const std::array<StringPtr, 8> source = {exported->getValue(), S(UTF("2x-(-23)")), S(UTF("2x+(+3)")),
+            S(UTF("2x-(+3)")), S(UTF("2x+(-x)")), S(UTF("2x+(-x^2)")), S(UTF("2x+(-x)^2")), S(UTF("2x+(-x)/(-2)"))};
+    const std::array<double, 8> expected = {41, 87, 67, 61, 32, -960, 1088, 80};
+    std::ostringstream failures;
+    if (!exported->isSuccess()) failures << "LaTeX export failed. ";
+    const ListPtr<PrimitiveElementPtr> definitions = importDefinitions({x});
+    for (std::size_t i = 0; i < source.size(); i++) {
+        auto imported = LaTeX::importExpression(source[i], definitions);
+        std::string input = source[i] ? UTF16toUTF8(*source[i]) : "null";
+        if (!imported->isSuccess()) {
+            failures << input << ": " << UTF16toUTF8(*imported->getError()->getCode()) << ". ";
+        } else {
+            double actual = imported->getValue()->calculate();
+            if (actual != expected[i])
+                failures << input << ": expected " << expected[i] << ", got " << actual << ". ";
+        }
+    }
+    auto definition = LaTeX::importFunction("f(t)=2t+(-3)");
+    if (!definition->isSuccess() || definition->getValue()->calculate(4) != 5)
+        failures << "Signed operand in a function definition. ";
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0557", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Text from different line-ending conventions has the same line count";
+    TestCommonTools::consolePrintTestApiStart(557, testDescr);
+    const std::array<StringPtr, 7> text = {S(UTF("line4\nlast")), S(UTF("line4\r\nlast")), S(UTF("heading\nfirst\r\n")),
+            S(UTF("\n\r\n")), S(UTF("")), S(UTF("one line")), nullptr};
+    const std::array<int, 7> expected = {2, 2, 3, 3, 0, 1, -1};
+    std::array<int, 7> actual{};
+    for (std::size_t i = 0; i < text.size(); i++)
+        actual[i] = StringUtils::countLines(text[i]);
+    testResult = expected == actual;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(expected, actual);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0558", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Numeric ASCII conversions keep whole byte pairs, including a leading zero nibble";
+    TestCommonTools::consolePrintTestApiStart(558, testDescr);
+    String lowByte(1, static_cast<Char>(3));
+    String twoBytes{static_cast<Char>(1), static_cast<Char>(0x23)};
+    testResult = *StringUtils::numberToAsciiString(0) == String(1, static_cast<Char>(0))
+            && *StringUtils::numberToAsciiString(3) == lowByte
+            && *StringUtils::numberToAsciiString(static_cast<Long>(0x123)) == twoBytes
+            && *StringUtils::numberToAsciiString(0x123 + 0.75) == twoBytes
+            && *mXparser::numberToAsciiString(3) == lowByte
+            && *mXparser::numberToAsciiString(static_cast<Long>(0x123)) == twoBytes
+            && *mXparser::numberToAsciiString(0x123 + 0.75) == twoBytes
+            && *StringUtils::numberToAsciiString(static_cast<Long>(0x48656c6c6fLL)) == UTF("Hello");
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0559", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Brent solving accepts an exact trial, tracks the bracket and reports exhausted iterations";
+    TestCommonTools::consolePrintTestApiStart(559, testDescr);
+    ArgumentPtr x = new_Argument("x", 42);
+    double exact = Calculus::solveBrent(new_Expression("x-3", x), x, 0, 4, 1e-8, 1);
+    double reversed = Calculus::solveBrentWithCancel(new_Expression("x-1", x), x, 4, 0, 1e-8, 1, 0);
+    mXparser::disableAlmostIntRounding();
+    mXparser::disableCanonicalRounding();
+    double scaled;
+    try {
+        scaled = Calculus::solveBrent(new_Expression("1e-170*(x-3)", x), x, 0, 4, 1e-175, 20);
+    } catch (...) {
+        mXparser::enableCanonicalRounding();
+        mXparser::enableAlmostIntRounding();
+        throw;
+    }
+    mXparser::enableCanonicalRounding();
+    mXparser::enableAlmostIntRounding();
+    ExpressionPtr cubic = new_Expression("x^3-x-2", x);
+    double eps = 1e-10;
+    double root = Calculus::solveBrent(cubic, x, 0, 2, eps, 20);
+    double exhausted = Calculus::solveBrent(cubic, x, 0, 2, eps, 1);
+    x->setArgumentValue(42);
+    double fromExpression = new_Expression("solve(x^2-2,x,0,2)", x)->calculate();
+    testResult = exact == 3 && reversed == 1 && std::abs(scaled - 3) <= 1e-12
+            && std::abs(root - 1.5213797068045676) <= eps && std::isnan(exhausted)
+            && std::abs(fromExpression - std::sqrt(2)) <= 1e-9 && x->getArgumentValue() == 42;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(exact, reversed, scaled, root, exhausted, fromExpression, x->getArgumentValue());
+    REQUIRE(testResult);
+}

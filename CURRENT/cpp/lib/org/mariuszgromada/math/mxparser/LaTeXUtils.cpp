@@ -2179,9 +2179,15 @@ Text emit(const NodePtr& root, Spellings* spellings) {
         }
         NodePtr node = piece.node;
         bool call = node->kind == Kind::CALL || node->kind == Kind::USER_CALL;
-        int depth = piece.depth + (piece.grouped ? 1 : 0) + (call ? 1 : 0);
+        bool grouped = piece.grouped;
+        if (!grouped && node->kind == Kind::PREFIX && node->binding == SIGN && body.length() > 0) {
+            // The native lexer rejects adjacent additive and unary signs.
+            Char previous = body.charAt(body.length() - 1);
+            grouped = previous == UTF('+') || previous == UTF('-');
+        }
+        int depth = piece.depth + (grouped ? 1 : 0) + (call ? 1 : 0);
         if (depth > MAX_BODY_DEPTH) throw ImportFailure(ImportError::RESOURCE_LIMIT, node->start, node->end);
-        if (piece.grouped) emitText(stack, RP());
+        if (grouped) emitText(stack, RP());
         switch (node->kind) {
             case Kind::CALL:
             case Kind::USER_CALL:
@@ -2211,7 +2217,7 @@ Text emit(const NodePtr& root, Spellings* spellings) {
                 break;
             default: emitText(stack, node->text);
         }
-        if (piece.grouped) emitText(stack, LP());
+        if (grouped) emitText(stack, LP());
     }
     return body.toString();
 }

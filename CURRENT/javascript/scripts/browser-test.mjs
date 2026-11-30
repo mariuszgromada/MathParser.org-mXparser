@@ -323,7 +323,7 @@ try {
     if (!report || report.status !== 'PASS' || report.checks < requiredChecks
         || targetPath === '/' && (report.latex?.status !== 'PASS' ||
             report.latex?.exports !== latexReference.exports.length || report.latex?.imports !== latexReference.imports.length ||
-            report.latex?.aliases !== 529 || report.scenarios?.length !== 10 || report.nancoalAtan2?.status !== 'PASS' ||
+            report.latex?.aliases !== 529 || report.scenarios?.length !== 12 || report.nancoalAtan2?.status !== 'PASS' ||
             report.nancoalAtan2?.scenarios?.length !== 12 || report.worker?.status !== 'PASS' || report.worker?.checks !== 13)
         || report.crossOriginIsolated !== (process.env.MXPARSER_ISOLATED === '1')) {
         const summary = {status: report?.status, checks: report?.checks, error: report?.error,

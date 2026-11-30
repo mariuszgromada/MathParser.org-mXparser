@@ -2065,9 +2065,15 @@ final class LaTeXUtils {
 	            }
 	            Node node = piece.node;
 	            boolean call = node.kind == Kind.CALL || node.kind == Kind.USER_CALL;
-	            int depth = piece.depth + (piece.grouped ? 1 : 0) + (call ? 1 : 0);
+	            boolean grouped = piece.grouped;
+	            if (!grouped && node.kind == Kind.PREFIX && node.binding == SIGN && body.length() > 0) {
+	                // The native lexer rejects adjacent additive and unary signs.
+	                char previous = body.charAt(body.length() - 1);
+	                grouped = previous == '+' || previous == '-';
+	            }
+	            int depth = piece.depth + (grouped ? 1 : 0) + (call ? 1 : 0);
 	            if (depth > MAX_BODY_DEPTH) throw new Failure(Error.RESOURCE_LIMIT, node.start, node.end);
-	            if (piece.grouped) emitText(stack, RP);
+	            if (grouped) emitText(stack, RP);
 	            switch (node.kind) {
 	                case CALL:
 	                case USER_CALL:
@@ -2098,7 +2104,7 @@ final class LaTeXUtils {
 	                default:
 	                    emitText(stack, node.text);
 	            }
-	            if (piece.grouped) emitText(stack, LP);
+	            if (grouped) emitText(stack, LP);
 	        }
 	        return body.toString();
 	    }

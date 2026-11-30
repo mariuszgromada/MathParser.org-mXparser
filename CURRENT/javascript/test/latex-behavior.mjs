@@ -290,6 +290,19 @@ export function runLaTeXBehavior(mx) {
             imports++;
             release();
         }
+        // Native Api0556, including a signed factor inside the right operand.
+        const signedArgument = keep(new mx.Argument('x', 32));
+        const signedSum = keep(new mx.Expression('(2)*x+(-23)', signedArgument));
+        signedSum.disableAttemptToFixExpStrMode();
+        const signedExport = keep(facade.exportExpressionWithDiagnostics(signedSum));
+        equal(signedExport.isSuccess(), true);
+        const signed = [[signedExport.getValue(), 41], ['2x-(-23)', 87], ['2x+(+3)', 67],
+            ['2x-(+3)', 61], ['2x+(-x)', 32], ['2x+(-x^2)', -960], ['2x+(-x)^2', 1088], ['2x+(-x)/(-2)', 80]];
+        for (const [input, expected] of signed) {
+            equal(imported(facade.importExpression(input, signedArgument)).calculate(), expected, input);
+        }
+        equal(imported(facade.importFunction('f(t)=2t+(-3)')).calculate(4), 5, 'signed function definition');
+        release();
         // Every declared alias shares its native type/ID rule. Token predicates
         // supply fixity; no operator/name interpretation is recreated in JS.
         const keys = new Set(), canonical = new Map();
