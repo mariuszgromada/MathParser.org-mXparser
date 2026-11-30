@@ -1,0 +1,52 @@
+# FuzzTest for Java
+
+FuzzTest runs the public mXparser API with deterministic, generated scenarios. Maven compiles it with the test sources. Run it explicitly from the repository root after compiling those sources.
+
+## Run with process supervision
+
+Use Java and Maven from the project's usual toolchain and Python 3.9 or newer. These commands use PowerShell. On Unix, use a colon between the two classpath entries.
+
+~~~powershell
+mvn -f CURRENT/java/pom.xml test-compile
+$classpath = 'CURRENT/java/target/test-classes;CURRENT/java/target/classes'
+$worker = 'org.mariuszgromada.math.mxparser.test.FuzzTest'
+python tools/fuzz/run.py --out out/fuzz-java --rules tools/fuzz/fuzz-test-v1.json --cases 60 --seed 0000000000000000 -- java -cp $classpath $worker
+~~~
+
+Use a new output directory for each run. The launcher supervises the Java process directly, so pass the Java executable after `--`. The launcher writes a report, per-process JSONL event files and console logs. An assertion, crash, timeout or unexpected exception also saves the prepared input as `case-<index>.json`. The launcher continues in a fresh process after a crash, timeout or unexpected exception. Case outcomes and worker exit codes are recorded in `report.json`. Unexpected exception stack traces are in the worker's stderr log.
+
+- `--cases N` counts matching cases. Repeat `--scenario ID` to select several scenarios. Use `--start I` to begin at a global index, or `--case I --seed HEX` to regenerate one case. The report records the effective seed.
+- `--startup-timeout`, `--prepare-timeout` and `--case-timeout` take seconds. Defaults are 30, 5 and 5.
+- `--compare PATH` compares the ordered index and case hash pairs against a previous completed report.
+- Launcher exit codes are `0` for all cases passing, `1` for a completed selection with one or more failures, and `2` for a launcher, worker startup, protocol or comparison failure.
+
+The shared runtime catalogs are `fuzz-test-v1.json` and `fuzz-test-controls-v1.json` in this directory. Use `--control` with the control catalog to check the assertion, exception, abort and timeout reports. Control cases deliberately produce failures and exercise the same reporting and exit rules.
+
+## Replay a failure
+
+Pass the saved case file and omit generation options. Add `--control` when replaying a control record. A replay can also take an ordered array of records from one run. Export and import calls are executed again with the recorded inputs and expectations. Recording preserves the exact text produced by the original export in the corresponding event file.
+
+~~~powershell
+python tools/fuzz/run.py --out out/fuzz-java-replay --replay out/fuzz-java/case-4.json -- java -cp $classpath $worker
+~~~
+
+For a direct run without process supervision, give the Java program a new event file in an existing directory.
+
+~~~powershell
+java -cp $classpath $worker --events out/fuzz-java-direct.jsonl --rules tools/fuzz/fuzz-test-v1.json --case 0 --seed 0000000000000000
+~~~
+
+The direct worker uses `0` for pass, `1` for a completed run with assertion failures, `2` for input or harness errors and `3` after an unexpected exception. The intentional abort control exits immediately with `70`. The launcher enforces time limits, attributes crashes and restarts the worker.
+
+## Reproducibility checks for v1
+
+These are the first three full 64-bit generator outputs for each seed and global case index.
+
+| Seed | Index | Outputs |
+| --- | ---: | --- |
+| `0000000000000000` | 0 | `e220a8397b1dcdaf`, `6e789e6aa1b965f4`, `06c45d188009454f` |
+| `0000000000000000` | 1 | `c42c5a1aa3820138`, `37ad5fdd5756bd3d`, `af57978921422ad5` |
+| `ffffffffffffffff` | 0 | `e4d971771b652c20`, `e99ff867dbf682c9`, `382ff84cb27281e9` |
+| `0123456789abcdef` | 4294967295 | `8d757cbcb113fbd0`, `217b9394302c83f9`, `a09fa9b4bcfe5f7a` |
+
+For seed `0000000000000000` and index `0`, the normal catalog generates `(2)*x+(-23)` with expected values `41, -49, 41`. The `case.prepared` SHA-256 is `8cea009bbf63d4cb4e68a3e4e12b3e06314fd0e4fb414cbd50af0bbbae7d5bda`.

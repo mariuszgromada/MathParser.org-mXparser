@@ -21,4 +21,13 @@ ipch/
 DTAR_*_DTAR/
 /CURRENT/c-sharp/UpgradeLog.htm
 cmake-build-*/
+
+# Share the FuzzTest supervisor and catalogs required by an ordinary checkout.
+!/tools/fuzz/
+/tools/fuzz/*
+!/tools/fuzz/run.py
+!/tools/fuzz/README.md
+!/tools/fuzz/fuzz-test-v1.json
+!/tools/fuzz/fuzz-test-controls-v1.json
+
 .understand-anything/
