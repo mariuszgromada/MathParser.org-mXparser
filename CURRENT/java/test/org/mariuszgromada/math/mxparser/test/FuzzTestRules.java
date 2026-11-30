@@ -59,7 +59,8 @@ final class FuzzTestRules {
                     throw new IllegalArgumentException(name + ": " + e.getMessage(), e);
                 }
             }
-            if (format == 2 && id.equals("mxparser-public-api-v2")) FuzzTestApi.validateInventory(scenarios);
+            if (format == 2 && id.equals("mxparser-public-api-v2")) FuzzTestApi.validateInventory(scenarios, false);
+            if (format == 3 && id.equals("mxparser-main-api-v3")) FuzzTestApi.validateInventory(scenarios, true);
         }
 
         Selection select(long start, long count, Set<String> names) {
@@ -183,7 +184,7 @@ final class FuzzTestRules {
 
     private static long header(Map<String, Object> value, boolean control) {
         long format = integer(value.get("format"));
-        require((format == 1 || format == 2 && !control) && integer(value.get("generator")) == 1,
+        require((format == 1 || (format == 2 || format == 3) && !control) && integer(value.get("generator")) == 1,
                 "Unsupported format or generator version");
         identifier(value.get("catalog"));
         require((control ? "control" : "normal").equals(value.get("kind")),
@@ -226,12 +227,21 @@ final class FuzzTestRules {
             Object expect = step.get("expect");
             switch (op) {
                 case "api.invoke":
-                    require(format == 2, "API invocation requires format 2");
+                    require(format >= 2, "API invocation requires format 2 or later");
                     keys(step, "op", "owner", "member", "signature", "oracle", "value");
-                    FuzzTestApi.validate(step);
+                    FuzzTestApi.validate(step, format == 3);
                     Range samples = resolved ? new Range(integer(step.get("value")), integer(step.get("value")))
                             : number(step.get("value"), draws);
                     require(samples.low >= 1 && samples.high <= 8, "API fixture variation must be within 1..8");
+                    break;
+                case "api.construct":
+                    require(format == 3, "Constructor invocation requires format 3");
+                    keys(step, "op", "owner", "signature", "profile", "value");
+                    FuzzTestConstructors.validate(step);
+                    Range constructorSamples = resolved ? new Range(integer(step.get("value")), integer(step.get("value")))
+                            : number(step.get("value"), draws);
+                    require(constructorSamples.low >= 0 && constructorSamples.high <= Integer.MAX_VALUE,
+                            "Constructor fixture seed must be within 0..2147483647");
                     break;
                 case "argument.new":
                     keys(step, "op", "as", "name", "value");

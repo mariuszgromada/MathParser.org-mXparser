@@ -30,5 +30,6 @@ cmake-build-*/
 !/tools/fuzz/fuzz-test-v1.json
 !/tools/fuzz/fuzz-test-controls-v1.json
 !/tools/fuzz/fuzz-test-api-v2.json
+!/tools/fuzz/fuzz-test-main-api-v3.json
 
 .understand-anything/

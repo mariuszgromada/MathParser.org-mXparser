@@ -172,6 +172,8 @@ public final class FuzzTest {
         switch (op) {
             case "api.invoke":
                 return FuzzTestApi.invoke(step, observation, caseFiles);
+            case "api.construct":
+                return FuzzTestConstructors.invoke(step, observation);
             case "argument.new":
                 bindings.put(slot, new Argument(name, integer(step.get("value"))));
                 return true;

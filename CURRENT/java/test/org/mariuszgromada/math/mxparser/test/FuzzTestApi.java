@@ -10,6 +10,7 @@ import org.mariuszgromada.math.mxparser.MathJSON;
 import java.io.IOException;
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -52,18 +53,23 @@ final class FuzzTestApi {
 
     private FuzzTestApi() { }
 
-    static void validate(Map<String, Object> step) {
+    static void validate(Map<String, Object> step, boolean mainPackage) {
         String oracle = string(step.get("oracle"));
         require(ORACLES.contains(oracle) || REAL_FUNCTIONS.containsKey(oracle), "Unknown API oracle " + oracle);
+        String owner = string(step.get("owner"));
+        require(mainPackage ? mainOwner(owner) : libraryOwner(owner), "Owner is outside the public library API: " + owner);
         resolve(step);
     }
 
-    static void validateInventory(List<Map<String, Object>> scenarios) throws IOException {
+    static void validateInventory(List<Map<String, Object>> scenarios, boolean mainPackage) throws IOException {
         Set<String> declared = new HashSet<>();
         for (Map<String, Object> scenario : scenarios) {
             for (Map<String, Object> step : objects(scenario.get("steps"))) {
                 if ("api.invoke".equals(step.get("op"))) {
                     declared.add(key(string(step.get("owner")), string(step.get("member")), string(step.get("signature"))));
+                } else if (mainPackage && "api.construct".equals(step.get("op"))) {
+                    declared.add(constructorProfile(string(step.get("owner")), string(step.get("signature")),
+                            string(step.get("profile"))));
                 }
             }
         }
@@ -72,11 +78,19 @@ final class FuzzTestApi {
             String name = entry.replace('/', '.');
             if (!name.startsWith(PACKAGE) || !name.endsWith(".class")) continue;
             String owner = name.substring(PACKAGE.length(), name.length() - ".class".length());
-            if (!libraryOwner(owner)) continue;
+            if (mainPackage ? !mainOwner(owner) : !libraryOwner(owner)) continue;
             Class<?> type = load(owner);
             if (!publicType(type)) continue;
             for (Method method : type.getDeclaredMethods()) {
                 if (publicMethod(method)) inventory.add(key(owner, method.getName(), descriptor(method)));
+            }
+            if (mainPackage) {
+                for (Constructor<?> constructor : type.getDeclaredConstructors()) {
+                    if (!publicConstructor(constructor)) continue;
+                    for (String profile : FuzzTestConstructors.profiles(constructor)) {
+                        inventory.add(constructorProfile(owner, descriptor(constructor), profile));
+                    }
+                }
             }
         }
         require(!inventory.isEmpty(), "Public API inventory is empty");
@@ -112,7 +126,7 @@ final class FuzzTestApi {
         String id = key(owner, member, signature);
         Method cached = METHODS.get(id);
         if (cached != null) return cached;
-        require(libraryOwner(owner), "Owner is outside the public library API: " + owner);
+        require(mainOwner(owner) || libraryOwner(owner), "Owner is outside the public library API: " + owner);
         Class<?> type = load(owner);
         require(publicType(type), "Inaccessible target: " + owner);
         for (Method candidate : type.getDeclaredMethods()) {
@@ -130,7 +144,12 @@ final class FuzzTestApi {
                 && !owner.equals("Tutorial") && !owner.startsWith("Tutorial$");
     }
 
-    private static Class<?> load(String owner) {
+    static boolean mainOwner(String owner) {
+        return !owner.isEmpty() && Character.isJavaIdentifierStart(owner.codePointAt(0))
+                && owner.codePoints().allMatch(Character::isJavaIdentifierPart);
+    }
+
+    static Class<?> load(String owner) {
         try {
             return Class.forName(PACKAGE + owner, false, FuzzTestApi.class.getClassLoader());
         } catch (ClassNotFoundException e) {
@@ -138,7 +157,7 @@ final class FuzzTestApi {
         }
     }
 
-    private static boolean publicType(Class<?> type) {
+    static boolean publicType(Class<?> type) {
         for (Class<?> owner = type; owner != null; owner = owner.getEnclosingClass()) {
             if (!Modifier.isPublic(owner.getModifiers()) || owner.isSynthetic()) return false;
         }
@@ -150,12 +169,24 @@ final class FuzzTestApi {
         return Modifier.isPublic(flags) && !Modifier.isAbstract(flags) && !method.isSynthetic();
     }
 
+    static boolean publicConstructor(Constructor<?> constructor) {
+        return Modifier.isPublic(constructor.getModifiers()) && !constructor.isSynthetic();
+    }
+
+    static String descriptor(Constructor<?> constructor) {
+        return MethodType.methodType(void.class, constructor.getParameterTypes()).toMethodDescriptorString();
+    }
+
     private static String descriptor(Method method) {
         return MethodType.methodType(method.getReturnType(), method.getParameterTypes()).toMethodDescriptorString();
     }
 
     private static String key(String owner, String member, String descriptor) {
         return owner + "#" + member + descriptor;
+    }
+
+    private static String constructorProfile(String owner, String signature, String profile) {
+        return key(owner, "<init>", signature) + "@" + profile;
     }
 
     static boolean invoke(Map<String, Object> step, Map<String, Object> observation, Path caseFiles) throws Throwable {

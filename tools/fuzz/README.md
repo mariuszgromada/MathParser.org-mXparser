@@ -23,9 +23,32 @@ The v2 catalog retains the six workflows and adds 943 public Java method signatu
 
 The API cases use small numeric domains, structured text, real expressions and definitions, and valid objects for the selected overload. Cases with a named oracle verify an independent result or observable state change. The other API cases test invocation and normal completion on their fixture inputs. For example, the catalog checks sampled expression values by arithmetic, new function definitions by evaluation, and conversion and serialization against independent expected values. Reflection resolves only exact public signatures declared by library classes.
 
-The v2 case record stores the overload, oracle and fixture variation for replay. Observations of timing and process-wide status may depend on earlier cases in the same worker. File-based serialization uses locally generated data and a temporary file next to the worker events. License confirmation exercises rejection of invalid signatures. The same launcher and replay command support v1 and v2 records.
+The v2 case record stores the overload, oracle and fixture variation for replay. Observations of timing and process-wide status may depend on earlier cases in the same worker. File-based serialization uses locally generated data and a temporary file next to the worker events. License confirmation exercises rejection of invalid signatures. The same launcher and replay command support v1, v2 and v3 records.
 
 The standard v2 catalog checks its signatures against the compiled Java library before selecting any cases. Use `--scenario` to select from that inventory, even for a short run of a single overload.
+
+## Required coverage for the main Java package
+
+The v3 catalog covers the exact package `org.mariuszgromada.math.mxparser`. Its preflight requires every public executable method and constructor on a publicly accessible class, including nested classes. Public overloads have separate descriptors. For each of the 17 constructors with text input, preflight also requires all four profiles: valid input, valid boundary input, expected rejection and raw text. Callback implementations supply real runtime inputs for the extension interfaces.
+
+~~~powershell
+$rules = 'tools/fuzz/fuzz-test-main-api-v3.json'
+python tools/fuzz/run.py --out out/fuzz-java-main --rules $rules --cases 12000 --seed c0dec0def00dcafe -- java -cp $classpath $worker
+~~~
+
+For intensive testing of text constructors, run the focused campaign. At 34,000 cases each overload receives 2,000 attempts, split evenly across its four profiles.
+
+~~~powershell
+$filters = foreach ($scenario in (Get-Content -Raw $rules | ConvertFrom-Json).scenarios) {
+    if ($scenario.id -like 'ctor.text.*') {
+        '--scenario'
+        $scenario.id
+    }
+}
+python tools/fuzz/run.py --out out/fuzz-java-text-constructors --rules $rules --cases 34000 --seed 70b3cfa4d21e9846 @filters -- java -cp $classpath $worker
+~~~
+
+Valid and boundary cases build formulas and definitions with independently calculated results, including fixed-arity and variadic function definitions. They also cover long names and formulas, nested parentheses, Unicode multiplication, line endings and whitespace. The rejection profile checks that malformed inputs return a syntax error. It includes missing, malformed and duplicate names in the function parameter list. The raw profile varies the textual arguments independently, including mixed Unicode, control characters, empty strings and occasional null values. Its check is normal completion of construction and syntax inspection. Each record retains the constructor descriptor, profile and fixture seed. Replay with the same version of the Java FuzzTest fixture generates the same arguments, which are also recorded in the event log.
 
 ## Run options
 
