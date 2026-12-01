@@ -274,7 +274,9 @@ namespace org::mariuszgromada::math::mxparser {
 			return;
 		}
 		StringPtr constantDefinitionStringTrim = StringUtils::trim(constantDefinitionString);;
-		if (!StringUtils::regexMatch(constantDefinitionStringTrim, ParserSymbol::constUnitgDefStrRegExp)) {
+		const auto definition = HeadEqBody::classifyDefinition(constantDefinitionStringTrim);
+		if (!ParserSymbol::matchesDefinition(constantDefinitionStringTrim, ParserSymbol::constUnitgDefStrRegExp,
+				definition == HeadEqBody::Definition::Value || definition == HeadEqBody::Definition::Unit)) {
 			registerSyntaxErrorInDefinition(
 				buildErrorMessageInvalidConstantDefinitionString(constantDefinitionStringTrim));
 			return;

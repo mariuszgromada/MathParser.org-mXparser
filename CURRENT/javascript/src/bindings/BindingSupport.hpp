@@ -637,10 +637,6 @@ namespace mx_binding {
     };
 
     template<>
-    struct NativeMemberDomain<&Expression::checkLexSyntax> : RequiredExpressionTextDomain {
-    };
-
-    template<>
     struct NativeMemberDomain<&Expression::getCanonicalExpressionString> : RequiredExpressionTextDomain {
     };
 

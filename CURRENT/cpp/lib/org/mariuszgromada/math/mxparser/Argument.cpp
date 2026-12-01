@@ -430,12 +430,15 @@ namespace org::mariuszgromada::math::mxparser {
 			return;
 		}
 		StringPtr argumentDefinitionStringTrim = StringUtils::trim(argumentDefinitionString);
-		if (StringUtils::regexMatch(argumentDefinitionStringTrim, ParserSymbol::nameOnlyTokenRegExp)) {
+		const auto definition = HeadEqBody::classifyDefinition(argumentDefinitionStringTrim);
+		if (ParserSymbol::matchesDefinition(argumentDefinitionStringTrim, ParserSymbol::nameOnlyTokenRegExp,
+				definition == HeadEqBody::Definition::Name)) {
 			argumentName = argumentDefinitionStringTrim;
 			registerNoSyntaxErrorInDefinition();
 			return;
 		}
-		if (StringUtils::regexMatch(argumentDefinitionStringTrim, ParserSymbol::constArgDefStrRegExp)) {
+		if (ParserSymbol::matchesDefinition(argumentDefinitionStringTrim, ParserSymbol::constArgDefStrRegExp,
+				definition == HeadEqBody::Definition::Value)) {
 			HeadEqBodyPtr headEqBody = new_HeadEqBody(argumentDefinitionStringTrim);
 			argumentName = headEqBody->headTokens->get(0)->tokenStr;
 			ExpressionPtr bodyExpr = new_Expression(headEqBody->bodyStr);
@@ -458,7 +461,8 @@ namespace org::mariuszgromada::math::mxparser {
 			return;
 		}
 		if (isRecursive) {
-			if (StringUtils::regexMatch(argumentDefinitionStringTrim, ParserSymbol::function1ArgDefStrRegExp)) {
+			if (ParserSymbol::matchesDefinition(argumentDefinitionStringTrim, ParserSymbol::function1ArgDefStrRegExp,
+					definition == HeadEqBody::Definition::OneParameter)) {
 				HeadEqBodyPtr headEqBody = new_HeadEqBody(argumentDefinitionStringTrim);
 				argumentName = headEqBody->headTokens->get(0)->tokenStr;
 				argumentExpression = new_Expression(CONST_STRING_PTR(headEqBody->bodyStr), elements);

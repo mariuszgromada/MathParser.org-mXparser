@@ -227,6 +227,8 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
+#include <regex>
+#include <string_view>
 
 namespace org::mariuszgromada::math::mxparser::miscellaneous {
 
@@ -405,6 +407,91 @@ namespace org::mariuszgromada::math::mxparser::miscellaneous {
 			headTokens = nullptr;
 			eqPos = -1;
 		}
+	}
+
+	HeadEqBody::Definition HeadEqBody::classifyDefinition(const StringPtr &definition) {
+		if (definition == nullptr) return Definition::Invalid;
+		const std::wstring_view text(*definition);
+		const auto assignment = text.find(UTF('='));
+		const auto head = text.substr(0, assignment);
+		std::size_t pos = 0;
+		auto readName = [&]() {
+			if (pos == head.size()) return false;
+			const Char first = head[pos++];
+			if (!isAsciiHeadNameStart(first)) return StringUtils::isUnicodeName(first);
+			while (pos < head.size()) {
+				const Char next = head[pos];
+				if (!isAsciiHeadNameStart(next) && !(next >= UTF('0') && next <= UTF('9'))) break;
+				++pos;
+			}
+			return true;
+		};
+		if (assignment == std::wstring_view::npos)
+			return readName() && pos == head.size() ? Definition::Name : Definition::Invalid;
+
+		// Match the native ECMAScript whitespace class independently of the size of the definition.
+		const std::regex_traits<Char> traits;
+		const Char spaceClass[] = UTF("s");
+		const auto space = traits.lookup_classname(spaceClass, spaceClass + 1);
+		auto isSpace = [&](Char c) { return traits.isctype(c, space); };
+		auto skipSpace = [&]() {
+			while (pos < head.size() && isSpace(head[pos])) ++pos;
+		};
+		auto consume = [&](Char c) {
+			if (pos == head.size() || head[pos] != c) return false;
+			++pos;
+			return true;
+		};
+
+		skipSpace();
+		Definition kind = Definition::Value;
+		const bool bracketed = consume(UTF('['));
+		if (!readName()) return Definition::Invalid;
+		if (bracketed) {
+			if (!consume(UTF(']'))) return Definition::Invalid;
+			kind = Definition::Unit;
+		}
+		skipSpace();
+		if (!bracketed && consume(UTF('('))) {
+			skipSpace();
+			if (head.substr(pos, 3) == UTF("...")) {
+				pos += 3;
+				skipSpace();
+				kind = Definition::Variadic;
+			} else {
+				kind = Definition::OneParameter;
+				do {
+					skipSpace();
+					if (!readName()) return Definition::Invalid;
+					skipSpace();
+					if (pos == head.size() || head[pos] != UTF(',')) break;
+					kind = Definition::FixedParameters;
+				} while (consume(UTF(',')));
+			}
+			if (!consume(UTF(')'))) return Definition::Invalid;
+			skipSpace();
+		}
+		if (pos != head.size()) return Definition::Invalid;
+
+		// Probe the CRT's dot behavior on only the possible line terminators, never on a definition.
+		static const String nonDot = [] {
+			const std::wregex dot(UTF("."));
+			const Char candidates[] = {UTF('\n'), UTF('\r'), UTF('\u0085'), UTF('\u2028'), UTF('\u2029')};
+			String result;
+			for (Char c : candidates)
+				if (!std::regex_match(&c, &c + 1, dot)) result.push_back(c);
+			return result;
+		}();
+		const auto body = text.substr(assignment + 1);
+		// Equivalent to a nonempty dot span with optional whitespace on both sides.
+		std::size_t first = 0;
+		while (first < body.size() && isSpace(body[first])) ++first;
+		if (first == body.size())
+			return body.find_first_not_of(nonDot) != std::wstring_view::npos ? kind : Definition::Invalid;
+		std::size_t last = body.size();
+		while (isSpace(body[last - 1])) --last;
+		return body.substr(first, last - first).find_first_of(nonDot) == std::wstring_view::npos
+				? kind : Definition::Invalid;
 	}
 
 	API_VISIBLE bool HeadEqBody::isAsciiHeadNameStart(Char c) {

@@ -1862,7 +1862,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE bool Expression::checkLexSyntax() {
 		bool syntax = NO_SYNTAX_ERRORS;
 		recursionCallsCounter = 0;
-		if (expressionString->empty()) {
+		if (expressionString == nullptr || expressionString->empty()) {
 			syntax = SYNTAX_ERROR;
 			errorMessage = StringModel::STRING_RESOURCES->EXPRESSION_STRING_IS_EMPTY + StringInvariant::NEW_LINE;
 			return syntax;
@@ -5804,7 +5804,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (withExpressionString)
 			mXparser::consolePrint(
 				StringUtils::surroundSquareBrackets(description) + StringUtils::surroundSquareBracketsAddSpace(
-					expressionString) + info);
+					expressionString == nullptr ? StringInvariant::EMPTY : expressionString) + info);
 		else
 			mXparser::consolePrint(info);
 	}

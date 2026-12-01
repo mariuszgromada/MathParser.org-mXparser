@@ -218,6 +218,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <array>
 #include "Miscellaneous.hpp"
 #include "org/mariuszgromada/math/mxparser.hpp"
 #include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.hpp"
@@ -13265,5 +13266,92 @@ TEST_CASE("testApi0559", "[API]") {
             && std::abs(fromExpression - std::sqrt(2)) <= 1e-9 && x->getArgumentValue() == 42;
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CAPTURE(exact, reversed, scaled, root, exhausted, fromExpression, x->getArgumentValue());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0560", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "A null expression reports a syntax error and can be changed and evaluated again";
+    TestCommonTools::consolePrintTestApiStart(560, testDescr);
+    const StringPtr missing = nullptr;
+    const auto x = new_Argument("x", 3);
+    const ListPtr<PrimitiveElementPtr> definitions = importDefinitions({x});
+    const auto expression = new_Expression(missing, definitions);
+    const bool initialLexSyntax = expression->checkLexSyntax();
+    expression->setVerboseMode();
+    const double initialValue = expression->calculate();
+    expression->setSilentMode();
+    const bool emptyExpressionMessage = StringUtils::contains(expression->getErrorMessage(),
+            StringModel::getStringResources()->EXPRESSION_STRING_IS_EMPTY);
+    const bool initialSyntax = expression->checkSyntax();
+    expression->setExpressionString("x+2");
+    const bool firstRecovery = expression->checkSyntax();
+    const double firstValue = expression->calculate();
+    expression->setExpressionString(missing);
+    const double afterReset = expression->calculate();
+    const bool syntaxAfterReset = expression->checkSyntax();
+    expression->setExpressionString("x*2");
+    const double secondValue = expression->calculate();
+    testResult = !initialLexSyntax && !initialSyntax && emptyExpressionMessage && std::isnan(initialValue)
+            && firstRecovery && firstValue == 5 && std::isnan(afterReset) && !syntaxAfterReset && secondValue == 6;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(initialLexSyntax, initialSyntax, emptyExpressionMessage, initialValue, firstRecovery, firstValue,
+            afterReset, syntaxAfterReset, secondValue);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0561", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Long definition text is accepted by definitions and rejected for invalid headers or missing bodies";
+    TestCommonTools::consolePrintTestApiStart(561, testDescr);
+    String tail;
+    for (int i = 0; i < 160; ++i) tail += UTF("\t+\t(1)");
+    const auto x = new_Argument("x", 3);
+    const ListPtr<PrimitiveElementPtr> definitions = importDefinitions({x});
+    const ListPtr<PrimitiveElementPtr> empty = importDefinitions({});
+    const auto freeDefinition = S(String(UTF("a = 3")) + tail);
+    const auto dependentDefinition = S(String(UTF("b = x")) + tail);
+    const auto constantDefinition = S(String(UTF("[customUnit] = 3")) + tail);
+    const auto functionDefinition = S(String(UTF("f (β, t) = β+t")) + tail);
+    const auto variadicDefinition = S(String(UTF("g ( ... ) = [npar]")) + tail);
+    const auto recursiveDefinition = S(String(UTF("r (n) = n+r(n-1)")) + tail);
+    const auto free = new_Argument(freeDefinition, empty);
+    const auto dependent = new_Argument(dependentDefinition, true, definitions);
+    const auto constant = new_Constant(constantDefinition, empty);
+    const auto function = new_Function(functionDefinition, empty);
+    const auto variadic = new_Function(variadicDefinition, empty);
+    const auto recursive = new_RecursiveArgument(recursiveDefinition, empty);
+    recursive->addBaseCase(0, 0);
+    const std::array<double, 6> actual = {free->getArgumentValue(), dependent->getArgumentValue(),
+            constant->getConstantValue(), function->calculate(2, 3), variadic->calculate(2, 3),
+            recursive->getArgumentValue(3)};
+    const std::array<double, 6> expected = {163, 163, 163, 165, 162, 486};
+    const auto redefined = new_Function("f(t)=t");
+    redefined->setFunction(functionDefinition, empty);
+    const double redefinedValue = redefined->calculate(2, 3);
+    CHECK_THROWS_AS(redefined->setFunction(StringPtr{}, empty), std::invalid_argument);
+    const double afterRejectedRedefinition = redefined->calculate(2, 3);
+
+    const auto fixedPattern = ParserSymbol::functionDefStrRegExp;
+    const String savedFixedPattern = *fixedPattern;
+    *fixedPattern = UTF("customNameOnly");
+    const bool customPatternRejects = !new_Function("ordinary(t)=t")->checkSyntax();
+    *fixedPattern = savedFixedPattern;
+    const bool restoredPatternAccepts = new_Function("ordinary(t)=t")->checkSyntax();
+
+    const auto badParameter = S(String(UTF("f(t,) = 1")) + tail);
+    const auto badRecursive = S(String(UTF("r(n,t) = n")) + tail);
+    const auto multilineBody = S(String(UTF("f(t) = 1\n+2")) + tail);
+    testResult = actual == expected && redefinedValue == 165 && afterRejectedRedefinition == 165
+            && customPatternRejects && restoredPatternAccepts
+            && !new_Function(badParameter, empty)->checkSyntax()
+            && !new_RecursiveArgument(badRecursive, empty)->checkSyntax()
+            && !new_Function(multilineBody, empty)->checkSyntax()
+            && !new_Argument("a = ")->checkSyntax()
+            && !new_Constant("[customUnit] = ")->getSyntaxStatus();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(expected, actual, redefinedValue, afterRejectedRedefinition, customPatternRejects, restoredPatternAccepts);
     REQUIRE(testResult);
 }

@@ -429,7 +429,8 @@ TEST_CASE("testNativePointerPreconditions") {
 	CHECK(expression->calculate() == 4);
 	expression->setExpressionString(nullText);
 	CHECK(expression->getExpressionString() == nullptr);
-	CHECK_THROWS_AS(expression->calculate(), std::invalid_argument);
+	CHECK_FALSE(expression->checkSyntax());
+	CHECK(Double::isNaN(expression->calculate()));
 	expression->setExpressionString(S("2+2"));
 	CHECK(expression->calculate() == 4);
 

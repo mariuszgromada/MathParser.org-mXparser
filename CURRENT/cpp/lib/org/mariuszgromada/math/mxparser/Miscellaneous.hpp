@@ -481,6 +481,11 @@ namespace org::mariuszgromada::math::mxparser::miscellaneous {
 		HeadEqBody() {};
 
 	private:
+		friend class org::mariuszgromada::math::mxparser::Argument;
+		friend class org::mariuszgromada::math::mxparser::Constant;
+		friend class org::mariuszgromada::math::mxparser::Function;
+		enum class Definition { Invalid, Name, Value, Unit, OneParameter, FixedParameters, Variadic };
+		static Definition classifyDefinition(const StringPtr &definition);
 		bool ONLY_PARSER_KEYWORDS;
 		static bool isAsciiHeadNameStart(Char c);
 		static ListPtr<TokenPtr> simpleHeadTokens(StringPtr head);

@@ -222,8 +222,16 @@
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
 #include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
+#include <unordered_map>
 
 namespace org::mariuszgromada::math::mxparser::parsertokens {
+
+	namespace {
+		auto& defaultDefinitionPatterns() {
+			static std::unordered_map<const StringPtr*, String> patterns;
+			return patterns;
+		}
+	}
 
 	StringPtr ParserSymbol::defaultArgumentNamePattern;
 	StringPtr ParserSymbol::defaultUnitNamePattern;
@@ -231,6 +239,15 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	StringPtr ParserSymbol::defaultFractionPattern;
 	StringPtr ParserSymbol::defaultOtherBasePattern;
 	StringPtr ParserSymbol::defaultNumberKeyword;
+
+	bool ParserSymbol::matchesDefinition(const StringPtr &definition, const StringPtr &pattern, bool matchesDefault) {
+		// The public pattern fields are writable. Use the original matcher for a caller-supplied pattern.
+		const auto& patterns = defaultDefinitionPatterns();
+		const auto original = patterns.find(&pattern);
+		if (pattern != nullptr && original != patterns.end() && *pattern == original->second)
+			return matchesDefault;
+		return StringUtils::regexMatch(definition, pattern);
+	}
 
 	bool ParserSymbol::matchesLongAsciiName(const String& token, bool bracketed) {
 		if (bracketed && (token.size() < 3 || token.front() != UTF('[') || token.back() != UTF(']')))
@@ -601,6 +618,9 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		UTF("=") + UTF("(\\s)*(.)+(\\s)*");
 		functionVariadicDefStrRegExp = nameTokenRegExp + UTF("(\\s)*") + UTF("\\(") + UTF("(\\s)*") + UTF(
 			"\\.\\.\\.") + UTF("(\\s)*") + UTF("\\)") + UTF("(\\s)*") + UTF("=") + UTF("(\\s)*(.)+(\\s)*");
+		for (const auto* pattern : {&nameOnlyTokenRegExp, &constArgDefStrRegExp, &constUnitgDefStrRegExp,
+				&functionDefStrRegExp, &function1ArgDefStrRegExp, &functionVariadicDefStrRegExp})
+			defaultDefinitionPatterns().emplace(pattern, **pattern);
 		ANY_NUMBER_LITERAL_REG_EXP = UTF("(") + DECIMAL_REG_EXP + UTF("|") + BASE_OTHER_REG_EXP + UTF("|") +
 		FRACTION + UTF(")");
 		NUMBER_NAME_IMPL_MULTI_REG_EXP =

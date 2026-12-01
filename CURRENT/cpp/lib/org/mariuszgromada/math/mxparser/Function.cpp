@@ -301,7 +301,9 @@ namespace org::mariuszgromada::math::mxparser {
 			return;
 		}
 		StringPtr functionDefinitionStringTrim = StringUtils::trim(functionDefinitionString);
-		if (StringUtils::regexMatch(functionDefinitionStringTrim, ParserSymbol::functionDefStrRegExp)) {
+		const auto definition = HeadEqBody::classifyDefinition(functionDefinitionStringTrim);
+		if (ParserSymbol::matchesDefinition(functionDefinitionStringTrim, ParserSymbol::functionDefStrRegExp,
+				definition == HeadEqBody::Definition::OneParameter || definition == HeadEqBody::Definition::FixedParameters)) {
 			HeadEqBodyPtr headEqBody = new_HeadEqBody(functionDefinitionStringTrim);
 			functionName = headEqBody->headTokens->get(0)->tokenStr;
 			if (paramsPrimitiveElement)
@@ -315,7 +317,8 @@ namespace org::mariuszgromada::math::mxparser {
 			registerNoSyntaxErrorInDefinition();
 			return;
 		}
-		if (StringUtils::regexMatch(functionDefinitionStringTrim, ParserSymbol::functionVariadicDefStrRegExp)) {
+		if (ParserSymbol::matchesDefinition(functionDefinitionStringTrim, ParserSymbol::functionVariadicDefStrRegExp,
+				definition == HeadEqBody::Definition::Variadic)) {
 			HeadEqBodyPtr headEqBody = new_HeadEqBody(functionDefinitionStringTrim);
 			functionName = headEqBody->headTokens->get(0)->tokenStr;
 			if (paramsPrimitiveElement)
@@ -591,7 +594,11 @@ namespace org::mariuszgromada::math::mxparser {
 	// @Deprecated
 	API_VISIBLE void Function::setFunction(const StringPtr &functionDefinitionString,
 	                           const ListPtr<PrimitiveElementPtr> &elements) {
-		if (StringUtils::regexMatch(functionDefinitionString, ParserSymbol::functionDefStrRegExp)) {
+		if (functionDefinitionString == nullptr)
+			throw std::invalid_argument("Native Function.setFunction requires non-null definition text");
+		const auto definition = HeadEqBody::classifyDefinition(functionDefinitionString);
+		if (ParserSymbol::matchesDefinition(functionDefinitionString, ParserSymbol::functionDefStrRegExp,
+				definition == HeadEqBody::Definition::OneParameter || definition == HeadEqBody::Definition::FixedParameters)) {
 			HeadEqBodyPtr headEqBody = new_HeadEqBody(functionDefinitionString);
 			setExpressionModifiedFlags();
 			ExpressionPtr previousExpression = functionExpression;
@@ -609,7 +616,8 @@ namespace org::mariuszgromada::math::mxparser {
 			registerNoSyntaxErrorInDefinition();
 			return;
 		}
-		if (StringUtils::regexMatch(functionDefinitionString, ParserSymbol::functionVariadicDefStrRegExp)) {
+		if (ParserSymbol::matchesDefinition(functionDefinitionString, ParserSymbol::functionVariadicDefStrRegExp,
+				definition == HeadEqBody::Definition::Variadic)) {
 			HeadEqBodyPtr headEqBody = new_HeadEqBody(functionDefinitionString);
 			setExpressionModifiedFlags();
 			ExpressionPtr previousExpression = functionExpression;

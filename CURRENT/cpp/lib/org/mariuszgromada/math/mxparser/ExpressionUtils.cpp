@@ -1847,7 +1847,8 @@ namespace org::mariuszgromada::math::mxparser {
 	                                                       const StringPtr &expressionStringInput) {
 		int partLength = StringUtils::scaledDiagnosticMaximumLength(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed), 20);
 		const StringPtr description = StringUtils::diagnosticPrefix(descriptionInput, partLength);
-		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, partLength);
+		const StringPtr expressionString = StringUtils::diagnosticPrefix(
+				expressionStringInput == nullptr ? StringInvariant::EMPTY : expressionStringInput, partLength);
 		StringPtr expressionDescription = StringUtils::surroundSquareBrackets(expressionString) +
 		                                  StringInvariant::COLON_SPACE;
 		if (!StringUtils::trim(description)->empty())
@@ -1862,7 +1863,8 @@ namespace org::mariuszgromada::math::mxparser {
 			return level;
 		int partLength = StringUtils::scaledDiagnosticMaximumLength(contextLength, 2);
 		const StringPtr token = StringUtils::diagnosticPrefix(tokenInput, partLength);
-		const StringPtr expressionString = StringUtils::diagnosticPrefix(expressionStringInput, partLength);
+		const StringPtr expressionString = StringUtils::diagnosticPrefix(
+				expressionStringInput == nullptr ? StringInvariant::EMPTY : expressionStringInput, partLength);
 		StringPtr dependencyLevel = level + StringInvariant::RIGHT_ARROW_SPACE + StringUtils::surroundSquareBrackets(token)
 				+ StringInvariant::SPACE_EQUAL_SPACE + StringUtils::surroundSquareBracketsAddSpace(expressionString);
 		return StringUtils::diagnosticPrefix(dependencyLevel, contextLength);

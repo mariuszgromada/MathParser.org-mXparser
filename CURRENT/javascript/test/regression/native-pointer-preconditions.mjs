@@ -280,7 +280,8 @@ export function testNativePointerPreconditions(mx, keep, check, require) {
   check(expression.calculate() === 4);
   expression.setExpressionString(nullText);
   check(expression.getExpressionString() === null);
-  check(fails(() => expression.calculate(), /Native StringUtils.surroundSquareBrackets requires non-null text/));
+  check(expression.checkSyntax() === false);
+  check(Number.isNaN(expression.calculate()));
   expression.setExpressionString('2+2');
   check(expression.calculate() === 4);
 

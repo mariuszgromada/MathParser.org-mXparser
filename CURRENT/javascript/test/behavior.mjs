@@ -240,6 +240,32 @@ export function runPublicBehavior(mx, {onScenario = () => {}} = {}) {
         const e=keep(new mx.Expression('sin(0)+cos(0)'));equal(e.calculate(),1);equal(e.calculate(),1);mx.mXparser.removeBuiltinTokens('sin');equal(Number.isNaN(e.calculate()),true);mx.mXparser.unremoveBuiltinTokens('sin');equal(e.calculate(),1);
         e.setExpressionString('1+(');equal(e.checkSyntax(),false);equal(Number.isNaN(e.calculate()),true);e.setExpressionString('2*(3+4)');equal(e.checkSyntax(),true);equal(e.calculate(),14);
     });
+    scenario('null expression recovery and long definitions', keep => {
+        // Native Api0560 and Api0561.
+        const x = keep(new mx.Argument('x', 3));
+        const e = keep(new mx.Expression(null, x));
+        equal(e.getExpressionString(), null);
+        equal(e.checkLexSyntax(), false);
+        equal(e.checkSyntax(), false);
+        equal(e.calculate(), NaN);
+        e.setExpressionString('x+2');
+        equal(e.calculate(), 5);
+        e.setExpressionString(null);
+        equal(e.checkSyntax(), false);
+        equal(e.calculate(), NaN);
+        e.setExpressionString('x*2');
+        equal(e.calculate(), 6);
+
+        const tail = '\t+\t(1)'.repeat(160);
+        equal(keep(new mx.Argument('a = x' + tail, true, x)).getArgumentValue(), 163);
+        equal(keep(new mx.Constant('[customUnit] = 3' + tail)).getConstantValue(), 163);
+        equal(keep(new mx.Function('f (β, t) = β+t' + tail)).calculate(2, 3), 165);
+        equal(keep(new mx.Function('g ( ... ) = [npar]' + tail)).calculate(2, 3), 162);
+        const recursive = keep(new mx.RecursiveArgument('r (n) = n+r(n-1)' + tail));
+        recursive.addBaseCase(0, 0);
+        equal(recursive.getArgumentValue(3), 486);
+        equal(keep(new mx.Function('f(t,) = 1' + tail)).checkSyntax(), false);
+    });
     scenario('recursion calculus and settings',keep=>{
         const f=keep(new mx.Function('fact(n)=if(n>0,n*fact(n-1),1)'));equal(f.checkSyntax(),true);equal(f.calculate(6),720);
         for(const[text,value]of[['sum(i,1,10,i)',55],['der(x^2,x,3)',6],['int(x,x,0,1)',.5]]){const e=keep(new mx.Expression(text));equal(e.checkSyntax(),true);equal(Math.abs(e.calculate()-value)<1e-7,true);}
