@@ -280,6 +280,10 @@ public final class MathFunctions {
 		MAX_RECURSION_CALLS = mXparser.getMaxAllowedRecursionDepth();
 	}
 
+	private static boolean isInIntRange(double value) {
+		return value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE;
+	}
+
 	private static boolean hasNumericalWork(long work) {
 		// Small fixed amounts of numerical work are covered by the caller's evaluation step.
 		return work <= 16 || EvaluationContext.consumeNumericalWork(work);
@@ -690,7 +694,7 @@ public final class MathFunctions {
 	public static double eulerNumberWithCancel(double n, double k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n) || Double.isNaN(k))
+		if (!isInIntRange(n) || !isInIntRange(k))
 			return Double.NaN;
 		return eulerNumberWithCancel( (int)Math.round(n), (int)Math.round(k) , cancelId);
 	}
@@ -792,7 +796,7 @@ public final class MathFunctions {
 	public static double factorialWithCancel(double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n))
+		if (!isInIntRange(n))
 			return Double.NaN;
 		return factorialWithCancel( (int)Math.round(n) , cancelId);
 	}
@@ -1225,7 +1229,7 @@ public final class MathFunctions {
 	public static double bernoulliNumberWithCancel(double m, double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(m) || Double.isNaN(n))
+		if (!isInIntRange(m) || !isInIntRange(n))
 			return Double.NaN;
 		return bernoulliNumberWithCancel( (int)Math.round(m), (int)Math.round(n) , cancelId);
 	}
@@ -1325,7 +1329,7 @@ public final class MathFunctions {
 	public static double Stirling1NumberWithCancel(double n, double k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n) || Double.isNaN(k))
+		if (!isInIntRange(n) || !isInIntRange(k))
 			return Double.NaN;
 		return Stirling1NumberWithCancel( (int)Math.round(n), (int)Math.round(k) , cancelId);
 	}
@@ -1425,7 +1429,7 @@ public final class MathFunctions {
 	public static double Stirling2NumberWithCancel(double n, double k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n) || Double.isNaN(k))
+		if (!isInIntRange(n) || !isInIntRange(k))
 			return Double.NaN;
 		return Stirling2NumberWithCancel( (int)Math.round(n), (int)Math.round(k) , cancelId);
 	}
@@ -1528,7 +1532,7 @@ public final class MathFunctions {
 	public static double worpitzkyNumberWithCancel(double n, double k, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n) || Double.isNaN(k))
+		if (!isInIntRange(n) || !isInIntRange(k))
 			return Double.NaN;
 		return worpitzkyNumberWithCancel( (int)Math.round(n), (int)Math.round(k) , cancelId);
 	}
@@ -1627,7 +1631,7 @@ public final class MathFunctions {
 	public static double ordinaryHarmonicNumberWithCancel(double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n))
+		if (!isInIntRange(n))
 			return Double.NaN;
 		return ordinaryHarmonicNumberWithCancel( (int)Math.round(n) , cancelId);
 	}
@@ -1732,7 +1736,7 @@ public final class MathFunctions {
 	public static double generalizedHarmonicNumberWithCancel(double x, double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if ( (Double.isNaN(x)) || (Double.isNaN(n)) )
+		if ( (Double.isNaN(x)) || (!isInIntRange(n)) )
 			return Double.NaN;
 		return generalizedHarmonicNumberWithCancel( x, (int)Math.round(n) , cancelId);
 	}
@@ -1744,7 +1748,7 @@ public final class MathFunctions {
 	 * @return     Catalan numbers
 	 */
 	public static double catalanNumber(int n) {
-		return binomCoeff(2*n, n) * div(1, n+1);
+		return binomCoeff(2.0 * n, n) * div(1, n + 1.0);
 	}
 	/**
 	 * Catalan numbers
@@ -1755,7 +1759,7 @@ public final class MathFunctions {
 	 *             otherwise returns Double.NaN.
 	 */
 	public static double catalanNumber(double n) {
-		if (Double.isNaN(n))
+		if (!isInIntRange(n))
 			return Double.NaN;
 		return catalanNumber( (int)Math.round(n) );
 	}
@@ -1876,7 +1880,7 @@ public final class MathFunctions {
 	public static double fibonacciNumberWithCancel(double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n))
+		if (!isInIntRange(n))
 			return Double.NaN;
 		return fibonacciNumberWithCancel( (int)Math.round(n) , cancelId);
 	}
@@ -1997,7 +2001,7 @@ public final class MathFunctions {
 	public static double lucasNumberWithCancel(double n, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (Double.isNaN(n))
+		if (!isInIntRange(n))
 			return Double.NaN;
 		return lucasNumberWithCancel( (int)Math.round(n) , cancelId);
 	}
@@ -2115,8 +2119,16 @@ public final class MathFunctions {
 			return 1;
 		if (n == 1)
 			return x[0];
-		if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-		return x[n-1] * continuedPolynomialWithCancel(n-1, x, cancelId) + continuedPolynomialWithCancel(n-2, x, cancelId);
+		if (!hasNumericalWork(n - 1L)) return Double.NaN;
+		double previousPrevious = 1.0;
+		double previous = x[0];
+		for (int i = 1; i < n; i++) {
+			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			double current = x[i] * previous + previousPrevious;
+			previousPrevious = previous;
+			previous = current;
+		}
+		return previous;
 	}
 	/**
 	 * Continued polynomial
@@ -3324,6 +3336,7 @@ public final class MathFunctions {
 		if (places <= 16 && value != 0 && isSmallCanonicalInteger(value)) return value;
 		try {
 			BigDecimal bd = new BigDecimal(Double.toString(value));
+			if (places >= bd.scale()) return value == 0.0 ? 0.0 : value;
 			bd = bd.setScale(places, RoundingMode.HALF_UP);
 			return bd.doubleValue();
 		} catch (Throwable e) {

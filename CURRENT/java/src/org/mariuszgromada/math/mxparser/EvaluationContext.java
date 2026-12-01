@@ -314,6 +314,7 @@ public final class EvaluationContext {
 
 	/** Internal accounting used by a loop that maintains its own standalone allowance when needed. */
 	public boolean tryConsumeNumericalWork(long work) {
+		if (work < 0) return false;
 		if (expressionWork == 0) return true;
 		if (work > remainingWork) {
 			if (active) {
@@ -454,7 +455,7 @@ public final class EvaluationContext {
 			return result;
 		} catch (Stop stop) {
 			if (!owner && !hostEntry) throw stop;
-			context.reportStop(expression);
+			if (expression != null) context.reportStop(expression);
 			return null;
 		} finally {
 			context.hostEntryDepth = previousHostEntryDepth;

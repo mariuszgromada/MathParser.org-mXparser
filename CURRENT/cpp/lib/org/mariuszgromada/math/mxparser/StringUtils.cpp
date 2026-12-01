@@ -222,6 +222,7 @@
 #include "org/mariuszgromada/math/mxparser/StringModel.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResources.hpp"
 #include "org/mariuszgromada/math/mxparser/StringInvariant.hpp"
+#include "org/mariuszgromada/math/mxparser/mathcollection/NumberTheory.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
 
 #include <algorithm>
@@ -709,17 +710,54 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		return replace(r2, UTF(">"), UTF("&gt;"));
 	}
 
+	StringPtr StringUtils::cleanForMarkdownLine(const StringPtr &text) {
+		if (text->find_first_of(UTF("\r\n")) == String::npos) return text;
+		StringPtr normalized = replace(text, UTF("\r\n"), UTF(" "));
+		normalized = replace(normalized, UTF("\r"), UTF(" "));
+		return replace(normalized, UTF("\n"), UTF(" "));
+	}
+
 	API_VISIBLE StringPtr StringUtils::cleanForMarkdown(const StringPtr &text) {
 		if (text == nullptr)
 			throw std::invalid_argument("Native StringUtils.cleanForMarkdown requires non-null text");
-		StringPtr r1 = replace(text, UTF("\\"), UTF("\\\\"));
+		StringPtr r1 = replace(cleanForMarkdownLine(text), UTF("\\"), UTF("\\\\"));
 		return replace(r1, UTF("|"), UTF("\\|"));
 	}
 
 	API_VISIBLE StringPtr StringUtils::cleanForJson(const StringPtr &text) {
 		if (text == nullptr)
 			throw std::invalid_argument("Native StringUtils.cleanForJson requires non-null text");
-		return replace(text, UTF("\\"), UTF("\\\\"));
+		size_t start = 0;
+		while (start < text->length()) {
+			Char ch = (*text)[start];
+			if (static_cast<unsigned>(ch) < 0x20 || ch == UTF('"') || ch == UTF('\\')) break;
+			start++;
+		}
+		if (start == text->length()) return text;
+
+		String escaped;
+		escaped.reserve(text->length());
+		escaped.append(*text, 0, start);
+		const Char *hex = UTF("0123456789abcdef");
+		for (size_t i = start; i < text->length(); i++) {
+			Char ch = (*text)[i];
+			switch (ch) {
+				case UTF('"'): escaped.append(UTF("\\\"")); break;
+				case UTF('\\'): escaped.append(UTF("\\\\")); break;
+				case UTF('\b'): escaped.append(UTF("\\b")); break;
+				case UTF('\f'): escaped.append(UTF("\\f")); break;
+				case UTF('\n'): escaped.append(UTF("\\n")); break;
+				case UTF('\r'): escaped.append(UTF("\\r")); break;
+				case UTF('\t'): escaped.append(UTF("\\t")); break;
+				default:
+					if (static_cast<unsigned>(ch) < 0x20) {
+						escaped.append(UTF("\\u00"));
+						escaped.push_back(hex[ch >> 4]);
+						escaped.push_back(hex[ch & 15]);
+					} else escaped.push_back(ch);
+			}
+		}
+		return S(escaped);
 	}
 
 	API_VISIBLE bool StringUtils::endsWith(const String &str, const String &suffix) {
@@ -768,15 +806,16 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 	}
 
 	API_VISIBLE StringPtr StringUtils::hexString2AsciiString(const StringPtr &hexString) {
-		StringPtr hexByteStr;
-		int hexByteInt;
-		StringPtr asciiString = StringInvariant::EMPTY;
-		for (int i = 0; i < hexString->length(); i += 2) {
-			hexByteStr = S(hexString->substr(i, 2));
-			hexByteInt = Integer::parseInt(hexByteStr, 16);
-			asciiString = asciiString + (UTF("") + SC(CAST_CHAR(hexByteInt)));
+		if (hexString == nullptr || hexString->length() % 2 != 0) return StringInvariant::EMPTY;
+		String asciiString;
+		asciiString.reserve(hexString->length() / 2);
+		for (size_t i = 0; i < hexString->length(); i += 2) {
+			int high = mathcollection::NumberTheory::digitIndex((*hexString)[i]);
+			int low = mathcollection::NumberTheory::digitIndex((*hexString)[i + 1]);
+			if (high < 0 || high >= 16 || low < 0 || low >= 16) return StringInvariant::EMPTY;
+			asciiString.push_back(CAST_CHAR(high * 16 + low));
 		}
-		return asciiString;
+		return S(asciiString);
 	}
 
 	static StringPtr numericHexToAsciiString(StringPtr hexString) {

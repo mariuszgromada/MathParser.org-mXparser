@@ -221,6 +221,7 @@
 
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
+#include <limits>
 
 namespace org::mariuszgromada::math::mxparser::wrapper {
 
@@ -272,7 +273,10 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 			data = std::shared_ptr<T[]>(new T[sizet]());
 		}
 
-		explicit Array(size_t rows, size_t columns) {
+		explicit Array(size_t rows, size_t columns) : Array() {
+			const auto maxLength = static_cast<size_t>(std::numeric_limits<int>::max());
+			if (rows > maxLength || columns > maxLength || (columns != 0 && rows > maxLength / columns))
+				return;
 			this->rows = CAST_INT(rows);
 			this->columns = CAST_INT(columns);
 			sizet = rows * columns;

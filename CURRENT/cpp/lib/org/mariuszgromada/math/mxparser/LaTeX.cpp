@@ -249,6 +249,8 @@ StringPtr LaTeX::exportExpression(Expression& expression) {
 LaTeX::ResultPtr<StringPtr> LaTeX::exportExpressionWithDiagnostics(const ExpressionPtr& expression) {
     if (expression == nullptr)
         return error(UTF("INVALID_ARGUMENT"), StringModel::getStringResources()->LATEX_INVALID_ARGUMENT, -1);
+    if (expression->getExpressionString() == nullptr)
+        return error(UTF("INVALID_MXPARSER_SOURCE"), StringModel::getStringResources()->LATEX_INVALID_MXPARSER_SOURCE, -1);
     try {
         return makeResult<StringPtr>(LaTeXUtils::exportExpression(*expression), nullptr);
     } catch (const LaTeXUtils::ExportFailure& failure) {

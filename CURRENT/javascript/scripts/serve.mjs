@@ -219,27 +219,45 @@
 // Local test server. Product paths stay confined to this directory. The optional
 // conformance route exposes only the enumerated, read-only native test fixtures.
 import {createServer} from 'node:http';
-import {readFile} from 'node:fs/promises';
+import {readFile, realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {extname, resolve, relative, isAbsolute} from 'node:path';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = await realpath(fileURLToPath(new URL('../', import.meta.url)));
+function isWithinRoot(base, target) {
+    const inside = relative(base, target);
+    return !inside.startsWith('..') && !isAbsolute(inside);
+}
 const port = Number(process.env.PORT ?? 8080);
 const nativeFixtures = new Map();
 if (process.env.MXPARSER_BROWSER_CONFORMANCE === '1') {
     const fixtures = JSON.parse(await readFile(resolve(root, 'test/regression/cases.json'), 'utf8'));
-    const nativeRoot = resolve(root, '../cpp/tests');
+    const nativeRoot = await realpath(resolve(root, '../cpp/tests'));
     for (const name of Object.keys(fixtures.sources)) {
         if (!/^CURRENT\/cpp\/tests\/[A-Za-z0-9_.-]+$/.test(name)) throw new Error('Invalid native regression fixture');
         const file = name.split('/').at(-1);
-        nativeFixtures.set('/__mxparser_regression_sources/' + file, await readFile(resolve(nativeRoot, file)));
+        const fixture = await realpath(resolve(nativeRoot, file));
+        if (!isWithinRoot(nativeRoot, fixture)) throw new Error('Invalid native regression fixture path');
+        nativeFixtures.set('/__mxparser_regression_sources/' + file, await readFile(fixture));
     }
 }
 const mime = {
     '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript',
     '.wasm': 'application/wasm', '.json': 'application/json'
 };
+function sendContent(response, contentType, content, headOnly) {
+    response.setHeader('Content-Type', contentType);
+    response.setHeader('Content-Length', content.length);
+    response.writeHead(200).end(headOnly ? undefined : content);
+}
 const server = createServer(async (request, response) => {
+    response.setHeader('X-Content-Type-Options', 'nosniff');
+    const headOnly = request.method === 'HEAD';
+    if (!headOnly && request.method !== 'GET') {
+        response.setHeader('Allow', 'GET, HEAD');
+        response.writeHead(405).end();
+        return;
+    }
     if (process.env.MXPARSER_ISOLATED === '1') {
         response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
         response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp');
@@ -247,19 +265,21 @@ const server = createServer(async (request, response) => {
     try {
         const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
         if (nativeFixtures.has(pathname)) {
-            response.setHeader('Content-Type', 'application/octet-stream');
-            response.writeHead(200).end(nativeFixtures.get(pathname));
+            sendContent(response, 'application/octet-stream', nativeFixtures.get(pathname), headOnly);
             return;
         }
         const path = resolve(root, '.' + (pathname === '/' ? '/test/browser.html' : pathname));
-        const inside = relative(root, path);
-        if (inside.startsWith('..') || isAbsolute(inside)) {
+        if (!isWithinRoot(root, path)) {
             response.writeHead(403).end();
             return;
         }
-        const content = await readFile(path);
-        response.setHeader('Content-Type', mime[extname(path)] ?? 'application/octet-stream');
-        response.writeHead(200).end(content);
+        const resolvedPath = await realpath(path);
+        if (!isWithinRoot(root, resolvedPath)) {
+            response.writeHead(403).end();
+            return;
+        }
+        const content = await readFile(resolvedPath);
+        sendContent(response, mime[extname(resolvedPath)] ?? 'application/octet-stream', content, headOnly);
     } catch {
         response.writeHead(404).end();
     }

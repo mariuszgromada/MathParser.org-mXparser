@@ -259,12 +259,15 @@ export async function evaluateIsolated(expression, {
                     finish(error);
                 }
             };
+            const receiveError = () => finish(new Error('Isolated parser response could not be decoded'));
             deadline(initializationTimeoutMs, 'initialization');
             if (node) {
                 worker.on('message', receive); worker.once('error', error => finish(error));
+                worker.once('messageerror', receiveError);
                 worker.once('exit', code => finish(new Error('Isolated parser exited before a result: ' + code)));
             } else {
                 worker.addEventListener('message', event => receive(event.data));
+                worker.addEventListener('messageerror', receiveError);
                 worker.addEventListener('error', event => { event.preventDefault(); finish(new Error(event.message)); });
             }
         });

@@ -1323,10 +1323,9 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         private static String makeJsonKeyValuePair(String key, String value) {
-            return StringUtils.surroundQuote(key)
+            return StringInvariant.QUOTE + StringUtils.cleanForJson(key) + StringInvariant.QUOTE
                     + StringInvariant.COLON_SPACE
-                    + StringUtils.surroundQuote(value)
-                    ;
+                    + StringInvariant.QUOTE + StringUtils.cleanForJson(value) + StringInvariant.QUOTE;
         }
 
         private static void buildJsonRows(List<KeyWord> keyWordsList, StringBuilder stringBuilder) {
@@ -1348,7 +1347,7 @@ namespace org.mariuszgromada.math.mxparser {
 
         private static String buildHelpCaption(String query) {
             StringResources stringResources = StringModel.getStringResources();
-            if (query.Length > 0)
+            if (query != null && query.Length > 0)
                 return stringResources.HELP_CONTENT_LIMITED_TO_QUERY + StringInvariant.COLON_SPACE + StringUtils.surroundApostrophe(query);
 
             return stringResources.ALL_HELP_CONTENT;
@@ -1362,7 +1361,8 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         private static String makeCssClassDef(String cssClass) {
-            return " class=" + StringUtils.surroundQuote(cssClass);
+            String encoded = StringUtils.cleanForHtml(cssClass).Replace("\"", "&quot;").Replace("'", "&#39;");
+            return " class=" + StringUtils.surroundQuote(encoded);
         }
 
         internal static String getHelpAsHtmlTable(
@@ -1378,7 +1378,7 @@ namespace org.mariuszgromada.math.mxparser {
             StringBuilder result = new StringBuilder();
 
             String cssClassDef = StringInvariant.EMPTY;
-            String captionText = selectCaption(query, caption);
+            String captionText = StringUtils.cleanForHtml(selectCaption(query, caption));
 
             if (cssClass != null && cssClass.Length > 0)
                 cssClassDef = makeCssClassDef(cssClass);
@@ -1418,7 +1418,7 @@ namespace org.mariuszgromada.math.mxparser {
             StringBuilder result = new StringBuilder();
 
             if (addCaption)
-                StringUtils.stringBuilderLinesAppend(result, "### " + selectCaption(query, caption));
+                StringUtils.stringBuilderLinesAppend(result, "### " + StringUtils.cleanForMarkdownLine(selectCaption(query, caption)));
 
             buildMarkdownTableRows(keyWordsResult, addHeader, result);
 

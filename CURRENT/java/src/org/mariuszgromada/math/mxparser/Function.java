@@ -626,6 +626,7 @@ public class Function extends PrimitiveElement implements Serializable {
 	 */
 	@Deprecated
 	public void setFunction(String functionDefinitionString, PrimitiveElement... elements) {
+		if (functionDefinitionString == null) return;
 		if (StringUtils.regexMatch(functionDefinitionString, ParserSymbol.functionDefStrRegExp)) {
 			HeadEqBody headEqBody = new HeadEqBody(functionDefinitionString);
 			setExpressionModifiedFlags();

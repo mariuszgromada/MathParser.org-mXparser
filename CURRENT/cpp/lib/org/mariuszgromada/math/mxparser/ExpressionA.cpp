@@ -2708,6 +2708,7 @@ namespace org::mariuszgromada::math::mxparser {
 			syntaxchecker::grammarValidationSlot().context = std::move(validation);
 
 		if (syntax) {
+			if (isFullyCompiled) markAsNotFullyCompiled();
 			tokenizeExpressionString(builtinTokens);
 
 			syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
@@ -5590,6 +5591,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE ListPtr<TokenPtr> Expression::getCopyOfInitialTokens() {
+		if (expressionString == nullptr) return new_List<TokenPtr>();
 		tokenizeExpressionString(mXparser::getBuiltinTokensConfig());
 		return ExpressionUtils::getCopyOfInitialTokens(expressionString, initialTokens);
 	}

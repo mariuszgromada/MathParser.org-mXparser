@@ -267,13 +267,12 @@ namespace org.mariuszgromada.math.mxparser {
 		public const int TYPE_ID_RECURSIVE = 102;
 		public static String TYPE_DESC_RECURSIVE = ParserSymbol.NA;
         /// <summary>Base values</summary>
-        private List<Double> baseValues = null;
+        private List<Double> baseValues = new List<Double>();
 		/// <summary>To avoid never ending loops</summary>
 		private int recursiveCounter = -1;
 		private int startingIndex = 0;
 		private void initRecursiveArgument() {
 			argumentType = RECURSIVE_ARGUMENT;
-			baseValues = new List<Double>();
 			recursiveCounter = -1;
 			argumentExpression.addArguments(n);
 			argumentExpression.addArguments(this);
@@ -329,8 +328,8 @@ namespace org.mariuszgromada.math.mxparser {
 		 * Private constructor used for cloning
 		 */
 		private RecursiveArgument(RecursiveArgument recursiveArgumentToClone, CloneCache cloneCache) : base(recursiveArgumentToClone, true, cloneCache) {
-			baseValues = new List<Double>();
-			baseValues.AddRange(recursiveArgumentToClone.baseValues);
+			if (recursiveArgumentToClone.baseValues != null)
+				baseValues.AddRange(recursiveArgumentToClone.baseValues);
 			recursiveCounter = recursiveArgumentToClone.recursiveCounter;
 			startingIndex = recursiveArgumentToClone.startingIndex;
 		}
@@ -338,6 +337,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="index">the base case index</param>
 		/// <param name="value">the base case value</param>
 		public void addBaseCase(int index, double value) {
+			if (index < 0) return;
+			if (baseValues == null) baseValues = new List<Double>();
 			int recSize = baseValues.Count;
 			if (index < recSize) {
                 baseValues[index] = value;

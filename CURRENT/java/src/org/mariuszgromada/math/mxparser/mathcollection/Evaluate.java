@@ -261,6 +261,7 @@ public final class Evaluate {
 	 * @return Polynomial value
 	 */
 	public static double p1evl(double x, double[] coef, int n) {
+		if (coef == null || coef.length == 0 || n < 0 || n > coef.length) return Double.NaN;
 		double ans;
 		ans = x + coef[0];
 		for(int i=1; i<n; i++) { ans = ans*x+coef[i]; }
@@ -274,6 +275,7 @@ public final class Evaluate {
 	 * @return Polynomial value
 	 */
 	public static double polevl(double x, double[] coef, int n) {
+		if (coef == null || n < 0 || n >= coef.length) return Double.NaN;
 		double ans;
 		ans = coef[0];
 		for(int i=1; i<=n; i++) ans = ans*x+coef[i];

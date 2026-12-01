@@ -568,11 +568,41 @@ public final class StringUtils {
     static String cleanForHtml(String text) {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
+    static String cleanForMarkdownLine(String text) {
+        return text.replace("\r\n", " ").replace('\r', ' ').replace('\n', ' ');
+    }
     static String cleanForMarkdown(String text) {
-        return text.replace("\\", "\\\\").replace("|", "\\|");
+        return cleanForMarkdownLine(text).replace("\\", "\\\\").replace("|", "\\|");
     }
     static String cleanForJson(String text) {
-        return text.replace("\\", "\\\\");
+        if (text == null) return "null";
+        int start = 0;
+        while (start < text.length()) {
+            char ch = text.charAt(start);
+            if (ch < 0x20 || ch == '"' || ch == '\\') break;
+            start++;
+        }
+        if (start == text.length()) return text;
+
+        StringBuilder escaped = new StringBuilder(text.length());
+        escaped.append(text, 0, start);
+        String hex = "0123456789abcdef";
+        for (int i = start; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            switch (ch) {
+                case '"': escaped.append("\\\""); break;
+                case '\\': escaped.append("\\\\"); break;
+                case '\b': escaped.append("\\b"); break;
+                case '\f': escaped.append("\\f"); break;
+                case '\n': escaped.append("\\n"); break;
+                case '\r': escaped.append("\\r"); break;
+                case '\t': escaped.append("\\t"); break;
+                default:
+                    if (ch < 0x20) escaped.append("\\u00").append(hex.charAt(ch >> 4)).append(hex.charAt(ch & 15));
+                    else escaped.append(ch);
+            }
+        }
+        return escaped.toString();
     }
     static void stringBuilderPartsAppend(StringBuilder stringBuilder, String... partsToAppend) {
         for (String part : partsToAppend) {
@@ -616,7 +646,15 @@ public final class StringUtils {
         }
     }
     static void stringBuilderPartsAppendDelimited(String partQuote, String delimiter, StringBuilder stringBuilder, String... partsToAppend) {
-        stringBuilderPartsAppendDelimited(partQuote, partQuote, delimiter, false, false, false, stringBuilder, partsToAppend);
+        String doubledQuote = partQuote + partQuote;
+        boolean escapeQuote = partQuote != null && !partQuote.isEmpty();
+        int n = 0;
+        for (String part : partsToAppend) {
+            if (++n > 1) stringBuilder.append(delimiter);
+            stringBuilder.append(partQuote);
+            stringBuilder.append(escapeQuote && part != null ? part.replace(partQuote, doubledQuote) : part);
+            stringBuilder.append(partQuote);
+        }
     }
     static void stringBuilderPartsAppendDelimitedRow(
             String partTagLeft
@@ -659,7 +697,8 @@ public final class StringUtils {
             ,StringBuilder stringBuilder
             ,String... partsToAppend
     ) {
-        stringBuilderPartsAppendDelimitedRow(partQuote, delimiter, newLineBefore, false, false, false, stringBuilder, partsToAppend);
+        if (newLineBefore) stringBuilder.append(StringInvariant.NEW_LINE);
+        stringBuilderPartsAppendDelimited(partQuote, delimiter, stringBuilder, partsToAppend);
     }
 
     private static final String HTML_TD_START_TAG = "<td>";
@@ -783,7 +822,7 @@ public final class StringUtils {
                 ,JSON_ROW_AFTER_TAG
                 ,false
                 ,false
-                ,true
+                ,false
                 ,stringBuilder
                 ,partsToAppend
         );
@@ -834,15 +873,15 @@ public final class StringUtils {
      * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
      */
     public static String hexString2AsciiString(String hexString) {
-        String hexByteStr;
-        int hexByteInt;
-        String asciiString = StringInvariant.EMPTY;
-        for (int i = 0; i < hexString.length(); i+=2) {
-            hexByteStr = hexString.substring(i, i+2);
-            hexByteInt = Integer.parseInt(hexByteStr, 16);
-            asciiString = asciiString + (char)hexByteInt;
+        if (hexString == null || hexString.length() % 2 != 0) return StringInvariant.EMPTY;
+        StringBuilder asciiString = new StringBuilder(hexString.length() / 2);
+        for (int i = 0; i < hexString.length(); i += 2) {
+            int high = Character.digit(hexString.charAt(i), 16);
+            int low = Character.digit(hexString.charAt(i + 1), 16);
+            if (high < 0 || low < 0) return StringInvariant.EMPTY;
+            asciiString.append((char)(high * 16 + low));
         }
-        return asciiString;
+        return asciiString.toString();
     }
 
     private static String numericHexToAsciiString(String hexString) {

@@ -225,7 +225,9 @@
 #include "org/mariuszgromada/math/mxparser/StringModel.hpp"
 #include "org/mariuszgromada/math/mxparser/DeserializationCleanup.hpp"
 #include <cereal/archives/binary.hpp>
+#include <cstdint>
 #include <filesystem>
+#include <limits>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -500,12 +502,14 @@ namespace org::mariuszgromada::math::mxparser {
 	            return false;
 	        }
 	        try {
-	        	std::ofstream outputFile;
-	        	outputFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-	        	outputFile.open(*filePath, std::ios::binary);
-	        	StdStringPtr data = serializeToString<SerializableType>(objectToSerialize);
-	        	outputFile << *data;
-	        	outputFile.close();
+	            StdStringPtr data = serializeToString<SerializableType>(objectToSerialize);
+	            lastOperationWasSuccessful = false;
+	            if (data == nullptr) return false;
+	            std::ofstream outputFile;
+	            outputFile.exceptions(std::ofstream::failbit | std::ofstream::badbit);
+	            outputFile.open(*filePath, std::ios::binary);
+	            outputFile << *data;
+	            outputFile.close();
 	            logLastOperationMessage(StringModel::STRING_RESOURCES->SERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(objectToSerialize) + StringInvariant::COLON_SPACE + *filePath);
 	            lastOperationWasSuccessful = true;
 	            return true;
@@ -685,33 +689,34 @@ namespace org::mariuszgromada::math::mxparser {
 	            logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_ZERO_LENGTH_PROVIDED);
 	            return nullptr;
 	        }
-	        if (!std::filesystem::exists(*filePath)) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_NOT_EXISTS + StringInvariant::SPACE + *filePath);
-	            return nullptr;
-	        }
-	        if (!std::filesystem::is_regular_file(*filePath)) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_IS_NOT_A_FILE + StringInvariant::SPACE + *filePath);
-	            return nullptr;
-	        }
 	        try {
-	        	std::ifstream inputFile;
-	        	inputFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
-	        	inputFile.open(*filePath, std::ios::binary);
-	        	inputFile.seekg(0, std::ios::end);
-	        	std::streamsize fileSize = inputFile.tellg();
-	        	inputFile.seekg(0, std::ios::beg);
-	        	if (fileSize == 0) {
-	        		inputFile.close();
-	        		throw std::ios_base::failure("File is empty!");
-	        	}
-
-	        	StdStringPtr buffer = new_StdString(std::string(fileSize, '\0'));
-	        	if (!inputFile.read(&(*buffer)[0], fileSize)) {
-	        		inputFile.close();
-	        		throw std::ios_base::failure("File reading error!");
-	        	}
-	        	inputFile.close();
-	        	Ptr<SerializableType> deserializedObject = deserializeFromString<SerializableType>(buffer);
+	            if (!std::filesystem::exists(*filePath)) {
+	                logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_NOT_EXISTS + StringInvariant::SPACE + *filePath);
+	                return nullptr;
+	            }
+	            if (!std::filesystem::is_regular_file(*filePath)) {
+	                logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_IS_NOT_A_FILE + StringInvariant::SPACE + *filePath);
+	                return nullptr;
+	            }
+	            std::ifstream inputFile;
+	            inputFile.exceptions(std::ifstream::failbit | std::ifstream::badbit);
+	            inputFile.open(*filePath, std::ios::binary);
+	            inputFile.seekg(0, std::ios::end);
+	            const std::streamoff fileSize = inputFile.tellg();
+	            if (fileSize <= 0 || fileSize > std::numeric_limits<std::streamsize>::max()
+	                || static_cast<std::uintmax_t>(fileSize) > std::string().max_size()) {
+	                logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + "Invalid archive file size");
+	                return nullptr;
+	            }
+	            inputFile.seekg(0, std::ios::beg);
+	            StdStringPtr buffer = new_StdString(std::string(static_cast<size_t>(fileSize), '\0'));
+	            inputFile.read(buffer->data(), static_cast<std::streamsize>(fileSize));
+	            inputFile.close();
+	            Ptr<SerializableType> deserializedObject = deserializeFromString<SerializableType>(buffer);
+	            if (deserializedObject == nullptr) {
+	                lastOperationWasSuccessful = false;
+	                return nullptr;
+	            }
 	            lastOperationWasSuccessful = true;
 	            logLastOperationMessage(StringModel::STRING_RESOURCES->DESERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(deserializedObject) + StringInvariant::COLON_SPACE + *filePath);
 	            return deserializedObject;

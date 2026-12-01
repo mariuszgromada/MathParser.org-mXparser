@@ -533,11 +533,11 @@ public final class SerializationUtils {
         }
         File file = new File(filePath);
         try {
-            FileOutputStream fos = new FileOutputStream(file);
-            ObjectOutputStream oos = new ObjectOutputStream(fos);
-            synchronized (objectToSerialize) {
-                oos.writeObject(objectToSerialize);
-                oos.close();
+            try (FileOutputStream fos = new FileOutputStream(file);
+                 ObjectOutputStream oos = new ObjectOutputStream(fos)) {
+                synchronized (objectToSerialize) {
+                    oos.writeObject(objectToSerialize);
+                }
             }
             logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(objectToSerialize) + StringInvariant.COLON_SPACE + filePath);
             lastOperationWasSuccessful = true;
@@ -633,7 +633,14 @@ public final class SerializationUtils {
             logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
             return null;
         }
-        return deserializeFromBytes(Base64.getDecoder().decode(data));
+        byte[] decoded;
+        try {
+            decoded = Base64.getDecoder().decode(data);
+        } catch (IllegalArgumentException e) {
+            logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
+            return null;
+        }
+        return deserializeFromBytes(decoded);
     }
     /**
      * Deserializes an object from byte data.
@@ -685,11 +692,13 @@ public final class SerializationUtils {
             return null;
         }
         try {
-            FileInputStream fis = new FileInputStream(file);
-            ObjectInputStream ois = new ObjectInputStream(fis);
-            @SuppressWarnings("unchecked")
-            T deserializedObject = (T) ois.readObject();
-            ois.close();
+            T deserializedObject;
+            try (FileInputStream fis = new FileInputStream(file);
+                 ObjectInputStream ois = new ObjectInputStream(fis)) {
+                @SuppressWarnings("unchecked")
+                T restored = (T) ois.readObject();
+                deserializedObject = restored;
+            }
             lastOperationWasSuccessful = true;
             logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(deserializedObject) + StringInvariant.COLON_SPACE + filePath);
             return deserializedObject;

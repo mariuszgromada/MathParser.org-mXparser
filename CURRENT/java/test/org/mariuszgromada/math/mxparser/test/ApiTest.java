@@ -16597,5 +16597,251 @@ public final class ApiTest {
         Assertions.assertTrue(error.getOffset() >= 0 && error.getEndOffset() >= error.getOffset() && error.getEndOffset() <= length);
     }
 
+    @Test
+    public void testApi0562() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Digit positions and signed long boundaries";
+        TestCommonTools.consolePrintTestApiStart(562, testDescr);
+
+        testResult = NumberTheory.numberOfDigits(10000000000L) == 11
+                && NumberTheory.numberOfDigits(Long.MIN_VALUE) == 19
+                && NumberTheory.numberOfDigits(Long.MIN_VALUE, 2L) == 64
+                && NumberTheory.numberOfDigits(Long.MIN_VALUE, 1L) == -1
+                && NumberTheory.numberOfDigits(3000000000L, 1L) == 3000000000L
+                && NumberTheory.digitAtPosition(Long.MIN_VALUE, 1, 10) == 9
+                && NumberTheory.digitAtPosition(Long.MIN_VALUE, 0, 10) == 8
+                && NumberTheory.digitAtPosition(1234567890123L, -1, 10) == 2
+                && NumberTheory.digitAtPosition(1234567890123L, 14, 10) == -1
+                && NumberTheory.digitAtPosition(1234567890123L, -13, 10) == 0
+                && NumberTheory.digitAtPosition(Long.MIN_VALUE, Integer.MIN_VALUE, 1) == 1
+                && NumberTheory.digitAtPosition(999999999999999.0, 1.0, 10.0) == 9.0
+                && NumberTheory.digitAtPosition(1e20, 1.0, 10.0) == 1.0
+                && Double.isNaN(NumberTheory.digitAtPosition(999999999999999.0, 16.0, 10.0));
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0563() throws ReflectiveOperationException {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Compiled expression revalidates after token settings and trusted archive load";
+        TestCommonTools.consolePrintTestApiStart(563, testDescr);
+
+        final java.lang.reflect.Field compiled = Expression.class.getDeclaredField("isFullyCompiled");
+        compiled.setAccessible(true);
+        final Expression expression = new Expression("x+2", new Argument("x", 3));
+        final double first = expression.calculate();
+        final boolean firstPlan = compiled.getBoolean(expression);
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        try {
+            byte[] data = SerializationUtils.serializeToBytes(expression);
+            Expression restored = SerializationUtils.deserializeFromBytes(data);
+            final boolean archiveInvalidated = restored != null && !compiled.getBoolean(restored);
+            mXparser.modifyBuiltinToken("sin", "plansine");
+            final boolean renameInvalidated = expression.checkSyntax() && !compiled.getBoolean(expression);
+            final double afterRename = renameInvalidated ? expression.calculate() : Double.NaN;
+            mXparser.removeBuiltinTokens("cos");
+            final boolean removalInvalidated = expression.checkSyntax() && !compiled.getBoolean(expression);
+            final double afterRemoval = removalInvalidated ? expression.calculate() : Double.NaN;
+            expression.getArgument("x").setArgumentValue(5);
+            testResult = first == 5 && firstPlan && afterRename == 5 && afterRemoval == 5
+                    && expression.calculate() == 7 && expression.calculate() == 7
+                    && archiveInvalidated && restored.calculate() == 5 && restored.calculate() == 5;
+        } finally {
+            SerializationUtils.disableBinarySerialization();
+            mXparser.unmodifyBuiltinTokens("sin");
+            mXparser.unremoveBuiltinTokens("cos");
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0564() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Continued polynomial preserves the recurrence and checks cancellation";
+        TestCommonTools.consolePrintTestApiStart(564, testDescr);
+
+        final double[] zeros = new double[100];
+        final double large = MathFunctions.continuedPolynomial(zeros);
+        final double small = MathFunctions.continuedPolynomial(2, 3, 4);
+        try (CancelDomain cancellation = new CancelDomain()) {
+            mXparser.cancelCalculation(cancellation.id);
+            testResult = large == 1.0 && small == 30.0
+                    && Double.isNaN(MathFunctions.continuedPolynomialWithCancel(zeros, cancellation.id));
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0565() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Rounding at an increased scale preserves the value and the sign of the result";
+        TestCommonTools.consolePrintTestApiStart(565, testDescr);
+
+        testResult = MathFunctions.round(1.5, 100000000) == 1.5
+                && MathFunctions.round(-1.5, Integer.MAX_VALUE) == -1.5
+                && Double.doubleToRawLongBits(MathFunctions.round(-0.0, 2)) == 0L
+                && MathFunctions.round(-1.25, 1) == -1.3;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0566() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Numeral system formatting of non-finite numbers";
+        TestCommonTools.consolePrintTestApiStart(566, testDescr);
+
+        testResult = "NaN".equals(NumberTheory.convDecimal2OthBase(Double.POSITIVE_INFINITY, 2))
+                && "NaN".equals(NumberTheory.convDecimal2OthBase(Double.NEGATIVE_INFINITY, 1))
+                && "FF".equals(NumberTheory.convDecimal2OthBase(255, 16))
+                && "111".equals(NumberTheory.convDecimal2OthBase(3, 1));
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0567() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Help exporters keep text within its field";
+        TestCommonTools.consolePrintTestApiStart(567, testDescr);
+
+        final String punctuation = "A & B < C > D \" '";
+        final String description = "Quoted \"text\"; A | B\\C\r\nNext\tline\f\b" + (char)1;
+        mXparser.modifyBuiltinToken("sin", "formattingexample", description);
+        try {
+            final String query = "key=formattingexample";
+            final String html = mXparser.getHelpAsHtmlTable(query, true, true, false, punctuation, punctuation);
+            final String figure = mXparser.getHelpAsHtmlTable(query, true, true, true, punctuation, punctuation);
+            final String queryHtml = mXparser.getHelpAsHtmlTable("A & B < C");
+            final String json = mXparser.getHelpAsJson(query, true, description);
+            final String csv = mXparser.getHelpAsCsv(query, "\"", ";", false);
+            final String markdown = mXparser.getHelpAsMarkdownTable(query, true, true, "First\r\nSecond");
+            final String safeHtml = "A &amp; B &lt; C &gt; D \" '";
+            final String safeAttribute = " class=\"A &amp; B &lt; C &gt; D &quot; &#39;\"";
+            final String safeJson = "Quoted \\\"text\\\"; A | B\\\\C\\r\\nNext\\tline\\f\\b\\u0001";
+            testResult = html.startsWith("<table" + safeAttribute + ">")
+                    && html.contains("<caption>" + safeHtml + "</caption>")
+                    && figure.startsWith("<figure" + safeAttribute + ">")
+                    && figure.contains("<figcaption>" + safeHtml + "</figcaption>")
+                    && queryHtml.contains("A &amp; B &lt; C")
+                    && json.contains("\"" + safeJson + "\"")
+                    && json.indexOf(safeJson) != json.lastIndexOf(safeJson)
+                    && csv.contains("\"Quoted \"\"text\"\"; A | B\\C\r\nNext")
+                    && markdown.startsWith("### First Second")
+                    && markdown.contains("A \\| B\\\\C Next");
+        } finally {
+            mXparser.unmodifyBuiltinTokens("sin");
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0568() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Prime cache status after a complete or cancelled initialization";
+        TestCommonTools.consolePrintTestApiStart(568, testDescr);
+
+        final PrimesCache complete = new PrimesCache();
+        try {
+            mXparser.cancelCurrentCalculation();
+            final PrimesCache cancelled = new PrimesCache();
+            final PrimesCache cancelledWithLimit = new PrimesCache(1000);
+            testResult = complete.isInitSuccessful() && complete.getCacheStatus() == PrimesCache.CACHING_FINISHED
+                    && complete.getNumberOfPrimes() == 664579
+                    && !cancelled.isInitSuccessful() && cancelled.getCacheStatus() == PrimesCache.CACHE_EMPTY
+                    && cancelled.getNumberOfPrimes() == 0 && cancelled.getMaxNumInCache() == 0
+                    && !cancelledWithLimit.isInitSuccessful() && cancelledWithLimit.getCacheStatus() == PrimesCache.CACHE_EMPTY
+                    && cancelledWithLimit.getNumberOfPrimes() == 0 && cancelledWithLimit.getMaxNumInCache() == 0;
+        } finally {
+            mXparser.resetCancelCurrentCalculationFlag();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0569() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Invalid recursive definitions and negative base case positions";
+        TestCommonTools.consolePrintTestApiStart(569, testDescr);
+
+        final RecursiveArgument invalid = new RecursiveArgument("invalid definition");
+        invalid.addBaseCase(0, 7);
+        invalid.resetAllCases();
+        final RecursiveArgument normal = new RecursiveArgument("fib(n)=fib(n-1)+fib(n-2)");
+        normal.addBaseCase(-1, 100);
+        normal.addBaseCase(0, 0);
+        normal.addBaseCase(1, 1);
+        testResult = normal.getArgumentValue(6) == 8;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0570() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Core API handles invalid bounds and nullable input";
+        TestCommonTools.consolePrintTestApiStart(570, testDescr);
+
+        final Expression absent = new Expression((String)null);
+        final Expression expression = new Expression("x", new Argument("x", 2));
+        expression.setDescription(null);
+        final Function function = new Function("f(x)=x+1");
+        function.setFunction(null);
+        final int recursionDepth = mXparser.getMaxAllowedRecursionDepth();
+        mXparser.setMaxAllowedRecursionDepth(0);
+        mXparser.setMaxAllowedRecursionDepth(Integer.MAX_VALUE);
+        testResult = absent.getCopyOfInitialTokens().isEmpty()
+                && expression.calculate() == 2.0 && function.calculate(2) == 3.0
+                && mXparser.getHelp((String)null).equals(mXparser.getHelp())
+                && mXparser.getMaxAllowedRecursionDepth() == recursionDepth
+                && "Az".equals(StringUtils.hexString2AsciiString("417a"))
+                && StringUtils.hexString2AsciiString("4").isEmpty()
+                && StringUtils.hexString2AsciiString("Aq").isEmpty()
+                && Evaluate.p1evl(2, new double[]{1, 3}, 2) == 9
+                && Double.isNaN(Evaluate.p1evl(2, new double[]{1, 3}, 3))
+                && Double.isNaN(Evaluate.polevl(2, new double[]{1, 3}, 2))
+                && Double.isNaN(MathFunctions.factorial(4294967301.0))
+                && Double.isNaN(MathFunctions.fibonacciNumber(Double.POSITIVE_INFINITY));
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0571() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Malformed Base64 reports a failed deserialization";
+        TestCommonTools.consolePrintTestApiStart(571, testDescr);
+
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        try {
+            testResult = SerializationUtils.deserializeFromString("?") == null
+                    && !SerializationUtils.checkLastOperationWasSuccessful();
+        } finally {
+            SerializationUtils.disableBinarySerialization();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
 
 }

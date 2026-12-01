@@ -642,8 +642,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		static void stringBuilderPartsAppendDelimited(const StringPtr &partQuote, const StringPtr &delimiter, const StringBuilderPtr &stringBuilder, Strings &&... partsToAppend) {
 			VariadicProcessorString vp;
 			vp.processArgs(std::forward<Strings>(partsToAppend)...);
-			stringBuilderPartsAppendDelimited(partQuote, partQuote, delimiter, false, false, false, stringBuilder,
-			                                  vp.paramsString);
+			appendCsvParts(partQuote, delimiter, stringBuilder, vp.paramsString);
 		}
 
 		static void stringBuilderPartsAppendDelimitedRow(const StringPtr &partTagLeft, const StringPtr &partTagRight,
@@ -701,8 +700,12 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		                                                 Strings &&... partsToAppend) {
 			VariadicProcessorString vp;
 			vp.processArgs(std::forward<Strings>(partsToAppend)...);
-			stringBuilderPartsAppendDelimitedRow(partQuote, delimiter, newLineBefore, false, false, false,
-			                                     stringBuilder, vp.paramsString);
+			if (newLineBefore) {
+				if (stringBuilder == nullptr)
+					throw std::invalid_argument("Native StringUtils.stringBuilderPartsAppendDelimitedRow requires a non-null builder for a row tag");
+				stringBuilder->append(StringInvariant::NEW_LINE);
+			}
+			appendCsvParts(partQuote, delimiter, stringBuilder, vp.paramsString);
 		}
 
 		// ***********************************************************
@@ -857,7 +860,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 				, JSON_ROW_AFTER_TAG
 				, false
 				, false
-				, true
+				, false
 				, stringBuilder
 				, vp.paramsString
 			);
@@ -873,6 +876,29 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		}
 
 	private:
+		friend class expressionutils::ExpressionUtils;
+		static StringPtr cleanForMarkdownLine(const StringPtr &text);
+		static void appendCsvParts(const StringPtr &partQuote, const StringPtr &delimiter,
+		                           const StringBuilderPtr &stringBuilder, const ListPtr<StringPtr> &partsToAppend) {
+			if (partsToAppend == nullptr || stringBuilder == nullptr) {
+				stringBuilderPartsAppendDelimited(partQuote, partQuote, delimiter, false, false, false,
+				                                  stringBuilder, partsToAppend);
+				return;
+			}
+			bool escapeQuote = partQuote != nullptr && !partQuote->empty();
+			String doubledQuote = escapeQuote ? *partQuote + *partQuote : String();
+			int n = 0;
+			for (const StringPtr &part : *partsToAppend) {
+				if (++n > 1) stringBuilder->append(delimiter);
+				stringBuilder->append(partQuote);
+				if (escapeQuote && part != nullptr && part->find(*partQuote) != String::npos)
+					stringBuilder->append(replace(*part, *partQuote, doubledQuote));
+				else
+					stringBuilder->append(part);
+				stringBuilder->append(partQuote);
+			}
+		}
+
 		static bool isUnicodeOperator(Char c);
 
 	public:

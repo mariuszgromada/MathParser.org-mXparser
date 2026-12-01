@@ -254,6 +254,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="n">Polynomial degree</param>
 		/// <returns>Polynomial value</returns>
 		public static double p1evl(double x, double[] coef, int n) {
+			if (coef == null || coef.Length == 0 || n < 0 || n > coef.Length) return Double.NaN;
 			double ans;
 			ans = x + coef[0];
 			for(int i=1; i<n; i++) { ans = ans*x+coef[i]; }
@@ -265,6 +266,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="n">Polynomial degree</param>
 		/// <returns>Polynomial value</returns>
 		public static double polevl(double x, double[] coef, int n) {
+			if (coef == null || n < 0 || n >= coef.Length) return Double.NaN;
 			double ans;
 			ans = coef[0];
 			for(int i=1; i<=n; i++) ans = ans*x+coef[i];

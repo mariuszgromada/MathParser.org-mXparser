@@ -273,6 +273,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	bool EvaluationContext::tryConsumeNumericalWork(Long work) {
+		if (work < 0) return false;
 		if (expressionWork == 0) return true;
 		if (work > remainingWork) {
 			if (active) {

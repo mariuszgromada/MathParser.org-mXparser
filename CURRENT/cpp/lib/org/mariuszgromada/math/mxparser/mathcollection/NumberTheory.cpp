@@ -1826,7 +1826,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (number < 10000000) return 7;
 		if (number < 100000000) return 8;
 		if (number < 1000000000) return 9;
-		else return 10;
+		if (number < 10000000000LL) return 10;
+		if (number < 100000000000LL) return 11;
+		if (number < 1000000000000LL) return 12;
+		if (number < 10000000000000LL) return 13;
+		if (number < 100000000000000LL) return 14;
+		if (number < 1000000000000000LL) return 15;
+		if (number < 10000000000000000LL) return 16;
+		if (number < 100000000000000000LL) return 17;
+		if (number < 1000000000000000000LL) return 18;
+		return 19;
 	}
 
 	API_VISIBLE double NumberTheory::numberOfDigits(double number) {
@@ -1897,7 +1906,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			throw std::invalid_argument("cancelId out of range");
 		if (numeralSystemBase < 1) return -1;
 		if (number < 0) number = native_numeric_detail::checkedNativeAbsoluteLong(number, "NumberTheory.digitAtPosition");
-		int digitsNum = CAST_INT(numberOfDigitsWithCancel(number, numeralSystemBase, cancelId));
+		// Keep the legacy native decimal position range while reporting the full digit count.
+		int digitsNum = numeralSystemBase == 10 ? Math::min(numberOfDigits(number), 10)
+			: CAST_INT(numberOfDigitsWithCancel(number, numeralSystemBase, cancelId));
 		// Java int negation wraps at MIN_VALUE; avoid undefined C++ negation.
 		const int negativeDigitsNum = digitsNum == Integer::MIN_VALUE ? digitsNum : -digitsNum;
 		if (position <= negativeDigitsNum) {
@@ -1960,6 +1971,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			digit = MathFunctions::floor(Math::mod(quotient, numeralSystemBase));
 			quotient = MathFunctions::floor(quotient / numeralSystemBase);
 			digitIndex--;
+			if (digitIndex < 0) return Double::NaN;
 			(*digits)(digitIndex) = digit;
 		}
 		if (position >= 1) return (*digits)(CAST_INT(position - 1));

@@ -239,6 +239,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Evaluate::p1evl(double x, const Array<double> &coef, int n) {
+		if (coef.length == 0 || n < 0 || n > coef.length) return Double::NaN;
 		double ans;
 		ans = x + coef(0);
 		for (int i = 1; i < n; i++) { ans = ans * x + coef(i); }
@@ -246,6 +247,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double Evaluate::polevl(double x, const Array<double> &coef, int n) {
+		if (n < 0 || n >= coef.length) return Double::NaN;
 		double ans;
 		ans = coef(0);
 		for (int i = 1; i <= n; i++) ans = ans * x + coef(i);

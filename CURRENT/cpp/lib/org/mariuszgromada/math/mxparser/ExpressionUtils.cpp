@@ -2188,9 +2188,9 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr ExpressionUtils::makeJsonKeyValuePair(const StringPtr &key, const StringPtr &value) {
 		if (key == nullptr || value == nullptr)
 			throw std::invalid_argument("Native JSON help requires non-null key and value text");
-		return StringUtils::surroundQuote(key)
-		       + StringInvariant::COLON_SPACE
-		       + StringUtils::surroundQuote(value);
+		return S(*StringInvariant::QUOTE + *StringUtils::cleanForJson(key) + *StringInvariant::QUOTE
+			+ *StringInvariant::COLON_SPACE
+			+ *StringInvariant::QUOTE + *StringUtils::cleanForJson(value) + *StringInvariant::QUOTE);
 	}
 
 	API_VISIBLE void ExpressionUtils::buildJsonRows(const ListPtr<KeyWordPtr> &keyWordsList,
@@ -2231,7 +2231,10 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE StringPtr ExpressionUtils::makeCssClassDef(const StringPtr &cssClass) {
-		return UTF(" class=") + StringUtils::surroundQuote(cssClass);
+		StringPtr encoded = StringUtils::cleanForHtml(cssClass);
+		encoded = StringUtils::replace(encoded, UTF("\""), UTF("&quot;"));
+		encoded = StringUtils::replace(encoded, UTF("'"), UTF("&#39;"));
+		return UTF(" class=") + StringUtils::surroundQuote(encoded);
 	}
 
 	API_VISIBLE StringPtr ExpressionUtils::getHelpAsHtmlTable(
@@ -2247,7 +2250,7 @@ namespace org::mariuszgromada::math::mxparser {
 		StringBuilderPtr result = new_StringBuilder();
 
 		StringPtr cssClassDef = StringInvariant::EMPTY;
-		StringPtr captionText = selectCaption(query, caption);
+		StringPtr captionText = StringUtils::cleanForHtml(selectCaption(query, caption));
 
 		if (cssClass != nullptr && !cssClass->empty())
 			cssClassDef = makeCssClassDef(cssClass);
@@ -2292,7 +2295,7 @@ namespace org::mariuszgromada::math::mxparser {
 		StringBuilderPtr result = new_StringBuilder();
 
 		if (addCaption)
-			StringUtils::stringBuilderLinesAppend(result, UTF("### ") + selectCaption(query, caption));
+			StringUtils::stringBuilderLinesAppend(result, UTF("### ") + StringUtils::cleanForMarkdownLine(selectCaption(query, caption)));
 
 		buildMarkdownTableRows(keyWordsResult, addHeader, result);
 

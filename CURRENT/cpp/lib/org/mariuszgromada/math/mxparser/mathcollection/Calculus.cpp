@@ -349,6 +349,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	                               double x0, int derType, double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
+		if (Double::isNaN(n) || Double::isInfinite(n)) return Double::NaN;
 		n = Math::round(n);
 		if (n >= std::numeric_limits<int>::max())
 			return Double::NaN;
@@ -550,6 +551,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	                            double maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
+		if (Double::isNaN(maxSteps) || Double::isInfinite(maxSteps) || maxSteps > Integer::MAX_VALUE) return Double::NaN;
 		double fa, fb, fc, fs, c, c0, c1, c2;
 		double tmp, d, s;
 		bool mflag;

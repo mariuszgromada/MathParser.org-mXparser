@@ -472,7 +472,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 
 		explicit List(int size) {
 			vectorList = new_Vector<T>();
-			vectorList->reserve(size);
+			vectorList->reserve(size > 0 ? size : 0);
 		}
 
 		void add(const T &element) {
@@ -574,15 +574,19 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 		}
 
 		bool containsByPtrDeref(const T &element) {
+			if (element == nullptr) return false;
 			for (int i = 0; i < CAST_INT(vectorList->size()); i++) {
-				if (*get(i) == *element) return true;
+				const T entry = get(i);
+				if (entry != nullptr && *entry == *element) return true;
 			}
 			return false;
 		}
 
 		bool containsByPtrDeref(const T &element) const {
+			if (element == nullptr) return false;
 			for (int i = 0; i < CAST_INT(vectorList->size()); i++) {
-				if (*get(i) == *element) return true;
+				const T entry = get(i);
+				if (entry != nullptr && *entry == *element) return true;
 			}
 			return false;
 		}
@@ -600,8 +604,10 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 		}
 
 		void removeByPtrDeref(const T &element) const {
+			if (element == nullptr) return;
 			for (int i = 0; i < CAST_INT(vectorList->size()); i++) {
-				if (*get(i) == *element) {
+				const T entry = get(i);
+				if (entry != nullptr && *entry == *element) {
 					eraseSelfPositions(i, i + 1);
 					eraseVectorElement(i);
 					refreshSelfPins();

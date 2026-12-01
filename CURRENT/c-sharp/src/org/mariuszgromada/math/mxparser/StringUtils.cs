@@ -570,11 +570,42 @@ namespace org.mariuszgromada.math.mxparser {
         internal static String cleanForHtml(String text) {
             return text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
         }
+        internal static String cleanForMarkdownLine(String text) {
+            return text.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
+        }
         internal static String cleanForMarkdown(String text) {
-            return text.Replace("\\", "\\\\").Replace("|", "\\|");
+            return cleanForMarkdownLine(text).Replace("\\", "\\\\").Replace("|", "\\|");
         }
         internal static String cleanForJson(String text) {
-            return text.Replace("\\", "\\\\");
+            if (text == null) return StringInvariant.EMPTY;
+            int start = 0;
+            while (start < text.Length) {
+                char ch = text[start];
+                if (ch < 0x20 || ch == '"' || ch == '\\') break;
+                start++;
+            }
+            if (start == text.Length) return text;
+
+            StringBuilder escaped = new StringBuilder(text.Length);
+            escaped.Append(text, 0, start);
+            String hex = "0123456789abcdef";
+            for (int i = start; i < text.Length; i++) {
+                char ch = text[i];
+                switch (ch) {
+                    case '"': escaped.Append("\\\""); break;
+                    case '\\': escaped.Append("\\\\"); break;
+                    case '\b': escaped.Append("\\b"); break;
+                    case '\f': escaped.Append("\\f"); break;
+                    case '\n': escaped.Append("\\n"); break;
+                    case '\r': escaped.Append("\\r"); break;
+                    case '\t': escaped.Append("\\t"); break;
+                    default:
+                        if (ch < 0x20) escaped.Append("\\u00").Append(hex[ch >> 4]).Append(hex[ch & 15]);
+                        else escaped.Append(ch);
+                        break;
+                }
+            }
+            return escaped.ToString();
         }
         internal static void stringBuilderPartsAppend(StringBuilder stringBuilder, params String[] partsToAppend) {
             foreach (String part in partsToAppend) {
@@ -618,7 +649,15 @@ namespace org.mariuszgromada.math.mxparser {
             }
         }
         internal static void stringBuilderPartsAppendDelimited(String partQuote, String delimiter, StringBuilder stringBuilder, params String[] partsToAppend) {
-            stringBuilderPartsAppendDelimited(partQuote, partQuote, delimiter, false, false, false, stringBuilder, partsToAppend);
+            String doubledQuote = partQuote + partQuote;
+            bool escapeQuote = partQuote != null && partQuote.Length != 0;
+            int n = 0;
+            foreach (String part in partsToAppend) {
+                if (++n > 1) stringBuilder.Append(delimiter);
+                stringBuilder.Append(partQuote);
+                stringBuilder.Append(escapeQuote && part != null ? part.Replace(partQuote, doubledQuote) : part);
+                stringBuilder.Append(partQuote);
+            }
         }
         internal static void stringBuilderPartsAppendDelimitedRow(
                 String partTagLeft
@@ -661,7 +700,8 @@ namespace org.mariuszgromada.math.mxparser {
                 ,StringBuilder stringBuilder
                 ,params String[] partsToAppend
         ) {
-            stringBuilderPartsAppendDelimitedRow(partQuote, delimiter, newLineBefore, false, false, false, stringBuilder, partsToAppend);
+            if (newLineBefore) stringBuilder.Append(StringInvariant.NEW_LINE);
+            stringBuilderPartsAppendDelimited(partQuote, delimiter, stringBuilder, partsToAppend);
         }
 
         private const String HTML_TD_START_TAG = "<td>";
@@ -788,7 +828,7 @@ namespace org.mariuszgromada.math.mxparser {
                     ,JSON_ROW_AFTER_TAG
                     ,false
                     ,false
-                    ,true
+                    ,false
                     ,stringBuilder
                     ,partsToAppend
             );
@@ -827,15 +867,15 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="hexString">Hex string (i.e. 48656C6C6F)</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
 		public static String hexString2AsciiString(String hexString) {
-			String hexByteStr;
-			int hexByteInt;
-			String asciiString = StringInvariant.EMPTY;
+			if (hexString == null || hexString.Length % 2 != 0) return StringInvariant.EMPTY;
+			StringBuilder asciiString = new StringBuilder(hexString.Length / 2);
 			for (int i = 0; i < hexString.Length; i += 2) {
-				hexByteStr = hexString.Substring(i, 2);
-				hexByteInt = int.Parse(hexByteStr, NumberStyles.HexNumber);
-				asciiString = asciiString + (char)hexByteInt;
+				int high = mathcollection.NumberTheory.digitIndex(hexString[i]);
+				int low = mathcollection.NumberTheory.digitIndex(hexString[i + 1]);
+				if (high < 0 || high >= 16 || low < 0 || low >= 16) return StringInvariant.EMPTY;
+				asciiString.Append((char)(high * 16 + low));
 			}
-			return asciiString;
+			return asciiString.ToString();
 		}
 
 		private static String numericHexToAsciiString(String hexString) {

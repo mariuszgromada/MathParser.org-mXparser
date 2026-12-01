@@ -540,6 +540,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.Function.addFunctions(Function[])"/>, <see cref="org.mariuszgromada.math.mxparser.Function.addDefinitions(PrimitiveElement[])"/> instead</para></remarks>
 		[Obsolete]
 		public void setFunction(String functionDefinitionString, params PrimitiveElement[] elements) {
+			if (functionDefinitionString == null) return;
 			if (StringUtils.regexMatch(functionDefinitionString, ParserSymbol.functionDefStrRegExp)) {
 				HeadEqBody headEqBody = new HeadEqBody(functionDefinitionString);
 				setExpressionModifiedFlags();

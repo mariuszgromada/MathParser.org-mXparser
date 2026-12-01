@@ -3136,7 +3136,7 @@ namespace org::mariuszgromada::math::mxparser {
 				,NVP(expressionWasModified)
 				,NVP(internalClone)
 				,NVP(verboseMode)
-			), optionsChangesetNumber = -1; retainWeakDefinitionOwners()
+			), optionsChangesetNumber = -1; markAsNotFullyCompiled(); retainWeakDefinitionOwners()
 		);
 
 	public:

@@ -244,6 +244,8 @@ public sealed class LaTeX {
     public static Result<String> exportExpressionWithDiagnostics(Expression expression) {
         if (expression == null)
             return error("INVALID_ARGUMENT", StringModel.getStringResources().LATEX_INVALID_ARGUMENT, -1);
+        if (expression.getExpressionString() == null)
+            return error("INVALID_MXPARSER_SOURCE", StringModel.getStringResources().LATEX_INVALID_MXPARSER_SOURCE, -1);
         try {
             return new Result<String>(LaTeXUtils.exportExpression(expression), null);
         } catch (LaTeXUtils.ExportFailure failure) {

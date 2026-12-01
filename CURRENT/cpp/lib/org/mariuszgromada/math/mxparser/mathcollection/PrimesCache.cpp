@@ -255,11 +255,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			/*
 			 * Sieve of Eratosthenes - marking non-primes
 			 */
-			for (int i = 2; i * i <= maxNumInCache; i++) {
+			for (int i = 2; CAST_LONG(i) * i <= maxNumInCache; i++) {
 				if (mXparser::isCurrentCalculationCancelled()) return;
 				if ((*isPrime)(i))
-					for (int j = i; i * j <= maxNumInCache; j++) {
-						(*isPrime)(i * j) = false;
+					for (Long multiple = CAST_LONG(i) * i; multiple <= maxNumInCache; multiple += i) {
+						(*isPrime)(CAST_INT(multiple)) = false;
 						if (mXparser::isCurrentCalculationCancelled()) return;
 					}
 			}
@@ -276,11 +276,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	/**
 	 * \brief Counting found primes
 	 */
-	API_VISIBLE void PrimesCache::countPrimes() {
+	API_VISIBLE bool PrimesCache::countPrimes() {
 		for (int i = 0; i <= maxNumInCache; i++) {
 			if ((*isPrime)(i)) numberOfPrimes++;
-			if (mXparser::isCurrentCalculationCancelled()) return;
+			if (mXparser::isCurrentCalculationCancelled()) return false;
 		}
+		return true;
 	}
 
 	API_VISIBLE PrimesCache::PrimesCache() {
@@ -289,11 +290,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		EratosthenesSieve();
 		computingTime = Double::NaN;
-		if (initSuccessful) {
-			countPrimes();
+		if (initSuccessful && countPrimes()) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			maxNumInCache = 0;
+			initSuccessful = false;
+			this->maxNumInCache = 0;
 			numberOfPrimes = 0;
 		}
 	}
@@ -308,11 +309,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		computingTime = Double::NaN;
 		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		EratosthenesSieve();
-		if (initSuccessful) {
-			countPrimes();
+		if (initSuccessful && countPrimes()) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			maxNumInCache = 0;
+			initSuccessful = false;
+			this->maxNumInCache = 0;
 			numberOfPrimes = 0;
 		}
 	}

@@ -221,7 +221,18 @@ import {initMxParser} from '../dist/index.js';
 const node = typeof process !== 'undefined' && Boolean(process.versions?.node);
 const port = node ? (await import('node:worker_threads')).parentPort : globalThis;
 const send = value => port.postMessage(value);
-const mx = await initMxParser({print() {}, printErr() {}});
+function sendError(error) {
+    const name = error?.name ?? 'Error';
+    const code = error?.code !== 'MXPARSER_MODULE_UNUSABLE' && /^std::(?:__\w+::)?regex_error$/.test(name)
+        ? 'MXPARSER_INPUT_REJECTED' : error?.code;
+    send({kind: 'error', name, message: String(error?.message ?? error), code});
+}
+let mx;
+try {
+    mx = await initMxParser({print() {}, printErr() {}});
+} catch (error) {
+    sendError(error);
+}
 function evaluate(request) {
     let expression, failed = false;
     try {
@@ -230,20 +241,26 @@ function evaluate(request) {
             throw new TypeError('Invalid isolated parser request');
         expression = new mx.Expression(request.expression);
         if (request.impliedMultiplication === false) expression.disableImpliedMultiplicationMode();
-        const syntax = expression.checkSyntax(), value = expression.calculate();
+        const syntax = expression.checkSyntax();
+        const value = syntax ? expression.calculate() : NaN;
         const result = {value, syntax, errorMessage: expression.getErrorMessage(), engineVersion: mx.mXparser.VERSION};
         expression.delete(); expression = undefined;
         send({kind: 'result', result});
     } catch (error) {
         failed = error?.code === 'MXPARSER_MODULE_UNUSABLE';
-        const name = error?.name ?? 'Error';
-        const code = !failed && /^std::(?:__\w+::)?regex_error$/.test(name)
-            ? 'MXPARSER_INPUT_REJECTED' : error?.code;
-        send({kind: 'error', name, message: String(error?.message ?? error), code});
+        sendError(error);
     } finally {
         if (expression && !failed) expression.delete();
     }
 }
-if (node) port.on('message', evaluate);
-else port.addEventListener('message', event => evaluate(event.data));
-send({kind: 'ready'});
+if (mx) {
+    const receiveError = () => sendError(new Error('Isolated parser request could not be decoded'));
+    if (node) {
+        port.on('message', evaluate);
+        port.on('messageerror', receiveError);
+    } else {
+        port.addEventListener('message', event => evaluate(event.data));
+        port.addEventListener('messageerror', receiveError);
+    }
+    send({kind: 'ready'});
+}

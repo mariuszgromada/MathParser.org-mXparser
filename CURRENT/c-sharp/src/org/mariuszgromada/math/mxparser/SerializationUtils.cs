@@ -645,7 +645,14 @@ namespace org.mariuszgromada.math.mxparser {
                 return default(T);
             }
 #else
-            return deserializeFromBytes<T>(Convert.FromBase64String(data));
+            byte[] decoded;
+            try {
+                decoded = Convert.FromBase64String(data);
+            } catch (FormatException e) {
+                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                return default(T);
+            }
+            return deserializeFromBytes<T>(decoded);
 #endif
         }
         /// <summary>Deserializes an object from byte data.

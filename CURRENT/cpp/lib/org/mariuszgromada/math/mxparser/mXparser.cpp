@@ -648,6 +648,7 @@ namespace org::mariuszgromada::math::mxparser {
 		return !SpecialValue::specialCasesDisabled;
 	}
 	API_VISIBLE void mXparser::setMaxAllowedRecursionDepth(int maxAllowedRecursionDepth) {
+		if (maxAllowedRecursionDepth < 1 || maxAllowedRecursionDepth > Integer::MAX_VALUE - 2) return;
 		MAX_RECURSION_CALLS = maxAllowedRecursionDepth;
 		Argument::refreshMaxAllowedRecursionDepth();
 	}

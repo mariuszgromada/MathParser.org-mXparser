@@ -2667,7 +2667,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static String formatNumberInBaseWithCancel(double decimalNumber, int numeralSystemBase, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(decimalNumber)) return "NaN";
+			if (Double.IsNaN(decimalNumber) || Double.IsInfinity(decimalNumber)) return "NaN";
 			if (numeralSystemBase < 1) return "NaN";
 			if (numeralSystemBase > 36) return "NaN";
 			if (decimalNumber == 0.0) {
@@ -2736,17 +2736,27 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="number">The number</param>
 		/// <returns>Number of digits needed to represent given number in base 10 numeral system.</returns>
 		public static int numberOfDigits(long number) {
-			if (number < 0) number = -number;
-			if (number < 10) return 1;
-			if (number < 100) return 2;
-			if (number < 1000) return 3;
-			if (number < 10000) return 4;
-			if (number < 100000) return 5;
-			if (number < 1000000) return 6;
-			if (number < 10000000) return 7;
-			if (number < 100000000) return 8;
-			if (number < 1000000000) return 9;
-			return 10;
+			// The negative magnitude also represents long.MinValue.
+			if (number > 0) number = -number;
+			if (number > -10) return 1;
+			if (number > -100) return 2;
+			if (number > -1000) return 3;
+			if (number > -10000) return 4;
+			if (number > -100000) return 5;
+			if (number > -1000000) return 6;
+			if (number > -10000000) return 7;
+			if (number > -100000000) return 8;
+			if (number > -1000000000) return 9;
+			if (number > -10000000000L) return 10;
+			if (number > -100000000000L) return 11;
+			if (number > -1000000000000L) return 12;
+			if (number > -10000000000000L) return 13;
+			if (number > -100000000000000L) return 14;
+			if (number > -1000000000000000L) return 15;
+			if (number > -10000000000000000L) return 16;
+			if (number > -100000000000000000L) return 17;
+			if (number > -1000000000000000000L) return 18;
+			return 19;
 		}
 		private static readonly double[] INTEGER_DIGIT_THRESHOLDS = {
 			1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9,
@@ -2835,13 +2845,13 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if (numeralSystemBase < 1) return -1;
-			if (number < 0) number = -number;
 			if (numeralSystemBase == 10) return numberOfDigits(number);
-			if (numeralSystemBase == 1) return (int)number;
-			if (number < numeralSystemBase) return 1;
+			if (number > 0) number = -number;
+			if (numeralSystemBase == 1) return number == long.MinValue ? -1 : -number;
+			if (number > -numeralSystemBase) return 1;
 			long quotient = number;
 			long digitsNum = 0;
-			while (quotient >= 1) {
+			while (quotient < 0) {
 				if (mXparser.isCalculationCancelled(cancelId)) return 0L;
 				quotient = quotient / numeralSystemBase;
 				digitsNum++;
@@ -2944,21 +2954,21 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if (numeralSystemBase < 1) return -1;
-			if (number < 0) number = -number;
-			int digitsNum = (int)numberOfDigitsWithCancel(number, numeralSystemBase, cancelId);
-			if (position <= -digitsNum) {
-				if (numeralSystemBase > 1) return 0;
-				else return -1;
+			if (number > 0) number = -number;
+			if (numeralSystemBase == 1) {
+				long digitPosition = position >= 1 ? position : 1L - position;
+				return number <= -digitPosition ? 1 : -1;
 			}
+			int digitsNum = (int)numberOfDigitsWithCancel(number, numeralSystemBase, cancelId);
+			if (position <= -digitsNum) return 0;
 			if (position > digitsNum) return -1;
-			if (numeralSystemBase == 1) return 1;
 			int[] digits = new int[digitsNum];
 			long quotient = number;
 			int digit;
 			int digitIndex = digitsNum;
-			while (quotient >= 1) {
+			while (quotient < 0) {
 				if (mXparser.isCalculationCancelled(cancelId)) return 0;
-				digit = (int)quotient % numeralSystemBase;
+				digit = (int)-(quotient % numeralSystemBase);
 				quotient = quotient / numeralSystemBase;
 				digitIndex--;
 				digits[digitIndex] = digit;
@@ -3035,6 +3045,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				digit = MathFunctions.floor(quotient % numeralSystemBase);
 				quotient = MathFunctions.floor(quotient / numeralSystemBase);
 				digitIndex--;
+				if (digitIndex < 0) return Double.NaN;
 				digits[digitIndex] = digit;
 			}
 			if (position >= 1) return digits[(int)(position - 1)];

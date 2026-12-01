@@ -259,6 +259,7 @@ namespace org.mariuszgromada.math.mxparser {
 		private void onDeserialized(StreamingContext context) {
 			// The cached options version belongs to the process that validated the expression.
 			optionsChangesetNumber = -1;
+			markAsNotFullyCompiled();
 		}
 
 		[NonSerialized]
@@ -797,7 +798,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Sets expression description.</summary>
 		/// <param name="description">the description string</param>
 		public void setDescription(String description) {
-			this.description = description;
+			this.description = description ?? StringInvariant.EMPTY;
 		}
 		/// <summary>Gets expression description.</summary>
 		/// <returns>String description.</returns>
@@ -4653,6 +4654,7 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			try {
 				validation.check(expressionStringCleaned);
+				if (isFullyCompiled) markAsNotFullyCompiled();
 				tokenizeExpressionString(builtinTokens);
 
 				syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
@@ -7071,6 +7073,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.parsertokens.Token"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintTokens(List{Token})"/>
 		public List<Token> getCopyOfInitialTokens() {
+            if (expressionString == null) return new List<Token>();
             tokenizeExpressionString(mXparser.getBuiltinTokensConfig());
             return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
         }

@@ -886,7 +886,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double MathFunctions::catalanNumber(int n) {
-		return binomCoeff(2 * n, CAST_LONG(n)) * div(1, n + 1);
+		return binomCoeff(2.0 * n, CAST_LONG(n)) * div(1, n + 1.0);
 	}
 
 	API_VISIBLE double MathFunctions::catalanNumber(double n) {
@@ -1048,8 +1048,16 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			return 1;
 		if (n == 1)
 			return (*x)(0);
-		if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
-		return (*x)(n - 1) * continuedPolynomialWithCancel(n - 1, x, cancelId) + continuedPolynomialWithCancel(n - 2, x, cancelId);
+		if (!hasNumericalWork(n - 1LL)) return Double::NaN;
+		double previousPrevious = 1.0;
+		double previous = (*x)(0);
+		for (int i = 1; i < n; i++) {
+			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			double current = (*x)(i) * previous + previousPrevious;
+			previousPrevious = previous;
+			previous = current;
+		}
+		return previous;
 	}
 
 	API_VISIBLE double MathFunctions::continuedPolynomial(const ArrayPtr<double> &x) {

@@ -301,6 +301,7 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		internal bool tryConsumeNumericalWork(long work) {
+			if (work < 0) return false;
 			if (expressionWork == 0) return true;
 			if (work > remainingWork) {
 				if (active) {
@@ -431,7 +432,7 @@ namespace org.mariuszgromada.math.mxparser {
 				context.checkStopped();
 				return result;
 			} catch (Stop) when (owner || hostEntry) {
-				context.reportStop(expression);
+				if (expression != null) context.reportStop(expression);
 				return null;
 			} finally {
 				context.hostEntryDepth = previousHostEntryDepth;

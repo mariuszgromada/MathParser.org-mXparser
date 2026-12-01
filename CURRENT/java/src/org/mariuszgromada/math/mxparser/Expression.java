@@ -293,6 +293,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		stream.defaultReadObject();
 		// The cached options version belongs to the process that validated the expression.
 		optionsChangesetNumber = -1;
+		markAsNotFullyCompiled();
 	}
 
 	/** Active operation state; deliberately excluded from cloning and serialization. */
@@ -973,7 +974,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @param      description         the description string
 	 */
 	public void setDescription(String description) {
-		this.description = description;
+		this.description = description != null ? description : StringInvariant.EMPTY;
 	}
 	/**
 	 * Gets expression description.
@@ -5656,6 +5657,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 	    try {
 	        validation.check(expressionStringCleaned);
+			if (isFullyCompiled) markAsNotFullyCompiled();
 			tokenizeExpressionString(builtinTokens);
 
 			syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
@@ -8127,6 +8129,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @see mXparser#consolePrintTokens(List)
 	 */
 	public List<Token> getCopyOfInitialTokens() {
+		if (expressionString == null) return new ArrayList<>();
 		tokenizeExpressionString(mXparser.getBuiltinTokensConfig());
 		return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
 	}

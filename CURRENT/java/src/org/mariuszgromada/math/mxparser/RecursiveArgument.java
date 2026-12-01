@@ -279,7 +279,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 	/**
 	 * Base values
 	 */
-	private List<Double> baseValues = null;
+	private List<Double> baseValues = new ArrayList<>();
 	/**
 	 * To avoid never ending loops
 	 */
@@ -287,7 +287,6 @@ public class RecursiveArgument extends Argument implements Serializable {
 	private int startingIndex = 0;
 	private void initRecursiveArgument() {
 		argumentType = RECURSIVE_ARGUMENT;
-		baseValues = new ArrayList<>();
 		recursiveCounter = -1;
 		argumentExpression.addArguments(n);
 		argumentExpression.addArguments(this);
@@ -359,8 +358,8 @@ public class RecursiveArgument extends Argument implements Serializable {
 	 */
 	private RecursiveArgument(RecursiveArgument recursiveArgumentToClone, CloneCache cloneCache) {
 		super(recursiveArgumentToClone, true, cloneCache);
-		baseValues = new ArrayList<>();
-		baseValues.addAll(recursiveArgumentToClone.baseValues);
+		if (recursiveArgumentToClone.baseValues != null)
+			baseValues.addAll(recursiveArgumentToClone.baseValues);
 		recursiveCounter = recursiveArgumentToClone.recursiveCounter;
 		startingIndex = recursiveArgumentToClone.startingIndex;
 	}
@@ -371,6 +370,8 @@ public class RecursiveArgument extends Argument implements Serializable {
 	 * @param      value               the base case value
 	 */
 	public void addBaseCase(int index, double value) {
+		if (index < 0) return;
+		if (baseValues == null) baseValues = new ArrayList<>();
 		int recSize = baseValues.size();
 		if (index < recSize) {
 			baseValues.set(index, value);

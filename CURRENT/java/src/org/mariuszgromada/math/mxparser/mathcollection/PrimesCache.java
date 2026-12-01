@@ -318,11 +318,11 @@ public class PrimesCache {
 			/*
 			 * Sieve of Eratosthenes - marking non-primes
 			 */
-	        for (int i = 2; i*i <= maxNumInCache; i++) {
+	        for (int i = 2; (long)i * i <= maxNumInCache; i++) {
 	        	if (mXparser.isCurrentCalculationCancelled()) return;
 	            if (isPrime[i])
-	                for (int j = i; i*j <= maxNumInCache; j++) {
-	                    isPrime[i*j] = false;
+	                for (long multiple = (long)i * i; multiple <= maxNumInCache; multiple += i) {
+	                    isPrime[(int)multiple] = false;
 	                    if (mXparser.isCurrentCalculationCancelled()) return;
 	                }
 	        }
@@ -337,11 +337,12 @@ public class PrimesCache {
 	/**
 	 * Counting found primes
 	 */
-	private void countPrimes() {
+	private boolean countPrimes() {
 		for (int i = 0; i <= maxNumInCache; i++) {
 			if (isPrime[i]) numberOfPrimes++;
-			if (mXparser.isCurrentCalculationCancelled()) return;
+			if (mXparser.isCurrentCalculationCancelled()) return false;
 		}
+		return true;
 	}
 	/**
 	 * Default constructor - setting prime cache for a default range if integers
@@ -353,11 +354,11 @@ public class PrimesCache {
 		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		computingTime = Double.NaN;
 		EratosthenesSieve();
-		if (initSuccessful) {
-			countPrimes();
+		if (initSuccessful && countPrimes()) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			maxNumInCache = 0;
+			initSuccessful = false;
+			this.maxNumInCache = 0;
 			numberOfPrimes = 0;
 		}
 	}
@@ -375,11 +376,11 @@ public class PrimesCache {
 		computingTime = Double.NaN;
 		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		EratosthenesSieve();
-		if (initSuccessful) {
-			countPrimes();
+		if (initSuccessful && countPrimes()) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			maxNumInCache = 0;
+			initSuccessful = false;
+			this.maxNumInCache = 0;
 			numberOfPrimes = 0;
 		}
 	}

@@ -467,6 +467,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				double x0, int derType, double eps, int maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			if (Double.IsNaN(n) || Double.IsInfinity(n) || n < 0) return Double.NaN;
 			n = Math.Round(n);
 			if (n >= int.MaxValue)
 				return Double.NaN;
@@ -778,6 +779,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		private static double solveBrentWithCancelInternal(Expression f, Argument x, double a, double b, double eps, double maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			if (Double.IsNaN(maxSteps) || Double.IsInfinity(maxSteps) || maxSteps > int.MaxValue) return Double.NaN;
 			double fa, fb, fc, fs, c, c0, c1, c2;
 			double tmp, d, s;
 			bool mflag;

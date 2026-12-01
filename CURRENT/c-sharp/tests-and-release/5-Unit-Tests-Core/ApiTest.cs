@@ -16662,4 +16662,252 @@ namespace org.mariuszgromada.math.mxparser.test {
 
 
 }
+
+    [TestMethod]
+    public void testApi0562() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Digit positions and signed long boundaries";
+        TestCommonTools.consolePrintTestApiStart(562, testDescr);
+
+        testResult = NumberTheory.numberOfDigits(10000000000L) == 11
+                && NumberTheory.numberOfDigits(long.MinValue) == 19
+                && NumberTheory.numberOfDigits(long.MinValue, 2L) == 64
+                && NumberTheory.numberOfDigits(long.MinValue, 1L) == -1
+                && NumberTheory.numberOfDigits(3000000000L, 1L) == 3000000000L
+                && NumberTheory.digitAtPosition(long.MinValue, 1, 10) == 9
+                && NumberTheory.digitAtPosition(long.MinValue, 0, 10) == 8
+                && NumberTheory.digitAtPosition(1234567890123L, -1, 10) == 2
+                && NumberTheory.digitAtPosition(1234567890123L, 14, 10) == -1
+                && NumberTheory.digitAtPosition(1234567890123L, -13, 10) == 0
+                && NumberTheory.digitAtPosition(long.MinValue, int.MinValue, 1) == 1
+                && NumberTheory.digitAtPosition(999999999999999.0, 1.0, 10.0) == 9.0
+                && NumberTheory.digitAtPosition(1e20, 1.0, 10.0) == 1.0
+                && Double.IsNaN(NumberTheory.digitAtPosition(999999999999999.0, 16.0, 10.0));
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0563() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Compiled expression revalidates after token settings and trusted archive load";
+        TestCommonTools.consolePrintTestApiStart(563, testDescr);
+
+        System.Reflection.FieldInfo compiled = typeof(Expression).GetField("isFullyCompiled",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Expression expression = new Expression("x+2", new Argument("x", 3));
+        double first = expression.calculate();
+        bool firstPlan = (bool)compiled.GetValue(expression);
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        try {
+            byte[] data = SerializationUtils.serializeToBytes(expression);
+            Expression restored = SerializationUtils.deserializeFromBytes<Expression>(data);
+            bool archiveInvalidated = restored != null && !(bool)compiled.GetValue(restored);
+            mXparser.modifyBuiltinToken("sin", "plansine");
+            bool renameInvalidated = expression.checkSyntax() && !(bool)compiled.GetValue(expression);
+            double afterRename = renameInvalidated ? expression.calculate() : Double.NaN;
+            mXparser.removeBuiltinTokens("cos");
+            bool removalInvalidated = expression.checkSyntax() && !(bool)compiled.GetValue(expression);
+            double afterRemoval = removalInvalidated ? expression.calculate() : Double.NaN;
+            expression.getArgument("x").setArgumentValue(5);
+            testResult = first == 5 && firstPlan && afterRename == 5 && afterRemoval == 5
+                    && expression.calculate() == 7 && expression.calculate() == 7
+                    && archiveInvalidated && restored.calculate() == 5 && restored.calculate() == 5;
+        } finally {
+            SerializationUtils.disableBinarySerialization();
+            mXparser.unmodifyBuiltinTokens("sin");
+            mXparser.unremoveBuiltinTokens("cos");
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0564() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Continued polynomial preserves the recurrence and checks cancellation";
+        TestCommonTools.consolePrintTestApiStart(564, testDescr);
+
+        double[] zeros = new double[100];
+        double large = MathFunctions.continuedPolynomial(zeros);
+        double small = MathFunctions.continuedPolynomial(2, 3, 4);
+        using (CancelDomain cancellation = new CancelDomain()) {
+            mXparser.cancelCalculation(cancellation.id);
+            testResult = large == 1.0 && small == 30.0
+                    && Double.IsNaN(MathFunctions.continuedPolynomialWithCancel(zeros, cancellation.id));
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0566() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Numeral system formatting of non-finite numbers";
+        TestCommonTools.consolePrintTestApiStart(566, testDescr);
+
+        testResult = "NaN".Equals(NumberTheory.convDecimal2OthBase(Double.PositiveInfinity, 2))
+                && "NaN".Equals(NumberTheory.convDecimal2OthBase(Double.NegativeInfinity, 1))
+                && "FF".Equals(NumberTheory.convDecimal2OthBase(255, 16))
+                && "111".Equals(NumberTheory.convDecimal2OthBase(3, 1));
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0567() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Help exporters keep text within its field";
+        TestCommonTools.consolePrintTestApiStart(567, testDescr);
+
+        String punctuation = "A & B < C > D \" '";
+        String description = "Quoted \"text\"; A | B\\C\r\nNext\tline\f\b" + (char)1;
+        mXparser.modifyBuiltinToken("sin", "formattingexample", description);
+        try {
+            String query = "key=formattingexample";
+            String html = mXparser.getHelpAsHtmlTable(query, true, true, false, punctuation, punctuation);
+            String figure = mXparser.getHelpAsHtmlTable(query, true, true, true, punctuation, punctuation);
+            String queryHtml = mXparser.getHelpAsHtmlTable("A & B < C");
+            String json = mXparser.getHelpAsJson(query, true, description);
+            String csv = mXparser.getHelpAsCsv(query, "\"", ";", false);
+            String markdown = mXparser.getHelpAsMarkdownTable(query, true, true, "First\r\nSecond");
+            String safeHtml = "A &amp; B &lt; C &gt; D \" '";
+            String safeAttribute = " class=\"A &amp; B &lt; C &gt; D &quot; &#39;\"";
+            String safeJson = "Quoted \\\"text\\\"; A | B\\\\C\\r\\nNext\\tline\\f\\b\\u0001";
+            testResult = html.StartsWith("<table" + safeAttribute + ">")
+                    && html.Contains("<caption>" + safeHtml + "</caption>")
+                    && figure.StartsWith("<figure" + safeAttribute + ">")
+                    && figure.Contains("<figcaption>" + safeHtml + "</figcaption>")
+                    && queryHtml.Contains("A &amp; B &lt; C")
+                    && json.Contains("\"" + safeJson + "\"")
+                    && json.IndexOf(safeJson) != json.LastIndexOf(safeJson)
+                    && csv.Contains("\"Quoted \"\"text\"\"; A | B\\C\r\nNext")
+                    && markdown.StartsWith("### First Second")
+                    && markdown.Contains("A \\| B\\\\C Next");
+        } finally {
+            mXparser.unmodifyBuiltinTokens("sin");
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0568() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Prime cache status after a complete or cancelled initialization";
+        TestCommonTools.consolePrintTestApiStart(568, testDescr);
+
+        PrimesCache complete = new PrimesCache();
+        try {
+            mXparser.cancelCurrentCalculation();
+            PrimesCache cancelled = new PrimesCache();
+            PrimesCache cancelledWithLimit = new PrimesCache(1000);
+            testResult = complete.isInitSuccessful() && complete.getCacheStatus() == PrimesCache.CACHING_FINISHED
+                    && complete.getNumberOfPrimes() == 664579
+                    && !cancelled.isInitSuccessful() && cancelled.getCacheStatus() == PrimesCache.CACHE_EMPTY
+                    && cancelled.getNumberOfPrimes() == 0 && cancelled.getMaxNumInCache() == 0
+                    && !cancelledWithLimit.isInitSuccessful() && cancelledWithLimit.getCacheStatus() == PrimesCache.CACHE_EMPTY
+                    && cancelledWithLimit.getNumberOfPrimes() == 0 && cancelledWithLimit.getMaxNumInCache() == 0;
+        } finally {
+            mXparser.resetCancelCurrentCalculationFlag();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0569() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Invalid recursive definitions and negative base case positions";
+        TestCommonTools.consolePrintTestApiStart(569, testDescr);
+
+        RecursiveArgument invalid = new RecursiveArgument("invalid definition");
+        invalid.addBaseCase(0, 7);
+        invalid.resetAllCases();
+        RecursiveArgument normal = new RecursiveArgument("fib(n)=fib(n-1)+fib(n-2)");
+        normal.addBaseCase(-1, 100);
+        normal.addBaseCase(0, 0);
+        normal.addBaseCase(1, 1);
+        testResult = normal.getArgumentValue(6) == 8;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0570() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Core API handles invalid bounds and nullable input";
+        TestCommonTools.consolePrintTestApiStart(570, testDescr);
+
+        Expression absent = new Expression((String)null);
+        Expression expression = new Expression("x", new Argument("x", 2));
+        expression.setDescription(null);
+        Function function = new Function("f(x)=x+1");
+        function.setFunction(null);
+        int recursionDepth = mXparser.getMaxAllowedRecursionDepth();
+        mXparser.setMaxAllowedRecursionDepth(0);
+        mXparser.setMaxAllowedRecursionDepth(int.MaxValue);
+        testResult = absent.getCopyOfInitialTokens().Count == 0
+                && expression.calculate() == 2.0 && function.calculate(2) == 3.0
+                && mXparser.getHelp((String)null).Equals(mXparser.getHelp())
+                && mXparser.getMaxAllowedRecursionDepth() == recursionDepth
+                && "Az".Equals(StringUtils.hexString2AsciiString("417a"))
+                && StringUtils.hexString2AsciiString("4").Length == 0
+                && StringUtils.hexString2AsciiString("Aq").Length == 0
+                && Evaluate.p1evl(2, new double[]{1, 3}, 2) == 9
+                && Double.IsNaN(Evaluate.p1evl(2, new double[]{1, 3}, 3))
+                && Double.IsNaN(Evaluate.polevl(2, new double[]{1, 3}, 2))
+                && Double.IsNaN(MathFunctions.factorial(4294967301.0))
+                && Double.IsNaN(MathFunctions.fibonacciNumber(Double.PositiveInfinity));
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0571() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Malformed Base64 reports a failed deserialization";
+        TestCommonTools.consolePrintTestApiStart(571, testDescr);
+
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        try {
+            testResult = SerializationUtils.deserializeFromString<Expression>("?") == null
+                    && !SerializationUtils.checkLastOperationWasSuccessful();
+        } finally {
+            SerializationUtils.disableBinarySerialization();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0572() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Decimal rounding preserves the pre-existing result beyond the scale range";
+        TestCommonTools.consolePrintTestApiStart(572, testDescr);
+
+        testResult = MathFunctions.round(1.5, 100000000) == 1.5
+                && MathFunctions.round(-1.5, int.MaxValue) == -1.5
+                && BitConverter.DoubleToInt64Bits(MathFunctions.round(-0.0, 29)) == long.MinValue
+                && MathFunctions.round(-1.25, 1) == -1.3;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
 }

@@ -8209,6 +8209,7 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
 namespace org::mariuszgromada::math::mxparser {
     // Same test-only friend convention as the existing ownership scenarios.
     struct CancellationTestAccess {
+        static bool hasCompiledPlan(const ExpressionPtr &e) { return e->isFullyCompiled; }
         static int frame(const ExpressionPtr &e) { return e->activeCancelId; }
         static void frame(const ExpressionPtr &e, int id) { e->activeCancelId = id; }
         static ExpressionPtr shallow(const ExpressionPtr &e) { return e->clone(); }
@@ -13353,5 +13354,251 @@ TEST_CASE("testApi0561", "[API]") {
             && !new_Constant("[customUnit] = ")->getSyntaxStatus();
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CAPTURE(expected, actual, redefinedValue, afterRejectedRedefinition, customPatternRejects, restoredPatternAccepts);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0563", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Compiled expression revalidates after token settings and trusted archive load";
+    TestCommonTools::consolePrintTestApiStart(563, testDescr);
+
+    const auto expression = new_Expression("x+2", importDefinitions({new_Argument("x", 3)}));
+    const double first = expression->calculate();
+    const bool firstPlan = CancellationTestAccess::hasCompiledPlan(expression);
+    {
+        SerializationUtils::enableBinarySerializationIamAwareOfSecurityRisks();
+        const CancelFinally restoreSettings{[] {
+            SerializationUtils::disableBinarySerialization();
+            mXparser::unmodifyBuiltinTokens("sin");
+            mXparser::unremoveBuiltinTokens("cos");
+        }};
+        const auto data = SerializationUtils::serializeToBytes(expression);
+        const auto restored = SerializationUtils::deserializeFromBytes<Expression>(data);
+        const bool archiveInvalidated = restored != nullptr && !CancellationTestAccess::hasCompiledPlan(restored);
+        mXparser::modifyBuiltinToken("sin", "plansine");
+        const bool renameInvalidated = expression->checkSyntax() && !CancellationTestAccess::hasCompiledPlan(expression);
+        const double afterRename = renameInvalidated ? expression->calculate() : Double::NaN;
+        mXparser::removeBuiltinTokens("cos");
+        const bool removalInvalidated = expression->checkSyntax() && !CancellationTestAccess::hasCompiledPlan(expression);
+        const double afterRemoval = removalInvalidated ? expression->calculate() : Double::NaN;
+        expression->getArgument("x")->setArgumentValue(5);
+        testResult = first == 5 && firstPlan && afterRename == 5 && afterRemoval == 5
+                && expression->calculate() == 7 && expression->calculate() == 7
+                && archiveInvalidated && restored->calculate() == 5 && restored->calculate() == 5;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0564", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Continued polynomial preserves the recurrence and checks cancellation";
+    TestCommonTools::consolePrintTestApiStart(564, testDescr);
+
+    const auto zeros = new_double(100);
+    const auto values = new_double(3);
+    (*values)(0) = 2;
+    (*values)(1) = 3;
+    (*values)(2) = 4;
+    const double large = MathFunctions::continuedPolynomial(zeros);
+    const double small = MathFunctions::continuedPolynomial(values);
+    {
+        const CancelDomain cancellation;
+        mXparser::cancelCalculation(cancellation.id);
+        testResult = large == 1.0 && small == 30.0
+                && std::isnan(MathFunctions::continuedPolynomialWithCancel(zeros, cancellation.id));
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0567", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Help exporters keep text within its field";
+    TestCommonTools::consolePrintTestApiStart(567, testDescr);
+
+    const auto punctuation = S(UTF("A & B < C > D \" '"));
+    const auto description = S(UTF("Quoted \"text\"; A | B\\C\r\nNext\tline\f\b\x01"));
+    mXparser::modifyBuiltinToken(S(UTF("sin")), S(UTF("formattingexample")), description);
+    {
+        const CancelFinally restoreTokens{[] { mXparser::unmodifyBuiltinTokens("sin"); }};
+        const auto query = S(UTF("key=formattingexample"));
+        const String html = *mXparser::getHelpAsHtmlTable(query, true, true, false, punctuation, punctuation);
+        const String figure = *mXparser::getHelpAsHtmlTable(query, true, true, true, punctuation, punctuation);
+        const String queryHtml = *mXparser::getHelpAsHtmlTable("A & B < C");
+        const String json = *mXparser::getHelpAsJson(query, true, description);
+        const String csv = *mXparser::getHelpAsCsv(query, S(UTF("\"")), S(UTF(";")), false);
+        const String markdown = *mXparser::getHelpAsMarkdownTable(query, true, true, S(UTF("First\r\nSecond")));
+        const String safeHtml = UTF("A &amp; B &lt; C &gt; D \" '");
+        const String safeAttribute = UTF(" class=\"A &amp; B &lt; C &gt; D &quot; &#39;\"");
+        const String safeJson = UTF("Quoted \\\"text\\\"; A | B\\\\C\\r\\nNext\\tline\\f\\b\\u0001");
+        testResult = html.find(UTF("<table") + safeAttribute + UTF(">")) == 0
+                && html.find(UTF("<caption>") + safeHtml + UTF("</caption>")) != String::npos
+                && figure.find(UTF("<figure") + safeAttribute + UTF(">")) == 0
+                && figure.find(UTF("<figcaption>") + safeHtml + UTF("</figcaption>")) != String::npos
+                && queryHtml.find(UTF("A &amp; B &lt; C")) != String::npos
+                && json.find(UTF("\"") + safeJson + UTF("\"")) != String::npos
+                && json.find(safeJson) != json.rfind(safeJson)
+                && csv.find(UTF("\"Quoted \"\"text\"\"; A | B\\C\r\nNext")) != String::npos
+                && markdown.find(UTF("### First Second")) == 0
+                && markdown.find(UTF("A \\| B\\\\C Next")) != String::npos;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0568", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Prime cache status after a complete or cancelled initialization";
+    TestCommonTools::consolePrintTestApiStart(568, testDescr);
+
+    const PrimesCache complete;
+    {
+        const CancelFinally restoreCancellation{[] { mXparser::resetCancelCurrentCalculationFlag(); }};
+        mXparser::cancelCurrentCalculation();
+        const PrimesCache cancelled;
+        const PrimesCache cancelledWithLimit(1000);
+        testResult = complete.isInitSuccessful() && complete.getCacheStatus() == PrimesCache::CACHING_FINISHED
+                && complete.getNumberOfPrimes() == 664579
+                && !cancelled.isInitSuccessful() && cancelled.getCacheStatus() == PrimesCache::CACHE_EMPTY
+                && cancelled.getNumberOfPrimes() == 0 && cancelled.getMaxNumInCache() == 0
+                && !cancelledWithLimit.isInitSuccessful() && cancelledWithLimit.getCacheStatus() == PrimesCache::CACHE_EMPTY
+                && cancelledWithLimit.getNumberOfPrimes() == 0 && cancelledWithLimit.getMaxNumInCache() == 0;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0569", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Invalid recursive definitions and negative base case positions";
+    TestCommonTools::consolePrintTestApiStart(569, testDescr);
+
+    const auto invalid = new_RecursiveArgument("invalid definition");
+    invalid->addBaseCase(0, 7);
+    invalid->resetAllCases();
+    const auto normal = new_RecursiveArgument("fib(n)=fib(n-1)+fib(n-2)");
+    normal->addBaseCase(-1, 100);
+    normal->addBaseCase(0, 0);
+    normal->addBaseCase(1, 1);
+    testResult = normal->getArgumentValue(6) == 8;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0573", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native file archive keeps operation status consistent";
+    TestCommonTools::consolePrintTestApiStart(573, testDescr);
+
+    const auto uniqueStamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    const auto directory = std::filesystem::temp_directory_path() / ("mxparser-testApi0573-" + std::to_string(uniqueStamp));
+    if (std::filesystem::create_directory(directory)) {
+        const auto archive = directory / "expression.bin";
+        const CancelFinally cleanup{[&] {
+            SerializationUtils::disableBinarySerialization();
+            std::error_code error;
+            std::filesystem::remove(archive, error);
+            std::filesystem::remove(directory, error);
+        }};
+        SerializationUtils::enableBinarySerializationIamAwareOfSecurityRisks();
+        const auto expression = new_Expression("2+3");
+        const bool saved = SerializationUtils::serializeToFile(expression, archive.string());
+        const auto restored = SerializationUtils::deserializeFromFile<Expression>(archive.string());
+        const bool loaded = SerializationUtils::checkLastOperationWasSuccessful();
+        const bool rejectedWrite = !SerializationUtils::serializeToFile(expression, directory.string());
+        const bool failedWrite = !SerializationUtils::checkLastOperationWasSuccessful();
+        std::filesystem::resize_file(archive, 1);
+        const bool rejectedShortRead = SerializationUtils::deserializeFromFile<Expression>(archive.string()) == nullptr;
+        const bool failedShortRead = !SerializationUtils::checkLastOperationWasSuccessful();
+        std::ofstream(archive, std::ios::trunc).close();
+        const bool rejectedRead = SerializationUtils::deserializeFromFile<Expression>(archive.string()) == nullptr;
+        const bool failedRead = !SerializationUtils::checkLastOperationWasSuccessful();
+        testResult = saved && loaded && restored != nullptr && restored->calculate() == 5
+                && rejectedWrite && failedWrite && rejectedShortRead && failedShortRead && rejectedRead && failedRead;
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0574", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native digit position bounds and floating point digit buffer";
+    TestCommonTools::consolePrintTestApiStart(574, testDescr);
+
+    testResult = NumberTheory::numberOfDigits(static_cast<Long>(9999999999LL)) == 10
+            && NumberTheory::numberOfDigits(static_cast<Long>(10000000000LL)) == 11
+            && NumberTheory::numberOfDigits(static_cast<Long>(10000000000LL), static_cast<Long>(10)) == 11
+            && NumberTheory::numberOfDigits(std::numeric_limits<Long>::max()) == 19
+            && NumberTheory::digitAtPosition(static_cast<Long>(1234567890), 1, 10) == 1
+            && NumberTheory::digitAtPosition(static_cast<Long>(1234567890), 11, 10) == -1
+            && NumberTheory::digitAtPosition(999999999999999.0, 1.0, 10.0) == 9.0
+            && NumberTheory::digitAtPosition(1e20, 1.0, 10.0) == 1.0
+            && std::isnan(NumberTheory::digitAtPosition(999999999999999.0, 16.0, 10.0));
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0575", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native core API checks input bounds and nullable introspection";
+    TestCommonTools::consolePrintTestApiStart(575, testDescr);
+
+    const auto absent = new_Expression(StringPtr{}, importDefinitions({}));
+    const auto expression = new_Expression("x", importDefinitions({new_Argument("x", 2)}));
+    const double calculated = expression->calculate();
+    expression->setDescription(StringPtr{});
+    const int recursionDepth = mXparser::getMaxAllowedRecursionDepth();
+    mXparser::setMaxAllowedRecursionDepth(0);
+    mXparser::setMaxAllowedRecursionDepth(std::numeric_limits<int>::max());
+    const auto coefficients = new_double(2);
+    (*coefficients)(0) = 1;
+    (*coefficients)(1) = 3;
+    testResult = absent->getCopyOfInitialTokens()->size() == 0
+            && calculated == 2.0 && expression->getDescription() == nullptr
+            && mXparser::getMaxAllowedRecursionDepth() == recursionDepth
+            && *StringUtils::hexString2AsciiString(S(UTF("417a"))) == UTF("Az")
+            && StringUtils::hexString2AsciiString(S(UTF("4")))->empty()
+            && StringUtils::hexString2AsciiString(S(UTF("Aq")))->empty()
+            && Evaluate::p1evl(2, *coefficients, 2) == 9
+            && std::isnan(Evaluate::p1evl(2, *coefficients, 3))
+            && std::isnan(Evaluate::polevl(2, *coefficients, 2));
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0576", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native collection capacity and nullable pointer lookup";
+    TestCommonTools::consolePrintTestApiStart(576, testDescr);
+
+    const auto array = new_Array<int>(65536, 65536);
+    const auto emptyList = new_List<double>(-1);
+    const auto list = new_List<StringPtr>();
+    const auto text = S(UTF("value"));
+    const bool empty = emptyList->size() == 0;
+    list->add(nullptr);
+    list->add(text);
+    const auto sameText = S(UTF("value"));
+    const bool found = list->containsByPtrDeref(sameText);
+    const bool nullMatches = list->containsByPtrDeref(nullptr);
+    list->removeByPtrDeref(nullptr);
+    list->removeByPtrDeref(sameText);
+    testResult = array->length == 0 && empty && found && !nullMatches
+            && list->size() == 1 && list->get(0) == nullptr;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }

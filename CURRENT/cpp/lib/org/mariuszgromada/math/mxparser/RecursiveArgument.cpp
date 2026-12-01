@@ -237,7 +237,6 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void RecursiveArgument::initRecursiveArgument() {
 		argumentType = RECURSIVE_ARGUMENT;
-		baseValues = new_List<double>();
 		recursiveCounter = -1;
 		addArguments(n);
 		if (iAmFullyConstructed) addArguments(this);
@@ -265,14 +264,16 @@ namespace org::mariuszgromada::math::mxparser {
 	                                     const CloneCachePtr &cloneCache) : Argument(
 		recursiveArgumentToClone, true, cloneCache) {
 		iAmFullyConstructed = false;
-		baseValues = new_List<double>();
-		baseValues->addAll(recursiveArgumentToClone->baseValues);
+		if (recursiveArgumentToClone->baseValues != nullptr)
+			baseValues->addAll(recursiveArgumentToClone->baseValues);
 		recursiveCounter = recursiveArgumentToClone->recursiveCounter;
 		startingIndex = recursiveArgumentToClone->startingIndex;
 		iAmFullyConstructed = true;
 	}
 
 	API_VISIBLE void RecursiveArgument::addBaseCase(int index, double value) const {
+		if (index < 0) return;
+		if (baseValues == nullptr) baseValues = new_List<double>();
 		int recSize = baseValues->size();
 		if (index < recSize) {
 			baseValues->set(index, value);

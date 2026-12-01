@@ -905,6 +905,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// g.addDefinitions(f);</summary>
 		/// <param name="maxAllowedRecursionDepth">Maximum number of allowed recursion calls</param>
 		public static void setMaxAllowedRecursionDepth(int maxAllowedRecursionDepth) {
+			if (maxAllowedRecursionDepth < 1 || maxAllowedRecursionDepth > int.MaxValue - 2) return;
 			MAX_RECURSION_CALLS = maxAllowedRecursionDepth;
 			Argument.refreshMaxAllowedRecursionDepth();
 		}

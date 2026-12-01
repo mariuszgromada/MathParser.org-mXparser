@@ -260,6 +260,10 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			MAX_RECURSION_CALLS = mXparser.getMaxAllowedRecursionDepth();
 		}
 
+		private static bool isInIntRange(double value) {
+			return value >= int.MinValue && value <= int.MaxValue;
+		}
+
 		private static bool hasNumericalWork(long work) {
 			// Small fixed amounts of numerical work are covered by the caller's evaluation step.
 			return work <= 16 || EvaluationContext.consumeNumericalWork(work);
@@ -672,7 +676,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double eulerNumberWithCancel(double n, double k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n) || Double.IsNaN(k))
+			if (!isInIntRange(n) || !isInIntRange(k))
 				return Double.NaN;
 			return eulerNumberWithCancel( (int)Math.Round(n), (int)Math.Round(k) , cancelId);
 		}
@@ -758,7 +762,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double factorialWithCancel(double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n))
+			if (!isInIntRange(n))
 				return Double.NaN;
 			return factorialWithCancel( (int)Math.Round(n) , cancelId);
 		}
@@ -1134,7 +1138,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double bernoulliNumberWithCancel(double m, double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(m) || Double.IsNaN(n))
+			if (!isInIntRange(m) || !isInIntRange(n))
 				return Double.NaN;
 			return bernoulliNumberWithCancel( (int)Math.Round(m), (int)Math.Round(n) , cancelId);
 		}
@@ -1216,7 +1220,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double Stirling1NumberWithCancel(double n, double k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n) || Double.IsNaN(k))
+			if (!isInIntRange(n) || !isInIntRange(k))
 				return Double.NaN;
 			return Stirling1NumberWithCancel( (int)Math.Round(n), (int)Math.Round(k) , cancelId);
 		}
@@ -1298,7 +1302,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double Stirling2NumberWithCancel(double n, double k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n) || Double.IsNaN(k))
+			if (!isInIntRange(n) || !isInIntRange(k))
 				return Double.NaN;
 			return Stirling2NumberWithCancel( (int)Math.Round(n), (int)Math.Round(k) , cancelId);
 		}
@@ -1385,7 +1389,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double worpitzkyNumberWithCancel(double n, double k, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n) || Double.IsNaN(k))
+			if (!isInIntRange(n) || !isInIntRange(k))
 				return Double.NaN;
 			return worpitzkyNumberWithCancel( (int)Math.Round(n), (int)Math.Round(k) , cancelId);
 		}
@@ -1468,7 +1472,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double ordinaryHarmonicNumberWithCancel(double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n))
+			if (!isInIntRange(n))
 				return Double.NaN;
 			return ordinaryHarmonicNumberWithCancel( (int)Math.Round(n) , cancelId);
 		}
@@ -1557,7 +1561,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double generalizedHarmonicNumberWithCancel(double x, double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if ( (Double.IsNaN(x)) || (Double.IsNaN(n)) )
+			if ( (Double.IsNaN(x)) || (!isInIntRange(n)) )
 				return Double.NaN;
 			return generalizedHarmonicNumberWithCancel( x, (int)Math.Round(n) , cancelId);
 		}
@@ -1565,14 +1569,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="n">the n function parameter</param>
 		/// <returns>Catalan numbers</returns>
 		public static double catalanNumber(int n) {
-			return binomCoeff(2*n, n) * div(1, n+1);
+			return binomCoeff(2.0 * n, n) * div(1, n + 1.0);
 		}
 		/// <summary>Catalan numbers</summary>
 		/// <param name="n">the n function parameter</param>
 		/// <returns>if n &lt;&gt; Double.NaN returns catalanNumber( (int)Math.round(n) ),
 		///             otherwise returns Double.NaN.</returns>
 		public static double catalanNumber(double n) {
-			if (Double.IsNaN(n))
+			if (!isInIntRange(n))
 				return Double.NaN;
 			return catalanNumber( (int)Math.Round(n) );
 		}
@@ -1675,7 +1679,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double fibonacciNumberWithCancel(double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n))
+			if (!isInIntRange(n))
 				return Double.NaN;
 			return fibonacciNumberWithCancel( (int)Math.Round(n) , cancelId);
 		}
@@ -1778,7 +1782,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double lucasNumberWithCancel(double n, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (Double.IsNaN(n))
+			if (!isInIntRange(n))
 				return Double.NaN;
 			return lucasNumberWithCancel( (int)Math.Round(n) , cancelId);
 		}
@@ -1875,8 +1879,16 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return 1;
 			if (n == 1)
 				return x[0];
-			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
-			return x[n-1] * continuedPolynomialWithCancel(n-1, x, cancelId) + continuedPolynomialWithCancel(n-2, x, cancelId);
+			if (!hasNumericalWork(n - 1L)) return Double.NaN;
+			double previousPrevious = 1.0;
+			double previous = x[0];
+			for (int i = 1; i < n; i++) {
+				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				double current = x[i] * previous + previousPrevious;
+				previousPrevious = previous;
+				previous = current;
+			}
+			return previous;
 		}
 		/// <summary>Continued polynomial</summary>
 		/// <param name="x">the x values</param>
@@ -2956,6 +2968,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsInfinity(value)) return value;
 			if (places < 0) return Double.NaN;
 			if (places <= 16 && value != 0 && isSmallCanonicalInteger(value)) return value;
+			if (places > 28) return value;
 			try {
 				Decimal bd = Convert.ToDecimal(value);
 				bd = Math.Round(bd, places, MidpointRounding.AwayFromZero);

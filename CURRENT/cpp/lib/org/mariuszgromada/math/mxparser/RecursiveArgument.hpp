@@ -787,7 +787,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		ListPtr<double> baseValues = nullptr;
+		mutable ListPtr<double> baseValues = new_List<double>();
 		int recursiveCounter = -1;
 		int startingIndex = 0;
 

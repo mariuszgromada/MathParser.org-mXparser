@@ -313,7 +313,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		bool initSuccessful;
 
 		void EratosthenesSieve();
-		void countPrimes();
+		bool countPrimes();
 		ArrayPtr<bool> getPrimes();
 	};
 

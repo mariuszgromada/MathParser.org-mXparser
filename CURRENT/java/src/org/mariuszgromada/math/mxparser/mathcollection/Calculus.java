@@ -498,6 +498,7 @@ public final class Calculus {
 	private static double derivativeNthWithCancelInternal(Expression f, double n, Argument x, double x0, int derType, double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		if (!Double.isFinite(n) || n < 0) return Double.NaN;
 		n = Math.round(n);
 		if (n >= Integer.MAX_VALUE)
 			return Double.NaN;
@@ -865,6 +866,7 @@ public final class Calculus {
 	private static double solveBrentWithCancelInternal(Expression f, Argument x, double a, double b, double eps, double maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		if (!Double.isFinite(maxSteps) || maxSteps > Integer.MAX_VALUE) return Double.NaN;
 		double  fa, fb, fc, fs, c, c0, c1, c2;
 		double tmp, d, s;
 		boolean mflag;
