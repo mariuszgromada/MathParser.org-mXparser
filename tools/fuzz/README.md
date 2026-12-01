@@ -1,6 +1,6 @@
-# FuzzTest for Java
+# FuzzTest
 
-FuzzTest runs the public mXparser API with deterministic, generated scenarios. Maven compiles it with the test sources. Run it explicitly from the repository root after compiling those sources.
+FuzzTest runs the public mXparser API with deterministic, generated scenarios. Run it explicitly from the repository root. The Java worker compiles with Maven test sources. C# has a dedicated .NET 8 executable. C++17 exposes a separate CMake target.
 
 ## Run with process supervision
 
@@ -50,9 +50,43 @@ python tools/fuzz/run.py --out out/fuzz-java-text-constructors --rules $rules --
 
 Valid and boundary cases build formulas and definitions with independently calculated results, including fixed-arity and variadic function definitions. They also cover long names and formulas, nested parentheses, Unicode multiplication, line endings and whitespace. The rejection profile checks that malformed inputs return a syntax error. It includes missing, malformed and duplicate names in the function parameter list. The raw profile varies the textual arguments independently, including mixed Unicode, control characters, empty strings and occasional null values. Its check is normal completion of construction and syntax inspection. Each record retains the constructor descriptor, profile and fixture seed. Replay with the same version of the Java FuzzTest fixture generates the same arguments, which are also recorded in the event log.
 
+## Run with C#
+
+Build the optional project with the repository's .NET SDK. Use the same catalog, seed and case selection as in Java to compare prepared hashes.
+
+~~~powershell
+dotnet build CURRENT/c-sharp/tests-and-release/FuzzTest/FuzzTest.csproj -c Release
+$csharpWorker = 'CURRENT/c-sharp/tests-and-release/FuzzTest/bin/Release/net8.0/FuzzTest.dll'
+$rules = 'tools/fuzz/fuzz-test-main-api-v3.json'
+python tools/fuzz/run.py --out out/fuzz-csharp-main --rules $rules --cases 12000 --seed c0dec0def00dcafe -- dotnet $csharpWorker
+python tools/fuzz/run.py --out out/fuzz-csharp-api --rules tools/fuzz/fuzz-test-api-v2.json --cases 12000 --seed c0dec0def00dcafe -- dotnet $csharpWorker
+python tools/fuzz/run.py --out out/fuzz-csharp-specific --rules tools/fuzz/fuzz-test-csharp-api-v2.json --cases 24 --seed c0dec0def00dcafe -- dotnet $csharpWorker
+~~~
+
+The shared v3 catalog exercises 473 declared C# methods and 28 public constructors in the main package. The C# catalog adds `mXparser.currentTimeMillis` and both `MathFunctions.canonicalRound` overloads. Shared scenarios also exercise enum parsing and enumeration through `System.Enum`. For the 12 methods of Java's public `EvaluationContext` and Java's serialization version query, the event log records `applicable: false` and `invoked: false`. These cases retain their shared record hashes and contribute zero C# API invocations.
+
+The C# worker accepts the shared control catalog and Java replay files. For text constructors, reuse the v3 `$filters` command above and pass `dotnet $csharpWorker` after `--`.
+
+## Run with C++17
+
+Configure `CURRENT/cpp` with the repository's C++ toolchain. Build `FuzzTest` explicitly. The example uses a single-configuration Windows build with Ninja.
+
+~~~powershell
+cmake -S CURRENT/cpp -B out/fuzz-cpp-build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build out/fuzz-cpp-build --target FuzzTest
+$cppWorker = 'out/fuzz-cpp-build/tests/FuzzTest.exe'
+$rules = 'tools/fuzz/fuzz-test-main-api-v3.json'
+python tools/fuzz/run.py --out out/fuzz-cpp-main --rules $rules --cases 12000 --seed c0dec0def00dcafe -- $cppWorker
+python tools/fuzz/run.py --out out/fuzz-cpp-api --rules tools/fuzz/fuzz-test-api-v2.json --cases 12000 --seed c0dec0def00dcafe -- $cppWorker
+~~~
+
+The shared v3 catalog exercises 485 C++ method selectors and 24 constructors, including all 17 shared text overloads. The three Java-specific enum and serialization queries and the four absent default constructors (`SerializationUtils`, `StringModel`, `StringUtils`, `mXparser`) record `applicable: false` and `invoked: false`. C++ convenience overloads, template instantiations and native-only helpers outside the shared catalog require their own scenarios. The C++ worker supports v1, the control catalog, Java replay files and the v3 constructor filter above. On Unix, use the executable path without `.exe`.
+
+All three workers check the same expected syntax and values. The C++ worker reports library exceptions from constructor scenarios and the launcher preserves their inputs for replay.
+
 ## Run options
 
-Use a new output directory for each run. The launcher supervises the Java process directly, so pass the Java executable after `--`. The launcher writes a report, per-process JSONL event files and console logs. An assertion, crash, timeout or unexpected exception also saves the prepared input as `case-<index>.json`. The launcher continues in a fresh process after a crash, timeout or unexpected exception. Case outcomes and worker exit codes are recorded in `report.json`. Unexpected exception stack traces are in the worker's stderr log.
+Use a new output directory for each run. Pass the worker executable and its arguments after `--`. The launcher writes a report, per-process JSONL event files and console logs. An assertion, crash, timeout or unexpected exception also saves the prepared input as `case-<index>.json`. The launcher continues in a fresh process after a crash, timeout or unexpected exception. Case outcomes and worker exit codes are recorded in `report.json`. Unexpected exception stack traces are in the worker's stderr log.
 
 - `--cases N` counts matching cases. Repeat `--scenario ID` to select several scenarios. Use `--start I` to begin at a global index, or `--case I --seed HEX` to regenerate one case. The report records the effective seed.
 - `--startup-timeout`, `--prepare-timeout` and `--case-timeout` take seconds. Defaults are 30, 5 and 5.

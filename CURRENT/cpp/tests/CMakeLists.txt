@@ -268,3 +268,18 @@ message(STATUS "CMAKE_CXX_FLAGS for TestsRun: ${CMAKE_CXX_FLAGS}")
 
 include(Catch)
 catch_discover_tests(UnitTests)
+
+add_executable(FuzzTest EXCLUDE_FROM_ALL
+		FuzzTest.cpp
+		FuzzTestJson.cpp
+		FuzzTestRules.cpp
+		FuzzTestSha256.cpp
+		FuzzTestConstructors.cpp
+		FuzzTestApi.cpp
+		FuzzTestApiDispatchA.cpp
+		FuzzTestApiDispatchB.cpp
+		FuzzTestApiDispatchC.cpp)
+if (MSVC)
+	target_compile_options(FuzzTest PRIVATE /bigobj)
+endif()
+mxparser_link(FuzzTest)

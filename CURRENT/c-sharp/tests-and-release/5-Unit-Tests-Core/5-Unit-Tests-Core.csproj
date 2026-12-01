@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\8-Lib-Test\8-Lib-Test.csproj" />
+    <Compile Remove="FuzzTest*.cs" />
   </ItemGroup>
 
 

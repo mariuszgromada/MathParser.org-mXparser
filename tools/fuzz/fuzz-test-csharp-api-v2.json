@@ -1,0 +1,5 @@
+{"catalog":"mxparser-csharp-api-v2","format":2,"generator":1,"kind":"normal","scenarios":[
+  {"draws":[{"int":[1,8],"name":"sample"}],"id":"api.csharp.mXparser.currentTimeMillis","steps":[{"member":"currentTimeMillis","op":"api.invoke","oracle":"clock-millis","owner":"mXparser","signature":"()J","value":{"ref":"sample"}}]},
+  {"draws":[{"int":[1,8],"name":"sample"}],"id":"api.csharp.MathFunctions.canonicalRound.double","steps":[{"member":"canonicalRound","op":"api.invoke","oracle":"identity","owner":"mathcollection.MathFunctions","signature":"(D)D","value":{"ref":"sample"}}]},
+  {"draws":[{"int":[1,8],"name":"sample"}],"id":"api.csharp.MathFunctions.canonicalRound.decimal","steps":[{"member":"canonicalRound","op":"api.invoke","oracle":"identity","owner":"mathcollection.MathFunctions","signature":"(LSystem/Decimal;)D","value":{"ref":"sample"}}]}
+]}
