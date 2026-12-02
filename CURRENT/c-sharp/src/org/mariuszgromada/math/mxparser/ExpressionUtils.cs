@@ -1478,7 +1478,7 @@ namespace org.mariuszgromada.math.mxparser {
                     ;
         }
         private static bool containsAdvancedSearchTag(String query, String tag) {
-            return query.StartsWith(tag) && query.Length > tag.Length;
+            return query.StartsWith(tag, StringComparison.Ordinal) && query.Length > tag.Length;
         }
         private static bool checkIfAdvancedSearch(String query) {
             if (query == null) return false;
@@ -1507,15 +1507,10 @@ namespace org.mariuszgromada.math.mxparser {
         internal static List<KeyWord> getKeyWords(String query, List<KeyWord> keyWordsList) {
             List<KeyWord> kwyWordsToReturn = new List<KeyWord>();
             keyWordsList.Sort(new KwTypeComparator());
-            String queryLower = StringInvariant.EMPTY;
-            if (query != null)
-                queryLower = query.ToLower();
-
-            String searchLine;
+            bool noQuery = String.IsNullOrEmpty(query);
             bool advancedSearch = checkIfAdvancedSearch(query);
             foreach (KeyWord kw in keyWordsList) {
-                searchLine = buildHelpSearchLine(kw, advancedSearch);
-                if (queryLower.Length == 0 || searchLine.ToLower().Contains(queryLower))
+                if (noQuery || buildHelpSearchLine(kw, advancedSearch).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
                     kwyWordsToReturn.Add(kw);
             }
             return kwyWordsToReturn;

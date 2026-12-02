@@ -420,6 +420,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (isNotInDecimalRange(r)) return r;
 			decimal da = (decimal)a;
 			decimal db = (decimal)b;
+			if (db == 0m) return r;
 			decimal dr = da / db;
 			double rErr = Math.Abs(a - r * b);
 			double drErr = Math.Abs((double)(da - dr * db));

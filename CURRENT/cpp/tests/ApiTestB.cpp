@@ -13602,3 +13602,128 @@ TEST_CASE("testApi0576", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0577", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Trapezoid integration validates inputs and stops on a nonfinite sum";
+    TestCommonTools::consolePrintTestApiStart(577, testDescr);
+
+    auto x = new_Argument(UTF("x"), -1.0);
+    auto finite = new_Expression(UTF("2"), x);
+    testResult = Double::isNaN(Calculus::integralTrapezoid(finite, x, Double::NEGATIVE_INFINITY, 1, 0, 2))
+            && Double::isNaN(Calculus::integralTrapezoid(finite, x, 0, Double::NaN, 0, 2))
+            && Double::isNaN(Calculus::integralTrapezoid(finite, x, 0, 1, Double::POSITIVE_INFINITY, 2))
+            && Double::isNaN(Calculus::integralTrapezoid(finite, x, 0, 1, Double::NaN, 2))
+            && Double::isNaN(Calculus::integralTrapezoid(finite, x, 0, 1, -1, 2))
+            && x->getArgumentValue() == -1;
+    testResult &= Calculus::integralTrapezoid(finite, x, 0, 1, 0, 2) == 2
+            && Calculus::integralTrapezoid(finite, x, 1, 0, 0, 2) == -2
+            && Calculus::integralTrapezoid(finite, x, 1, 1, 0, 2) == 0;
+    auto undefined = new_Expression(UTF("sqrt(-1)"), x);
+    testResult &= Double::isNaN(Calculus::integralTrapezoid(undefined, x, 0, 1, 0, 2))
+            && x->getArgumentValue() == 0.5;
+    auto overflowing = new_Expression(UTF("exp(1000)"), x);
+    testResult &= Calculus::integralTrapezoid(overflowing, x, 0, 1, 0, 2) == Double::POSITIVE_INFINITY
+            && x->getArgumentValue() == 0.5;
+    auto refined = new_Expression(UTF("sqrt((x-0.2)*(x-0.3))"), x);
+    testResult &= Double::isNaN(Calculus::integralTrapezoid(refined, x, 0, 1, 0, 2))
+            && x->getArgumentValue() == 0.25;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0578", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Comparison epsilon accepts only positive finite values";
+    TestCommonTools::consolePrintTestApiStart(578, testDescr);
+
+    mXparser::setEpsilon(0.125);
+    testResult = mXparser::getEpsilon() == 0.125;
+    for (double invalid : {Double::POSITIVE_INFINITY, Double::NEGATIVE_INFINITY, Double::NaN, 0.0, -1.0}) {
+        mXparser::setEpsilon(invalid);
+        testResult &= mXparser::getEpsilon() == 0.125;
+    }
+    mXparser::setDefaultEpsilon();
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0579", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "An expression can be checked and evaluated after correcting a syntax error";
+    TestCommonTools::consolePrintTestApiStart(579, testDescr);
+
+    auto expression = new_Expression(UTF("sin("));
+    testResult = !expression->checkSyntax();
+    expression->setExpressionString(UTF("sin(0)+3"));
+    testResult &= expression->checkSyntax() && expression->calculate() == 3;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0581", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native APIs handle absent arrays, text and clone inputs";
+    TestCommonTools::consolePrintTestApiStart(581, testDescr);
+
+    const ArrayPtr<double> noNumbers;
+    const ArrayPtr<Long> noIntegers;
+    const StringPtr noText;
+    testResult = Double::isNaN(BooleanAlgebra::andVariadic(noNumbers))
+            && Double::isNaN(BooleanAlgebra::orVariadic(noNumbers))
+            && Double::isNaN(BooleanAlgebra::xorVariadic(noNumbers))
+            && Double::isNaN(NumberTheory::min(noNumbers))
+            && Double::isNaN(NumberTheory::argmin(noNumbers))
+            && Double::isNaN(NumberTheory::max(noNumbers))
+            && Double::isNaN(NumberTheory::argmax(noNumbers))
+            && Double::isNaN(NumberTheory::numberOfDistValues(noNumbers))
+            && NumberTheory::gcd(noIntegers) == -1
+            && NumberTheory::lcm(noIntegers) == -1
+            && Double::isNaN(NumberTheory::gcd(noNumbers))
+            && Double::isNaN(NumberTheory::lcm(noNumbers))
+            && Double::isNaN(NumberTheory::sum(noNumbers))
+            && Double::isNaN(NumberTheory::prod(noNumbers))
+            && NumberTheory::getNumeralSystemBase(noText) == -1
+            && !StringUtils::regexMatch(noText, S(UTF("a")))
+            && !StringUtils::regexMatch(S(UTF("a")), noText);
+    Token token{TokenPtr{}};
+    const auto constant = new_Constant(ConstantPtr{});
+    const auto function = new_Function(FunctionPtr{}, false, nullptr);
+    testResult &= token.tokenId == Token::NOT_MATCHED && token.tokenStr == nullptr
+            && !constant->getSyntaxStatus() && !function->checkSyntax()
+            && Double::isNaN(BigDecimal(noText).doubleValue())
+            && Double::isNaN(BigDecimal(S(UTF("missing"))).doubleValue())
+            && BigDecimal(S(UTF("12.5"))).doubleValue() == 12.5;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0582", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native UTF-8 conversion validates scalar encoding";
+    TestCommonTools::consolePrintTestApiStart(582, testDescr);
+
+    const std::string valid = "A\xC2\xA2\xE2\x82\xAC\xF0\x9F\x98\x80";
+    testResult = UTF16toUTF8(UTF8toUTF16(valid)) == valid;
+    for (const std::string invalid : {"\xC0\x80", "\xE0\x81\x81", "\xF0\x80\x82\x80", "\xED\xA0\x80"}) {
+        bool rejected = false;
+        try {
+            (void) UTF8toUTF16(invalid);
+        } catch (const std::runtime_error &) {
+            rejected = true;
+        }
+        testResult &= rejected;
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

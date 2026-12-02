@@ -234,7 +234,10 @@ namespace mx_binding {
     template<class T>
     val constructNativeVector(val values) {
         if (count(values) == 0)return val(new_Vector<T>());
-        if (count(values) == 1)return val(new_Vector<T>(values[0].as<int>()));
+        if (count(values) == 1) {
+            const int size = values[0].as<int>();
+            return val(new_Vector<T>(size < 0 ? 0 : size));
+        }
         throw std::invalid_argument("Native Vector factory expects zero or one size argument");
     }
 
@@ -268,7 +271,7 @@ namespace mx_binding {
                     if (v.empty())throw std::out_of_range("Native empty vector has no back element");
                     return Conversion<T>::write(v.back());
                 }))
-                .function("resize", emscripten::optional_override([](V &v, int n) { v.resize(n); }))
+                .function("resize", emscripten::optional_override([](V &v, int n) { if (n >= 0) v.resize(n); }))
                 .function("clear", emscripten::optional_override([](V &v) { v.clear(); }));
         if constexpr (std::is_same_v<T, char>) {
             binding.function("toBytes", emscripten::optional_override([](const V &v) {

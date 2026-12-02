@@ -464,8 +464,8 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 				CFRelease(languages);
 				return std::string(languageCode);
 			}
-			CFRelease(languages);
 		}
+		if (languages) CFRelease(languages);
 		return "Unknown";
 #elif defined(__unix__)
 		// Dla systemów Unix/Linux

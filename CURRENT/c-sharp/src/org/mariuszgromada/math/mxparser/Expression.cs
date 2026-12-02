@@ -4638,66 +4638,70 @@ namespace org.mariuszgromada.math.mxparser {
 				registerFinalSyntaxFunctionWithBodyExtNoErrors(recursionInfoLevel);
 				return SYNTAX_CHECK_OK;
 			}
-			registerPartialSyntaxStartingSyntaxCheck(recursionInfoLevel);
-            bool syntax = NO_SYNTAX_ERRORS;
-            int dependencyStatus = SYNTAX_CHECK_OK;
-            cleanExpressionString();
-            if (expressionStringCleaned.Length == 0) {
-				registerFinalSyntaxExpressionStringIsEmpty(recursionInfoLevel);
-				return SYNTAX_CHECK_ERROR;
-			}
-			GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned, maxSyntaxNestingDepth);
-			if (validation == null) {
-				registerSyntaxDepthError(recursionInfoLevel);
-				registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
-				return SYNTAX_CHECK_DEPTH_ERROR;
-			}
 			try {
-				validation.check(expressionStringCleaned);
-				if (isFullyCompiled) markAsNotFullyCompiled();
-				tokenizeExpressionString(builtinTokens);
-
-				syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
-				syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
-
-				int tokensNumber = initialTokens.Count;
-				Stack<SyntaxStackElement> syntaxStack = new Stack<SyntaxStackElement>();
-				SyntaxParameterCounts parameterCounts = tokensNumber >= 32 ? new SyntaxParameterCounts(initialTokens) : null;
-
-				SyntaxTokenInfo tokenInfo = new SyntaxTokenInfo();
-				for (int tokenIndex = 0; tokenIndex < tokensNumber; tokenIndex++ ) {
-					Token token = initialTokens[tokenIndex];
-					tokenInfo.reset(token.tokenStr, tokenIndex);
-
-                    dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
-                    dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
-                    syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
-                    dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
-                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
-					syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-					syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-					syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-					syntax = checkPartialSyntaxBinaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-					syntax = checkPartialSyntaxTernaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-					syntax = checkPartialSyntaxCalculusOperator(recursionInfoLevel, tokenIndex, token, tokenInfo, syntaxStack, parameterCounts) && syntax;
-					syntax = checkPartialSyntaxVariadicFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
-
-					performSyntaxStackPopIfEndOfSectionLevel(token, syntaxStack);
+				registerPartialSyntaxStartingSyntaxCheck(recursionInfoLevel);
+	            bool syntax = NO_SYNTAX_ERRORS;
+	            int dependencyStatus = SYNTAX_CHECK_OK;
+	            cleanExpressionString();
+	            if (expressionStringCleaned.Length == 0) {
+					registerFinalSyntaxExpressionStringIsEmpty(recursionInfoLevel);
+					return SYNTAX_CHECK_ERROR;
 				}
-			} catch (Exception e) {
-                registerSyntaxLexicalError(recursionInfoLevel, e);
-				syntax = SYNTAX_ERROR;
-            }
-			registerFinalSyntax(recursionInfoLevel, syntax && dependencyStatus == SYNTAX_CHECK_OK);
-			// A chain of bounded child reports can otherwise discard its original depth error.
-			if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0) {
-				int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
-				if (maxLength > 0 && errorMessage.Length >= maxLength)
-					errorMessage = StringModel.addErrorMassage(errorMessage, StringInvariant.EMPTY, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
+				GrammarValidation validation = prepareGrammarValidation(expressionStringCleaned, maxSyntaxNestingDepth);
+				if (validation == null) {
+					registerSyntaxDepthError(recursionInfoLevel);
+					registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+					return SYNTAX_CHECK_DEPTH_ERROR;
+				}
+				try {
+					validation.check(expressionStringCleaned);
+					if (isFullyCompiled) markAsNotFullyCompiled();
+					tokenizeExpressionString(builtinTokens);
+
+					syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
+					syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
+
+					int tokensNumber = initialTokens.Count;
+					Stack<SyntaxStackElement> syntaxStack = new Stack<SyntaxStackElement>();
+					SyntaxParameterCounts parameterCounts = tokensNumber >= 32 ? new SyntaxParameterCounts(initialTokens) : null;
+
+					SyntaxTokenInfo tokenInfo = new SyntaxTokenInfo();
+					for (int tokenIndex = 0; tokenIndex < tokensNumber; tokenIndex++ ) {
+						Token token = initialTokens[tokenIndex];
+						tokenInfo.reset(token.tokenStr, tokenIndex);
+
+	                    dependencyStatus |= checkPartialSyntaxUserDefinedArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
+	                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+	                    dependencyStatus |= checkPartialSyntaxUserDefinedRecursiveArgument(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
+	                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+	                    syntax = checkPartialSyntaxInvalidToken(recursionInfoLevel, token, tokenInfo, syntaxStack) && syntax;
+	                    dependencyStatus |= checkPartialSyntaxUserDefinedFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts, dependencyDepth,
+	                            builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
+						syntax = checkPartialSyntaxBuiltinConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+						syntax = checkPartialSyntaxUserDefinedConstant(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+						syntax = checkPartialSyntaxUnaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+						syntax = checkPartialSyntaxBinaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+						syntax = checkPartialSyntaxTernaryFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+						syntax = checkPartialSyntaxCalculusOperator(recursionInfoLevel, tokenIndex, token, tokenInfo, syntaxStack, parameterCounts) && syntax;
+						syntax = checkPartialSyntaxVariadicFunction(recursionInfoLevel, tokenIndex, token, tokenInfo, parameterCounts) && syntax;
+
+						performSyntaxStackPopIfEndOfSectionLevel(token, syntaxStack);
+					}
+				} catch (Exception e) {
+	                registerSyntaxLexicalError(recursionInfoLevel, e);
+					syntax = SYNTAX_ERROR;
+	            }
+				registerFinalSyntax(recursionInfoLevel, syntax && dependencyStatus == SYNTAX_CHECK_OK);
+				// A chain of bounded child reports can otherwise discard its original depth error.
+				if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0) {
+					int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
+					if (maxLength > 0 && errorMessage.Length >= maxLength)
+						errorMessage = StringModel.addErrorMassage(errorMessage, StringInvariant.EMPTY, StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
+				}
+				return syntax ? dependencyStatus : dependencyStatus | SYNTAX_CHECK_ERROR;
+			} finally {
+				recursionCallPending = false;
 			}
-			return syntax ? dependencyStatus : dependencyStatus | SYNTAX_CHECK_ERROR;
 		}
 		/// <summary>Calculates the expression value and registers all the calculation steps</summary>
 		/// <returns>The expression value if syntax was ok,
@@ -6075,7 +6079,7 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			if (dotPos == 0) return false;
 			/* check if there is base indicator */
-			String baseInd = token.tokenStr.Substring(0, dotPos).ToLower();
+			String baseInd = token.tokenStr.Substring(0, dotPos).ToLowerInvariant();
 			String numberLiteral = StringInvariant.EMPTY;
 			if (tokenStrLength > dotPos + 1) numberLiteral = token.tokenStr.Substring(dotPos + 1);
 			int numeralSystemBase = ExpressionUtils.getNumeralSystemBaseFromBaseInd(baseInd);

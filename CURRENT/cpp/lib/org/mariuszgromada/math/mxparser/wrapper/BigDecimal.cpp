@@ -237,7 +237,8 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 		this->value = value;
 	}
 
-	API_VISIBLE BigDecimal::BigDecimal(const StringPtr &strValue) {
+	API_VISIBLE BigDecimal::BigDecimal(const StringPtr &strValue) : value(Double::NaN) {
+		if (strValue == nullptr) return;
 		try {
 			value = std::stold(*strValue);
 		} catch (...) { }

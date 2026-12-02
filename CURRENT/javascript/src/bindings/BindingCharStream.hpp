@@ -284,6 +284,13 @@ namespace mx_binding {
     };
 
     template<>
+    struct NativeMemberDomain<&NativeCharStream::setTabSize> {
+        static void check(NativeCharStream &, int &size) {
+            if (size <= 0) size = 1;
+        }
+    };
+
+    template<>
     struct NativeMemberDomain<&NativeCharStream::readChar> : CharStreamReadDomain {
     };
 

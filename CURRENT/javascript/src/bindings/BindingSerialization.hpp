@@ -239,11 +239,15 @@ namespace mx_binding {
 
     inline StdStringPtr readPath(const val &value) {
         if (value.isNull())return nullptr;
+        std::string path;
         if (value.instanceof(val::global("Uint8Array"))) {
             const auto bytes = readBytes(value);
-            return new_StdString(std::string(bytes->begin(), bytes->end()));
+            path.assign(bytes->begin(), bytes->end());
+        } else {
+            path = value.as<std::string>();
         }
-        return new_StdString(value.as<std::string>());
+        if (path.find('\0') != std::string::npos)return nullptr;
+        return new_StdString(std::move(path));
     }
 
     template<class T>

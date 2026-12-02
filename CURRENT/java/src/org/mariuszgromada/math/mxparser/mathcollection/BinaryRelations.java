@@ -264,7 +264,7 @@ public final class BinaryRelations {
 	 * @see #setEpsilonComparison()
 	 */
 	public static void setEpsilon(double epsilon) {
-		if (epsilon > 0) BinaryRelations.epsilon = epsilon;
+		if (epsilon > 0 && Double.isFinite(epsilon)) BinaryRelations.epsilon = epsilon;
 	}
 	/**
 	 * Sets default epsilon value.

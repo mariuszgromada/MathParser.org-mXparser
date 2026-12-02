@@ -328,7 +328,7 @@ export async function initMxParser(options = {}) {
     // prevents it from modifying/reusing caller state across module instances.
     const configuration = {...options};
     for (const key of ['locateFile', 'wasmBinary', 'print', 'printErr'])
-        if (!Object.hasOwn(configuration, key) && key in options) configuration[key] = options[key];
+        if (!Object.hasOwn(configuration, key) && Object.hasOwn(options, key)) configuration[key] = options[key];
     let nativeFailure;
     const onAbort = configuration.onAbort;
     configuration.onAbort = function (reason) {

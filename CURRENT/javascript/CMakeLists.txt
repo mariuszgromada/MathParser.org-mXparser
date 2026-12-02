@@ -259,7 +259,7 @@ set(BUILD_TESTS OFF CACHE BOOL "No cereal tests" FORCE)
 set(SKIP_PERFORMANCE_COMPARISON ON CACHE BOOL "No cereal benchmark" FORCE)
 FetchContent_Declare(cereal
         GIT_REPOSITORY https://github.com/USCiLab/cereal.git
-        GIT_TAG v1.3.2)
+        GIT_TAG ebef1e929807629befafbb2918ea1a08c7194554) # cereal v1.3.2
 FetchContent_MakeAvailable(cereal)
 
 add_library(mxparser_wasm_engine STATIC ${native_sources})
@@ -300,6 +300,8 @@ target_link_options(mxparser_js PRIVATE
         "-sEXPORTED_RUNTIME_METHODS=[${mxp_runtime_methods}]")
 if (MXPARSER_ADDRESS_SANITIZER)
     # --no-entry has no main/exit hook: the test loader explicitly checks leaks.
-    target_link_options(mxparser_js PRIVATE "-sEXPORTED_FUNCTIONS=['___lsan_do_recoverable_leak_check']")
+    target_link_options(mxparser_js PRIVATE -sSTACK_OVERFLOW_CHECK=2 "-sEXPORTED_FUNCTIONS=['___lsan_do_recoverable_leak_check']")
+else ()
+    target_link_options(mxparser_js PRIVATE -Wl,--stack-first -sSTACK_OVERFLOW_CHECK=1)
 endif ()
 set_target_properties(mxparser_js PROPERTIES OUTPUT_NAME "mxparser-native" SUFFIX ".mjs")

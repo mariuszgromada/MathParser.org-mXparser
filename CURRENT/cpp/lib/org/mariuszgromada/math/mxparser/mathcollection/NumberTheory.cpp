@@ -264,7 +264,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::minWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		double min = Double::POSITIVE_INFINITY;
 		for (double number: *numbers) {
@@ -304,7 +304,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::argminWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		double min = Double::POSITIVE_INFINITY;
 		double minIndex = -1;
@@ -358,7 +358,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::maxWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		double max = Double::NEGATIVE_INFINITY;
 		for (double number: *numbers) {
@@ -398,7 +398,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::argmaxWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		double max = Double::NEGATIVE_INFINITY;
 		double maxIndex = -1;
@@ -717,7 +717,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::numberOfDistValuesWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->rows == 0) return 0;
 		for (double v: *numbers) {
 			if (Double::isNaN(v)) return Double::NaN;
@@ -801,7 +801,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE Long NumberTheory::gcdWithCancel(const ArrayPtr<Long> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return -1;
+		if (numbers == nullptr || numbers->data == nullptr) return -1;
 		if (numbers->length == 0) return -1;
 		if (numbers->length == 1) {
 			if ((*numbers)(0) >= 0) return (*numbers)(0);
@@ -824,7 +824,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::gcdWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		if (numbers->length == 1)
 			return MathFunctions::floor(MathFunctions::abs((*numbers)(0)));
@@ -874,7 +874,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE Long NumberTheory::lcmWithCancel(const ArrayPtr<Long> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return -1;
+		if (numbers == nullptr || numbers->data == nullptr) return -1;
 		if (numbers->length == 0) return -1;
 		if (numbers->length == 1) {
 			if ((*numbers)(0) >= 0) return (*numbers)(0);
@@ -896,7 +896,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::lcmWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		if (numbers->length == 1)
 			return MathFunctions::floor(MathFunctions::abs((*numbers)(0)));
@@ -916,7 +916,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::sumWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		if (numbers->length == 1) return (*numbers)(0);
 		if (mXparser::checkIfCanonicalRounding()) {
@@ -947,7 +947,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double NumberTheory::prodWithCancel(const ArrayPtr<double> &numbers, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (numbers->data == nullptr) return Double::NaN;
+		if (numbers == nullptr || numbers->data == nullptr) return Double::NaN;
 		if (numbers->length == 0) return Double::NaN;
 		if (numbers->length == 1) return (*numbers)(0);
 		if (mXparser::checkIfCanonicalRounding()) {
@@ -1606,6 +1606,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE int NumberTheory::getNumeralSystemBase(const StringPtr &numberLiteral) {
+		if (numberLiteral == nullptr) return -1;
 		for (int b = 0; b <= 36; b++) {
 			StringPtr pattern = getRegExpForNumeralSystem(b);
 			if (StringUtils::regexMatch(numberLiteral, pattern)) return b;

@@ -249,6 +249,8 @@ namespace org::mariuszgromada::math::mxparser {
 	                throw std::runtime_error("Invalid UTF-8 sequence");
 	            }
 	            uint32_t code_point = ((ch & 0x1F) << 6) | (static_cast<uint8_t>(utf8NarrowStr[i + 1]) & 0x3F);
+	            if (code_point < 0x80)
+	                throw std::runtime_error("Invalid UTF-8 sequence");
 	            unicodeWideString.push_back(static_cast<wchar_t>(code_point));
 	            i += 2;
 	        } else if ((ch & 0xF0) == 0xE0) {  // 3-byte sequence
@@ -258,6 +260,8 @@ namespace org::mariuszgromada::math::mxparser {
 	                throw std::runtime_error("Invalid UTF-8 sequence");
 	            }
 	            uint32_t code_point = ((ch & 0x0F) << 12) | ((static_cast<uint8_t>(utf8NarrowStr[i + 1]) & 0x3F) << 6) | (static_cast<uint8_t>(utf8NarrowStr[i + 2]) & 0x3F);
+	            if (code_point < 0x800 || (code_point >= 0xD800 && code_point <= 0xDFFF))
+	                throw std::runtime_error("Invalid UTF-8 sequence");
 	            unicodeWideString.push_back(static_cast<wchar_t>(code_point));
 	            i += 3;
 	        } else if ((ch & 0xF8) == 0xF0) {  // 4-byte sequence
@@ -270,6 +274,8 @@ namespace org::mariuszgromada::math::mxparser {
 	            uint32_t code_point = ((ch & 0x07) << 18) | ((static_cast<uint8_t>(utf8NarrowStr[i + 1]) & 0x3F) << 12) |
 	                                  ((static_cast<uint8_t>(utf8NarrowStr[i + 2]) & 0x3F) << 6) | (static_cast<uint8_t>(utf8NarrowStr[i + 3]) & 0x3F);
 
+	            if (code_point < 0x10000)
+	                throw std::runtime_error("Invalid UTF-8 sequence");
 	            if (code_point > 0x10FFFF) {
 	                throw std::runtime_error("Code point out of range");
 	            }

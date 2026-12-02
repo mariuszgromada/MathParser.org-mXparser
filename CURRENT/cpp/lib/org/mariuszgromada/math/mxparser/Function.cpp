@@ -556,6 +556,10 @@ namespace org::mariuszgromada::math::mxparser {
 	 */
 	API_VISIBLE void Function::executeContructorConst(const FunctionPtr &functionToClone, bool isThreadSafeClone,
 	                                      const CloneCachePtr &cloneCache) {
+		if (functionToClone == nullptr) {
+			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			return;
+		}
 		functionBodyType = functionToClone->functionBodyType;
 		functionName = functionToClone->functionName;
 		syntaxStatusDefinition = functionToClone->syntaxStatusDefinition;

@@ -16661,7 +16661,6 @@ namespace org.mariuszgromada.math.mxparser.test {
     }
 
 
-}
 
     [TestMethod]
     public void testApi0562() {
@@ -16910,4 +16909,97 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0577() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Trapezoid integration validates inputs and stops on a nonfinite sum";
+        TestCommonTools.consolePrintTestApiStart(577, testDescr);
+
+        Argument x = new Argument("x", -1);
+        Expression finite = new Expression("2", x);
+        testResult = Double.IsNaN(Calculus.integralTrapezoid(finite, x, Double.NegativeInfinity, 1, 0, 2))
+                && Double.IsNaN(Calculus.integralTrapezoid(finite, x, 0, Double.NaN, 0, 2))
+                && Double.IsNaN(Calculus.integralTrapezoid(finite, x, 0, 1, Double.PositiveInfinity, 2))
+                && Double.IsNaN(Calculus.integralTrapezoid(finite, x, 0, 1, Double.NaN, 2))
+                && Double.IsNaN(Calculus.integralTrapezoid(finite, x, 0, 1, -1, 2))
+                && x.getArgumentValue() == -1;
+        testResult &= Calculus.integralTrapezoid(finite, x, 0, 1, 0, 2) == 2
+                && Calculus.integralTrapezoid(finite, x, 1, 0, 0, 2) == -2
+                && Calculus.integralTrapezoid(finite, x, 1, 1, 0, 2) == 0;
+        Expression undefined = new Expression("sqrt(-1)", x);
+        testResult &= Double.IsNaN(Calculus.integralTrapezoid(undefined, x, 0, 1, 0, 2))
+                && x.getArgumentValue() == 0.5;
+        Expression overflowing = new Expression("exp(1000)", x);
+        testResult &= Calculus.integralTrapezoid(overflowing, x, 0, 1, 0, 2) == Double.PositiveInfinity
+                && x.getArgumentValue() == 0.5;
+        Expression refined = new Expression("sqrt((x-0.2)*(x-0.3))", x);
+        testResult &= Double.IsNaN(Calculus.integralTrapezoid(refined, x, 0, 1, 0, 2))
+                && x.getArgumentValue() == 0.25;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0578() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Comparison epsilon accepts only positive finite values";
+        TestCommonTools.consolePrintTestApiStart(578, testDescr);
+
+        mXparser.setEpsilon(0.125);
+        testResult = mXparser.getEpsilon() == 0.125;
+        foreach (double invalid in new double[]{Double.PositiveInfinity, Double.NegativeInfinity, Double.NaN, 0, -1}) {
+            mXparser.setEpsilon(invalid);
+            testResult &= mXparser.getEpsilon() == 0.125;
+        }
+        mXparser.setDefaultEpsilon();
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0579() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "An expression can be checked and evaluated after correcting a syntax error";
+        TestCommonTools.consolePrintTestApiStart(579, testDescr);
+
+        Expression expression = new Expression("sin(");
+        testResult = !expression.checkSyntax();
+        expression.setExpressionString("sin(0)+3");
+        testResult &= expression.checkSyntax() && expression.calculate() == 3;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0580() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "C# canonical division and invariant help search";
+        TestCommonTools.consolePrintTestApiStart(580, testDescr);
+
+        mXparser.enableCanonicalRounding();
+        testResult = MathFunctions.div(1e-30, 1e-30) == 1
+                && MathFunctions.div(1e-30, -1e-30) == -1
+                && Double.IsNaN(MathFunctions.div(1, 0));
+        CultureInfo previous = Thread.CurrentThread.CurrentCulture;
+        try {
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("en-US");
+            int expected = mXparser.getKeyWords("key=SIN").Count;
+            Thread.CurrentThread.CurrentCulture = new CultureInfo("tr-TR");
+            testResult &= expected > 0 && mXparser.getKeyWords("key=SIN").Count == expected;
+        } finally {
+            Thread.CurrentThread.CurrentCulture = previous;
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+}
 }

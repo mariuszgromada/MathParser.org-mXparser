@@ -339,11 +339,15 @@ namespace org::mariuszgromada::math::mxparser {
 	 * Private constructor used for cloning
 	 */
 	API_VISIBLE Constant::Constant(const ConstantPtr &constantToClone) : PrimitiveElement(Constant::TYPE_ID) {
-		constantName = constantToClone->constantName;
-		constantValue = constantToClone->constantValue;
-		description = constantToClone->description;
-		syntaxStatus = constantToClone->syntaxStatus;
-		errorMessage = constantToClone->errorMessage;
+		if (constantToClone == nullptr) {
+			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+		} else {
+			constantName = constantToClone->constantName;
+			constantValue = constantToClone->constantValue;
+			description = constantToClone->description;
+			syntaxStatus = constantToClone->syntaxStatus;
+			errorMessage = constantToClone->errorMessage;
+		}
 		relatedExpressionsList = new_List<std::weak_ptr<Expression>>();
 		iAmFullyConstructed = true;
 	}

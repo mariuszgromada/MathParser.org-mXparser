@@ -246,6 +246,26 @@ const values = [], keep = p => {
     negative++;
 };
 try {
+    current = 'initialization copies only own options';
+    let inheritedOptionReads = 0, ownOptionReads = 0;
+    const ownOptions = Object.create({
+        get locateFile() {
+            inheritedOptionReads++;
+            return undefined;
+        }
+    });
+    Object.defineProperty(ownOptions, 'print', {
+        enumerable: true,
+        get() {
+            ownOptionReads++;
+            return () => {};
+        }
+    });
+    const independent = await initMxParser(ownOptions);
+    eq(inheritedOptionReads, 0);
+    eq(ownOptionReads, 1);
+    eq(keep(new independent.Expression('2+2')).calculate(), 4);
+
     current = 'compiled public API boundary';
     eq(randomReads, 0);
     const expected = new Set(catalog.emitted.flatMap(item => item.kind === 'field' ? [item.export + '_get', ...(!item.readonly ? [item.export + '_set'] : [])] : [item.export]));
@@ -513,8 +533,37 @@ try {
     eq(mx.BooleanAlgebra.NULL, 2);
     eq(mx.syntaxchecker.EOF, 0);
     eq(mx.syntaxchecker.DECIMAL, 48);
+    current = 'native vector and archive path domains';
+    const resized = keep(new mx.Vector('int', -3));
+    eq(resized.size(), 0);
+    resized.push_back(7);
+    resized.resize(-1);
+    eq([resized.size(), resized.at(0)], [1, 7]);
+    resized.resize(0);
+    eq(resized.size(), 0);
+
+    const archiveExpression = keep(new mx.Expression('2+2'));
+    const archive = mx.SerializationUtils;
+    const invalidPath = '/tmp/mxparser-validation\0.bin';
+    const invalidPaths = catalog.std_string_factories ? [invalidPath, new TextEncoder().encode(invalidPath)] : [invalidPath];
+    archive.enableBinarySerializationIamAwareOfSecurityRisks();
+    try {
+        for (const path of invalidPaths) {
+            eq(archive.serializeToFile(archiveExpression, path), false);
+            eq(archive.checkLastOperationWasSuccessful(), false);
+            eq(archive.deserializeFromFile(path, mx.Expression), null);
+            eq(archive.checkLastOperationWasSuccessful(), false);
+        }
+    } finally {
+        archive.disableBinarySerialization();
+    }
+
     current = 'native cleanup and borrowed cache getters';
     const stream = keep(new mx.CharStream('ab', 1, 1));
+    eq(stream.getTabSize(), 1);
+    stream.setTabSize(0);
+    eq(stream.getTabSize(), 1);
+    stream.setTabSize(-3);
     eq(stream.getTabSize(), 1);
     stream.setTabSize(8);
     eq(stream.getTabSize(), 8);

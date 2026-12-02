@@ -248,7 +248,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="epsilon">Epsilon value (grater than 0).</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations.setEpsilonComparison()"/>
 		public static void setEpsilon(double epsilon) {
-			if (epsilon > 0) BinaryRelations.epsilon = epsilon;
+			if (epsilon > 0 && !Double.IsInfinity(epsilon)) BinaryRelations.epsilon = epsilon;
 		}
 		/// <summary>Sets default epsilon value.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations.setEpsilonComparison()"/>

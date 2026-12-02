@@ -284,6 +284,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 		return std::regex_match(str, re);
 	}
 	API_VISIBLE bool StringUtils::regexMatch(const StringPtr &str, const StringPtr &pattern) {
+		if (str == nullptr || pattern == nullptr) return false;
 		return regexMatch(*str, *pattern);
 	}
 

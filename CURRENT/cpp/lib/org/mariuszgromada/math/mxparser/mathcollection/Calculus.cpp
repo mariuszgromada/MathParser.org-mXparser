@@ -251,11 +251,17 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	                                   double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
+		const auto isFinite = [](double value) {
+			return std::abs(value) <= std::numeric_limits<double>::max();
+		};
+		if (!isFinite(a) || !isFinite(b) || !isFinite(eps) || eps < 0)
+			return Double::NaN;
 		double h = 0.5 * (b - a);
 		double fa = MathFunctions::getFunctionValueWithCancel(f, x, a, cancelId);
 		double fb = MathFunctions::getFunctionValueWithCancel(f, x, b, cancelId);
 		double s = fa + fb + 2 * MathFunctions::getFunctionValueWithCancel(f, x, a + h, cancelId);
 		double intF = s * h * 0.5;
+		if (!isFinite(s)) return intF;
 		double intFprev = 0;
 		double t = a;
 		int i, j;
@@ -269,6 +275,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			for (j = 1; j <= n; j++) {
 				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				s += 2 * MathFunctions::getFunctionValueWithCancel(f, x, t, cancelId);
+				if (!isFinite(s)) return s * (h * 0.5) * 0.5;
 				t += h;
 			}
 			h *= 0.5;

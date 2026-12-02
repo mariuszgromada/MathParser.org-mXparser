@@ -325,7 +325,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double BooleanAlgebra::andVariadicWithCancel(const ArrayPtr<double> &values, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (values->data == nullptr) return Double::NaN;
+		if (values == nullptr || values->data == nullptr) return Double::NaN;
 		if (values->length == 0) return Double::NaN;
 		int cntTrue = 0;
 		int bv;
@@ -346,7 +346,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double BooleanAlgebra::orVariadicWithCancel(const ArrayPtr<double> &values, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (values->data == nullptr) return Double::NaN;
+		if (values == nullptr || values->data == nullptr) return Double::NaN;
 		if (values->length == 0) return Double::NaN;
 		int cntFalse = 0;
 		int bv;
@@ -367,7 +367,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double BooleanAlgebra::xorVariadicWithCancel(const ArrayPtr<double> &values, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (values->data == nullptr) return Double::NaN;
+		if (values == nullptr || values->data == nullptr) return Double::NaN;
 		if (values->length == 0) return Double::NaN;
 		int cntTrue = 0;
 		int bv;

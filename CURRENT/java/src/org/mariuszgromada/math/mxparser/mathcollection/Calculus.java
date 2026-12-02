@@ -306,11 +306,14 @@ public final class Calculus {
 	private static double integralTrapezoidWithCancelInternal(Expression f, Argument x, double a, double b, double eps, int maxSteps, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
+		if (!Double.isFinite(a) || !Double.isFinite(b) || !Double.isFinite(eps) || eps < 0)
+			return Double.NaN;
 		double h = 0.5*(b-a);
 		double s = MathFunctions.getFunctionValueWithCancel(f, x, a, cancelId)
 					+ MathFunctions.getFunctionValueWithCancel(f, x, b, cancelId)
 					+ 2 * MathFunctions.getFunctionValueWithCancel(f, x, a + h, cancelId);
 		double intF = s*h*0.5;
+		if (!Double.isFinite(s)) return intF;
 		double intFprev = 0;
 		double t = a;
 		int i, j;
@@ -324,6 +327,7 @@ public final class Calculus {
 			for (j = 1; j <= n; j++) {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				s += 2 * MathFunctions.getFunctionValueWithCancel(f, x, t, cancelId);
+				if (!Double.isFinite(s)) return s * (h * 0.5) * 0.5;
 				t += h;
 			}
 			h *= 0.5;

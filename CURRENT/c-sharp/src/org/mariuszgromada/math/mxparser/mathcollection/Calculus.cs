@@ -288,6 +288,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				double eps, int maxSteps, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
+			if (Double.IsNaN(a) || Double.IsInfinity(a) || Double.IsNaN(b) || Double.IsInfinity(b)
+					|| Double.IsNaN(eps) || Double.IsInfinity(eps) || eps < 0)
+				return Double.NaN;
 			double h = 0.5 * (b-a);
 			double fa = MathFunctions.getFunctionValueWithCancel(f, x, a, cancelId);
 			double fb = MathFunctions.getFunctionValueWithCancel(f, x, b, cancelId);
@@ -295,6 +298,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double ft;
 			double s = fa + fb + 2 * fah;
 			double intF = s * h * 0.5;
+			if (Double.IsNaN(s) || Double.IsInfinity(s)) return intF;
 			double intFprev = 0;
 			double t = a;
 			int i, j;
@@ -309,6 +313,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					ft = MathFunctions.getFunctionValueWithCancel(f, x, t, cancelId);
 					s += 2 * ft;
+					if (Double.IsNaN(s) || Double.IsInfinity(s)) return s * (h * 0.5) * 0.5;
 					t += h;
 				}
 				h *= 0.5;

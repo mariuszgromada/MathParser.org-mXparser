@@ -16844,4 +16844,71 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0577() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Trapezoid integration validates inputs and stops on a nonfinite sum";
+        TestCommonTools.consolePrintTestApiStart(577, testDescr);
+
+        Argument x = new Argument("x", -1);
+        Expression finite = new Expression("2", x);
+        testResult = Double.isNaN(Calculus.integralTrapezoid(finite, x, Double.NEGATIVE_INFINITY, 1, 0, 2))
+                && Double.isNaN(Calculus.integralTrapezoid(finite, x, 0, Double.NaN, 0, 2))
+                && Double.isNaN(Calculus.integralTrapezoid(finite, x, 0, 1, Double.POSITIVE_INFINITY, 2))
+                && Double.isNaN(Calculus.integralTrapezoid(finite, x, 0, 1, Double.NaN, 2))
+                && Double.isNaN(Calculus.integralTrapezoid(finite, x, 0, 1, -1, 2))
+                && x.getArgumentValue() == -1;
+        testResult &= Calculus.integralTrapezoid(finite, x, 0, 1, 0, 2) == 2
+                && Calculus.integralTrapezoid(finite, x, 1, 0, 0, 2) == -2
+                && Calculus.integralTrapezoid(finite, x, 1, 1, 0, 2) == 0;
+        Expression undefined = new Expression("sqrt(-1)", x);
+        testResult &= Double.isNaN(Calculus.integralTrapezoid(undefined, x, 0, 1, 0, 2))
+                && x.getArgumentValue() == 0.5;
+        Expression overflowing = new Expression("exp(1000)", x);
+        testResult &= Calculus.integralTrapezoid(overflowing, x, 0, 1, 0, 2) == Double.POSITIVE_INFINITY
+                && x.getArgumentValue() == 0.5;
+        Expression refined = new Expression("sqrt((x-0.2)*(x-0.3))", x);
+        testResult &= Double.isNaN(Calculus.integralTrapezoid(refined, x, 0, 1, 0, 2))
+                && x.getArgumentValue() == 0.25;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0578() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Comparison epsilon accepts only positive finite values";
+        TestCommonTools.consolePrintTestApiStart(578, testDescr);
+
+        mXparser.setEpsilon(0.125);
+        testResult = mXparser.getEpsilon() == 0.125;
+        for (double invalid : new double[]{Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY, Double.NaN, 0, -1}) {
+            mXparser.setEpsilon(invalid);
+            testResult &= mXparser.getEpsilon() == 0.125;
+        }
+        mXparser.setDefaultEpsilon();
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0579() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "An expression can be checked and evaluated after correcting a syntax error";
+        TestCommonTools.consolePrintTestApiStart(579, testDescr);
+
+        Expression expression = new Expression("sin(");
+        testResult = !expression.checkSyntax();
+        expression.setExpressionString("sin(0)+3");
+        testResult &= expression.checkSyntax() && expression.calculate() == 3;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
 }

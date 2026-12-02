@@ -222,6 +222,7 @@
 #include "org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/NumberTheory.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
+#include <cmath>
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
 
 namespace org::mariuszgromada::math::mxparser::mathcollection {
@@ -237,7 +238,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE void BinaryRelations::setEpsilon(double epsilon) {
-		if (epsilon > 0) BinaryRelations::epsilon = epsilon;
+		if (epsilon > 0 && std::isfinite(epsilon)) BinaryRelations::epsilon = epsilon;
 	}
 
 	API_VISIBLE void BinaryRelations::setDefaultEpsilon() {

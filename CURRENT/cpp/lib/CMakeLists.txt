@@ -237,7 +237,7 @@ set(SKIP_PERFORMANCE_COMPARISON ON CACHE BOOL "Skip cereal performance compariso
 FetchContent_Declare(
 	cereal
 	GIT_REPOSITORY https://github.com/USCiLab/cereal.git
-	GIT_TAG v1.3.2
+	GIT_TAG ebef1e929807629befafbb2918ea1a08c7194554 # cereal v1.3.2
 )
 FetchContent_MakeAvailable(cereal)
 # === Add Cereal

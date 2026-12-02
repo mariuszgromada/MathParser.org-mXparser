@@ -256,7 +256,8 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		looksLike = nullptr;
 	}
 
-	API_VISIBLE Token::Token(const TokenPtr& token) {
+	API_VISIBLE Token::Token(const TokenPtr& token) : Token() {
+		if (token == nullptr) return;
 		tokenStr = token->tokenStr;
 		keyWord = nullptr;
 		tokenId = token->tokenId;

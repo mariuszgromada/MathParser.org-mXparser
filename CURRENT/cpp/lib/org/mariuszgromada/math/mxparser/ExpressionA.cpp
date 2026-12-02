@@ -1740,9 +1740,10 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \param pos                 the function position
 	 */
 	API_VISIBLE int Expression::getParametersNumber(int pos, SyntaxParameterCounts *counts) {
+		if (initialTokens == nullptr) return -1;
+		const int tokensNumber = initialTokens->size();
+		if (pos < 0 || pos >= tokensNumber - 1) return -1;
 		int lPpos = pos + 1;
-		if (lPpos == initialTokens->size())
-			return -1;
 		if (initialTokens->getRef(lPpos)->tokenTypeId != ParserSymbol::TYPE_ID || initialTokens->getRef(lPpos)->tokenId !=
 		    ParserSymbol::LEFT_PARENTHESES_ID)
 			return -1;
@@ -1761,10 +1762,11 @@ namespace org::mariuszgromada::math::mxparser {
 		 * Evaluate right parenthesis position
 		 */
 		int endPos = lPpos + 1;
-		while (!(initialTokens->getRef(endPos)->tokenTypeId == ParserSymbol::TYPE_ID
+		while (endPos < tokensNumber && !(initialTokens->getRef(endPos)->tokenTypeId == ParserSymbol::TYPE_ID
 		         && initialTokens->getRef(endPos)->tokenId == ParserSymbol::RIGHT_PARENTHESES_ID
 		         && initialTokens->getRef(endPos)->tokenLevel == tokenLevel))
 			endPos++;
+		if (endPos == tokensNumber) return -1;
 		if (endPos == lPpos + 1)
 			return 0;
 		/*
@@ -2688,6 +2690,10 @@ namespace org::mariuszgromada::math::mxparser {
 			registerFinalSyntaxFunctionWithBodyExtNoErrors(recursionInfoLevel);
 			return SYNTAX_CHECK_OK;
 		}
+		struct ClearSyntaxPending {
+			bool &pending;
+			~ClearSyntaxPending() { pending = false; }
+		} clearSyntaxPending{recursionCallPending};
 		registerPartialSyntaxStartingSyntaxCheck(recursionInfoLevel);
 		bool syntax = NO_SYNTAX_ERRORS;
 		int dependencyStatus = SYNTAX_CHECK_OK;
