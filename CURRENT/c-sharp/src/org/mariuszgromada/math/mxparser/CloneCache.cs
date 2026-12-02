@@ -237,6 +237,8 @@ namespace org.mariuszgromada.math.mxparser {
         private readonly Dictionary<Constant, Constant> constantClones;
         private readonly Dictionary<Expression, Expression> expressionClones;
         private readonly HashSet<PrimitiveElement> cloneInProgress;
+        private readonly int maxDepth = mXparser.MAX_DEFINITION_RECURSION_DEPTH;
+        private int depth;
 
         private readonly List<ElementAtTheEnd<Argument>> argumentsToAddCloneAtTheEnd;
         private readonly List<ElementAtTheEnd<Function>> functionsToAddCloneAtTheEnd;
@@ -287,13 +289,17 @@ namespace org.mariuszgromada.math.mxparser {
             }
         }
         internal void cacheCloneInProgress(PrimitiveElement elementBeingCloned) {
+            if (depth >= maxDepth)
+                throw new InvalidOperationException("Maximum definition recursion depth exceeded while cloning.");
             cloneInProgress.Add(elementBeingCloned);
+            depth++;
         }
         internal bool isCloneInProgress(PrimitiveElement element) {
             return cloneInProgress.Contains(element);
         }
         internal void clearCloneInProgress(PrimitiveElement elementBeingCloned) {
             cloneInProgress.Remove(elementBeingCloned);
+            depth--;
         }
         internal void cacheArgumentClone(Argument arg, Argument argClone) {
             argumentClones.Add(arg, argClone);

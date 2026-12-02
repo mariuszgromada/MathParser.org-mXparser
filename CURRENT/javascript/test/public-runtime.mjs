@@ -343,6 +343,41 @@ try {
     eq(settings.getMaxAllowedSyntaxNestingDepth(), 256);
     eq(settings.getMaxAllowedSyntaxDependencyDepth(), 256);
     eq(settings.getShortSyntaxBufferSize(), 256);
+    current = 'global definition recursion option';
+    const depthSource = keep(new mx.Constant('source', 2));
+    const depthLeaf = keep(new mx.Argument('layer0', 'source', depthSource));
+    const depthMiddle = keep(new mx.Argument('layer1', '1', depthLeaf));
+    const depthTerminal = keep(new mx.Expression('layer1', depthMiddle));
+    const depthBranch = keep(new mx.Expression('layer0', depthLeaf));
+    try {
+        eq(settings.getMaxAllowedDefinitionRecursionDepth(), 128);
+        eq(depthTerminal.calculate(), 1);
+        eq(depthBranch.calculate(), 2);
+        settings.setMaxAllowedDefinitionRecursionDepth(1);
+        settings.setMaxAllowedDefinitionRecursionDepth(0);
+        settings.setMaxAllowedDefinitionRecursionDepth(129);
+        eq(settings.getMaxAllowedDefinitionRecursionDepth(), 1);
+        reject(() => settings.setMaxAllowedDefinitionRecursionDepth('1'));
+
+        depthSource.setConstantName('renamed');
+        eq(depthTerminal.getSyntaxStatus(), false);
+        eq(depthBranch.getSyntaxStatus(), false);
+        eq(depthTerminal.calculate(), 1);
+        eq(depthBranch.calculate(), NaN);
+        reject(() => depthTerminal.cloneForThreadSafe(),
+            {message: 'Maximum definition recursion depth exceeded while cloning.'});
+        depthSource.setConstantName('source');
+        eq(depthBranch.calculate(), 2);
+
+        settings.setDefaultMaxAllowedDefinitionRecursionDepth();
+        eq(settings.getMaxAllowedDefinitionRecursionDepth(), 128);
+        eq(keep(depthTerminal.cloneForThreadSafe()).calculate(), 1);
+        settings.setMaxAllowedDefinitionRecursionDepth(2);
+        settings.setDefaultOptions();
+        eq(settings.getMaxAllowedDefinitionRecursionDepth(), 128);
+    } finally {
+        settings.setDefaultMaxAllowedDefinitionRecursionDepth();
+    }
     current = 'global evaluation depth option';
     const nested = keep(new mx.Expression('sum(i,1,2,sum(j,1,2,i+j)) ?? 7'));
     const depthResources = keep(mx.StringModel.getStringResources());

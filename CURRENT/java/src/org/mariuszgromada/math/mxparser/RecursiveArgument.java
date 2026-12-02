@@ -532,8 +532,11 @@ public class RecursiveArgument extends Argument implements Serializable {
 		RecursiveArgument recursiveArgumentClone = (RecursiveArgument) cloneCache.getArgumentClone(this);
 		if (recursiveArgumentClone == null) {
 			cloneCache.cacheCloneInProgress(this);
-			recursiveArgumentClone = new RecursiveArgument(this, cloneCache);
-			cloneCache.clearCloneInProgress(this);
+			try {
+				recursiveArgumentClone = new RecursiveArgument(this, cloneCache);
+			} finally {
+				cloneCache.clearCloneInProgress(this);
+			}
 			cloneCache.cacheArgumentClone(this, recursiveArgumentClone);
 		}
 		return recursiveArgumentClone;
@@ -552,6 +555,8 @@ public class RecursiveArgument extends Argument implements Serializable {
 	 * Important - the API allows you to extract all these clones.
 	 *
 	 * @return Cloned object.
+	 * @throws IllegalStateException if the definition recursion depth limit is exceeded
+	 * @see mXparser#getMaxAllowedDefinitionRecursionDepth()
 	 */
 	public RecursiveArgument cloneForThreadSafe() {
 		CloneCache cloneCache = new CloneCache();

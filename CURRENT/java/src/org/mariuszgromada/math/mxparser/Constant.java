@@ -518,16 +518,20 @@ public class Constant extends PrimitiveElement implements Serializable {
 	 * Sets expression modified flag to each related expression.
 	 */
 	void setExpressionModifiedFlags() {
+		int maxDepth = mXparser.MAX_DEFINITION_RECURSION_DEPTH;
 		IdentityHashMap<Expression, Boolean> visited = relatedExpressionsList.size() > 1 ? new IdentityHashMap<>() : null;
 		for (Expression e : relatedExpressionsList)
-			e.setExpressionModifiedFlag(visited);
+			e.setExpressionModifiedFlag(visited, maxDepth);
 	}
 	Constant cloneForThreadSafeInternal(CloneCache cloneCache) {
 		Constant constantClone = cloneCache.getConstantClone(this);
 		if (constantClone == null) {
 			cloneCache.cacheCloneInProgress(this);
-			constantClone = new Constant(this);
-			cloneCache.clearCloneInProgress(this);
+			try {
+				constantClone = new Constant(this);
+			} finally {
+				cloneCache.clearCloneInProgress(this);
+			}
 			cloneCache.cacheConstantClone(this, constantClone);
 		}
 		return constantClone;

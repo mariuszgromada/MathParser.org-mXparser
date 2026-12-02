@@ -432,12 +432,13 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \brief Sets expression modified flag to each related expression.
 	 */
 	API_VISIBLE void Constant::setExpressionModifiedFlags() {
+		int maxDepth = mXparser::getMaxAllowedDefinitionRecursionDepth();
 		std::unique_ptr<Expression::ModifiedExpressions> visited;
 		if (relatedExpressionsList->size() > 1)
 			visited = std::make_unique<Expression::ModifiedExpressions>();
 		for (const std::weak_ptr<Expression>& observer : *relatedExpressionsList) {
 			if (const ExpressionPtr e = observer.lock()) {
-				e->propagateExpressionModifiedFlag(visited.get());
+				e->setExpressionModifiedFlag(visited.get(), maxDepth);
 				if (visited && e.use_count() == 1) visited->clear();
 			}
 		}
@@ -446,9 +447,10 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE ConstantPtr Constant::cloneForThreadSafeInternal(const CloneCachePtr &cloneCache) {
 		ConstantPtr constantClone = cloneCache->getConstantClone(THIS(Constant));
 		if (constantClone == nullptr) {
-			cloneCache->cacheCloneInProgress(THIS(Constant));
-			constantClone = new_Constant(THIS(Constant));
-			cloneCache->clearCloneInProgress(THIS(Constant));
+			{
+				CloneCache::InProgress inProgress(*cloneCache, THIS(Constant));
+				constantClone = new_Constant(THIS(Constant));
+			}
 			cloneCache->cacheConstantClone(THIS(Constant), constantClone);
 		}
 		return constantClone;

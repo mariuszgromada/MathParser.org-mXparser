@@ -23125,6 +23125,62 @@
           "language": "csharp"
         }
       ],
+      "mXparser|setMaxAllowedDefinitionRecursionDepth|static": [
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1132,
+          "language": "java"
+        },
+        {
+          "parameters": [
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1038,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|setDefaultMaxAllowedDefinitionRecursionDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1142,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1044,
+          "language": "csharp"
+        }
+      ],
+      "mXparser|getMaxAllowedDefinitionRecursionDepth|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mXparser.java",
+          "line": 1151,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/mXparser.cs",
+          "line": 1049,
+          "language": "csharp"
+        }
+      ],
       "mXparser|setMaxAllowedEvaluationWork|static": [
         {
           "parameters": [
@@ -25786,12 +25842,12 @@
     "kept_cpp_type_registrations": "All original69 native class registrations retained internally for Embind shared_ptr/polymorphic transport;not exported as public JS constructors unless listed.",
     "managed_source_counts": {
       "java_types": 57,
-      "java_members": 4509,
+      "java_members": 4512,
       "csharp_types": 58,
-      "csharp_members": 4521,
-      "emitted": 6643,
+      "csharp_members": 4524,
+      "emitted": 6646,
       "classification": {
-        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4529,
+        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4532,
         "CPP_ONLY_MEMBER_ON_PUBLIC_TYPE": 1014,
         "CPP_ONLY_OWNER_OR_INFRASTRUCTURE": 922,
         "UNRESOLVED_OVERLOAD_OR_FIELD": 178
@@ -25942,6 +25998,16 @@
         "api_C1_10206"
       ],
       "policy": "All methods are direct native settings."
+    },
+    "definition_recursion_review": {
+      "native_cpp_snapshot": "51c294fa4454e20ad83102b661bf253e7dba586655325bfd8e53db2fbbd57f0e",
+      "added_public_members": 3,
+      "exports": [
+        "api_C1_10211",
+        "api_C1_10212",
+        "api_C1_10213"
+      ],
+      "policy": "Direct native options for bounded definition invalidation and cloning."
     },
     "evaluation_work_review": {
       "native_cpp_snapshot": "36ead2e95e8fed47dc083a2eaa68b45350dbf68fc3aefa4bdccc68ff15f53f4b",
@@ -106783,6 +106849,55 @@
         "C1-10210"
       ],
       "export": "api_C1_10210"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setMaxAllowedDefinitionRecursionDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "int",
+          "native": "int",
+          "name": "maxAllowedDefinitionRecursionDepth"
+        }
+      ],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10211"
+      ],
+      "export": "api_C1_10211"
+    },
+    {
+      "owner": "mXparser",
+      "name": "setDefaultMaxAllowedDefinitionRecursionDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "void"
+      },
+      "native_ids": [
+        "C1-10212"
+      ],
+      "export": "api_C1_10212"
+    },
+    {
+      "owner": "mXparser",
+      "name": "getMaxAllowedDefinitionRecursionDepth",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "native_ids": [
+        "C1-10213"
+      ],
+      "export": "api_C1_10213"
     }
   ]
 }

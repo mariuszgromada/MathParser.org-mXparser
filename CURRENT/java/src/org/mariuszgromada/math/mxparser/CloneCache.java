@@ -241,6 +241,8 @@ class CloneCache {
     private final HashMap<Constant, Constant> constantClones;
     private final HashMap<Expression, Expression> expressionClones;
     private final Set<PrimitiveElement> cloneInProgress;
+    private final int maxDepth = mXparser.MAX_DEFINITION_RECURSION_DEPTH;
+    private int depth;
 
     private final List<ElementAtTheEnd<Argument>> argumentsToAddCloneAtTheEnd;
     private final List<ElementAtTheEnd<Function>> functionsToAddCloneAtTheEnd;
@@ -291,13 +293,17 @@ class CloneCache {
         }
     }
     void cacheCloneInProgress(PrimitiveElement elementBeingCloned) {
+        if (depth >= maxDepth)
+            throw new IllegalStateException("Maximum definition recursion depth exceeded while cloning.");
         cloneInProgress.add(elementBeingCloned);
+        depth++;
     }
     boolean isCloneInProgress(PrimitiveElement element) {
         return cloneInProgress.contains(element);
     }
     void clearCloneInProgress(PrimitiveElement elementBeingCloned) {
         cloneInProgress.remove(elementBeingCloned);
+        depth--;
     }
     void cacheArgumentClone(Argument arg, Argument argClone) {
         argumentClones.put(arg, argClone);

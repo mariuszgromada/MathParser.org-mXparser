@@ -7537,6 +7537,11 @@ export interface mXparserStatics {
     /** Restores the syntax dependency limit to 256. */
     "setDefaultMaxAllowedSyntaxDependencyDepth"(): void;
     "getMaxAllowedSyntaxDependencyDepth"(): number;
+    /** Bounds recursive invalidation batches and active clone depth from 1 to 128. Cloning past the limit throws. */
+    "setMaxAllowedDefinitionRecursionDepth"(maxAllowedDefinitionRecursionDepth: number): void;
+    /** Restores the definition recursion limit to 128. */
+    "setDefaultMaxAllowedDefinitionRecursionDepth"(): void;
+    "getMaxAllowedDefinitionRecursionDepth"(): number;
     /** Sets the reusable short expression syntax buffer size, including EOF, from 1 to 4096. */
     "setShortSyntaxBufferSize"(shortSyntaxBufferSize: number): void;
     /** Restores the short expression syntax buffer size to 256. */

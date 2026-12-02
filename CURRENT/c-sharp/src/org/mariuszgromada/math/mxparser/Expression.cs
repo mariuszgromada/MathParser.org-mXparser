@@ -531,7 +531,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Calls setExpressionModifiedFlag() method
 		/// to all related expressions.</summary>
 		internal void setExpressionModifiedFlag() {
-			setExpressionModifiedFlag(null);
+			setExpressionModifiedFlag(null, mXparser.MAX_DEFINITION_RECURSION_DEPTH);
 		}
 
 		internal sealed class ReferenceComparer<T> : IEqualityComparer<T> where T : class {
@@ -546,11 +546,33 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 		}
 
-		internal void setExpressionModifiedFlag(HashSet<Expression> visited) {
+		internal void setExpressionModifiedFlag(HashSet<Expression> visited, int maxDepth) {
+			ModificationContinuation continuation = propagateExpressionModifiedFlag(visited, maxDepth);
+			if (continuation == null) return;
+			ModificationFrame pending = null;
+			try {
+				while (continuation != null || pending != null) {
+					if (continuation != null) {
+						// Resume the child before visiting the remaining observers of its ancestors.
+						continuation.lastFrame.next = pending;
+						pending = continuation.firstFrame;
+						continuation = continuation.child.propagateExpressionModifiedFlag(continuation.visited, maxDepth);
+					} else {
+						ModificationFrame frame = pending;
+						pending = frame.next;
+						continuation = frame.expression.propagateModifiedObservers(frame.observers, frame.visited, maxDepth);
+					}
+				}
+			} finally {
+				clearPendingModifications(pending);
+			}
+		}
+
+		private ModificationContinuation propagateExpressionModifiedFlag(HashSet<Expression> visited, int remainingDepth) {
 			if (recursionCallPending)
-				return;
+				return null;
 			if (visited != null && !visited.Add(this))
-				return;
+				return null;
 			recursionCallPending = true;
 			recursionCallsCounter = 0;
 			internalClone = false;
@@ -558,12 +580,78 @@ namespace org.mariuszgromada.math.mxparser {
 			syntaxStatus = SYNTAX_STATUS_UNKNOWN;
 			markAsNotFullyCompiled();
 			errorMessage = StringInvariant.EMPTY;
-			// A chain needs no visited set until paths can diverge.
-			if (visited == null && relatedExpressionsList.Count > 1)
-				visited = new HashSet<Expression>(ReferenceComparer<Expression>.INSTANCE);
-			foreach (Expression e in relatedExpressionsList)
-				e.setExpressionModifiedFlag(visited);
-			recursionCallPending = false;
+			return propagateModifiedObservers(null, visited, remainingDepth);
+		}
+
+		private ModificationContinuation propagateModifiedObservers(List<Expression>.Enumerator? observers,
+				HashSet<Expression> visited, int remainingDepth) {
+			ModificationContinuation continuation = null;
+			bool suspended = false;
+			try {
+				if (!observers.HasValue) {
+					int size = relatedExpressionsList.Count;
+					if (size == 0) return null;
+					// A chain needs no visited set until paths can diverge.
+					if (visited == null && size > 1)
+						visited = new HashSet<Expression>(ReferenceComparer<Expression>.INSTANCE);
+					observers = relatedExpressionsList.GetEnumerator();
+				}
+				List<Expression>.Enumerator cursor = observers.Value;
+				while (cursor.MoveNext()) {
+					Expression child = cursor.Current;
+					if (remainingDepth > 1)
+						continuation = child.propagateExpressionModifiedFlag(visited, remainingDepth - 1);
+					else
+						continuation = new ModificationContinuation(child, visited);
+					if (continuation != null) {
+						continuation.suspend(new ModificationFrame(this, cursor, visited));
+						suspended = true;
+						return continuation;
+					}
+				}
+				return null;
+			} finally {
+				if (!suspended) {
+					if (continuation != null) clearPendingModifications(continuation.firstFrame);
+					recursionCallPending = false;
+				}
+			}
+		}
+
+		private static void clearPendingModifications(ModificationFrame frame) {
+			for (; frame != null; frame = frame.next)
+				frame.expression.recursionCallPending = false;
+		}
+
+		private sealed class ModificationContinuation {
+			internal readonly Expression child;
+			internal readonly HashSet<Expression> visited;
+			internal ModificationFrame firstFrame;
+			internal ModificationFrame lastFrame;
+
+			internal ModificationContinuation(Expression child, HashSet<Expression> visited) {
+				this.child = child;
+				this.visited = visited;
+			}
+
+			internal void suspend(ModificationFrame frame) {
+				if (lastFrame == null) firstFrame = frame;
+				else lastFrame.next = frame;
+				lastFrame = frame;
+			}
+		}
+
+		private sealed class ModificationFrame {
+			internal readonly Expression expression;
+			internal readonly List<Expression>.Enumerator observers;
+			internal readonly HashSet<Expression> visited;
+			internal ModificationFrame next;
+
+			internal ModificationFrame(Expression expression, List<Expression>.Enumerator observers, HashSet<Expression> visited) {
+				this.expression = expression;
+				this.observers = observers;
+				this.visited = visited;
+			}
 		}
 		/// <summary>Common variables while expression initializing</summary>
 		private void expressionInternalVarsInit() {
@@ -7573,19 +7661,22 @@ namespace org.mariuszgromada.math.mxparser {
 			Expression expressionClone = cloneCache.getExpressionClone(this);
 			if (expressionClone == null) {
 				cloneCache.cacheCloneInProgress(this);
-				expressionClone = new Expression(this, true, cloneCache);
-				if (initialTokens != null && initialTokens.Count > 0) {
-					expressionClone.initialTokens = createInitialTokens(0, initialTokens.Count - 1, initialTokens);
-					if (isFullyCompiled && initialCompilationDetails != null && initialCompilationDetails.compiledElements != null) {
-						CompilationDetails plan = new CompilationDetails();
-						plan.containsCalculus = initialCompilationDetails.containsCalculus;
-						plan.containsIf = initialCompilationDetails.containsIf;
-						// Entries are initialized before insertion and read-only during replay.
-						plan.compiledElements = new List<CompiledElement>(initialCompilationDetails.compiledElements);
-						expressionClone.initialCompilationDetails = plan;
+				try {
+					expressionClone = new Expression(this, true, cloneCache);
+					if (initialTokens != null && initialTokens.Count > 0) {
+						expressionClone.initialTokens = createInitialTokens(0, initialTokens.Count - 1, initialTokens);
+						if (isFullyCompiled && initialCompilationDetails != null && initialCompilationDetails.compiledElements != null) {
+							CompilationDetails plan = new CompilationDetails();
+							plan.containsCalculus = initialCompilationDetails.containsCalculus;
+							plan.containsIf = initialCompilationDetails.containsIf;
+							// Entries are initialized before insertion and read-only during replay.
+							plan.compiledElements = new List<CompiledElement>(initialCompilationDetails.compiledElements);
+							expressionClone.initialCompilationDetails = plan;
+						}
 					}
+				} finally {
+					cloneCache.clearCloneInProgress(this);
 				}
-				cloneCache.clearCloneInProgress(this);
 				cloneCache.cacheExpressionClone(this, expressionClone);
 			}
 			return expressionClone;
@@ -7597,6 +7688,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// contain references to the corresponding clones.
 		/// Important - the API allows you to extract all these clones.</summary>
 		/// <returns>Cloned object.</returns>
+		/// <exception cref="InvalidOperationException">The definition recursion depth limit is exceeded.</exception>
+		/// <seealso cref="mXparser.getMaxAllowedDefinitionRecursionDepth"/>
 		public Expression cloneForThreadSafe() {
 			CloneCache cloneCache = new CloneCache();
 			Expression expressionClone = cloneForThreadSafeInternal(cloneCache);

@@ -889,6 +889,18 @@ namespace org::mariuszgromada::math::mxparser {
 		static int getMaxAllowedSyntaxDependencyDepth();
 
 		/**
+		 * \brief Bounds consecutive recursive calls when invalidating related expressions or cloning definition graphs.
+		 * Invalidation resumes after releasing the call stack. Thread-safe cloning throws if more fresh clone nodes would be active at once.
+		 * \param maxAllowedDefinitionRecursionDepth Depth from 1 to 128, inclusive. Values outside this range have no effect.
+		 * \since 6.2.0
+		 */
+		static void setMaxAllowedDefinitionRecursionDepth(int maxAllowedDefinitionRecursionDepth);
+		/** \brief Restores the default definition recursion depth limit (128). \since 6.2.0 */
+		static void setDefaultMaxAllowedDefinitionRecursionDepth();
+		/** \brief Returns the maximum recursive definition traversal depth. \since 6.2.0 */
+		static int getMaxAllowedDefinitionRecursionDepth();
+
+		/**
 		 * \brief Sets the size of the reusable buffer for short expressions during syntax validation.
 		 * This option only affects buffer selection.
 		 * \param shortSyntaxBufferSize Size from 1 to 4096, inclusive, including one slot for EOF.
@@ -2491,10 +2503,12 @@ namespace org::mariuszgromada::math::mxparser {
 		static std::atomic<int> MAX_EVALUATION_WORK;
 		static constexpr int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 		static constexpr int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
+		static constexpr int DEFAULT_MAX_DEFINITION_RECURSION_DEPTH = 128;
 		static constexpr int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
 		static constexpr int MAX_SHORT_SYNTAX_BUFFER_SIZE = 4096;
 		static std::atomic<int> MAX_SYNTAX_NESTING_DEPTH;
 		static std::atomic<int> MAX_SYNTAX_DEPENDENCY_DEPTH;
+		static std::atomic<int> MAX_DEFINITION_RECURSION_DEPTH;
 		static std::atomic<int> SHORT_SYNTAX_BUFFER_SIZE;
 		static constexpr int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
 		static constexpr int DEFAULT_MAX_FUNCTION_VALUES_SAMPLES = 1000000;

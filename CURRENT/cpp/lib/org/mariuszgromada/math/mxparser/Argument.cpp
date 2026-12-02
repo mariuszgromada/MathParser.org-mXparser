@@ -1063,9 +1063,10 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE ArgumentPtr Argument::cloneForThreadSafeInternal(const CloneCachePtr &cloneCache) {
 		ArgumentPtr argumentClone = cloneCache->getArgumentClone(THIS(Argument));
 		if (argumentClone == nullptr) {
-			cloneCache->cacheCloneInProgress(THIS(Argument));
-			argumentClone = new_Argument(THIS(Argument), true, cloneCache);
-			cloneCache->clearCloneInProgress(THIS(Argument));
+			{
+				CloneCache::InProgress inProgress(*cloneCache, THIS(Argument));
+				argumentClone = new_Argument(THIS(Argument), true, cloneCache);
+			}
 			cloneCache->cacheArgumentClone(THIS(Argument), argumentClone);
 		}
 		return argumentClone;

@@ -271,6 +271,8 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace org::mariuszgromada::math::mxparser::parsertokens {
 	namespace {
@@ -548,45 +550,147 @@ namespace org::mariuszgromada::math::mxparser {
 		initialCompilationDetails = nullptr;
 	}
 
+	struct Expression::ModificationFrame {
+		using Iterator = std::vector<std::weak_ptr<Expression>>::iterator;
+
+		Expression *expression;
+		ModifiedExpressions *visited;
+		std::unique_ptr<ModifiedExpressions> branchVisited;
+		Iterator observer;
+		Iterator end;
+		ExpressionPtr child;
+		std::unique_ptr<ModificationFrame> next;
+
+		ModificationFrame(Expression *expression, ModifiedExpressions *visited)
+				: expression(expression), visited(visited) {}
+
+		ModificationFrame(ModificationFrame &&frame) noexcept
+				: expression(std::exchange(frame.expression, nullptr)), visited(frame.visited),
+				  branchVisited(std::move(frame.branchVisited)), observer(frame.observer), end(frame.end),
+				  child(std::move(frame.child)) {}
+
+		~ModificationFrame() {
+			// A parent's pin keeps this expression alive while its frame is active.
+			child.reset();
+			if (expression != nullptr) expression->recursionCallPending = false;
+		}
+	};
+
+	struct Expression::ModificationContinuation {
+		// The first suspended frame pins this observer until the recursive call returns.
+		Expression *child;
+		ModifiedExpressions *visited;
+		std::unique_ptr<ModificationFrame> firstFrame;
+		ModificationFrame *lastFrame = nullptr;
+
+		ModificationContinuation(Expression *child, ModifiedExpressions *visited)
+				: child(child), visited(visited) {}
+
+		~ModificationContinuation() {
+			clearPendingModifications(std::move(firstFrame));
+		}
+
+		void suspend(std::unique_ptr<ModificationFrame> frame) {
+			ModificationFrame *last = frame.get();
+			if (lastFrame == nullptr) firstFrame = std::move(frame);
+			else lastFrame->next = std::move(frame);
+			lastFrame = last;
+		}
+	};
+
 	/**
 	 * \brief Sets expression status to modified
 	 * Calls setExpressionModifiedFlag() method
 	 * to all related expressions.
 	 */
 	API_VISIBLE void Expression::setExpressionModifiedFlag() {
-		propagateExpressionModifiedFlag(nullptr);
+		setExpressionModifiedFlag(nullptr, mXparser::getMaxAllowedDefinitionRecursionDepth());
 	}
 
-	void Expression::propagateExpressionModifiedFlag(ModifiedExpressions *visited) {
-		if (recursionCallPending) return;
+	void Expression::setExpressionModifiedFlag(ModifiedExpressions *visited, int maxDepth) {
+		auto continuation = propagateExpressionModifiedFlag(visited, maxDepth);
+		if (continuation == nullptr) return;
+		std::unique_ptr<ModificationFrame> pending;
+		try {
+			while (continuation != nullptr || pending != nullptr) {
+				if (continuation != nullptr) {
+					// Resume the child before visiting the remaining observers of its ancestors.
+					continuation->lastFrame->next = std::move(pending);
+					pending = std::move(continuation->firstFrame);
+					continuation = continuation->child->propagateExpressionModifiedFlag(continuation->visited, maxDepth);
+				} else {
+					auto frame = std::move(pending);
+					pending = std::move(frame->next);
+					continuation = propagateModifiedObservers(*frame, maxDepth);
+				}
+			}
+		} catch (...) {
+			clearPendingModifications(std::move(pending));
+			throw;
+		}
+	}
+
+	std::unique_ptr<Expression::ModificationContinuation> Expression::propagateExpressionModifiedFlag(
+			ModifiedExpressions *visited, int remainingDepth) {
+		if (recursionCallPending) return nullptr;
 		if (visited != nullptr) {
 			// Releasing a native owner may run a caller's deleter and revalidate an earlier node.
 			if (reusableTokensSource || reusableTokens || initialCompilationDetails || errorMessage.use_count() == 1)
 				visited->clear();
 			else if (!visited->insert(this).second)
-				return;
+				return nullptr;
 		}
 		recursionCallPending = true;
+		ModificationFrame frame(this, visited);
 		recursionCallsCounter = 0;
 		internalClone = false;
 		expressionWasModified = true;
 		syntaxStatus = SYNTAX_STATUS_UNKNOWN;
 		markAsNotFullyCompiled();
 		errorMessage = StringInvariant::EMPTY;
+		int size = relatedExpressionsList->size();
+		if (size == 0) return nullptr;
 		// A chain needs no visited set until paths can diverge.
-		std::unique_ptr<ModifiedExpressions> branchVisited;
-		if (visited == nullptr && relatedExpressionsList->size() > 1) {
-			branchVisited = std::make_unique<ModifiedExpressions>();
-			visited = branchVisited.get();
+		if (visited == nullptr && size > 1) {
+			frame.branchVisited = std::make_unique<ModifiedExpressions>();
+			frame.visited = frame.branchVisited.get();
 		}
-		for (const std::weak_ptr<Expression>& observer : *relatedExpressionsList) {
-			if (const ExpressionPtr e = observer.lock()) {
-				e->propagateExpressionModifiedFlag(visited);
-				// Releasing the last observer pin can reenter through a caller-owned deleter.
-				if (visited != nullptr && e.use_count() == 1) visited->clear();
+		frame.observer = relatedExpressionsList->begin();
+		frame.end = relatedExpressionsList->end();
+		return propagateModifiedObservers(frame, remainingDepth);
+	}
+
+	std::unique_ptr<Expression::ModificationContinuation> Expression::propagateModifiedObservers(
+			ModificationFrame &frame, int remainingDepth) {
+		while (frame.observer != frame.end) {
+			if (frame.child == nullptr) {
+				frame.child = frame.observer->lock();
+				if (frame.child != nullptr) {
+					std::unique_ptr<ModificationContinuation> continuation;
+					if (remainingDepth > 1)
+						continuation = frame.child->propagateExpressionModifiedFlag(frame.visited, remainingDepth - 1);
+					else
+						continuation = std::make_unique<ModificationContinuation>(frame.child.get(), frame.visited);
+					if (continuation != nullptr) {
+						continuation->suspend(std::make_unique<ModificationFrame>(std::move(frame)));
+						return continuation;
+					}
+				}
 			}
+			// A resumed frame still owns the same pin. Release it before advancing the cursor.
+			// Releasing the last observer pin can reenter through a caller-owned deleter.
+			if (frame.visited != nullptr && frame.child.use_count() == 1) frame.visited->clear();
+			frame.child.reset();
+			++frame.observer;
 		}
-		recursionCallPending = false;
+		return nullptr;
+	}
+
+	void Expression::clearPendingModifications(std::unique_ptr<ModificationFrame> frame) {
+		while (frame != nullptr) {
+			auto next = std::move(frame->next);
+			frame = std::move(next);
+		}
 	}
 
 	/**
@@ -5999,21 +6103,22 @@ namespace org::mariuszgromada::math::mxparser {
 		const ExpressionPtr thisPtr = THIS(Expression);
 		ExpressionPtr expressionClone = cloneCache->getExpressionClone(thisPtr);
 		if (expressionClone == nullptr) {
-			cloneCache->cacheCloneInProgress(thisPtr);
-			expressionClone = new_Expression(thisPtr, true, cloneCache);
-			if (initialTokens != nullptr && !initialTokens->isEmpty()) {
-				expressionClone->initialTokens = createInitialTokens(0, initialTokens->size() - 1, initialTokens);
-				if (isFullyCompiled && initialCompilationDetails != nullptr && initialCompilationDetails->compiledElements != nullptr) {
-					CompilationDetailsPtr plan = new_CompilationDetails();
-					plan->containsCalculus = initialCompilationDetails->containsCalculus;
-					plan->containsIf = initialCompilationDetails->containsIf;
-					// Entries are initialized before insertion and read-only during replay.
-					plan->compiledElements = new_List<CompiledElementPtr>();
-					plan->compiledElements->addAll(initialCompilationDetails->compiledElements);
-					expressionClone->initialCompilationDetails = plan;
+			{
+				CloneCache::InProgress inProgress(*cloneCache, thisPtr);
+				expressionClone = new_Expression(thisPtr, true, cloneCache);
+				if (initialTokens != nullptr && !initialTokens->isEmpty()) {
+					expressionClone->initialTokens = createInitialTokens(0, initialTokens->size() - 1, initialTokens);
+					if (isFullyCompiled && initialCompilationDetails != nullptr && initialCompilationDetails->compiledElements != nullptr) {
+						CompilationDetailsPtr plan = new_CompilationDetails();
+						plan->containsCalculus = initialCompilationDetails->containsCalculus;
+						plan->containsIf = initialCompilationDetails->containsIf;
+						// Entries are initialized before insertion and read-only during replay.
+						plan->compiledElements = new_List<CompiledElementPtr>();
+						plan->compiledElements->addAll(initialCompilationDetails->compiledElements);
+						expressionClone->initialCompilationDetails = plan;
+					}
 				}
 			}
-			cloneCache->clearCloneInProgress(thisPtr);
 			cloneCache->cacheExpressionClone(thisPtr, expressionClone);
 		}
 		return expressionClone;

@@ -1409,8 +1409,11 @@ namespace org.mariuszgromada.math.mxparser {
 			Function functionClone = cloneCache.getFunctionClone(this);
 			if (functionClone == null) {
 				cloneCache.cacheCloneInProgress(this);
-				functionClone = new Function(this, true, cloneCache);
-				cloneCache.clearCloneInProgress(this);
+				try {
+					functionClone = new Function(this, true, cloneCache);
+				} finally {
+					cloneCache.clearCloneInProgress(this);
+				}
 				cloneCache.cacheFunctionClone(this, functionClone);
 			}
 			//functionClone.addFunctions(functionClone);
@@ -1428,6 +1431,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// contain references to the corresponding clones.
 		/// Important - the API allows you to extract all these clones.</summary>
 		/// <returns>Cloned object.</returns>
+		/// <exception cref="InvalidOperationException">The definition recursion depth limit is exceeded.</exception>
+		/// <seealso cref="mXparser.getMaxAllowedDefinitionRecursionDepth"/>
 		public Function cloneForThreadSafe() {
 			CloneCache cloneCache = new CloneCache();
 			Function functionClone = cloneForThreadSafeInternal(cloneCache);

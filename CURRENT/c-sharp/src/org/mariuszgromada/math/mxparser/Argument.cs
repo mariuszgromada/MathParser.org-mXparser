@@ -1168,8 +1168,11 @@ namespace org.mariuszgromada.math.mxparser {
 			Argument argumentClone = cloneCache.getArgumentClone(this);
 			if (argumentClone == null) {
 				cloneCache.cacheCloneInProgress(this);
-				argumentClone = new Argument(this, true, cloneCache);
-				cloneCache.clearCloneInProgress(this);
+				try {
+					argumentClone = new Argument(this, true, cloneCache);
+				} finally {
+					cloneCache.clearCloneInProgress(this);
+				}
 				cloneCache.cacheArgumentClone(this, argumentClone);
 			}
 			return argumentClone;
@@ -1186,6 +1189,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// contain references to the corresponding clones.
 		/// Important - the API allows you to extract all these clones.</summary>
 		/// <returns>Cloned object.</returns>
+		/// <exception cref="InvalidOperationException">The definition recursion depth limit is exceeded.</exception>
+		/// <seealso cref="mXparser.getMaxAllowedDefinitionRecursionDepth"/>
 		public Argument cloneForThreadSafe() {
 			CloneCache cloneCache = new CloneCache();
 			Argument argumentClone = cloneForThreadSafeInternal(cloneCache);

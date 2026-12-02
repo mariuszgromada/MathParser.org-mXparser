@@ -17354,5 +17354,87 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0604() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult;
+        String testDescr = "Definition invalidation resumes across deep chains and branches";
+        TestCommonTools.consolePrintTestApiStart(604, testDescr);
+
+        Constant source = new Constant("source", 2);
+        Argument[] chain = new Argument[5000];
+        chain[0] = new Argument("layer0", "source", source);
+        for (int i = 1; i < chain.Length; i++)
+            chain[i] = new Argument("layer" + i, "1", chain[i - 1]);
+        Expression terminal = new Expression("layer4999", chain[4999]);
+        Expression branch = new Expression("layer0", chain[0]);
+        Expression shared = new Expression("1", chain[4999], chain[0]);
+        try {
+            testResult = terminal.calculate() == 1 && branch.calculate() == 2 && shared.calculate() == 1;
+            mXparser.setMaxAllowedDefinitionRecursionDepth(1);
+            source.setConstantName("renamed");
+            testResult &= !terminal.getSyntaxStatus() && !branch.getSyntaxStatus() && !shared.getSyntaxStatus()
+                    && terminal.calculate() == 1 && double.IsNaN(branch.calculate()) && shared.calculate() == 1;
+
+            mXparser.setDefaultMaxAllowedDefinitionRecursionDepth();
+            source.setConstantName("source");
+            testResult &= !terminal.getSyntaxStatus() && !shared.getSyntaxStatus()
+                    && terminal.calculate() == 1 && branch.calculate() == 2 && shared.calculate() == 1;
+            try {
+                terminal.cloneForThreadSafe();
+                testResult = false;
+            } catch (InvalidOperationException ex) {
+                testResult &= ex.Message == "Maximum definition recursion depth exceeded while cloning.";
+            }
+        } finally {
+            for (int i = chain.Length - 1; i > 0; i--)
+                chain[i].removeArguments(chain[i - 1]);
+            mXparser.setDefaultMaxAllowedDefinitionRecursionDepth();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0605() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult;
+        String testDescr = "Definition recursion setting bounds cloning and preserves shared clone identity";
+        TestCommonTools.consolePrintTestApiStart(605, testDescr);
+
+        Constant source = new Constant("source", 2);
+        Argument left = new Argument("left", "source", source);
+        Argument right = new Argument("right", "source", source);
+        Expression original = new Expression("left+right", left, right);
+        try {
+            testResult = mXparser.getMaxAllowedDefinitionRecursionDepth() == 128;
+            mXparser.setMaxAllowedDefinitionRecursionDepth(3);
+            mXparser.setMaxAllowedDefinitionRecursionDepth(0);
+            mXparser.setMaxAllowedDefinitionRecursionDepth(129);
+            testResult &= mXparser.getMaxAllowedDefinitionRecursionDepth() == 3;
+            try {
+                original.cloneForThreadSafe();
+                testResult = false;
+            } catch (InvalidOperationException ex) {
+                testResult &= ex.Message == "Maximum definition recursion depth exceeded while cloning.";
+            }
+            mXparser.setMaxAllowedDefinitionRecursionDepth(4);
+            Expression clone = original.cloneForThreadSafe();
+            Constant clonedSource = clone.getArgument("left").getConstant("source");
+            testResult &= clone.calculate() == 4 && clonedSource != source
+                    && clonedSource == clone.getArgument("right").getConstant("source");
+            clonedSource.setConstantValue(3);
+            testResult &= clone.calculate() == 6 && original.calculate() == 4;
+            mXparser.setDefaultOptions();
+            testResult &= mXparser.getMaxAllowedDefinitionRecursionDepth() == 128;
+        } finally {
+            mXparser.setDefaultMaxAllowedDefinitionRecursionDepth();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
 }
 }

@@ -664,14 +664,36 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * to all related expressions.
 	 */
 	void setExpressionModifiedFlag() {
-		setExpressionModifiedFlag(null);
+		setExpressionModifiedFlag(null, mXparser.MAX_DEFINITION_RECURSION_DEPTH);
 	}
 
-	void setExpressionModifiedFlag(IdentityHashMap<Expression, Boolean> visited) {
+	void setExpressionModifiedFlag(IdentityHashMap<Expression, Boolean> visited, int maxDepth) {
+		ModificationContinuation continuation = propagateExpressionModifiedFlag(visited, maxDepth);
+		if (continuation == null) return;
+		ModificationFrame pending = null;
+		try {
+			while (continuation != null || pending != null) {
+				if (continuation != null) {
+					// Resume the child before visiting the remaining observers of its ancestors.
+					continuation.lastFrame.next = pending;
+					pending = continuation.firstFrame;
+					continuation = continuation.child.propagateExpressionModifiedFlag(continuation.visited, maxDepth);
+				} else {
+					ModificationFrame frame = pending;
+					pending = frame.next;
+					continuation = frame.expression.propagateModifiedObservers(frame.observers, frame.visited, maxDepth);
+				}
+			}
+		} finally {
+			clearPendingModifications(pending);
+		}
+	}
+
+	private ModificationContinuation propagateExpressionModifiedFlag(IdentityHashMap<Expression, Boolean> visited, int remainingDepth) {
 		if (recursionCallPending)
-			return;
+			return null;
 		if (visited != null && visited.put(this, Boolean.TRUE) != null)
-			return;
+			return null;
 		recursionCallPending = true;
 		recursionCallsCounter = 0;
 		internalClone = false;
@@ -679,12 +701,77 @@ public class Expression extends PrimitiveElement implements Serializable {
 		syntaxStatus = SYNTAX_STATUS_UNKNOWN;
 		markAsNotFullyCompiled();
 		errorMessage = StringInvariant.EMPTY;
-		// A chain needs no visited map until paths can diverge.
-		if (visited == null && relatedExpressionsList.size() > 1)
-			visited = new IdentityHashMap<>();
-		for (Expression e : relatedExpressionsList)
-			e.setExpressionModifiedFlag(visited);
-		recursionCallPending = false;
+		return propagateModifiedObservers(null, visited, remainingDepth);
+	}
+
+	private ModificationContinuation propagateModifiedObservers(Iterator<Expression> observers,
+			IdentityHashMap<Expression, Boolean> visited, int remainingDepth) {
+		ModificationContinuation continuation = null;
+		boolean suspended = false;
+		try {
+			if (observers == null) {
+				int size = relatedExpressionsList.size();
+				if (size == 0) return null;
+				// A chain needs no visited map until paths can diverge.
+				if (visited == null && size > 1)
+					visited = new IdentityHashMap<>();
+				observers = relatedExpressionsList.iterator();
+			}
+			while (observers.hasNext()) {
+				Expression child = observers.next();
+				if (remainingDepth > 1)
+					continuation = child.propagateExpressionModifiedFlag(visited, remainingDepth - 1);
+				else
+					continuation = new ModificationContinuation(child, visited);
+				if (continuation != null) {
+					continuation.suspend(new ModificationFrame(this, observers, visited));
+					suspended = true;
+					return continuation;
+				}
+			}
+			return null;
+		} finally {
+			if (!suspended) {
+				if (continuation != null) clearPendingModifications(continuation.firstFrame);
+				recursionCallPending = false;
+			}
+		}
+	}
+
+	private static void clearPendingModifications(ModificationFrame frame) {
+		for (; frame != null; frame = frame.next)
+			frame.expression.recursionCallPending = false;
+	}
+
+	private static final class ModificationContinuation {
+		final Expression child;
+		final IdentityHashMap<Expression, Boolean> visited;
+		ModificationFrame firstFrame;
+		ModificationFrame lastFrame;
+
+		ModificationContinuation(Expression child, IdentityHashMap<Expression, Boolean> visited) {
+			this.child = child;
+			this.visited = visited;
+		}
+
+		void suspend(ModificationFrame frame) {
+			if (lastFrame == null) firstFrame = frame;
+			else lastFrame.next = frame;
+			lastFrame = frame;
+		}
+	}
+
+	private static final class ModificationFrame {
+		final Expression expression;
+		final Iterator<Expression> observers;
+		final IdentityHashMap<Expression, Boolean> visited;
+		ModificationFrame next;
+
+		ModificationFrame(Expression expression, Iterator<Expression> observers, IdentityHashMap<Expression, Boolean> visited) {
+			this.expression = expression;
+			this.observers = observers;
+			this.visited = visited;
+		}
 	}
 	/**
 	 * Common variables while expression initializing
@@ -8750,19 +8837,22 @@ public class Expression extends PrimitiveElement implements Serializable {
 		Expression expressionClone = cloneCache.getExpressionClone(this);
 		if (expressionClone == null) {
 			cloneCache.cacheCloneInProgress(this);
-			expressionClone = new Expression(this, true, cloneCache);
-			if (initialTokens != null && !initialTokens.isEmpty()) {
-				expressionClone.initialTokens = createInitialTokens(0, initialTokens.size() - 1, initialTokens);
-				if (isFullyCompiled && initialCompilationDetails != null && initialCompilationDetails.compiledElements != null) {
-					CompilationDetails plan = new CompilationDetails();
-					plan.containsCalculus = initialCompilationDetails.containsCalculus;
-					plan.containsIf = initialCompilationDetails.containsIf;
-					// Entries are initialized before insertion and read-only during replay.
-					plan.compiledElements = new ArrayList<>(initialCompilationDetails.compiledElements);
-					expressionClone.initialCompilationDetails = plan;
+			try {
+				expressionClone = new Expression(this, true, cloneCache);
+				if (initialTokens != null && !initialTokens.isEmpty()) {
+					expressionClone.initialTokens = createInitialTokens(0, initialTokens.size() - 1, initialTokens);
+					if (isFullyCompiled && initialCompilationDetails != null && initialCompilationDetails.compiledElements != null) {
+						CompilationDetails plan = new CompilationDetails();
+						plan.containsCalculus = initialCompilationDetails.containsCalculus;
+						plan.containsIf = initialCompilationDetails.containsIf;
+						// Entries are initialized before insertion and read-only during replay.
+						plan.compiledElements = new ArrayList<>(initialCompilationDetails.compiledElements);
+						expressionClone.initialCompilationDetails = plan;
+					}
 				}
+			} finally {
+				cloneCache.clearCloneInProgress(this);
 			}
-			cloneCache.clearCloneInProgress(this);
 			cloneCache.cacheExpressionClone(this, expressionClone);
 		}
 		return expressionClone;
@@ -8776,6 +8866,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * Important - the API allows you to extract all these clones.
 	 *
 	 * @return Cloned object.
+	 * @throws IllegalStateException if the definition recursion depth limit is exceeded
+	 * @see mXparser#getMaxAllowedDefinitionRecursionDepth()
 	 */
 	public Expression cloneForThreadSafe() {
 		CloneCache cloneCache = new CloneCache();

@@ -361,6 +361,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE std::atomic<int> mXparser::MAX_EVALUATION_WORK{DEFAULT_MAX_EVALUATION_WORK};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_NESTING_DEPTH{DEFAULT_MAX_SYNTAX_NESTING_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::MAX_SYNTAX_DEPENDENCY_DEPTH{DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH};
+	API_VISIBLE std::atomic<int> mXparser::MAX_DEFINITION_RECURSION_DEPTH{DEFAULT_MAX_DEFINITION_RECURSION_DEPTH};
 	API_VISIBLE std::atomic<int> mXparser::SHORT_SYNTAX_BUFFER_SIZE{DEFAULT_SHORT_SYNTAX_BUFFER_SIZE};
 	API_VISIBLE std::atomic<int> mXparser::MAX_FUNCTION_VALUES_SAMPLES{DEFAULT_MAX_FUNCTION_VALUES_SAMPLES};
 	API_VISIBLE std::atomic<int> mXparser::MAX_AUTOMATIC_BASE_VALUES{DEFAULT_MAX_AUTOMATIC_BASE_VALUES};
@@ -755,6 +756,17 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE int mXparser::getMaxAllowedSyntaxDependencyDepth() {
 		return MAX_SYNTAX_DEPENDENCY_DEPTH.load(std::memory_order_relaxed);
 	}
+	API_VISIBLE void mXparser::setMaxAllowedDefinitionRecursionDepth(int maxAllowedDefinitionRecursionDepth) {
+		if (maxAllowedDefinitionRecursionDepth < 1 || maxAllowedDefinitionRecursionDepth > DEFAULT_MAX_DEFINITION_RECURSION_DEPTH)
+			return;
+		MAX_DEFINITION_RECURSION_DEPTH.store(maxAllowedDefinitionRecursionDepth, std::memory_order_relaxed);
+	}
+	API_VISIBLE void mXparser::setDefaultMaxAllowedDefinitionRecursionDepth() {
+		setMaxAllowedDefinitionRecursionDepth(DEFAULT_MAX_DEFINITION_RECURSION_DEPTH);
+	}
+	API_VISIBLE int mXparser::getMaxAllowedDefinitionRecursionDepth() {
+		return MAX_DEFINITION_RECURSION_DEPTH.load(std::memory_order_relaxed);
+	}
 	API_VISIBLE void mXparser::setShortSyntaxBufferSize(int shortSyntaxBufferSize) {
 		if (shortSyntaxBufferSize < 1 || shortSyntaxBufferSize > MAX_SHORT_SYNTAX_BUFFER_SIZE) return;
 		SHORT_SYNTAX_BUFFER_SIZE.store(shortSyntaxBufferSize, std::memory_order_relaxed);
@@ -1022,6 +1034,7 @@ namespace org::mariuszgromada::math::mxparser {
 			std::lock_guard<std::mutex> lock(syntaxOptionsLock);
 			MAX_SYNTAX_NESTING_DEPTH.store(DEFAULT_MAX_SYNTAX_NESTING_DEPTH, std::memory_order_relaxed);
 			MAX_SYNTAX_DEPENDENCY_DEPTH.store(DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH, std::memory_order_relaxed);
+			MAX_DEFINITION_RECURSION_DEPTH.store(DEFAULT_MAX_DEFINITION_RECURSION_DEPTH, std::memory_order_relaxed);
 			SHORT_SYNTAX_BUFFER_SIZE.store(DEFAULT_SHORT_SYNTAX_BUFFER_SIZE, std::memory_order_relaxed);
 		}
 		{

@@ -252,6 +252,12 @@ mx.mXparser.setDefaultMaxAllowedSyntaxNestingDepth();
 mx.mXparser.setMaxAllowedSyntaxDependencyDepth(16);
 const syntaxDependencyDepth: number = mx.mXparser.getMaxAllowedSyntaxDependencyDepth();
 mx.mXparser.setDefaultMaxAllowedSyntaxDependencyDepth();
+mx.mXparser.setMaxAllowedDefinitionRecursionDepth(16);
+const definitionRecursionDepth: number = mx.mXparser.getMaxAllowedDefinitionRecursionDepth();
+mx.mXparser.setDefaultMaxAllowedDefinitionRecursionDepth();
+void definitionRecursionDepth;
+// @ts-expect-error the native definition recursion option takes an integer value
+mx.mXparser.setMaxAllowedDefinitionRecursionDepth('16');
 mx.mXparser.setShortSyntaxBufferSize(512);
 const shortSyntaxBufferSize: number = mx.mXparser.getShortSyntaxBufferSize();
 mx.mXparser.setDefaultShortSyntaxBufferSize();

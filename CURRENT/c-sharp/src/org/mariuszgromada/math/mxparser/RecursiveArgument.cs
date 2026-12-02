@@ -498,8 +498,11 @@ namespace org.mariuszgromada.math.mxparser {
 			RecursiveArgument recursiveArgumentClone = (RecursiveArgument) cloneCache.getArgumentClone(this);
 			if (recursiveArgumentClone == null) {
 				cloneCache.cacheCloneInProgress(this);
-				recursiveArgumentClone = new RecursiveArgument(this, cloneCache);
-				cloneCache.clearCloneInProgress(this);
+				try {
+					recursiveArgumentClone = new RecursiveArgument(this, cloneCache);
+				} finally {
+					cloneCache.clearCloneInProgress(this);
+				}
 				cloneCache.cacheArgumentClone(this, recursiveArgumentClone);
 			}
 			return recursiveArgumentClone;
@@ -516,6 +519,8 @@ namespace org.mariuszgromada.math.mxparser {
 		/// contain references to the corresponding clones.
 		/// Important - the API allows you to extract all these clones.</summary>
 		/// <returns>Cloned object.</returns>
+		/// <exception cref="InvalidOperationException">The definition recursion depth limit is exceeded.</exception>
+		/// <seealso cref="mXparser.getMaxAllowedDefinitionRecursionDepth"/>
 		new public RecursiveArgument cloneForThreadSafe() {
 			CloneCache cloneCache = new CloneCache();
 			RecursiveArgument recursiveArgumentClone = cloneForThreadSafeInternal(cloneCache);

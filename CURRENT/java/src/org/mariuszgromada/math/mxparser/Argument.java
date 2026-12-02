@@ -1451,8 +1451,11 @@ public class Argument extends PrimitiveElement implements Serializable {
 		Argument argumentClone = cloneCache.getArgumentClone(this);
 		if (argumentClone == null) {
 			cloneCache.cacheCloneInProgress(this);
-			argumentClone = new Argument(this, true, cloneCache);
-			cloneCache.clearCloneInProgress(this);
+			try {
+				argumentClone = new Argument(this, true, cloneCache);
+			} finally {
+				cloneCache.clearCloneInProgress(this);
+			}
 			cloneCache.cacheArgumentClone(this, argumentClone);
 		}
 		return argumentClone;
@@ -1471,6 +1474,8 @@ public class Argument extends PrimitiveElement implements Serializable {
 	 * Important - the API allows you to extract all these clones.
 	 *
 	 * @return Cloned object.
+	 * @throws IllegalStateException if the definition recursion depth limit is exceeded
+	 * @see mXparser#getMaxAllowedDefinitionRecursionDepth()
 	 */
 	public Argument cloneForThreadSafe() {
 		CloneCache cloneCache = new CloneCache();

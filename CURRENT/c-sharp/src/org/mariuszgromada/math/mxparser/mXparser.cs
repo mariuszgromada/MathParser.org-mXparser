@@ -420,10 +420,12 @@ namespace org.mariuszgromada.math.mxparser {
 		internal volatile static int MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
 		internal const int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 		internal const int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
+		internal const int DEFAULT_MAX_DEFINITION_RECURSION_DEPTH = 128;
 		internal const int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
 		private const int MAX_SHORT_SYNTAX_BUFFER_SIZE = 4096;
 		internal volatile static int MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 		internal volatile static int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+		internal volatile static int MAX_DEFINITION_RECURSION_DEPTH = DEFAULT_MAX_DEFINITION_RECURSION_DEPTH;
 		internal volatile static int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 		internal const int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
 		internal const int DEFAULT_MAX_FUNCTION_VALUES_SAMPLES = 1000000;
@@ -1028,6 +1030,25 @@ namespace org.mariuszgromada.math.mxparser {
 		public static int getMaxAllowedSyntaxDependencyDepth() {
 			return MAX_SYNTAX_DEPENDENCY_DEPTH;
 		}
+		/// <summary>Bounds consecutive recursive calls when invalidating related expressions or cloning
+		/// definition graphs. Invalidation resumes after releasing the call stack. Thread-safe
+		/// cloning throws if more fresh clone nodes would be active at once.</summary>
+		/// <param name="maxAllowedDefinitionRecursionDepth">Depth from 1 to 128, inclusive.
+		/// Values outside this range have no effect.</param>
+		public static void setMaxAllowedDefinitionRecursionDepth(int maxAllowedDefinitionRecursionDepth) {
+			if (maxAllowedDefinitionRecursionDepth < 1 || maxAllowedDefinitionRecursionDepth > DEFAULT_MAX_DEFINITION_RECURSION_DEPTH)
+				return;
+			MAX_DEFINITION_RECURSION_DEPTH = maxAllowedDefinitionRecursionDepth;
+		}
+		/// <summary>Restores the default definition recursion depth limit (128).</summary>
+		public static void setDefaultMaxAllowedDefinitionRecursionDepth() {
+			setMaxAllowedDefinitionRecursionDepth(DEFAULT_MAX_DEFINITION_RECURSION_DEPTH);
+		}
+		/// <summary>Returns the maximum recursive definition traversal depth.</summary>
+		/// <returns>Maximum definition recursion depth</returns>
+		public static int getMaxAllowedDefinitionRecursionDepth() {
+			return MAX_DEFINITION_RECURSION_DEPTH;
+		}
 		/// <summary>Sets the size of the reusable buffer for short expressions during syntax validation.
 		/// This option only affects buffer selection.</summary>
 		/// <param name="shortSyntaxBufferSize">Size from 1 to 4096, inclusive, including one slot for EOF.
@@ -1417,6 +1438,7 @@ namespace org.mariuszgromada.math.mxparser {
 			lock (syntaxOptionsLock) {
 				MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 				MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+				MAX_DEFINITION_RECURSION_DEPTH = DEFAULT_MAX_DEFINITION_RECURSION_DEPTH;
 				SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 			}
 			lock (builtinTokensLock) {

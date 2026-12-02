@@ -1699,8 +1699,11 @@ public class Function extends PrimitiveElement implements Serializable {
 		Function functionClone = cloneCache.getFunctionClone(this);
 		if (functionClone == null) {
 			cloneCache.cacheCloneInProgress(this);
-			functionClone = new Function(this, true, cloneCache);
-			cloneCache.clearCloneInProgress(this);
+			try {
+				functionClone = new Function(this, true, cloneCache);
+			} finally {
+				cloneCache.clearCloneInProgress(this);
+			}
 			cloneCache.cacheFunctionClone(this, functionClone);
 		}
 		return functionClone;
@@ -1719,6 +1722,8 @@ public class Function extends PrimitiveElement implements Serializable {
 	 * Important - the API allows you to extract all these clones.
 	 *
 	 * @return Cloned object.
+	 * @throws IllegalStateException if the definition recursion depth limit is exceeded
+	 * @see mXparser#getMaxAllowedDefinitionRecursionDepth()
 	 */
 	public Function cloneForThreadSafe() {
 		CloneCache cloneCache = new CloneCache();

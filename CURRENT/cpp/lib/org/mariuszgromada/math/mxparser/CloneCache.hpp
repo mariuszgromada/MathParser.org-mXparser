@@ -247,6 +247,8 @@ namespace org::mariuszgromada::math::mxparser {
 		// ***********************************************************
 
 		const PtrsSetPtr<PrimitiveElement> cloneInProgress = nullptr;
+		const int maxDepth;
+		mutable int depth = 0;
 
 		// ***********************************************************
 
@@ -278,6 +280,22 @@ namespace org::mariuszgromada::math::mxparser {
 		void cacheCloneInProgress(const PrimitiveElementPtr &elementBeingCloned) const;
 		[[nodiscard]] bool isCloneInProgress(const PrimitiveElementPtr &element) const;
 		void clearCloneInProgress(const PrimitiveElementPtr &elementBeingCloned) const;
+
+		class InProgress {
+			const CloneCache &cache;
+			const PrimitiveElementPtr element;
+
+		public:
+			InProgress(const CloneCache &cache, const PrimitiveElementPtr &element)
+					: cache(cache), element(element) {
+				cache.cacheCloneInProgress(this->element);
+			}
+
+			~InProgress() { cache.clearCloneInProgress(element); }
+
+			InProgress(const InProgress &) = delete;
+			InProgress &operator=(const InProgress &) = delete;
+		};
 
 		// ***********************************************************
 

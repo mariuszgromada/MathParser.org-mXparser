@@ -451,17 +451,21 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 		/// <summary>Sets expression modified flag to each related expression.</summary>
 		void setExpressionModifiedFlags() {
+			int maxDepth = mXparser.MAX_DEFINITION_RECURSION_DEPTH;
 			HashSet<Expression> visited = relatedExpressionsList.Count > 1
 				? new HashSet<Expression>(Expression.ReferenceComparer<Expression>.INSTANCE) : null;
 			foreach (Expression e in relatedExpressionsList)
-				e.setExpressionModifiedFlag(visited);
+				e.setExpressionModifiedFlag(visited, maxDepth);
 		}
 		internal Constant cloneForThreadSafeInternal(CloneCache cloneCache) {
 			Constant constantClone = cloneCache.getConstantClone(this);
 			if (constantClone == null) {
 				cloneCache.cacheCloneInProgress(this);
-				constantClone = new Constant(this);
-				cloneCache.clearCloneInProgress(this);
+				try {
+					constantClone = new Constant(this);
+				} finally {
+					cloneCache.clearCloneInProgress(this);
+				}
 				cloneCache.cacheConstantClone(this, constantClone);
 			}
 			return constantClone;

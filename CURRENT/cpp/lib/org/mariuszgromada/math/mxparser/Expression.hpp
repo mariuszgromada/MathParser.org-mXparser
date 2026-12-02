@@ -2460,6 +2460,8 @@ namespace org::mariuszgromada::math::mxparser {
 		 * contain references to the corresponding clones.
 		 * Important - the API allows you to extract all these clones.
 		 * \return Cloned object.
+		 * \throws std::runtime_error if the definition recursion depth limit is exceeded.
+		 * \see mXparser::getMaxAllowedDefinitionRecursionDepth()
 		 */
 		ExpressionPtr cloneForThreadSafe();
 
@@ -2579,7 +2581,12 @@ namespace org::mariuszgromada::math::mxparser {
 		std::uint64_t calculationStateContext = 0;
 		std::uint64_t calculationStateOperation = 0;
 		using ModifiedExpressions = std::unordered_set<const Expression *>;
-		void propagateExpressionModifiedFlag(ModifiedExpressions *visited);
+		struct ModificationContinuation;
+		struct ModificationFrame;
+		void setExpressionModifiedFlag(ModifiedExpressions *visited, int maxDepth);
+		std::unique_ptr<ModificationContinuation> propagateExpressionModifiedFlag(ModifiedExpressions *visited, int remainingDepth);
+		static std::unique_ptr<ModificationContinuation> propagateModifiedObservers(ModificationFrame &frame, int remainingDepth);
+		static void clearPendingModifications(std::unique_ptr<ModificationFrame> frame);
 
 		bool recursionCallPending = false;
 		static constexpr int LOCAL_RECURSION_REJECTED = (std::numeric_limits<int>::min)();

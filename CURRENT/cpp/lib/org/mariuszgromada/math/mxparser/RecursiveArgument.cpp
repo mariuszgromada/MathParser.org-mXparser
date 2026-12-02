@@ -408,10 +408,11 @@ namespace org::mariuszgromada::math::mxparser {
 		RecursiveArgumentPtr recursiveArgumentClone = PtrCast<RecursiveArgument, Argument>(
 			cloneCache->getArgumentClone(THIS(Argument)));
 		if (recursiveArgumentClone == nullptr) {
-			cloneCache->cacheCloneInProgress(THIS(Argument));
-			recursiveArgumentClone = new_RecursiveArgument(PtrCast<RecursiveArgument, Argument>(THIS(Argument)),
-			                                               cloneCache);
-			cloneCache->clearCloneInProgress(THIS(Argument));
+			{
+				CloneCache::InProgress inProgress(*cloneCache, THIS(Argument));
+				recursiveArgumentClone = new_RecursiveArgument(PtrCast<RecursiveArgument, Argument>(THIS(Argument)),
+				                                               cloneCache);
+			}
 			cloneCache->cacheArgumentClone(THIS(Argument), recursiveArgumentClone);
 		}
 		return recursiveArgumentClone;

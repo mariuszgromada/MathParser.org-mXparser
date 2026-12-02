@@ -1375,9 +1375,10 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE FunctionPtr Function::cloneForThreadSafeInternal(const CloneCachePtr &cloneCache) {
 		FunctionPtr functionClone = cloneCache->getFunctionClone(THIS(Function));
 		if (functionClone == nullptr) {
-			cloneCache->cacheCloneInProgress(THIS(Function));
-			functionClone = new_Function(THIS(Function), true, cloneCache);
-			cloneCache->clearCloneInProgress(THIS(Function));
+			{
+				CloneCache::InProgress inProgress(*cloneCache, THIS(Function));
+				functionClone = new_Function(THIS(Function), true, cloneCache);
+			}
 			cloneCache->cacheFunctionClone(THIS(Function), functionClone);
 		}
 		return functionClone;

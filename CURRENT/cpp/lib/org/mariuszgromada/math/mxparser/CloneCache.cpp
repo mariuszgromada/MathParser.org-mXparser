@@ -217,8 +217,10 @@
  */
 
 #include "org/mariuszgromada/math/mxparser/CloneCache.hpp"
+#include <stdexcept>
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/Miscellaneous.hpp"
+#include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/PtrsMap.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/PtrsSet.hpp"
@@ -235,6 +237,7 @@ namespace org::mariuszgromada::math::mxparser {
 	                          constantClones(new_PtrsMap<Constant, Constant>()),
 	                          expressionClones(new_PtrsMap<Expression, Expression>()),
 	                          cloneInProgress(new_PtrsSet<PrimitiveElement>()),
+	                          maxDepth(mXparser::getMaxAllowedDefinitionRecursionDepth()),
 	                          argumentsToAddCloneAtTheEnd(new_List<ElementAtTheEndPtr<ArgumentPtr> >()),
 	                          functionsToAddCloneAtTheEnd(new_List<ElementAtTheEndPtr<FunctionPtr> >()),
 	                          constantsToAddCloneAtTheEnd(new_List<ElementAtTheEndPtr<ConstantPtr> >()) {
@@ -285,7 +288,10 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void CloneCache::cacheCloneInProgress(const PrimitiveElementPtr &elementBeingCloned) const {
+		if (depth >= maxDepth)
+			throw std::runtime_error("Maximum definition recursion depth exceeded while cloning.");
 		cloneInProgress->add(elementBeingCloned);
+		depth++;
 	}
 
 	API_VISIBLE bool CloneCache::isCloneInProgress(const PrimitiveElementPtr &element) const {
@@ -294,6 +300,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void CloneCache::clearCloneInProgress(const PrimitiveElementPtr &elementBeingCloned) const {
 		cloneInProgress->remove(elementBeingCloned);
+		depth--;
 	}
 
 	API_VISIBLE void CloneCache::cacheArgumentClone(const ArgumentPtr &arg, const ArgumentPtr &argClone) const {

@@ -9071,4 +9071,7 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_10209", &StaticCall<&mXparser::getMaxAllowedEvaluationWork>::call);
     emscripten::function("api_C1_10210_get", &FieldAccess<&StringResources::EVALUATION_WORK_LIMIT_EXCEEDED>::get);
     emscripten::function("api_C1_10210_set", &FieldAccess<&StringResources::EVALUATION_WORK_LIMIT_EXCEEDED>::set);
+    emscripten::function("api_C1_10211", &StaticCall<&mXparser::setMaxAllowedDefinitionRecursionDepth>::call);
+    emscripten::function("api_C1_10212", &StaticCall<&mXparser::setDefaultMaxAllowedDefinitionRecursionDepth>::call);
+    emscripten::function("api_C1_10213", &StaticCall<&mXparser::getMaxAllowedDefinitionRecursionDepth>::call);
 }

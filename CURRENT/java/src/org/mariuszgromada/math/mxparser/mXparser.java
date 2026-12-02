@@ -348,10 +348,12 @@ public final class mXparser {
 	static volatile int MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
 	static final int DEFAULT_MAX_SYNTAX_NESTING_DEPTH = 256;
 	static final int DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH = 256;
+	static final int DEFAULT_MAX_DEFINITION_RECURSION_DEPTH = 128;
 	static final int DEFAULT_SHORT_SYNTAX_BUFFER_SIZE = 256;
 	private static final int MAX_SHORT_SYNTAX_BUFFER_SIZE = 4096;
 	static volatile int MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 	static volatile int MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+	static volatile int MAX_DEFINITION_RECURSION_DEPTH = DEFAULT_MAX_DEFINITION_RECURSION_DEPTH;
 	static volatile int SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 	static final int DEFAULT_MAX_DERIVATIVE_ORDER = 10;
 	static final int DEFAULT_MAX_FUNCTION_VALUES_SAMPLES = 1000000;
@@ -1119,6 +1121,37 @@ public final class mXparser {
 		return MAX_SYNTAX_DEPENDENCY_DEPTH;
 	}
 	/**
+	 * Bounds consecutive recursive calls when invalidating related expressions or cloning
+	 * definition graphs. Invalidation resumes after releasing the call stack. Thread-safe
+	 * cloning throws if more fresh clone nodes would be active at once.
+	 *
+	 * @param maxAllowedDefinitionRecursionDepth depth from 1 to 128, inclusive.
+	 *                                           Values outside this range have no effect.
+	 * @since 6.2.0
+	 */
+	public static void setMaxAllowedDefinitionRecursionDepth(int maxAllowedDefinitionRecursionDepth) {
+		if (maxAllowedDefinitionRecursionDepth < 1 || maxAllowedDefinitionRecursionDepth > DEFAULT_MAX_DEFINITION_RECURSION_DEPTH)
+			return;
+		MAX_DEFINITION_RECURSION_DEPTH = maxAllowedDefinitionRecursionDepth;
+	}
+	/**
+	 * Restores the default definition recursion depth limit (128).
+	 *
+	 * @since 6.2.0
+	 */
+	public static void setDefaultMaxAllowedDefinitionRecursionDepth() {
+		setMaxAllowedDefinitionRecursionDepth(DEFAULT_MAX_DEFINITION_RECURSION_DEPTH);
+	}
+	/**
+	 * Returns the maximum recursive definition traversal depth.
+	 *
+	 * @return maximum definition recursion depth
+	 * @since 6.2.0
+	 */
+	public static int getMaxAllowedDefinitionRecursionDepth() {
+		return MAX_DEFINITION_RECURSION_DEPTH;
+	}
+	/**
 	 * Sets the size of the reusable buffer for short expressions during syntax validation.
 	 * This option only affects buffer selection.
 	 *
@@ -1642,6 +1675,7 @@ public final class mXparser {
 		setDefaultMaxAllowedErrorMessageLength();
 		MAX_SYNTAX_NESTING_DEPTH = DEFAULT_MAX_SYNTAX_NESTING_DEPTH;
 		MAX_SYNTAX_DEPENDENCY_DEPTH = DEFAULT_MAX_SYNTAX_DEPENDENCY_DEPTH;
+		MAX_DEFINITION_RECURSION_DEPTH = DEFAULT_MAX_DEFINITION_RECURSION_DEPTH;
 		SHORT_SYNTAX_BUFFER_SIZE = DEFAULT_SHORT_SYNTAX_BUFFER_SIZE;
 		synchronized (builtinTokensLock) {
 			BuiltinTokensConfig current = builtinTokensConfig;

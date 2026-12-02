@@ -14151,3 +14151,83 @@ TEST_CASE("testApi0603", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0604", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult;
+    std::string testDescr = "Definition invalidation resumes across deep chains and branches";
+    TestCommonTools::consolePrintTestApiStart(604, testDescr);
+
+    ConstantPtr source = new_Constant(UTF("source"), 2);
+    std::vector<ArgumentPtr> chain(5000);
+    chain[0] = new_Argument(UTF("layer0"), UTF("source"), source);
+    for (std::size_t i = 1; i < chain.size(); i++)
+        chain[i] = new_Argument(S("layer" + std::to_string(i))->c_str(), UTF("1"), chain[i - 1]);
+    ExpressionPtr terminal = new_Expression(UTF("layer4999"), chain[4999]);
+    ExpressionPtr branch = new_Expression(UTF("layer0"), chain[0]);
+    ExpressionPtr shared = new_Expression(UTF("1"), chain[4999], chain[0]);
+    {
+        CancelFinally cleanup{[&] {
+            for (std::size_t i = chain.size() - 1; i > 0; i--)
+                chain[i]->removeArguments(chain[i - 1]);
+            mXparser::setDefaultMaxAllowedDefinitionRecursionDepth();
+        }};
+        testResult = terminal->calculate() == 1 && branch->calculate() == 2 && shared->calculate() == 1;
+        mXparser::setMaxAllowedDefinitionRecursionDepth(1);
+        source->setConstantName(UTF("renamed"));
+        testResult &= !terminal->getSyntaxStatus() && !branch->getSyntaxStatus() && !shared->getSyntaxStatus()
+                && terminal->calculate() == 1 && std::isnan(branch->calculate()) && shared->calculate() == 1;
+
+        mXparser::setDefaultMaxAllowedDefinitionRecursionDepth();
+        source->setConstantName(UTF("source"));
+        testResult &= !terminal->getSyntaxStatus() && !shared->getSyntaxStatus()
+                && terminal->calculate() == 1 && branch->calculate() == 2 && shared->calculate() == 1;
+        try {
+            terminal->cloneForThreadSafe();
+            testResult = false;
+        } catch (const std::runtime_error &ex) {
+            testResult &= std::string(ex.what()) == "Maximum definition recursion depth exceeded while cloning.";
+        }
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0605", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult;
+    std::string testDescr = "Definition recursion setting bounds cloning and preserves shared clone identity";
+    TestCommonTools::consolePrintTestApiStart(605, testDescr);
+
+    ConstantPtr source = new_Constant(UTF("source"), 2);
+    ArgumentPtr left = new_Argument(UTF("left"), UTF("source"), source);
+    ArgumentPtr right = new_Argument(UTF("right"), UTF("source"), source);
+    ExpressionPtr original = new_Expression(UTF("left+right"), left, right);
+    {
+        CancelFinally cleanup{[] { mXparser::setDefaultMaxAllowedDefinitionRecursionDepth(); }};
+        testResult = mXparser::getMaxAllowedDefinitionRecursionDepth() == 128;
+        mXparser::setMaxAllowedDefinitionRecursionDepth(3);
+        mXparser::setMaxAllowedDefinitionRecursionDepth(0);
+        mXparser::setMaxAllowedDefinitionRecursionDepth(129);
+        testResult &= mXparser::getMaxAllowedDefinitionRecursionDepth() == 3;
+        try {
+            original->cloneForThreadSafe();
+            testResult = false;
+        } catch (const std::runtime_error &ex) {
+            testResult &= std::string(ex.what()) == "Maximum definition recursion depth exceeded while cloning.";
+        }
+        mXparser::setMaxAllowedDefinitionRecursionDepth(4);
+        ExpressionPtr clone = original->cloneForThreadSafe();
+        ConstantPtr clonedSource = clone->getArgument(UTF("left"))->getConstant(UTF("source"));
+        testResult &= clone->calculate() == 4 && clonedSource != source
+                && clonedSource == clone->getArgument(UTF("right"))->getConstant(UTF("source"));
+        clonedSource->setConstantValue(3);
+        testResult &= clone->calculate() == 6 && original->calculate() == 4;
+        mXparser::setDefaultOptions();
+        testResult &= mXparser::getMaxAllowedDefinitionRecursionDepth() == 128;
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

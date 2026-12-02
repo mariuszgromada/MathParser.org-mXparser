@@ -1961,6 +1961,8 @@ namespace org::mariuszgromada::math::mxparser {
 		 * contain references to the corresponding clones.
 		 * Important - the API allows you to extract all these clones.
 		 * \return Cloned object.
+		 * \throws std::runtime_error if the definition recursion depth limit is exceeded.
+		 * \see mXparser::getMaxAllowedDefinitionRecursionDepth()
 		 */
 		virtual ArgumentPtr cloneForThreadSafe();
 
