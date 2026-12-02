@@ -275,6 +275,7 @@ internal sealed class MathJSONUtils {
         internal static readonly int MAX_SOURCE = 100000;
         internal static readonly int MAX_NAME = 256;
         internal static readonly int MAX_NUMBER = 1024;
+        private const int MAX_PATH = 4096;
         internal static readonly long MAX_WORK = 50000000;
         internal static readonly long MAX_BUFFER = 128L * 1024 * 1024;
 
@@ -283,8 +284,11 @@ internal sealed class MathJSONUtils {
             private long buffer;
 
             internal void work(long count, Value at) {
+                long previous = workDone;
                 workDone += count;
                 if (workDone > MAX_WORK) throw error(RESOURCE_LIMIT, at, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_WORK));
+                if ((workDone >> 10) != (previous >> 10) && mXparser.isCurrentCalculationCancelled())
+                    throw error(RESOURCE_LIMIT, at, STRING_RESOURCES.CANCEL_REQUEST_FINISHING);
             }
 
             internal void allocate(long count, Value at) {
@@ -372,6 +376,8 @@ internal sealed class MathJSONUtils {
                 if (container(root)) stack.Push(root);
                 while (stack.Count != 0) {
                     Value current = stack.Peek();
+                    if ((values & 63) == 0 && mXparser.isCurrentCalculationCancelled())
+                        throw error(RESOURCE_LIMIT, current, STRING_RESOURCES.CANCEL_REQUEST_FINISHING);
                     bool array = current.kind == Kind.ARRAY;
                     char end = array ? ']' : '}';
                     skipSpace();
@@ -385,6 +391,13 @@ internal sealed class MathJSONUtils {
                         skipSpace();
                     }
                     String key = array ? size.ToString(CultureInfo.InvariantCulture) : readString(current.path);
+                    int remaining = MAX_PATH - current.path.Length - 1;
+                    if (key.Length > remaining) throw pathLimit(current.path);
+                    remaining -= key.Length;
+                    for (int i = 0; i < key.Length; i++) {
+                        char c = key[i];
+                        if ((c == '~' || c == '/') && --remaining < 0) throw pathLimit(current.path);
+                    }
                     String path = current.path + "/" + key.Replace("~", "~0").Replace("/", "~1");
                     if (!array) {
                         if (current.members.Contains(key)) throw syntax(path);
@@ -401,6 +414,11 @@ internal sealed class MathJSONUtils {
                 skipSpace();
                 if (index != source.Length) throw syntax(EMPTY);
                 return root;
+            }
+
+            private ConversionFailure pathLimit(String parent) {
+                return new ConversionFailure(RESOURCE_LIMIT, parent, index,
+                        formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_PATH));
             }
 
             private Value value(String path) {
@@ -660,8 +678,6 @@ internal sealed class MathJSONUtils {
 
     internal static class Tree {
         internal const long SAFE_INTEGER = 9007199254740991L;
-        private static readonly Regex DECIMAL = wholePattern(
-                "([+-]?)(0|[1-9][0-9]*)(?:\\.([0-9]*))?(?:\\(([0-9]+)\\))?(?:[eE]([+-]?[0-9]+))?");
 
         private static readonly Node[] emptyNodes = new Node[0];
         internal enum Kind { CALL, NUMBER, SYMBOL, STRING }
@@ -803,13 +819,37 @@ internal sealed class MathJSONUtils {
         private static long key(int type, int id) { return ((long)type << 32) | unchecked((uint)id); }
 
         internal static bool numericSpelling(String text) {
-            return text.Length <= Codec.MAX_NUMBER && DECIMAL.IsMatch(text);
+            return text.Length <= Codec.MAX_NUMBER && numericSpelling(text, false);
         }
 
-        private static bool validDecimal(Match match) {
-            if (!match.Success) return false;
-            if (group(match, 4) != null) return group(match, 3) != null;
-            return group(match, 3) == null || group(match, 3).Length != 0;
+        private static bool numericSpelling(String text, bool strict) {
+            int length = text.Length;
+            if (length == 0) return false;
+            int pos = text[0] == '+' || text[0] == '-' ? 1 : 0;
+            if (pos == length || !Codec.digit(text[pos])) return false;
+            if (text[pos++] != '0')
+                while (pos < length && Codec.digit(text[pos])) pos++;
+
+            bool dot = pos < length && text[pos] == '.';
+            int fractionStart = dot ? ++pos : pos;
+            if (dot) while (pos < length && Codec.digit(text[pos])) pos++;
+            bool fractionalDigits = pos > fractionStart;
+            bool repeating = pos < length && text[pos] == '(';
+            if (repeating) {
+                int start = ++pos;
+                while (pos < length && Codec.digit(text[pos])) pos++;
+                if (pos == start || pos == length || text[pos++] != ')') return false;
+            }
+            if (strict && (repeating && !dot || dot && !fractionalDigits && !repeating)) return false;
+
+            if (pos < length && (text[pos] == 'e' || text[pos] == 'E')) {
+                pos++;
+                if (pos < length && (text[pos] == '+' || text[pos] == '-')) pos++;
+                int start = pos;
+                while (pos < length && Codec.digit(text[pos])) pos++;
+                if (pos == start) return false;
+            }
+            return pos == length;
         }
 
         internal static bool specialNumber(String value) {
@@ -821,14 +861,15 @@ internal sealed class MathJSONUtils {
             requireNumberLength(text, at);
             budget.work(text.Length, at);
             text = Regex.Replace(text, "[\t\n\u000B\f\r \u00A0]", EMPTY);
-            Match match = DECIMAL.Match(text);
-            if (!validDecimal(match)) throw error(UNSUPPORTED_NUMBER, at, STRING_RESOURCES.MATHJSON_UNSUPPORTED_NUMBER);
-            String periodic = group(match, 4);
-            if (periodic != null) {
-                StringBuilder expanded = new StringBuilder(text.Substring(0, match.Groups[4].Index - 1));
+            if (!numericSpelling(text, true)) throw error(UNSUPPORTED_NUMBER, at, STRING_RESOURCES.MATHJSON_UNSUPPORTED_NUMBER);
+            int open = text.IndexOf('(');
+            if (open >= 0) {
+                int close = text.IndexOf(')', open + 1);
+                String periodic = text.Substring(open + 1, close - open - 1);
+                StringBuilder expanded = new StringBuilder(text.Substring(0, open));
                 int end = expanded.Length + periodic.Length + 32;
                 while (expanded.Length < end) expanded.Append(periodic);
-                text = expanded.Append(text.Substring(match.Groups[4].Index + periodic.Length + 1)).ToString();
+                text = expanded.Append(text.Substring(close + 1)).ToString();
                 budget.work(text.Length, at);
             }
             double value = parseDecimal(text);
@@ -1491,7 +1532,7 @@ internal sealed class MathJSONUtils {
                 char c = source[i];
                 if (c == '(' && ++depth > Codec.MAX_DEPTH)
                     throw error(RESOURCE_LIMIT, null, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, Codec.MAX_DEPTH));
-                if (c == ')') depth--;
+                if (c == ')' && depth-- == 0) throw invalid(STRING_RESOURCES.MATHJSON_INVALID_MXPARSER_SOURCE);
                 if (Codec.digit(c)) {
                     if (++digits > Codec.MAX_NUMBER)
                         throw error(RESOURCE_LIMIT, null, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, Codec.MAX_NUMBER));
@@ -2555,7 +2596,6 @@ internal sealed class MathJSONUtils {
     }
 
     private static Regex wholePattern(String pattern) { return new Regex("\\A(?:" + pattern + ")\\z", RegexOptions.CultureInvariant); }
-    private static String group(Match match, int n) { return match.Groups[n].Success ? match.Groups[n].Value : null; }
     private static String substring(String text, int from, int to) { return text.Substring(from, to - from); }
     private static bool startsAt(String text, String word, int start) {
         return text.Length - start >= word.Length && String.CompareOrdinal(text, start, word, 0, word.Length) == 0;

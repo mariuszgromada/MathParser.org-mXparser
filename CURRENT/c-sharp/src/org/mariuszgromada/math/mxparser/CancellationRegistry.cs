@@ -221,39 +221,37 @@ using System.Threading;
 namespace org.mariuszgromada.math.mxparser {
 	/// <summary>Shared positive-domain signals and reservations. Raw IDs have no ownership generation.</summary>
 	internal static class CancellationRegistry {
-		private static readonly int[] cancellations = new int[1024];
-		private static readonly int[] reservations = new int[1024];
+		private const int IDS_PER_WORD = 16;
+		// The low half holds cancellation signals and the high half reservations.
+		private static readonly int[] states = new int[2048];
 
 		/// <summary>Reads a domain bit; the caller must first validate that id is positive.</summary>
 		internal static bool isCancelled(int id) {
-			return (read(cancellations, id >> 5) & (1 << (id & 31))) != 0;
+			return (read(states, id >> 4) & (1 << (id & 15))) != 0;
 		}
 
 		internal static void cancel(int id) {
 			validate(id);
-			update(cancellations, id, true);
+			updateSignal(id, true);
 		}
 
 		internal static void reset(int id) {
 			validate(id);
-			update(cancellations, id, false);
+			updateSignal(id, false);
 		}
 
 		internal static int acquire() {
-			for (int word = 0; word < reservations.Length; word++) {
-				int previous = read(reservations, word);
+			for (int word = 0; word < states.Length; word++) {
+				int previous = read(states, word);
 				while (true) {
-					int available = ~previous;
+					int available = (int)((uint)~previous >> IDS_PER_WORD);
 					if (word == 0) available &= ~1;
 					if (available == 0) break;
 					int bit = numberOfTrailingZeros(available);
-					int mask = 1 << bit;
-					if (Interlocked.CompareExchange(ref reservations[word], previous | mask, previous) == previous) {
-						int id = (word << 5) + bit;
-						reset(id);
-						return id;
-					}
-					previous = read(reservations, word);
+					int signal = 1 << bit;
+					int next = (previous & ~signal) | (signal << IDS_PER_WORD);
+					if (Interlocked.CompareExchange(ref states[word], next, previous) == previous) return word * IDS_PER_WORD + bit;
+					previous = read(states, word);
 				}
 			}
 			throw new InvalidOperationException("No cancellation token ID available");
@@ -261,26 +259,30 @@ namespace org.mariuszgromada.math.mxparser {
 
 		internal static bool reserve(int id) {
 			validate(id);
-			int word = id >> 5;
-			int mask = 1 << (id & 31);
-			int previous = read(reservations, word);
+			int word = id >> 4;
+			int signal = 1 << (id & 15);
+			int reservation = signal << IDS_PER_WORD;
+			int previous = read(states, word);
 			while (true) {
-				if ((previous & mask) != 0) return false;
-				if (Interlocked.CompareExchange(ref reservations[word], previous | mask, previous) == previous) {
-					reset(id);
-					return true;
-				}
-				previous = read(reservations, word);
+				if ((previous & reservation) != 0) return false;
+				int next = (previous & ~signal) | reservation;
+				if (Interlocked.CompareExchange(ref states[word], next, previous) == previous) return true;
+				previous = read(states, word);
 			}
 		}
 
 		internal static void release(int id) {
 			validate(id);
-			int mask = 1 << (id & 31);
-			if ((read(reservations, id >> 5) & mask) == 0)
-				throw new InvalidOperationException("Cancellation token ID is not reserved");
-			reset(id);
-			update(reservations, id, false);
+			int word = id >> 4;
+			int signal = 1 << (id & 15);
+			int reservation = signal << IDS_PER_WORD;
+			int previous = read(states, word);
+			while ((previous & reservation) != 0) {
+				int next = previous & ~(reservation | signal);
+				if (Interlocked.CompareExchange(ref states[word], next, previous) == previous) return;
+				previous = read(states, word);
+			}
+			throw new InvalidOperationException("Cancellation token ID is not reserved");
 		}
 
 		private static void validate(int id) {
@@ -288,14 +290,14 @@ namespace org.mariuszgromada.math.mxparser {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 		}
 
-		private static void update(int[] words, int id, bool set) {
-			int word = id >> 5;
-			int mask = 1 << (id & 31);
-			int previous = read(words, word);
+		private static void updateSignal(int id, bool set) {
+			int word = id >> 4;
+			int mask = 1 << (id & 15);
+			int previous = read(states, word);
 			while (true) {
 				int next = set ? previous | mask : previous & ~mask;
-				if (Interlocked.CompareExchange(ref words[word], next, previous) == previous) return;
-				previous = read(words, word);
+				if (Interlocked.CompareExchange(ref states[word], next, previous) == previous) return;
+				previous = read(states, word);
 			}
 		}
 

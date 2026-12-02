@@ -274,6 +274,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>Constants for Exponential integral function Ei(x) calculation</summary>
 		private static readonly double EI_DBL_EPSILON = MathFunctions.ulp(1.0);
 		private static readonly double EI_EPSILON = 10.0 * EI_DBL_EPSILON;
+		private const int EI_MAX_CONTINUED_FRACTION_ITERATIONS = 10_000;
+		private const double LONG_UPPER_BOUND = 9223372036854775808.0;
 		private const int SPECIAL_FUNCTION_WORK_BLOCK = 64;
 		/// <summary>Supporting function
 		/// while Exponential integral function Ei(x) calculation</summary>
@@ -290,7 +292,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			int j = 1;
 			a = 1.0;
 			while (Math.Abs(Ap1 * B0 - A0 * Bp1) > EI_EPSILON * Math.Abs(A0 * Bp1)) {
-				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				if (j > EI_MAX_CONTINUED_FRACTION_ITERATIONS || mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				if (Math.Abs(Bp1) > 1.0) {
 					Am1 = A0 / Bp1;
 					A0 = Ap1 / Bp1;
@@ -302,7 +304,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					Bm1 = B0;
 					B0 = Bp1;
 				}
-				a = -j * j;
+				a = -(double)j * j;
 				b += 2.0;
 				Ap1 = b * A0 + a * Am1;
 				Bp1 = b * B0 + a * Bm1;
@@ -679,9 +681,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsPositiveInfinity(x)) return Double.PositiveInfinity;
 			if (Double.IsNegativeInfinity(x)) return Double.NaN;
 			double xabs = MathFunctions.abs(x);
-			double xint = Math.Round(xabs);
+			double xint = Math.Min(Math.Round(xabs), LONG_UPPER_BOUND);
 			if ( MathFunctions.abs(xabs-xint) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON ) {
-				long n = (long)xint;
+				long n = xint >= LONG_UPPER_BOUND ? long.MaxValue : (long)xint;
 				if (x < 0) n = -n;
 				return gammaIntWithCancel(n, cancelId);
 			}
@@ -723,7 +725,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(x)) return Double.NaN;
 
 			double xabs = MathFunctions.abs(x);
-			double xint = Math.Round(xabs);
+			double xint = Math.Min(Math.Round(xabs), LONG_UPPER_BOUND);
 			if (x > BinaryRelations.DEFAULT_COMPARISON_EPSILON) {
 				if ( MathFunctions.abs(xabs-xint) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON )
 					return MathFunctions.factorialWithCancel(xint-1, cancelId);
@@ -1434,7 +1436,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(lgy)) lgy = Math.Log( Math.Abs( gammaWithCancel(y, cancelId) ) );
 
 			double lgxy = logGammaWithCancel(x+y, cancelId);
-			if (Double.IsNaN(lgy)) lgxy = Math.Log( Math.Abs( gammaWithCancel(x+y, cancelId) ) );
+			if (Double.IsNaN(lgxy)) lgxy = Math.Log( Math.Abs( gammaWithCancel(x+y, cancelId) ) );
 
 			if ( (!Double.IsNaN(lgx)) && (!Double.IsNaN(lgy)) && (!Double.IsNaN(lgxy)) )
 				return (lgx + lgy - lgxy);
@@ -1541,8 +1543,10 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					if (n == 2) return Math.Log(x) + x;
 					if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 					double v = Math.Log(x);
-					for (long i = 1; i <= n-1; i++)
+					for (long i = 1; i <= n-1; i++) {
+						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						v -= MathFunctions.binomCoeffWithCancel(n-1, i, cancelId) * Math.Pow(-1, i) * ( Math.Pow(x, i) / i );
+					}
 					return v;
 				}
 				if (n <= -1) {
@@ -1561,8 +1565,10 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					if (n == 2) return -Math.Log(1-x) - x;
 					if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 					double v = -Math.Log(1-x);
-					for (long i = 1; i <= n-1; i++)
+					for (long i = 1; i <= n-1; i++) {
+						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						v -= Math.Pow(x, i) / i;
+					}
 					return v;
 				}
 				if (n <= -1) {
@@ -1805,6 +1811,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double afac = -logGammaWithCancel(a, cancelId) - logGammaWithCancel(b, cancelId) + logGammaWithCancel(a + b, cancelId);
 			for (int j = 0; j < 10; j++) {
 				if (x == 0.0 || x == 1.0) return x;
+				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				err = regularizedBetaWithCancel(a, b, x, cancelId) - p;
 				t = Math.Exp(a1 * Math.Log(x) + b1 * Math.Log(1.0 - x) + afac);
 				u = err / t;

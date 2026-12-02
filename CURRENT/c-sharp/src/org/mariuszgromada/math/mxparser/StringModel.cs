@@ -234,7 +234,7 @@ namespace org.mariuszgromada.math.mxparser {
     public sealed class StringModel {
         internal static readonly StringResources DEFAULT_ENGLISH_STRING_RESOURCES = new StringResources();
         internal static readonly StringResources DEFAULT_STRING_RESOURCES = StringResources.bestMatchingLanguage();
-        internal static StringResources STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
+        internal static volatile StringResources STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
         internal static readonly bool LANGUAGE_SPECIFIC_DESCRIPTIONS_SET = StringModel.setLanguageSpecificDescriptions();
         /// <summary>Sets a user-specific text resource object.
         /// Using this object, you can provide your own text model or your own translations.
@@ -244,35 +244,27 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>
         public static void setStringResources(StringResources stringResources) {
             if (stringResources == null) return;
-            if (STRING_RESOURCES != null && STRING_RESOURCES == stringResources) return;
-            STRING_RESOURCES = stringResources;
-            setLanguageSpecificDescriptions();
+            lock (mXparser.HELP_LOCK) {
+                if (STRING_RESOURCES == stringResources) return;
+                STRING_RESOURCES = stringResources;
+                setLanguageSpecificDescriptions();
+                ExpressionUtils.makeAllParserKeyWords();
+                mXparser.refreshHelp();
+            }
         }
         /// <summary>Sets default string resources.</summary>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>
         public static void setDefaultStringResources() {
-            if (mXparser.selectBestMatchingLanguage) {
-                if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_STRING_RESOURCES) return;
-                STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
-                setLanguageSpecificDescriptions();
-                return;
-            }
-            if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_ENGLISH_STRING_RESOURCES) return;
-            STRING_RESOURCES = DEFAULT_ENGLISH_STRING_RESOURCES;
-            setLanguageSpecificDescriptions();
+            setStringResources(mXparser.selectBestMatchingLanguage ? DEFAULT_STRING_RESOURCES : DEFAULT_ENGLISH_STRING_RESOURCES);
         }
         /// <summary>Forces to use default string resources</summary>
         internal static void forceDefaultStringResources() {
-            if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_STRING_RESOURCES) return;
-            STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
-            setLanguageSpecificDescriptions();
+            setStringResources(DEFAULT_STRING_RESOURCES);
         }
         /// <summary>Sets default english string resources.</summary>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>
         public static void setDefaultEnglishStringResources() {
-            if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_ENGLISH_STRING_RESOURCES) return;
-            STRING_RESOURCES = DEFAULT_ENGLISH_STRING_RESOURCES;
-            setLanguageSpecificDescriptions();
+            setStringResources(DEFAULT_ENGLISH_STRING_RESOURCES);
         }
         /// <summary>Gets currently used user-specific text resource object.</summary>
         /// <returns>Currently used StringResources</returns>
@@ -805,8 +797,6 @@ namespace org.mariuszgromada.math.mxparser {
             setLanguageSpecificDescriptionsRandomVariable();
             setLanguageSpecificDescriptionsUnit();
             setLanguageSpecificDescriptionsUserDefinedElements();
-            ExpressionUtils.makeAllParserKeyWords();
-            mXparser.refreshHelp();
             return true;
         }
 

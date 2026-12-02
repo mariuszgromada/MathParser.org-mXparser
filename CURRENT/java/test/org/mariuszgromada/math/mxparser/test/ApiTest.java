@@ -16911,4 +16911,334 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0583() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Integer gcd and lcm retain the edge result for the smallest signed long";
+        TestCommonTools.consolePrintTestApiStart(583, testDescr);
+
+        long minimum = Long.MIN_VALUE;
+        testResult = NumberTheory.gcd(minimum, 1L) == 1
+                && NumberTheory.gcd(1L, minimum) == 1
+                && NumberTheory.gcd(minimum, -12L) == 4
+                && NumberTheory.gcd(minimum, 0L) == minimum
+                && NumberTheory.gcd(minimum, minimum) == minimum
+                && NumberTheory.gcd(minimum, minimum, 12L) == 4
+                && NumberTheory.lcm(minimum, 0L) == 0
+                && NumberTheory.lcm(0L, minimum) == 0
+                && NumberTheory.lcm(minimum, minimum) == minimum
+                && NumberTheory.lcm(3L, minimum) == minimum
+                && NumberTheory.lcm(minimum, 3L, 0L) == 0;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0584() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = true;
+        String testDescr = "Iterative sorting retains original positions and statistics results";
+        TestCommonTools.consolePrintTestApiStart(584, testDescr);
+
+        int size = 4096;
+        double[] input = new double[size];
+        for (int i = 0; i < size; i++) input[i] = (i * 257) % size - size / 2;
+        double[] sorted = input.clone();
+        int[] order = NumberTheory.sortAsc(sorted);
+        for (int i = 0; i < size; i++)
+            testResult &= sorted[i] == i - size / 2 && sorted[i] == input[order[i]];
+        testResult &= Statistics.median(input) == -0.5
+                && Statistics.mode(new double[]{9, 2, 7, 2, -1}) == 2
+                && NumberTheory.numberOfDistValues(new double[]{9, 2, 7, 2, -1}) == 4;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0585() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Numeral formatting bounds unary output and retains digit order";
+        TestCommonTools.consolePrintTestApiStart(585, testDescr);
+
+        testResult = NumberTheory.convDecimal2OthBase(-3, 1).equals("-111")
+                && NumberTheory.convDecimal2OthBase(1000001, 1).equals("NaN")
+                && NumberTheory.convDecimal2OthBase(-1000001, 1, 1).equals("NaN")
+                && NumberTheory.convDecimal2OthBase(-6719, 16, 2).equals("-h.1A3F")
+                && NumberTheory.convDecimal2OthBase(85, 2).equals("1010101");
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0586() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Prime cache rejects oversized ranges and still caches ordinary requests";
+        TestCommonTools.consolePrintTestApiStart(586, testDescr);
+
+        PrimesCache excessive = new PrimesCache(100000001);
+        PrimesCache ordinary = new PrimesCache(1000);
+        testResult = excessive.getCacheStatus() == PrimesCache.CACHE_EMPTY
+                && excessive.getMaxNumInCache() == 0 && excessive.getNumberOfPrimes() == 0
+                && ordinary.getCacheStatus() == PrimesCache.CACHING_FINISHED
+                && ordinary.getMaxNumInCache() == 1000 && ordinary.getNumberOfPrimes() == 168;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0587() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Explicit recursive base cases retain valid sparse indices within the allocation bound";
+        TestCommonTools.consolePrintTestApiStart(587, testDescr);
+
+        RecursiveArgument recursive = new RecursiveArgument("r(n)=n+1");
+        recursive.addBaseCase(1, 42);
+        recursive.addBaseCase(65537, 43);
+        recursive.addBaseCase(1000001, 44);
+        testResult = recursive.getArgumentValue(1) == 42
+                && recursive.getArgumentValue(65537) == 43
+                && recursive.getArgumentValue(1000001) == 1000002;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0588() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Numerical loops observe cancellation before taking their next sample";
+        TestCommonTools.consolePrintTestApiStart(588, testDescr);
+
+        try (CancelDomain domain = new CancelDomain()) {
+            Argument x = new Argument("x", -1);
+            Expression f = new Expression("x^2", x);
+            mXparser.cancelCalculation(domain.id);
+            testResult = NumberTheory.primeFactorsWithCancel(9973L, domain.id).length == 0
+                    && NumberTheory.primeFactorsWithCancel(9973.0, domain.id).length == 0
+                    && Double.isNaN(SpecialFunctions.incompleteBetaWithCancel(4, 1e-16, 0.5, domain.id))
+                    && Double.isNaN(Calculus.derivativeNthWithCancel(f, 2, x, 0, Calculus.RIGHT_DERIVATIVE, 1e-8, 2, domain.id))
+                    && x.getArgumentValue() == -1;
+            mXparser.resetCalculationCancellation(domain.id);
+            testResult &= NumberTheory.primeFactorsWithCancel(9973L, domain.id)[0] == 9973
+                    && Double.isFinite(SpecialFunctions.incompleteBetaWithCancel(4, 1e-16, 0.5, domain.id));
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0589() throws Exception {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "A reserved cancellation domain has exactly one successful release";
+        TestCommonTools.consolePrintTestApiStart(589, testDescr);
+
+        int id = 15;
+        int neighbor = 14;
+        Assertions.assertTrue(mXparser.reserveCancellationTokenId(id));
+        Assertions.assertTrue(mXparser.reserveCancellationTokenId(neighbor));
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            mXparser.cancelCalculation(id);
+            mXparser.cancelCalculation(neighbor);
+            Callable<Boolean> release = () -> {
+                cancelAwait(start);
+                try {
+                    mXparser.releaseCancellationTokenId(id);
+                    return true;
+                } catch (IllegalStateException alreadyReleased) {
+                    return false;
+                }
+            };
+            Future<Boolean> first = pool.submit(release);
+            Future<Boolean> second = pool.submit(release);
+            start.countDown();
+            testResult = first.get(15, java.util.concurrent.TimeUnit.SECONDS)
+                    != second.get(15, java.util.concurrent.TimeUnit.SECONDS);
+            testResult &= !mXparser.isCalculationCancelled(id) && mXparser.isCalculationCancelled(neighbor)
+                    && mXparser.reserveCancellationTokenId(id);
+        } finally {
+            start.countDown();
+            cancelShutdown(pool);
+            mXparser.reserveCancellationTokenId(id);
+            mXparser.releaseCancellationTokenId(id);
+            mXparser.releaseCancellationTokenId(neighbor);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0590() throws Exception {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Thread-safe expression clones isolate argument values and retain compiled results";
+        TestCommonTools.consolePrintTestApiStart(590, testDescr);
+
+        Expression original = new Expression("2*x + 1", new Argument("x", 2));
+        testResult = original.calculate() == 5 && original.calculate() == 5;
+        Expression copy = original.cloneForThreadSafe();
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try {
+            Future<Double> first = workers.submit(() -> {
+                original.getArgument("x").setArgumentValue(3);
+                return original.calculate();
+            });
+            Future<Double> second = workers.submit(() -> {
+                copy.getArgument("x").setArgumentValue(4);
+                return copy.calculate();
+            });
+            testResult &= first.get(15, java.util.concurrent.TimeUnit.SECONDS) == 7
+                    && second.get(15, java.util.concurrent.TimeUnit.SECONDS) == 9;
+        } finally {
+            cancelShutdown(workers);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0591() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Canonical Java powers keep rounding and sign at large exponents";
+        TestCommonTools.consolePrintTestApiStart(591, testDescr);
+
+        testResult = MathFunctions.power(1.0000001, 1000001) == 1.1051710230668848
+                && MathFunctions.power(-2, 1000001) == Double.NEGATIVE_INFINITY
+                && Double.doubleToRawLongBits(MathFunctions.power(-0.5, 1000001)) == Long.MIN_VALUE
+                && MathFunctions.power(-1, 1000000001) == -1;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0592() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Linear definition and numeral validation keep the accepted spellings";
+        TestCommonTools.consolePrintTestApiStart(592, testDescr);
+
+        String name = repeatLaTeX("item_", 120);
+        testResult = StringUtils.regexMatch(name, ParserSymbol.nameOnlyTokenRegExp)
+                && StringUtils.regexMatch("f (x, \u03b2) = 2", ParserSymbol.functionDefStrRegExp)
+                && !StringUtils.regexMatch("f (x, \u03b2) = 2", ParserSymbol.function1ArgDefStrRegExp)
+                && !StringUtils.regexMatch("f(x,) = 2", ParserSymbol.functionDefStrRegExp)
+                && StringUtils.regexMatch("[unit] = 2", ParserSymbol.constUnitgDefStrRegExp)
+                && NumberTheory.getNumeralSystemBase("+B36.Zy") == 36
+                && NumberTheory.getNumeralSystemBase("-b1.") == 1
+                && NumberTheory.getNumeralSystemBase("b02.10") == -1
+                && NumberTheory.getNumeralSystemBase("h.") == -1;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0593() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "MathJSON bounds diagnostic paths and LaTeX keeps derivative order text";
+        TestCommonTools.consolePrintTestApiStart(593, testDescr);
+
+        MathJSON.Result<Expression> oversized = MathJSON.importExpression("{\"" + repeatLaTeX("k", 4096) + "\":1}");
+        String derivative = new Expression("dern(x^3,2,x)").getExpressionAsLaTeX();
+        LaTeX.Result<Expression> imported = LaTeX.importExpression(derivative);
+        testResult = !oversized.isSuccess() && oversized.getError().getCode().equals("RESOURCE_LIMIT")
+                && oversized.getError().getPath().isEmpty()
+                && derivative.contains("d^{2}}{\\mathrm d x^{2}}") && imported.isSuccess();
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0596() throws Exception {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = true;
+        String testDescr = "Concurrent probability calculations retain valid results";
+        TestCommonTools.consolePrintTestApiStart(596, testDescr);
+
+        ExecutorService workers = Executors.newFixedThreadPool(4);
+        List<Future<Boolean>> results = new ArrayList<>();
+        try {
+            for (int i = 0; i < 4; i++) {
+                final double probability = 0.6 + i * 0.05;
+                final int degrees = 10 + i;
+                results.add(workers.submit(() -> {
+                    for (int sample = 0; sample < 1000; sample++) {
+                        double normal = ProbabilityDistributions.rndNormal(1, 5);
+                        double integer = ProbabilityDistributions.rndInteger(-7, 7);
+                        double uniform = ProbabilityDistributions.randomUniformContinuous();
+                        if (!Double.isFinite(normal) || !(integer >= -7 && integer <= 7)
+                                || !(uniform >= 0 && uniform < 1)) return false;
+                    }
+                    double quantile = ProbabilityDistributions.qntStudentT(probability, degrees);
+                    return Math.abs(ProbabilityDistributions.cdfStudentT(quantile, degrees) - probability) <= 1e-8;
+                }));
+            }
+            for (Future<Boolean> result : results)
+                testResult &= result.get(15, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            cancelShutdown(workers);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0597() throws Exception {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "Console reads and prime lookups survive concurrent configuration updates";
+        TestCommonTools.consolePrintTestApiStart(597, testDescr);
+
+        PrimesCache previousCache = mXparser.primesCache;
+        PrimesCache smallCache = new PrimesCache(1000);
+        ExecutorService workers = Executors.newFixedThreadPool(2);
+        try {
+            mXparser.setConsolePrefix(null);
+            Future<Boolean> publisher = workers.submit(() -> {
+                for (int i = 0; i < 32; i++) {
+                    mXparser.initPrimesCache(smallCache);
+                    mXparser.consolePrintln("cache " + i);
+                    mXparser.setNoPrimesCache();
+                }
+                return true;
+            });
+            Future<Boolean> reader = workers.submit(() -> {
+                for (int i = 0; i < 32; i++) {
+                    if (mXparser.getConsoleOutput() == null || !NumberTheory.primeTest(997L)
+                            || NumberTheory.primeTest(999L)) return false;
+                }
+                return true;
+            });
+            testResult = publisher.get(15, java.util.concurrent.TimeUnit.SECONDS)
+                    && reader.get(15, java.util.concurrent.TimeUnit.SECONDS)
+                    && mXparser.getConsoleOutput().contains("cache 31");
+        } finally {
+            cancelShutdown(workers);
+            mXparser.initPrimesCache(previousCache);
+            mXparser.setDefaultConsolePrefix();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
 }

@@ -233,6 +233,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 	public class PrimesCache {
 		/// <summary>Default range of integer to store in cache</summary>
 		public const int DEFAULT_MAX_NUM_IN_CACHE = 10000000;
+		private const int MAX_NUM_IN_CACHE = 10 * DEFAULT_MAX_NUM_IN_CACHE;
 		/// <summary>Empty cache status</summary>
 		public const bool CACHE_EMPTY = false;
 		/// <summary>Cache ready to use</summary>
@@ -262,6 +263,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		bool initSuccessful;
 		/// <summary>Eratosthenes Sieve implementation</summary>
 		private void EratosthenesSieve() {
+			if (maxNumInCache > MAX_NUM_IN_CACHE) return;
 			long startTime = mXparser.currentTimeMillis();
 			try {
 				int size = maxNumInCache+1;
@@ -330,10 +332,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>Constructor - setting prime cache for a given range if integers</summary>
 		/// <param name="maxNumInCache">Range of integers to be stored in prime cache</param>
 		public PrimesCache(int maxNumInCache) {
-			if (maxNumInCache > 2)
-				this.maxNumInCache = Math.Min(maxNumInCache, int.MaxValue - 1);
-			else
-				this.maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
+			this.maxNumInCache = maxNumInCache > 2 ? maxNumInCache : DEFAULT_MAX_NUM_IN_CACHE;
 			initSuccessful = false;
 			cacheStatus = CACHE_EMPTY;
             computingTime = Double.NaN;

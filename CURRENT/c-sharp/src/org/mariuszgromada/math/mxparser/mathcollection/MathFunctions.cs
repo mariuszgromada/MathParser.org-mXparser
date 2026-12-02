@@ -279,6 +279,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(x)) return true;
 			if (Double.IsInfinity(x)) return true;
 			if (x <= DECIMAL_MIN_VALUE || x >= DECIMAL_MAX_VALUE) return true;
+			if (x != 0.0 && Math.Abs(x) < 1e-24) return true;
 			return false;
 		}
 		/// <summary>Converts the value through its invariant-culture decimal representation.</summary>

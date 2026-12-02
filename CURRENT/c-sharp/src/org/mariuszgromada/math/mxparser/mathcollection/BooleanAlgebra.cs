@@ -334,7 +334,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return NULL;
 			if (BinaryRelations.epsilonComparison) {
 				/* Epsilon comparison mode */
-				if (MathFunctions.abs(a) > BinaryRelations.epsilon)
+				if (MathFunctions.abs(a) > BinaryRelations.getEpsilon())
 					return TRUE;
 				else
 					return FALSE;

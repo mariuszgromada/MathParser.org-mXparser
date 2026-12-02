@@ -2979,6 +2979,7 @@ namespace org::mariuszgromada::math::mxparser {
 		int calculateFirstAndFullyCompile(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription,
 				EvaluationContext& context);
 		bool isFlatAddSubPlan(const ListPtr<CompiledElementPtr> &plan, int firstArithmetic);
+		int rejectCompiledSequence();
 		int applyFlatAddSubPlan(const ListPtr<CompiledElementPtr> &plan, int firstArithmetic);
 		int applySequenceFromCompilation(const CalcStepsRegisterPtr &calcStepsRegister, const StringPtr &stepDescription,
 				EvaluationContext& context);
@@ -3017,21 +3018,23 @@ namespace org::mariuszgromada::math::mxparser {
 		static int findOtherBaseLiteralEnd(const StringPtr &str, int start);
 		void initialTokensAdd(const TokenPtr &token);
 		void assignKnownKeyword(const TokenPtr &token, const KeyWordPtr &keyWord);
-		KeyWordPtr tryFindKnownKeyword(const StringPtr &tokenStr, const ArrayPtr<int> &asciiCandidates);
+		struct TokenizationKeywordIndex;
+		static bool possiblyMissingMultiplication(const StringPtr &text);
+		KeyWordPtr tryFindKnownKeyword(const StringPtr &tokenStr, TokenizationKeywordIndex *keywordIndex);
 		bool tryAssignKnownKeyword(const TokenPtr &token);
 		void initialTokensAddTokenPart(const TokenPartPtr &tokenPart);
-		bool checkNumberNameManyImpliedMultiplication(const TokenPtr &token, bool parenthesisIsOnTheRight, const ArrayPtr<int> &asciiCandidates);
+		bool checkNumberNameManyImpliedMultiplication(const TokenPtr &token, bool parenthesisIsOnTheRight, TokenizationKeywordIndex *keywordIndex);
 		bool checkNumberNameManyImpliedMultiplication(const TokenPtr &token, bool parenthesisIsOnTheRight,
-			const ArrayPtr<int> &asciiCandidates, const ImpliedMultiplicationNames *names);
-		void addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord, bool parenthesisIsOnTheRight, const ArrayPtr<int> &asciiCandidates);
+			TokenizationKeywordIndex *keywordIndex, const ImpliedMultiplicationNames *names);
+		void addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord, bool parenthesisIsOnTheRight, TokenizationKeywordIndex *keywordIndex);
 		void addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord, bool parenthesisIsOnTheRight,
-			const ArrayPtr<int> &asciiCandidates, ImpliedMultiplicationNames *names);
+			TokenizationKeywordIndex *keywordIndex, ImpliedMultiplicationNames *names);
 		void addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord);
 		void addUserDefinedKeyWords();
 		static constexpr int ASCII_KEYWORD_BUCKETS = 128;
 		ArrayPtr<int> indexAsciiKeywords();
 		void sortTokenizationKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
-		void tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens);
+		bool tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens);
 		void copyReusableTokens();
 		void copyInitialTokens();
 		void showArguments() const;

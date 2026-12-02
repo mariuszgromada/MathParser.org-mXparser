@@ -259,7 +259,7 @@ import java.util.Base64;
  * @see Function
  */
 public final class SerializationUtils {
-    private static boolean binarySerializationEnabled = false;
+    private static volatile boolean binarySerializationEnabled = false;
     /**
      * Enables binary serialization done by the SerializationUtils.
      *
@@ -283,8 +283,7 @@ public final class SerializationUtils {
      */
     public static void enableBinarySerializationIamAwareOfSecurityRisks() {
         binarySerializationEnabled = true;
-        lastOperationWasSuccessful = true;
-        logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_ENABLED);
+        logLastOperationMessage(true, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_ENABLED);
     }
     /**
      * Disables binary serialization done by the SerializationUtils.
@@ -309,8 +308,7 @@ public final class SerializationUtils {
      */
     public static void disableBinarySerialization() {
         binarySerializationEnabled = false;
-        lastOperationWasSuccessful = true;
-        logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+        logLastOperationMessage(true, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
     }
     /**
      * Returns whether binary serialization done by SerializationUtils is enabled by.
@@ -338,8 +336,17 @@ public final class SerializationUtils {
     public static boolean isBinarySerializationEnabled() {
         return binarySerializationEnabled;
     }
-    private static boolean lastOperationWasSuccessful = false;
-    private static String lastOperationMessage = StringInvariant.EMPTY;
+    private static final class OperationStatus {
+        final boolean successful;
+        final String message;
+
+        OperationStatus(boolean successful, String message) {
+            this.successful = successful;
+            this.message = message;
+        }
+    }
+
+    private static volatile OperationStatus lastOperation = new OperationStatus(false, StringInvariant.EMPTY);
     /**
      * Information whether the last ordered operation under
      * any serialization or deserialization method was correctly
@@ -366,7 +373,7 @@ public final class SerializationUtils {
      * @return true if the operation was performed correctly, otherwise false.
      */
     public static boolean checkLastOperationWasSuccessful() {
-        return lastOperationWasSuccessful;
+        return lastOperation.successful;
     }
     /**
      * Text information about the last operation performed
@@ -394,10 +401,11 @@ public final class SerializationUtils {
      * about the operation performed in case of success.
      */
     public static String getLastOperationMessage() {
-        return lastOperationMessage;
+        return lastOperation.message;
     }
-    private static void logLastOperationMessage(String message) {
-        lastOperationMessage = message + StringInvariant.NEW_LINE + StringModel.STRING_RESOURCES.WARNING_BINARY_SERIALIZATION_SECURITY_RISKS;
+    private static void logLastOperationMessage(boolean successful, String message) {
+        lastOperation = new OperationStatus(successful, message + StringInvariant.NEW_LINE
+                + StringModel.STRING_RESOURCES.WARNING_BINARY_SERIALIZATION_SECURITY_RISKS);
     }
     /**
      * Serialization of an object to byte data.
@@ -427,28 +435,25 @@ public final class SerializationUtils {
      * @see #checkLastOperationWasSuccessful()
      */
     public static byte[] serializeToBytes(Serializable objectToSerialize) {
-        lastOperationWasSuccessful = false;
         if (!binarySerializationEnabled) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
             return null;
         }
         if (objectToSerialize == null) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
             return null;
         }
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            ObjectOutputStream oos = null;
-            oos = new ObjectOutputStream(baos);
             synchronized (objectToSerialize) {
-                oos.writeObject(objectToSerialize);
-                oos.close();
+                try (ObjectOutputStream oos = new ObjectOutputStream(baos)) {
+                    oos.writeObject(objectToSerialize);
+                }
             }
-            logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(objectToSerialize));
-            lastOperationWasSuccessful = true;
+            logLastOperationMessage(true, StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(objectToSerialize));
             return baos.toByteArray();
         } catch (Exception e) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
             return null;
         }
     }
@@ -480,7 +485,6 @@ public final class SerializationUtils {
      * @see #checkLastOperationWasSuccessful()
      */
     public static String serializeToString(Serializable objectToSerialize) {
-        lastOperationWasSuccessful = false;
         byte[] data = serializeToBytes(objectToSerialize);
         if (data == null) return null;
         return Base64.getEncoder().encodeToString(data);
@@ -514,21 +518,20 @@ public final class SerializationUtils {
      * @see #checkLastOperationWasSuccessful()
      */
     public static boolean serializeToFile(Serializable objectToSerialize, String filePath) {
-        lastOperationWasSuccessful = false;
         if (!binarySerializationEnabled) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
             return false;
         }
         if (filePath == null) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
             return false;
         }
         if (filePath.isEmpty()) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
             return false;
         }
         if (objectToSerialize == null) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
             return false;
         }
         File file = new File(filePath);
@@ -539,11 +542,10 @@ public final class SerializationUtils {
                     oos.writeObject(objectToSerialize);
                 }
             }
-            logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(objectToSerialize) + StringInvariant.COLON_SPACE + filePath);
-            lastOperationWasSuccessful = true;
+            logLastOperationMessage(true, StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(objectToSerialize) + StringInvariant.COLON_SPACE + filePath);
             return true;
         } catch (Exception e) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
             return false;
         }
     }
@@ -574,26 +576,25 @@ public final class SerializationUtils {
      * @return The deserialized object if operation was successful, otherwise it returns null.
      */
     public static <T> T deserializeFromBytes(byte[] data) {
-        lastOperationWasSuccessful = false;
         if (!binarySerializationEnabled) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
             return null;
         }
         if (data == null) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
             return null;
         }
         try {
-            ByteArrayInputStream bais = new ByteArrayInputStream(data);
-            ObjectInputStream ois = new ObjectInputStream(bais);
-            @SuppressWarnings("unchecked")
-            T deserializedObject = (T) ois.readObject();
-            ois.close();
-            lastOperationWasSuccessful = true;
-            logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(deserializedObject));
+            T deserializedObject;
+            try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(data))) {
+                @SuppressWarnings("unchecked")
+                T restored = (T) ois.readObject();
+                deserializedObject = restored;
+            }
+            logLastOperationMessage(true, StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(deserializedObject));
             return deserializedObject;
         } catch (Exception e) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
             return null;
         }
     }
@@ -624,20 +625,19 @@ public final class SerializationUtils {
      * @return The deserialized object if operation was successful, otherwise it returns null.
      */
     public static <T> T deserializeFromString(String data) {
-        lastOperationWasSuccessful = false;
         if (!binarySerializationEnabled) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
             return null;
         }
         if (data == null) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
             return null;
         }
         byte[] decoded;
         try {
             decoded = Base64.getDecoder().decode(data);
         } catch (IllegalArgumentException e) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
             return null;
         }
         return deserializeFromBytes(decoded);
@@ -669,26 +669,25 @@ public final class SerializationUtils {
      * @return The deserialized object if operation was successful, otherwise it returns null.
      */
     public static <T> T deserializeFromFile(String filePath) {
-        lastOperationWasSuccessful = false;
         if (!binarySerializationEnabled) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
             return null;
         }
         if (filePath == null) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
             return null;
         }
         if (filePath.isEmpty()) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
             return null;
         }
         File file = new File(filePath);
         if (!file.exists()) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_NOT_EXISTS + StringInvariant.SPACE + filePath);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_NOT_EXISTS + StringInvariant.SPACE + filePath);
             return null;
         }
         if (!file.isFile()) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_IS_NOT_A_FILE + StringInvariant.SPACE + filePath);
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_IS_NOT_A_FILE + StringInvariant.SPACE + filePath);
             return null;
         }
         try {
@@ -699,11 +698,10 @@ public final class SerializationUtils {
                 T restored = (T) ois.readObject();
                 deserializedObject = restored;
             }
-            lastOperationWasSuccessful = true;
-            logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(deserializedObject) + StringInvariant.COLON_SPACE + filePath);
+            logLastOperationMessage(true, StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + getSimpleName(deserializedObject) + StringInvariant.COLON_SPACE + filePath);
             return deserializedObject;
         } catch (Exception e) {
-            logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
+            logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + getSimpleName(e) + StringInvariant.COLON_SPACE + e.getMessage());
             return null;
         }
     }

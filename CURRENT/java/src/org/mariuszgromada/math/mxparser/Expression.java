@@ -901,11 +901,6 @@ public class Expression extends PrimitiveElement implements Serializable {
 		errorMessageCalculate = expressionToClone.errorMessageCalculate;
 		errorMessageBeforeCalculation = expressionToClone.errorMessageBeforeCalculation;
 		errorMessageAfterCalculation = expressionToClone.errorMessageAfterCalculation;
-		hasCalculationState = expressionToClone.hasCalculationState;
-		calculationStateContext = expressionToClone.calculationStateContext;
-		calculationStateOperation = expressionToClone.calculationStateOperation;
-		recursionCallPending = expressionToClone.recursionCallPending;
-		recursionCallsCounter = expressionToClone.recursionCallsCounter;
 		parserKeyWordsOnly = expressionToClone.parserKeyWordsOnly;
 		unicodeKeyWordsEnabled = expressionToClone.unicodeKeyWordsEnabled;
 		attemptToFixExpStrEnabled = expressionToClone.attemptToFixExpStrEnabled;
@@ -913,11 +908,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 		forwardErrorMessage = expressionToClone.forwardErrorMessage;
 		optionsChangesetNumber = expressionToClone.optionsChangesetNumber;
 		tokensFromParent = expressionToClone.tokensFromParent;
-		keyWordsList = expressionToClone.keyWordsList;
-		UDFVariadicParamsAtRunTime = expressionToClone.UDFVariadicParamsAtRunTime;
-		neverParseForImpliedMultiplication = expressionToClone.neverParseForImpliedMultiplication;
 
 		if (isThreadSafeClone) {
+			// The next tokenization builds fresh keyword and implied-multiplication lookups.
+			if (expressionToClone.UDFVariadicParamsAtRunTime != null)
+				UDFVariadicParamsAtRunTime = new ArrayList<>(expressionToClone.UDFVariadicParamsAtRunTime);
 			internalClone = expressionToClone.internalClone;
 			relatedExpressionsList = new ArrayList<>();
 			argumentsList = ExpressionUtils.cloneForThreadSafeArgumenstList(this, expressionToClone.argumentsList, cloneCache);
@@ -926,6 +921,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 			return;
 		}
 
+		hasCalculationState = expressionToClone.hasCalculationState;
+		calculationStateContext = expressionToClone.calculationStateContext;
+		calculationStateOperation = expressionToClone.calculationStateOperation;
+		recursionCallPending = expressionToClone.recursionCallPending;
+		recursionCallsCounter = expressionToClone.recursionCallsCounter;
+		keyWordsList = expressionToClone.keyWordsList;
+		UDFVariadicParamsAtRunTime = expressionToClone.UDFVariadicParamsAtRunTime;
+		neverParseForImpliedMultiplication = expressionToClone.neverParseForImpliedMultiplication;
 		internalClone = true;
 		argumentsList = expressionToClone.argumentsList;
 		functionsList = expressionToClone.functionsList;
@@ -5341,7 +5344,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
 			if (maxLength > 0 && errorMessage.length() >= maxLength)
 				return SYNTAX_ERROR;
-			if (!impliedMultiplicationMode && StringUtils.regexMatch(token.tokenStr, ParserSymbol.NUMBER_NAME_IMPL_MULTI_REG_EXP))
+			if (!impliedMultiplicationMode && possiblyMissingMultiplication(token.tokenStr))
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR, tokenInfo.message());
 			else
 				errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.INVALID_TOKEN, tokenInfo.message());
@@ -5350,6 +5353,37 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 
 		return NO_SYNTAX_ERRORS;
+	}
+
+	private static boolean possiblyMissingMultiplication(String text) {
+		// Keep the full diagnostic grammar for short identifiers. Long invalid tokens never enter its backtracking matcher.
+		if (text.length() <= 16) return StringUtils.regexMatch(text, ParserSymbol.NUMBER_NAME_IMPL_MULTI_REG_EXP);
+		boolean foundName = false;
+		boolean foundNumber = false;
+		for (int pos = 0; pos < text.length();) {
+			char first = text.charAt(pos);
+			int end = -1;
+			if (first == 'b' || first == 'B' || first == 'o' || first == 'O' || first == 'h' || first == 'H')
+				end = findOtherNumberBaseEnd(text, pos);
+			if (end < 0 && (StringUtils.is0To9Digit(first) || first == '.' || first == '+' || first == '-'))
+				end = Math.max(findDecimalLiteralEnd(text, pos, false), findFractionLiteralEnd(text, pos)) + 1;
+			if (end > pos) {
+				foundNumber = true;
+			} else if (first == '[') {
+				int nameEnd = StringUtils.parserNameEnd(text, pos + 1, text.length());
+				if (nameEnd < 0 || nameEnd == text.length() || text.charAt(nameEnd) != ']') return false;
+				end = nameEnd + 1;
+				foundName = true;
+			} else {
+				end = StringUtils.parserNameEnd(text, pos, text.length());
+				if (end < 0) return false;
+				for (int i = pos + 1; i < end; i++)
+					if (StringUtils.is0To9Digit(text.charAt(i))) foundNumber = true;
+				foundName = true;
+			}
+			pos = end;
+		}
+		return foundName && foundNumber;
 	}
 	private int checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
 			mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
@@ -5660,7 +5694,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 			try {
 				validation.check(expressionStringCleaned);
 				if (isFullyCompiled) markAsNotFullyCompiled();
-				tokenizeExpressionString(builtinTokens);
+				if (!tokenizeExpressionString(builtinTokens)) {
+					StringResources resources = StringModel.STRING_RESOURCES;
+					String reason = mXparser.isCalculationCancelled(activeCancelId)
+							? resources.CANCEL_REQUEST_FINISHING : resources.EVALUATION_WORK_LIMIT_EXCEEDED;
+					errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, reason);
+					registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+					return SYNTAX_CHECK_ERROR;
+				}
 
 				syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
 				syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
@@ -6268,7 +6309,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 				if (argumentStep >= firstArithmetic || operand.tokenId < 0 || operand.tokenId >= argumentsList.size())
 					return false;
 				CompiledElement entry = plan.get(argumentStep++);
-				if (entry.toCall != CompiledElement.ToCall.FREE_ARGUMENT || entry.position1 != position)
+				if (entry == null || entry.toCall != CompiledElement.ToCall.FREE_ARGUMENT || entry.position1 != position)
 					return false;
 				Argument argument = argumentsList.get(operand.tokenId);
 				if (argument.getClass() != Argument.class || argument.argumentType != Argument.FREE_ARGUMENT
@@ -6281,7 +6322,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 				Token operation = tokensList.get(position + 1);
 				if (operation.tokenTypeId != Operator.TYPE_ID) return false;
 				CompiledElement entry = plan.get(firstArithmetic + position / 2);
-				if (entry.position1 != 1) return false;
+				if (entry == null || entry.position1 != 1) return false;
 				if (operation.tokenId == Operator.PLUS_ID) {
 					if (entry.toCall != CompiledElement.ToCall.PLUS) return false;
 				} else if (operation.tokenId != Operator.MINUS_ID || entry.toCall != CompiledElement.ToCall.MINUS)
@@ -6327,8 +6368,16 @@ public class Expression extends PrimitiveElement implements Serializable {
 		return -1;
 	}
 
+	private int rejectCompiledSequence() {
+		markAsNotFullyCompiled();
+		registerErrorWhileCalculate(StringModel.STRING_RESOURCES.FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN);
+		return -1;
+	}
+
 	private int applySequenceFromCompilation(CalcStepsRegister calcStepsRegister, String stepDescription,
 	                                         EvaluationContext context) {
+		if (initialCompilationDetails == null || initialCompilationDetails.compiledElements == null)
+			return rejectCompiledSequence();
 		List<CompiledElement> plan = initialCompilationDetails.compiledElements;
 		context.consumeWork(plan.size());
 		if (tokensList.size() >= 64 && calcStepsRegister == null && !verboseMode && !internalClone
@@ -6345,6 +6394,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 				registerErrorWhileCalculate(StringModel.STRING_RESOURCES.CANCEL_REQUEST_FINISHING);
 				return -1;
 			}
+			if (compiledElement == null || compiledElement.toCall == null) return rejectCompiledSequence();
+			int pos = compiledElement.position1;
+			int tokenCount = tokensList.size();
+			if (pos < 0 || pos >= tokenCount) return rejectCompiledSequence();
+			if (compiledElement.toCall == CompiledElement.ToCall.PARENTHESES
+					&& (compiledElement.position2 <= pos || compiledElement.position2 >= tokenCount))
+				return rejectCompiledSequence();
 
 			if (storeStepsInRegister && calcStepsRegister != null) {
 				stepsRegisteredCounter++;
@@ -6352,7 +6408,6 @@ public class Expression extends PrimitiveElement implements Serializable {
 			}
 
 			storeStepsInRegister = true;
-			int pos = compiledElement.position1;
 
 			if (verboseMode) {
 				printSystemInfo(StringModel.STRING_RESOURCES.PARSING + StringInvariant.SPACE + StringUtils.surroundBracketsAddSpace(pos + StringInvariant.COMMA_SPACE + pos), WITH_EXP_STR);
@@ -6428,6 +6483,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 					PARENTHESES(compiledElement.position1, compiledElement.position2);
 					storeStepsInRegister = false;
 					break;
+				default: return rejectCompiledSequence();
 			}
 
 			if (verboseMode) {
@@ -6436,7 +6492,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			}
 
 		}
-		return stepsRegisteredCounter;
+		return tokensList.size() == 1 ? stepsRegisteredCounter : rejectCompiledSequence();
 	}
 	private double calculateInternal(CalcStepsRegister calcStepsRegister, boolean argumentDefinition,
 	                                 EvaluationContext context) {
@@ -7133,6 +7189,22 @@ public class Expression extends PrimitiveElement implements Serializable {
 		}
 		return false;
 	}
+
+	private static int findOtherNumberBaseEnd(String text, int start) {
+		int length = text.length();
+		int pos = start + 1;
+		while (pos < length && pos - start <= 3 && text.charAt(pos) != '.') pos++;
+		if (pos == length || pos - start > 3) return -1;
+		int base = ExpressionUtils.getNumeralSystemBaseFromBaseInd(text.substring(start, pos).toLowerCase());
+		if (base == 0) return -1;
+		int digitsStart = ++pos;
+		while (pos < length) {
+			int digit = NumberTheory.digitIndex(text.charAt(pos));
+			if (base == 1 ? digit != 1 : digit < 0 || digit >= base) break;
+			pos++;
+		}
+		return pos > digitsStart || base == 1 ? pos : -1;
+	}
 	/**
 	 * Adds fraction token to the tokens list
 	 * @param token The token
@@ -7363,14 +7435,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @param tokenStr  Token string
 	 * @return known keyword if match found, otherwise not matched keyword
 	 */
-	private KeyWord tryFindKnownKeyword(String tokenStr, int[] asciiCandidates) {
-		if (asciiCandidates != null && !tokenStr.isEmpty() && tokenStr.charAt(0) < ASCII_KEYWORD_BUCKETS) {
-			int kwId = asciiCandidates[tokenStr.charAt(0)] - 1;
+	private KeyWord tryFindKnownKeyword(String tokenStr, TokenizationKeywordIndex keywordIndex) {
+		if (keywordIndex != null && !tokenStr.isEmpty()) {
+			int kwId = keywordIndex.first(tokenStr.charAt(0));
 			while (kwId >= 0) {
 				KeyWord kw = keyWordsList.get(kwId);
 				if (kw.wordString.equals(tokenStr))
 					return kw;
-				kwId = asciiCandidates[ASCII_KEYWORD_BUCKETS + kwId] - 1;
+				kwId = keywordIndex.next(kwId);
 			}
 		} else {
 			for (KeyWord kw : keyWordsList) {
@@ -7434,9 +7506,16 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @param token The token
 	 * @return  returns true in case there was a reason to parse, otherwise returns false
 	 */
-	private boolean checkNumberNameManyImpliedMultiplication(Token token, boolean parenthesisIsOnTheRight, int[] asciiCandidates) {
+	private boolean checkNumberNameManyImpliedMultiplication(Token token, boolean parenthesisIsOnTheRight, TokenizationKeywordIndex keywordIndex) {
 		int tokenStrLength = token.tokenStr.length();
 		if (tokenStrLength < 2) return false;
+		int longestName = tokenStrLength;
+		if (tokenStrLength >= 32) {
+			longestName = keywordLength(keyWordsList.get(0));
+			for (String name : neverParseForImpliedMultiplication) longestName = Math.max(longestName, name.length());
+		}
+		if (tokenStrLength >= 256 && !EvaluationContext.numericalWork()
+				.tryConsumeNumericalWork((long)tokenStrLength * Math.min(tokenStrLength, longestName))) return false;
 		char c;
 		boolean canStartDecimal, decimalFound;
 		boolean canStartOtherNumberBase, otherNumberBaseFound;
@@ -7448,10 +7527,15 @@ public class Expression extends PrimitiveElement implements Serializable {
 		int lPos = 0;
 		int rPos;
 		int lastConsumedPos = -1;
+		long nextCancelCheck = 256;
 		List<TokenPart> tokenParts = new ArrayList<>();
 		TokenPart tokenPart = null;
 
 		do {
+			if (lPos >= nextCancelCheck) {
+				if (mXparser.isCalculationCancelled(activeCancelId)) return false;
+				nextCancelCheck = (long)lPos + 256;
+			}
 			canStartDecimal = false;
 			canStartOtherNumberBase = false;
 
@@ -7476,8 +7560,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 			// Numeric candidates are scanned once; retain longest-match priority.
 			int decimalEnd = canStartDecimal ? findDecimalLiteralEnd(token.tokenStr, lPos, false) : -1;
 			int fractionEnd = canStartFraction ? findFractionLiteralEnd(token.tokenStr, lPos) : -1;
-			int numberEnd = Math.max(decimalEnd, fractionEnd);
-			for (rPos = canStartDecimal ? numberEnd + 1 : tokenStrLength; rPos > lPos; rPos--) {
+			int otherBaseEnd = canStartOtherNumberBase ? findOtherNumberBaseEnd(token.tokenStr, lPos) : -1;
+			int nameEnd = lPos + Math.min(longestName, tokenStrLength - lPos);
+			int candidateEnd = canStartDecimal ? Math.max(decimalEnd, fractionEnd) + 1 : Math.max(nameEnd, otherBaseEnd);
+			for (rPos = candidateEnd; rPos > lPos; rPos--) {
 				substr = token.tokenStr.substring(lPos, rPos);
 				//  Longest possible decimal checking
 				if (canStartDecimal) {
@@ -7493,13 +7579,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 				}
 				//  Longest possible other numeral base checking
 				if (canStartOtherNumberBase) {
-					otherNumberBaseFound = StringUtils.regexMatch(substr, ParserSymbol.BASE_OTHER_REG_EXP);
+					otherNumberBaseFound = rPos == otherBaseEnd;
 					if (otherNumberBaseFound)
 						break;
 				}
 				//  Longest possible keyword checking
 				if (canStartKeyword) {
-					kw = tryFindKnownKeyword(substr, asciiCandidates);
+					kw = tryFindKnownKeyword(substr, keywordIndex);
 					if (kw.wordTypeId != KeyWord.NO_DEFINITION) {
 						if (!KeyWord.isFunctionForm(kw) || (rPos == tokenStrLength && parenthesisIsOnTheRight)) {
 							parserKeyword = kw;
@@ -7610,7 +7696,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @param      tokenStr            the token string
 	 * @param      keyWord             the keyword
 	 */
-	private void addToken(String tokenStr, KeyWord keyWord, boolean parenthesisIsOnTheRight, int[] asciiCandidates) {
+	private void addToken(String tokenStr, KeyWord keyWord, boolean parenthesisIsOnTheRight, TokenizationKeywordIndex keywordIndex) {
 		Token token = new Token();
 		token.tokenStr = tokenStr;
 		token.keyWord = keyWord.wordString;
@@ -7628,7 +7714,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 			if (!alternativeMatchFound) alternativeMatchFound = checkSpecialConstantName(token);
 			if (!alternativeMatchFound) alternativeMatchFound = checkOtherNumberBases(token);
 			if (!alternativeMatchFound) alternativeMatchFound = checkFraction(token);
-			if (impliedMultiplicationMode && !alternativeMatchFound) alternativeMatchFound = checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, asciiCandidates);
+			if (impliedMultiplicationMode && !alternativeMatchFound) alternativeMatchFound = checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, keywordIndex);
 			if (!alternativeMatchFound) initialTokensAdd(token);
 		}
 	}
@@ -7646,7 +7732,35 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 	private static final int ASCII_KEYWORD_BUCKETS = 128;
 
-	private int[] indexAsciiKeywords() {
+	private final class TokenizationKeywordIndex {
+		private final int[] candidates;
+		private Map<Character, Integer> unicodeHeads;
+
+		private TokenizationKeywordIndex(int[] candidates) {
+			this.candidates = candidates;
+		}
+
+		private int first(char first) {
+			if (first < ASCII_KEYWORD_BUCKETS) return candidates[first] - 1;
+			if (unicodeHeads == null) {
+				unicodeHeads = new HashMap<>();
+				for (int i = keyWordsList.size() - 1; i >= 0; i--) {
+					char initial = keyWordsList.get(i).wordString.charAt(0);
+					if (initial >= ASCII_KEYWORD_BUCKETS) {
+						Integer previous = unicodeHeads.put(initial, i + 1);
+						if (previous != null) candidates[ASCII_KEYWORD_BUCKETS + i] = previous;
+					}
+				}
+			}
+			return unicodeHeads.getOrDefault(first, 0) - 1;
+		}
+
+		private int next(int keyword) {
+			return candidates[ASCII_KEYWORD_BUCKETS + keyword] - 1;
+		}
+	}
+
+	private TokenizationKeywordIndex indexKeywords() {
 		int size = keyWordsList.size();
 		int[] candidates = new int[ASCII_KEYWORD_BUCKETS + size];
 		for (int kwId = size - 1; kwId >= 0; kwId--) {
@@ -7660,7 +7774,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 				candidates[first] = kwId + 1;
 			}
 		}
-		return candidates;
+		return new TokenizationKeywordIndex(candidates);
 	}
 
 	/*
@@ -7762,7 +7876,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	/**
 	 * Tokenizing expression string
 	 */
-	private void tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
+	private boolean tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
         impliedMultiplicationError = false;
 		/*
 		 * Add parser and argument keywords
@@ -7796,7 +7910,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		initialTokens = new ArrayList<>();
 		neverParseForImpliedMultiplication = new HashSet<>();
 		int expLen = expressionString.length();
-		if (expLen == 0) return;
+		if (expLen == 0) return true;
 		/*
 		 * Clearing expression string from spaces
 		 */
@@ -7805,10 +7919,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 		/*
 		 * words list and tokens list
 		 */
-		if (newExpressionString.isEmpty()) return;
-		int[] asciiCandidates = newExpressionString.length() >= 32 ? indexAsciiKeywords() : null;
+		if (newExpressionString.isEmpty()) return true;
+		if (newExpressionString.length() >= 256 && (mXparser.isCalculationCancelled(activeCancelId)
+				|| !EvaluationContext.numericalWork().tryConsumeNumericalWork(newExpressionString.length()))) return false;
+		TokenizationKeywordIndex keywordIndex = newExpressionString.length() >= 32 ? indexKeywords() : null;
 		int lastPos = 0; /* position of the keyword previously added*/
 		int pos = 0; /* current position */
+		long nextCancelCheck = 256;
 		String tokenStr = StringInvariant.EMPTY;
 		boolean matchFoundPrev = false; /* unknown keyword (previous) */
 		boolean matchFound = false; /* unknown keyword (current) */
@@ -7817,13 +7934,17 @@ public class Expression extends PrimitiveElement implements Serializable {
 		char precedingChar;
 		char followingChar;
 		char firstChar;
-		char c;
+		int lastRightBracket = -2;
 		boolean specialConstFound = false;
 		String specialConstStr = StringInvariant.EMPTY;
 		/*
 		 * Check all available positions in the expression tokens list
 		 */
 		do {
+			if (pos >= nextCancelCheck) {
+				if (mXparser.isCalculationCancelled(activeCancelId)) return false;
+				nextCancelCheck = (long)pos + 256;
+			}
 			/* Scan once, and never rescan a suffix whose left boundary rejects it. */
 			int numEnd = -1;
 			if (pos == 0 || StringUtils.canBeSeparatingChar(newExpressionString.charAt(pos - 1)))
@@ -7849,7 +7970,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 					 * as unknown keyword word
 					 */
 					tokenStr = newExpressionString.substring(lastPos, pos);
-					addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), asciiCandidates);
+					addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), keywordIndex);
 				}
 				/*
 				 * Check leading operators ('-' or '+')
@@ -7905,8 +8026,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 				 */
 				matchFound = false;
 				firstChar = newExpressionString.charAt(pos);
-				boolean indexed = asciiCandidates != null && firstChar < ASCII_KEYWORD_BUCKETS;
-				int kwId = indexed ? asciiCandidates[firstChar] - 1 : 0;
+				int kwId = keywordIndex != null ? keywordIndex.first(firstChar) : 0;
 				while (kwId >= 0) {
 					kw = keyWordsList.get(kwId);
 					kwStr = kw.wordString;
@@ -7953,8 +8073,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 					}
 					if (matchFound)
 						break;
-					if (indexed)
-						kwId = asciiCandidates[ASCII_KEYWORD_BUCKETS + kwId] - 1;
+					if (keywordIndex != null)
+						kwId = keywordIndex.next(kwId);
 					else
 						kwId = kwId < keyWordsList.size() - 1 ? kwId + 1 : -1;
 				}
@@ -7966,16 +8086,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 				specialConstFound = false;
 				if (!matchFound) {
 					if (firstChar == '[') {
-						for (int i = pos+1; i < newExpressionString.length(); i++) {
-							/*
-							 * Escaping if encountering char ']'
-							 */
-							c = newExpressionString.charAt(i);
-							if	(c == ']')  {
-								specialConstFound = true;
-								specialConstStr = newExpressionString.substring(pos, i+1);
-								break;
-							}
+						if (lastRightBracket == -2) lastRightBracket = newExpressionString.lastIndexOf(']');
+						if (pos < lastRightBracket) {
+							int end = newExpressionString.indexOf(']', pos + 1);
+							specialConstFound = true;
+							specialConstStr = newExpressionString.substring(pos, end + 1);
 						}
 					}
 				}
@@ -7993,7 +8108,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 						 * as unknown keyword
 						 */
 						tokenStr = newExpressionString.substring(lastPos, pos);
-						addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), asciiCandidates);
+						addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), keywordIndex);
 					}
 					matchFoundPrev = true;
 					/*
@@ -8007,7 +8122,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 						}
 					} else {
 						tokenStr = specialConstStr;
-						addToken(tokenStr, new KeyWord(), false, asciiCandidates);
+						addToken(tokenStr, new KeyWord(), false, keywordIndex);
 					}
 					/*
 					 * Remember position where last added word ends + 1
@@ -8041,7 +8156,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 */
 		if (!matchFound) {
 			tokenStr = newExpressionString.substring(lastPos, pos);
-			addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), asciiCandidates);
+			addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), keywordIndex);
 		}
 		/*
 		 * Evaluate tokens levels
@@ -8049,6 +8164,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 * token level identifies the sequence of parsing
 		 */
 		ExpressionUtils.evaluateTokensLevels(initialTokens);
+		return true;
 	}
 
 	/** Restore all clone fields before replay; the source tokens stay untouched. */
@@ -8088,7 +8204,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 */
 	private void copyInitialTokens() {
 		boolean prepareInitialTokensListInfo = false;
-		if (initialCompilationDetails == null || !isFullyCompiled) {
+		if (!isFullyCompiled || initialCompilationDetails == null || initialCompilationDetails.compiledElements == null) {
+			isFullyCompiled = false;
 			initialCompilationDetails = new CompilationDetails();
 			initialCompilationDetails.compiledElements = new ArrayList<>();
 			prepareInitialTokensListInfo = true;
@@ -8135,7 +8252,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 */
 	public List<Token> getCopyOfInitialTokens() {
 		if (expressionString == null) return new ArrayList<>();
-		tokenizeExpressionString(mXparser.getBuiltinTokensConfig());
+		if (!tokenizeExpressionString(mXparser.getBuiltinTokensConfig())) return new ArrayList<>();
 		return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
 	}
 	/**
@@ -8636,7 +8753,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 			expressionClone = new Expression(this, true, cloneCache);
 			if (initialTokens != null && !initialTokens.isEmpty()) {
 				expressionClone.initialTokens = createInitialTokens(0, initialTokens.size() - 1, initialTokens);
-			expressionClone.initialCompilationDetails = isFullyCompiled ? initialCompilationDetails : null;
+				if (isFullyCompiled && initialCompilationDetails != null && initialCompilationDetails.compiledElements != null) {
+					CompilationDetails plan = new CompilationDetails();
+					plan.containsCalculus = initialCompilationDetails.containsCalculus;
+					plan.containsIf = initialCompilationDetails.containsIf;
+					// Entries are initialized before insertion and read-only during replay.
+					plan.compiledElements = new ArrayList<>(initialCompilationDetails.compiledElements);
+					expressionClone.initialCompilationDetails = plan;
+				}
 			}
 			cloneCache.clearCloneInProgress(this);
 			cloneCache.cacheExpressionClone(this, expressionClone);

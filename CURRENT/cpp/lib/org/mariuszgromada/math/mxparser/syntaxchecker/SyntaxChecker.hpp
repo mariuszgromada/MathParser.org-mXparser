@@ -3293,6 +3293,8 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 
 	public:
 		explicit SyntaxChecker(TokenManager *tokenManager);
+		SyntaxChecker(const SyntaxChecker &) = delete;
+		SyntaxChecker &operator=(const SyntaxChecker &) = delete;
 		virtual ~SyntaxChecker();
 		void ReInit(TokenManager *tokenManager);
 		void clear();

@@ -427,6 +427,7 @@ class MathJSONUtils::Implementation final {
         static constexpr int MAX_SOURCE = 100000;
         static constexpr int MAX_NAME = 256;
         static constexpr int MAX_NUMBER = 1024;
+        static constexpr int MAX_PATH = 4096;
         static constexpr std::int64_t MAX_WORK = 50000000;
         static constexpr std::int64_t MAX_BUFFER = 128LL * 1024 * 1024;
         inline static const String FIELD_NUMBER = L"num";
@@ -443,9 +444,12 @@ class MathJSONUtils::Implementation final {
             std::int64_t buffer = 0;
 
             void work(std::int64_t count, const Value& at) {
+                std::int64_t previous = workDone;
                 workDone += count;
                 if (workDone > MAX_WORK)
                     throw error(RESOURCE_LIMIT, at, formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, MAX_WORK));
+                if ((workDone >> 10) != (previous >> 10) && mXparser::isCurrentCalculationCancelled())
+                    throw error(RESOURCE_LIMIT, at, resources()->CANCEL_REQUEST_FINISHING);
             }
 
             void allocate(std::int64_t count, const Value& at) {
@@ -515,6 +519,8 @@ class MathJSONUtils::Implementation final {
                 if (container(root)) stack.push_back(root);
                 while (!stack.empty()) {
                     Value current = stack.back();
+                    if ((values & 63) == 0 && mXparser::isCurrentCalculationCancelled())
+                        throw error(RESOURCE_LIMIT, current, resources()->CANCEL_REQUEST_FINISHING);
                     bool array = current->kind == JsonKind::ARRAY;
                     wchar_t end = array ? L']' : L'}';
                     skipSpace();
@@ -528,6 +534,11 @@ class MathJSONUtils::Implementation final {
                         skipSpace();
                     }
                     String key = array ? std::to_wstring(size) : readString(current->path);
+                    int remaining = MAX_PATH - static_cast<int>(current->path.size()) - 1;
+                    if (remaining < 0 || key.size() > static_cast<std::size_t>(remaining)) throw pathLimit(current->path);
+                    remaining -= static_cast<int>(key.size());
+                    for (Char c : key)
+                        if ((c == L'~' || c == L'/') && --remaining < 0) throw pathLimit(current->path);
                     String path = current->path + L"/" + escapedPathSegment(key);
                     if (!array) {
                         if (current->members.count(key) != 0) throw syntax(path);
@@ -548,6 +559,11 @@ class MathJSONUtils::Implementation final {
                 skipSpace();
                 if (index != source.size()) throw syntax({});
                 return root;
+            }
+
+            ConversionFailure pathLimit(const String& parent) const {
+                return ConversionFailure(RESOURCE_LIMIT, parent, static_cast<int>(index),
+                        formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, MAX_PATH));
             }
 
             Value value(const String& path) {
@@ -807,12 +823,6 @@ class MathJSONUtils::Implementation final {
     struct Tree {
         static constexpr std::int64_t SAFE_INTEGER = INT64_C(9007199254740991);
 
-        static const std::wregex& decimalPattern() {
-            static const std::wregex pattern(
-                LR"(([+-]?)(0|[1-9][0-9]*)(?:\.([0-9]*))?(?:\(([0-9]+)\))?(?:[eE]([+-]?[0-9]+))?)");
-            return pattern;
-        }
-
         static Node atom(NodeKind kind, const String& value, const Value& at) {
             Node result = std::make_shared<AstNode>(kind, value, 0, Nodes{}, at);
             result->hasNumericSpelling = kind == NodeKind::NUMBER;
@@ -925,13 +935,37 @@ class MathJSONUtils::Implementation final {
         }
 
         static bool numericSpelling(const String& text) {
-            return text.size() <= Codec::MAX_NUMBER && std::regex_match(text, decimalPattern());
+            return text.size() <= Codec::MAX_NUMBER && numericSpelling(text, false);
         }
 
-        static bool validDecimal(bool matches, const std::wsmatch& match) {
-            if (!matches) return false;
-            if (match[4].matched) return match[3].matched;
-            return !match[3].matched || match[3].length() != 0;
+        static bool numericSpelling(const String& text, bool strict) {
+            std::size_t length = text.size();
+            if (length == 0) return false;
+            std::size_t pos = text[0] == L'+' || text[0] == L'-' ? 1 : 0;
+            if (pos == length || !Codec::digit(text[pos])) return false;
+            if (text[pos++] != L'0')
+                while (pos < length && Codec::digit(text[pos])) pos++;
+
+            bool dot = pos < length && text[pos] == L'.';
+            std::size_t fractionStart = dot ? ++pos : pos;
+            if (dot) while (pos < length && Codec::digit(text[pos])) pos++;
+            bool fractionalDigits = pos > fractionStart;
+            bool repeating = pos < length && text[pos] == L'(';
+            if (repeating) {
+                std::size_t start = ++pos;
+                while (pos < length && Codec::digit(text[pos])) pos++;
+                if (pos == start || pos == length || text[pos++] != L')') return false;
+            }
+            if (strict && (repeating && !dot || dot && !fractionalDigits && !repeating)) return false;
+
+            if (pos < length && (text[pos] == L'e' || text[pos] == L'E')) {
+                pos++;
+                if (pos < length && (text[pos] == L'+' || text[pos] == L'-')) pos++;
+                std::size_t start = pos;
+                while (pos < length && Codec::digit(text[pos])) pos++;
+                if (pos == start) return false;
+            }
+            return pos == length;
         }
 
         static bool specialNumber(const String& value) {
@@ -946,17 +980,16 @@ class MathJSONUtils::Implementation final {
                 return ch == L'\t' || ch == L'\n' || ch == L'\v' || ch == L'\f' || ch == L'\r'
                     || ch == L' ' || ch == 0x00a0;
             }), text.end());
-            std::wsmatch match;
-            bool matches = std::regex_match(text, match, decimalPattern());
-            if (!validDecimal(matches, match))
+            if (!numericSpelling(text, true))
                 throw Codec::error(UNSUPPORTED_NUMBER, at, resources()->MATHJSON_UNSUPPORTED_NUMBER);
-            String periodic = match[4].str();
-            if (!periodic.empty()) {
-                std::size_t start = static_cast<std::size_t>(match.position(4));
-                String expanded = text.substr(0, start - 1);
+            std::size_t open = text.find(L'(');
+            if (open != String::npos) {
+                std::size_t close = text.find(L')', open + 1);
+                String periodic = text.substr(open + 1, close - open - 1);
+                String expanded = text.substr(0, open);
                 std::size_t end = expanded.size() + periodic.size() + 32;
                 while (expanded.size() < end) expanded.append(periodic);
-                text = expanded.append(text, start + periodic.size() + 1, String::npos);
+                text = expanded.append(text, close + 1, String::npos);
                 budget.work(text.size(), at);
             }
             double value = parseDecimal(text);
@@ -1669,7 +1702,7 @@ class MathJSONUtils::Implementation final {
             for (wchar_t c : text) {
                 if (c == L'(' && ++depth > Codec::MAX_DEPTH)
                     throw Codec::error(RESOURCE_LIMIT, nullptr, formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, Codec::MAX_DEPTH));
-                if (c == L')') --depth;
+                if (c == L')' && depth-- == 0) throw invalid(resources()->MATHJSON_INVALID_MXPARSER_SOURCE);
                 if (Codec::digit(c)) {
                     if (++digits > Codec::MAX_NUMBER)
                         throw Codec::error(RESOURCE_LIMIT, nullptr, formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, Codec::MAX_NUMBER));

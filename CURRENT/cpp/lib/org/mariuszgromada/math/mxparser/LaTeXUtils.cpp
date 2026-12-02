@@ -936,6 +936,10 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		Set<Text> names = {};
 		Set<Text> builtinSymbols = {};
 		int outputDepth = 0;
+		struct RepeatedFragment {
+			int start = -1;
+			Text text = nullptr;
+		};
 		Renderer(NodePtr root) {
 			pending.push(visit(root));
 			Stack<NodePtr> nodes;
@@ -953,22 +957,16 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 			}
 		}
 		Text render() {
+			int pieces = 0;
 			while (!pending.isEmpty()) {
+				if ((++pieces & 63) == 0 && mXparser::isCurrentCalculationCancelled())
+					throw resourceLimit(-1, Text(UTF("rendering cancelled")));
 				object item = pending.pop();
+				Text text = nullptr;
 				if (isText(item)) {
-					Text text = std::any_cast<Text>(item);
-					// A TeX control word consumes subsequent ASCII letters. Check the
-					// actual emitted boundary, including operands of postfix operators.
-					if (!text.isEmpty() && asciiLetter(text.charAt(0)) && endsControlWord(result)) result.append(UTF(' '));
-					if (text.length() > MAX_OUTPUT - result.length()) throw resourceLimit(-1, Text(UTF("output budget exceeded")));
-					for (int i = 0; i < text.length(); i++) {
-						if (text.charAt(i) == UTF('{') && ++outputDepth > MAX_DEPTH)
-							throw resourceLimit(-1, Text(UTF("presentation nesting budget exceeded")));
-						if (text.charAt(i) == UTF('}') && --outputDepth < 0) throw error(-1, Text(UTF("unbalanced rendering rule")));
-					}
-					result.append(text);
-				} else {
-					VisitPtr v = std::any_cast<VisitPtr>(item);
+					text = std::any_cast<Text>(item);
+				} else if (const auto* visitItem = std::any_cast<VisitPtr>(&item)) {
+					const VisitPtr &v = *visitItem;
 					ListPtr<object> output = new_List<object>();
 					if (v->wrap) {
 						output->add(Text(UTF("(")));
@@ -976,7 +974,29 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 						output->add(Text(UTF(")")));
 					} else emit(output, v);
 					for (int i = output->size() - 1; i >= 0; i--) pending.push(output->get(i));
+					continue;
+				} else {
+					auto fragment = std::any_cast<Ptr<RepeatedFragment>>(item);
+					if (fragment->start < 0) {
+						fragment->start = result.length();
+						continue;
+					}
+					if (fragment->text == nullptr) {
+						fragment->text = result.substring(fragment->start, result.length());
+						continue;
+					}
+					text = fragment->text;
 				}
+				// A TeX control word consumes subsequent ASCII letters. Check the
+				// actual emitted boundary, including operands of postfix operators.
+				if (!text.isEmpty() && asciiLetter(text.charAt(0)) && endsControlWord(result)) result.append(UTF(' '));
+				if (text.length() > MAX_OUTPUT - result.length()) throw resourceLimit(-1, Text(UTF("output budget exceeded")));
+				for (int i = 0; i < text.length(); i++) {
+					if (text.charAt(i) == UTF('{') && ++outputDepth > MAX_DEPTH)
+						throw resourceLimit(-1, Text(UTF("presentation nesting budget exceeded")));
+					if (text.charAt(i) == UTF('}') && --outputDepth < 0) throw error(-1, Text(UTF("unbalanced rendering rule")));
+				}
+				result.append(text);
 			}
 			if (outputDepth != 0) throw error(-1, Text(UTF("unbalanced rendering rule")));
 			return result.toString();
@@ -1225,9 +1245,18 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 			if (!nth && !r->symbol.isEmpty()) {
 				out->add(Text(UTF("D"))); script(out, x, UTF('_')); out->add(Text(UTF("^")) + r->symbol + Text(UTF("[")));
 			} else if (nth) {
-				out->add(Text(UTF("\\frac{\\mathrm d^{"))); out->add(visit(n->children->get(1)));
+				NodePtr order = presentation(n->children->get(1));
+				object repeated;
+				out->add(Text(UTF("\\frac{\\mathrm d^{")));
+				if (order->form == Form::ATOM && Token::isNumber(order->token)) {
+					repeated = number(order);
+					out->add(repeated);
+				} else {
+					repeated = std::make_shared<RepeatedFragment>();
+					out->add(repeated); out->add(visit(order)); out->add(repeated);
+				}
 				out->add(Text(UTF("}}{\\mathrm d "))); out->add(visit(x)); out->add(Text(UTF("^{")));
-				out->add(visit(n->children->get(1))); out->add(Text(UTF("}}[")));
+				out->add(repeated); out->add(Text(UTF("}}[")));
 			} else { out->add(Text(UTF("\\frac{\\mathrm d}{\\mathrm d "))); out->add(visit(x)); out->add(Text(UTF("}["))); }
 			out->add(visit(n->children->get(0))); out->add(Text(UTF("]")));
 			if (point) {
@@ -1877,10 +1906,17 @@ struct Node {
     const int start;
     const int end;
     const std::vector<NodePtr> children;
+    int expandedNodes = 1;
     Node* deleteNext = nullptr;
 
     Node(Kind kind, Text text, int binding, int start, int end, const std::vector<NodePtr>& children = {})
-        : kind(kind), text(std::move(text)), binding(binding), start(start), end(end), children(children) {}
+        : kind(kind), text(std::move(text)), binding(binding), start(start), end(end), children(children) {
+        for (const auto &child : children) {
+            if (child->expandedNodes > MAX_BODY_TOKENS - expandedNodes)
+                throw ImportFailure(ImportError::RESOURCE_LIMIT, start, end);
+            expandedNodes += child->expandedNodes;
+        }
+    }
 };
 
 struct Declaration {
@@ -2168,7 +2204,10 @@ Text emit(const NodePtr& root, Spellings* spellings) {
     Stack<Piece> stack;
     stack.push({root, nullptr, false, 0});
     int tokens = 0;
+    int pieces = 0;
     while (!stack.isEmpty()) {
+        if ((++pieces & 63) == 0 && mXparser::isCurrentCalculationCancelled())
+            throw ImportFailure(ImportError::RESOURCE_LIMIT, root->start, root->end);
         Piece piece = stack.pop();
         if (piece.node == nullptr) {
             tokens++;
@@ -2459,6 +2498,7 @@ public:
 
     NodePtr node(Kind kind, Text name, int binding, int begin, int end, const std::vector<NodePtr>& children) {
         if (++nodes > MAX_NODES) throw failure(LaTeXUtils::ImportError::RESOURCE_LIMIT);
+        if ((nodes & 63) == 0 && mXparser::isCurrentCalculationCancelled()) throw failure(ImportError::RESOURCE_LIMIT);
         return NodePtr(new Node(kind, name, binding, begin, end, children), IterativeDelete<Node>{});
     }
 
@@ -2943,7 +2983,7 @@ public:
                 bottomOrder = symbol->children[1];
                 symbol = symbol->children[0];
             }
-            if (!isName(symbol) || !emit(order, nullptr).equals(bottomOrder == nullptr ? UTF("1") : emit(bottomOrder, nullptr)))
+            if (!isName(symbol) || !sameDerivativeOrder(order, bottomOrder))
                 throw ImportFailure(LaTeXUtils::ImportError::INVALID_SYNTAX, bottom->start, bottom->end);
             NodePtr body = token.equals(UTF("(")) ? group(UTF("("), UTF(")"), false) : group(UTF("["), UTF("]"), false);
             return order->kind == Kind::NUMBER && order->text.equals(UTF("1")) && bottomOrder == nullptr
@@ -2951,6 +2991,30 @@ public:
                     : call(CalculusOperator::DERN_STR, begin, body, order, symbol);
         }
         return combine(op(Operator::DIVIDE_STR, PRODUCT), top, bottom);
+    }
+
+    bool sameDerivativeOrder(const NodePtr& top, const NodePtr& bottom) {
+        if (bottom == nullptr) return top->children.empty() && top->text.equals(UTF("1"));
+        Stack<NodePtr> tops;
+        Stack<NodePtr> bottoms;
+        tops.push(top);
+        bottoms.push(bottom);
+        int visited = 0;
+        while (!tops.isEmpty()) {
+            if ((++visited & 63) == 0 && mXparser::isCurrentCalculationCancelled()) throw failure(ImportError::RESOURCE_LIMIT);
+            NodePtr left = tops.pop(), right = bottoms.pop();
+            if (left == right) continue;
+            if (left->children.size() != right->children.size() || left->binding != right->binding || !left->text.equals(right->text))
+                return false;
+            if (!left->children.empty() && left->kind != right->kind
+                    && !((left->kind == Kind::CALL || left->kind == Kind::USER_CALL)
+                    && (right->kind == Kind::CALL || right->kind == Kind::USER_CALL))) return false;
+            for (std::size_t i = left->children.size(); i > 0; i--) {
+                tops.push(left->children[i - 1]);
+                bottoms.push(right->children[i - 1]);
+            }
+        }
+        return true;
     }
 
     NodePtr derivativeOrder(NodePtr node) {

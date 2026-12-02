@@ -217,6 +217,7 @@
  */
 using org.mariuszgromada.math.mxparser.parsertokens;
 using System;
+using System.Text;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -233,6 +234,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true)]
 	public sealed class NumberTheory {
+		private const int MAX_UNARY_DIGITS = 1_000_000;
 		public static long DEFAULT_TO_FRACTION_INIT_SEARCH_SIZE = 10000;
 		/// <summary>Initial search size 1 ... n for the toFraction method</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.NumberTheory.toFraction(double)"/>
@@ -468,37 +470,95 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
         /// <summary>Sorting array - ascending - quick sort algorithm. Initial ordering swapped according to sort order.</summary>
         /// <remarks><para>Parameter <c>array</c>: Array to be sorted</para><para>Parameter <c>initOrder</c>: Array to be swapped together with sorted array</para><para>Parameter <c>leftIndex</c>: Starting left index.</para><para>Parameter <c>rightIndex</c>: Starting right index.</para></remarks>
 		private static void sortAscWithCancel(double[] array, int[] initOrder, int leftIndex, int rightIndex, int cancelId) {
-			int i = leftIndex;
-			int j = rightIndex;
-			double x = array[(leftIndex + rightIndex) / 2];
-			double w;
-			do {
-
-				while (BinaryRelations.lt(array[i], x) == BooleanAlgebra.TRUE) {
-					i++;
+			int depthLimit = 0;
+			for (int size = rightIndex - leftIndex + 1; size > 1; size >>= 1) depthLimit += 2;
+			int depth = depthLimit;
+			int[] pending = null;
+			int pendingCount = 0;
+			while (true) {
+				if (depth == 0) {
+					heapSortAscWithCancel(array, initOrder, leftIndex, rightIndex, cancelId);
+				} else {
+					int i = leftIndex;
+					int j = rightIndex;
+					double pivot = array[leftIndex + (rightIndex - leftIndex) / 2];
+					do {
+						while (i <= rightIndex && BinaryRelations.lt(array[i], pivot) == BooleanAlgebra.TRUE) {
+							i++;
+							if (mXparser.isCalculationCancelled(cancelId)) return;
+						}
+						while (j >= leftIndex && BinaryRelations.gt(array[j], pivot) == BooleanAlgebra.TRUE) {
+							j--;
+							if (mXparser.isCalculationCancelled(cancelId)) return;
+						}
+						if (i <= j) {
+							swapSortEntries(array, initOrder, i, j);
+							i++;
+							j--;
+						}
+						if (mXparser.isCalculationCancelled(cancelId)) return;
+					} while (i <= j);
 					if (mXparser.isCalculationCancelled(cancelId)) return;
-				}
-				while (BinaryRelations.gt(array[j], x) == BooleanAlgebra.TRUE) {
-					j--;
-					if (mXparser.isCalculationCancelled(cancelId)) return;
-				}
-				if (i <= j) {
-					w = array[i];
-					array[i] = array[j];
-					array[j] = w;
-					if (initOrder != null) {
-						int v = initOrder[i];
-						initOrder[i] = initOrder[j];
-						initOrder[j] = v;
+					depth--;
+					if (leftIndex < j) {
+						if (i < rightIndex) {
+							if (pending == null)
+								pending = new int[3 * depthLimit];
+							pending[pendingCount++] = i;
+							pending[pendingCount++] = rightIndex;
+							pending[pendingCount++] = depth;
+						}
+						rightIndex = j;
+						continue;
 					}
-					i++;
-					j--;
+					if (i < rightIndex) {
+						leftIndex = i;
+						continue;
+					}
 				}
+				if (pendingCount == 0 || mXparser.isCalculationCancelled(cancelId)) return;
+				depth = pending[--pendingCount];
+				rightIndex = pending[--pendingCount];
+				leftIndex = pending[--pendingCount];
+			}
+		}
+
+		private static void heapSortAscWithCancel(double[] array, int[] initOrder, int leftIndex, int rightIndex, int cancelId) {
+			int size = rightIndex - leftIndex + 1;
+			for (int root = size / 2 - 1; root >= 0; root--)
+				if (!siftSortHeapWithCancel(array, initOrder, leftIndex, root, size, cancelId)) return;
+			for (int end = size - 1; end > 0; end--) {
 				if (mXparser.isCalculationCancelled(cancelId)) return;
-			} while (i <= j);
-			if (mXparser.isCalculationCancelled(cancelId)) return;
-			if (leftIndex < j) sortAscWithCancel(array, initOrder, leftIndex, j, cancelId);
-			if (i < rightIndex) sortAscWithCancel(array, initOrder, i, rightIndex, cancelId);
+				swapSortEntries(array, initOrder, leftIndex, leftIndex + end);
+				if (!siftSortHeapWithCancel(array, initOrder, leftIndex, 0, end, cancelId)) return;
+			}
+		}
+
+		private static bool siftSortHeapWithCancel(double[] array, int[] initOrder, int offset, int root, int size, int cancelId) {
+			while (root < size / 2) {
+				if (mXparser.isCalculationCancelled(cancelId)) return false;
+				int child = 2 * root + 1;
+				if (child + 1 < size && BinaryRelations.gt(array[offset + child + 1], array[offset + child]) == BooleanAlgebra.TRUE)
+					child++;
+				if (BinaryRelations.gt(array[offset + child], array[offset + root]) != BooleanAlgebra.TRUE) break;
+				swapSortEntries(array, initOrder, offset + root, offset + child);
+				root = child;
+			}
+			return true;
+		}
+
+#if !NET35
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+#endif
+		private static void swapSortEntries(double[] array, int[] initOrder, int i, int j) {
+			double value = array[i];
+			array[i] = array[j];
+			array[j] = value;
+			if (initOrder != null) {
+				int order = initOrder[i];
+				initOrder[i] = initOrder[j];
+				initOrder[j] = order;
+			}
 		}
 		/// <summary>Array sort - ascending - quick sort algorithm.</summary>
 		/// <param name="array">Array to be sorted</param>
@@ -594,7 +654,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		}
 
 		internal static double getModeWithCancel(double[] array, int cancelId) {
-			return getDistValuesWithCancel(array, true, true, cancelId)[0, 0];
+			double[,] values = getDistValuesWithCancel(array, true, true, cancelId);
+			return values == null || values.GetLength(0) == 0 ? Double.NaN : values[0, 0];
 		}
 
 		private static double[,] getDistValuesWithCancel(double[] array, bool returnOrderByDescFreqAndAscOrigPos,
@@ -611,7 +672,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			const int value = 0;
 			const int count = 1;
 			const int initPosFirst = 2;
-			if (array.Length * 3 >= int.MaxValue) return new double[0, 3];
+			if (array.Length > int.MaxValue / 3) return new double[0, 3];
 			double[,] distVal = new double[array.Length, 3];
 			if (array.Length == 0) return distVal;
 			if (array.Length == 1) {
@@ -823,7 +884,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			}
 			if (numbers.Length == 1) return 1;
-			if (numbers.Length * 3 >= int.MaxValue) return 0;
+			if (numbers.Length > int.MaxValue / 3) return 0;
 			int[] initPos = sortAscWithCancel(numbers, cancelId);
 			return collectDistinctGroups(numbers, initPos, null, cancelId);
 		}
@@ -861,32 +922,21 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static long gcdWithCancel(long a, long b, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			if (a < 0) a = -a;
-			if (b < 0) b = -b;
-			if ((a == 0) && (b != 0)) return b;
-			if ((a != 0) && (b == 0)) return a;
-			if (a == 0) return -1;
-			if (b == 0) return -1;
-			if (a == b) return a;
-			long quotient;
-			while (b != 0) {
-				if (mXparser.isCalculationCancelled(cancelId)) return 0L;
-				if (a > b) {
-					quotient = a / b - 1;
-					if (quotient > 0)
-						a -= b * quotient;
-					else
-						a -= b;
-				}
-				else {
-					quotient = b / a - 1;
-					if (quotient > 0)
-						b -= a * quotient;
-					else
-						b -= a;
+			if (a == 0 && b == 0) return -1;
+			// The negative domain can represent the magnitude of long.MinValue.
+			if (a > 0) a = -a;
+			if (b > 0) b = -b;
+			if (a == 0) a = b;
+			else if (a != b) {
+				while (b != 0) {
+					if (mXparser.isCalculationCancelled(cancelId)) return 0;
+					if (b == -1) return 1;
+					long remainder = a % b;
+					a = b;
+					b = remainder;
 				}
 			}
-			return a;
+			return a == long.MinValue ? long.MinValue : -a;
 		}
 		/// <summary>Greatest common divisor (GCD)</summary>
 		/// <param name="a">the a function parameter</param>
@@ -1073,10 +1123,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static long lcmWithCancel(long a, long b, int cancelId) {
 			if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
-			a = Math.Abs(a);
-			b = Math.Abs(b);
 			if ( (a == 0) || (b == 0) )
 				return 0;
+			// Every nonzero multiple of this magnitude is outside the positive long range.
+			if (a == long.MinValue || b == long.MinValue) return long.MinValue;
+			a = Math.Abs(a);
+			b = Math.Abs(b);
 			return (a / gcdWithCancel(a, b, cancelId)) * b;
 		}
 		/// <summary>Latest common multiply (LCM)</summary>
@@ -1420,21 +1472,22 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			/*
 			 * If prime cache exist
 			 */
-			if (mXparser.primesCache != null)
-				if ( mXparser.primesCache.cacheStatus == PrimesCache.CACHING_FINISHED ) {
+			PrimesCache cache = mXparser.readPrimesCache();
+			if (cache != null)
+				if (cache.cacheStatus == PrimesCache.CACHING_FINISHED) {
 						/*
 						 * If prime cache is ready and number we are querying
 						 * is in cache the cache answer will be returned
 						 */
-						if ( n <= mXparser.primesCache.maxNumInCache )
-							return mXparser.primesCache.isPrime[(int)n] ? 1 : 0;
+						if (n <= cache.maxNumInCache)
+							return cache.isPrime[(int)n] ? 1 : 0;
 						else {
 							/*
 							 * If number is bigger than maximum stored in cache
 							 * the we are querying each prime in cache
 							 * and checking if it is a divisor of n
 							 */
-							long topCache = Math.Min(top, mXparser.primesCache.maxNumInCache);
+							long topCache = Math.Min(top, cache.maxNumInCache);
 							if (work == null && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
 								work = EvaluationContext.numericalWork(allowStandaloneWorkLimit);
 						long nextCachedWorkCheck = 3;
@@ -1445,7 +1498,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 									if (block == 0) return -1;
 								nextCachedWorkCheck += 2L * block;
 								}
-								if (mXparser.primesCache.isPrime[(int) i])
+								if (cache.isPrime[(int)i])
 									if (n % i == 0) return 0;
 								if (mXparser.isCalculationCancelled(cancelId)) return 0;
 							}
@@ -2090,53 +2143,6 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				max = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId);
 			return max;
 		}
-		/// <summary>Return regular expression representing number literal
-		/// string in given numeral system with base between 1 and 36.</summary>
-		/// <param name="numeralSystemBase">Base of numeral system, base between 1 and 36</param>
-		/// <returns>Regular expression string if base between 1 and 36,
-		///                otherwise empty string "" is returned.</returns>
-		private static String getRegExpForNumeralSystem(int numeralSystemBase) {
-			switch (numeralSystemBase) {
-				case 1: return ParserSymbol.BASE1_REG_EXP;
-				case 2: return ParserSymbol.BASE2_REG_EXP;
-				case 3: return ParserSymbol.BASE3_REG_EXP;
-				case 4: return ParserSymbol.BASE4_REG_EXP;
-				case 5: return ParserSymbol.BASE5_REG_EXP;
-				case 6: return ParserSymbol.BASE6_REG_EXP;
-				case 7: return ParserSymbol.BASE7_REG_EXP;
-				case 8: return ParserSymbol.BASE8_REG_EXP;
-				case 9: return ParserSymbol.BASE9_REG_EXP;
-				case 10: return ParserSymbol.BASE10_REG_EXP;
-				case 11: return ParserSymbol.BASE11_REG_EXP;
-				case 12: return ParserSymbol.BASE12_REG_EXP;
-				case 13: return ParserSymbol.BASE13_REG_EXP;
-				case 14: return ParserSymbol.BASE14_REG_EXP;
-				case 15: return ParserSymbol.BASE15_REG_EXP;
-				case 16: return ParserSymbol.BASE16_REG_EXP;
-				case 17: return ParserSymbol.BASE17_REG_EXP;
-				case 18: return ParserSymbol.BASE18_REG_EXP;
-				case 19: return ParserSymbol.BASE19_REG_EXP;
-				case 20: return ParserSymbol.BASE20_REG_EXP;
-				case 21: return ParserSymbol.BASE21_REG_EXP;
-				case 22: return ParserSymbol.BASE22_REG_EXP;
-				case 23: return ParserSymbol.BASE23_REG_EXP;
-				case 24: return ParserSymbol.BASE24_REG_EXP;
-				case 25: return ParserSymbol.BASE25_REG_EXP;
-				case 26: return ParserSymbol.BASE26_REG_EXP;
-				case 27: return ParserSymbol.BASE27_REG_EXP;
-				case 28: return ParserSymbol.BASE28_REG_EXP;
-				case 29: return ParserSymbol.BASE29_REG_EXP;
-				case 30: return ParserSymbol.BASE30_REG_EXP;
-				case 31: return ParserSymbol.BASE31_REG_EXP;
-				case 32: return ParserSymbol.BASE32_REG_EXP;
-				case 33: return ParserSymbol.BASE33_REG_EXP;
-				case 34: return ParserSymbol.BASE34_REG_EXP;
-				case 35: return ParserSymbol.BASE35_REG_EXP;
-				case 36: return ParserSymbol.BASE36_REG_EXP;
-			}
-			/* reg exp that does not match anything */
-			return "\\b\\B";
-		}
 		/// <summary>Digit index based on digit character for numeral systems with
 		/// base between 1 and 36.</summary>
 		/// <param name="digitChar">Digit character (lower or upper case) representing digit in numeral
@@ -2284,10 +2290,37 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		///          system base is returned (base between 1 and 36), otherwise
 		///          -1 is returned.</returns>
 		public static int getNumeralSystemBase(String numberLiteral) {
-			for (int b = 0; b <= 36; b++)
-				if (StringUtils.regexMatch(numberLiteral, getRegExpForNumeralSystem(b)))
-					return b;
-			return -1;
+			if (numberLiteral == null || numberLiteral.Length < 2) return -1;
+			int length = numberLiteral.Length;
+			if (numberLiteral[length - 1] == '\n') length--;
+			if (length < 2) return -1;
+			int pos = 0;
+			char prefix = numberLiteral[pos++];
+			if (prefix == '+' || prefix == '-') prefix = numberLiteral[pos++];
+			int numeralBase;
+			if (prefix == 'b' || prefix == 'B') {
+				numeralBase = 2;
+				char firstDigit = pos < length ? numberLiteral[pos] : '\0';
+				if (firstDigit >= '0' && firstDigit <= '9') {
+					numeralBase = firstDigit - '0';
+					pos++;
+					if (numeralBase == 0) return -1;
+					char secondDigit = pos < length ? numberLiteral[pos] : '\0';
+					if (secondDigit >= '0' && secondDigit <= '9') {
+						numeralBase = 10 * numeralBase + secondDigit - '0';
+						pos++;
+					}
+				}
+			} else if (prefix == 'o' || prefix == 'O') numeralBase = 8;
+			else if (prefix == 'h' || prefix == 'H') numeralBase = 16;
+			else return -1;
+			if (numeralBase > 36 || pos == length || numberLiteral[pos++] != '.') return -1;
+			if (numeralBase != 1 && pos == length) return -1;
+			while (pos < length) {
+				int digit = digitIndex(numberLiteral[pos++]);
+				if (numeralBase == 1 ? digit != 1 : digit < 0 || digit >= numeralBase) return -1;
+			}
+			return numeralBase;
 		}
 		/// <summary>Other base (base between 1 and 36) number literal conversion to decimal number.</summary>
 		/// <param name="numberLiteral">Number literal in given numeral system with base between
@@ -2679,23 +2712,23 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			String signChar = "";
 			if (sign < 0) signChar = "-";
 			if (intPart < numeralSystemBase) return signChar + digitChar((int)intPart);
-			String numberLiteral = "";
-			double quotient = intPart;
-			int reminder;
-			if (numeralSystemBase > 1)
-				while (quotient >= 1.0) {
-					reminder = (int)(quotient % numeralSystemBase);
-					quotient = MathFunctions.floor(quotient / numeralSystemBase);
-					numberLiteral = digitChar(reminder) + numberLiteral;
-					if (mXparser.isCalculationCancelled(cancelId)) return "NaN";
-				}
-			else {
-				char[] repeat = new char[(int)intPart];
-				for (int i = 0; i < (int)intPart; i++)
-					repeat[i] = '1';
-				numberLiteral = new String(repeat);
+			if (numeralSystemBase == 1) {
+				if (intPart > MAX_UNARY_DIGITS) return "NaN";
+				return signChar + new String('1', (int)intPart);
 			}
-			return signChar + numberLiteral;
+			StringBuilder digits = new StringBuilder();
+			double quotient = intPart;
+			while (quotient >= 1.0) {
+				int remainder = (int)(quotient % numeralSystemBase);
+				quotient = MathFunctions.floor(quotient / numeralSystemBase);
+				digits.Append(digitChar(remainder));
+				if (mXparser.isCalculationCancelled(cancelId)) return "NaN";
+			}
+			if (sign < 0) digits.Append('-');
+			char[] numberLiteral = new char[digits.Length];
+			for (int i = 0; i < numberLiteral.Length; i++)
+				numberLiteral[i] = digits[numberLiteral.Length - 1 - i];
+			return new String(numberLiteral);
 		}
 		/// <summary>Decimal number to other numeral system conversion with base
 		/// between 1 and 36.</summary>
@@ -2730,7 +2763,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			}
 			String sign = "";
 			if (decimalNumber < 0) sign = "-";
-			return sign + prefix + convDecimal2OthBase(MathFunctions.abs(decimalNumber), numeralSystemBase);
+			String numberLiteral = convDecimal2OthBase(MathFunctions.abs(decimalNumber), numeralSystemBase);
+			return numberLiteral.Equals("NaN") ? numberLiteral : sign + prefix + numberLiteral;
 		}
 		/// <summary>Number of digits needed to represent given number in base 10 numeral system.</summary>
 		/// <param name="number">The number</param>
@@ -3128,10 +3162,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				factors[0] = 1;
 				return factors;
 			}
-			if (mXparser.primesCache != null)
-				if (mXparser.primesCache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
+			PrimesCache cache = mXparser.readPrimesCache();
+			if (cache != null)
+				if (cache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
 					if (number <= int.MaxValue)
-						if (mXparser.primesCache.primeTest((int)number) == PrimesCache.IS_PRIME) {
+						if (cache.primeTest((int)number) == PrimesCache.IS_PRIME) {
 							factors = new long[1];
 							factors[0] = number;
 							return factors;
@@ -3141,8 +3176,10 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
 					? EvaluationContext.numericalWork() : null;
 			long nextWorkCheck = 2;
+			if (mXparser.isCalculationCancelled(cancelId)) return longZeroArray;
 			for (long i = 2; i <= n / i; i++) {
 				if (work != null && i == nextWorkCheck) {
+					if (mXparser.isCalculationCancelled(cancelId)) return longZeroArray;
 					int block = work.reserveNumericalWorkBlock((int)Math.Min(NUMBER_THEORY_WORK_BLOCK, (long)Math.Sqrt(n) - i + 1));
 					if (block == 0) return longZeroArray;
 					nextWorkCheck += block;
@@ -3206,10 +3243,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				factors[0] = 1.0;
 				return factors;
 			}
-			if (mXparser.primesCache != null)
-				if (mXparser.primesCache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
+			PrimesCache cache = mXparser.readPrimesCache();
+			if (cache != null)
+				if (cache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
 					if (number <= int.MaxValue)
-						if (mXparser.primesCache.primeTest((int)number) == PrimesCache.IS_PRIME) {
+						if (cache.primeTest((int)number) == PrimesCache.IS_PRIME) {
 							factors = new double[1];
 							factors[0] = number;
 							return factors;
@@ -3219,9 +3257,11 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
 					? EvaluationContext.numericalWork() : null;
 			double nextWorkCheck = 2.0;
+			if (mXparser.isCalculationCancelled(cancelId)) return doubleZeroArray;
 			for (double i = 2.0; i <= MathFunctions.floor(n / i); MathFunctions.floor(i++)) {
 				if (i == 9007199254740992.0) return doubleZeroArray;
 				if (work != null && i == nextWorkCheck) {
+					if (mXparser.isCalculationCancelled(cancelId)) return doubleZeroArray;
 					int block = work.reserveNumericalWorkBlock((int)Math.Min(NUMBER_THEORY_WORK_BLOCK, Math.Floor(Math.Sqrt(n)) - i + 1));
 					if (block == 0) return doubleZeroArray;
 					nextWorkCheck += block;

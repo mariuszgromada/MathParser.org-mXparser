@@ -239,7 +239,7 @@ import org.mariuszgromada.math.mxparser.syntaxchecker.TokenMgrError;
 public final class StringModel {
     static final StringResources DEFAULT_ENGLISH_STRING_RESOURCES = new StringResources();
     static final StringResources DEFAULT_STRING_RESOURCES = StringResources.bestMatchingLanguage();
-    static StringResources STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
+    static volatile StringResources STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
     static final boolean LANGUAGE_SPECIFIC_DESCRIPTIONS_SET = StringModel.setLanguageSpecificDescriptions();
     /**
      * Sets a user-specific text resource object.
@@ -253,9 +253,13 @@ public final class StringModel {
      */
     public static void setStringResources(StringResources stringResources) {
         if (stringResources == null) return;
-        if (STRING_RESOURCES != null && STRING_RESOURCES == stringResources) return;
-        STRING_RESOURCES = stringResources;
-        setLanguageSpecificDescriptions();
+        synchronized (mXparser.HELP_LOCK) {
+            if (STRING_RESOURCES == stringResources) return;
+            STRING_RESOURCES = stringResources;
+            setLanguageSpecificDescriptions();
+            ExpressionUtils.makeAllParserKeyWords();
+            mXparser.refreshHelp();
+        }
     }
     /**
      * Sets default string resources.
@@ -263,23 +267,13 @@ public final class StringModel {
      * @see StringResources
      */
     public static void setDefaultStringResources() {
-        if (mXparser.selectBestMatchingLanguage) {
-            if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_STRING_RESOURCES) return;
-            STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
-            setLanguageSpecificDescriptions();
-            return;
-        }
-        if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_ENGLISH_STRING_RESOURCES) return;
-        STRING_RESOURCES = DEFAULT_ENGLISH_STRING_RESOURCES;
-        setLanguageSpecificDescriptions();
+        setStringResources(mXparser.selectBestMatchingLanguage ? DEFAULT_STRING_RESOURCES : DEFAULT_ENGLISH_STRING_RESOURCES);
     }
     /**
      * Forces to use default string resources
      */
     static void forceDefaultStringResources() {
-        if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_STRING_RESOURCES) return;
-        STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
-        setLanguageSpecificDescriptions();
+        setStringResources(DEFAULT_STRING_RESOURCES);
     }
     /**
      * Sets default english string resources.
@@ -287,9 +281,7 @@ public final class StringModel {
      * @see StringResources
      */
     public static void setDefaultEnglishStringResources() {
-        if (STRING_RESOURCES != null && STRING_RESOURCES == DEFAULT_ENGLISH_STRING_RESOURCES) return;
-        STRING_RESOURCES = DEFAULT_ENGLISH_STRING_RESOURCES;
-        setLanguageSpecificDescriptions();
+        setStringResources(DEFAULT_ENGLISH_STRING_RESOURCES);
     }
     /**
      * Gets currently used user-specific text resource object.
@@ -826,8 +818,6 @@ public final class StringModel {
         setLanguageSpecificDescriptionsRandomVariable();
         setLanguageSpecificDescriptionsUnit();
         setLanguageSpecificDescriptionsUserDefinedElements();
-        ExpressionUtils.makeAllParserKeyWords();
-        mXparser.refreshHelp();
         return true;
     }
 

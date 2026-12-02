@@ -229,17 +229,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	using namespace org::mariuszgromada::math::mxparser::wrapper;
 
 	API_VISIBLE void PrimesCache::EratosthenesSieve() {
+		constexpr int MAX_NUM_IN_CACHE = 10 * DEFAULT_MAX_NUM_IN_CACHE;
+		if (maxNumInCache > MAX_NUM_IN_CACHE) return;
 		Long startTime = SystemUtils::currentTimeMillis();
 		try {
 			int size = maxNumInCache + 1;
-			if (size <= 0) {
-				numberOfPrimes = 0;
-				maxNumInCache = 0;
-				initSuccessful = false;
-				Long endTime = SystemUtils::currentTimeMillis();
-				computingTime = static_cast<double>(endTime - startTime) / 1000.0;
-				return;
-			}
 			isPrime = new_Array<bool>(size);
 			numberOfPrimes = 0;
 			/*
@@ -300,14 +294,10 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE PrimesCache::PrimesCache(int maxNumInCache) {
-		if (maxNumInCache > 2)
-			this->maxNumInCache = Math::min(maxNumInCache, Integer::MAX_VALUE - 1);
-		else
-			this->maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
+		this->maxNumInCache = maxNumInCache > 2 ? maxNumInCache : DEFAULT_MAX_NUM_IN_CACHE;
 		initSuccessful = false;
 		cacheStatus = CACHE_EMPTY;
 		computingTime = Double::NaN;
-		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		EratosthenesSieve();
 		if (initSuccessful && countPrimes()) {
 			cacheStatus = CACHING_FINISHED;

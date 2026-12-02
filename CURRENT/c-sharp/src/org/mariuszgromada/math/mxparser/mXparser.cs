@@ -367,12 +367,20 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Console output string  for below methods</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintln(object)"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrint(object)"/>
-		private static volatile StringBuilder CONSOLE_OUTPUT = new StringBuilder();
+		private static readonly Object CONSOLE_LOCK = new Object();
+		private static readonly StringBuilder CONSOLE_OUTPUT = new StringBuilder();
 		private static volatile String CONSOLE_PREFIX = "[mXparser-v." + VERSION + "] ";
 		private static volatile String CONSOLE_OUTPUT_PREFIX = CONSOLE_PREFIX;
 		private static volatile int CONSOLE_ROW_NUMBER = 1;
 		/// <summary>Prime numbers cache</summary>
 		public static PrimesCache primesCache;
+		internal static PrimesCache readPrimesCache() {
+#if NET35
+			return Interlocked.CompareExchange(ref primesCache, null, null);
+#else
+			return Volatile.Read(ref primesCache);
+#endif
+		}
 		public const int PRIMES_CACHE_NOT_INITIALIZED = -1;
 		/// <summary>Threads number settings</summary>
 		private static int THREADS_NUMBER = Environment.ProcessorCount;
@@ -500,9 +508,12 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Indicator whether to select best matching language to OS locale</summary>
 		internal static volatile bool selectBestMatchingLanguage = true;
 		/// <summary>Empty expression for general help purposes.</summary>
-		internal static volatile Expression HELP_EXPRESSION = new Expression();
+		internal static readonly Object HELP_LOCK = new Object();
+		private static Expression HELP_EXPRESSION = new Expression();
 		internal static void refreshHelp() {
-			HELP_EXPRESSION = new Expression();
+			lock (HELP_LOCK) {
+				HELP_EXPRESSION = new Expression();
+			}
 		}
 		/// <summary>Performs a deterministic, single-threaded warm-up of the core mXparser classes
 		/// before concurrent use. Configure global options before starting concurrent calculations.
@@ -564,45 +575,39 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Cache size according to <see cref="org.mariuszgromada.math.mxparser.mathcollection.PrimesCache.DEFAULT_MAX_NUM_IN_CACHE"/></summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.PrimesCache"/>
 		public static void initPrimesCache() {
-			primesCache = new PrimesCache();
+			Interlocked.Exchange(ref primesCache, new PrimesCache());
 		}
 		/// <summary>Returns true in case when primes cache initialization was successful,
 		/// otherwise returns false.</summary>
 		/// <returns>Returns true in case when primes cache initialization was successful,
 		/// otherwise returns false.</returns>
 		public static bool isInitPrimesCacheSuccessful() {
-			if (primesCache == null) return false;
-			lock (primesCache) {
-				return primesCache.isInitSuccessful();
-			}
+			PrimesCache cache = readPrimesCache();
+			return cache != null && cache.isInitSuccessful();
 		}
 		/// <summary>Initialization of prime numbers cache.</summary>
 		/// <param name="mximumNumberInCache">The maximum integer number that
 		///                            will be stored in cache.</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.PrimesCache"/>
 		public static void initPrimesCache(int mximumNumberInCache) {
-			primesCache = new PrimesCache(mximumNumberInCache);
+			Interlocked.Exchange(ref primesCache, new PrimesCache(mximumNumberInCache));
 		}
 		/// <summary>Initialization of prime numbers cache.</summary>
 		/// <param name="primesCache">The primes cache object</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.PrimesCache"/>
 		public static void initPrimesCache(PrimesCache primesCache) {
-			mXparser.primesCache = primesCache;
+			Interlocked.Exchange(ref mXparser.primesCache, primesCache);
 		}
 		/// <summary>Sets <see cref="org.mariuszgromada.math.mxparser.mXparser.primesCache"/> to null</summary>
 		public static void setNoPrimesCache() {
-			primesCache = null;
+			Interlocked.Exchange(ref primesCache, null);
 		}
 		/// <summary>Returns maximum integer number in primes cache</summary>
 		/// <returns>If primes cache was initialized then maximum number in
 		/// primes cache, otherwise <see cref="org.mariuszgromada.math.mxparser.mXparser.PRIMES_CACHE_NOT_INITIALIZED"/></returns>
 		public static int getMaxNumInPrimesCache() {
-			if (primesCache != null) {
-				lock (primesCache) {
-					return primesCache.getMaxNumInCache();
-				}
-			} else
-				return PRIMES_CACHE_NOT_INITIALIZED;
+			PrimesCache cache = readPrimesCache();
+			return cache != null ? cache.getMaxNumInCache() : PRIMES_CACHE_NOT_INITIALIZED;
 		}
 		/// <summary>Gets maximum threads number</summary>
 		/// <returns>Threads number.</returns>
@@ -667,7 +672,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.ProbabilityDistributions"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.ProbabilityDistributions.randomGenerator"/>
 		public static void setRandomGenerator(Random randomGenerator) {
-			if (randomGenerator != null) ProbabilityDistributions.randomGenerator = randomGenerator;
+			if (randomGenerator != null) Interlocked.Exchange(ref ProbabilityDistributions.randomGenerator, randomGenerator);
 		}
 		/// <summary>Sets comparison mode to EXACT.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations"/>
@@ -1110,13 +1115,17 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 		/// <summary>Sets implied multiplication</summary>
 		public static void enableImpliedMultiplicationMode() {
-			impliedMultiplicationMode = true;
-			HELP_EXPRESSION.enableImpliedMultiplicationMode();
+			lock (HELP_LOCK) {
+				impliedMultiplicationMode = true;
+				HELP_EXPRESSION.enableImpliedMultiplicationMode();
+			}
 		}
 		/// <summary>Disables implied multiplication</summary>
 		public static void disableImpliedMultiplicationMode() {
-			impliedMultiplicationMode = false;
-			HELP_EXPRESSION.disableImpliedMultiplicationMode();
+			lock (HELP_LOCK) {
+				impliedMultiplicationMode = false;
+				HELP_EXPRESSION.disableImpliedMultiplicationMode();
+			}
 		}
 		/// <summary>Gets implied multiplication status</summary>
 		/// <returns>true if implied multiplication is enabled,
@@ -1129,16 +1138,20 @@ namespace org.mariuszgromada.math.mxparser {
 		/// are supported and will be recognized as functions or
 		/// operators.</summary>
 		public static void enableUnicodeBuiltinKeyWordsMode() {
-			unicodeKeyWordsEnabled = true;
-			HELP_EXPRESSION.enableUnicodeBuiltinKeyWordsMode();
+			lock (HELP_LOCK) {
+				unicodeKeyWordsEnabled = true;
+				HELP_EXPRESSION.enableUnicodeBuiltinKeyWordsMode();
+			}
 		}
 		/// <summary>Disables unicode built-in parser keywords, this flag
 		/// informs the parser that built-in unicode keywords
 		/// are not supported and will not be recognized as functions or
 		/// operators.</summary>
 		public static void disableUnicodeBuiltinKeyWordsMode() {
-			unicodeKeyWordsEnabled = false;
-			HELP_EXPRESSION.disableUnicodeBuiltinKeyWordsMode();
+			lock (HELP_LOCK) {
+				unicodeKeyWordsEnabled = false;
+				HELP_EXPRESSION.disableUnicodeBuiltinKeyWordsMode();
+			}
 		}
 		/// <summary>Gets unicode built-in parser keywords mode</summary>
 		/// <returns>true if unicode built-in parser keywords is enabled,
@@ -1638,7 +1651,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Prints object.toString to the Console + new line</summary>
 		/// <param name="o">Object to print</param>
 		public static void consolePrintln(Object o) {
-			lock (CONSOLE_OUTPUT) {
+			lock (CONSOLE_LOCK) {
 				initConsoleOutput();
 				Console.WriteLine(o);
 				CONSOLE_ROW_NUMBER++;
@@ -1660,7 +1673,7 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 		/// <summary>Prints new line to the Console, no new line</summary>
 		public static void consolePrintln() {
-			lock (CONSOLE_OUTPUT) {
+			lock (CONSOLE_LOCK) {
 				initConsoleOutput();
 				Console.WriteLine();
 				CONSOLE_ROW_NUMBER++;
@@ -1672,7 +1685,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Prints object.toString to the Console</summary>
 		/// <param name="o">Object to print</param>
 		public static void consolePrint(Object o) {
-			lock (CONSOLE_OUTPUT) {
+			lock (CONSOLE_LOCK) {
 				initConsoleOutput();
 				Console.Write(o);
 				CONSOLE_OUTPUT.Append(o);
@@ -1710,34 +1723,34 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintln()"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.resetConsoleOutput()"/>
 		public static void resetConsoleOutput() {
-			lock (CONSOLE_OUTPUT) {
+			lock (CONSOLE_LOCK) {
 				clearConsoleOutput();
 				CONSOLE_ROW_NUMBER = 1;
 			}
 		}
 		/// <summary>Sets default console prefix.</summary>
 		public static void setDefaultConsolePrefix() {
-			lock (CONSOLE_PREFIX) {
+			lock (CONSOLE_LOCK) {
 				CONSOLE_PREFIX = "[mXparser-v." + VERSION + "] ";
 			}
 		}
 		/// <summary>Sets default console output string prefix.</summary>
 		public static void setDefaultConsoleOutputPrefix() {
-			lock (CONSOLE_OUTPUT_PREFIX) {
+			lock (CONSOLE_LOCK) {
 				CONSOLE_OUTPUT_PREFIX = "[mXparser-v." + VERSION + "] ";
 			}
 		}
 		/// <summary>Sets console prefix.</summary>
 		/// <param name="consolePrefix">String containing console prefix definition.</param>
 		public static void setConsolePrefix(String consolePrefix) {
-			lock (CONSOLE_PREFIX) {
+			lock (CONSOLE_LOCK) {
 				CONSOLE_PREFIX = consolePrefix;
 			}
 		}
 		/// <summary>Sets console output string prefix.</summary>
 		/// <param name="consoleOutputPrefix">String containing console output prefix definition.</param>
 		public static void setConsoleOutputPrefix(String consoleOutputPrefix) {
-			lock (CONSOLE_OUTPUT_PREFIX) {
+			lock (CONSOLE_LOCK) {
 				CONSOLE_OUTPUT_PREFIX = consoleOutputPrefix;
 			}
 		}
@@ -1749,14 +1762,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintln()"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.resetConsoleOutput()"/>
 		public static String getConsoleOutput() {
-			lock (CONSOLE_OUTPUT) {
+			lock (CONSOLE_LOCK) {
 				return CONSOLE_OUTPUT.ToString();
 			}
 		}
 		/// <summary>Returns detailed user help on the syntax of mathematical expressions.</summary>
 		/// <returns>One string value containing all the help.</returns>
 		public static String getHelp() {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelp();
 			}
 		}
@@ -1771,7 +1784,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Only one tag can be used per search.</param>
 		/// <returns>One string value containing all the help.</returns>
 		public static String getHelp(String query) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelp(query);
 			}
 		}
@@ -1783,7 +1796,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// will replace the standard caption with the one specified by the user.</param>
 		/// <returns>One string value containing all the help.</returns>
 		public static String getHelp(bool addHeader, bool addCaption, String caption) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelp(addHeader, addCaption, caption);
 			}
 		}
@@ -1801,14 +1814,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="caption">If a non-standard caption is to be added, any string other than ""</param>
 		/// <returns>One string value containing all the help.</returns>
 		public static String getHelp(String query, bool addHeader, bool addCaption, String caption) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelp(query, addHeader, addCaption, caption);
 			}
 		}
 		/// <summary>Returns (as CSV) detailed user help on the syntax of mathematical expressions.</summary>
 		/// <returns>One string value in CSV format containing all the help.</returns>
 		public static String getHelpAsCsv() {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsCsv();
 			}
 		}
@@ -1823,7 +1836,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Only one tag can be used per search.</param>
 		/// <returns>One string value in CSV format containing all the help.</returns>
 		public static String getHelpAsCsv(String query) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsCsv(query);
 			}
 		}
@@ -1833,7 +1846,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="addHeader">Indicator whether to add a header.</param>
 		/// <returns>One string value in CSV format containing all the help.</returns>
 		public static String getHelpAsCsv(String quote, String delimiter, bool addHeader) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsCsv(quote, delimiter, addHeader);
 			}
 		}
@@ -1851,14 +1864,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="addHeader">Indicator whether to add a header.</param>
 		/// <returns>One string value in CSV format containing all the help.</returns>
 		public static String getHelpAsCsv(String query, String quote, String delimiter, bool addHeader) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsCsv(query, quote, delimiter, addHeader);
 			}
 		}
 		/// <summary>Returns (as HTML table) detailed user help on the syntax of mathematical expressions.</summary>
 		/// <returns>One string value containing all the help. String in HTML table format.</returns>
 		public static String getHelpAsHtmlTable() {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsHtmlTable();
 			}
 		}
@@ -1872,7 +1885,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Only one tag can be used per search.</param>
 		/// <returns>One string value containing all the help. String in HTML table format.</returns>
 		public static String getHelpAsHtmlTable(String query) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsHtmlTable(query);
 			}
 		}
@@ -1884,7 +1897,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="cssClass">If CSS class is to be added, use any string other than "".</param>
 		/// <returns>One string value containing all the help. String in HTML table format.</returns>
 		public static String getHelpAsHtmlTable(bool addHeader, bool addCaption, bool addFigure, String caption, String cssClass) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsHtmlTable(addHeader, addCaption, addFigure, caption, cssClass);
 			}
 		}
@@ -1904,14 +1917,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="cssClass">If CSS class is to be added, use any string other than "".</param>
 		/// <returns>One string value containing all the help. String in HTML table format.</returns>
 		public static String getHelpAsHtmlTable(String query, bool addHeader, bool addCaption, bool addFigure, String caption, String cssClass) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsHtmlTable(query, addHeader, addCaption, addFigure, caption, cssClass);
 			}
 		}
 		/// <summary>Returns (as Markdown table) detailed user help on the syntax of mathematical expressions.</summary>
 		/// <returns>One string value containing all the help. String in Markdown table format.</returns>
 		public static String getHelpAsMarkdownTable() {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsMarkdownTable();
 			}
 		}
@@ -1926,7 +1939,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Only one tag can be used per search.</param>
 		/// <returns>One string value containing all the help. String in Markdown table format.</returns>
 		public static String getHelpAsMarkdownTable(String query) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsMarkdownTable(query);
 			}
 		}
@@ -1936,7 +1949,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="caption">If a non-standard caption is to be added, use any string other than "".</param>
 		/// <returns>One string value containing all the help. String in Markdown table format.</returns>
 		public static String getHelpAsMarkdownTable(bool addHeader, bool addCaption, String caption) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsMarkdownTable(addHeader, addCaption, caption);
 			}
 		}
@@ -1954,14 +1967,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="caption">If a non-standard caption is to be added, use any string other than "".</param>
 		/// <returns>One string value containing all the help. String in Markdown table format.</returns>
 		public static String getHelpAsMarkdownTable(String query, bool addHeader, bool addCaption, String caption) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsMarkdownTable(query, addHeader, addCaption, caption);
 			}
 		}
 		/// <summary>Returns (as Json) detailed user help on the syntax of mathematical expressions.</summary>
 		/// <returns>One string value containing all the help. String in Json format.</returns>
 		public static String getHelpAsJson() {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsJson();
 			}
 		}
@@ -1976,7 +1989,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Only one tag can be used per search.</param>
 		/// <returns>One string value containing all the help. String in Json format.</returns>
 		public static String getHelpAsJson(String query) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsJson(query);
 			}
 		}
@@ -1985,7 +1998,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="caption">If a non-standard caption is to be added, use any string other than "".</param>
 		/// <returns>One string value containing all the help. String in Json format.</returns>
 		public static String getHelpAsJson(bool addCaption, String caption) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsJson(addCaption, caption);
 			}
 		}
@@ -2002,7 +2015,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="caption">If a non-standard caption is to be added, use any string other than "".</param>
 		/// <returns>One string value containing all the help. String in Json format.</returns>
 		public static String getHelpAsJson(String query, bool addCaption, String caption) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getHelpAsJson(query, addCaption, caption);
 			}
 		}
@@ -2027,7 +2040,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.parsertokens.KeyWord.wordTypeId"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.getHelp()"/>
 		public static List<KeyWord> getKeyWords() {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getKeyWords();
 			}
 		}
@@ -2044,7 +2057,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.parsertokens.KeyWord.wordTypeId"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.getHelp(string)"/>
 		public static List<KeyWord> getKeyWords(String query) {
-			lock (HELP_EXPRESSION) {
+			lock (HELP_LOCK) {
 				return HELP_EXPRESSION.getKeyWords(query);
 			}
 		}

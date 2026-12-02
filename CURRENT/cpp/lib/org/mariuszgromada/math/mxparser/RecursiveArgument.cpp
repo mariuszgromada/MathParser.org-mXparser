@@ -239,7 +239,7 @@ namespace org::mariuszgromada::math::mxparser {
 		argumentType = RECURSIVE_ARGUMENT;
 		recursiveCounter = -1;
 		addArguments(n);
-		if (iAmFullyConstructed) addArguments(this);
+		if (iAmFullyConstructed) addArguments(THIS(Argument));
 		else isSelfThisSyncNeeded = true;
 	}
 
@@ -271,6 +271,8 @@ namespace org::mariuszgromada::math::mxparser {
 		iAmFullyConstructed = true;
 	}
 
+	static constexpr int MAX_BASE_CASE_INDEX = 1000000;
+
 	API_VISIBLE void RecursiveArgument::addBaseCase(int index, double value) const {
 		if (index < 0) return;
 		if (baseValues == nullptr) baseValues = new_List<double>();
@@ -279,6 +281,7 @@ namespace org::mariuszgromada::math::mxparser {
 			baseValues->set(index, value);
 			return;
 		}
+		if (index > MAX_BASE_CASE_INDEX) return;
 		/*
 		 * Expand base values array if necessary
 		 */
@@ -293,7 +296,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// Reuse existing slots above the limit without growing the list automatically.
 		int limit = mXparser::MAX_AUTOMATIC_BASE_VALUES.load(std::memory_order_relaxed);
 		int size = baseValues->size();
-		if ((limit > 0 && index >= limit && index >= size) || index >= Integer::MAX_VALUE - 8)
+		if (index >= size && (index > MAX_BASE_CASE_INDEX || (limit > 0 && index >= limit)))
 			return;
 		// A normal cache append is covered by the evaluation entry. Account for wider gaps.
 		if (index - size >= 32) EvaluationContext::current().consumeWork(static_cast<Long>(index) - size + 1);

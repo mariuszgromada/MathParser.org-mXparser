@@ -217,6 +217,7 @@
  */
 using org.mariuszgromada.math.mxparser.parsertokens;
 using System;
+using System.Threading;
 
 namespace org.mariuszgromada.math.mxparser.mathcollection {
 	/// <summary>ProbabilityDistributions - random number generators, PDF - Probability Distribution Functions,
@@ -233,8 +234,30 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true)]
 	public class ProbabilityDistributions {
-		/// <summary>Random number generator</summary>
-		public static Random randomGenerator = new Random();
+		private const int RANDOM_REJECTION_LIMIT = 128;
+		/// <summary>Random number generator for simulation. It is not cryptographic.</summary>
+#if NET6_0_OR_GREATER
+		public static Random randomGenerator = Random.Shared;
+#else
+		public static Random randomGenerator = new SynchronizedRandom();
+
+		private sealed class SynchronizedRandom : Random {
+			private readonly object sync = new object();
+			public override int Next() { lock (sync) return base.Next(); }
+			public override int Next(int maximum) { lock (sync) return base.Next(maximum); }
+			public override int Next(int minimum, int maximum) { lock (sync) return base.Next(minimum, maximum); }
+			public override double NextDouble() { lock (sync) return base.NextDouble(); }
+			public override void NextBytes(byte[] buffer) { lock (sync) base.NextBytes(buffer); }
+		}
+#endif
+
+		internal static Random readRandomGenerator() {
+#if NET35
+			return Interlocked.CompareExchange(ref randomGenerator, null, null);
+#else
+			return Volatile.Read(ref randomGenerator);
+#endif
+		}
 		/// <summary>Random number from Uniform Continuous distribution over interval [a, b).</summary>
 		/// <param name="a">Interval limit - left / lower.</param>
 		/// <param name="b">Interval limit - right / upper.</param>
@@ -246,6 +269,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(b)) return Double.NaN;
 			if (b < a) return Double.NaN;
 			if (a == b) return a;
+			if (rnd == null) return Double.NaN;
 			return a + rnd.NextDouble() * (b - a);
 		}
 		/// <summary>Random number from dUniform Continuous distribution over interval [a, b).</summary>
@@ -254,18 +278,18 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <returns>Double.NaN if a or b is null, or b is lower than a -
 		///                otherwise returns random number.</returns>
 		public static double rndUniformContinuous(double a, double b) {
-			return rndUniformContinuous(a, b, randomGenerator);
+			return rndUniformContinuous(a, b, readRandomGenerator());
 		}
 		/// <summary>Random number from Uniform Continuous distribution over interval [0, 1).</summary>
 		/// <param name="rnd">Random number generator.</param>
 		/// <returns>Random number.</returns>
 		public static double rndUniformContinuous(Random rnd) {
-			return rnd.NextDouble();
+			return rnd == null ? Double.NaN : rnd.NextDouble();
 		}
 		/// <summary>Random number from Uniform Continuous distribution over interval [0, 1).</summary>
 		/// <returns>Random number.</returns>
 		public static double randomUniformContinuous() {
-			return rndUniformContinuous(randomGenerator);
+			return rndUniformContinuous(readRandomGenerator());
 		}
 		/// <summary>PDF - Probability Distribution Function - Uniform Continuous distribution
 		/// over interval [a, b).</summary>
@@ -342,13 +366,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public static double rndInteger(int a, int b, Random rnd) {
 			if (b < a) return Double.NaN;
 			if (a == b) return a;
+			if (rnd == null) return Double.NaN;
 			long n = (long)b - a + 1;
-            if (n <= int.MaxValue) return (long)a + rnd.Next((int)n);
-            int value;
-            do {
-                value = unchecked((int)(((uint)rnd.Next(65536) << 16) | (uint)rnd.Next(65536)));
-            } while (value < a || value > b);
-            return value;
+			if (n <= int.MaxValue) return (long)a + rnd.Next((int)n);
+			for (int attempt = 0; attempt < RANDOM_REJECTION_LIMIT; attempt++) {
+				int value = unchecked((int)(((uint)rnd.Next(65536) << 16) | (uint)rnd.Next(65536)));
+				if (value >= a && value <= b) return value;
+			}
+			return Double.NaN;
 		}
 		/// <summary>Random number from Uniform Discrete distribution.
 		/// over set interval (a, a+1, ..., b-1, b).</summary>
@@ -369,34 +394,33 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <returns>Double.NaN if a or b is null, or b is lower than a -
 		///                otherwise returns random number.</returns>
 		public static double rndInteger(int a, int b) {
-			return rndInteger(a, b, randomGenerator);
+			return rndInteger(a, b, readRandomGenerator());
 		}
 		/// <summary>Random integer.</summary>
 		/// <param name="rnd">Random number generator.</param>
 		/// <returns>Returns random number.</returns>
 		public static int rndInteger(Random rnd) {
-			return rnd.Next(int.MinValue, int.MaxValue);
+			return rnd == null ? -1 : rnd.Next(int.MinValue, int.MaxValue);
 		}
 		/// <summary>Random index from 0 to n-1,</summary>
 		/// <param name="n">Bound.</param>
 		/// <param name="rnd">Random number generator.</param>
-		/// <returns>if n &lt; 0 returns -1, otherwise random index.</returns>
+		/// <returns>if n &lt;= 0 or the generator is unavailable returns -1, otherwise random index.</returns>
 		public static int rndIndex(int n, Random rnd) {
-			if (n < 0) return -1;
+			if (n <= 0 || rnd == null) return -1;
 			return rnd.Next(n);
 		}
 		/// <summary>Random index from 0 to n-1,</summary>
 		/// <param name="n">Bound.</param>
-		/// <returns>if n &lt; 0 returns -1, otherwise random index.</returns>
+		/// <returns>if n &lt;= 0 or the generator is unavailable returns -1, otherwise random index.</returns>
 		public static int rndIndex(int n) {
-			if (n < 0) return -1;
-			return randomGenerator.Next(n);
+			return rndIndex(n, readRandomGenerator());
 		}
 		/// <summary>Random integer.</summary>
 		/// <returns>Double.NaN if a or b is null, or b is lower than a -
 		///                otherwise returns random number.</returns>
 		public static int rndInteger() {
-			return rndInteger(randomGenerator);
+			return rndInteger(readRandomGenerator());
 		}
 		/// <summary>Random number from normal distribution N(mean, stddev).</summary>
 		/// <param name="mean">Mean value.</param>
@@ -445,6 +469,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double b, v2;
 			double r, fac;
 			bool polarTransform;
+			int attempts = 0;
 			do {
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				a = rnd.NextDouble();
@@ -460,7 +485,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					x = v1 * fac;
 					polarTransform = true;
 				}
-			} while (!polarTransform);
+			} while (!polarTransform && ++attempts < RANDOM_REJECTION_LIMIT);
+			if (!polarTransform) return Double.NaN;
 			return mean + (stddev * x);
 		}
 		/// <summary>Random number from normal distribution N(mean, stddev).</summary>
@@ -469,7 +495,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <returns>Double.NaN if mean or stddev is null or stddev is lower than 0 -
 		///                          otherwise random number.</returns>
 		public static double rndNormal(double mean, double stddev) {
-			return rndNormal(mean, stddev, randomGenerator);
+			return rndNormal(mean, stddev, readRandomGenerator());
 		}
 		/// <summary>PDF - Probability Distribution Function - Normal distribution N(mean, stddev).</summary>
 		/// <param name="x">Point to evaluate pdf function.</param>
@@ -672,9 +698,20 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				return 1.0 - cdfStudentTPositiveXWithCancel(-x, v, cancelId);
 		}
 
-		private static Constant pp = new Constant("p", 1);
-		private static Constant vv = new Constant("v", 1);
-		private static Expression qntSolveStud = new Expression("solve( cStud(x, v) - p, x, -100000000000000.0, 100000000000000.0)", pp, vv);
+		private sealed class StudentQuantileSolver {
+			internal readonly Constant probability = new Constant("p", 1);
+			internal readonly Constant degreesOfFreedom = new Constant("v", 1);
+			internal readonly Expression expression;
+
+			internal StudentQuantileSolver() {
+				expression = new Expression("solve( cStud(x, v) - p, x, -100000000000000.0, 100000000000000.0)",
+						probability, degreesOfFreedom);
+				expression.checkSyntax();
+			}
+		}
+
+		[ThreadStatic]
+		private static StudentQuantileSolver studentQuantileSolver;
 		/// <summary>Quantile function (Inverse cumulative distribution function)
 		/// - Student's t-distribution</summary>
 		/// <param name="p">Probability</param>
@@ -757,9 +794,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			}
 
 			if (Double.IsNaN(x)) {
-				pp.setConstantValue(Math.Max(p, 1.0 - p));
-				vv.setConstantValue(v);
-				x = qntSolveStud.calculateWithCancel(cancelId);
+				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				StudentQuantileSolver solver = studentQuantileSolver;
+				if (solver == null) studentQuantileSolver = solver = new StudentQuantileSolver();
+				solver.probability.setConstantValue(Math.Max(p, 1.0 - p));
+				solver.degreesOfFreedom.setConstantValue(v);
+				x = solver.expression.calculateWithCancel(cancelId);
 			}
 
 			return p >= 0.5 ? x : -x;
@@ -798,7 +838,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			if (Double.IsNaN(v)) return Double.NaN;
 			if (v <= 0) return Double.NaN;
-			return qntStudentTWithCancel(randomGenerator.NextDouble(), v, cancelId);
+			return qntStudentTWithCancel(rndUniformContinuous(readRandomGenerator()), v, cancelId);
 		}
 		/*
 		 * Cheng Fu approximation of quantile function of
@@ -1039,7 +1079,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (Double.IsNaN(k)) return Double.NaN;
 			k = Math.Round(k);
 			if (k < 1.0) return Double.NaN;
-			return qntChiSquaredWithCancel(randomGenerator.NextDouble(), k, cancelId);
+			return qntChiSquaredWithCancel(rndUniformContinuous(readRandomGenerator()), k, cancelId);
 		}
 		/// <summary>Probability distribution function - Snedecor's F distribution (F-distribution or F-ratio,
 		/// also known as Fisher–Snedecor distribution)</summary>
@@ -1257,7 +1297,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (d2 < 0.0) return Double.NaN;
 			if (BinaryRelations.isEqualOrAlmost(d1, 0.0)) return Double.NaN;
 			if (BinaryRelations.isEqualOrAlmost(d2, 0.0)) return Double.NaN;
-			return qntSnedecordFWithCancel(randomGenerator.NextDouble(), d1, d2, cancelId);
+			return qntSnedecordFWithCancel(rndUniformContinuous(readRandomGenerator()), d1, d2, cancelId);
 		}
         /// <summary>Returns random variable value, where random variable is represented by the
         /// token id in the RandomVariable class</summary>
@@ -1296,69 +1336,69 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				throw new ArgumentOutOfRangeException("cancelId", "cancelId out of range");
 			switch (randomVariableId) {
 				case RandomVariable.UNIFORM_ID:
-					return ProbabilityDistributions.rndUniformContinuous(ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndUniformContinuous(ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT_ID:
-					return ProbabilityDistributions.rndInteger(ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT1_ID:
-					return ProbabilityDistributions.rndInteger(-10, 10, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-10, 10, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT2_ID:
-					return ProbabilityDistributions.rndInteger(-100, 100, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-100, 100, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT3_ID:
-					return ProbabilityDistributions.rndInteger(-1000, 1000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-1000, 1000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT4_ID:
-					return ProbabilityDistributions.rndInteger(-10000, 10000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-10000, 10000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT5_ID:
-					return ProbabilityDistributions.rndInteger(-100000, 100000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-100000, 100000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT6_ID:
-					return ProbabilityDistributions.rndInteger(-1000000, 1000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-1000000, 1000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT7_ID:
-					return ProbabilityDistributions.rndInteger(-10000000, 10000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-10000000, 10000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT8_ID:
-					return ProbabilityDistributions.rndInteger(-100000000, 100000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-100000000, 100000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.INT9_ID:
-					return ProbabilityDistributions.rndInteger(-1000000000, 1000000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(-1000000000, 1000000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_ID:
-					return ProbabilityDistributions.rndInteger(0, 2147483646, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 2147483646, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_1_ID:
-					return ProbabilityDistributions.rndInteger(0, 10, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 10, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_2_ID:
-					return ProbabilityDistributions.rndInteger(0, 100, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 100, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_3_ID:
-					return ProbabilityDistributions.rndInteger(0, 1000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 1000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_4_ID:
-					return ProbabilityDistributions.rndInteger(0, 10000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 10000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_5_ID:
-					return ProbabilityDistributions.rndInteger(0, 100000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 100000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_6_ID:
-					return ProbabilityDistributions.rndInteger(0, 1000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 1000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_7_ID:
-					return ProbabilityDistributions.rndInteger(0, 10000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 10000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_8_ID:
-					return ProbabilityDistributions.rndInteger(0, 100000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 100000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT0_9_ID:
-					return ProbabilityDistributions.rndInteger(0, 1000000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(0, 1000000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_ID:
-					return ProbabilityDistributions.rndInteger(1, 2147483646, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 2147483646, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_1_ID:
-					return ProbabilityDistributions.rndInteger(1, 10, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 10, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_2_ID:
-					return ProbabilityDistributions.rndInteger(1, 100, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 100, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_3_ID:
-					return ProbabilityDistributions.rndInteger(1, 1000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 1000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_4_ID:
-					return ProbabilityDistributions.rndInteger(1, 10000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 10000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_5_ID:
-					return ProbabilityDistributions.rndInteger(1, 100000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 100000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_6_ID:
-					return ProbabilityDistributions.rndInteger(1, 1000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 1000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_7_ID:
-					return ProbabilityDistributions.rndInteger(1, 10000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 10000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_8_ID:
-					return ProbabilityDistributions.rndInteger(1, 100000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 100000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NAT1_9_ID:
-					return ProbabilityDistributions.rndInteger(1, 1000000000, ProbabilityDistributions.randomGenerator);
+					return ProbabilityDistributions.rndInteger(1, 1000000000, ProbabilityDistributions.readRandomGenerator());
 				case RandomVariable.NOR_ID:
-					return ProbabilityDistributions.rndNormalWithCancel(0.0, 1.0, ProbabilityDistributions.randomGenerator, cancelId);
+					return ProbabilityDistributions.rndNormalWithCancel(0.0, 1.0, ProbabilityDistributions.readRandomGenerator(), cancelId);
 			}
 			return Double.NaN;
 		}

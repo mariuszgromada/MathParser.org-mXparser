@@ -251,7 +251,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE bool Function::contructorStringParamsOk(const StringPtr &functionName, const StringPtr &functionExpressionString) {
 		if (functionName == nullptr || functionExpressionString == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return false;
 		}
 		StringPtr functionNameTrim = StringUtils::trim(functionName);
@@ -271,7 +271,7 @@ namespace org::mariuszgromada::math::mxparser {
 			return;
 
 		if (paramsPrimitiveElement == nullptr || paramsString == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 			return;
 		}
 
@@ -293,11 +293,11 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Function::executeContructorConstPEnonTemplatePart(const StringPtr &functionDefinitionString, const ListPtr<PrimitiveElementPtr>& paramsPrimitiveElement) {
 		if (functionDefinitionString == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (paramsPrimitiveElement == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 			return;
 		}
 		StringPtr functionDefinitionStringTrim = StringUtils::trim(functionDefinitionString);
@@ -338,7 +338,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Function::executeContructorConstPPL(const StringPtr &functionName, const StringPtr &functionExpressionString, const ListPtr<StringPtr> &argumentsNames) {
 		if (functionName == nullptr || functionExpressionString == nullptr || argumentsNames == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (!contructorStringParamsOk(functionName, functionExpressionString))
@@ -358,20 +358,20 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr Function::buildErrorMessageInvalidFunctionName(const StringPtr &functionName) {
 		return StringModel::buildErrorMessagePatternDoesNotMatchWithExamples(
-			functionName, StringModel::STRING_RESOURCES->INVALID_FUNCTION_NAME,
+			functionName, StringModel::getStringResources()->INVALID_FUNCTION_NAME,
 			StringInvariant::FUNCTION_NAME_EXAMPLES);
 	}
 
 	API_VISIBLE StringPtr Function::buildErrorMessageInvalidFunctionDefinitionString(const StringPtr &functionDefinitionString) {
 		return StringModel::buildErrorMessagePatternDoesNotMatchWithExamples(
-			functionDefinitionString, StringModel::STRING_RESOURCES->INVALID_FUNCTION_DEFINITION,
+			functionDefinitionString, StringModel::getStringResources()->INVALID_FUNCTION_DEFINITION,
 			StringInvariant::FUNCTION_DEFINITION_EXAMPLES);
 	}
 
 	API_VISIBLE StringPtr Function::buildErrorMessageIncorrectNumberOfFunctionParameters(
 		const StringPtr &functionName, int expectedNumberOfParameters, int providedNumberOfParameters) {
 		return StringModel::buildErrorMessageIncorrectNumberOfParameters(
-			functionName, StringModel::STRING_RESOURCES->INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS,
+			functionName, StringModel::getStringResources()->INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS,
 			expectedNumberOfParameters, providedNumberOfParameters);
 	}
 
@@ -468,7 +468,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Function::registerNoSyntaxErrorInDefinition() {
 		syntaxStatusDefinition = NO_SYNTAX_ERRORS;
-		errorMessageDefinition = StringModel::STRING_RESOURCES->NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION;
+		errorMessageDefinition = StringModel::getStringResources()->NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION;
 		if (!thisAlreadyAdded) {
 			if (iAmFullyConstructed) addFunctions(THIS(Function));
 			else isSelfThisSyncNeeded = true;
@@ -494,11 +494,11 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Function::executeContructorConst(const StringPtr &functionName,
 	                                      const FunctionExtensionPtr &functionExtension) {
 		if (functionName == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (functionExtension == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_EXTENSION_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_EXTENSION_IS_NULL);
 			return;
 		}
 		StringPtr functionNameTrim = StringUtils::trim(functionName);
@@ -525,11 +525,11 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Function::executeContructorConst(const StringPtr &functionName,
 	                                      const FunctionExtensionVariadicPtr &functionExtensionVariadic) {
 		if (functionName == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (functionExtensionVariadic == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_EXTENSION_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_EXTENSION_IS_NULL);
 			return;
 		}
 		StringPtr functionNameTrim = StringUtils::trim(functionName);
@@ -557,7 +557,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Function::executeContructorConst(const FunctionPtr &functionToClone, bool isThreadSafeClone,
 	                                      const CloneCachePtr &cloneCache) {
 		if (functionToClone == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 			return;
 		}
 		functionBodyType = functionToClone->functionBodyType;
@@ -662,7 +662,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Function::setFunctionName(const StringPtr &functionName) {
 		if (functionName == nullptr) {
 			if (!syntaxStatusDefinition)
-				registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+				registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr functionNameTrim = StringUtils::trim(functionName);

@@ -437,6 +437,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		static SpecialValuePtr getSpecialValueAcsc(double x);
 
 	private:
+		static const bool inverseValuesInitialized;
 		static SpecialValuePtr getSpecialValue(double x, const ListPtr<SpecialValuePtr> &valuesList);
 	};
 

@@ -393,37 +393,41 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		template<typename SerializableType>
 		static StdStringPtr serializeToString(const Ptr<SerializableType> &objectToSerialize) {
-			lastOperationWasSuccessful = false;
-			if (!binarySerializationEnabled) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_DISABLED);
+			return serializeToStringInternal(objectToSerialize, true);
+		}
+
+	private:
+		template<typename SerializableType>
+		static StdStringPtr serializeToStringInternal(const Ptr<SerializableType> &objectToSerialize, bool publishSuccess) {
+			if (!isBinarySerializationEnabled()) {
+				logLastOperationMessage(StringModel::getStringResources()->BINARY_SERIALIZATION_DISABLED, false);
 				return nullptr;
 			}
 			if (objectToSerialize == nullptr) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->NULL_OBJECT_PROVIDED);
+				logLastOperationMessage(StringModel::getStringResources()->NULL_OBJECT_PROVIDED, false);
 				return nullptr;
 			}
 			try {
 				StringStreamPtr ss = new_StringStream();
 				cereal::BinaryOutputArchive oarchive(*ss);
 				oarchive(objectToSerialize);
-				logLastOperationMessage(StringModel::STRING_RESOURCES->SERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(objectToSerialize));
-				lastOperationWasSuccessful = true;
 				StdStringPtr result = new_StdString(ss->str());
+				if (publishSuccess)
+					logLastOperationMessage(StringModel::getStringResources()->SERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(objectToSerialize), true);
 				return result;
 			} catch (const cereal::Exception& e) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what());
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
 				return nullptr;
 			} catch (std::exception &e) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what());
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
 				return nullptr;
 			} catch (...) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION);
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION, false);
 				return nullptr;
 			}
-			return nullptr;
 		}
 
-
+	public:
 		/**
 		 * \brief Serialization of an object to byte data.
 		 *
@@ -451,10 +455,16 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		template<typename SerializableType>
 		static VectorPtr<char> serializeToBytes(const Ptr<SerializableType> &objectToSerialize) {
-			lastOperationWasSuccessful = false;
-			StdStringPtr data = serializeToString<SerializableType>(objectToSerialize);
+			StdStringPtr data = serializeToStringInternal(objectToSerialize, false);
 			if (data == nullptr) return nullptr;
-			return std::make_shared<std::vector<char>>(data->begin(), data->end());
+			try {
+				auto result = std::make_shared<std::vector<char>>(data->begin(), data->end());
+				logLastOperationMessage(StringModel::getStringResources()->SERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(objectToSerialize), true);
+				return result;
+			} catch (const std::exception &e) {
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
+				return nullptr;
+			}
 		}
 	    /**
 	     * \brief Serialization of an object to a file.
@@ -484,37 +494,34 @@ namespace org::mariuszgromada::math::mxparser {
 	     */
 		template<typename SerializableType>
 	    static bool serializeToFile(const Ptr<SerializableType> &objectToSerialize, const StdStringPtr &filePath) {
-	        lastOperationWasSuccessful = false;
-	        if (!binarySerializationEnabled) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_DISABLED);
+	        if (!isBinarySerializationEnabled()) {
+	            logLastOperationMessage(StringModel::getStringResources()->BINARY_SERIALIZATION_DISABLED, false);
 	            return false;
 	        }
 	        if (filePath == nullptr) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->NULL_FILE_PATH_PROVIDED);
+	            logLastOperationMessage(StringModel::getStringResources()->NULL_FILE_PATH_PROVIDED, false);
 	            return false;
 	        }
 	        if (filePath->length() == 0) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_ZERO_LENGTH_PROVIDED);
+	            logLastOperationMessage(StringModel::getStringResources()->FILE_PATH_ZERO_LENGTH_PROVIDED, false);
 	            return false;
 	        }
 	        if (objectToSerialize == nullptr) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->NULL_OBJECT_PROVIDED);
+	            logLastOperationMessage(StringModel::getStringResources()->NULL_OBJECT_PROVIDED, false);
 	            return false;
 	        }
 	        try {
-	            StdStringPtr data = serializeToString<SerializableType>(objectToSerialize);
-	            lastOperationWasSuccessful = false;
+	            StdStringPtr data = serializeToStringInternal(objectToSerialize, false);
 	            if (data == nullptr) return false;
 	            std::ofstream outputFile;
 	            outputFile.exceptions(std::ofstream::failbit | std::ofstream::badbit);
 	            outputFile.open(*filePath, std::ios::binary);
 	            outputFile << *data;
 	            outputFile.close();
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->SERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(objectToSerialize) + StringInvariant::COLON_SPACE + *filePath);
-	            lastOperationWasSuccessful = true;
+	            logLastOperationMessage(StringModel::getStringResources()->SERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(objectToSerialize) + StringInvariant::COLON_SPACE + *filePath, true);
 	            return true;
 	        } catch (const std::exception &e) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what());
+	            logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
 	            return false;
 	        }
 	    }
@@ -574,13 +581,18 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		template<typename SerializableType>
 		static Ptr<SerializableType> deserializeFromString(const StdStringPtr &data) {
-			lastOperationWasSuccessful = false;
-			if (!binarySerializationEnabled) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_DISABLED);
+			return deserializeFromStringInternal<SerializableType>(data, nullptr);
+		}
+
+	private:
+		template<typename SerializableType>
+		static Ptr<SerializableType> deserializeFromStringInternal(const StdStringPtr &data, const StdStringPtr &filePath) {
+			if (!isBinarySerializationEnabled()) {
+				logLastOperationMessage(StringModel::getStringResources()->BINARY_SERIALIZATION_DISABLED, false);
 				return nullptr;
 			}
 			if (data == nullptr) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->NULL_DATA_PROVIDED);
+				logLastOperationMessage(StringModel::getStringResources()->NULL_DATA_PROVIDED, false);
 				return nullptr;
 			}
 			try {
@@ -590,8 +602,15 @@ namespace org::mariuszgromada::math::mxparser {
 				Ptr<SerializableType> deserializedObject;
 				try {
 					iarchive(deserializedObject);
-					lastOperationWasSuccessful = true;
-					logLastOperationMessage(StringModel::STRING_RESOURCES->DESERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(deserializedObject));
+					if (deserializedObject == nullptr || !iarchive.validate()) {
+						iarchive.rollback();
+						logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + "Invalid archive", false);
+						return nullptr;
+					}
+					StringPtr message = StringModel::getStringResources()->DESERIALIZATION_PERFORMED
+							+ StringInvariant::SPACE + getSimpleName<SerializableType>(deserializedObject);
+					if (filePath != nullptr) message = message + StringInvariant::COLON_SPACE + *filePath;
+					logLastOperationMessage(message, true);
 					return deserializedObject;
 				} catch (...) {
 					// Roll back only this failed load, while cereal still owns its nodes.
@@ -599,17 +618,18 @@ namespace org::mariuszgromada::math::mxparser {
 					throw;
 				}
 			} catch (const cereal::Exception& e) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what());
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
 				return nullptr;
 			} catch (const std::exception &e) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what());
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
 				return nullptr;
 			} catch (...) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION);
+				logLastOperationMessage(StringModel::getStringResources()->EXCEPTION, false);
 				return nullptr;
 			}
 		}
 
+	public:
 		/**
 		 * \brief Deserializes an object from byte data.
 		 *
@@ -636,13 +656,12 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		template<typename SerializableType>
 		static Ptr<SerializableType> deserializeFromBytes(const VectorPtr<char> &data) {
-			lastOperationWasSuccessful = false;
-			if (!binarySerializationEnabled) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_DISABLED);
+			if (!isBinarySerializationEnabled()) {
+				logLastOperationMessage(StringModel::getStringResources()->BINARY_SERIALIZATION_DISABLED, false);
 				return nullptr;
 			}
 			if (data == nullptr) {
-				logLastOperationMessage(StringModel::STRING_RESOURCES->NULL_DATA_PROVIDED);
+				logLastOperationMessage(StringModel::getStringResources()->NULL_DATA_PROVIDED, false);
 				return nullptr;
 			}
 			StdStringPtr dataAsString = std::make_shared<std::string>(data->begin(), data->end());
@@ -676,26 +695,25 @@ namespace org::mariuszgromada::math::mxparser {
 	     */
 		template<typename SerializableType>
 	    static Ptr<SerializableType> deserializeFromFile(const StdStringPtr &filePath) {
-	        lastOperationWasSuccessful = false;
-	        if (!binarySerializationEnabled) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_DISABLED);
+	        if (!isBinarySerializationEnabled()) {
+	            logLastOperationMessage(StringModel::getStringResources()->BINARY_SERIALIZATION_DISABLED, false);
 	            return nullptr;
 	        }
 	        if (filePath == nullptr) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->NULL_FILE_PATH_PROVIDED);
+	            logLastOperationMessage(StringModel::getStringResources()->NULL_FILE_PATH_PROVIDED, false);
 	            return nullptr;
 	        }
 	        if (filePath->length() == 0) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_ZERO_LENGTH_PROVIDED);
+	            logLastOperationMessage(StringModel::getStringResources()->FILE_PATH_ZERO_LENGTH_PROVIDED, false);
 	            return nullptr;
 	        }
 	        try {
 	            if (!std::filesystem::exists(*filePath)) {
-	                logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_NOT_EXISTS + StringInvariant::SPACE + *filePath);
+	                logLastOperationMessage(StringModel::getStringResources()->FILE_PATH_NOT_EXISTS + StringInvariant::SPACE + *filePath, false);
 	                return nullptr;
 	            }
 	            if (!std::filesystem::is_regular_file(*filePath)) {
-	                logLastOperationMessage(StringModel::STRING_RESOURCES->FILE_PATH_IS_NOT_A_FILE + StringInvariant::SPACE + *filePath);
+	                logLastOperationMessage(StringModel::getStringResources()->FILE_PATH_IS_NOT_A_FILE + StringInvariant::SPACE + *filePath, false);
 	                return nullptr;
 	            }
 	            std::ifstream inputFile;
@@ -705,23 +723,16 @@ namespace org::mariuszgromada::math::mxparser {
 	            const std::streamoff fileSize = inputFile.tellg();
 	            if (fileSize <= 0 || fileSize > std::numeric_limits<std::streamsize>::max()
 	                || static_cast<std::uintmax_t>(fileSize) > std::string().max_size()) {
-	                logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + "Invalid archive file size");
+	                logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + "Invalid archive file size", false);
 	                return nullptr;
 	            }
 	            inputFile.seekg(0, std::ios::beg);
 	            StdStringPtr buffer = new_StdString(std::string(static_cast<size_t>(fileSize), '\0'));
 	            inputFile.read(buffer->data(), static_cast<std::streamsize>(fileSize));
 	            inputFile.close();
-	            Ptr<SerializableType> deserializedObject = deserializeFromString<SerializableType>(buffer);
-	            if (deserializedObject == nullptr) {
-	                lastOperationWasSuccessful = false;
-	                return nullptr;
-	            }
-	            lastOperationWasSuccessful = true;
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->DESERIALIZATION_PERFORMED + StringInvariant::SPACE + getSimpleName<SerializableType>(deserializedObject) + StringInvariant::COLON_SPACE + *filePath);
-	            return deserializedObject;
+	            return deserializeFromStringInternal<SerializableType>(buffer, filePath);
 	        } catch (const std::exception &e) {
-	            logLastOperationMessage(StringModel::STRING_RESOURCES->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what());
+	            logLastOperationMessage(StringModel::getStringResources()->EXCEPTION + StringInvariant::COLON_SPACE + getSimpleName(e) + StringInvariant::COLON_SPACE + e.what(), false);
 	            return nullptr;
 	        }
 	    }
@@ -768,7 +779,10 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		static void setBinarySerializationEnabled(bool enabled);
 		static void logLastOperationMessage(const StringPtr &message);
+		static void logLastOperationMessage(const StringPtr &message, bool successful);
+		static bool validateLoadedNode(const PrimitiveElementPtr &node);
 
 		// ***********************************************************
 

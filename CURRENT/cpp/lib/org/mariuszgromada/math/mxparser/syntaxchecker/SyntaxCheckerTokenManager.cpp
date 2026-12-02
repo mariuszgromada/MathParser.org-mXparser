@@ -2712,13 +2712,13 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 			JJString message;
 #ifdef WIDE_CHAR
 	  message += L"Error: Ignoring invalid lexical state : ";
-	  message += lexState; message += L". State unchanged.";
+	  message += std::to_wstring(lexState); message += L". State unchanged.";
 #else
 			message += "Error: Ignoring invalid lexical state : ";
-			message += lexState;
+			message += std::to_string(lexState);
 			message += ". State unchanged.";
 #endif
-			throw new TokenMgrError(message, INVALID_LEXICAL_STATE);
+			throw TokenMgrError(message, INVALID_LEXICAL_STATE);
 		} else
 			curLexState = lexState;
 	}

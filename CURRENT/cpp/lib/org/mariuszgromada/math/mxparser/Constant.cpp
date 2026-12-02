@@ -243,19 +243,19 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr Constant::buildErrorMessageInvalidConstantName(const StringPtr &constantName) {
 		return StringModel::buildErrorMessagePatternDoesNotMatchWithExamples(
-			constantName, StringModel::STRING_RESOURCES->INVALID_CONSTANT_NAME,
+			constantName, StringModel::getStringResources()->INVALID_CONSTANT_NAME,
 			StringInvariant::CONSTANT_NAME_EXAMPLES);
 	}
 
 	API_VISIBLE StringPtr Constant::buildErrorMessageInvalidConstantDefinitionString(const StringPtr &constantDefinitionString) {
 		return StringModel::buildErrorMessagePatternDoesNotMatchWithExamples(
-			constantDefinitionString, StringModel::STRING_RESOURCES->INVALID_CONSTANT_DEFINITION,
+			constantDefinitionString, StringModel::getStringResources()->INVALID_CONSTANT_DEFINITION,
 			StringInvariant::CONSTANT_DEFINITION_EXAMPLES);
 	}
 
 	API_VISIBLE void Constant::registerNoSyntaxErrorInDefinition() {
 		syntaxStatus = NO_SYNTAX_ERRORS;
-		this->errorMessage = StringModel::STRING_RESOURCES->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION;
+		this->errorMessage = StringModel::getStringResources()->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION;
 	}
 
 	API_VISIBLE void Constant::registerSyntaxErrorInDefinition(const StringPtr &errorMessage) {
@@ -266,11 +266,11 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Constant::executeContructorConstPEnonTemplatePart(const StringPtr &constantDefinitionString, const ListPtr<PrimitiveElementPtr>& paramsPrimitiveElement) {
 		relatedExpressionsList = new_List<std::weak_ptr<Expression>>();
 		if (constantDefinitionString == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (paramsPrimitiveElement == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 			return;
 		}
 		StringPtr constantDefinitionStringTrim = StringUtils::trim(constantDefinitionString);;
@@ -297,7 +297,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Constant::executeContructorConst(const StringPtr &constantName, double constantValue) {
 		relatedExpressionsList = new_List<std::weak_ptr<Expression>>();
 		if (constantName == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr constantNameTrim = StringUtils::trim(constantName);
@@ -321,7 +321,7 @@ namespace org::mariuszgromada::math::mxparser {
 	                                      const StringPtr &description) {
 		relatedExpressionsList = new_List<std::weak_ptr<Expression>>();
 		if (constantName == nullptr || description == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr constantNameTrim = StringUtils::trim(constantName);
@@ -340,7 +340,7 @@ namespace org::mariuszgromada::math::mxparser {
 	 */
 	API_VISIBLE Constant::Constant(const ConstantPtr &constantToClone) : PrimitiveElement(Constant::TYPE_ID) {
 		if (constantToClone == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 		} else {
 			constantName = constantToClone->constantName;
 			constantValue = constantToClone->constantValue;
@@ -359,7 +359,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Constant::setConstantName(const StringPtr &constantName) {
 		if (constantName == nullptr) {
 			if (!syntaxStatus)
-				registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+				registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr constantNameTrim = StringUtils::trim(constantName);

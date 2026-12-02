@@ -257,6 +257,10 @@ namespace org.mariuszgromada.math.mxparser {
 	public class Expression : PrimitiveElement {
 		[OnDeserialized]
 		private void onDeserialized(StreamingContext context) {
+#if NET7_0_OR_GREATER
+			if (argumentsList == null || functionsList == null || constantsList == null || relatedExpressionsList == null)
+				SerializationUtils.rejectRestoredParserState();
+#endif
 			// The cached options version belongs to the process that validated the expression.
 			optionsChangesetNumber = -1;
 			markAsNotFullyCompiled();
@@ -738,11 +742,6 @@ namespace org.mariuszgromada.math.mxparser {
 			errorMessageCalculate = expressionToClone.errorMessageCalculate;
 			errorMessageBeforeCalculation = expressionToClone.errorMessageBeforeCalculation;
 			errorMessageAfterCalculation = expressionToClone.errorMessageAfterCalculation;
-			hasCalculationState = expressionToClone.hasCalculationState;
-			calculationStateContext = expressionToClone.calculationStateContext;
-			calculationStateOperation = expressionToClone.calculationStateOperation;
-			recursionCallPending = expressionToClone.recursionCallPending;
-			recursionCallsCounter = expressionToClone.recursionCallsCounter;
 			parserKeyWordsOnly = expressionToClone.parserKeyWordsOnly;
 			unicodeKeyWordsEnabled = expressionToClone.unicodeKeyWordsEnabled;
 			attemptToFixExpStrEnabled = expressionToClone.attemptToFixExpStrEnabled;
@@ -750,11 +749,11 @@ namespace org.mariuszgromada.math.mxparser {
 			forwardErrorMessage = expressionToClone.forwardErrorMessage;
 			optionsChangesetNumber = expressionToClone.optionsChangesetNumber;
 			tokensFromParent = expressionToClone.tokensFromParent;
-			keyWordsList = expressionToClone.keyWordsList;
-			UDFVariadicParamsAtRunTime = expressionToClone.UDFVariadicParamsAtRunTime;
-			neverParseForImpliedMultiplication = expressionToClone.neverParseForImpliedMultiplication;
 
 			if (isThreadSafeClone) {
+				// The next tokenization builds fresh keyword and implied-multiplication lookups.
+				if (expressionToClone.UDFVariadicParamsAtRunTime != null)
+					UDFVariadicParamsAtRunTime = new List<Double>(expressionToClone.UDFVariadicParamsAtRunTime);
 				internalClone = expressionToClone.internalClone;
 				relatedExpressionsList = new List<Expression>();
 				argumentsList = ExpressionUtils.cloneForThreadSafeArgumenstList(this, expressionToClone.argumentsList, cloneCache);
@@ -763,6 +762,14 @@ namespace org.mariuszgromada.math.mxparser {
 				return;
 			}
 
+			hasCalculationState = expressionToClone.hasCalculationState;
+			calculationStateContext = expressionToClone.calculationStateContext;
+			calculationStateOperation = expressionToClone.calculationStateOperation;
+			recursionCallPending = expressionToClone.recursionCallPending;
+			recursionCallsCounter = expressionToClone.recursionCallsCounter;
+			keyWordsList = expressionToClone.keyWordsList;
+			UDFVariadicParamsAtRunTime = expressionToClone.UDFVariadicParamsAtRunTime;
+			neverParseForImpliedMultiplication = expressionToClone.neverParseForImpliedMultiplication;
 			internalClone = true;
 			argumentsList = expressionToClone.argumentsList;
 			functionsList = expressionToClone.functionsList;
@@ -2914,21 +2921,21 @@ namespace org.mariuszgromada.math.mxparser {
 		private void RND_VAR_UNIFORM_CONT(int pos) {
 			double a = getTokenValue(pos + 1);
 			double b = getTokenValue(pos + 2);
-			f2SetDecreaseRemove(pos, ProbabilityDistributions.rndUniformContinuous(a, b, ProbabilityDistributions.randomGenerator));
+			f2SetDecreaseRemove(pos, ProbabilityDistributions.rndUniformContinuous(a, b, ProbabilityDistributions.readRandomGenerator()));
 		}
 		/// <summary>Random number - Uniform Discrete distribution</summary>
 		/// <param name="pos">the token position</param>
 		private void RND_VAR_UNIFORM_DISCR(int pos) {
 			double a = getTokenValue(pos + 1);
 			double b = getTokenValue(pos + 2);
-			f2SetDecreaseRemove(pos, ProbabilityDistributions.rndInteger(a, b, ProbabilityDistributions.randomGenerator));
+			f2SetDecreaseRemove(pos, ProbabilityDistributions.rndInteger(a, b, ProbabilityDistributions.readRandomGenerator()));
 		}
 		/// <summary>Random number - Normal distribution</summary>
 		/// <param name="pos">the token position</param>
 		private void RND_NORMAL(int pos) {
 			double mean = getTokenValue(pos + 1);
 			double stddev = getTokenValue(pos + 2);
-			f2SetDecreaseRemove(pos, ProbabilityDistributions.rndNormalWithCancel(mean, stddev, ProbabilityDistributions.randomGenerator, activeCancelId));
+			f2SetDecreaseRemove(pos, ProbabilityDistributions.rndNormalWithCancel(mean, stddev, ProbabilityDistributions.readRandomGenerator(), activeCancelId));
 		}
 		/// <summary>Random number - Snedecor's F distribution (F-distribution or F-ratio, also known as Fisher–Snedecor distribution)</summary>
 		/// <param name="pos">the token position</param>
@@ -3874,7 +3881,7 @@ namespace org.mariuszgromada.math.mxparser {
 		private void RND_LIST(int pos) {
 			List<Double> numbers = getNumbers(pos);
 			int n = numbers.Count;
-			int i = ProbabilityDistributions.rndIndex(n, ProbabilityDistributions.randomGenerator);
+			int i = ProbabilityDistributions.rndIndex(n, ProbabilityDistributions.readRandomGenerator());
 			variadicSetDecreaseRemove(pos, numbers[i], numbers.Count);
 		}
 		/// <summary>Coalesce</summary>
@@ -4340,7 +4347,7 @@ namespace org.mariuszgromada.math.mxparser {
 				int maxLength = mXparser.ERROR_MESSAGE_MAXIMUM_LENGTH;
 				if (maxLength > 0 && errorMessage.Length >= maxLength)
 					return SYNTAX_ERROR;
-				if (!impliedMultiplicationMode && StringUtils.regexMatch(token.tokenStr, ParserSymbol.NUMBER_NAME_IMPL_MULTI_REG_EXP))
+				if (!impliedMultiplicationMode && possiblyMissingMultiplication(token.tokenStr))
 					errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR, tokenInfo.message());
 				else
 					errorMessage = StringModel.addErrorMassageTokenString(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.INVALID_TOKEN, tokenInfo.message());
@@ -4350,6 +4357,37 @@ namespace org.mariuszgromada.math.mxparser {
 
 			return NO_SYNTAX_ERRORS;
 		}
+		private static bool possiblyMissingMultiplication(String text) {
+			// Keep the full diagnostic grammar for short identifiers. Long invalid tokens never enter its backtracking matcher.
+			if (text.Length <= 16) return StringUtils.regexMatch(text, ParserSymbol.NUMBER_NAME_IMPL_MULTI_REG_EXP);
+			bool foundName = false;
+			bool foundNumber = false;
+			for (int pos = 0; pos < text.Length;) {
+				char first = text[pos];
+				int end = -1;
+				if (first == 'b' || first == 'B' || first == 'o' || first == 'O' || first == 'h' || first == 'H')
+					end = findOtherNumberBaseEnd(text, pos);
+				if (end < 0 && (StringUtils.is0To9Digit(first) || first == '.' || first == '+' || first == '-'))
+					end = Math.Max(findDecimalLiteralEnd(text, pos, false), findFractionLiteralEnd(text, pos)) + 1;
+				if (end > pos) {
+					foundNumber = true;
+				} else if (first == '[') {
+					int nameEnd = StringUtils.parserNameEnd(text, pos + 1, text.Length);
+					if (nameEnd < 0 || nameEnd == text.Length || text[nameEnd] != ']') return false;
+					end = nameEnd + 1;
+					foundName = true;
+				} else {
+					end = StringUtils.parserNameEnd(text, pos, text.Length);
+					if (end < 0) return false;
+					for (int i = pos + 1; i < end; i++)
+						if (StringUtils.is0To9Digit(text[i])) foundNumber = true;
+					foundName = true;
+				}
+				pos = end;
+			}
+			return foundName && foundNumber;
+		}
+
 		private int checkPartialSyntaxUserDefinedFunction(String recursionInfoLevel, int tokenIndex, Token token, SyntaxTokenInfo tokenInfo, SyntaxParameterCounts counts, int dependencyDepth,
 				mXparser.BuiltinTokensConfig builtinTokens, int maxSyntaxNestingDepth, int maxSyntaxDependencyDepth) {
 			if (token.tokenTypeId != Function.TYPE_ID)
@@ -4656,7 +4694,14 @@ namespace org.mariuszgromada.math.mxparser {
 				try {
 					validation.check(expressionStringCleaned);
 					if (isFullyCompiled) markAsNotFullyCompiled();
-					tokenizeExpressionString(builtinTokens);
+					if (!tokenizeExpressionString(builtinTokens)) {
+						StringResources resources = StringModel.STRING_RESOURCES;
+						String reason = mXparser.isCalculationCancelled(activeCancelId)
+								? resources.CANCEL_REQUEST_FINISHING : resources.EVALUATION_WORK_LIMIT_EXCEEDED;
+						errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, reason);
+						registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+						return SYNTAX_CHECK_ERROR;
+					}
 
 					syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
 					syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
@@ -5256,7 +5301,7 @@ namespace org.mariuszgromada.math.mxparser {
 					if (argumentStep >= firstArithmetic || operand.tokenId < 0 || operand.tokenId >= argumentsList.Count)
 						return false;
 					CompiledElement entry = plan[argumentStep++];
-					if (entry.toCall != CompiledElement.ToCall.FREE_ARGUMENT || entry.position1 != position)
+					if (entry == null || entry.toCall != CompiledElement.ToCall.FREE_ARGUMENT || entry.position1 != position)
 						return false;
 					Argument argument = argumentsList[operand.tokenId];
 					if (argument.GetType() != typeof(Argument) || argument.argumentType != Argument.FREE_ARGUMENT
@@ -5269,7 +5314,7 @@ namespace org.mariuszgromada.math.mxparser {
 					Token operation = tokensList[position + 1];
 					if (operation.tokenTypeId != Operator.TYPE_ID) return false;
 					CompiledElement entry = plan[firstArithmetic + position / 2];
-					if (entry.position1 != 1) return false;
+					if (entry == null || entry.position1 != 1) return false;
 					if (operation.tokenId == Operator.PLUS_ID) {
 						if (entry.toCall != CompiledElement.ToCall.PLUS) return false;
 					} else if (operation.tokenId != Operator.MINUS_ID || entry.toCall != CompiledElement.ToCall.MINUS)
@@ -5315,8 +5360,16 @@ namespace org.mariuszgromada.math.mxparser {
 			return -1;
 		}
 
+		private int rejectCompiledSequence() {
+			markAsNotFullyCompiled();
+			registerErrorWhileCalculate(StringModel.STRING_RESOURCES.FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN);
+			return -1;
+		}
+
 		private int applySequenceFromCompilation(CalcStepsRegister calcStepsRegister, String stepDescription,
 		                                         EvaluationContext context) {
+			if (initialCompilationDetails == null || initialCompilationDetails.compiledElements == null)
+				return rejectCompiledSequence();
 			List<CompiledElement> plan = initialCompilationDetails.compiledElements;
 			context.consumeWork(plan.Count);
 			if (tokensList.Count >= 64 && calcStepsRegister == null && !verboseMode && !internalClone
@@ -5333,6 +5386,13 @@ namespace org.mariuszgromada.math.mxparser {
 					registerErrorWhileCalculate(StringModel.STRING_RESOURCES.CANCEL_REQUEST_FINISHING);
 					return -1;
 				}
+				if (compiledElement == null) return rejectCompiledSequence();
+				int pos = compiledElement.position1;
+				int tokenCount = tokensList.Count;
+				if (pos < 0 || pos >= tokenCount) return rejectCompiledSequence();
+				if (compiledElement.toCall == CompiledElement.ToCall.PARENTHESES
+						&& (compiledElement.position2 <= pos || compiledElement.position2 >= tokenCount))
+					return rejectCompiledSequence();
 
 				if (storeStepsInRegister && calcStepsRegister != null) {
 					stepsRegisteredCounter++;
@@ -5340,7 +5400,6 @@ namespace org.mariuszgromada.math.mxparser {
 				}
 
 				storeStepsInRegister = true;
-				int pos = compiledElement.position1;
 
 				if (verboseMode) {
 					printSystemInfo(StringModel.STRING_RESOURCES.PARSING + StringInvariant.SPACE + StringUtils.surroundBracketsAddSpace(pos + StringInvariant.COMMA_SPACE + pos), WITH_EXP_STR);
@@ -5416,6 +5475,7 @@ namespace org.mariuszgromada.math.mxparser {
 						PARENTHESES(compiledElement.position1, compiledElement.position2);
 						storeStepsInRegister = false;
 						break;
+					default: return rejectCompiledSequence();
 				}
 
 				if (verboseMode) {
@@ -5424,7 +5484,7 @@ namespace org.mariuszgromada.math.mxparser {
 				}
 
 			}
-			return stepsRegisteredCounter;
+			return tokensList.Count == 1 ? stepsRegisteredCounter : rejectCompiledSequence();
 		}
 		private double calculateInternal(CalcStepsRegister calcStepsRegister, bool argumentDefinition,
 		                                 EvaluationContext context) {
@@ -6096,6 +6156,22 @@ namespace org.mariuszgromada.math.mxparser {
 			}
 			return false;
 		}
+		private static int findOtherNumberBaseEnd(String text, int start) {
+			int length = text.Length;
+			int pos = start + 1;
+			while (pos < length && pos - start <= 3 && text[pos] != '.') pos++;
+			if (pos == length || pos - start > 3) return -1;
+			int numeralBase = ExpressionUtils.getNumeralSystemBaseFromBaseInd(text.Substring(start, pos - start).ToLowerInvariant());
+			if (numeralBase == 0) return -1;
+			int digitsStart = ++pos;
+			while (pos < length) {
+				int digit = NumberTheory.digitIndex(text[pos]);
+				if (numeralBase == 1 ? digit != 1 : digit < 0 || digit >= numeralBase) break;
+				pos++;
+			}
+			return pos > digitsStart || numeralBase == 1 ? pos : -1;
+		}
+
 		/// <summary>Adds fraction token to the tokens list</summary>
 		/// <param name="token">The token</param>
 		private void addFractionToken(Token token) {
@@ -6107,9 +6183,9 @@ namespace org.mariuszgromada.math.mxparser {
 				String wholeStr = token.tokenStr.Substring(0, underscore1stPos);
 				String numeratorStr = token.tokenStr.Substring(underscore1stPos + 1, underscore2ndPos - underscore1stPos - 1);
 				String denominatorStr = token.tokenStr.Substring(underscore2ndPos + 1);
-				double whole = Double.Parse(wholeStr, NumberStyles.Float, CultureInfo.InvariantCulture);
-				double numerator = Double.Parse(numeratorStr, NumberStyles.Float, CultureInfo.InvariantCulture);
-				double denominator = Double.Parse(denominatorStr, NumberStyles.Float, CultureInfo.InvariantCulture);
+				double whole = StringUtils.parseDecimalLiteral(wholeStr);
+				double numerator = StringUtils.parseDecimalLiteral(numeratorStr);
+				double denominator = StringUtils.parseDecimalLiteral(denominatorStr);
 				if (denominator == 0)
 					fractionValue = Double.NaN;
 				else {
@@ -6119,8 +6195,8 @@ namespace org.mariuszgromada.math.mxparser {
 			else {
 				String numeratorStr = token.tokenStr.Substring(0, underscore1stPos);
 				String denominatorStr = token.tokenStr.Substring(underscore1stPos + 1);
-				double numerator = Double.Parse(numeratorStr, NumberStyles.Float, CultureInfo.InvariantCulture);
-				double denominator = Double.Parse(denominatorStr, NumberStyles.Float, CultureInfo.InvariantCulture);
+				double numerator = StringUtils.parseDecimalLiteral(numeratorStr);
+				double denominator = StringUtils.parseDecimalLiteral(denominatorStr);
 				if (denominator == 0)
 					fractionValue = Double.NaN;
 				else {
@@ -6314,14 +6390,14 @@ namespace org.mariuszgromada.math.mxparser {
 		/// via string matching</summary>
 		/// <param name="tokenStr">Token string</param>
 		/// <returns>known keyword if match found, otherwise not matched keyword</returns>
-		private KeyWord tryFindKnownKeyword(String tokenStr, int[] asciiCandidates) {
-			if (asciiCandidates != null && tokenStr.Length != 0 && tokenStr[0] < ASCII_KEYWORD_BUCKETS) {
-				int kwId = asciiCandidates[tokenStr[0]] - 1;
+		private KeyWord tryFindKnownKeyword(String tokenStr, TokenizationKeywordIndex keywordIndex) {
+			if (keywordIndex != null && tokenStr.Length != 0) {
+				int kwId = keywordIndex.first(tokenStr[0]);
 				while (kwId >= 0) {
 					KeyWord kw = keyWordsList[kwId];
 					if (kw.wordString.Equals(tokenStr))
 						return kw;
-					kwId = asciiCandidates[ASCII_KEYWORD_BUCKETS + kwId] - 1;
+					kwId = keywordIndex.next(kwId);
 				}
 			} else {
 				foreach (KeyWord kw in keyWordsList) {
@@ -6352,7 +6428,7 @@ namespace org.mariuszgromada.math.mxparser {
 			switch (tokenPart.type) {
 				case TokenPart.INTEGER:
 				case TokenPart.DECIMAL:
-					token.tokenValue = Double.Parse(token.tokenStr, NumberStyles.Float, CultureInfo.InvariantCulture);
+					token.tokenValue = StringUtils.parseDecimalLiteral(token.tokenStr);
 					token.tokenTypeId = ParserSymbol.NUMBER_TYPE_ID;
 					token.tokenId = ParserSymbol.NUMBER_ID;
 					initialTokensAdd(token);
@@ -6376,9 +6452,16 @@ namespace org.mariuszgromada.math.mxparser {
 		/// continuous string, e.g. no brackets</summary>
 		/// <returns>returns true in case there was a reason to parse, otherwise returns false</returns>
 		/// <remarks><para>Parameter <c>token</c>: The token</para></remarks>
-		private bool checkNumberNameManyImpliedMultiplication(Token token, bool parenthesisIsOnTheRight, int[] asciiCandidates) {
+		private bool checkNumberNameManyImpliedMultiplication(Token token, bool parenthesisIsOnTheRight, TokenizationKeywordIndex keywordIndex) {
 			int tokenStrLength = token.tokenStr.Length;
 			if (tokenStrLength < 2) return false;
+			int longestName = tokenStrLength;
+			if (tokenStrLength >= 32) {
+				longestName = keywordLength(keyWordsList[0]);
+				foreach (String name in neverParseForImpliedMultiplication) longestName = Math.Max(longestName, name.Length);
+			}
+			if (tokenStrLength >= 256 && !EvaluationContext.numericalWork()
+					.tryConsumeNumericalWork((long)tokenStrLength * Math.Min(tokenStrLength, longestName))) return false;
 			char c;
 			bool canStartDecimal, decimalFound;
 			bool canStartOtherNumberBase, otherNumberBaseFound;
@@ -6390,10 +6473,15 @@ namespace org.mariuszgromada.math.mxparser {
 			int lPos = 0;
 			int rPos;
 			int lastConsumedPos = -1;
+			long nextCancelCheck = 256;
 			List<TokenPart> tokenParts = new List<TokenPart>();
 			TokenPart tokenPart = null;
 
 			do {
+				if (lPos >= nextCancelCheck) {
+					if (mXparser.isCalculationCancelled(activeCancelId)) return false;
+					nextCancelCheck = (long)lPos + 256;
+				}
 				canStartDecimal = false;
 				canStartOtherNumberBase = false;
 
@@ -6418,8 +6506,10 @@ namespace org.mariuszgromada.math.mxparser {
 				// Numeric candidates are scanned once; retain longest-match priority.
 				int decimalEnd = canStartDecimal ? findDecimalLiteralEnd(token.tokenStr, lPos, false) : -1;
 				int fractionEnd = canStartFraction ? findFractionLiteralEnd(token.tokenStr, lPos) : -1;
-				int numberEnd = Math.Max(decimalEnd, fractionEnd);
-				for (rPos = canStartDecimal ? numberEnd + 1 : tokenStrLength; rPos > lPos; rPos--) {
+				int otherBaseEnd = canStartOtherNumberBase ? findOtherNumberBaseEnd(token.tokenStr, lPos) : -1;
+				int nameEnd = lPos + Math.Min(longestName, tokenStrLength - lPos);
+				int candidateEnd = canStartDecimal ? Math.Max(decimalEnd, fractionEnd) + 1 : Math.Max(nameEnd, otherBaseEnd);
+				for (rPos = candidateEnd; rPos > lPos; rPos--) {
 					substr = token.tokenStr.Substring(lPos, rPos - lPos);
 					//  Longest possible decimal checking
 					if (canStartDecimal) {
@@ -6435,13 +6525,13 @@ namespace org.mariuszgromada.math.mxparser {
 					}
 					//  Longest possible other numeral base checking
 					if (canStartOtherNumberBase) {
-						otherNumberBaseFound = StringUtils.regexMatch(substr, ParserSymbol.BASE_OTHER_REG_EXP);
+						otherNumberBaseFound = rPos == otherBaseEnd;
 						if (otherNumberBaseFound)
 							break;
 					}
 					//  Longest possible keyword checking
 					if (canStartKeyword) {
-						kw = tryFindKnownKeyword(substr, asciiCandidates);
+						kw = tryFindKnownKeyword(substr, keywordIndex);
 						if (kw.wordTypeId != KeyWord.NO_DEFINITION) {
 							if (!KeyWord.isFunctionForm(kw) || (rPos == tokenStrLength && parenthesisIsOnTheRight)) {
 								parserKeyword = kw;
@@ -6551,7 +6641,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// Method is called by the tokenExpressionString()
 		/// while parsing string expression</summary>
 		/// <remarks><para>Parameter <c>tokenStr</c>: the token string</para><para>Parameter <c>keyWord</c>: the keyword</para></remarks>
-		private void addToken(String tokenStr, KeyWord keyWord, bool parenthesisIsOnTheRight, int[] asciiCandidates) {
+		private void addToken(String tokenStr, KeyWord keyWord, bool parenthesisIsOnTheRight, TokenizationKeywordIndex keywordIndex) {
 			Token token = new Token();
 			token.tokenStr = tokenStr;
 			token.keyWord = keyWord.wordString;
@@ -6562,14 +6652,14 @@ namespace org.mariuszgromada.math.mxparser {
 			if (token.tokenTypeId == Argument.TYPE_ID) {
 				token.tokenValue = argumentsList[token.tokenId].argumentValue;
 			} else if (token.tokenTypeId == ParserSymbol.NUMBER_TYPE_ID) {
-				token.tokenValue = Double.Parse(token.tokenStr, NumberStyles.Float, CultureInfo.InvariantCulture);
+				token.tokenValue = StringUtils.parseDecimalLiteral(token.tokenStr);
 				token.keyWord = ParserSymbol.NUMBER_STR;
 			} else if (token.tokenTypeId == Token.NOT_MATCHED) {
 				bool alternativeMatchFound = checkArgumentNameInCalculusOperator(token);
 				if (!alternativeMatchFound) alternativeMatchFound = checkSpecialConstantName(token);
 				if (!alternativeMatchFound) alternativeMatchFound = checkOtherNumberBases(token);
 				if (!alternativeMatchFound) alternativeMatchFound = checkFraction(token);
-				if (impliedMultiplicationMode && !alternativeMatchFound) alternativeMatchFound = checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, asciiCandidates);
+				if (impliedMultiplicationMode && !alternativeMatchFound) alternativeMatchFound = checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, keywordIndex);
 				if (!alternativeMatchFound) initialTokensAdd(token);
 			}
 		}
@@ -6587,7 +6677,39 @@ namespace org.mariuszgromada.math.mxparser {
 
 		private const int ASCII_KEYWORD_BUCKETS = 128;
 
-		private int[] indexAsciiKeywords() {
+		private sealed class TokenizationKeywordIndex {
+			private readonly int[] candidates;
+			private readonly List<KeyWord> keywords;
+			private Dictionary<char, int> unicodeHeads;
+
+			internal TokenizationKeywordIndex(int[] candidates, List<KeyWord> keywords) {
+				this.candidates = candidates;
+				this.keywords = keywords;
+			}
+
+			internal int first(char first) {
+				if (first < ASCII_KEYWORD_BUCKETS) return candidates[first] - 1;
+				if (unicodeHeads == null) {
+					unicodeHeads = new Dictionary<char, int>();
+					for (int i = keywords.Count - 1; i >= 0; i--) {
+						char initial = keywords[i].wordString[0];
+						if (initial >= ASCII_KEYWORD_BUCKETS) {
+							int previous;
+							if (unicodeHeads.TryGetValue(initial, out previous)) candidates[ASCII_KEYWORD_BUCKETS + i] = previous;
+							unicodeHeads[initial] = i + 1;
+						}
+					}
+				}
+				int head;
+				return unicodeHeads.TryGetValue(first, out head) ? head - 1 : -1;
+			}
+
+			internal int next(int keyword) {
+				return candidates[ASCII_KEYWORD_BUCKETS + keyword] - 1;
+			}
+		}
+
+		private TokenizationKeywordIndex indexKeywords() {
 			int size = keyWordsList.Count;
 			int[] candidates = new int[ASCII_KEYWORD_BUCKETS + size];
 			for (int kwId = size - 1; kwId >= 0; kwId--) {
@@ -6601,7 +6723,7 @@ namespace org.mariuszgromada.math.mxparser {
 					candidates[first] = kwId + 1;
 				}
 			}
-			return candidates;
+			return new TokenizationKeywordIndex(candidates, keyWordsList);
 		}
 
 		/*
@@ -6706,7 +6828,7 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		/// <summary>Tokenizing expressiong string</summary>
-		private void tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
+		private bool tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
 			impliedMultiplicationError = false;
             /*
 			 * Add parser and argument keywords
@@ -6740,7 +6862,7 @@ namespace org.mariuszgromada.math.mxparser {
 			initialTokens = new List<Token>();
 			neverParseForImpliedMultiplication = new HashSet<String>();
 			int expLen = expressionString.Length;
-			if (expLen == 0) return;
+			if (expLen == 0) return true;
 			/*
 			 * Clearing expression string from spaces
 			 */
@@ -6749,10 +6871,13 @@ namespace org.mariuszgromada.math.mxparser {
 			/*
 			 * words list and tokens list
 			 */
-			if (newExpressionString.Length == 0) return;
-			int[] asciiCandidates = newExpressionString.Length >= 32 ? indexAsciiKeywords() : null;
+			if (newExpressionString.Length == 0) return true;
+			if (newExpressionString.Length >= 256 && (mXparser.isCalculationCancelled(activeCancelId)
+					|| !EvaluationContext.numericalWork().tryConsumeNumericalWork(newExpressionString.Length))) return false;
+			TokenizationKeywordIndex keywordIndex = newExpressionString.Length >= 32 ? indexKeywords() : null;
 			int lastPos = 0; /* position of the keyword previously added*/
 			int pos = 0; /* current position */
+			long nextCancelCheck = 256;
 			String tokenStr = StringInvariant.EMPTY;
 			bool matchFoundPrev = false; /* unknown keyword (previous) */
             bool matchFound = false; /* unknown keyword (current) */
@@ -6761,14 +6886,17 @@ namespace org.mariuszgromada.math.mxparser {
 			char precedingChar;
 			char followingChar;
 			char firstChar;
-			char c;
+			int lastRightBracket = -2;
 			bool specialConstFound = false;
 			String specialConstStr = StringInvariant.EMPTY;
-			double tmpParsed = 0;
 			/*
 			 * Check all available positions in the expression tokens list
 			 */
 			do {
+				if (pos >= nextCancelCheck) {
+					if (mXparser.isCalculationCancelled(activeCancelId)) return false;
+					nextCancelCheck = (long)pos + 256;
+				}
 				/* Scan once, and never rescan a suffix whose left boundary rejects it. */
 				int numEnd = -1;
 				if (pos == 0 || StringUtils.canBeSeparatingChar(newExpressionString[pos - 1]))
@@ -6778,10 +6906,6 @@ namespace org.mariuszgromada.math.mxparser {
 						followingChar = newExpressionString[numEnd + 1];
 						if (!StringUtils.canBeSeparatingChar(followingChar)) numEnd = -1;
 					}
-				// Older .NET runtimes reject overflow. Any shorter accepted prefix
-				// ends before a digit, dot or exponent, so cannot pass the right boundary.
-				if (numEnd >= 0 && !Double.TryParse(newExpressionString.Substring(pos, numEnd + 1 - pos),
-						NumberStyles.Float, CultureInfo.InvariantCulture, out tmpParsed)) numEnd = -1;
 				if (numEnd >= 0) {
 					/*
 					 * If preceding word was unknown
@@ -6798,7 +6922,7 @@ namespace org.mariuszgromada.math.mxparser {
 						 * as unknown keyword word
 						 */
 						tokenStr = newExpressionString.Substring(lastPos, pos-lastPos);
-						addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), asciiCandidates);
+						addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), keywordIndex);
 					}
 					/*
 					 * Check leading operators ('-' or '+')
@@ -6854,8 +6978,8 @@ namespace org.mariuszgromada.math.mxparser {
 					 */
 					matchFound = false;
 					firstChar = newExpressionString[pos];
-					bool indexed = asciiCandidates != null && firstChar < ASCII_KEYWORD_BUCKETS;
-					int kwId = indexed ? asciiCandidates[firstChar] - 1 : 0;
+					bool indexed = keywordIndex != null;
+					int kwId = indexed ? keywordIndex.first(firstChar) : 0;
 					while (kwId >= 0) {
 						kw = keyWordsList[kwId];
 						kwStr = kw.wordString;
@@ -6903,7 +7027,7 @@ namespace org.mariuszgromada.math.mxparser {
 						if (matchFound)
 							break;
 						if (indexed)
-							kwId = asciiCandidates[ASCII_KEYWORD_BUCKETS + kwId] - 1;
+							kwId = keywordIndex.next(kwId);
 						else
 							kwId = kwId < keyWordsList.Count - 1 ? kwId + 1 : -1;
 					}
@@ -6915,16 +7039,11 @@ namespace org.mariuszgromada.math.mxparser {
 					specialConstFound = false;
 					if (!matchFound) {
 						if (firstChar == '[') {
-							for (int i = pos+1; i < newExpressionString.Length; i++) {
-								/*
-								 * Escaping if encountering char ']'
-								 */
-								c = newExpressionString[i];
-								if	(c == ']')  {
-									specialConstFound = true;
-									specialConstStr = newExpressionString.Substring(pos, i + 1 - pos );
-									break;
-								}
+							if (lastRightBracket == -2) lastRightBracket = newExpressionString.LastIndexOf(']');
+							if (pos < lastRightBracket) {
+								int end = newExpressionString.IndexOf(']', pos + 1);
+								specialConstFound = true;
+								specialConstStr = newExpressionString.Substring(pos, end + 1 - pos);
 							}
 						}
 					}
@@ -6942,7 +7061,7 @@ namespace org.mariuszgromada.math.mxparser {
 							 * as unknown keyword
 							 */
 							tokenStr = newExpressionString.Substring(lastPos, pos - lastPos);
-							addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), asciiCandidates);
+							addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), keywordIndex);
 						}
 						matchFoundPrev = true;
 						/*
@@ -6956,7 +7075,7 @@ namespace org.mariuszgromada.math.mxparser {
 							}
 						} else {
 							tokenStr = specialConstStr;
-							addToken(tokenStr, new KeyWord(), false, asciiCandidates);
+							addToken(tokenStr, new KeyWord(), false, keywordIndex);
 						}
 						/*
 						 * Remember position where las adeed word ends + 1
@@ -6990,7 +7109,7 @@ namespace org.mariuszgromada.math.mxparser {
 			 */
 			if (!matchFound) {
 				tokenStr = newExpressionString.Substring(lastPos, pos - lastPos);
-				addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), asciiCandidates);
+				addToken(tokenStr, new KeyWord(), StringUtils.charIsLeftParenthesis(newExpressionString, pos), keywordIndex);
 			}
 			/*
 			 * Evaluate tokens levels
@@ -6998,6 +7117,7 @@ namespace org.mariuszgromada.math.mxparser {
 			 * token level identifies the sequence of parsing
 			 */
 			ExpressionUtils.evaluateTokensLevels(initialTokens);
+			return true;
 		}
 
 		/// <summary>Restore all clone fields before replay; source tokens stay untouched.</summary>
@@ -7035,7 +7155,8 @@ namespace org.mariuszgromada.math.mxparser {
         /// <summary>copy initial tokens list to tokens list and prepares initial compilation details</summary>
         private void copyInitialTokens() {
 			bool prepareInitialTokensListInfo = false;
-			if (initialCompilationDetails == null || !isFullyCompiled) {
+			if (!isFullyCompiled || initialCompilationDetails == null || initialCompilationDetails.compiledElements == null) {
+				isFullyCompiled = false;
 				initialCompilationDetails = new CompilationDetails();
 				initialCompilationDetails.compiledElements = new List<CompiledElement>();
 				prepareInitialTokensListInfo = true;
@@ -7078,7 +7199,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintTokens(List{Token})"/>
 		public List<Token> getCopyOfInitialTokens() {
             if (expressionString == null) return new List<Token>();
-            tokenizeExpressionString(mXparser.getBuiltinTokensConfig());
+            if (!tokenizeExpressionString(mXparser.getBuiltinTokensConfig())) return new List<Token>();
             return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
         }
 		/// <summary>Returns this expression in classical mathematical LaTeX notation, without
@@ -7454,9 +7575,16 @@ namespace org.mariuszgromada.math.mxparser {
 				cloneCache.cacheCloneInProgress(this);
 				expressionClone = new Expression(this, true, cloneCache);
 				if (initialTokens != null && initialTokens.Count > 0) {
-					expressionClone.initialTokens = createInitialTokens(0, initialTokens.Count-1, initialTokens);
-                    expressionClone.initialCompilationDetails = isFullyCompiled ? initialCompilationDetails : null;
-                }
+					expressionClone.initialTokens = createInitialTokens(0, initialTokens.Count - 1, initialTokens);
+					if (isFullyCompiled && initialCompilationDetails != null && initialCompilationDetails.compiledElements != null) {
+						CompilationDetails plan = new CompilationDetails();
+						plan.containsCalculus = initialCompilationDetails.containsCalculus;
+						plan.containsIf = initialCompilationDetails.containsIf;
+						// Entries are initialized before insertion and read-only during replay.
+						plan.compiledElements = new List<CompiledElement>(initialCompilationDetails.compiledElements);
+						expressionClone.initialCompilationDetails = plan;
+					}
+				}
 				cloneCache.clearCloneInProgress(this);
 				cloneCache.cacheExpressionClone(this, expressionClone);
 			}

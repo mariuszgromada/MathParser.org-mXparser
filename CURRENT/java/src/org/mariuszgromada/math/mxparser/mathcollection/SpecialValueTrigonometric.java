@@ -490,6 +490,10 @@ public class SpecialValueTrigonometric {
 	 */
 	public static List<SpecialValue> valuesListAcsc;
 
+	static {
+		for (SpecialValueTrigonometric value : valuesListTrig) value.addInverseValues();
+	}
+
 	/**
 	 * Angle factor in Pi radians
 	 */
@@ -557,7 +561,9 @@ public class SpecialValueTrigonometric {
 		this.csc = csc;
 		xradFrom = xrad - EPSILON;
 		xradTo = xrad + EPSILON;
+	}
 
+	private void addInverseValues() {
 		/*
 		 * Adding values to the special values lists of inverse trigonometric functions
 		 */

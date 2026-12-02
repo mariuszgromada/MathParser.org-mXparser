@@ -468,6 +468,10 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>List of special values of inverse cosecant function</summary>
 		public static List<SpecialValue> valuesListAcsc;
 
+		static SpecialValueTrigonometric() {
+			foreach (SpecialValueTrigonometric value in valuesListTrig) value.addInverseValues();
+		}
+
 		/// <summary>Angle factor in Pi radians</summary>
 		public double factor;
 		/// <summary>Angle in radians</summary>
@@ -511,6 +515,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			this.csc = csc;
 			xradFrom = xrad - EPSILON;
 			xradTo = xrad + EPSILON;
+		}
+
+		private void addInverseValues() {
 
 			/*
 			 * Adding values to the special values lists of inverse trigonometric functions

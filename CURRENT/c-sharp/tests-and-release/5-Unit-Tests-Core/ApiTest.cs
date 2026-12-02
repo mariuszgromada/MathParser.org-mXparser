@@ -17001,5 +17001,358 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0583() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Integer gcd and lcm retain the edge result for the smallest signed long";
+        TestCommonTools.consolePrintTestApiStart(583, testDescr);
+
+        long minimum = long.MinValue;
+        testResult = NumberTheory.gcd(minimum, 1L) == 1
+                && NumberTheory.gcd(1L, minimum) == 1
+                && NumberTheory.gcd(minimum, -12L) == 4
+                && NumberTheory.gcd(minimum, 0L) == minimum
+                && NumberTheory.gcd(minimum, minimum) == minimum
+                && NumberTheory.gcd(minimum, minimum, 12L) == 4
+                && NumberTheory.lcm(minimum, 0L) == 0
+                && NumberTheory.lcm(0L, minimum) == 0
+                && NumberTheory.lcm(minimum, minimum) == minimum
+                && NumberTheory.lcm(3L, minimum) == minimum
+                && NumberTheory.lcm(minimum, 3L, 0L) == 0;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0584() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = true;
+        String testDescr = "Iterative sorting retains original positions and statistics results";
+        TestCommonTools.consolePrintTestApiStart(584, testDescr);
+
+        int size = 4096;
+        double[] input = new double[size];
+        for (int i = 0; i < size; i++) input[i] = (i * 257) % size - size / 2;
+        double[] sorted = (double[])input.Clone();
+        int[] order = NumberTheory.sortAsc(sorted);
+        for (int i = 0; i < size; i++)
+            testResult &= sorted[i] == i - size / 2 && sorted[i] == input[order[i]];
+        testResult &= Statistics.median(input) == -0.5
+                && Statistics.mode(new double[]{9, 2, 7, 2, -1}) == 2
+                && NumberTheory.numberOfDistValues(new double[]{9, 2, 7, 2, -1}) == 4;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0585() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Numeral formatting bounds unary output and retains digit order";
+        TestCommonTools.consolePrintTestApiStart(585, testDescr);
+
+        testResult = NumberTheory.convDecimal2OthBase(-3, 1).Equals("-111")
+                && NumberTheory.convDecimal2OthBase(1000001, 1).Equals("NaN")
+                && NumberTheory.convDecimal2OthBase(-1000001, 1, 1).Equals("NaN")
+                && NumberTheory.convDecimal2OthBase(-6719, 16, 2).Equals("-h.1A3F")
+                && NumberTheory.convDecimal2OthBase(85, 2).Equals("1010101");
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0586() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Prime cache rejects oversized ranges and still caches ordinary requests";
+        TestCommonTools.consolePrintTestApiStart(586, testDescr);
+
+        PrimesCache excessive = new PrimesCache(100000001);
+        PrimesCache ordinary = new PrimesCache(1000);
+        testResult = excessive.getCacheStatus() == PrimesCache.CACHE_EMPTY
+                && excessive.getMaxNumInCache() == 0 && excessive.getNumberOfPrimes() == 0
+                && ordinary.getCacheStatus() == PrimesCache.CACHING_FINISHED
+                && ordinary.getMaxNumInCache() == 1000 && ordinary.getNumberOfPrimes() == 168;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0587() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Explicit recursive base cases retain valid sparse indices within the allocation bound";
+        TestCommonTools.consolePrintTestApiStart(587, testDescr);
+
+        RecursiveArgument recursive = new RecursiveArgument("r(n)=n+1");
+        recursive.addBaseCase(1, 42);
+        recursive.addBaseCase(65537, 43);
+        recursive.addBaseCase(1000001, 44);
+        testResult = recursive.getArgumentValue(1) == 42
+                && recursive.getArgumentValue(65537) == 43
+                && recursive.getArgumentValue(1000001) == 1000002;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0588() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Numerical loops observe cancellation before taking their next sample";
+        TestCommonTools.consolePrintTestApiStart(588, testDescr);
+
+        using (CancelDomain domain = new CancelDomain()) {
+            Argument x = new Argument("x", -1);
+            Expression f = new Expression("x^2", x);
+            mXparser.cancelCalculation(domain.id);
+            testResult = NumberTheory.primeFactorsWithCancel(9973L, domain.id).Length == 0
+                    && NumberTheory.primeFactorsWithCancel(9973.0, domain.id).Length == 0
+                    && Double.IsNaN(SpecialFunctions.incompleteBetaWithCancel(4, 1e-16, 0.5, domain.id))
+                    && Double.IsNaN(Calculus.derivativeNthWithCancel(f, 2, x, 0, Calculus.RIGHT_DERIVATIVE, 1e-8, 2, domain.id))
+                    && x.getArgumentValue() == -1;
+            mXparser.resetCalculationCancellation(domain.id);
+            double beta = SpecialFunctions.incompleteBetaWithCancel(4, 1e-16, 0.5, domain.id);
+            testResult &= NumberTheory.primeFactorsWithCancel(9973L, domain.id)[0] == 9973
+                    && !Double.IsNaN(beta) && !Double.IsInfinity(beta);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0589() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "A reserved cancellation domain has exactly one successful release";
+        TestCommonTools.consolePrintTestApiStart(589, testDescr);
+
+        int id = 15;
+        int neighbor = 14;
+        Assert.IsTrue(mXparser.reserveCancellationTokenId(id));
+        Assert.IsTrue(mXparser.reserveCancellationTokenId(neighbor));
+        CancelExecutor pool = new CancelExecutor(2);
+        CancelLatch start = new CancelLatch(1);
+        try {
+            mXparser.cancelCalculation(id);
+            mXparser.cancelCalculation(neighbor);
+            Func<bool> release = () => {
+                cancelAwait(start);
+                try {
+                    mXparser.releaseCancellationTokenId(id);
+                    return true;
+                } catch (InvalidOperationException) {
+                    return false;
+                }
+            };
+            var first = pool.submit(release);
+            var second = pool.submit(release);
+            start.countDown();
+            testResult = cancelResult(first)
+                    != cancelResult(second);
+            testResult &= !mXparser.isCalculationCancelled(id) && mXparser.isCalculationCancelled(neighbor)
+                    && mXparser.reserveCancellationTokenId(id);
+        } finally {
+            start.countDown();
+            cancelShutdown(pool);
+            mXparser.reserveCancellationTokenId(id);
+            mXparser.releaseCancellationTokenId(id);
+            mXparser.releaseCancellationTokenId(neighbor);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0590() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Thread-safe expression clones isolate argument values and retain compiled results";
+        TestCommonTools.consolePrintTestApiStart(590, testDescr);
+
+        Expression original = new Expression("2*x + 1", new Argument("x", 2));
+        testResult = original.calculate() == 5 && original.calculate() == 5;
+        Expression copy = original.cloneForThreadSafe();
+        CancelExecutor workers = new CancelExecutor(2);
+        try {
+            var first = workers.submit(() => {
+                original.getArgument("x").setArgumentValue(3);
+                return original.calculate();
+            });
+            var second = workers.submit(() => {
+                copy.getArgument("x").setArgumentValue(4);
+                return copy.calculate();
+            });
+            testResult &= cancelResult(first) == 7
+                    && cancelResult(second) == 9;
+        } finally {
+            cancelShutdown(workers);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0592() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Linear definition and numeral validation keep the accepted spellings";
+        TestCommonTools.consolePrintTestApiStart(592, testDescr);
+
+        String name = repeatLaTeX("item_", 120);
+        testResult = StringUtils.regexMatch(name, ParserSymbol.nameOnlyTokenRegExp)
+                && StringUtils.regexMatch("f (x, \u03b2) = 2", ParserSymbol.functionDefStrRegExp)
+                && !StringUtils.regexMatch("f (x, \u03b2) = 2", ParserSymbol.function1ArgDefStrRegExp)
+                && !StringUtils.regexMatch("f(x,) = 2", ParserSymbol.functionDefStrRegExp)
+                && StringUtils.regexMatch("[unit] = 2", ParserSymbol.constUnitgDefStrRegExp)
+                && NumberTheory.getNumeralSystemBase("+B36.Zy") == 36
+                && NumberTheory.getNumeralSystemBase("-b1.") == 1
+                && NumberTheory.getNumeralSystemBase("b02.10") == -1
+                && NumberTheory.getNumeralSystemBase("h.") == -1;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0593() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "MathJSON bounds diagnostic paths and LaTeX keeps derivative order text";
+        TestCommonTools.consolePrintTestApiStart(593, testDescr);
+
+        MathJSON.Result<Expression> oversized = MathJSON.importExpression("{\"" + repeatLaTeX("k", 4096) + "\":1}");
+        String derivative = new Expression("dern(x^3,2,x)").getExpressionAsLaTeX();
+        LaTeX.Result<Expression> imported = LaTeX.importExpression(derivative);
+        testResult = !oversized.isSuccess() && oversized.getError().getCode().Equals("RESOURCE_LIMIT")
+                && oversized.getError().getPath().Length == 0
+                && derivative.Contains("d^{2}}{\\mathrm d x^{2}}") && imported.isSuccess();
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0594() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "C# lexer escapes Unicode and uses the existing stderr writer";
+        TestCommonTools.consolePrintTestApiStart(594, testDescr);
+
+        using (var input = new System.IO.StringReader("2+2")) {
+            var stream = new org.mariuszgromada.math.mxparser.syntaxchecker.SimpleCharStream(input);
+            var lexer = new org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxCheckerTokenManager(stream);
+            testResult = org.mariuszgromada.math.mxparser.syntaxchecker.TokenMgrError.addEscapes("\u2603") == "\\u2603"
+                    && Object.ReferenceEquals(lexer.debugStream, Console.Error) && lexer.getNextToken().image == "2";
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0595() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "C# decimal literals and arithmetic preserve signed overflow and tiny results";
+        TestCommonTools.consolePrintTestApiStart(595, testDescr);
+
+        double positive = new Expression("1e400").calculate();
+        double negative = new Expression("-1e400").calculate();
+        double underflow = new Expression("1e-400").calculate();
+        double small = MathFunctions.multiply(1e-30, 2.0);
+        double gamma = SpecialFunctions.gamma(1e20);
+        testResult = positive == Double.PositiveInfinity && negative == Double.NegativeInfinity
+                && underflow == 0.0 && small == 2e-30 && gamma == Double.PositiveInfinity;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "positive={0}, negative={1}, underflow={2}, small={3}, gamma={4}",
+                positive, negative, underflow, small, gamma);
+    }
+
+    [TestMethod]
+    public void testApi0596() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = true;
+        String testDescr = "Concurrent probability calculations retain valid results";
+        TestCommonTools.consolePrintTestApiStart(596, testDescr);
+
+        CancelExecutor workers = new CancelExecutor(4);
+        List<System.Threading.Tasks.Task<bool>> results = new List<System.Threading.Tasks.Task<bool>>();
+        try {
+            for (int i = 0; i < 4; i++) {
+                double probability = 0.6 + i * 0.05;
+                int degrees = 10 + i;
+                results.Add(workers.submit(() => {
+                    for (int sample = 0; sample < 1000; sample++) {
+                        double normal = ProbabilityDistributions.rndNormal(1, 5);
+                        double integer = ProbabilityDistributions.rndInteger(-7, 7);
+                        double uniform = ProbabilityDistributions.randomUniformContinuous();
+                        if (Double.IsNaN(normal) || Double.IsInfinity(normal) || !(integer >= -7 && integer <= 7)
+                                || !(uniform >= 0 && uniform < 1)) return false;
+                    }
+                    double quantile = ProbabilityDistributions.qntStudentT(probability, degrees);
+                    return Math.Abs(ProbabilityDistributions.cdfStudentT(quantile, degrees) - probability) <= 1e-8;
+                }));
+            }
+            foreach (var result in results)
+                testResult &= cancelResult(result);
+        } finally {
+            cancelShutdown(workers);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0597() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Console reads and prime lookups survive concurrent configuration updates";
+        TestCommonTools.consolePrintTestApiStart(597, testDescr);
+
+        PrimesCache previousCache = mXparser.primesCache;
+        PrimesCache smallCache = new PrimesCache(1000);
+        CancelExecutor workers = new CancelExecutor(2);
+        try {
+            mXparser.setConsolePrefix(null);
+            var publisher = workers.submit(() => {
+                for (int i = 0; i < 32; i++) {
+                    mXparser.initPrimesCache(smallCache);
+                    mXparser.consolePrintln("cache " + i);
+                    mXparser.setNoPrimesCache();
+                }
+                return true;
+            });
+            var reader = workers.submit(() => {
+                for (int i = 0; i < 32; i++) {
+                    if (mXparser.getConsoleOutput() == null || !NumberTheory.primeTest(997L)
+                            || NumberTheory.primeTest(999L)) return false;
+                }
+                return true;
+            });
+            testResult = cancelResult(publisher)
+                    && cancelResult(reader)
+                    && mXparser.getConsoleOutput().Contains("cache 31");
+        } finally {
+            cancelShutdown(workers);
+            mXparser.initPrimesCache(previousCache);
+            mXparser.setDefaultConsolePrefix();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
 }
 }

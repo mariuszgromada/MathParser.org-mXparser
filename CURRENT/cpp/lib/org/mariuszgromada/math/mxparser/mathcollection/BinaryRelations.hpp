@@ -219,6 +219,8 @@
 #ifndef ORG_MARIUSZGROMADA_MATH_MXPARSER_MATHCOLLECTION_BINARYRELATIONS_H
 #define ORG_MARIUSZGROMADA_MATH_MXPARSER_MATHCOLLECTION_BINARYRELATIONS_H
 
+#include <atomic>
+
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
 
 namespace org::mariuszgromada::math::mxparser::mathcollection {
@@ -337,11 +339,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		/**
 		 * \brief Epsilon for comparison
 		 */
-		static inline double epsilon = DEFAULT_COMPARISON_EPSILON;
+		static inline std::atomic<double> epsilon{DEFAULT_COMPARISON_EPSILON};
 		/**
 		 * \brief COmparison mode indicator
 		 */
-		static inline bool epsilonComparison = true;
+		static inline std::atomic<bool> epsilonComparison{true};
 
 		friend class BooleanAlgebra;
 	};

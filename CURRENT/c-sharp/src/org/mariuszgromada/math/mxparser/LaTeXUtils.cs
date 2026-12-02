@@ -906,6 +906,10 @@ internal sealed class LaTeXUtils {
 		private readonly HashSet<String> names = new HashSet<String>();
 		private readonly HashSet<String> builtinSymbols = new HashSet<String>();
 		private int outputDepth;
+		private sealed class RepeatedFragment {
+			internal int start = -1;
+			internal String text;
+		}
 		internal Renderer(Node root) {
 			pending.Push(visit(root));
 			Stack<Node> nodes = new Stack<Node>();
@@ -923,21 +927,15 @@ internal sealed class LaTeXUtils {
 			}
 		}
 		internal String render() {
-			while (!(pending.Count == 0)) {
+			int pieces = 0;
+			while (pending.Count != 0) {
+				if ((++pieces & 63) == 0 && mXparser.isCurrentCalculationCancelled())
+					throw resourceLimit(-1, "rendering cancelled");
 				object item = pending.Pop();
+				String text;
 				if (item is String) {
-					String text = (String)item;
-					// A TeX control word consumes subsequent ASCII letters. Check the
-					// actual emitted boundary, including operands of postfix operators.
-					if (!(text.Length == 0) && asciiLetter(text[0]) && endsControlWord(result)) result.Append(' ');
-					if (text.Length > MAX_OUTPUT - result.Length) throw resourceLimit(-1, "output budget exceeded");
-					for (int i = 0; i < text.Length; i++) {
-						if (text[i] == '{' && ++outputDepth > MAX_DEPTH)
-							throw resourceLimit(-1, "presentation nesting budget exceeded");
-						if (text[i] == '}' && --outputDepth < 0) throw error(-1, "unbalanced rendering rule");
-					}
-					result.Append(text);
-				} else {
+					text = (String)item;
+				} else if (item is Visit) {
 					Visit v = (Visit)item;
 					List<object> output = new List<object>();
 					if (v.wrap) {
@@ -946,7 +944,29 @@ internal sealed class LaTeXUtils {
 						output.Add(")");
 					} else emit(output, v);
 					for (int i = output.Count - 1; i >= 0; i--) pending.Push(output[i]);
+					continue;
+				} else {
+					RepeatedFragment fragment = (RepeatedFragment)item;
+					if (fragment.start < 0) {
+						fragment.start = result.Length;
+						continue;
+					}
+					if (fragment.text == null) {
+						fragment.text = result.ToString(fragment.start, result.Length - fragment.start);
+						continue;
+					}
+					text = fragment.text;
 				}
+				// A TeX control word consumes subsequent ASCII letters. Check the
+				// actual emitted boundary, including operands of postfix operators.
+				if (text.Length != 0 && asciiLetter(text[0]) && endsControlWord(result)) result.Append(' ');
+				if (text.Length > MAX_OUTPUT - result.Length) throw resourceLimit(-1, "output budget exceeded");
+				for (int i = 0; i < text.Length; i++) {
+					if (text[i] == '{' && ++outputDepth > MAX_DEPTH)
+						throw resourceLimit(-1, "presentation nesting budget exceeded");
+					if (text[i] == '}' && --outputDepth < 0) throw error(-1, "unbalanced rendering rule");
+				}
+				result.Append(text);
 			}
 			if (outputDepth != 0) throw error(-1, "unbalanced rendering rule");
 			return result.ToString();
@@ -1195,9 +1215,18 @@ internal sealed class LaTeXUtils {
 			if (!nth && !(r.symbol.Length == 0)) {
 				@out.Add("D"); script(@out, x, '_'); @out.Add("^" + r.symbol + "[");
 			} else if (nth) {
-				@out.Add("\\frac{\\mathrm d^{"); @out.Add(visit(n.children[1]));
+				Node order = presentation(n.children[1]);
+				object repeated;
+				@out.Add("\\frac{\\mathrm d^{");
+				if (order.form == Form.ATOM && order.token.isNumber()) {
+					repeated = number(order);
+					@out.Add(repeated);
+				} else {
+					repeated = new RepeatedFragment();
+					@out.Add(repeated); @out.Add(visit(order)); @out.Add(repeated);
+				}
 				@out.Add("}}{\\mathrm d "); @out.Add(visit(x)); @out.Add("^{");
-				@out.Add(visit(n.children[1])); @out.Add("}}[");
+				@out.Add(repeated); @out.Add("}}[");
 			} else { @out.Add("\\frac{\\mathrm d}{\\mathrm d "); @out.Add(visit(x)); @out.Add("}["); }
 			@out.Add(visit(n.children[0])); @out.Add("]");
 			if (point) {
@@ -1836,7 +1865,7 @@ internal sealed class LaTeXUtils {
 	            result = function;
 	        } else if (literal(root)) {
 	            checkBody(new Expression(text), root);
-	            double value = root.text.Equals(ConstantValue.NAN_STR) ? Double.NaN : Double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+	            double value = root.text.Equals(ConstantValue.NAN_STR) ? Double.NaN : StringUtils.parseDecimalLiteral(text);
 	            if (kind == typeof(Constant)) result = new Constant(declaration.name, value);
 	            else result = new Argument(declaration.name, value);
 	        } else {
@@ -1888,6 +1917,7 @@ internal sealed class LaTeXUtils {
 	        internal readonly int start;
 	        internal readonly int end;
 	        internal readonly Node[] children;
+	        internal readonly int expandedNodes;
 
 	        internal Node(Kind kind, String text, int binding, int start, int end, params Node[] children) {
 	            this.kind = kind;
@@ -1896,6 +1926,13 @@ internal sealed class LaTeXUtils {
 	            this.start = start;
 	            this.end = end;
 	            this.children = children;
+	            int expanded = 1;
+	            foreach (Node child in children) {
+	                if (child.expandedNodes > MAX_BODY_TOKENS - expanded)
+	                    throw new Failure(Error.RESOURCE_LIMIT, start, end);
+	                expanded += child.expandedNodes;
+	            }
+	            expandedNodes = expanded;
 	        }
 	    }
 
@@ -2075,7 +2112,10 @@ internal sealed class LaTeXUtils {
 	        Stack<Piece> stack = new Stack<Piece>();
 	        stack.Push(new Piece(root, null, false, 0));
 	        int tokens = 0;
+	        int pieces = 0;
 	        while (stack.Count != 0) {
+	            if ((++pieces & 63) == 0 && mXparser.isCurrentCalculationCancelled())
+	                throw new Failure(Error.RESOURCE_LIMIT, root.start, root.end);
 	            Piece piece = stack.Pop();
 	            if (piece.node == null) {
 	                tokens++;
@@ -2364,6 +2404,7 @@ internal sealed class LaTeXUtils {
 
 	        Node node(Kind kind, String name, int binding, int begin, int end, params Node[] children) {
 	            if (++nodes > MAX_NODES) throw failure(Error.RESOURCE_LIMIT);
+	            if ((nodes & 63) == 0 && mXparser.isCurrentCalculationCancelled()) throw failure(Error.RESOURCE_LIMIT);
 	            return new Node(kind, name, binding, begin, end, children);
 	        }
 
@@ -2839,7 +2880,7 @@ internal sealed class LaTeXUtils {
 	                    bottomOrder = symbol.children[1];
 	                    symbol = symbol.children[0];
 	                }
-	                if (!isName(symbol) || !emit(order, null).Equals(bottomOrder == null ? "1" : emit(bottomOrder, null)))
+	                if (!isName(symbol) || !sameDerivativeOrder(order, bottomOrder))
 	                    throw new Failure(Error.INVALID_SYNTAX, bottom.start, bottom.end);
 	                Node body = token.Equals("(") ? group("(", ")", false) : group("[", "]", false);
 	                return order.kind == Kind.NUMBER && order.text.Equals("1") && bottomOrder == null
@@ -2847,6 +2888,30 @@ internal sealed class LaTeXUtils {
 	                        : call(CalculusOperator.DERN_STR, begin, body, order, symbol);
 	            }
 	            return combine(new Op(Operator.DIVIDE_STR, PRODUCT), top, bottom);
+	        }
+
+	        bool sameDerivativeOrder(Node top, Node bottom) {
+	            if (bottom == null) return top.children.Length == 0 && top.text.Equals("1");
+	            Stack<Node> tops = new Stack<Node>();
+	            Stack<Node> bottoms = new Stack<Node>();
+	            tops.Push(top);
+	            bottoms.Push(bottom);
+	            int visited = 0;
+	            while (tops.Count != 0) {
+	                if ((++visited & 63) == 0 && mXparser.isCurrentCalculationCancelled()) throw failure(Error.RESOURCE_LIMIT);
+	                Node left = tops.Pop(), right = bottoms.Pop();
+	                if (left == right) continue;
+	                if (left.children.Length != right.children.Length || left.binding != right.binding || !left.text.Equals(right.text))
+	                    return false;
+	                if (left.children.Length > 0 && left.kind != right.kind
+	                        && !((left.kind == Kind.CALL || left.kind == Kind.USER_CALL)
+	                        && (right.kind == Kind.CALL || right.kind == Kind.USER_CALL))) return false;
+	                for (int i = left.children.Length - 1; i >= 0; i--) {
+	                    tops.Push(left.children[i]);
+	                    bottoms.Push(right.children[i]);
+	                }
+	            }
+	            return true;
 	        }
 
 	        Node derivativeOrder(Node node) {

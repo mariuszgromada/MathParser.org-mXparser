@@ -235,7 +235,6 @@ import org.mariuszgromada.math.mxparser.MathJSON.ImportOptions;
 import org.mariuszgromada.math.mxparser.MathJSON.Diagnostic;
 import java.util.Comparator;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.mariuszgromada.math.mxparser.mathcollection.Units;
 import org.mariuszgromada.math.mxparser.parsertokens.*;
@@ -287,6 +286,7 @@ final class MathJSONUtils {
         static final int MAX_SOURCE = 100000;
         static final int MAX_NAME = 256;
         static final int MAX_NUMBER = 1024;
+        private static final int MAX_PATH = 4096;
         static final long MAX_WORK = 50000000;
         static final long MAX_BUFFER = 128L * 1024 * 1024;
 
@@ -295,8 +295,11 @@ final class MathJSONUtils {
             private long buffer;
 
             void work(long count, Value at) {
+                long previous = work;
                 work += count;
                 if (work > MAX_WORK) throw error(RESOURCE_LIMIT, at, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_WORK));
+                if ((work >>> 10) != (previous >>> 10) && mXparser.isCurrentCalculationCancelled())
+                    throw error(RESOURCE_LIMIT, at, STRING_RESOURCES.CANCEL_REQUEST_FINISHING);
             }
 
             void allocate(long count, Value at) {
@@ -382,6 +385,8 @@ final class MathJSONUtils {
                 if (container(root)) stack.push(root);
                 while (!stack.isEmpty()) {
                     Value current = stack.peek();
+                    if ((values & 63) == 0 && mXparser.isCurrentCalculationCancelled())
+                        throw error(RESOURCE_LIMIT, current, STRING_RESOURCES.CANCEL_REQUEST_FINISHING);
                     boolean array = current.kind == Kind.ARRAY;
                     char end = array ? ']' : '}';
                     skipSpace();
@@ -395,6 +400,13 @@ final class MathJSONUtils {
                         skipSpace();
                     }
                     String key = array ? Integer.toString(size) : readString(current.path);
+                    int remaining = MAX_PATH - current.path.length() - 1;
+                    if (key.length() > remaining) throw pathLimit(current.path);
+                    remaining -= key.length();
+                    for (int i = 0; i < key.length(); i++) {
+                        char c = key.charAt(i);
+                        if ((c == '~' || c == '/') && --remaining < 0) throw pathLimit(current.path);
+                    }
                     String path = current.path + "/" + key.replace("~", "~0").replace("/", "~1");
                     if (!array) {
                         if (current.members.containsKey(key)) throw syntax(path);
@@ -411,6 +423,11 @@ final class MathJSONUtils {
                 skipSpace();
                 if (index != source.length()) throw syntax(EMPTY);
                 return root;
+            }
+
+            private ConversionFailure pathLimit(String parent) {
+                return new ConversionFailure(RESOURCE_LIMIT, parent, index,
+                        formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_PATH));
             }
 
             private Value value(String path) {
@@ -670,8 +687,6 @@ final class MathJSONUtils {
 
     static final class Tree {
         static final long SAFE_INTEGER = 9007199254740991L;
-        private static final Pattern DECIMAL = Pattern.compile(
-                "([+-]?)(0|[1-9][0-9]*)(?:\\.([0-9]*))?(?:\\(([0-9]+)\\))?(?:[eE]([+-]?[0-9]+))?");
 
         enum Kind { CALL, NUMBER, SYMBOL, STRING }
 
@@ -799,13 +814,37 @@ final class MathJSONUtils {
         private static long key(int type, int id) { return ((long) type << Integer.SIZE) | Integer.toUnsignedLong(id); }
 
         static boolean numericSpelling(String text) {
-            return text.length() <= Codec.MAX_NUMBER && DECIMAL.matcher(text).matches();
+            return text.length() <= Codec.MAX_NUMBER && numericSpelling(text, false);
         }
 
-        private static boolean validDecimal(Matcher match) {
-            if (!match.matches()) return false;
-            if (match.group(4) != null) return match.group(3) != null;
-            return match.group(3) == null || !match.group(3).isEmpty();
+        private static boolean numericSpelling(String text, boolean strict) {
+            int length = text.length();
+            if (length == 0) return false;
+            int pos = text.charAt(0) == '+' || text.charAt(0) == '-' ? 1 : 0;
+            if (pos == length || !Codec.digit(text.charAt(pos))) return false;
+            if (text.charAt(pos++) != '0')
+                while (pos < length && Codec.digit(text.charAt(pos))) pos++;
+
+            boolean dot = pos < length && text.charAt(pos) == '.';
+            int fractionStart = dot ? ++pos : pos;
+            if (dot) while (pos < length && Codec.digit(text.charAt(pos))) pos++;
+            boolean fractionalDigits = pos > fractionStart;
+            boolean repeating = pos < length && text.charAt(pos) == '(';
+            if (repeating) {
+                int start = ++pos;
+                while (pos < length && Codec.digit(text.charAt(pos))) pos++;
+                if (pos == start || pos == length || text.charAt(pos++) != ')') return false;
+            }
+            if (strict && (repeating && !dot || dot && !fractionalDigits && !repeating)) return false;
+
+            if (pos < length && (text.charAt(pos) == 'e' || text.charAt(pos) == 'E')) {
+                pos++;
+                if (pos < length && (text.charAt(pos) == '+' || text.charAt(pos) == '-')) pos++;
+                int start = pos;
+                while (pos < length && Codec.digit(text.charAt(pos))) pos++;
+                if (pos == start) return false;
+            }
+            return pos == length;
         }
 
         static boolean specialNumber(String value) {
@@ -817,14 +856,15 @@ final class MathJSONUtils {
             requireNumberLength(text, at);
             budget.work(text.length(), at);
             text = text.replaceAll("[\t\n\u000B\f\r \u00A0]", EMPTY);
-            Matcher match = DECIMAL.matcher(text);
-            if (!validDecimal(match)) throw error(UNSUPPORTED_NUMBER, at, STRING_RESOURCES.MATHJSON_UNSUPPORTED_NUMBER);
-            String periodic = match.group(4);
-            if (periodic != null) {
-                StringBuilder expanded = new StringBuilder(text.substring(0, match.start(4) - 1));
+            if (!numericSpelling(text, true)) throw error(UNSUPPORTED_NUMBER, at, STRING_RESOURCES.MATHJSON_UNSUPPORTED_NUMBER);
+            int open = text.indexOf('(');
+            if (open >= 0) {
+                int close = text.indexOf(')', open + 1);
+                String periodic = text.substring(open + 1, close);
+                StringBuilder expanded = new StringBuilder(text.substring(0, open));
                 int end = expanded.length() + periodic.length() + 32;
                 while (expanded.length() < end) expanded.append(periodic);
-                text = expanded.append(text.substring(match.end(4) + 1)).toString();
+                text = expanded.append(text.substring(close + 1)).toString();
                 budget.work(text.length(), at);
             }
             double value = Double.parseDouble(text);
@@ -1473,7 +1513,7 @@ final class MathJSONUtils {
                 char c = source.charAt(i);
                 if (c == '(' && ++depth > Codec.MAX_DEPTH)
                     throw error(RESOURCE_LIMIT, null, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, Codec.MAX_DEPTH));
-                if (c == ')') depth--;
+                if (c == ')' && depth-- == 0) throw invalid(STRING_RESOURCES.MATHJSON_INVALID_MXPARSER_SOURCE);
                 if (Codec.digit(c)) {
                     if (++digits > Codec.MAX_NUMBER)
                         throw error(RESOURCE_LIMIT, null, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, Codec.MAX_NUMBER));

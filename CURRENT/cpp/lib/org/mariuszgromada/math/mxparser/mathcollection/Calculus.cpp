@@ -366,26 +366,34 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		double dx = 0.01;
 		double derF = 0;
 		if (derType == RIGHT_DERIVATIVE)
-			for (int i = 0; i <= n; i++)
+			for (int i = 0; i <= n; i++) {
+				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				derF += MathFunctions::binomCoeffWithCancel(-1, n - i, cancelId) * MathFunctions::binomCoeffWithCancel(n, CAST_LONG(i), cancelId) *
 						MathFunctions::getFunctionValueWithCancel(f, x, x0 + i * dx, cancelId);
+			}
 		else
-			for (int i = 0; i <= n; i++)
+			for (int i = 0; i <= n; i++) {
+				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				derF += MathFunctions::binomCoeffWithCancel(-1, CAST_LONG(i), cancelId) * MathFunctions::binomCoeffWithCancel(n, CAST_LONG(i), cancelId) *
 						MathFunctions::getFunctionValueWithCancel(f, x, x0 - i * dx, cancelId);
+			}
 		derF = derF / Math::pow(dx, n);
 		do {
 			derFprev = derF;
 			dx = dx / 2.0;
 			derF = 0;
 			if (derType == RIGHT_DERIVATIVE)
-				for (int i = 0; i <= n; i++)
+				for (int i = 0; i <= n; i++) {
+					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					derF += MathFunctions::binomCoeffWithCancel(-1, n - i, cancelId) * MathFunctions::binomCoeffWithCancel(n, CAST_LONG(i), cancelId) *
 							MathFunctions::getFunctionValueWithCancel(f, x, x0 + i * dx, cancelId);
+				}
 			else
-				for (int i = 0; i <= n; i++)
+				for (int i = 0; i <= n; i++) {
+					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 					derF += MathFunctions::binomCoeffWithCancel(-1, CAST_LONG(i), cancelId) * MathFunctions::binomCoeffWithCancel(n, CAST_LONG(i), cancelId) *
 							MathFunctions::getFunctionValueWithCancel(f, x, x0 - i * dx, cancelId);
+				}
 			derF = derF / Math::pow(dx, n);
 			error = Math::abs(derF - derFprev);
 			step++;

@@ -914,9 +914,6 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		static ExpressionPtr createSolveExpression(const ConstantPtr &pp, const ConstantPtr &vv);
 		static double cdfStudentTPositiveXWithCancel(double x, double v, int cancelId);
 
-		static ConstantPtr pp;
-		static ConstantPtr vv;
-		static ExpressionPtr qntSolveStud;
 		static double qntChengFuStudentTAlgorithmWithCancel(double p, double v, int cancelId);
 		static double qntHillsAlgorithm396(double p, double v);
 

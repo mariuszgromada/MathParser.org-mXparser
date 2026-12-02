@@ -216,6 +216,18 @@
  * - online store: https://payhip.com/infima
  */
 
+const node = typeof process !== 'undefined' && Boolean(process.versions?.node);
+if (node) {
+    const {parentPort} = await import('node:worker_threads');
+    if (parentPort) {
+        parentPort.on('message', () => {});
+        parentPort.postMessage({kind: 'ready'});
+    }
+} else if (new URL(import.meta.url).searchParams.has('deadline-fixture')) {
+    globalThis.addEventListener('message', () => {});
+    globalThis.postMessage({kind: 'ready'});
+}
+
 // Shared Node/browser checks of the actual deployable Worker example.
 export async function runWorkerBehavior(evaluate) {
     let checks = 0;
@@ -229,24 +241,23 @@ export async function runWorkerBehavior(evaluate) {
     check(result.syntax && Number.isNaN(result.value), 'NaN survives Worker structured clone');
     result = await evaluate('2pi', {impliedMultiplication: false});
     check(!result.syntax && Number.isNaN(result.value), 'Explicit local implied multiplication setting');
-    try {
-        await evaluate('a'.repeat(40), {impliedMultiplication: false});
-        throw new Error('Expected the current WASM regex complexity rejection');
-    } catch (error) {
-        check(error.code === 'MXPARSER_INPUT_REJECTED' && /::regex_error$/.test(error.name)
-            && error.message.length > 0, 'Worker classifies native regex rejection and preserves its diagnostic');
-    }
+    result = await evaluate('a'.repeat(40), {impliedMultiplication: false});
+    check(!result.syntax && Number.isNaN(result.value) && result.errorMessage.length > 0,
+        'Invalid identifier reports a syntax diagnostic');
     result = await evaluate('2+2', {impliedMultiplication: false});
-    check(result.syntax && result.value === 4, 'Fresh Worker after regex rejection');
+    check(result.syntax && result.value === 4, 'Fresh Worker after invalid identifier');
     try { await evaluate('x'.repeat(20), {maxLength: 10}); throw new Error('Missing input limit'); }
     catch (error) { check(error.code === 'MXPARSER_INPUT_LIMIT', 'Input length rejected before native work'); }
     let ticks = 0;
     const timer = setInterval(() => ticks++, 5);
     try {
-        await evaluate('ab'.repeat(1000), {maxLength: 4096, timeoutMs: 50});
+        const workerURL = new URL(import.meta.url);
+        workerURL.searchParams.set('deadline-fixture', '');
+        await evaluate('2+2', {workerURL, timeoutMs: 50});
         throw new Error('Missing Worker deadline');
     } catch (error) {
-        check(error.code === 'MXPARSER_TIMEOUT', 'Expensive implied multiplication must time out');
+        check(error.code === 'MXPARSER_TIMEOUT' && error.message.includes('calculation'),
+            'Worker deadline fires after the fixture reports ready');
         check(ticks > 0, 'Caller event loop remains responsive');
     } finally { clearInterval(timer); }
     result = await evaluate('2+2');

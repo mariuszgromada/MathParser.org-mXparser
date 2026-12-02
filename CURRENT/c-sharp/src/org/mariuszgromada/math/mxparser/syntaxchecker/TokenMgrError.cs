@@ -71,7 +71,7 @@ public class TokenMgrError : System.Exception{
            default:
               if ((ch = str[i]) < 0x20 || ch > 0x7e) {
                  String s = "0000" + ((int)ch).ToString("X");
-                 retval.Append("\\u" + s.Substring(s.Length - 4, s.Length));
+                 retval.Append("\\u" + s.Substring(s.Length - 4, 4));
               } else {
                  retval.Append(ch);
               }

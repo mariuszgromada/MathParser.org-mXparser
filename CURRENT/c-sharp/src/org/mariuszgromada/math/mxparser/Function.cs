@@ -217,6 +217,9 @@
  */
 using org.mariuszgromada.math.mxparser.parsertokens;
 using System;
+#if NET7_0_OR_GREATER
+using System.Runtime.Serialization;
+#endif
 using System.Collections.Generic;
 
 namespace org.mariuszgromada.math.mxparser {
@@ -256,6 +259,14 @@ namespace org.mariuszgromada.math.mxparser {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true), Serializable]
 	public class Function : PrimitiveElement {
+#if NET7_0_OR_GREATER
+		[OnDeserialized]
+		private void onDeserialized(StreamingContext context) {
+			if (functionName == null || functionExpression == null || (functionBodyType != BODY_RUNTIME && functionBodyType != BODY_EXTENDED)
+					|| (functionBodyType == BODY_EXTENDED && (isVariadic ? functionExtensionVariadic == null : functionExtension == null)))
+				SerializationUtils.rejectRestoredParserState();
+		}
+#endif
         /// <summary>Status of the syntax - no syntax error</summary>
         public const bool NO_SYNTAX_ERRORS = Expression.NO_SYNTAX_ERRORS;
         /// <summary>Status of the syntax - syntax error or syntax status unknown.</summary>

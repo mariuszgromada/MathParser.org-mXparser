@@ -281,47 +281,47 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void CalcStepsRegister::consolePrint(const CalcStepsRegister &calcStepsRegister) {
 		if (calcStepsRegister.calcStepRecords->isEmpty()) {
-			mXparser::consolePrintln(StringModel::STRING_RESOURCES->CALC_STEPS_REGISTER_IS_EMPTY);
+			mXparser::consolePrintln(StringModel::getStringResources()->CALC_STEPS_REGISTER_IS_EMPTY);
 			return;
 		}
-		mXparser::consolePrint(StringModel::STRING_RESOURCES->CALC_STEPS_REGISTER_FOR + StringInvariant::SPACE);
+		mXparser::consolePrint(StringModel::getStringResources()->CALC_STEPS_REGISTER_FOR + StringInvariant::SPACE);
 		bool toPrintEq = false;
 		if (!calcStepsRegister.argumentNameStart->empty()) {
 			mXparser::consolePrint(
-				StringModel::STRING_RESOURCES->ARGUMENT + StringInvariant::SPACE + calcStepsRegister.argumentNameStart);
+				StringModel::getStringResources()->ARGUMENT + StringInvariant::SPACE + calcStepsRegister.argumentNameStart);
 			toPrintEq = true;
 		}
 		if (!calcStepsRegister.functionNameStart->empty()) {
 			mXparser::consolePrint(
-				StringModel::STRING_RESOURCES->FUNCTION + StringInvariant::SPACE + calcStepsRegister.functionNameStart);
+				StringModel::getStringResources()->FUNCTION + StringInvariant::SPACE + calcStepsRegister.functionNameStart);
 			toPrintEq = true;
 		}
 		if (toPrintEq)
 			mXparser::consolePrint(StringInvariant::SPACE_EQUAL_SPACE);
 		else
-			mXparser::consolePrint(StringModel::STRING_RESOURCES->EXPRESSION + StringInvariant::SPACE);
+			mXparser::consolePrint(StringModel::getStringResources()->EXPRESSION + StringInvariant::SPACE);
 		mXparser::consolePrintln(
-			calcStepsRegister.expressionStringStart + StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->
+			calcStepsRegister.expressionStringStart + StringInvariant::COMMA_SPACE + StringModel::getStringResources()->
 			RESULT + StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(calcStepsRegister.result));
 		for (const CalcStepRecordPtr& stepRecord : *calcStepsRegister.calcStepRecords)
 			mXparser::consolePrintln(
-				StringModel::STRING_RESOURCES->GROUP_SHORT + StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(
+				StringModel::getStringResources()->GROUP_SHORT + StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(
 					stepRecord->numberGroup)
-				+ StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->NUMBER_SHORT +
+				+ StringInvariant::COMMA_SPACE + StringModel::getStringResources()->NUMBER_SHORT +
 				StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(stepRecord->numberGroupWithin)
-				+ StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->FIRST +
+				+ StringInvariant::COMMA_SPACE + StringModel::getStringResources()->FIRST +
 				StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(stepRecord->firstInGroup)
-				+ StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->LAST +
+				+ StringInvariant::COMMA_SPACE + StringModel::getStringResources()->LAST +
 				StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(stepRecord->lastInGroup)
-				+ StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->TYPE +
+				+ StringInvariant::COMMA_SPACE + StringModel::getStringResources()->TYPE +
 				StringInvariant::SPACE_EQUAL_SPACE + CalcStepRecord::stepTypeToString(stepRecord->type)
-				+ StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->DESCRIPTION_SHORT +
+				+ StringInvariant::COMMA_SPACE + StringModel::getStringResources()->DESCRIPTION_SHORT +
 				StringInvariant::SPACE_EQUAL_SPACE + stepRecord->description
-				+ StringInvariant::COMMA_SPACE + StringModel::STRING_RESOURCES->STEP +
+				+ StringInvariant::COMMA_SPACE + StringModel::getStringResources()->STEP +
 				StringInvariant::SPACE_EQUAL_SPACE + stepRecord->content
 			);
 		mXparser::consolePrintln(
-			StringModel::STRING_RESOURCES->COMPUTING_TIME + StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(
+			StringModel::getStringResources()->COMPUTING_TIME + StringInvariant::SPACE_EQUAL_SPACE + StringUtils::toString(
 				calcStepsRegister.computingTime) + UTF(" s."));
 	}
 
@@ -335,19 +335,19 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr CalcStepsRegister::toString(const CalcStepsRegister &calcStepsRegister) {
 		if (calcStepsRegister.calcStepRecords->isEmpty())
-			return StringModel::STRING_RESOURCES->CALC_STEPS_REGISTER_IS_EMPTY;
+			return StringModel::getStringResources()->CALC_STEPS_REGISTER_IS_EMPTY;
 		StringBuilderPtr output = new_StringBuilder();
-		output->append(StringModel::STRING_RESOURCES->CALC_STEPS_REGISTER_FOR);
+		output->append(StringModel::getStringResources()->CALC_STEPS_REGISTER_FOR);
 		output->append(StringInvariant::SPACE);
 		bool toPrintEq = false;
 		if (!calcStepsRegister.argumentNameStart->empty()) {
-			output->append(StringModel::STRING_RESOURCES->ARGUMENT);
+			output->append(StringModel::getStringResources()->ARGUMENT);
 			output->append(StringInvariant::SPACE);
 			output->append(calcStepsRegister.argumentNameStart);
 			toPrintEq = true;
 		}
 		if (!calcStepsRegister.functionNameStart->empty()) {
-			output->append(StringModel::STRING_RESOURCES->FUNCTION);
+			output->append(StringModel::getStringResources()->FUNCTION);
 			output->append(StringInvariant::SPACE);
 			output->append(calcStepsRegister.functionNameStart);
 			toPrintEq = true;
@@ -355,47 +355,47 @@ namespace org::mariuszgromada::math::mxparser {
 		if (toPrintEq)
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 		else {
-			output->append(StringModel::STRING_RESOURCES->EXPRESSION);
+			output->append(StringModel::getStringResources()->EXPRESSION);
 			output->append(StringInvariant::SPACE);
 		}
 		output->append(calcStepsRegister.expressionStringStart);
 		output->append(StringInvariant::COMMA_SPACE);
-		output->append(StringModel::STRING_RESOURCES->RESULT);
+		output->append(StringModel::getStringResources()->RESULT);
 		output->append(StringInvariant::SPACE_EQUAL_SPACE);
 		output->append(calcStepsRegister.result);
 		for (const CalcStepRecordPtr& stepRecord : *calcStepsRegister.calcStepRecords) {
 			output->append(StringInvariant::NEW_LINE);
-			output->append(StringModel::STRING_RESOURCES->GROUP_SHORT);
+			output->append(StringModel::getStringResources()->GROUP_SHORT);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->numberGroup);
 
 			output->append(StringInvariant::COMMA_SPACE);
-			output->append(StringModel::STRING_RESOURCES->NUMBER_SHORT);
+			output->append(StringModel::getStringResources()->NUMBER_SHORT);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->numberGroupWithin);
 
 			output->append(StringInvariant::COMMA_SPACE);
-			output->append(StringModel::STRING_RESOURCES->FIRST);
+			output->append(StringModel::getStringResources()->FIRST);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->firstInGroup);
 
 			output->append(StringInvariant::COMMA_SPACE);
-			output->append(StringModel::STRING_RESOURCES->LAST);
+			output->append(StringModel::getStringResources()->LAST);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->lastInGroup);
 
 			output->append(StringInvariant::COMMA_SPACE);
-			output->append(StringModel::STRING_RESOURCES->TYPE);
+			output->append(StringModel::getStringResources()->TYPE);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->type);
 
 			output->append(StringInvariant::COMMA_SPACE);
-			output->append(StringModel::STRING_RESOURCES->DESCRIPTION_SHORT);
+			output->append(StringModel::getStringResources()->DESCRIPTION_SHORT);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->description);
 
 			output->append(StringInvariant::COMMA_SPACE);
-			output->append(StringModel::STRING_RESOURCES->STEP);
+			output->append(StringModel::getStringResources()->STEP);
 			output->append(StringInvariant::SPACE_EQUAL_SPACE);
 			output->append(stepRecord->content);
 		}

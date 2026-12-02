@@ -246,6 +246,9 @@ namespace {
         } catch (const std::runtime_error &) {
             errno = EILSEQ;
             return -1;
+        } catch (...) {
+            errno = EIO;
+            return -1;
         }
     }
 

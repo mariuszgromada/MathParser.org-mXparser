@@ -264,7 +264,7 @@ namespace org.mariuszgromada.math.mxparser {
     ///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
     [CLSCompliant(true)]
     public sealed class SerializationUtils {
-        private static bool binarySerializationEnabled = false;
+        private static volatile bool binarySerializationEnabled = false;
         /// <summary>Enables binary serialization done by the SerializationUtils.
         ///
         /// Important - using binary serialization you confirm that
@@ -286,8 +286,7 @@ namespace org.mariuszgromada.math.mxparser {
         /// untrusted deserialization of user data in the past.</summary>
         public static void enableBinarySerializationIamAwareOfSecurityRisks() {
             binarySerializationEnabled = true;
-            lastOperationWasSuccessful = true;
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_ENABLED);
+            logLastOperationMessage(true, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_ENABLED);
         }
         /// <summary>Disables binary serialization done by the SerializationUtils.
         ///
@@ -310,8 +309,7 @@ namespace org.mariuszgromada.math.mxparser {
         /// untrusted deserialization of user data in the past.</summary>
         public static void disableBinarySerialization() {
             binarySerializationEnabled = false;
-            lastOperationWasSuccessful = true;
-            logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+            logLastOperationMessage(true, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
         }
         /// <summary>Returns whether binary serialization done by SerializationUtils is enabled by.
         ///
@@ -336,8 +334,17 @@ namespace org.mariuszgromada.math.mxparser {
         public static bool isBinarySerializationEnabled() {
             return binarySerializationEnabled;
         }
-        private static bool lastOperationWasSuccessful = false;
-        private static String lastOperationMessage = StringInvariant.EMPTY;
+        private sealed class OperationStatus {
+            internal readonly bool successful;
+            internal readonly String message;
+
+            internal OperationStatus(bool successful, String message) {
+                this.successful = successful;
+                this.message = message;
+            }
+        }
+
+        private static volatile OperationStatus lastOperation = new OperationStatus(false, StringInvariant.EMPTY);
         /// <summary>Information whether the last ordered operation under
         /// any serialization or deserialization method was correctly
         /// performed.
@@ -361,7 +368,7 @@ namespace org.mariuszgromada.math.mxparser {
         /// untrusted deserialization of user data in the past.</summary>
         /// <returns>true if the operation was performed correctly, otherwise false.</returns>
         public static bool checkLastOperationWasSuccessful() {
-            return lastOperationWasSuccessful;
+            return lastOperation.successful;
         }
         /// <summary>Text information about the last operation performed
         /// by any serialization or deserialization method.
@@ -386,10 +393,11 @@ namespace org.mariuszgromada.math.mxparser {
         /// <returns>The content of the error in case of failure, information
         /// about the operation performed in case of success.</returns>
         public static String getLastOperationMessage() {
-            return lastOperationMessage;
+            return lastOperation.message;
         }
-        private static void logLastOperationMessage(String message) {
-            lastOperationMessage = message + StringInvariant.NEW_LINE + StringModel.STRING_RESOURCES.WARNING_BINARY_SERIALIZATION_SECURITY_RISKS;
+        private static void logLastOperationMessage(bool successful, String message) {
+            lastOperation = new OperationStatus(successful, message + StringInvariant.NEW_LINE
+                    + StringModel.STRING_RESOURCES.WARNING_BINARY_SERIALIZATION_SECURITY_RISKS);
         }
         /// <summary>Serialization of an object to byte data.
         ///
@@ -415,20 +423,18 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.SerializationUtils.getLastOperationMessage()"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.SerializationUtils.checkLastOperationWasSuccessful()"/>
         public static byte[] serializeToBytes(Object objectToSerialize) {
-            lastOperationWasSuccessful = false;
             if (!binarySerializationEnabled) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
                 return null;
             }
             if (objectToSerialize == null) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
                 return null;
             }
             try {
 #if NET7_0_OR_GREATER
                 byte[] data = serializeXml(objectToSerialize);
-                logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize));
-                lastOperationWasSuccessful = true;
+                logLastOperationMessage(true, StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize));
                 return data;
 #else
 #pragma warning disable SYSLIB0011
@@ -439,13 +445,12 @@ namespace org.mariuszgromada.math.mxparser {
                         ms.Close();
                     }
 #pragma warning restore SYSLIB0011
-                    logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize));
-                    lastOperationWasSuccessful = true;
+                    logLastOperationMessage(true, StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize));
                     return ms.ToArray();
                 }
 #endif
             } catch (Exception e) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return null;
             }
         }
@@ -473,7 +478,6 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.SerializationUtils.getLastOperationMessage()"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.SerializationUtils.checkLastOperationWasSuccessful()"/>
         public static String serializeToString(Object objectToSerialize) {
-            lastOperationWasSuccessful = false;
             byte[] data = serializeToBytes(objectToSerialize);
             if (data == null) return null;
             return Convert.ToBase64String(data);
@@ -503,28 +507,26 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.SerializationUtils.getLastOperationMessage()"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.SerializationUtils.checkLastOperationWasSuccessful()"/>
         public static bool serializeToFile(Object objectToSerialize, String filePath) {
-            lastOperationWasSuccessful = false;
             if (!binarySerializationEnabled) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
                 return false;
             }
             if (filePath == null) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
                 return false;
             }
             if (filePath.Length == 0) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
                 return false;
             }
             if (objectToSerialize == null) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_OBJECT_PROVIDED);
                 return false;
             }
             try {
 #if NET7_0_OR_GREATER
                 File.WriteAllBytes(filePath, serializeXml(objectToSerialize));
-                logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize) + StringInvariant.COMMA_SPACE + filePath);
-                lastOperationWasSuccessful = true;
+                logLastOperationMessage(true, StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize) + StringInvariant.COMMA_SPACE + filePath);
                 return true;
 #else
 #pragma warning disable SYSLIB0011
@@ -535,13 +537,12 @@ namespace org.mariuszgromada.math.mxparser {
                         fs.Close();
                     }
 #pragma warning restore SYSLIB0011
-                    logLastOperationMessage(StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize) + StringInvariant.COMMA_SPACE + filePath);
-                    lastOperationWasSuccessful = true;
+                    logLastOperationMessage(true, StringModel.STRING_RESOURCES.SERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(objectToSerialize) + StringInvariant.COMMA_SPACE + filePath);
                     return true;
                 }
 #endif
             } catch (Exception e) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return false;
             }
         }
@@ -568,20 +569,22 @@ namespace org.mariuszgromada.math.mxparser {
         /// <typeparam name="T">Resulting class type.</typeparam>
         /// <returns>The deserialized object if operation was successful, otherwise it returns null.</returns>
         public static T deserializeFromBytes <T>(byte[] data) {
-            lastOperationWasSuccessful = false;
             if (!binarySerializationEnabled) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
                 return default(T);
             }
             if (data == null) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
                 return default(T);
             }
             try {
 #if NET7_0_OR_GREATER
-                T deserializedObject = deserializeXml<T>(data, data.Length);
-                lastOperationWasSuccessful = true;
-                logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject));
+                T deserializedObject;
+                if (!tryDeserializeXml(data, data.Length, out deserializedObject)) {
+                    logLastOperationMessage(false, INVALID_RESTORED_STATE);
+                    return default(T);
+                }
+                logLastOperationMessage(true, StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject));
                 return deserializedObject;
 #else
 #pragma warning disable SYSLIB0011
@@ -591,15 +594,14 @@ namespace org.mariuszgromada.math.mxparser {
                     ms.Seek(0, SeekOrigin.Begin);
                     T deserializedObject = (T) bf.Deserialize(ms);
                     ms.Close();
-                    lastOperationWasSuccessful = true;
-                    logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject));
+                    logLastOperationMessage(true, StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject));
                     return deserializedObject;
                 }
 #pragma warning restore SYSLIB0011
 #endif
             }
             catch (Exception e) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return default(T);
             }
         }
@@ -626,13 +628,12 @@ namespace org.mariuszgromada.math.mxparser {
         /// <typeparam name="T">Resulting class type.</typeparam>
         /// <returns>The deserialized object if operation was successful, otherwise it returns null.</returns>
         public static T deserializeFromString<T>(String data) {
-            lastOperationWasSuccessful = false;
             if (!binarySerializationEnabled) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
                 return default(T);
             }
             if (data == null) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_DATA_PROVIDED);
                 return default(T);
             }
 #if NET7_0_OR_GREATER
@@ -641,7 +642,7 @@ namespace org.mariuszgromada.math.mxparser {
                     throw payloadTooLarge();
                 return deserializeFromBytes<T>(Convert.FromBase64String(data));
             } catch (Exception e) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return default(T);
             }
 #else
@@ -649,7 +650,7 @@ namespace org.mariuszgromada.math.mxparser {
             try {
                 decoded = Convert.FromBase64String(data);
             } catch (FormatException e) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return default(T);
             }
             return deserializeFromBytes<T>(decoded);
@@ -678,25 +679,24 @@ namespace org.mariuszgromada.math.mxparser {
         /// <typeparam name="T">Resulting class type.</typeparam>
         /// <returns>The deserialized object if operation was successful, otherwise it returns null.</returns>
         public static T deserializeFromFile<T>(String filePath) {
-            lastOperationWasSuccessful = false;
             if (!binarySerializationEnabled) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.BINARY_SERIALIZATION_DISABLED);
                 return default(T);
             }
             if (filePath == null) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.NULL_FILE_PATH_PROVIDED);
                 return default(T);
             }
             if (filePath.Length == 0) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_ZERO_LENGTH_PROVIDED);
                 return default(T);
             }
             if (Directory.Exists(filePath)) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_IS_NOT_A_FILE + StringInvariant.SPACE + filePath);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_IS_NOT_A_FILE + StringInvariant.SPACE + filePath);
                 return default(T);
             }
             if (!File.Exists(filePath)) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.FILE_PATH_NOT_EXISTS + StringInvariant.SPACE + filePath);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.FILE_PATH_NOT_EXISTS + StringInvariant.SPACE + filePath);
                 return default(T);
             }
             try {
@@ -707,10 +707,12 @@ namespace org.mariuszgromada.math.mxparser {
                     if (fs.CanSeek && fs.Length > MAX_PAYLOAD_BYTES)
                         throw payloadTooLarge();
                     fs.CopyTo(buffer);
-                    deserializedObject = deserializeXml<T>(buffer.GetBuffer(), (int) buffer.Length);
+                    if (!tryDeserializeXml(buffer.GetBuffer(), (int)buffer.Length, out deserializedObject)) {
+                        logLastOperationMessage(false, INVALID_RESTORED_STATE);
+                        return default(T);
+                    }
                 }
-                lastOperationWasSuccessful = true;
-                logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject) + StringInvariant.COMMA_SPACE + filePath);
+                logLastOperationMessage(true, StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject) + StringInvariant.COMMA_SPACE + filePath);
                 return deserializedObject;
 #else
 #pragma warning disable SYSLIB0011
@@ -718,15 +720,14 @@ namespace org.mariuszgromada.math.mxparser {
                 using (FileStream fs = new FileStream(filePath, FileMode.Open, FileAccess.Read)) {
                     T deserializedObject = (T) form.Deserialize(fs);
                     fs.Close();
-                    lastOperationWasSuccessful = true;
-                    logLastOperationMessage(StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject) + StringInvariant.COMMA_SPACE + filePath);
+                    logLastOperationMessage(true, StringModel.STRING_RESOURCES.DESERIALIZATION_PERFORMED + StringInvariant.SPACE + StringUtils.getSimpleName(deserializedObject) + StringInvariant.COMMA_SPACE + filePath);
                     return deserializedObject;
                 }
 #pragma warning restore SYSLIB0011
 #endif
             }
             catch (Exception e) {
-                logLastOperationMessage(StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
+                logLastOperationMessage(false, StringModel.STRING_RESOURCES.EXCEPTION + StringInvariant.COLON_SPACE + StringUtils.getSimpleName(e) + StringInvariant.COMMA_SPACE + e.Message);
                 return default(T);
             }
         }
@@ -778,15 +779,32 @@ namespace org.mariuszgromada.math.mxparser {
             }
         }
 
-        private static T deserializeXml<T>(byte[] data, int length) {
-            using (XmlDictionaryReader reader = openXml(data, length)) {
-                object restored = createXmlSerializer(typeof(T)).ReadObject(reader);
-                if (restored == null)
-                    throw new SerializationException("Deserialized object is null.");
-                T value = (T) restored;
-                if (reader.MoveToContent() != XmlNodeType.None)
-                    throw new SerializationException("Unexpected content after the serialization document.");
-                return value;
+        private const String INVALID_RESTORED_STATE = "Invalid mXparser serialization state.";
+
+        [ThreadStatic]
+        private static bool invalidRestoredState;
+
+        internal static void rejectRestoredParserState() {
+            invalidRestoredState = true;
+        }
+
+        private static bool tryDeserializeXml<T>(byte[] data, int length, out T value) {
+            bool previous = invalidRestoredState;
+            invalidRestoredState = false;
+            value = default(T);
+            try {
+                using (XmlDictionaryReader reader = openXml(data, length)) {
+                    object restored = createXmlSerializer(typeof(T)).ReadObject(reader);
+                    if (invalidRestoredState) return false;
+                    if (restored == null)
+                        throw new SerializationException("Deserialized object is null.");
+                    value = (T)restored;
+                    if (reader.MoveToContent() != XmlNodeType.None)
+                        throw new SerializationException("Unexpected content after the serialization document.");
+                    return true;
+                }
+            } finally {
+                invalidRestoredState = previous;
             }
         }
 

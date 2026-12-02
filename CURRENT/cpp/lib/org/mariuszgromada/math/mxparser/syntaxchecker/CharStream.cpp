@@ -219,6 +219,8 @@
 #include "org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
+#include <memory>
+#include <stdexcept>
 
 namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 
@@ -259,25 +261,27 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 
 	void CharStream::ReInit(const JJString &str, int startline,
 	                        int startcolumn, int buffersize) {
-		auto *stream = new StringReaderStream(str);
-		ReInit(stream, startline, startcolumn, buffersize);
+		auto stream = std::make_unique<StringReaderStream>(str);
+		ReInit(stream.get(), startline, startcolumn, buffersize);
+		stream.release();
 		deleteStream = true;
 	}
 
 	void CharStream::ReInit(ReaderStream *input_stream, int startline,
 	                        int startcolumn, int buffersize) {
-		if (deleteStream) {
-			delete inputStream;
-		}
+		if (buffersize <= 0) throw std::invalid_argument("buffersize must be positive");
+		auto newBuffer = std::make_unique<JJChar[]>(buffersize);
+		auto newLines = std::make_unique<int[]>(buffersize);
+		auto newColumns = std::make_unique<int[]>(buffersize);
 
-		if (buffer) {
-			DeleteBuffers();
-		}
+		const bool retainOwnership = deleteStream && inputStream == input_stream;
+		if (deleteStream && !retainOwnership) delete inputStream;
+		if (buffer) DeleteBuffers();
 
 		available = bufsize = buffersize;
-		buffer = new JJChar[buffersize];
-		bufline = new int[buffersize]{};
-		bufcolumn = new int[buffersize]{};
+		buffer = newBuffer.release();
+		bufline = newLines.release();
+		bufcolumn = newColumns.release();
 
 		column = startcolumn - 1;
 		inputStream = input_stream;
@@ -285,7 +289,7 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 		prevCharIsLF = prevCharIsCR = false;
 		tokenBegin = inBuf = maxNextCharInd = 0;
 		bufpos = -1;
-		deleteStream = false;
+		deleteStream = retainOwnership;
 	}
 
 	void CharStream::DeleteBuffers() {
@@ -340,30 +344,30 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 	}
 
 	void CharStream::ExpandBuff(bool wrapAround) {
-		auto *newbuffer = new JJChar[bufsize + 2048];
-		int *newbufline = new int[bufsize + 2048]{};
-		int *newbufcolumn = new int[bufsize + 2048]{};
+		auto newbuffer = std::make_unique<JJChar[]>(bufsize + 2048);
+		auto newbufline = std::make_unique<int[]>(bufsize + 2048);
+		auto newbufcolumn = std::make_unique<int[]>(bufsize + 2048);
 
 		if (wrapAround) {
-			ArrayCopy(buffer, tokenBegin, newbuffer, 0, bufsize - tokenBegin);
-			ArrayCopy(buffer, 0, newbuffer, bufsize - tokenBegin, bufpos);
-			ArrayCopy(bufline, tokenBegin, newbufline, 0, bufsize - tokenBegin);
-			ArrayCopy(bufline, 0, newbufline, bufsize - tokenBegin, bufpos);
-			ArrayCopy(bufcolumn, tokenBegin, newbufcolumn, 0, bufsize - tokenBegin);
-			ArrayCopy(bufcolumn, 0, newbufcolumn, bufsize - tokenBegin, bufpos);
+			ArrayCopy(buffer, tokenBegin, newbuffer.get(), 0, bufsize - tokenBegin);
+			ArrayCopy(buffer, 0, newbuffer.get(), bufsize - tokenBegin, bufpos);
+			ArrayCopy(bufline, tokenBegin, newbufline.get(), 0, bufsize - tokenBegin);
+			ArrayCopy(bufline, 0, newbufline.get(), bufsize - tokenBegin, bufpos);
+			ArrayCopy(bufcolumn, tokenBegin, newbufcolumn.get(), 0, bufsize - tokenBegin);
+			ArrayCopy(bufcolumn, 0, newbufcolumn.get(), bufsize - tokenBegin, bufpos);
 			bufpos += (bufsize - tokenBegin);
 		} else {
-			ArrayCopy(buffer, tokenBegin, newbuffer, 0, bufsize - tokenBegin);
-			ArrayCopy(bufline, tokenBegin, newbufline, 0, bufsize - tokenBegin);
-			ArrayCopy(bufcolumn, tokenBegin, newbufcolumn, 0, bufsize - tokenBegin);
+			ArrayCopy(buffer, tokenBegin, newbuffer.get(), 0, bufsize - tokenBegin);
+			ArrayCopy(bufline, tokenBegin, newbufline.get(), 0, bufsize - tokenBegin);
+			ArrayCopy(bufcolumn, tokenBegin, newbufcolumn.get(), 0, bufsize - tokenBegin);
 			bufpos -= tokenBegin;
 		}
 
 		maxNextCharInd = bufpos;
 		DeleteBuffers();
-		buffer = newbuffer;
-		bufline = newbufline;
-		bufcolumn = newbufcolumn;
+		buffer = newbuffer.release();
+		bufline = newbufline.release();
+		bufcolumn = newbufcolumn.release();
 		bufsize += 2048;
 		available = bufsize;
 		tokenBegin = 0;
@@ -392,12 +396,6 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 		size_t i = inputStream->read(buffer, maxNextCharInd, available - maxNextCharInd);
 		if (i > 0) {
 			maxNextCharInd += Integer::castSizetToInt(i);
-		} else {
-			--bufpos;
-			backup(0);
-			if (tokenBegin == -1) {
-				tokenBegin = bufpos;
-			}
 		}
 	}
 

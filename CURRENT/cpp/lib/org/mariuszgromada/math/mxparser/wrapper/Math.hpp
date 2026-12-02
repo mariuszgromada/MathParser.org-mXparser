@@ -221,6 +221,7 @@
 
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
 #include <cmath>
+#include <limits>
 
 namespace org::mariuszgromada::math::mxparser::wrapper {
 
@@ -233,8 +234,8 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 		static constexpr double PI = 3.14159265358979323846264338327950288;
 		static constexpr double E = 2.71828182845904523536028747135266249;
 
-		static int abs(int v) { return std::abs(v); }
-		static Long abs(Long v) { return std::abs(v); }
+		static int abs(int v) { return v == std::numeric_limits<int>::min() ? v : std::abs(v); }
+		static Long abs(Long v) { return v == std::numeric_limits<Long>::min() ? v : std::abs(v); }
 		static double abs(double v) { return std::fabs(v); }
 		static int min(int a, int b) { return std::min(a, b); }
 		static Long min(Long a, Long b) { return std::min(a, b); }

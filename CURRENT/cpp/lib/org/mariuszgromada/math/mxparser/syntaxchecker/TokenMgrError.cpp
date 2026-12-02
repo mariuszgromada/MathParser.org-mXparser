@@ -268,8 +268,7 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 	TokenMgrError::TokenMgrError() = default;
 
 	/** Constructor with message and reason. */
-	TokenMgrError::TokenMgrError(const JJString &message, int reason) {
-		errorCode = reason;
+	TokenMgrError::TokenMgrError(const JJString &message, int reason) : errorCode(reason), message(message) {
 	}
 
 	/** Full Constructor. */
@@ -285,6 +284,14 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 			return i + '0';
 		}
 		return 'a' + (i - 10);
+	}
+
+	namespace {
+		void appendUtf16Escape(JJSimpleString &output, unsigned int codeUnit) {
+			output.append("\\u");
+			for (int shift = 12; shift >= 0; shift -= 4)
+				output += hexChar((codeUnit >> shift) & 0x0f);
+		}
 	}
 
 	/**
@@ -319,11 +326,14 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 						retval += CAST_CHAR(ch);
 						continue;
 					}
-					retval.append("\\u");
-					retval += (hexChar(ch >> 12));
-					retval += (hexChar((ch & 0x0f00) >> 8));
-					retval += (hexChar((ch & 0x00f0) >> 4));
-					retval += (hexChar(ch & 0x000f));
+					unsigned int codePoint = static_cast<unsigned int>(ch);
+					if (codePoint > 0xffff && codePoint <= 0x10ffff) {
+						codePoint -= 0x10000;
+						appendUtf16Escape(retval, 0xd800 + (codePoint >> 10));
+						appendUtf16Escape(retval, 0xdc00 + (codePoint & 0x3ff));
+					} else {
+						appendUtf16Escape(retval, codePoint);
+					}
 					continue;
 			}
 		}

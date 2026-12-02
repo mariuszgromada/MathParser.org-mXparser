@@ -225,10 +225,8 @@ import java.util.List;
 import org.mariuszgromada.math.mxparser.Argument;
 import org.mariuszgromada.math.mxparser.EvaluationContext;
 import org.mariuszgromada.math.mxparser.Expression;
-import org.mariuszgromada.math.mxparser.StringUtils;
 import org.mariuszgromada.math.mxparser.mXparser;
 import org.mariuszgromada.math.mxparser.parsertokens.ConstantValue;
-import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
 
 /**
  * NumberTheory - summation / products etc...
@@ -246,6 +244,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
  * @version        6.2.0
  */
 public final class NumberTheory {
+	private static final int MAX_UNARY_DIGITS = 1_000_000;
 	public static final long DEFAULT_TO_FRACTION_INIT_SEARCH_SIZE = 10000;
 	/**
 	 * Initial search size 1 ... n for the toFraction method
@@ -527,44 +526,98 @@ public final class NumberTheory {
 		return maxIndex + 1;
 	}
 	/**
-	 * Sorting array - ascending - quick sort algorithm. Initial ordering swapped according to sort order.
+	 * Sorts the range in place, carrying the original ordering when requested.
 	 * @param array         Array to be sorted
 	 * @param initOrder     Array to be swapped together with sorted array
 	 * @param leftIndex     Starting left index.
 	 * @param rightIndex    Starting right index.
 	 */
 	private static void sortAscWithCancel(double[] array, int[] initOrder, int leftIndex, int rightIndex, int cancelId) {
-		int i = leftIndex;
-		int j = rightIndex;
-		double x = array[(leftIndex+rightIndex)/2];
-		double w;
-		do {
-
-			while ( BinaryRelations.lt(array[i], x) == BooleanAlgebra.TRUE ) {
-				i++;
+		int depthLimit = 2 * (31 - Integer.numberOfLeadingZeros(rightIndex - leftIndex + 1));
+		int depth = depthLimit;
+		int[] pending = null;
+		int pendingCount = 0;
+		for (;;) {
+			if (depth == 0) {
+				heapSortAscWithCancel(array, initOrder, leftIndex, rightIndex, cancelId);
+			} else {
+				int i = leftIndex;
+				int j = rightIndex;
+				double pivot = array[leftIndex + (rightIndex - leftIndex) / 2];
+				do {
+					while (i <= rightIndex && BinaryRelations.lt(array[i], pivot) == BooleanAlgebra.TRUE) {
+						i++;
+						if (mXparser.isCalculationCancelled(cancelId)) return;
+					}
+					while (j >= leftIndex && BinaryRelations.gt(array[j], pivot) == BooleanAlgebra.TRUE) {
+						j--;
+						if (mXparser.isCalculationCancelled(cancelId)) return;
+					}
+					if (i <= j) {
+						swapSortEntries(array, initOrder, i, j);
+						i++;
+						j--;
+					}
+					if (mXparser.isCalculationCancelled(cancelId)) return;
+				} while (i <= j);
 				if (mXparser.isCalculationCancelled(cancelId)) return;
-			}
-			while ( BinaryRelations.gt(array[j], x) == BooleanAlgebra.TRUE ) {
-				j--;
-				if (mXparser.isCalculationCancelled(cancelId)) return;
-			}
-			if (i <= j) {
-				w = array[i];
-				array[i] = array[j];
-				array[j] = w;
-				if (initOrder != null) {
-					int v = initOrder[i];
-					initOrder[i] = initOrder[j];
-					initOrder[j] = v;
+				depth--;
+				if (leftIndex < j) {
+					if (i < rightIndex) {
+						if (pending == null)
+							pending = new int[3 * depthLimit];
+						pending[pendingCount++] = i;
+						pending[pendingCount++] = rightIndex;
+						pending[pendingCount++] = depth;
+					}
+					rightIndex = j;
+					continue;
 				}
-				i++;
-				j--;
+				if (i < rightIndex) {
+					leftIndex = i;
+					continue;
+				}
 			}
+			if (pendingCount == 0 || mXparser.isCalculationCancelled(cancelId)) return;
+			depth = pending[--pendingCount];
+			rightIndex = pending[--pendingCount];
+			leftIndex = pending[--pendingCount];
+		}
+	}
+
+	private static void heapSortAscWithCancel(double[] array, int[] initOrder, int leftIndex, int rightIndex, int cancelId) {
+		int size = rightIndex - leftIndex + 1;
+		for (int root = size / 2 - 1; root >= 0; root--)
+			if (!siftSortHeapWithCancel(array, initOrder, leftIndex, root, size, cancelId)) return;
+		for (int end = size - 1; end > 0; end--) {
 			if (mXparser.isCalculationCancelled(cancelId)) return;
-		} while (i <= j);
-		if (mXparser.isCalculationCancelled(cancelId)) return;
-		if (leftIndex < j) sortAscWithCancel(array, initOrder, leftIndex, j, cancelId);
-		if (i < rightIndex) sortAscWithCancel(array, initOrder, i, rightIndex, cancelId);
+			swapSortEntries(array, initOrder, leftIndex, leftIndex + end);
+			if (!siftSortHeapWithCancel(array, initOrder, leftIndex, 0, end, cancelId)) return;
+		}
+	}
+
+	private static boolean siftSortHeapWithCancel(double[] array, int[] initOrder, int offset, int root, int size, int cancelId) {
+		while (root < size / 2) {
+			if (mXparser.isCalculationCancelled(cancelId)) return false;
+			int child = 2 * root + 1;
+			if (child + 1 < size && BinaryRelations.gt(array[offset + child + 1], array[offset + child]) == BooleanAlgebra.TRUE)
+				child++;
+			if (BinaryRelations.gt(array[offset + child], array[offset + root]) != BooleanAlgebra.TRUE) break;
+			swapSortEntries(array, initOrder, offset + root, offset + child);
+			root = child;
+		}
+		return true;
+	}
+
+	private static void swapSortEntries(double[] array, int[] initOrder, int i, int j) {
+		double value = array[i];
+		array[i] = array[j];
+		array[j] = value;
+		if (initOrder != null) {
+			int order = initOrder[i];
+			initOrder[i] = initOrder[j];
+			initOrder[j] = order;
+		}
 	}
 	/**
 	 * Array sort - ascending - quick sort algorithm.
@@ -670,7 +723,8 @@ public final class NumberTheory {
 	}
 
 	static double getModeWithCancel(double[] array, int cancelId) {
-		return getDistValuesWithCancel(array, true, true, cancelId)[0][0];
+		double[][] values = getDistValuesWithCancel(array, true, true, cancelId);
+		return values == null || values.length == 0 ? Double.NaN : values[0][0];
 	}
 
 	private static double[][] getDistValuesWithCancel(double[] array, boolean returnOrderByDescFreqAndAscOrigPos,
@@ -687,7 +741,7 @@ public final class NumberTheory {
 		final int value = 0;
 		final int count = 1;
 		final int initPosFirst = 2;
-		if (array.length *3 >= Integer.MAX_VALUE) return new double[0][3];
+		if (array.length > Integer.MAX_VALUE / 3) return new double[0][3];
 		double[][] distVal = new double[array.length][3];
 		if (array.length == 0) return distVal;
 		if (array.length == 1) {
@@ -902,7 +956,7 @@ public final class NumberTheory {
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 		}
 		if (numbers.length == 1) return 1;
-		if (numbers.length *3 >= Integer.MAX_VALUE) return 0;
+		if (numbers.length > Integer.MAX_VALUE / 3) return 0;
 		int[] initPos = sortAscWithCancel(numbers, cancelId);
 		return collectDistinctGroups(numbers, initPos, null, cancelId);
 	}
@@ -946,31 +1000,21 @@ public final class NumberTheory {
 	public static long gcdWithCancel(long a, long b, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		if (a < 0) a = -a;
-		if (b < 0) b = -b;
-		if ( (a == 0) && (b != 0) ) return b;
-		if ( (a != 0) && (b == 0) ) return a;
-		if (a == 0) return -1;
-		if (b == 0) return -1;
-		if (a == b) return a;
-		long quotient;
-		while (b != 0) {
-			if (mXparser.isCalculationCancelled(cancelId)) return (long)Double.NaN;
-			if (a > b) {
-				quotient = a / b - 1;
-				if (quotient > 0)
-					a -= b * quotient;
-				else
-					a -= b;
-			} else {
-				quotient = b / a - 1;
-				if (quotient > 0)
-					b -= a * quotient;
-				else
-					b -= a;
+		if (a == 0 && b == 0) return -1;
+		// The negative domain can represent the magnitude of Long.MIN_VALUE.
+		if (a > 0) a = -a;
+		if (b > 0) b = -b;
+		if (a == 0) a = b;
+		else if (a != b) {
+			while (b != 0) {
+				if (mXparser.isCalculationCancelled(cancelId)) return 0;
+				if (b == -1) return 1;
+				long remainder = a % b;
+				a = b;
+				b = remainder;
 			}
 		}
-		return a;
+		return a == Long.MIN_VALUE ? Long.MIN_VALUE : -a;
 	}
 	/**
 	 * Greatest common divisor (GCD)
@@ -1190,10 +1234,12 @@ public final class NumberTheory {
 	public static long lcmWithCancel(long a, long b, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
 			throw new IllegalArgumentException("cancelId out of range");
-		a = Math.abs(a);
-		b = Math.abs(b);
 		if ( (a == 0) || (b == 0) )
 			return 0;
+		// Every nonzero multiple of this magnitude is outside the positive long range.
+		if (a == Long.MIN_VALUE || b == Long.MIN_VALUE) return Long.MIN_VALUE;
+		a = Math.abs(a);
+		b = Math.abs(b);
 		return (a / gcdWithCancel(a, b, cancelId)) * b;
 	}
 	/**
@@ -1482,10 +1528,10 @@ public final class NumberTheory {
 				if ( Double.isInfinite(xi)) return Double.NaN;
 				BigDecimal factor = BigDecimal.valueOf(xi);
 				if (grouped == null) dprod = dprod.multiply(factor);
-				else grouped.multiply(factor);
+				else if (!grouped.multiply(factor)) return Double.NaN;
 				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			}
-			return (grouped == null ? dprod : grouped.value()).doubleValue();
+			return grouped == null ? dprod.doubleValue() : grouped.doubleValue();
 		} else {
 			double prod = 1;
 			for (double xi : numbers) {
@@ -1566,21 +1612,22 @@ public final class NumberTheory {
 		/*
 		 * If prime cache exist
 		 */
-		if (mXparser.primesCache != null)
-			if ( mXparser.primesCache.cacheStatus == PrimesCache.CACHING_FINISHED ) {
+		PrimesCache cache = mXparser.primesCache;
+		if (cache != null)
+			if ( cache.cacheStatus == PrimesCache.CACHING_FINISHED ) {
 					/*
 					 * If prime cache is ready and number we are querying
 					 * is in cache the cache answer will be returned
 					 */
-					if ( n <= mXparser.primesCache.maxNumInCache )
-						return mXparser.primesCache.isPrime[(int)n] ? 1 : 0;
+					if ( n <= cache.maxNumInCache )
+						return cache.isPrime[(int)n] ? 1 : 0;
 					else {
 						/*
 						 * If number is bigger than maximum stored in cache
 						 * the we are querying each prime in cache
 						 * and checking if it is a divisor of n
 						 */
-						long topCache = Math.min(top, mXparser.primesCache.maxNumInCache);
+						long topCache = Math.min(top, cache.maxNumInCache);
 						if (work == null && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
 							work = EvaluationContext.numericalWork(allowStandaloneWorkLimit);
 						long nextWorkCheck = 3;
@@ -1591,7 +1638,7 @@ public final class NumberTheory {
 								if (block == 0) return -1;
 								nextWorkCheck += 2L * block;
 							}
-							if (mXparser.primesCache.isPrime[(int) i])
+							if (cache.isPrime[(int) i])
 								if (n % i == 0) return 0;
 							if (mXparser.isCalculationCancelled(cancelId)) return 0;
 						}
@@ -1767,9 +1814,8 @@ public final class NumberTheory {
 	private static final class DecimalProduct {
 		private static final int BLOCK_SIZE = 32;
 		private static final int MIN_GROUPED_FACTORS = 5000;
-		// Even at this limit the sum of the absolute scales and the total
-		// coefficient bit length of finite double factors fit in Java's ranges.
-		private static final int MAX_GROUPED_FACTORS = 1 << 20;
+		// Bound the exact coefficient to approximately one million decimal digits.
+		private static final int MAX_COEFFICIENT_BITS = 3_321_928;
 
 		private BigDecimal product;
 		private BigDecimal block;
@@ -1779,20 +1825,27 @@ public final class NumberTheory {
 			product = prefix;
 		}
 
-		void multiply(BigDecimal factor) {
-			if (factors == MAX_GROUPED_FACTORS) {
-				product = product.multiply(factor);
-				return;
-			}
+		boolean multiply(BigDecimal factor) {
+			if (product.signum() == 0) return true;
 			block = block == null ? factor : block.multiply(factor);
-			if (++factors % BLOCK_SIZE == 0) {
+			if (++factors == BLOCK_SIZE) {
+				if (!fitsCoefficientBudget()) return false;
 				product = product.multiply(block);
 				block = null;
+				factors = 0;
 			}
+			return true;
 		}
 
-		BigDecimal value() {
-			return block == null ? product : product.multiply(block);
+		private boolean fitsCoefficientBudget() {
+			long scale = (long)product.scale() + block.scale();
+			return scale >= Integer.MIN_VALUE && scale <= Integer.MAX_VALUE
+					&& (block.signum() == 0 || product.unscaledValue().bitLength() <= MAX_COEFFICIENT_BITS - block.unscaledValue().bitLength());
+		}
+
+		double doubleValue() {
+			if (block == null) return product.doubleValue();
+			return fitsCoefficientBudget() ? product.multiply(block).doubleValue() : Double.NaN;
 		}
 	}
 
@@ -1822,23 +1875,21 @@ public final class NumberTheory {
 			decimalResult = decimalResult.add(BigDecimal.valueOf(value));
 		}
 
-		void multiply(double value, boolean groupProduct) {
+		boolean multiply(double value, boolean groupProduct) {
 			if (decimalResult == null) {
-				if (MathFunctions.isSmallCanonicalInteger(value) && acceptExactResult(integerResult * value)) return;
+				if (MathFunctions.isSmallCanonicalInteger(value) && acceptExactResult(integerResult * value)) return true;
 				decimalResult = BigDecimal.valueOf((long) integerResult);
 			}
 			BigDecimal factor = BigDecimal.valueOf(value);
-			if (groupedProduct != null) {
-				groupedProduct.multiply(factor);
-			} else {
-				decimalResult = decimalResult.multiply(factor);
-				if (groupProduct && ++decimalMultiplications == DecimalProduct.BLOCK_SIZE)
-					groupedProduct = new DecimalProduct(decimalResult);
-			}
+			if (groupedProduct != null) return groupedProduct.multiply(factor);
+			decimalResult = decimalResult.multiply(factor);
+			if (groupProduct && ++decimalMultiplications == DecimalProduct.BLOCK_SIZE)
+				groupedProduct = new DecimalProduct(decimalResult);
+			return true;
 		}
 
 		double productValue() {
-			return groupedProduct == null ? doubleValue() : groupedProduct.value().doubleValue();
+			return groupedProduct == null ? doubleValue() : groupedProduct.doubleValue();
 		}
 
 		double doubleValue() {
@@ -2058,7 +2109,7 @@ public final class NumberTheory {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
-					result.multiply(fval, groupProduct);
+					if (!result.multiply(fval, groupProduct)) return Double.NaN;
 					double next = i + delta;
 					if (next == i) return Double.NaN;
 					i = next;
@@ -2066,14 +2117,14 @@ public final class NumberTheory {
 				if ( delta - (i - to) > 0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
-					result.multiply(fval, groupProduct);
+					if (!result.multiply(fval, groupProduct)) return Double.NaN;
 				}
 			} else if ( (to <= from) && (delta < 0) ) {
 				for (i = from; i > to; ) {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, i, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
-					result.multiply(fval, groupProduct);
+					if (!result.multiply(fval, groupProduct)) return Double.NaN;
 					double next = i + delta;
 					if (next == i) return Double.NaN;
 					i = next;
@@ -2081,12 +2132,12 @@ public final class NumberTheory {
 				if ( -delta - (to - i) > -0.5 * delta) {
 					fval = MathFunctions.getFunctionValueWithCancel(f, index, to, cancelId);
 					if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
-					result.multiply(fval, groupProduct);
+					if (!result.multiply(fval, groupProduct)) return Double.NaN;
 				}
 			} else if (from == to) {
 				fval = MathFunctions.getFunctionValueWithCancel(f, index, from, cancelId);
 				if (Double.isNaN(fval) || Double.isInfinite(fval)) return Double.NaN;
-				result.multiply(fval, groupProduct);
+				if (!result.multiply(fval, groupProduct)) return Double.NaN;
 			}
 			return result.productValue();
 		} else {
@@ -2319,48 +2370,6 @@ public final class NumberTheory {
      * @return        Regular expression string if base between 1 and 36,
      *                otherwise empty string "" is returned.
      */
-	private static String getRegExpForNumeralSystem(int numeralSystemBase) {
-		switch (numeralSystemBase) {
-			case 1: return ParserSymbol.BASE1_REG_EXP;
-			case 2: return ParserSymbol.BASE2_REG_EXP;
-			case 3: return ParserSymbol.BASE3_REG_EXP;
-			case 4: return ParserSymbol.BASE4_REG_EXP;
-			case 5: return ParserSymbol.BASE5_REG_EXP;
-			case 6: return ParserSymbol.BASE6_REG_EXP;
-			case 7: return ParserSymbol.BASE7_REG_EXP;
-			case 8: return ParserSymbol.BASE8_REG_EXP;
-			case 9: return ParserSymbol.BASE9_REG_EXP;
-			case 10: return ParserSymbol.BASE10_REG_EXP;
-			case 11: return ParserSymbol.BASE11_REG_EXP;
-			case 12: return ParserSymbol.BASE12_REG_EXP;
-			case 13: return ParserSymbol.BASE13_REG_EXP;
-			case 14: return ParserSymbol.BASE14_REG_EXP;
-			case 15: return ParserSymbol.BASE15_REG_EXP;
-			case 16: return ParserSymbol.BASE16_REG_EXP;
-			case 17: return ParserSymbol.BASE17_REG_EXP;
-			case 18: return ParserSymbol.BASE18_REG_EXP;
-			case 19: return ParserSymbol.BASE19_REG_EXP;
-			case 20: return ParserSymbol.BASE20_REG_EXP;
-			case 21: return ParserSymbol.BASE21_REG_EXP;
-			case 22: return ParserSymbol.BASE22_REG_EXP;
-			case 23: return ParserSymbol.BASE23_REG_EXP;
-			case 24: return ParserSymbol.BASE24_REG_EXP;
-			case 25: return ParserSymbol.BASE25_REG_EXP;
-			case 26: return ParserSymbol.BASE26_REG_EXP;
-			case 27: return ParserSymbol.BASE27_REG_EXP;
-			case 28: return ParserSymbol.BASE28_REG_EXP;
-			case 29: return ParserSymbol.BASE29_REG_EXP;
-			case 30: return ParserSymbol.BASE30_REG_EXP;
-			case 31: return ParserSymbol.BASE31_REG_EXP;
-			case 32: return ParserSymbol.BASE32_REG_EXP;
-			case 33: return ParserSymbol.BASE33_REG_EXP;
-			case 34: return ParserSymbol.BASE34_REG_EXP;
-			case 35: return ParserSymbol.BASE35_REG_EXP;
-			case 36: return ParserSymbol.BASE36_REG_EXP;
-		}
-		/* reg exp that does not match anything */
-		return "\\b\\B";
-	}
 	/**
 	 * Digit index based on digit character for numeral systems with
 	 * base between 1 and 36.
@@ -2518,10 +2527,35 @@ public final class NumberTheory {
 	 *          -1 is returned.
 	 */
 	public static int getNumeralSystemBase(String numberLiteral) {
-		for (int b = 0; b <= 36; b++)
-			if (StringUtils.regexMatch(numberLiteral, getRegExpForNumeralSystem(b)))
-				return b;
-		return -1;
+		if (numberLiteral == null || numberLiteral.length() < 2) return -1;
+		int length = numberLiteral.length();
+		int pos = 0;
+		char prefix = numberLiteral.charAt(pos++);
+		if (prefix == '+' || prefix == '-') prefix = numberLiteral.charAt(pos++);
+		int base;
+		if (prefix == 'b' || prefix == 'B') {
+			base = 2;
+			char firstDigit = pos < length ? numberLiteral.charAt(pos) : 0;
+			if (firstDigit >= '0' && firstDigit <= '9') {
+				base = firstDigit - '0';
+				pos++;
+				if (base == 0) return -1;
+				char secondDigit = pos < length ? numberLiteral.charAt(pos) : 0;
+				if (secondDigit >= '0' && secondDigit <= '9') {
+					base = 10 * base + secondDigit - '0';
+					pos++;
+				}
+			}
+		} else if (prefix == 'o' || prefix == 'O') base = 8;
+		else if (prefix == 'h' || prefix == 'H') base = 16;
+		else return -1;
+		if (base > 36 || pos == length || numberLiteral.charAt(pos++) != '.') return -1;
+		if (base != 1 && pos == length) return -1;
+		while (pos < length) {
+			int digit = digitIndex(numberLiteral.charAt(pos++));
+			if (base == 1 ? digit != 1 : digit < 0 || digit >= base) return -1;
+		}
+		return base;
 	}
 	/**
 	 * Other base (base between 1 and 36) number literal conversion to decimal number.
@@ -2950,22 +2984,22 @@ public final class NumberTheory {
 		String signChar = "";
 		if (sign < 0) signChar = "-";
 		if (intPart < numeralSystemBase) return signChar + digitChar( (int)intPart );
-		String numberLiteral = "";
-		double quotient = intPart;
-		int reminder;
-		if (numeralSystemBase > 1)
-			while (quotient >= 1.0) {
-				reminder = (int)(quotient % numeralSystemBase);
-				quotient = MathFunctions.floor(quotient / numeralSystemBase);
-				numberLiteral = digitChar(reminder) + numberLiteral;
-				if (mXparser.isCalculationCancelled(cancelId)) return "NaN";
-			}
-		else {
+		if (numeralSystemBase == 1) {
+			if (intPart > MAX_UNARY_DIGITS) return "NaN";
 			char[] repeat = new char[(int)intPart];
 			Arrays.fill(repeat, '1');
-			numberLiteral = (new String(repeat));
+			return signChar + new String(repeat);
 		}
-		return signChar + numberLiteral;
+		StringBuilder numberLiteral = new StringBuilder();
+		double quotient = intPart;
+		while (quotient >= 1.0) {
+			int remainder = (int)(quotient % numeralSystemBase);
+			quotient = MathFunctions.floor(quotient / numeralSystemBase);
+			numberLiteral.append(digitChar(remainder));
+			if (mXparser.isCalculationCancelled(cancelId)) return "NaN";
+		}
+		numberLiteral.append(signChar);
+		return numberLiteral.reverse().toString();
 	}
 	/**
 	 * Decimal number to other numeral system conversion with base
@@ -3004,7 +3038,8 @@ public final class NumberTheory {
 		}
 		String sign = "";
 		if (decimalNumber < 0) sign = "-";
-		return sign + prefix + convDecimal2OthBase( MathFunctions.abs(decimalNumber), numeralSystemBase );
+		String numberLiteral = convDecimal2OthBase(MathFunctions.abs(decimalNumber), numeralSystemBase);
+		return numberLiteral.equals("NaN") ? numberLiteral : sign + prefix + numberLiteral;
 	}
 	/**
 	 * Number of digits needed to represent given number in base 10 numeral system.
@@ -3443,10 +3478,11 @@ public final class NumberTheory {
 			factors[0] = 1;
 			return factors;
 		}
-		if (mXparser.primesCache != null)
-			if (mXparser.primesCache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
+		PrimesCache cache = mXparser.primesCache;
+		if (cache != null)
+			if (cache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
 				if (number <= Integer.MAX_VALUE)
-					if ( mXparser.primesCache.primeTest((int)number) == PrimesCache.IS_PRIME ) {
+					if ( cache.primeTest((int)number) == PrimesCache.IS_PRIME ) {
 						factors = new long[1];
 						factors[0] = number;
 						return factors;
@@ -3456,8 +3492,10 @@ public final class NumberTheory {
 		EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
 				? EvaluationContext.numericalWork() : null;
 		long nextWorkCheck = 2;
+		if (mXparser.isCalculationCancelled(cancelId)) return longZeroArray;
 		for (long i = 2; i <= n / i; i++) {
 			if (work != null && i == nextWorkCheck) {
+				if (mXparser.isCalculationCancelled(cancelId)) return longZeroArray;
 				int block = work.reserveNumericalWorkBlock((int)Math.min(NUMBER_THEORY_WORK_BLOCK, (long)Math.sqrt(n) - i + 1));
 				if (block == 0) return longZeroArray;
 				nextWorkCheck += block;
@@ -3527,10 +3565,11 @@ public final class NumberTheory {
 			factors[0] = 1.0;
 			return factors;
 		}
-		if (mXparser.primesCache != null)
-			if (mXparser.primesCache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
+		PrimesCache cache = mXparser.primesCache;
+		if (cache != null)
+			if (cache.getCacheStatus() == PrimesCache.CACHING_FINISHED)
 				if (number <= Integer.MAX_VALUE)
-					if ( mXparser.primesCache.primeTest((int)number) == PrimesCache.IS_PRIME ) {
+					if ( cache.primeTest((int)number) == PrimesCache.IS_PRIME ) {
 						factors = new double[1];
 						factors[0] = number;
 						return factors;
@@ -3540,9 +3579,11 @@ public final class NumberTheory {
 		EvaluationContext work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
 				? EvaluationContext.numericalWork() : null;
 		double nextWorkCheck = 2.0;
+		if (mXparser.isCalculationCancelled(cancelId)) return doubleZeroArray;
 		for (double i = 2.0; i <= MathFunctions.floor(n / i); MathFunctions.floor(i++)) {
 			if (i == 9007199254740992.0) return doubleZeroArray;
 			if (work != null && i == nextWorkCheck) {
+				if (mXparser.isCalculationCancelled(cancelId)) return doubleZeroArray;
 				int block = work.reserveNumericalWorkBlock((int)Math.min(NUMBER_THEORY_WORK_BLOCK, Math.floor(Math.sqrt(n)) - i + 1));
 				if (block == 0) return doubleZeroArray;
 				nextWorkCheck += block;

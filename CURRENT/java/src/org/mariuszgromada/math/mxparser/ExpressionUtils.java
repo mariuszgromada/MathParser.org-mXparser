@@ -300,39 +300,26 @@ final class ExpressionUtils {
             addKeyWord(wordString, wordDescription + ParserSymbol.UNICODE_MATH_DESC, wordId, wordSyntax, wordSince, wordTypeId, keyWordsList);
     }
 
-    static List<KeyWord> baseKeyWordsListParUdfUni111;
-    static List<KeyWord> baseKeyWordsListParUdfUni110;
-    static List<KeyWord> baseKeyWordsListParUdfUni101;
-    static List<KeyWord> baseKeyWordsListParUdfUni100;
-    static List<KeyWord> baseKeyWordsListParUdfUni011;
-    static List<KeyWord> baseKeyWordsListParUdfUni010;
-    static List<KeyWord> baseKeyWordsListParUdfUni001;
-    static List<KeyWord> baseKeyWordsListParUdfUni000;
+    private static volatile List<List<KeyWord>> parserKeywordSnapshots = buildParserKeywordSnapshots();
 
     static void addParserKeyWords(boolean parserKeyWordsOnly, boolean UDFExpression, boolean unicodeKeyWordsEnabled, List<KeyWord> keyWordsList) {
         List<KeyWord> baseKeyWordsList = getBaseKeyWordsList(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled);
         keyWordsList.addAll(baseKeyWordsList);
     }
     static List<KeyWord> getBaseKeyWordsList(boolean parserKeyWordsOnly, boolean UDFExpression, boolean unicodeKeyWordsEnabled) {
-        if (parserKeyWordsOnly && UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni111;
-        if (parserKeyWordsOnly && UDFExpression && !unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni110;
-        if (parserKeyWordsOnly && !UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni101;
-        if (parserKeyWordsOnly && !UDFExpression && !unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni100;
-        if (!parserKeyWordsOnly && UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni011;
-        if (!parserKeyWordsOnly && UDFExpression && !unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni010;
-        if (!parserKeyWordsOnly && !UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni001;
-        return baseKeyWordsListParUdfUni000;
+        int index = (parserKeyWordsOnly ? 4 : 0) | (UDFExpression ? 2 : 0) | (unicodeKeyWordsEnabled ? 1 : 0);
+        return parserKeywordSnapshots.get(index);
     }
 
     static void makeAllParserKeyWords() {
-        baseKeyWordsListParUdfUni111 = makeParserKeyWords(true, true, true);
-        baseKeyWordsListParUdfUni110 = makeParserKeyWords(true, true, false);
-        baseKeyWordsListParUdfUni101 = makeParserKeyWords(true, false, true);
-        baseKeyWordsListParUdfUni100 = makeParserKeyWords(true, false, false);
-        baseKeyWordsListParUdfUni011 = makeParserKeyWords(false, true, true);
-        baseKeyWordsListParUdfUni010 = makeParserKeyWords(false, true, false);
-        baseKeyWordsListParUdfUni001 = makeParserKeyWords(false, false, true);
-        baseKeyWordsListParUdfUni000 = makeParserKeyWords(false, false, false);
+        parserKeywordSnapshots = buildParserKeywordSnapshots();
+    }
+
+    private static List<List<KeyWord>> buildParserKeywordSnapshots() {
+        List<List<KeyWord>> snapshots = new ArrayList<>(8);
+        for (int index = 0; index < 8; index++)
+            snapshots.add(makeParserKeyWords((index & 4) != 0, (index & 2) != 0, (index & 1) != 0));
+        return snapshots;
     }
 
     static List<KeyWord> makeParserKeyWords(boolean parserKeyWordsOnly, boolean UDFExpression, boolean unicodeKeyWordsEnabled) {

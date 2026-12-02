@@ -216,6 +216,7 @@
  * - online store: https://payhip.com/infima
  */
 using System;
+using System.Threading;
 
 namespace org.mariuszgromada.math.mxparser.mathcollection {
 	/// <summary>BinaryRelations - class for dealing with binary relations on integers or doubles.</summary>
@@ -233,9 +234,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>Default epsilon for comparison</summary>
 		public static readonly double DEFAULT_COMPARISON_EPSILON = 0.00000000000001;
 		/// <summary>Epsilon for comparison</summary>
-		internal static double epsilon = DEFAULT_COMPARISON_EPSILON;
+		private static double epsilon = DEFAULT_COMPARISON_EPSILON;
 		/// <summary>COmparison mode indicator</summary>
-		internal static bool epsilonComparison = true;
+		internal static volatile bool epsilonComparison = true;
 		/// <summary>Sets comparison mode to EXACT.</summary>
 		public static void setExactComparison() {
 			epsilonComparison = false;
@@ -248,19 +249,23 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="epsilon">Epsilon value (grater than 0).</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations.setEpsilonComparison()"/>
 		public static void setEpsilon(double epsilon) {
-			if (epsilon > 0 && !Double.IsInfinity(epsilon)) BinaryRelations.epsilon = epsilon;
+			if (epsilon > 0 && !Double.IsInfinity(epsilon)) Interlocked.Exchange(ref BinaryRelations.epsilon, epsilon);
 		}
 		/// <summary>Sets default epsilon value.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations.setEpsilonComparison()"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations.DEFAULT_COMPARISON_EPSILON"/>
 		public static void setDefaultEpsilon() {
-			BinaryRelations.epsilon = DEFAULT_COMPARISON_EPSILON;
+			Interlocked.Exchange(ref epsilon, DEFAULT_COMPARISON_EPSILON);
 		}
 		/// <summary>Returns current epsilon value.</summary>
 		/// <returns>Returns current epsilon value.</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.BinaryRelations.setEpsilonComparison()"/>
 		public static double getEpsilon() {
-			return epsilon;
+#if NET35
+			return Interlocked.CompareExchange(ref epsilon, 0.0, 0.0);
+#else
+			return Volatile.Read(ref epsilon);
+#endif
 		}
 		/// <summary>Checks if epsilon comparison mode is active;</summary>
 		/// <returns>True if epsilon mode is active, otherwise returns false.</returns>
@@ -286,7 +291,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if ((Double.IsNaN(a)) || (Double.IsNaN(b))) return Double.NaN;
 			double result = BooleanAlgebra.FALSE;
 			if (epsilonComparison) {
-				double eps = NumberTheory.max(epsilon, MathFunctions.ulp(b));
+				double eps = NumberTheory.max(getEpsilon(), MathFunctions.ulp(b));
 				if (Double.IsInfinity(a) || Double.IsInfinity(b)) eps = 0;
 				if (MathFunctions.abs(a - b) <= eps) result = BooleanAlgebra.TRUE;
 			} else if (a == b) result = BooleanAlgebra.TRUE;
@@ -310,7 +315,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if ((Double.IsNaN(a)) || (Double.IsNaN(b))) return Double.NaN;
 			double result = BooleanAlgebra.FALSE;
 			if (epsilonComparison) {
-				double eps = NumberTheory.max(epsilon, MathFunctions.ulp(b));
+				double eps = NumberTheory.max(getEpsilon(), MathFunctions.ulp(b));
 				if (Double.IsInfinity(a) || Double.IsInfinity(b)) eps = 0;
 				if (MathFunctions.abs(a - b) > eps) result = BooleanAlgebra.TRUE;
 			} else if (a != b) result = BooleanAlgebra.TRUE;
@@ -322,11 +327,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <returns>if a = Double.NaN or b = Double.NaN return Double.NaN,
 		///             else if a &lt; b return 1,
 		///             otherwise return 0.</returns>
+#if !NET35
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+#endif
 		public static double lt(double a, double b) {
 			if ((Double.IsNaN(a)) || (Double.IsNaN(b))) return Double.NaN;
 			double result = BooleanAlgebra.FALSE;
 			if (epsilonComparison) {
-				double eps = NumberTheory.max(epsilon, MathFunctions.ulp(b));
+				double eps = NumberTheory.max(getEpsilon(), MathFunctions.ulp(b));
 				if (Double.IsInfinity(a) || Double.IsInfinity(b)) eps = 0;
 				if (a < b - eps) result = BooleanAlgebra.TRUE;
 			} else if (a < b) result = BooleanAlgebra.TRUE;
@@ -338,11 +346,14 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <returns>if a = Double.NaN or b = Double.NaN return Double.NaN,
 		///             else if a &gt; b return 1,
 		///             otherwise return 0.</returns>
+#if !NET35
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+#endif
 		public static double gt(double a, double b) {
 			if ((Double.IsNaN(a)) || (Double.IsNaN(b))) return Double.NaN;
 			double result = BooleanAlgebra.FALSE;
 			if (epsilonComparison) {
-				double eps = NumberTheory.max(epsilon, MathFunctions.ulp(b));
+				double eps = NumberTheory.max(getEpsilon(), MathFunctions.ulp(b));
 				if (Double.IsInfinity(a) || Double.IsInfinity(b)) eps = 0;
 				if (a > b + eps) result = BooleanAlgebra.TRUE;
 			} else if (a > b) result = BooleanAlgebra.TRUE;
@@ -358,7 +369,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if ((Double.IsNaN(a)) || (Double.IsNaN(b))) return Double.NaN;
 			double result = BooleanAlgebra.FALSE;
 			if (epsilonComparison) {
-				double eps = NumberTheory.max(epsilon, MathFunctions.ulp(b));
+				double eps = NumberTheory.max(getEpsilon(), MathFunctions.ulp(b));
 				if (Double.IsInfinity(a) || Double.IsInfinity(b)) eps = 0;
 				if (a <= b + eps) result = BooleanAlgebra.TRUE;
 			} else if (a <= b) result = BooleanAlgebra.TRUE;
@@ -374,7 +385,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if ((Double.IsNaN(a)) || (Double.IsNaN(b))) return Double.NaN;
 			double result = BooleanAlgebra.FALSE;
 			if (epsilonComparison) {
-				double eps = NumberTheory.max(epsilon, MathFunctions.ulp(b));
+				double eps = NumberTheory.max(getEpsilon(), MathFunctions.ulp(b));
 				if (Double.IsInfinity(a) || Double.IsInfinity(b)) eps = 0;
 				if (a >= b - eps) result = BooleanAlgebra.TRUE;
 			} else if (a >= b) result = BooleanAlgebra.TRUE;

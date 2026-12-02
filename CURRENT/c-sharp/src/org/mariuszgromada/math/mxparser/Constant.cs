@@ -217,6 +217,9 @@
  */
 using org.mariuszgromada.math.mxparser.parsertokens;
 using System;
+#if NET7_0_OR_GREATER
+using System.Runtime.Serialization;
+#endif
 using System.Collections.Generic;
 
 namespace org.mariuszgromada.math.mxparser {
@@ -247,6 +250,13 @@ namespace org.mariuszgromada.math.mxparser {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true), Serializable]
 	public class Constant : PrimitiveElement {
+#if NET7_0_OR_GREATER
+		[OnDeserialized]
+		private void onDeserialized(StreamingContext context) {
+			if (constantName == null || errorMessage == null)
+				SerializationUtils.rejectRestoredParserState();
+		}
+#endif
 		/// <summary>When constant could not be found</summary>
 		public const int NOT_FOUND = Expression.NOT_FOUND;
 		/// <summary>Type identifier for constants</summary>

@@ -260,7 +260,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		DEFAULT_ENGLISH_STRING_RESOURCES = new_StringResources();
 		DEFAULT_STRING_RESOURCES = StringResources::bestMatchingLanguage();
-		STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
+		std::atomic_store(&STRING_RESOURCES, DEFAULT_STRING_RESOURCES);
 	);
 
 	STATIC_VARS_INITI_CPP(StringModel,
@@ -272,40 +272,29 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void StringModel::setStringResources(const StringResourcesPtr &stringResources) {
 		if (stringResources == nullptr) return;
-		if (STRING_RESOURCES != nullptr && STRING_RESOURCES == stringResources) return;
-		STRING_RESOURCES = stringResources;
+		std::lock_guard<std::recursive_mutex> lock(mXparser::helpMutex());
+		if (getStringResources() == stringResources) return;
+		std::atomic_store(&STRING_RESOURCES, stringResources);
 		setLanguageSpecificDescriptions();
 	}
 
 	API_VISIBLE void StringModel::setDefaultStringResources() {
-		if (mXparser::selectBestMatchingLanguage) {
-			if (STRING_RESOURCES != nullptr && STRING_RESOURCES == DEFAULT_STRING_RESOURCES) return;
-			STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
-			setLanguageSpecificDescriptions();
-			return;
-		}
-		if (STRING_RESOURCES != nullptr && STRING_RESOURCES == DEFAULT_ENGLISH_STRING_RESOURCES) return;
-		STRING_RESOURCES = DEFAULT_ENGLISH_STRING_RESOURCES;
-		setLanguageSpecificDescriptions();
+		setStringResources(mXparser::checkIfSelectBestMatchingLanguage() ? DEFAULT_STRING_RESOURCES : DEFAULT_ENGLISH_STRING_RESOURCES);
 	}
 
 	/**
 	 * \brief Forces to use default string resources
 	 */
 	API_VISIBLE void StringModel::forceDefaultStringResources() {
-		if (STRING_RESOURCES != nullptr && STRING_RESOURCES == DEFAULT_STRING_RESOURCES) return;
-		STRING_RESOURCES = DEFAULT_STRING_RESOURCES;
-		setLanguageSpecificDescriptions();
+		setStringResources(DEFAULT_STRING_RESOURCES);
 	}
 
 	API_VISIBLE void StringModel::setDefaultEnglishStringResources() {
-		if (STRING_RESOURCES != nullptr && STRING_RESOURCES == DEFAULT_ENGLISH_STRING_RESOURCES) return;
-		STRING_RESOURCES = DEFAULT_ENGLISH_STRING_RESOURCES;
-		setLanguageSpecificDescriptions();
+		setStringResources(DEFAULT_ENGLISH_STRING_RESOURCES);
 	}
 
 	API_VISIBLE StringResourcesPtr StringModel::getStringResources() {
-		return STRING_RESOURCES;
+		return std::atomic_load(&STRING_RESOURCES);
 	}
 
 	API_VISIBLE void StringModel::setLanguageSpecificDescriptionsBinaryRelation() {
@@ -1823,6 +1812,8 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE bool StringModel::setLanguageSpecificDescriptions() {
+		STATIC_VARS_PARTIAL_INITI_DEPENDENCY(StringModel);
+		std::lock_guard<std::recursive_mutex> lock(mXparser::helpMutex());
 		setLanguageSpecificDescriptionsBinaryRelation();
 		setLanguageSpecificDescriptionsBitwiseOperator();
 		setLanguageSpecificDescriptionsBooleanOperator();
@@ -1848,7 +1839,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void StringModel::print() {
-		STRING_RESOURCES->print();
+		getStringResources()->print();
 		printDescriptions();
 	}
 
@@ -2467,9 +2458,9 @@ namespace org::mariuszgromada::math::mxparser {
 		return StringUtils::surroundApostropheAddSpace(userText)
 		       + errorMessage
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->PATTERN_DOES_NOT_MATCH
+		       + getStringResources()->PATTERN_DOES_NOT_MATCH
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->PATTERN_EXAMPLES
+		       + getStringResources()->PATTERN_EXAMPLES
 		       + StringInvariant::COLON_SPACE
 		       + examples
 		       + StringInvariant::DOT;
@@ -2477,11 +2468,11 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringPtr StringModel::buildTokenString(const StringPtr &tokenStr, int tokenIndex) {
 		int partLength = StringUtils::scaledDiagnosticMaximumLength(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed), 10);
-		return STRING_RESOURCES->TOKEN
+		return getStringResources()->TOKEN
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundApostrophe(StringUtils::diagnosticPrefix(tokenStr, partLength))
 		       + StringInvariant::COMMA_SPACE
-		       + STRING_RESOURCES->INDEX
+		       + getStringResources()->INDEX
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(tokenIndex + 1)
 		       + StringInvariant::COLON;
@@ -2494,7 +2485,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageKeyword(const StringPtr &errorMessage, const StringPtr &keyword) {
-		return STRING_RESOURCES->KEYWORD
+		return getStringResources()->KEYWORD
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundApostrophe(keyword)
 		       + StringInvariant::COLON
@@ -2509,79 +2500,79 @@ namespace org::mariuszgromada::math::mxparser {
 		return StringUtils::surroundApostropheAddSpace(elementName)
 		       + errorMessage
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->EXPECTED
+		       + getStringResources()->EXPECTED
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(expectedNumberOfParameters)
 		       + StringInvariant::COMMA_SPACE
-		       + STRING_RESOURCES->PROVIDED
+		       + getStringResources()->PROVIDED
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(providedNumberOfParameters)
 		       + StringInvariant::DOT;
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromParseError(const ErrorMessagePtr &parseError) {
-		return STRING_RESOURCES->ENCOUNTERED
+		return getStringResources()->ENCOUNTERED
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundQuoteAddSpace(S(parseError->encounteredOrExpecting))
-		       + STRING_RESOURCES->AT_INDEX
+		       + getStringResources()->AT_INDEX
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(parseError->atColumn)
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->WHILE_PARSING
+		       + getStringResources()->WHILE_PARSING
 		       //+ StringInvariant::SPACE
 		       //+ StringUtils::surroundQuote(S(parseError->butGotOrWhileParsingOrAfter))
 		       + StringInvariant::DOT;
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromUnexpectedTokenError(const ErrorMessagePtr &unexpectedToken) {
-		return STRING_RESOURCES->WAS_EXPECTING
+		return getStringResources()->WAS_EXPECTING
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundQuoteAddSpace(S(unexpectedToken->encounteredOrExpecting))
-		       + STRING_RESOURCES->AT_INDEX
+		       + getStringResources()->AT_INDEX
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(unexpectedToken->atColumn)
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->BUT_GOT
+		       + getStringResources()->BUT_GOT
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundQuote(S(unexpectedToken->butGotOrWhileParsingOrAfter))
 		       + StringInvariant::DOT;
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromOtherError(const ErrorMessagePtr &otherError) {
-		return STRING_RESOURCES->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
+		return getStringResources()->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
 		       + StringInvariant::NEW_LINE
-		       + STRING_RESOURCES->ERROR
+		       + getStringResources()->ERROR
 		       + StringInvariant::COLON_SPACE
 		       + StringUtils::trimNotNull(S(otherError->error));
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromLexicalErrorDetails(const ErrorMessagePtr &lexicalErrorDetails) {
-		return STRING_RESOURCES->LEXICAL_ERROR
+		return getStringResources()->LEXICAL_ERROR
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->AT_INDEX
+		       + getStringResources()->AT_INDEX
 		       + StringInvariant::COLON
 		       + StringInvariant::DOT
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->ENCOUNTERED
+		       + getStringResources()->ENCOUNTERED
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundQuoteAddSpace(S(lexicalErrorDetails->encounteredOrExpecting))
-		       + STRING_RESOURCES->AFTER
+		       + getStringResources()->AFTER
 		       + StringInvariant::SPACE
 		       + StringUtils::surroundQuote(S(lexicalErrorDetails->butGotOrWhileParsingOrAfter));
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromLexicalErrorGeneral(const ErrorMessagePtr &lexicalErrorGeneral) {
-		return STRING_RESOURCES->UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
+		return getStringResources()->UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
 		       + StringInvariant::NEW_LINE
-		       + STRING_RESOURCES->ERROR
+		       + getStringResources()->ERROR
 		       + StringInvariant::COLON_SPACE
 		       + StringUtils::trimNotNull(S(lexicalErrorGeneral->error));
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromException(const std::exception &e) {
-		return STRING_RESOURCES->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
+		return getStringResources()->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->EXCEPTION
+		       + getStringResources()->EXCEPTION
 		       + StringInvariant::COLON_SPACE
 		       + StringUtils::trimNotNull(S(e.what()));
 	}
@@ -2627,7 +2618,7 @@ namespace org::mariuszgromada::math::mxparser {
 	                                              const StringPtr &errorMessageToAdd, const StringPtr &expressionDescription,
 	                                              int maxLength) {
 		return StringUtils::stringConcatenateDiagnosticParts(maxLength,
-				{errorMessageCurrent, STRING_RESOURCES->ELEMENT, StringInvariant::SPACE, expressionDescription,
+				{errorMessageCurrent, getStringResources()->ELEMENT, StringInvariant::SPACE, expressionDescription,
 				 errorMessageToAdd, StringInvariant::NEW_LINE});
 	}
 
@@ -2653,11 +2644,11 @@ namespace org::mariuszgromada::math::mxparser {
 		       + level
 		       + errorMessageToAdd
 		       + StringInvariant::SPACE
-		       + STRING_RESOURCES->EXPECTED
+		       + getStringResources()->EXPECTED
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(expected)
 		       + StringInvariant::COMMA_SPACE
-		       + STRING_RESOURCES->PROVIDED
+		       + getStringResources()->PROVIDED
 		       + StringInvariant::SPACE
 		       + StringUtils::toString(provided)
 		       + StringInvariant::DOT
@@ -2669,8 +2660,8 @@ namespace org::mariuszgromada::math::mxparser {
 	                                       const StringPtr &tokenStr) {
 		return StringUtils::stringConcatenateDiagnosticParts(mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed),
 				{errorMessageCurrent, level, tokenStr, StringInvariant::SPACE, errorMessageToAdd, StringInvariant::SPACE,
-				 STRING_RESOURCES->EXPECTED, StringInvariant::SPACE, StringUtils::toString(expected),
-				 StringInvariant::COMMA_SPACE, STRING_RESOURCES->PROVIDED, StringInvariant::SPACE,
+				 getStringResources()->EXPECTED, StringInvariant::SPACE, StringUtils::toString(expected),
+				 StringInvariant::COMMA_SPACE, getStringResources()->PROVIDED, StringInvariant::SPACE,
 				 StringUtils::toString(provided), StringInvariant::DOT, StringInvariant::NEW_LINE});
 	}
 } // org::mariuszgromada::math::mxparser

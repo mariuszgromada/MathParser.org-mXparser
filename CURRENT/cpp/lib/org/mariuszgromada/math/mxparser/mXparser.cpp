@@ -248,6 +248,10 @@ namespace org::mariuszgromada::math::mxparser {
 
 	namespace {
 		std::mutex syntaxOptionsLock;
+		std::recursive_mutex &consoleMutex() {
+			static std::recursive_mutex lock;
+			return lock;
+		}
 		std::mutex &builtinTokensLock() {
 			static std::mutex lock;
 			return lock;
@@ -255,73 +259,86 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// One private registry per loaded library image. Explicit C++17 initialization.
 		struct AtomicCancellationWord { std::atomic<std::uint32_t> value{std::uint32_t{0}}; };
-		AtomicCancellationWord cancellations[1024];
-		AtomicCancellationWord reservations[1024];
 
 		class CancellationRegistry final {
+			static constexpr int IDS_PER_WORD = 16;
+			// The low half holds cancellation signals and the high half reservations.
+			inline static AtomicCancellationWord states[2048];
+
 		public:
-			// The facade validates a positive ID before this bitmap-only read.
+			/** Reads a domain bit; the caller must first validate that id is positive. */
 			static bool isCancelled(int id) {
-				return (cancellations[id >> 5].value.load() & (std::uint32_t{1} << (id & 31))) != 0;
+				return (states[id >> 4].value.load() & (std::uint32_t{1} << (id & 15))) != 0;
 			}
-			static void cancel(int id) { validate(id); update(cancellations, id, true); }
-			static void reset(int id) { validate(id); update(cancellations, id, false); }
+
+			static void cancel(int id) {
+				validate(id);
+				updateSignal(id, true);
+			}
+
+			static void reset(int id) {
+				validate(id);
+				updateSignal(id, false);
+			}
+
 			static int acquire() {
-				for (int word = 0; word < 1024; word++) {
-					std::uint32_t previous = reservations[word].value.load();
+				for (int word = 0; word < 2048; word++) {
+					std::uint32_t previous = states[word].value.load();
 					while (true) {
-						std::uint32_t available = ~previous;
+						std::uint32_t available = ~previous >> IDS_PER_WORD;
 						if (word == 0) available &= ~std::uint32_t{1};
 						if (available == 0) break;
 						int bit = numberOfTrailingZeros(available);
-						std::uint32_t mask = std::uint32_t{1} << bit;
-						if (reservations[word].value.compare_exchange_strong(previous, previous | mask)) {
-							int id = (word << 5) + bit;
-							reset(id);
-							return id;
-						}
-						previous = reservations[word].value.load();
+						std::uint32_t signal = std::uint32_t{1} << bit;
+						std::uint32_t next = (previous & ~signal) | (signal << IDS_PER_WORD);
+						if (states[word].value.compare_exchange_strong(previous, next)) return word * IDS_PER_WORD + bit;
 					}
 				}
 				throw std::logic_error("No cancellation token ID available");
 			}
+
 			static bool reserve(int id) {
 				validate(id);
-				int word = id >> 5;
-				std::uint32_t mask = std::uint32_t{1} << (id & 31);
-				std::uint32_t previous = reservations[word].value.load();
+				int word = id >> 4;
+				std::uint32_t signal = std::uint32_t{1} << (id & 15);
+				std::uint32_t reservation = signal << IDS_PER_WORD;
+				std::uint32_t previous = states[word].value.load();
 				while (true) {
-					if ((previous & mask) != 0) return false;
-					if (reservations[word].value.compare_exchange_strong(previous, previous | mask)) {
-						reset(id);
-						return true;
-					}
-					previous = reservations[word].value.load();
+					if ((previous & reservation) != 0) return false;
+					std::uint32_t next = (previous & ~signal) | reservation;
+					if (states[word].value.compare_exchange_strong(previous, next)) return true;
 				}
 			}
+
 			static void release(int id) {
 				validate(id);
-				std::uint32_t mask = std::uint32_t{1} << (id & 31);
-				if ((reservations[id >> 5].value.load() & mask) == 0)
-					throw std::logic_error("Cancellation token ID is not reserved");
-				reset(id);
-				update(reservations, id, false);
+				int word = id >> 4;
+				std::uint32_t signal = std::uint32_t{1} << (id & 15);
+				std::uint32_t reservation = signal << IDS_PER_WORD;
+				std::uint32_t previous = states[word].value.load();
+				while ((previous & reservation) != 0) {
+					std::uint32_t next = previous & ~(reservation | signal);
+					if (states[word].value.compare_exchange_strong(previous, next)) return;
+				}
+				throw std::logic_error("Cancellation token ID is not reserved");
 			}
+
 		private:
 			static void validate(int id) {
 				if (id < 1 || id > mXparser::MAX_CANCELLATION_TOKEN_ID)
 					throw std::invalid_argument("cancelId out of range");
 			}
-			static void update(AtomicCancellationWord (&words)[1024], int id, bool set) {
-				int word = id >> 5;
-				std::uint32_t mask = std::uint32_t{1} << (id & 31);
-				std::uint32_t previous = words[word].value.load();
+
+			static void updateSignal(int id, bool set) {
+				int word = id >> 4;
+				std::uint32_t mask = std::uint32_t{1} << (id & 15);
+				std::uint32_t previous = states[word].value.load();
 				while (true) {
 					std::uint32_t next = set ? previous | mask : previous & ~mask;
-					if (words[word].value.compare_exchange_strong(previous, next)) return;
-					previous = words[word].value.load();
+					if (states[word].value.compare_exchange_strong(previous, next)) return;
 				}
 			}
+
 			static int numberOfTrailingZeros(std::uint32_t value) {
 				int bit = 0;
 				while ((value & std::uint32_t{1}) == 0) { bit++; value >>= 1; }
@@ -354,7 +371,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE bool mXparser::attemptToFixExpStrEnabled = true;
 	API_VISIBLE std::atomic<int> mXparser::optionsChangesetNumber{0};
 	API_VISIBLE std::atomic<bool> mXparser::cancelCurrentCalculationFlag{false};
-	API_VISIBLE bool mXparser::selectBestMatchingLanguage = true;
+	API_VISIBLE std::atomic<bool> mXparser::selectBestMatchingLanguage{true};
 
 	API_VISIBLE PrimesCachePtr mXparser::primesCache = nullptr;
 
@@ -490,38 +507,40 @@ namespace org::mariuszgromada::math::mxparser {
 		return isWarmedUpBeforeConcurrentUse;
 	}
 
+	std::recursive_mutex &mXparser::helpMutex() {
+		static std::recursive_mutex lock;
+		return lock;
+	}
+
 	API_VISIBLE void mXparser::refreshHelp() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		HELP_EXPRESSION = new_Expression();
 	}
 
 	API_VISIBLE void mXparser::initPrimesCache() {
-		primesCache = new_PrimesCache();
+		std::atomic_store_explicit(&primesCache, new_PrimesCache(), std::memory_order_release);
 	}
 
 	API_VISIBLE void mXparser::initPrimesCache(int mximumNumberInCache) {
-		primesCache = new_PrimesCache(mximumNumberInCache);
+		std::atomic_store_explicit(&primesCache, new_PrimesCache(mximumNumberInCache), std::memory_order_release);
 	}
 
 	API_VISIBLE void mXparser::initPrimesCache(const PrimesCachePtr &primesCache) {
-		mXparser::primesCache = primesCache;
+		std::atomic_store_explicit(&mXparser::primesCache, primesCache, std::memory_order_release);
 	}
 
 	API_VISIBLE bool mXparser::isInitPrimesCacheSuccessful() {
-		if (primesCache == nullptr) return false;
-		LOCK(primesCache);
-		return primesCache->isInitSuccessful();
+		PrimesCachePtr cache = std::atomic_load_explicit(&primesCache, std::memory_order_acquire);
+		return cache != nullptr && cache->isInitSuccessful();
 	}
 
 	API_VISIBLE void mXparser::setNoPrimesCache() {
-		primesCache = nullptr;
+		std::atomic_store_explicit(&primesCache, PrimesCachePtr{}, std::memory_order_release);
 	}
 
 	API_VISIBLE int mXparser::getMaxNumInPrimesCache() {
-		if (primesCache != nullptr) {
-			LOCK(primesCache);
-			return primesCache->getMaxNumInCache();
-		} else
-			return PRIMES_CACHE_NOT_INITIALIZED;
+		PrimesCachePtr cache = std::atomic_load_explicit(&primesCache, std::memory_order_acquire);
+		return cache != nullptr ? cache->getMaxNumInCache() : PRIMES_CACHE_NOT_INITIALIZED;
 	}
 
 	API_VISIBLE int mXparser::getThreadsNumber() {
@@ -558,7 +577,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::setRandomGenerator(const RandomPtr &randomGenerator) {
-		if (randomGenerator != nullptr) ProbabilityDistributions::randomGenerator = randomGenerator;
+		if (randomGenerator != nullptr) std::atomic_store_explicit(&ProbabilityDistributions::randomGenerator, randomGenerator, std::memory_order_release);
 	}
 
 	API_VISIBLE void mXparser::setExactComparison() {
@@ -794,11 +813,13 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::enableImpliedMultiplicationMode() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		impliedMultiplicationMode = true;
 		HELP_EXPRESSION->enableImpliedMultiplicationMode();
 	}
 
 	API_VISIBLE void mXparser::disableImpliedMultiplicationMode() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		impliedMultiplicationMode = false;
 		HELP_EXPRESSION->disableImpliedMultiplicationMode();
 	}
@@ -808,11 +829,13 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::enableUnicodeBuiltinKeyWordsMode() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		unicodeKeyWordsEnabled = true;
 		HELP_EXPRESSION->enableUnicodeBuiltinKeyWordsMode();
 	}
 
 	API_VISIBLE void mXparser::disableUnicodeBuiltinKeyWordsMode() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		unicodeKeyWordsEnabled = false;
 		HELP_EXPRESSION->disableUnicodeBuiltinKeyWordsMode();
 	}
@@ -834,11 +857,13 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::enableSelectBestMatchingLanguage() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		selectBestMatchingLanguage = true;
 		StringModel::setDefaultStringResources();
 	}
 
 	API_VISIBLE void mXparser::disableSelectBestMatchingLanguage() {
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		selectBestMatchingLanguage = false;
 		StringModel::setDefaultEnglishStringResources();
 	}
@@ -1127,7 +1152,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::consolePrintln() {
-		LOCK(CONSOLE_OUTPUT);
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		initConsoleOutput();
 		StringUtils::consolePrintln();
 		CONSOLE_ROW_NUMBER++;
@@ -1137,14 +1162,14 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::consolePrintStr(const StringPtr &str) {
-		LOCK(CONSOLE_OUTPUT);
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		initConsoleOutput();
 		StringUtils::consolePrint(str);
 		CONSOLE_OUTPUT->append(str);
 	}
 
 	API_VISIBLE void mXparser::consolePrintlnStr(const StringPtr &str) {
-		LOCK(CONSOLE_OUTPUT);
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		initConsoleOutput();
 		StringUtils::consolePrintln(str);
 		CONSOLE_ROW_NUMBER++;
@@ -1200,133 +1225,137 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE void mXparser::resetConsoleOutput() {
-		LOCK(CONSOLE_OUTPUT);
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		CONSOLE_OUTPUT->clear();
 		CONSOLE_ROW_NUMBER = 1;
 	}
 
 	API_VISIBLE void mXparser::setDefaultConsolePrefix() {
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		CONSOLE_PREFIX = UTF("[mXparser-v.") + VERSION + UTF("] ");
 	}
 
 	API_VISIBLE void mXparser::setDefaultConsoleOutputPrefix() {
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		CONSOLE_OUTPUT_PREFIX = UTF("[mXparser-v.") + VERSION + UTF("] ");
 	}
 
 	API_VISIBLE void mXparser::setConsolePrefix(const StringPtr &consolePrefix) {
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		CONSOLE_PREFIX = consolePrefix;
 	}
 
 	API_VISIBLE void mXparser::setConsoleOutputPrefix(const StringPtr &consoleOutputPrefix) {
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		CONSOLE_OUTPUT_PREFIX = consoleOutputPrefix;
 	}
 
 	API_VISIBLE StringPtr mXparser::getConsoleOutput() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(consoleMutex());
 		return CONSOLE_OUTPUT->toString();
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelp() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelp();
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelp(const StringPtr &query) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelp(query);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelp(bool addHeader, bool addCaption, const StringPtr &caption) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelp(addHeader, addCaption, caption);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelp(const StringPtr &query, bool addHeader, bool addCaption, const StringPtr &caption) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelp(query, addHeader, addCaption, caption);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsCsv() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsCsv();
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsCsv(const StringPtr &query) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsCsv(query);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsCsv(const StringPtr &quote, const StringPtr &delimiter, bool addHeader) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsCsv(quote, delimiter, addHeader);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsCsv(const StringPtr &query, const StringPtr &quote, const StringPtr &delimiter,
 	                                 bool addHeader) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsCsv(query, quote, delimiter, addHeader);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsHtmlTable() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsHtmlTable();
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsHtmlTable(const StringPtr &query) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsHtmlTable(query);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsHtmlTable(bool addHeader, bool addCaption, bool addFigure, const StringPtr &caption,
 	                                       const StringPtr &cssClass) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsHtmlTable(addHeader, addCaption, addFigure, caption, cssClass);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsHtmlTable(const StringPtr &query, bool addHeader, bool addCaption, bool addFigure,
 	                                       const StringPtr &caption, const StringPtr &cssClass) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsHtmlTable(query, addHeader, addCaption, addFigure, caption, cssClass);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsMarkdownTable() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsMarkdownTable();
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsMarkdownTable(const StringPtr &query) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsMarkdownTable(query);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsMarkdownTable(bool addHeader, bool addCaption, const StringPtr &caption) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsMarkdownTable(addHeader, addCaption, caption);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsMarkdownTable(const StringPtr &query, bool addHeader, bool addCaption,
 	                                           const StringPtr &caption) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsMarkdownTable(query, addHeader, addCaption, caption);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsJson() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsJson();
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsJson(const StringPtr &query) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsJson(query);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsJson(bool addCaption, const StringPtr &caption) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsJson(addCaption, caption);
 	}
 
 	API_VISIBLE StringPtr mXparser::getHelpAsJson(const StringPtr &query, bool addCaption, const StringPtr &caption) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getHelpAsJson(query, addCaption, caption);
 	}
 
@@ -1339,12 +1368,12 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE ListPtr<KeyWordPtr> mXparser::getKeyWords() {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getKeyWords();
 	}
 
 	API_VISIBLE ListPtr<KeyWordPtr> mXparser::getKeyWords(const StringPtr &query) {
-		LOCK(HELP_EXPRESSION);
+		std::lock_guard<std::recursive_mutex> lock(helpMutex());
 		return HELP_EXPRESSION->getKeyWords(query);
 	}
 

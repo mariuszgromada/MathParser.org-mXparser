@@ -330,6 +330,7 @@ export async function initMxParser(options = {}) {
     for (const key of ['locateFile', 'wasmBinary', 'print', 'printErr'])
         if (!Object.hasOwn(configuration, key) && Object.hasOwn(options, key)) configuration[key] = options[key];
     let nativeFailure;
+    configuration.mxparserCanFinalizeEmbind = () => !nativeFailure;
     const onAbort = configuration.onAbort;
     configuration.onAbort = function (reason) {
         nativeFailure ??= new Error(String(reason));
@@ -435,6 +436,26 @@ export async function initMxParser(options = {}) {
         ...(catalog.parse_exception_arrays ? [native.NativeParseIntArray, native.NativeParseSequenceArray, native.NativeParseImageArray] : []),
         ...new Set(catalog.emitted.filter(item => item.result?.kind === 'fixed_array').map(item => native['Native' + item.result.element.name + 'Array']))];
 
+    function recordNativeFailure(error) {
+        if (error instanceof WebAssembly.RuntimeError ||
+            (error instanceof RangeError || error?.name === 'InternalError') &&
+            /call stack|stack overflow|too much recursion|out of memory|allocation failed|memory size exceeded/i.test(error.message)) {
+            nativeFailure ??= error;
+            if (Object.isExtensible(error) && !Object.hasOwn(error, 'code'))
+                Object.defineProperty(error, 'code', {value: 'MXPARSER_MODULE_UNUSABLE'});
+        }
+    }
+
+    function callExceptionRuntime(operation, value) {
+        if (nativeFailure) return;
+        try {
+            return operation.call(native, value);
+        } catch (failure) {
+            recordNativeFailure(failure);
+            throw failure;
+        }
+    }
+
     function call(operation) {
         assertUsable();
         const stack = native.stackSave();
@@ -445,20 +466,15 @@ export async function initMxParser(options = {}) {
             assertUsable();
             return result;
         } catch (error) {
-            if (error instanceof WebAssembly.RuntimeError ||
-                (error instanceof RangeError || error?.name === 'InternalError') &&
-                /call stack|stack overflow|too much recursion|out of memory|allocation failed|memory size exceeded/i.test(error.message)) {
-                nativeFailure ??= error;
-                if (Object.isExtensible(error) && !Object.hasOwn(error, 'code'))
-                    Object.defineProperty(error, 'code', {value: 'MXPARSER_MODULE_UNUSABLE'});
-            }
+            recordNativeFailure(error);
             try {
+                if (nativeFailure) throw error;
                 if (typeof WebAssembly.Exception === 'function' && error instanceof WebAssembly.Exception) {
                     let details;
                     try {
-                        details = native.getExceptionMessage(error);
+                        details = callExceptionRuntime(native.getExceptionMessage, error);
                     } finally {
-                        native.decrementExceptionRefcount(error);
+                        callExceptionRuntime(native.decrementExceptionRefcount, error);
                     }
                     const converted = new Error(details[1]);
                     converted.name = details[0];
@@ -466,7 +482,7 @@ export async function initMxParser(options = {}) {
                 }
                 throw error;
             } finally {
-                if (!nativeFailure) native.stackRestore(stack);
+                callExceptionRuntime(native.stackRestore, stack);
             }
         }
     }
@@ -1474,8 +1490,10 @@ export async function initMxParser(options = {}) {
                     first.advance(1);
                 }
             } finally {
-                first?.delete();
-                last?.delete();
+                if (!nativeFailure) {
+                    first?.delete();
+                    last?.delete();
+                }
             }
         }
 
@@ -1575,7 +1593,8 @@ export async function initMxParser(options = {}) {
             }
             return {ok: false, message};
         } finally {
-            for (const value of borrowed) if (!value.isDeleted()) value.delete();
+            if (!nativeFailure)
+                for (const value of borrowed) if (!value.isDeleted()) value.delete();
         }
     }
 
@@ -2190,7 +2209,7 @@ export async function initMxParser(options = {}) {
                                         nullName ||= token.tokenStr === null;
                                     }
                                 } finally {
-                                    if (token instanceof classes.Token) token.delete();
+                                    if (!nativeFailure && token instanceof classes.Token) token.delete();
                                 }
                             }
                             if (matching > 1 && nullName)
@@ -2278,7 +2297,8 @@ export async function initMxParser(options = {}) {
                             }
                             if (values) return call(() => native[basePack.export](values));
                         } finally {
-                            for (const alias of retained.reverse()) alias.delete();
+                            if (!nativeFailure)
+                                for (const alias of retained.reverse()) alias.delete();
                         }
                     }
                     const staticPrefixPacks = group.filter(item => item.native_static_prefix_pack
@@ -2302,7 +2322,8 @@ export async function initMxParser(options = {}) {
                                 })] : processorTransport(value, retain));
                             return wrap(call(() => native[staticPrefixPack.export]([...prefix, elements])), staticPrefixPack.result);
                         } finally {
-                            for (const alias of retained.reverse()) alias.delete();
+                            if (!nativeFailure)
+                                for (const alias of retained.reverse()) alias.delete();
                         }
                     }
                     const memberPrefixPack = group.find(item => item.native_member_prefix_pack);
@@ -2323,7 +2344,8 @@ export async function initMxParser(options = {}) {
                                 })] : processorTransport(value, retain));
                             return call(() => native[memberPrefixPack.export](this[handle], [...prefix, elements]));
                         } finally {
-                            for (const alias of retained.reverse()) alias.delete();
+                            if (!nativeFailure)
+                                for (const alias of retained.reverse()) alias.delete();
                         }
                     }
                     const factoryPack = group.find(item => item.native_factory_pack);
@@ -2343,7 +2365,8 @@ export async function initMxParser(options = {}) {
                                 })] : processorTransport(value, retain));
                             return wrap(call(() => native[factoryPack.export]([...prefix, elements])), factoryPack.result);
                         } finally {
-                            for (const alias of retained.reverse()) alias.delete();
+                            if (!nativeFailure)
+                                for (const alias of retained.reverse()) alias.delete();
                         }
                     }
                     const pack = group.find(item => item.numeric_pack || item.native_member_pack || item.native_static_pack);
@@ -2375,7 +2398,8 @@ export async function initMxParser(options = {}) {
                                 return call(() => native[pack.export]([elements]));
                             }
                         } finally {
-                            for (const alias of retained.reverse()) alias.delete();
+                            if (!nativeFailure)
+                                for (const alias of retained.reverse()) alias.delete();
                         }
                     }
                     if (typeof inherited === 'function' && inherited !== Object.prototype[first.name] && inherited !== Function.prototype[first.name]) return inherited.apply(this, args);

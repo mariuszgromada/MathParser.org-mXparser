@@ -218,4 +218,62 @@
 
 import {evaluateIsolated} from '../examples/worker-client.mjs';
 import {runWorkerBehavior} from './worker-behavior.mjs';
+import assert from 'node:assert/strict';
+import {initMxParser} from '../dist/index.js';
+
+{
+    const registry = globalThis.FinalizationRegistry;
+    let finalize;
+    globalThis.FinalizationRegistry = class {
+        constructor(callback) { finalize = callback; }
+        register() {}
+        unregister() { return false; }
+    };
+    try {
+        let abort;
+        const mx = await initMxParser({
+            onRuntimeInitialized() { abort = this.onAbort.bind(this); }
+        });
+        const expression = new mx.Expression('2+3');
+        assert.equal(expression.calculate(), 5);
+        assert.equal(typeof finalize, 'function');
+        abort('Synthetic fatal module event');
+
+        let visits = 0;
+        const finalizerRecord = {
+            $$: {get count() { visits++; return {value: 2}; }}
+        };
+        finalize(finalizerRecord);
+        assert.equal(visits, 0);
+        const unusable = {code: 'MXPARSER_MODULE_UNUSABLE'};
+        assert.throws(() => expression.calculate(), unusable);
+        assert.throws(() => expression.delete(), unusable);
+    } finally {
+        globalThis.FinalizationRegistry = registry;
+    }
+}
+
+{
+    let native;
+    const mx = await initMxParser({onRuntimeInitialized() { native = this; }});
+    const expression = new mx.Expression('2+3');
+    assert.equal(expression.calculate(), 5);
+    const {default: catalog} = await import('../dist/api.json', {with: {type: 'json'}});
+    const method = catalog.emitted.find(item => item.owner === 'Expression' && item.name === 'calculate'
+        && !item.static && item.parameters.length === 0);
+    const nativeException = new WebAssembly.Exception(new WebAssembly.Tag({parameters: []}), []);
+    const trap = new WebAssembly.RuntimeError('Synthetic native exception decoder trap');
+    native[method.export] = () => { throw nativeException; };
+    native.getExceptionMessage = error => {
+        assert.equal(error, nativeException);
+        throw trap;
+    };
+    let furtherCalls = 0;
+    native.decrementExceptionRefcount = () => { furtherCalls++; };
+    native.stackRestore = () => { furtherCalls++; };
+    assert.throws(() => expression.calculate(), error => error === trap && error.code === 'MXPARSER_MODULE_UNUSABLE');
+    assert.equal(furtherCalls, 0);
+    assert.throws(() => expression.delete(), {code: 'MXPARSER_MODULE_UNUSABLE'});
+}
+
 console.log(JSON.stringify({scope: 'Node Worker timeout, syntax rejection and replacement', ...await runWorkerBehavior(evaluateIsolated)}));

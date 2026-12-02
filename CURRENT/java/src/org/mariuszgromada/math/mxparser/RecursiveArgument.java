@@ -271,6 +271,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
 public class RecursiveArgument extends Argument implements Serializable {
 	private static final int serialClassID = 4;
 	private static final long serialVersionUID = SerializationUtils.getSerialVersionUID(serialClassID);
+	private static final int MAX_BASE_CASE_INDEX = 1_000_000;
 	/**
 	 * Type identifier for recursive arguments.
 	 */
@@ -377,6 +378,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 			baseValues.set(index, value);
 			return;
 		}
+		if (index > MAX_BASE_CASE_INDEX) return;
 		/*
 		 * Expand base values array if necessary
 		 */
@@ -390,7 +392,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 		// Reuse existing slots above the limit without growing the list automatically.
 		int limit = mXparser.MAX_AUTOMATIC_BASE_VALUES;
 		int size = baseValues.size();
-		if ((limit > 0 && index >= limit && index >= size) || index >= Integer.MAX_VALUE - 8)
+		if (index >= size && (index > MAX_BASE_CASE_INDEX || (limit > 0 && index >= limit)))
 			return;
 		// A normal cache append is covered by the evaluation entry. Account for wider gaps.
 		if (index - size >= 32) EvaluationContext.current().consumeWork((long) index - size + 1);

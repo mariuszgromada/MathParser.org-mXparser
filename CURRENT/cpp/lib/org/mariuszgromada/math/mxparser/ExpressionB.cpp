@@ -1797,7 +1797,7 @@ namespace org::mariuszgromada::math::mxparser {
 		double a = getTokenValue(pos + 1);
 		double b = getTokenValue(pos + 2);
 		f2SetDecreaseRemove(
-			pos, ProbabilityDistributions::rndUniformContinuous(a, b, ProbabilityDistributions::randomGenerator));
+			pos, ProbabilityDistributions::rndUniformContinuous(a, b, std::atomic_load_explicit(&ProbabilityDistributions::randomGenerator, std::memory_order_acquire)));
 	}
 
 	/**
@@ -1807,7 +1807,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Expression::RND_VAR_UNIFORM_DISCR(int pos) {
 		double a = getTokenValue(pos + 1);
 		double b = getTokenValue(pos + 2);
-		f2SetDecreaseRemove(pos, ProbabilityDistributions::rndInteger(a, b, ProbabilityDistributions::randomGenerator));
+		f2SetDecreaseRemove(pos, ProbabilityDistributions::rndInteger(a, b, std::atomic_load_explicit(&ProbabilityDistributions::randomGenerator, std::memory_order_acquire)));
 	}
 
 	/**
@@ -1818,7 +1818,7 @@ namespace org::mariuszgromada::math::mxparser {
 		double mean = getTokenValue(pos + 1);
 		double stddev = getTokenValue(pos + 2);
 		f2SetDecreaseRemove(
-			pos, ProbabilityDistributions::rndNormalWithCancel(mean, stddev, ProbabilityDistributions::randomGenerator, activeCancelId));
+			pos, ProbabilityDistributions::rndNormalWithCancel(mean, stddev, std::atomic_load_explicit(&ProbabilityDistributions::randomGenerator, std::memory_order_acquire), activeCancelId));
 	}
 
 	/**
@@ -2598,7 +2598,7 @@ namespace org::mariuszgromada::math::mxparser {
 		                                    constantsList, DISABLE_ROUNDING, UDFExpression, UDFVariadicParamsAtRunTime, optionsChangesetNumber);
 		double n = Math::round(nExp->calculateWithCancel(activeCancelId));
 		if (n > mXparser::DEFAULT_MAX_DERIVATIVE_ORDER) {
-			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->DERIVATIVE_ORDER_LIMIT_EXCEEDED);
+			registerErrorWhileCalculate(StringModel::getStringResources()->DERIVATIVE_ORDER_LIMIT_EXCEEDED);
 			calcSetDecreaseRemove(pos, Double::NaN);
 			return;
 		}
@@ -2966,7 +2966,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Expression::RND_LIST(int pos) {
 		ListPtr<double> numbers = getNumbers(pos);
 		int n = numbers->size();
-		int i = ProbabilityDistributions::rndIndex(n, ProbabilityDistributions::randomGenerator);
+		int i = ProbabilityDistributions::rndIndex(n, std::atomic_load_explicit(&ProbabilityDistributions::randomGenerator, std::memory_order_acquire));
 		variadicSetDecreaseRemove(pos, numbers->get(i), numbers->size());
 	}
 

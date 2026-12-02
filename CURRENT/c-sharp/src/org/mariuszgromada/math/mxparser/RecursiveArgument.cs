@@ -217,6 +217,9 @@
  */
 using org.mariuszgromada.math.mxparser.parsertokens;
 using System;
+#if NET7_0_OR_GREATER
+using System.Runtime.Serialization;
+#endif
 using System.Collections.Generic;
 
 namespace org.mariuszgromada.math.mxparser {
@@ -263,6 +266,12 @@ namespace org.mariuszgromada.math.mxparser {
 	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
 	[CLSCompliant(true), Serializable]
 	public class RecursiveArgument : Argument {
+#if NET7_0_OR_GREATER
+		[OnDeserialized]
+		private void onDeserialized(StreamingContext context) {
+			if (baseValues == null) SerializationUtils.rejectRestoredParserState();
+		}
+#endif
 		/// <summary>Type identifier for recursive arguments.</summary>
 		public const int TYPE_ID_RECURSIVE = 102;
 		public static String TYPE_DESC_RECURSIVE = ParserSymbol.NA;
@@ -333,6 +342,8 @@ namespace org.mariuszgromada.math.mxparser {
 			recursiveCounter = recursiveArgumentToClone.recursiveCounter;
 			startingIndex = recursiveArgumentToClone.startingIndex;
 		}
+		private const int MAX_BASE_CASE_INDEX = 1_000_000;
+
 		/// <summary>Adds base case</summary>
 		/// <param name="index">the base case index</param>
 		/// <param name="value">the base case value</param>
@@ -344,6 +355,7 @@ namespace org.mariuszgromada.math.mxparser {
                 baseValues[index] = value;
 				return;
             }
+			if (index > MAX_BASE_CASE_INDEX) return;
 			/*
 			 * Expand base values array if necessary
 			 */
@@ -357,7 +369,7 @@ namespace org.mariuszgromada.math.mxparser {
 			// Reuse existing slots above the limit without growing the list automatically.
 			int limit = mXparser.MAX_AUTOMATIC_BASE_VALUES;
 			int size = baseValues.Count;
-			if ((limit > 0 && index >= limit && index >= size) || index >= Int32.MaxValue - 8)
+			if (index >= size && (index > MAX_BASE_CASE_INDEX || (limit > 0 && index >= limit)))
 				return;
 			// A normal cache append is covered by the evaluation entry. Account for wider gaps.
 			if (index - size >= 32) EvaluationContext.current().consumeWork((long)index - size + 1);

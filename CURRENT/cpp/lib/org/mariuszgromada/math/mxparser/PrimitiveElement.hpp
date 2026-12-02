@@ -228,6 +228,7 @@
 namespace org::mariuszgromada::math::mxparser {
 
 	class API_VISIBLE PrimitiveElement : public std::enable_shared_from_this<PrimitiveElement> {
+		friend class SerializationUtils;
 	public:
 
 		// ***********************************************************

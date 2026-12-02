@@ -7,7 +7,7 @@ using System.IO;
 
 public class SyntaxCheckerTokenManager : SyntaxCheckerConstants
 {
-  public System.IO.TextWriter debugStream = new System.IO.StreamWriter(System.Console.OpenStandardError());
+  public System.IO.TextWriter debugStream = System.Console.Error;
   public  void setDebugStream(System.IO.TextWriter ds) { debugStream = ds; }
 private int jjStopStringLiteralDfa_0(int pos, ulong active0, ulong active1, ulong active2)
 {

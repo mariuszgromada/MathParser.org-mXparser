@@ -222,10 +222,15 @@
 
 #include <limits>
 #include <stdexcept>
+#include <mutex>
 
 namespace org::mariuszgromada::math::mxparser::wrapper {
 
 	using namespace org::mariuszgromada::math::mxparser::mathcollection;
+	static std::mutex &randomMutex() {
+		static std::mutex mutex;
+		return mutex;
+	}
 
 	API_VISIBLE Random::Random() {
 		std::shared_ptr<std::random_device> rd = std::make_shared<std::random_device>();
@@ -244,15 +249,18 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 		Long boundToApply;
 		if (bound >= 0) boundToApply = bound;
 		else boundToApply = -bound;
+		std::lock_guard<std::mutex> lock(randomMutex());
 		intDistribution->param(std::uniform_int_distribution<Long>::param_type(0, boundToApply - 1));
 		return (*intDistribution)(*randomGenerator);
 	}
 
 	API_VISIBLE double Random::nextDouble() {
+		std::lock_guard<std::mutex> lock(randomMutex());
 		return (*realDistribution)(*randomGenerator);
 	}
 
 	API_VISIBLE void Random::setSeed(unsigned int seed) {
+		std::lock_guard<std::mutex> lock(randomMutex());
 		this->seed = seed;
 		randomGenerator->seed(seed);
 	}

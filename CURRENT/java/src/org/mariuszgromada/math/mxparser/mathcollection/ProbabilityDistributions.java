@@ -246,7 +246,8 @@ public final class ProbabilityDistributions {
 	/**
 	 * Random number generator
 	 */
-	public static Random randomGenerator = new Random();
+	public static volatile Random randomGenerator = new Random();
+	private static final int RANDOM_REJECTION_LIMIT = 128;
 	/**
 	 * Random number from Uniform Continuous distribution over interval [a, b).
 	 *
@@ -261,6 +262,7 @@ public final class ProbabilityDistributions {
 		if (Double.isNaN(b)) return Double.NaN;
 		if (b < a) return Double.NaN;
 		if (a == b) return a;
+		if (rnd == null) return Double.NaN;
 		return a + rnd.nextDouble() * (b - a);
 	}
 	/**
@@ -280,7 +282,7 @@ public final class ProbabilityDistributions {
 	 * @return        Random number.
 	 */
 	public static double rndUniformContinuous(Random rnd) {
-		return rnd.nextDouble();
+		return rnd == null ? Double.NaN : rnd.nextDouble();
 	}
 	/**
 	 * Random number from Uniform Continuous distribution over interval [0, 1).
@@ -377,13 +379,14 @@ public final class ProbabilityDistributions {
 	public static double rndInteger(int a, int b, Random rnd) {
 		if (b < a) return Double.NaN;
 		if (a == b) return a;
+		if (rnd == null) return Double.NaN;
 		long n = (long)b - a + 1;
 		if (n <= Integer.MAX_VALUE) return (long)a + rnd.nextInt((int)n);
-		int value;
-		do {
-			value = rnd.nextInt();
-		} while (value < a || value > b);
-		return value;
+		for (int attempt = 0; attempt < RANDOM_REJECTION_LIMIT; attempt++) {
+			int value = rnd.nextInt();
+			if (value >= a && value <= b) return value;
+		}
+		return Double.NaN;
 	}
 	/**
 	 * Random number from Uniform Discrete distribution.
@@ -419,7 +422,7 @@ public final class ProbabilityDistributions {
 	 * @return        Returns random number.
 	 */
 	public static int rndInteger(Random rnd) {
-		return rnd.nextInt();
+		return rnd == null ? -1 : rnd.nextInt();
 	}
 	/**
 	 * Random index from 0 to n-1,
@@ -429,7 +432,7 @@ public final class ProbabilityDistributions {
 	 * @return           if n &lt; 0 returns -1, otherwise random index.
 	 */
 	public static int rndIndex(int n, Random rnd) {
-		if (n < 0) return -1;
+		if (n <= 0 || rnd == null) return -1;
 		return rnd.nextInt(n);
 	}
 	/**
@@ -439,8 +442,7 @@ public final class ProbabilityDistributions {
 	 * @return           if n &lt; 0 returns -1, otherwise random index.
 	 */
 	public static int rndIndex(int n) {
-		if (n < 0) return -1;
-		return randomGenerator.nextInt(n);
+		return rndIndex(n, randomGenerator);
 	}
 	/**
 	 * Random integer.
@@ -504,6 +506,7 @@ public final class ProbabilityDistributions {
 		double b, v2;
 		double r, fac;
 		boolean polarTransform;
+		int attempts = 0;
 		do {
 			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			a = rnd.nextDouble();
@@ -519,7 +522,8 @@ public final class ProbabilityDistributions {
 				x = v1*fac;
 				polarTransform = true;
 			}
-		} while (!polarTransform);
+		} while (!polarTransform && ++attempts < RANDOM_REJECTION_LIMIT);
+		if (!polarTransform) return Double.NaN;
 		return mean + (stddev*x);
 	}
 	/**
@@ -759,9 +763,19 @@ public final class ProbabilityDistributions {
 			return 1.0 - cdfStudentTPositiveXWithCancel(-x, v, cancelId);
 	}
 
-	private static Constant pp = new Constant("p", 1);
-	private static Constant vv = new Constant("v", 1);
-	private static Expression qntSolveStud = new Expression("solve( cStud(x, v) - p, x, -100000000000000.0, 100000000000000.0)", pp, vv) {{checkSyntax();}};
+	private static final class StudentQuantileSolver {
+		final Constant probability = new Constant("p", 1);
+		final Constant degreesOfFreedom = new Constant("v", 1);
+		final Expression expression = new Expression("solve( cStud(x, v) - p, x, -100000000000000.0, 100000000000000.0)",
+				probability, degreesOfFreedom);
+
+		StudentQuantileSolver() {
+			expression.checkSyntax();
+		}
+	}
+
+	private static final ThreadLocal<StudentQuantileSolver> studentQuantileSolver =
+			ThreadLocal.withInitial(StudentQuantileSolver::new);
 	/**
 	 * Quantile function (Inverse cumulative distribution function)
 	 * - Student's t-distribution
@@ -850,9 +864,11 @@ public final class ProbabilityDistributions {
 		}
 
 		if (Double.isNaN(x)) {
-			pp.setConstantValue(Math.max(p, 1.0 - p));
-			vv.setConstantValue(v);
-			x = qntSolveStud.calculateWithCancel(cancelId);
+			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			StudentQuantileSolver solver = studentQuantileSolver.get();
+			solver.probability.setConstantValue(Math.max(p, 1.0 - p));
+			solver.degreesOfFreedom.setConstantValue(v);
+			x = solver.expression.calculateWithCancel(cancelId);
 		}
 
 		return p >= 0.5 ? x : -x;
@@ -896,7 +912,7 @@ public final class ProbabilityDistributions {
 			throw new IllegalArgumentException("cancelId out of range");
 		if (Double.isNaN(v)) return Double.NaN;
 		if (v <= 0) return Double.NaN;
-		return qntStudentTWithCancel(randomGenerator.nextDouble(), v, cancelId);
+		return qntStudentTWithCancel(rndUniformContinuous(randomGenerator), v, cancelId);
 	}
 	/*
 	 * Cheng Fu approximation of quantile function of
@@ -1161,7 +1177,7 @@ public final class ProbabilityDistributions {
 		if (Double.isNaN(k)) return Double.NaN;
 		k = Math.round(k);
 		if (k < 1.0) return Double.NaN;
-		return qntChiSquaredWithCancel(randomGenerator.nextDouble(), k, cancelId);
+		return qntChiSquaredWithCancel(rndUniformContinuous(randomGenerator), k, cancelId);
 	}
 	/**
 	 * Probability distribution function - Snedecor's F distribution (F-distribution or F-ratio,
@@ -1403,7 +1419,7 @@ public final class ProbabilityDistributions {
 		if (d2 < 0.0) return Double.NaN;
 		if (BinaryRelations.isEqualOrAlmost(d1, 0.0)) return Double.NaN;
 		if (BinaryRelations.isEqualOrAlmost(d2, 0.0)) return Double.NaN;
-		return qntSnedecordFWithCancel(randomGenerator.nextDouble(), d1, d2, cancelId);
+		return qntSnedecordFWithCancel(rndUniformContinuous(randomGenerator), d1, d2, cancelId);
 	}
 	/**
 	 * Returns random variable value, where random variable is represented by the

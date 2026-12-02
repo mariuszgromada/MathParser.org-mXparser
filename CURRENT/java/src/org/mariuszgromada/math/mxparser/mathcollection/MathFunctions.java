@@ -2392,8 +2392,9 @@ public final class MathFunctions {
 	}
 	private static final MathContext POWER_LOWER_BOUND = new MathContext(34, RoundingMode.FLOOR);
 	private static final MathContext POWER_UPPER_BOUND = new MathContext(34, RoundingMode.CEILING);
+	private static final int MAX_EXACT_POWER_DIGITS = 1_000_000;
 
-	private static double positivePowerBound(BigDecimal base, int exponent, MathContext context) {
+	private static double positivePowerBound(BigDecimal base, long exponent, MathContext context) {
 		BigDecimal result = BigDecimal.ONE;
 		while (exponent > 0) {
 			if ((exponent & 1) != 0) result = result.multiply(base, context);
@@ -2430,17 +2431,27 @@ public final class MathFunctions {
 			BigDecimal da = BigDecimal.valueOf(a);
 			try {
 				BigDecimal base = n >= 0 ? da : BigDecimal.ONE.divide(da, MathContext.DECIMAL128);
-				int exponent = Math.abs(n);
-				// This bound keeps the scale and coefficient of the exact power in range
-				// for both a finite double and its DECIMAL128 reciprocal.
-				if (exponent >= 128 && exponent <= 1000000 && exponent * base.precision() >= 2048) {
+				long exponent = Math.abs((long)n);
+				long exactDigits = exponent * base.precision();
+				if (exponent >= 128 && (exponent >= MAX_EXACT_POWER_DIGITS || exactDigits >= 2048)) {
 					BigDecimal magnitude = base.abs();
+					boolean negative = base.signum() < 0 && (exponent & 1) != 0;
+					// Leave a margin around binary64 overflow and underflow before using rounded bounds.
+					double logPower = Math.log(magnitude.doubleValue()) * exponent;
+					if (logPower > 710) return negative ? Double.NEGATIVE_INFINITY : Double.POSITIVE_INFINITY;
+					if (logPower < -746) return negative ? -0.0 : 0.0;
 					// Multiplication of positive numbers preserves the order of the bounds.
 					double lower = positivePowerBound(magnitude, exponent, POWER_LOWER_BOUND);
 					double upper = positivePowerBound(magnitude, exponent, POWER_UPPER_BOUND);
-					if (lower == upper) return base.signum() < 0 && (exponent & 1) != 0 ? -lower : lower;
+					if (lower == upper) return negative ? -lower : lower;
+					if (exactDigits > MAX_EXACT_POWER_DIGITS) {
+						lower = positivePowerBound(magnitude, exponent, new MathContext(68, RoundingMode.FLOOR));
+						upper = positivePowerBound(magnitude, exponent, new MathContext(68, RoundingMode.CEILING));
+						if (lower == upper) return negative ? -lower : lower;
+						return Double.NaN;
+					}
 				}
-				return base.pow(exponent).doubleValue();
+				return base.pow((int)exponent).doubleValue();
 			} catch (Throwable e) {
 				return Math.pow(a, n);
 			}

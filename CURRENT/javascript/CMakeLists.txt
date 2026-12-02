@@ -233,7 +233,7 @@ if (MXPARSER_ADDRESS_SANITIZER)
 endif ()
 
 # One engine: derive its version and compilation units from the native build.
-set(MXP_CPP "${CMAKE_CURRENT_LIST_DIR}/../cpp")
+get_filename_component(MXP_CPP "${CMAKE_CURRENT_LIST_DIR}/../cpp" ABSOLUTE)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${MXP_CPP}/lib/CMakeLists.txt")
 file(READ "${MXP_CPP}/lib/CMakeLists.txt" native_library_cmake)
 string(REGEX MATCH "project\\(MathParserOrgMxParser VERSION ([0-9]+)\\.([0-9]+)\\.([0-9]+)" version_match "${native_library_cmake}")
@@ -265,6 +265,10 @@ FetchContent_MakeAvailable(cereal)
 add_library(mxparser_wasm_engine STATIC ${native_sources})
 target_include_directories(mxparser_wasm_engine PUBLIC "${MXP_CPP}/lib")
 target_link_libraries(mxparser_wasm_engine PUBLIC cereal::cereal)
+target_compile_options(mxparser_wasm_engine PUBLIC
+        "-ffile-prefix-map=${MXP_CPP}=cpp"
+        "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=javascript"
+        "-ffile-prefix-map=${CMAKE_CURRENT_BINARY_DIR}=build")
 target_compile_definitions(mxparser_wasm_engine PUBLIC
         MXPARSER_BUILD_PROJECT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
         MXPARSER_BUILD_PROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}
@@ -278,6 +282,9 @@ foreach (property IN ITEMS
         CMAKE_BUILD_TYPE CMAKE_GENERATOR CMAKE_VERSION CMAKE_MAKE_PROGRAM
         PROJECT_VERSION CMAKE_SIZEOF_VOID_P CMAKE_CXX_FLAGS_RELEASE)
     string(REPLACE "\\" "/" value "${${property}}")
+    if (property MATCHES "^(CMAKE_CXX_COMPILER|CMAKE_CXX_COMPILER_LINKER|CMAKE_MAKE_PROGRAM)$")
+        get_filename_component(value "${value}" NAME)
+    endif ()
     target_compile_definitions(mxparser_wasm_engine PUBLIC "MXPARSER_BUILD_${property}=\"${value}\"")
 endforeach ()
 
@@ -291,17 +298,33 @@ if (MXPARSER_ADDRESS_SANITIZER)
     # The ASan test counts SDK handles; this is absent from the release module.
     string(APPEND mxp_runtime_methods ",'count_emval_handles'")
 endif ()
+# Guard only this module's Embind registry; the SDK owns native handles.
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/mxparser-finalizer.js" CONTENT [=[
+const FinalizationRegistry = globalThis.FinalizationRegistry &&
+    class extends globalThis.FinalizationRegistry {
+        constructor(callback) {
+            super(record => {
+                if (!ABORT && Module['mxparserCanFinalizeEmbind']?.() !== false) callback(record);
+            });
+        }
+    };
+]=])
+set_property(TARGET mxparser_js APPEND PROPERTY LINK_DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/mxparser-finalizer.js")
 target_link_options(mxparser_js PRIVATE
-        -O2 -fwasm-exceptions --bind --no-entry
+        -fwasm-exceptions --bind --no-entry
         -Wl,--wrap=wprintf -Wl,--wrap=fwprintf
+        --pre-js mxparser-finalizer.js
         -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web,node
+        -sDYNAMIC_EXECUTION=0 -sEMBIND_AOT=1
         -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=8388608
         -sEXCEPTION_STACK_TRACES=1 -sPRINTF_LONG_DOUBLE=1
         "-sEXPORTED_RUNTIME_METHODS=[${mxp_runtime_methods}]")
 if (MXPARSER_ADDRESS_SANITIZER)
     # --no-entry has no main/exit hook: the test loader explicitly checks leaks.
-    target_link_options(mxparser_js PRIVATE -sSTACK_OVERFLOW_CHECK=2 "-sEXPORTED_FUNCTIONS=['___lsan_do_recoverable_leak_check']")
+    target_link_options(mxparser_js PRIVATE -O2 -sSTACK_OVERFLOW_CHECK=2 "-sEXPORTED_FUNCTIONS=['___lsan_do_recoverable_leak_check']")
 else ()
-    target_link_options(mxparser_js PRIVATE -Wl,--stack-first -sSTACK_OVERFLOW_CHECK=1)
+    # Recover the CSP build's evaluation cost without using LTO for bindings or SDK libraries.
+    target_compile_options(mxparser_wasm_engine PRIVATE -flto)
+    target_link_options(mxparser_js PRIVATE -O3 -Wl,--stack-first -sSTACK_OVERFLOW_CHECK=1)
 endif ()
 set_target_properties(mxparser_js PROPERTIES OUTPUT_NAME "mxparser-native" SUFFIX ".mjs")

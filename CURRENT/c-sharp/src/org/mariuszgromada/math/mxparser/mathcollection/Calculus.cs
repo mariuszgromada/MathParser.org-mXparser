@@ -482,22 +482,30 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double dx = 0.01;
 			double derF = 0;
 			if (derType == RIGHT_DERIVATIVE)
-				for (int i = 0; i <= n; i++)
+				for (int i = 0; i <= n; i++) {
+					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					derF += MathFunctions.binomCoeffWithCancel(-1,n-i, cancelId) * MathFunctions.binomCoeffWithCancel(n,i, cancelId) * MathFunctions.getFunctionValueWithCancel(f,x,x0+i*dx, cancelId);
+				}
 			else
-				for (int i = 0; i <= n; i++)
+				for (int i = 0; i <= n; i++) {
+					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					derF += MathFunctions.binomCoeffWithCancel(-1,i, cancelId)*MathFunctions.binomCoeffWithCancel(n,i, cancelId) * MathFunctions.getFunctionValueWithCancel(f,x,x0-i*dx, cancelId);
+				}
 			derF = derF / Math.Pow(dx, n);
 			do {
 				derFprev = derF;
 				dx = dx/2.0;
 				derF = 0;
 				if (derType == RIGHT_DERIVATIVE)
-					for (int i = 0; i <= n; i++)
+					for (int i = 0; i <= n; i++) {
+						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						derF += MathFunctions.binomCoeffWithCancel(-1,n-i, cancelId) * MathFunctions.binomCoeffWithCancel(n,i, cancelId) * MathFunctions.getFunctionValueWithCancel(f,x,x0+i*dx, cancelId);
+					}
 				else
-					for (int i = 0; i <= n; i++)
+					for (int i = 0; i <= n; i++) {
+						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 						derF += MathFunctions.binomCoeffWithCancel(-1,i, cancelId)*MathFunctions.binomCoeffWithCancel(n,i, cancelId) * MathFunctions.getFunctionValueWithCancel(f,x,x0-i*dx, cancelId);
+					}
 				derF = derF / Math.Pow(dx, n);
 				error = Math.Abs(derF - derFprev);
 				step++;

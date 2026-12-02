@@ -13727,3 +13727,427 @@ TEST_CASE("testApi0582", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
 }
+
+TEST_CASE("testApi0584", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = true;
+    std::string testDescr = "Iterative sorting retains original positions and statistics results";
+    TestCommonTools::consolePrintTestApiStart(584, testDescr);
+
+    const int size = 4096;
+    const auto input = new_double(size);
+    const auto sorted = new_double(size);
+    for (int i = 0; i < size; i++) {
+        (*input)(i) = (i * 257) % size - size / 2;
+        (*sorted)(i) = (*input)(i);
+    }
+    const auto order = NumberTheory::sortAsc(sorted);
+    for (int i = 0; i < size; i++)
+        testResult &= (*sorted)(i) == i - size / 2 && (*sorted)(i) == (*input)((*order)(i));
+    const auto frequent = new_double(5);
+    (*frequent)(0) = 9;
+    (*frequent)(1) = 2;
+    (*frequent)(2) = 7;
+    (*frequent)(3) = 2;
+    (*frequent)(4) = -1;
+    testResult &= Statistics::median(input) == -0.5
+            && Statistics::mode(frequent) == 2
+            && NumberTheory::numberOfDistValues(frequent) == 4;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0585", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Numeral formatting bounds unary output and retains digit order";
+    TestCommonTools::consolePrintTestApiStart(585, testDescr);
+
+    testResult = *NumberTheory::convDecimal2OthBase(-3, 1) == UTF("-111")
+            && *NumberTheory::convDecimal2OthBase(1000001, 1) == UTF("NaN")
+            && *NumberTheory::convDecimal2OthBase(-1000001, 1, 1) == UTF("NaN")
+            && *NumberTheory::convDecimal2OthBase(-6719, 16, 2) == UTF("-h.1A3F")
+            && *NumberTheory::convDecimal2OthBase(85, 2) == UTF("1010101");
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0586", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Prime cache rejects oversized ranges and still caches ordinary requests";
+    TestCommonTools::consolePrintTestApiStart(586, testDescr);
+
+    const auto excessive = new_PrimesCache(100000001);
+    const auto ordinary = new_PrimesCache(1000);
+    testResult = excessive->getCacheStatus() == PrimesCache::CACHE_EMPTY
+            && excessive->getMaxNumInCache() == 0 && excessive->getNumberOfPrimes() == 0
+            && ordinary->getCacheStatus() == PrimesCache::CACHING_FINISHED
+            && ordinary->getMaxNumInCache() == 1000 && ordinary->getNumberOfPrimes() == 168;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0587", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Explicit recursive base cases retain valid sparse indices within the allocation bound";
+    TestCommonTools::consolePrintTestApiStart(587, testDescr);
+
+    const auto recursive = new_RecursiveArgument(UTF("r(n)=n+1"));
+    recursive->addBaseCase(1, 42);
+    recursive->addBaseCase(65537, 43);
+    recursive->addBaseCase(1000001, 44);
+    testResult = recursive->getArgumentValue(1) == 42
+            && recursive->getArgumentValue(65537) == 43
+            && recursive->getArgumentValue(1000001) == 1000002;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0588", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Numerical loops observe cancellation before taking their next sample";
+    TestCommonTools::consolePrintTestApiStart(588, testDescr);
+
+    {
+        const auto previousCache = std::atomic_load(&mXparser::primesCache);
+        CancelFinally restoreCache{[&] { mXparser::initPrimesCache(previousCache); }};
+        mXparser::setNoPrimesCache();
+        CancelDomain domain;
+        const auto x = new_Argument(UTF("x"), -1);
+        const auto f = new_Expression(UTF("x^2"), x);
+        mXparser::cancelCalculation(domain.id);
+        testResult = NumberTheory::primeFactorsWithCancel(static_cast<Long>(9973), domain.id)->length == 0
+                && NumberTheory::primeFactorsWithCancel(9973.0, domain.id)->length == 0
+                && std::isnan(SpecialFunctions::incompleteBetaWithCancel(4, 1e-16, 0.5, domain.id))
+                && std::isnan(Calculus::derivativeNthWithCancel(f, 2, x, 0, Calculus::RIGHT_DERIVATIVE, 1e-8, 2, domain.id))
+                && x->getArgumentValue() == -1;
+        mXparser::resetCalculationCancellation(domain.id);
+        testResult &= (*NumberTheory::primeFactorsWithCancel(static_cast<Long>(9973), domain.id))(0) == 9973
+                && std::isfinite(SpecialFunctions::incompleteBetaWithCancel(4, 1e-16, 0.5, domain.id));
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0589", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "A reserved cancellation domain has exactly one successful release";
+    TestCommonTools::consolePrintTestApiStart(589, testDescr);
+
+    const int id = 15;
+    const int neighbor = 14;
+    REQUIRE(mXparser::reserveCancellationTokenId(id));
+    REQUIRE(mXparser::reserveCancellationTokenId(neighbor));
+    {
+        CancelLatch start;
+        std::future<bool> first, second;
+        CancelFinally cleanup{[&] {
+            start.countDown();
+            if (first.valid()) first.wait();
+            if (second.valid()) second.wait();
+            mXparser::reserveCancellationTokenId(id);
+            mXparser::releaseCancellationTokenId(id);
+            mXparser::releaseCancellationTokenId(neighbor);
+        }};
+        mXparser::cancelCalculation(id);
+        mXparser::cancelCalculation(neighbor);
+        const auto release = [&] {
+            cancelAwait(start);
+            try {
+                mXparser::releaseCancellationTokenId(id);
+                return true;
+            } catch (const std::logic_error &) {
+                return false;
+            }
+        };
+        first = std::async(std::launch::async, release);
+        second = std::async(std::launch::async, release);
+        start.countDown();
+        testResult = cancelResult(first) != cancelResult(second);
+        testResult &= !mXparser::isCalculationCancelled(id) && mXparser::isCalculationCancelled(neighbor)
+                && mXparser::reserveCancellationTokenId(id);
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0590", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Thread-safe expression clones isolate argument values and retain compiled results";
+    TestCommonTools::consolePrintTestApiStart(590, testDescr);
+
+    const auto original = new_Expression(UTF("2*x + 1"), new_Argument(UTF("x"), 2));
+    testResult = original->calculate() == 5 && original->calculate() == 5;
+    const auto copy = original->cloneForThreadSafe();
+    auto first = std::async(std::launch::async, [&] {
+        original->getArgument(UTF("x"))->setArgumentValue(3);
+        return original->calculate();
+    });
+    auto second = std::async(std::launch::async, [&] {
+        copy->getArgument(UTF("x"))->setArgumentValue(4);
+        return copy->calculate();
+    });
+    testResult &= cancelResult(first) == 7 && cancelResult(second) == 9;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0592", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Linear definition and numeral validation keep the accepted spellings";
+    TestCommonTools::consolePrintTestApiStart(592, testDescr);
+
+    String name;
+    for (int i = 0; i < 120; i++) name += UTF("item_");
+    testResult = StringUtils::regexMatch(S(name), ParserSymbol::nameOnlyTokenRegExp)
+            && StringUtils::regexMatch(S(UTF("f (x, \u03b2) = 2")), ParserSymbol::functionDefStrRegExp)
+            && !StringUtils::regexMatch(S(UTF("f (x, \u03b2) = 2")), ParserSymbol::function1ArgDefStrRegExp)
+            && !StringUtils::regexMatch(S(UTF("f(x,) = 2")), ParserSymbol::functionDefStrRegExp)
+            && StringUtils::regexMatch(S(UTF("[unit] = 2")), ParserSymbol::constUnitgDefStrRegExp)
+            && NumberTheory::getNumeralSystemBase("+B36.Zy") == 36
+            && NumberTheory::getNumeralSystemBase("-b1.") == 1
+            && NumberTheory::getNumeralSystemBase("b02.10") == -1
+            && NumberTheory::getNumeralSystemBase("h.") == -1;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0593", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "MathJSON bounds diagnostic paths and LaTeX keeps derivative order text";
+    TestCommonTools::consolePrintTestApiStart(593, testDescr);
+
+    const auto oversized = MathJSON::importExpression("{\"" + std::string(4096, 'k') + "\":1}");
+    const auto derivative = new_Expression(UTF("dern(x^3,2,x)"))->getExpressionAsLaTeX();
+    const auto imported = LaTeX::importExpression(derivative);
+    testResult = !oversized->isSuccess() && *oversized->getError()->getCode() == UTF("RESOURCE_LIMIT")
+            && oversized->getError()->getPath()->empty()
+            && derivative->find(UTF("d^{2}}{\\mathrm d x^{2}}")) != String::npos && imported->isSuccess();
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0596", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = true;
+    std::string testDescr = "Concurrent probability calculations retain valid results";
+    TestCommonTools::consolePrintTestApiStart(596, testDescr);
+
+    std::vector<std::future<bool>> results;
+    for (int i = 0; i < 4; i++) {
+        const double probability = 0.6 + i * 0.05;
+        const int degrees = 10 + i;
+        results.push_back(std::async(std::launch::async, [=] {
+            for (int sample = 0; sample < 1000; sample++) {
+                const double normal = ProbabilityDistributions::rndNormal(1, 5);
+                const double integer = ProbabilityDistributions::rndInteger(-7, 7);
+                const double uniform = ProbabilityDistributions::randomUniformContinuous();
+                if (!std::isfinite(normal) || !(integer >= -7 && integer <= 7)
+                        || !(uniform >= 0 && uniform < 1)) return false;
+            }
+            const double quantile = ProbabilityDistributions::qntStudentT(probability, degrees);
+            return std::abs(ProbabilityDistributions::cdfStudentT(quantile, degrees) - probability) <= 1e-8;
+        }));
+    }
+    for (auto &result : results) testResult &= cancelResult(result);
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0597", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Console reads and prime lookups survive concurrent configuration updates";
+    TestCommonTools::consolePrintTestApiStart(597, testDescr);
+
+    const auto previousCache = std::atomic_load(&mXparser::primesCache);
+    const auto smallCache = new_PrimesCache(1000);
+    {
+        CancelFinally cleanup{[&] {
+            mXparser::initPrimesCache(previousCache);
+            mXparser::setDefaultConsolePrefix();
+        }};
+        mXparser::setConsolePrefix(StringPtr{});
+        CHECK_THROWS_AS(mXparser::consolePrintln(), std::invalid_argument);
+        mXparser::setDefaultConsolePrefix();
+        auto publisher = std::async(std::launch::async, [&] {
+            for (int i = 0; i < 32; i++) {
+                mXparser::initPrimesCache(smallCache);
+                mXparser::consolePrintln("cache " + std::to_string(i));
+                mXparser::setNoPrimesCache();
+            }
+            return true;
+        });
+        auto reader = std::async(std::launch::async, [&] {
+            for (int i = 0; i < 32; i++) {
+                if (!mXparser::getConsoleOutput() || !NumberTheory::primeTest(static_cast<Long>(997))
+                        || NumberTheory::primeTest(static_cast<Long>(999))) return false;
+            }
+            return true;
+        });
+        testResult = cancelResult(publisher) && cancelResult(reader)
+                && mXparser::getConsoleOutput()->find(UTF("cache 31")) != String::npos;
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0598", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native variadic arguments preserve the original shared ownership";
+    TestCommonTools::consolePrintTestApiStart(598, testDescr);
+
+    const auto argument = new_Argument(UTF("x"), 2);
+    const auto expression = new_Expression(UTF("2*x+1"), argument.get());
+    const auto retained = expression->getArgument(UTF("x"));
+    testResult = retained.get() == argument.get() && !retained.owner_before(argument)
+            && !argument.owner_before(retained) && expression->calculate() == 5;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0599", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native syntax checker retains its position at end of input";
+    TestCommonTools::consolePrintTestApiStart(599, testDescr);
+
+    syntaxchecker::CharStream stream(String(UTF("x")), 1, 1, 8);
+    testResult = stream.BeginToken() == UTF('x') && stream.endOfInput()
+            && stream.readChar() == 0 && stream.readChar() == 0 && stream.getEndColumn() == 1;
+    stream.ReInit(String(), 1, 1, 8);
+    testResult &= stream.endOfInput() && stream.BeginToken() == 0 && stream.GetImage().empty();
+
+    const String supplementary = UTF8toUTF16("\xF0\xAA\x80\x80");
+    testResult &= syntaxchecker::addUnicodeEscapes(supplementary) == "\\ud868\\udc00";
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0600", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native numeral validation honors an explicitly replaced public pattern";
+    TestCommonTools::consolePrintTestApiStart(600, testDescr);
+
+    {
+        const auto previous = ParserSymbol::BASE2_REG_EXP;
+        CancelFinally restorePattern{[&] { ParserSymbol::BASE2_REG_EXP = previous; }};
+        ParserSymbol::BASE2_REG_EXP = S(UTF("bits:[01]+"));
+        testResult = NumberTheory::getNumeralSystemBase("bits:101") == 2
+                && NumberTheory::getNumeralSystemBase("b2.10") == -1
+                && NumberTheory::getNumeralSystemBase("h.1F") == 16;
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0601", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = true;
+    std::string testDescr = "Native keyword lookup retains the exported list fields";
+    TestCommonTools::consolePrintTestApiStart(601, testDescr);
+
+    using expressionutils::ExpressionUtils;
+    const std::array<ListPtr<KeyWordPtr>, 8> lists{
+        ExpressionUtils::baseKeyWordsListParUdfUni000, ExpressionUtils::baseKeyWordsListParUdfUni001,
+        ExpressionUtils::baseKeyWordsListParUdfUni010, ExpressionUtils::baseKeyWordsListParUdfUni011,
+        ExpressionUtils::baseKeyWordsListParUdfUni100, ExpressionUtils::baseKeyWordsListParUdfUni101,
+        ExpressionUtils::baseKeyWordsListParUdfUni110, ExpressionUtils::baseKeyWordsListParUdfUni111
+    };
+    for (unsigned int index = 0; index < lists.size(); index++)
+        testResult &= lists[index] != nullptr
+                && ExpressionUtils::getBaseKeyWordsList((index & 4u) != 0, (index & 2u) != 0, (index & 1u) != 0) == lists[index];
+    {
+        CancelFinally restoreList{[&] { ExpressionUtils::baseKeyWordsListParUdfUni000 = lists[0]; }};
+        const auto replacement = new_List<KeyWordPtr>();
+        ExpressionUtils::baseKeyWordsListParUdfUni000 = replacement;
+        testResult &= ExpressionUtils::getBaseKeyWordsList(false, false, false) == replacement;
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0602", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Trusted native archives preserve null expression text and recursive base cases";
+    TestCommonTools::consolePrintTestApiStart(602, testDescr);
+
+    {
+        SerializationUtils::enableBinarySerializationIamAwareOfSecurityRisks();
+        CancelFinally disableSerialization{[] { SerializationUtils::disableBinarySerialization(); }};
+        const auto empty = new_Expression(StringPtr{});
+        const auto restored = SerializationUtils::deserializeFromBytes<Expression>(SerializationUtils::serializeToBytes(empty));
+        testResult = restored != nullptr && SerializationUtils::checkLastOperationWasSuccessful()
+                && !restored->checkSyntax() && std::isnan(restored->calculate());
+        if (restored != nullptr) {
+            restored->setExpressionString(UTF("2+3"));
+            testResult &= restored->calculate() == 5;
+        }
+
+        const auto recursive = new_RecursiveArgument(UTF("r(n)=r(n-1)+1"));
+        recursive->addBaseCase(0, 3);
+        const auto restoredRecursive = SerializationUtils::deserializeFromBytes<RecursiveArgument>(
+                SerializationUtils::serializeToBytes(recursive));
+        testResult &= restoredRecursive != nullptr && SerializationUtils::checkLastOperationWasSuccessful()
+                && restoredRecursive->getArgumentValue(2) == 5;
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0603", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Native language resources and keyword descriptions refresh concurrently";
+    TestCommonTools::consolePrintTestApiStart(603, testDescr);
+
+    const auto previous = StringModel::getStringResources();
+    const auto alternate = new_StringResources();
+    {
+        CancelFinally restoreResources{[&] { StringModel::setStringResources(previous); }};
+        auto publisher = std::async(std::launch::async, [&] {
+            for (int i = 0; i < 12; i++) {
+                StringModel::setStringResources(alternate);
+                StringModel::setStringResources(previous);
+            }
+            return true;
+        });
+        auto refresher = std::async(std::launch::async, [] {
+            for (int i = 0; i < 12; i++) {
+                if (!StringModel::setLanguageSpecificDescriptions() || new_Expression(UTF("1+2"))->calculate() != 3)
+                    return false;
+            }
+            return true;
+        });
+        testResult = cancelResult(publisher) && cancelResult(refresher);
+    }
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}

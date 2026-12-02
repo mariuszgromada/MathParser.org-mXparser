@@ -227,7 +227,7 @@
 namespace org::mariuszgromada::math::mxparser::parsertokens {
 
 	namespace {
-		auto& defaultDefinitionPatterns() {
+		auto& defaultParserPatterns() {
 			static std::unordered_map<const StringPtr*, String> patterns;
 			return patterns;
 		}
@@ -238,11 +238,24 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	StringPtr ParserSymbol::defaultDecimalPattern;
 	StringPtr ParserSymbol::defaultFractionPattern;
 	StringPtr ParserSymbol::defaultOtherBasePattern;
+	StringPtr ParserSymbol::defaultImpliedMultiplicationPattern;
 	StringPtr ParserSymbol::defaultNumberKeyword;
+
+	const StringPtr &ParserSymbol::basePattern(int base) {
+		static const StringPtr *const patterns[] = {
+			&BASE1_REG_EXP, &BASE2_REG_EXP, &BASE3_REG_EXP, &BASE4_REG_EXP, &BASE5_REG_EXP, &BASE6_REG_EXP,
+			&BASE7_REG_EXP, &BASE8_REG_EXP, &BASE9_REG_EXP, &BASE10_REG_EXP, &BASE11_REG_EXP, &BASE12_REG_EXP,
+			&BASE13_REG_EXP, &BASE14_REG_EXP, &BASE15_REG_EXP, &BASE16_REG_EXP, &BASE17_REG_EXP, &BASE18_REG_EXP,
+			&BASE19_REG_EXP, &BASE20_REG_EXP, &BASE21_REG_EXP, &BASE22_REG_EXP, &BASE23_REG_EXP, &BASE24_REG_EXP,
+			&BASE25_REG_EXP, &BASE26_REG_EXP, &BASE27_REG_EXP, &BASE28_REG_EXP, &BASE29_REG_EXP, &BASE30_REG_EXP,
+			&BASE31_REG_EXP, &BASE32_REG_EXP, &BASE33_REG_EXP, &BASE34_REG_EXP, &BASE35_REG_EXP, &BASE36_REG_EXP
+		};
+		return *patterns[base - 1];
+	}
 
 	bool ParserSymbol::matchesDefinition(const StringPtr &definition, const StringPtr &pattern, bool matchesDefault) {
 		// The public pattern fields are writable. Use the original matcher for a caller-supplied pattern.
-		const auto& patterns = defaultDefinitionPatterns();
+		const auto& patterns = defaultParserPatterns();
 		const auto original = patterns.find(&pattern);
 		if (pattern != nullptr && original != patterns.end() && *pattern == original->second)
 			return matchesDefault;
@@ -495,6 +508,10 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		BASE34_REG_EXP = UTF("[+-]?[bB]34\\.") + DIGIT_B34 + UTF("(") + DIGIT_B34 + UTF(")*");
 		BASE35_REG_EXP = UTF("[+-]?[bB]35\\.") + DIGIT_B35 + UTF("(") + DIGIT_B35 + UTF(")*");
 		BASE36_REG_EXP = UTF("[+-]?[bB]36\\.") + DIGIT_B36 + UTF("(") + DIGIT_B36 + UTF(")*");
+		for (int base = 1; base <= 36; base++) {
+			const auto &pattern = basePattern(base);
+			defaultParserPatterns().emplace(&pattern, *pattern);
+		}
 		BASE_OTHER_REG_EXP =
 		UTF("(")
 		+ BASE1_REG_EXP
@@ -601,7 +618,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 
 		FRACTION = UTF("(") + INTEGER + UTF("_)?") + INTEGER + UTF("_") + INTEGER;
 		defaultFractionPattern = S(*FRACTION);
-		nameOnlyTokenRegExp = S(UTF("(")) + UTF("([a-zA-Z_])+([a-zA-Z0-9_])*") + UTF("|") + UNICODE_NAME_REG_EXP +
+		nameOnlyTokenRegExp = S(UTF("(")) + UTF("[a-zA-Z_][a-zA-Z0-9_]*") + UTF("|") + UNICODE_NAME_REG_EXP +
 		UTF(")");
 		defaultArgumentNamePattern = std::make_shared<String>(*nameOnlyTokenRegExp);
 		unitOnlyTokenRegExp = UTF("\\[") + nameOnlyTokenRegExp + UTF("\\]");
@@ -620,7 +637,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 			"\\.\\.\\.") + UTF("(\\s)*") + UTF("\\)") + UTF("(\\s)*") + UTF("=") + UTF("(\\s)*(.)+(\\s)*");
 		for (const auto* pattern : {&nameOnlyTokenRegExp, &constArgDefStrRegExp, &constUnitgDefStrRegExp,
 				&functionDefStrRegExp, &function1ArgDefStrRegExp, &functionVariadicDefStrRegExp})
-			defaultDefinitionPatterns().emplace(pattern, **pattern);
+			defaultParserPatterns().emplace(pattern, **pattern);
 		ANY_NUMBER_LITERAL_REG_EXP = UTF("(") + DECIMAL_REG_EXP + UTF("|") + BASE_OTHER_REG_EXP + UTF("|") +
 		FRACTION + UTF(")");
 		NUMBER_NAME_IMPL_MULTI_REG_EXP =
@@ -631,6 +648,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		+ UTF("(") + nameOnlyTokenOptBracketsRegExp + ANY_NUMBER_LITERAL_REG_EXP + UTF(")+") + UTF("(") +
 		nameOnlyTokenOptBracketsRegExp + UTF(")?")
 		+ UTF(")");
+		defaultImpliedMultiplicationPattern = S(*NUMBER_NAME_IMPL_MULTI_REG_EXP);
 
 
 		TYPE_DESC = NA;

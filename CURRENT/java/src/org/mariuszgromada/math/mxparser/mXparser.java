@@ -289,7 +289,8 @@ public final class mXparser {
 	 * @see #consolePrintln(Object)
 	 * @see #consolePrint(Object)
 	 */
-	private static volatile StringBuilder CONSOLE_OUTPUT = new StringBuilder();
+	private static final Object CONSOLE_LOCK = new Object();
+	private static final StringBuilder CONSOLE_OUTPUT = new StringBuilder();
 	private static volatile String CONSOLE_PREFIX = "[mXparser-v." + VERSION + "] ";
 	private static volatile String CONSOLE_OUTPUT_PREFIX = CONSOLE_PREFIX;
 	private static volatile int CONSOLE_ROW_NUMBER = 1;
@@ -452,9 +453,12 @@ public final class mXparser {
 	/**
 	 * Empty expression for general help purposes.
 	 */
-	static volatile Expression HELP_EXPRESSION = new Expression();
+	static final Object HELP_LOCK = new Object();
+	private static Expression HELP_EXPRESSION = new Expression();
 	static void refreshHelp() {
-		HELP_EXPRESSION = new Expression();
+		synchronized (HELP_LOCK) {
+			HELP_EXPRESSION = new Expression();
+		}
 	}
 	/**
 	 * Performs a deterministic, single-threaded warm-up of the core mXparser classes
@@ -549,10 +553,8 @@ public final class mXparser {
 	 * otherwise returns false.
 	 */
 	public static boolean isInitPrimesCacheSuccessful() {
-		if (primesCache == null) return false;
-		synchronized (primesCache) {
-			return primesCache.isInitSuccessful();
-		}
+		PrimesCache cache = primesCache;
+		return cache != null && cache.isInitSuccessful();
 	}
 	/**
 	 * Sets {@link mXparser#primesCache} to null
@@ -566,12 +568,8 @@ public final class mXparser {
 	 * primes cache, otherwise {@link mXparser#PRIMES_CACHE_NOT_INITIALIZED}
 	 */
 	public static int getMaxNumInPrimesCache() {
-		if ( primesCache != null ) {
-			synchronized (primesCache) {
-				return primesCache.getMaxNumInCache();
-			}
-		} else
-			return PRIMES_CACHE_NOT_INITIALIZED;
+		PrimesCache cache = primesCache;
+		return cache != null ? cache.getMaxNumInCache() : PRIMES_CACHE_NOT_INITIALIZED;
 	}
 	/**
 	 * Gets maximum threads number
@@ -1270,15 +1268,19 @@ public final class mXparser {
 	 * Sets implied multiplication
 	 */
 	public static void enableImpliedMultiplicationMode() {
-		impliedMultiplicationMode = true;
-		HELP_EXPRESSION.enableImpliedMultiplicationMode();
+		synchronized (HELP_LOCK) {
+			impliedMultiplicationMode = true;
+			HELP_EXPRESSION.enableImpliedMultiplicationMode();
+		}
 	}
 	/**
 	 * Disables implied multiplication
 	 */
 	public static void disableImpliedMultiplicationMode() {
-		impliedMultiplicationMode = false;
-		HELP_EXPRESSION.disableImpliedMultiplicationMode();
+		synchronized (HELP_LOCK) {
+			impliedMultiplicationMode = false;
+			HELP_EXPRESSION.disableImpliedMultiplicationMode();
+		}
 	}
 	/**
 	 * Gets implied multiplication status
@@ -1296,8 +1298,10 @@ public final class mXparser {
 	 * operators.
 	 */
 	public static void enableUnicodeBuiltinKeyWordsMode() {
-		unicodeKeyWordsEnabled = true;
-		HELP_EXPRESSION.enableUnicodeBuiltinKeyWordsMode();
+		synchronized (HELP_LOCK) {
+			unicodeKeyWordsEnabled = true;
+			HELP_EXPRESSION.enableUnicodeBuiltinKeyWordsMode();
+		}
 	}
 	/**
 	 * Disables unicode built-in parser keywords, this flag
@@ -1306,8 +1310,10 @@ public final class mXparser {
 	 * operators.
 	 */
 	public static void disableUnicodeBuiltinKeyWordsMode() {
-		unicodeKeyWordsEnabled = false;
-		HELP_EXPRESSION.disableUnicodeBuiltinKeyWordsMode();
+		synchronized (HELP_LOCK) {
+			unicodeKeyWordsEnabled = false;
+			HELP_EXPRESSION.disableUnicodeBuiltinKeyWordsMode();
+		}
 	}
 	/**
 	 * Gets unicode built-in parser keywords mode
@@ -1937,7 +1943,7 @@ public final class mXparser {
 	 * @param o    Object to print
 	 */
 	public static void consolePrintln(Object o) {
-		synchronized (CONSOLE_OUTPUT) {
+		synchronized (CONSOLE_LOCK) {
 			initConsoleOutput();
 			System.out.println(o);
 			CONSOLE_ROW_NUMBER++;
@@ -1965,7 +1971,7 @@ public final class mXparser {
 	 *
 	 */
 	public static void consolePrintln() {
-		synchronized (CONSOLE_OUTPUT) {
+		synchronized (CONSOLE_LOCK) {
 			initConsoleOutput();
 			System.out.println();
 			CONSOLE_ROW_NUMBER++;
@@ -1980,7 +1986,7 @@ public final class mXparser {
 	 * @param o    Object to print
 	 */
 	public static void consolePrint(Object o) {
-		synchronized (CONSOLE_OUTPUT) {
+		synchronized (CONSOLE_LOCK) {
 			initConsoleOutput();
 			System.out.print(o);
 			CONSOLE_OUTPUT.append(o);
@@ -2025,7 +2031,7 @@ public final class mXparser {
 	 * @see mXparser#resetConsoleOutput()
 	 */
 	public static void resetConsoleOutput() {
-		synchronized (CONSOLE_OUTPUT) {
+		synchronized (CONSOLE_LOCK) {
 			CONSOLE_OUTPUT.setLength(0);
 			CONSOLE_ROW_NUMBER = 1;
 		}
@@ -2034,7 +2040,7 @@ public final class mXparser {
 	 * Sets default console prefix.
 	 */
 	public static void setDefaultConsolePrefix() {
-		synchronized (CONSOLE_PREFIX) {
+		synchronized (CONSOLE_LOCK) {
 			CONSOLE_PREFIX = "[mXparser-v." + VERSION + "] ";
 		}
 	}
@@ -2042,7 +2048,7 @@ public final class mXparser {
 	 * Sets default console output string prefix.
 	 */
 	public static void setDefaultConsoleOutputPrefix() {
-		synchronized (CONSOLE_OUTPUT_PREFIX) {
+		synchronized (CONSOLE_LOCK) {
 			CONSOLE_OUTPUT_PREFIX = "[mXparser-v." + VERSION + "] ";
 		}
 	}
@@ -2052,7 +2058,7 @@ public final class mXparser {
 	 * @param consolePrefix String containing console prefix definition.
 	 */
 	public static void setConsolePrefix(String consolePrefix) {
-		synchronized (CONSOLE_PREFIX) {
+		synchronized (CONSOLE_LOCK) {
 			CONSOLE_PREFIX = consolePrefix;
 		}
 	}
@@ -2062,7 +2068,7 @@ public final class mXparser {
 	 * @param consoleOutputPrefix String containing console output prefix definition.
 	 */
 	public static void setConsoleOutputPrefix(String consoleOutputPrefix) {
-		synchronized (CONSOLE_OUTPUT_PREFIX) {
+		synchronized (CONSOLE_LOCK) {
 			CONSOLE_OUTPUT_PREFIX = consoleOutputPrefix;
 		}
 	}
@@ -2078,7 +2084,7 @@ public final class mXparser {
 	 * @see mXparser#resetConsoleOutput()
 	 */
 	public static String getConsoleOutput() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (CONSOLE_LOCK) {
 			return CONSOLE_OUTPUT.toString();
 		}
 	}
@@ -2088,7 +2094,7 @@ public final class mXparser {
 	 * @return One string value containing all the help.
 	 */
 	public static String getHelp() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelp();
 		}
 	}
@@ -2107,7 +2113,7 @@ public final class mXparser {
 	 * @return One string value containing all the help.
 	 */
 	public static String getHelp(String query) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelp(query);
 		}
 	}
@@ -2123,7 +2129,7 @@ public final class mXparser {
 	 * @return One string value containing all the help.
 	 */
 	public static String getHelp(boolean addHeader, boolean addCaption, String caption) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelp(addHeader, addCaption, caption);
 		}
 	}
@@ -2146,7 +2152,7 @@ public final class mXparser {
 	 * @return One string value containing all the help.
 	 */
 	public static String getHelp(String query, boolean addHeader, boolean addCaption, String caption) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelp(query, addHeader, addCaption, caption);
 		}
 	}
@@ -2156,7 +2162,7 @@ public final class mXparser {
 	 * @return One string value in CSV format containing all the help.
 	 */
 	public static String getHelpAsCsv() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsCsv();
 		}
 	}
@@ -2175,7 +2181,7 @@ public final class mXparser {
 	 * @return One string value in CSV format containing all the help.
 	 */
 	public static String getHelpAsCsv(String query) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsCsv(query);
 		}
 	}
@@ -2189,7 +2195,7 @@ public final class mXparser {
 	 * @return One string value in CSV format containing all the help.
 	 */
 	public static String getHelpAsCsv(String quote, String delimiter, boolean addHeader) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsCsv(quote, delimiter, addHeader);
 		}
 	}
@@ -2212,7 +2218,7 @@ public final class mXparser {
 	 * @return One string value in CSV format containing all the help.
 	 */
 	public static String getHelpAsCsv(String query, String quote, String delimiter, boolean addHeader) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsCsv(query, quote, delimiter, addHeader);
 		}
 	}
@@ -2222,7 +2228,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in HTML table format.
 	 */
 	public static String getHelpAsHtmlTable() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsHtmlTable();
 		}
 	}
@@ -2240,7 +2246,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in HTML table format.
 	 */
 	public static String getHelpAsHtmlTable(String query) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsHtmlTable(query);
 		}
 	}
@@ -2256,7 +2262,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in HTML table format.
 	 */
 	public static String getHelpAsHtmlTable(boolean addHeader, boolean addCaption, boolean addFigure, String caption, String cssClass) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsHtmlTable(addHeader, addCaption, addFigure, caption, cssClass);
 		}
 	}
@@ -2281,7 +2287,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in HTML table format.
 	 */
 	public static String getHelpAsHtmlTable(String query, boolean addHeader, boolean addCaption, boolean addFigure, String caption, String cssClass) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsHtmlTable(query, addHeader, addCaption, addFigure, caption, cssClass);
 		}
 	}
@@ -2291,7 +2297,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Markdown table format.
 	 */
 	public static String getHelpAsMarkdownTable() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsMarkdownTable();
 		}
 	}
@@ -2310,7 +2316,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Markdown table format.
 	 */
 	public static String getHelpAsMarkdownTable(String query) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsMarkdownTable(query);
 		}
 	}
@@ -2324,7 +2330,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Markdown table format.
 	 */
 	public static String getHelpAsMarkdownTable(boolean addHeader, boolean addCaption, String caption) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsMarkdownTable(addHeader, addCaption, caption);
 		}
 	}
@@ -2347,7 +2353,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Markdown table format.
 	 */
 	public static String getHelpAsMarkdownTable(String query, boolean addHeader, boolean addCaption, String caption) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsMarkdownTable(query, addHeader, addCaption, caption);
 		}
 	}
@@ -2357,7 +2363,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Json format.
 	 */
 	public static String getHelpAsJson() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsJson();
 		}
 	}
@@ -2376,7 +2382,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Json format.
 	 */
 	public static String getHelpAsJson(String query) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsJson(query);
 		}
 	}
@@ -2389,7 +2395,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Json format.
 	 */
 	public static String getHelpAsJson(boolean addCaption, String caption) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsJson(addCaption, caption);
 		}
 	}
@@ -2411,7 +2417,7 @@ public final class mXparser {
 	 * @return One string value containing all the help. String in Json format.
 	 */
 	public static String getHelpAsJson(String query, boolean addCaption, String caption) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getHelpAsJson(query, addCaption, caption);
 		}
 	}
@@ -2445,7 +2451,7 @@ public final class mXparser {
 	 * @see mXparser#getHelp()
 	 */
 	public static List<KeyWord> getKeyWords() {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getKeyWords();
 		}
 	}
@@ -2467,7 +2473,7 @@ public final class mXparser {
 	 * @see mXparser#getHelp(String)
 	 */
 	public static List<KeyWord> getKeyWords(String query) {
-		synchronized (HELP_EXPRESSION) {
+		synchronized (HELP_LOCK) {
 			return HELP_EXPRESSION.getKeyWords(query);
 		}
 	}

@@ -219,7 +219,7 @@ using System;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using org.mariuszgromada.math.mxparser;
+using org.mariuszgromada.math.mxparser.parsertokens;
 
 namespace org.mariuszgromada.math.mxparser {
 
@@ -234,13 +234,114 @@ namespace org.mariuszgromada.math.mxparser {
     ///                 <a href="https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro">Scalar Pro</a><br/>
     ///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
     public sealed class StringUtils {
+		private static readonly Regex UNICODE_PARSER_NAME = new Regex("^(" + ParserSymbol.UNICODE_NAME_REG_EXP + ")$");
+
 		/// <summary>Function used to introduce some compatibility
 		/// between JAVA and C# while regexp matching.</summary>
 		/// <param name="str">String</param>
 		/// <param name="pattern">Pattern (regexp)</param>
 		/// <returns>True if pattern matches entirely, False otherwise</returns>
 		public static bool regexMatch(String str, String pattern){
+			if (str == null) return Regex.IsMatch(str, "^(" + pattern + ")$");
+			int end = str.Length;
+			if (end > 0 && str[end - 1] == '\n') end--;
+			if (ParserSymbol.nameOnlyTokenRegExp.Equals(pattern)) return parserNameEnd(str, 0, end) == end;
+			if (ParserSymbol.nameOnlyTokenOptBracketsRegExp.Equals(pattern)) return parserNameOrUnit(str, 0, end);
+			if (ParserSymbol.unitOnlyTokenRegExp.Equals(pattern)) return end > 0 && str[0] == '[' && parserNameOrUnit(str, 0, end);
+			if (ParserSymbol.constArgDefStrRegExp.Equals(pattern)) return parserDefinition(str, false, false, false, false);
+			if (ParserSymbol.constUnitgDefStrRegExp.Equals(pattern)) return parserDefinition(str, true, false, false, false);
+			if (ParserSymbol.functionDefStrRegExp.Equals(pattern)) return parserDefinition(str, false, true, false, false);
+			if (ParserSymbol.function1ArgDefStrRegExp.Equals(pattern)) return parserDefinition(str, false, true, true, false);
+			if (ParserSymbol.functionVariadicDefStrRegExp.Equals(pattern)) return parserDefinition(str, false, true, false, true);
 			return Regex.IsMatch(str, "^(" + pattern + ")$");
+		}
+
+		internal static int parserNameEnd(String text, int start, int end) {
+			if (start >= end) return -1;
+			char first = text[start];
+			if (!parserNameLetter(first))
+				return first >= 128 && UNICODE_PARSER_NAME.IsMatch(text.Substring(start, 1)) ? start + 1 : -1;
+			int pos = start + 1;
+			while (pos < end) {
+				char c = text[pos];
+				if (!parserNameLetter(c) && !is0To9Digit(c)) break;
+				pos++;
+			}
+			return pos;
+		}
+
+		private static bool parserNameLetter(char c) {
+			return c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z';
+		}
+
+		private static bool parserNameOrUnit(String text, int start, int end) {
+			if (start < end && text[start] == '[')
+				return text[end - 1] == ']' && parserNameEnd(text, start + 1, end - 1) == end - 1;
+			return parserNameEnd(text, start, end) == end;
+		}
+
+		private static bool parserDefinition(String text, bool unit, bool function, bool unary, bool variadic) {
+			int equal = text.IndexOf('=');
+			if (equal < 0 || !parserDefinitionBody(text, equal + 1)) return false;
+			int start = skipPatternSpace(text, 0, equal);
+			int end = equal;
+			while (end > start && patternSpace(text[end - 1])) end--;
+			if (!function) return unit ? parserNameOrUnit(text, start, end) : parserNameEnd(text, start, end) == end;
+
+			int pos = parserNameEnd(text, start, end);
+			if (pos < 0) return false;
+			pos = skipPatternSpace(text, pos, end);
+			if (pos >= end || text[pos++] != '(' || text[end - 1] != ')') return false;
+			end--;
+			pos = skipPatternSpace(text, pos, end);
+			if (variadic)
+				return end - pos >= 3 && String.CompareOrdinal(text, pos, "...", 0, 3) == 0 && skipPatternSpace(text, pos + 3, end) == end;
+
+			int count = 0;
+			while (pos < end) {
+				int nameEnd = parserNameEnd(text, pos, end);
+				if (nameEnd < 0) return false;
+				count++;
+				pos = skipPatternSpace(text, nameEnd, end);
+				if (pos == end) return !unary || count == 1;
+				if (text[pos++] != ',') return false;
+				pos = skipPatternSpace(text, pos, end);
+			}
+			return false;
+		}
+
+		private static bool parserDefinitionBody(String text, int begin) {
+			int end = text.Length;
+			int start = skipPatternSpace(text, begin, end);
+			if (start == end) {
+				// A body containing only whitespace still needs one character matched by '.'.
+				for (int i = begin; i < end; i++)
+					if (text[i] != '\n') return true;
+				return false;
+			}
+			while (patternSpace(text[end - 1])) end--;
+			for (int i = start; i < end; i++) {
+				char c = text[i];
+				if (c == '\n') return false;
+			}
+			return true;
+		}
+
+		private static int skipPatternSpace(String text, int pos, int end) {
+			while (pos < end && patternSpace(text[pos])) pos++;
+			return pos;
+		}
+
+		private static bool patternSpace(char c) {
+			return Char.IsWhiteSpace(c);
+		}
+
+		// Call only for a decimal spelling already validated by the lexer. Older runtimes
+		// return false on overflow where newer runtimes return signed infinity.
+		internal static double parseDecimalLiteral(String text) {
+			double value;
+			if (Double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)) return value;
+			return text[0] == '-' ? Double.NegativeInfinity : Double.PositiveInfinity;
 		}
         internal static String surroundBrackets(String str) {
             return StringInvariant.LEFT_BRACKET + str + StringInvariant.RIGHT_BRACKET;

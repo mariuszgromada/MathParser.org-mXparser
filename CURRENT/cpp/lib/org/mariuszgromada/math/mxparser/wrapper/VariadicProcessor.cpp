@@ -577,12 +577,20 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 
 	// ***********************************************************
 
+
+	template <typename T>
+	static std::shared_ptr<T> shareVariadicElement(T *element) {
+		if (element == nullptr) return {};
+		PrimitiveElementPtr owner = element->weak_from_this().lock();
+		if (owner != nullptr) return std::shared_ptr<T>(owner, element);
+		return std::shared_ptr<T>(std::shared_ptr<void>{}, element);
+	}
+
 	// PrimitiveElement
 	API_VISIBLE void VariadicProcessor::ifElementTypeIs(PrimitiveElement *element) {
 		if (element == nullptr) paramsPrimitiveElementNumberNull++;
 		else paramsPrimitiveElementNumberNotNull++;
-		std::shared_ptr<PrimitiveElement> elementPtr;
-		std::shared_ptr<PrimitiveElement>(element).swap(elementPtr);
+		std::shared_ptr<PrimitiveElement> elementPtr = shareVariadicElement(element);
 		paramsPrimitiveElement->add(elementPtr);
 	}
 
@@ -603,8 +611,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 			paramsArgumentNumberNotNull++;
 			paramsPrimitiveElementNumberNotNull++;
 		}
-		std::shared_ptr<Argument> elementPtr;
-		std::shared_ptr<Argument>(element).swap(elementPtr);
+		std::shared_ptr<Argument> elementPtr = shareVariadicElement(element);
 		paramsArgument->add(elementPtr);
 		paramsPrimitiveElement->add(PtrCast<PrimitiveElement>(elementPtr));
 	}
@@ -632,8 +639,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 			paramsArgumentNumberNotNull++;
 			paramsPrimitiveElementNumberNotNull++;
 		}
-		std::shared_ptr<RecursiveArgument> elementPtr;
-		std::shared_ptr<RecursiveArgument>(element).swap(elementPtr);
+		std::shared_ptr<RecursiveArgument> elementPtr = shareVariadicElement(element);
 		paramsArgument->add(PtrCast<Argument>(elementPtr));
 		paramsPrimitiveElement->add(PtrCast<PrimitiveElement>(elementPtr));
 	}
@@ -661,8 +667,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 			paramsFunctionNumberNotNull++;
 			paramsPrimitiveElementNumberNotNull++;
 		}
-		std::shared_ptr<Function> elementPtr;
-		std::shared_ptr<Function>(element).swap(elementPtr);
+		std::shared_ptr<Function> elementPtr = shareVariadicElement(element);
 		paramsFunction->add(elementPtr);
 		paramsPrimitiveElement->add(PtrCast<PrimitiveElement>(elementPtr));
 	}
@@ -690,8 +695,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 			paramsConstantNumberNotNull++;
 			paramsPrimitiveElementNumberNotNull++;
 		}
-		std::shared_ptr<Constant> elementPtr;
-		std::shared_ptr<Constant>(element).swap(elementPtr);
+		std::shared_ptr<Constant> elementPtr = shareVariadicElement(element);
 		paramsConstant->add(elementPtr);
 		paramsPrimitiveElement->add(PtrCast<PrimitiveElement>(elementPtr));
 	}
@@ -719,8 +723,7 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 			paramsExpressionNumberNotNull++;
 			paramsPrimitiveElementNumberNotNull++;
 		}
-		std::shared_ptr<Expression> elementPtr;
-		std::shared_ptr<Expression>(element).swap(elementPtr);
+		std::shared_ptr<Expression> elementPtr = shareVariadicElement(element);
 		paramsExpression->add(elementPtr);
 		paramsPrimitiveElement->add(PtrCast<PrimitiveElement>(elementPtr));
 	}

@@ -820,11 +820,6 @@ namespace org::mariuszgromada::math::mxparser {
 		errorMessageCalculate = expressionToClone->errorMessageCalculate;
 		errorMessageBeforeCalculation = expressionToClone->errorMessageBeforeCalculation;
 		errorMessageAfterCalculation = expressionToClone->errorMessageAfterCalculation;
-		hasCalculationState = expressionToClone->hasCalculationState;
-		calculationStateContext = expressionToClone->calculationStateContext;
-		calculationStateOperation = expressionToClone->calculationStateOperation;
-		recursionCallPending = expressionToClone->recursionCallPending;
-		recursionCallsCounter = expressionToClone->recursionCallsCounter;
 		parserKeyWordsOnly = expressionToClone->parserKeyWordsOnly;
 		unicodeKeyWordsEnabled = expressionToClone->unicodeKeyWordsEnabled;
 		attemptToFixExpStrEnabled = expressionToClone->attemptToFixExpStrEnabled;
@@ -832,17 +827,28 @@ namespace org::mariuszgromada::math::mxparser {
 		forwardErrorMessage = expressionToClone->forwardErrorMessage;
 		optionsChangesetNumber = expressionToClone->optionsChangesetNumber;
 		tokensFromParent = expressionToClone->tokensFromParent;
-		keyWordsList = expressionToClone->keyWordsList;
-		UDFVariadicParamsAtRunTime = expressionToClone->UDFVariadicParamsAtRunTime;
-		neverParseForImpliedMultiplication = expressionToClone->neverParseForImpliedMultiplication;
+
 
 		if (isThreadSafeClone) {
+			// The next tokenization builds fresh keyword and implied-multiplication lookups.
+			if (expressionToClone->UDFVariadicParamsAtRunTime != nullptr) {
+				UDFVariadicParamsAtRunTime = new_List<double>();
+				UDFVariadicParamsAtRunTime->addAll(expressionToClone->UDFVariadicParamsAtRunTime);
+			}
 			internalClone = expressionToClone->internalClone;
 			relatedExpressionsList = new_List<std::weak_ptr<Expression>>();
 			registerThreadSafeCloneElementsToPostConstructorSync(expressionToClone, cloneCache);
 			return;
 		}
 
+		hasCalculationState = expressionToClone->hasCalculationState;
+		calculationStateContext = expressionToClone->calculationStateContext;
+		calculationStateOperation = expressionToClone->calculationStateOperation;
+		recursionCallPending = expressionToClone->recursionCallPending;
+		recursionCallsCounter = expressionToClone->recursionCallsCounter;
+		keyWordsList = expressionToClone->keyWordsList;
+		UDFVariadicParamsAtRunTime = expressionToClone->UDFVariadicParamsAtRunTime;
+		neverParseForImpliedMultiplication = expressionToClone->neverParseForImpliedMultiplication;
 		internalClone = true;
 		argumentsList = expressionToClone->argumentsList;
 		functionsList = expressionToClone->functionsList;
@@ -1866,7 +1872,7 @@ namespace org::mariuszgromada::math::mxparser {
 		recursionCallsCounter = 0;
 		if (expressionString == nullptr || expressionString->empty()) {
 			syntax = SYNTAX_ERROR;
-			errorMessage = StringModel::STRING_RESOURCES->EXPRESSION_STRING_IS_EMPTY + StringInvariant::NEW_LINE;
+			errorMessage = StringModel::getStringResources()->EXPRESSION_STRING_IS_EMPTY + StringInvariant::NEW_LINE;
 			return syntax;
 		}
 		cleanExpressionString();
@@ -1887,7 +1893,7 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 
 		errorMessage = StringModel::addErrorMassage(errorMessage, StringInvariant::EMPTY,
-			syntax == NO_SYNTAX_ERRORS ? StringModel::STRING_RESOURCES->NO_ERRORS_DETECTED : StringModel::STRING_RESOURCES->ERRORS_HAVE_BEEN_FOUND);
+			syntax == NO_SYNTAX_ERRORS ? StringModel::getStringResources()->NO_ERRORS_DETECTED : StringModel::getStringResources()->ERRORS_HAVE_BEEN_FOUND);
 		return syntax;
 	}
 
@@ -1955,7 +1961,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Expression::registerFinalSyntaxAlreadyCheckedNorErrors(const StringPtr &recursionInfoLevel) {
 		errorMessage = StringModel::startErrorMassage(recursionInfoLevel,
-		                                              StringModel::STRING_RESOURCES->ALREADY_CHECKED_NO_ERRORS);
+		                                              StringModel::getStringResources()->ALREADY_CHECKED_NO_ERRORS);
 		recursionCallPending = false;
 	}
 
@@ -1964,13 +1970,13 @@ namespace org::mariuszgromada::math::mxparser {
 		recursionCallPending = false;
 		expressionWasModified = false;
 		errorMessage = StringModel::startErrorMassage(recursionInfoLevel,
-		                                              StringModel::STRING_RESOURCES->
+		                                              StringModel::getStringResources()->
 		                                              FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS);
 	}
 
 	API_VISIBLE void Expression::registerFinalSyntaxExpressionStringIsEmpty(const StringPtr &recursionInfoLevel) {
 		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-		                                            StringModel::STRING_RESOURCES->EXPRESSION_STRING_IS_EMPTY);
+		                                            StringModel::getStringResources()->EXPRESSION_STRING_IS_EMPTY);
 		syntaxStatus = SYNTAX_ERROR;
 		recursionCallPending = false;
 	}
@@ -1998,7 +2004,7 @@ namespace org::mariuszgromada::math::mxparser {
 				errMsgToAdd = StringModel::buildErrorMessageFromLexicalErrorGeneral(parserErrorMessege);
 				break;
 			case ErrorMessage::ErrorType::Null:
-				errMsgToAdd = StringModel::STRING_RESOURCES->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED;
+				errMsgToAdd = StringModel::getStringResources()->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED;
 				break;
 		}
 		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel, errMsgToAdd);
@@ -2014,22 +2020,22 @@ namespace org::mariuszgromada::math::mxparser {
 			registerSyntaxLexicalErrorFromParserErrorMessage(recursionInfoLevel, errMsg);
 
 		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-		                                            StringModel::STRING_RESOURCES->LEXICAL_ERROR_HAS_BEEN_FOUND);
+		                                            StringModel::getStringResources()->LEXICAL_ERROR_HAS_BEEN_FOUND);
 	}
 
 	void Expression::registerSyntaxDepthError(const StringPtr &recursionInfoLevel) {
 		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-			StringModel::STRING_RESOURCES->LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant::SPACE + StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+			StringModel::getStringResources()->LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant::SPACE + StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
 	}
 
 	API_VISIBLE void Expression::registerFinalSyntax(const StringPtr &recursionInfoLevel, bool syntax) {
 		if (syntax == NO_SYNTAX_ERRORS) {
 			errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-			                                            StringModel::STRING_RESOURCES->NO_ERRORS_DETECTED);
+			                                            StringModel::getStringResources()->NO_ERRORS_DETECTED);
 			expressionWasModified = false;
 		} else {
 			errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-			                                            StringModel::STRING_RESOURCES->ERRORS_HAVE_BEEN_FOUND);
+			                                            StringModel::getStringResources()->ERRORS_HAVE_BEEN_FOUND);
 			expressionWasModified = true;
 		}
 		syntaxStatus = syntax;
@@ -2039,13 +2045,13 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Expression::registerPartialSyntaxStartingSyntaxCheck(const StringPtr &recursionInfoLevel) {
 		recursionCallPending = true;
 		errorMessage = StringModel::startErrorMassage(recursionInfoLevel,
-		                                              StringModel::STRING_RESOURCES->STARTING_SYNTAX_CHECK);
+		                                              StringModel::getStringResources()->STARTING_SYNTAX_CHECK);
 	}
 
 	API_VISIBLE bool Expression::checkPartialSyntaxImpliedMultiplication(const StringPtr &recursionInfoLevel) {
 		if (!impliedMultiplicationMode && impliedMultiplicationError) {
 			errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-			                                            StringModel::STRING_RESOURCES->
+			                                            StringModel::getStringResources()->
 			                                            MULTIPLICATION_OPERATOR_MISSING_TRY_IMPLIED_MULTIPLICATION_MODE);
 			return SYNTAX_ERROR;
 		}
@@ -2141,7 +2147,7 @@ namespace org::mariuszgromada::math::mxparser {
 			if (*kw1 == *kw2) {
 				errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
 				                                            StringModel::buildErrorMessageKeyword(
-					                                            StringModel::STRING_RESOURCES->DUPLICATED_KEYWORD,
+					                                            StringModel::getStringResources()->DUPLICATED_KEYWORD,
 					                                            kw1));
 				return SYNTAX_ERROR;
 			}
@@ -2174,14 +2180,14 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) >= 0) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->ARGUMENT_WAS_EXPECTED,
+			                                                       StringModel::getStringResources()->ARGUMENT_WAS_EXPECTED,
 			                                                       tokenInfoMessage);
 			return SYNTAX_CHECK_ERROR;
 		}
 
 		if (arg->getArgumentBodyType() == Argument::BODY_EXTENDED) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS,
 			                                                       tokenInfoMessage);
 			return SYNTAX_CHECK_OK;
@@ -2195,7 +2201,7 @@ namespace org::mariuszgromada::math::mxparser {
 			int syntaxRec = arg->argumentExpression->checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
 					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT,
 			                                                       tokenInfoMessage,
 			                                                       arg->argumentExpression->errorMessage);
@@ -2218,7 +2224,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) != 1) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       RECURSIVE_ARGUMENT_EXPECTING_1_PARAMETER,
 			                                                       tokenInfoMessage);
 			return SYNTAX_CHECK_ERROR;
@@ -2229,7 +2235,7 @@ namespace org::mariuszgromada::math::mxparser {
 			int syntaxRec = arg->argumentExpression->checkDependencySyntaxWithCancel(dependencyLevel, false, activeCancelId, dependencyDepth + 1,
 					builtinTokens, maxSyntaxNestingDepth, maxSyntaxDependencyDepth);
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT,
 			                                                       tokenInfoMessage,
 			                                                       arg->argumentExpression->errorMessage);
@@ -2237,6 +2243,50 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 
 		return SYNTAX_CHECK_OK;
+	}
+
+
+	bool Expression::possiblyMissingMultiplication(const StringPtr &text) {
+		if (text->size() <= 16 || ParserSymbol::NUMBER_NAME_IMPL_MULTI_REG_EXP == nullptr
+				|| *ParserSymbol::NUMBER_NAME_IMPL_MULTI_REG_EXP != *ParserSymbol::defaultImpliedMultiplicationPattern)
+			return StringUtils::regexMatch(text, ParserSymbol::NUMBER_NAME_IMPL_MULTI_REG_EXP);
+		const int length = CAST_INT(text->size());
+		auto isNameLetter = [](Char c) {
+			return c == UTF('_') || (c >= UTF('A') && c <= UTF('Z')) || (c >= UTF('a') && c <= UTF('z'));
+		};
+		auto nameEnd = [&](int start) {
+			if (start >= length) return -1;
+			if (!isNameLetter((*text)[start])) return StringUtils::isUnicodeName((*text)[start]) ? start + 1 : -1;
+			int end = start + 1;
+			while (end < length && (isNameLetter((*text)[end]) || StringUtils::is0To9Digit((*text)[end]))) end++;
+			return end;
+		};
+		bool foundName = false;
+		bool foundNumber = false;
+		for (int pos = 0; pos < length;) {
+			Char first = (*text)[pos];
+			int end = -1;
+			if (first == UTF('b') || first == UTF('B') || first == UTF('o') || first == UTF('O') || first == UTF('h') || first == UTF('H'))
+				end = findOtherBaseLiteralEnd(text, pos) + 1;
+			if (end <= pos && (StringUtils::is0To9Digit(first) || first == UTF('.') || first == UTF('+') || first == UTF('-')))
+				end = std::max(findDecimalLiteralEnd(text, pos, false), findFractionLiteralEnd(text, pos)) + 1;
+			if (end > pos) {
+				foundNumber = true;
+			} else if (first == UTF('[')) {
+				end = nameEnd(pos + 1);
+				if (end < 0 || end == length || (*text)[end] != UTF(']')) return false;
+				end++;
+				foundName = true;
+			} else {
+				end = nameEnd(pos);
+				if (end < 0) return false;
+				for (int i = pos + 1; i < end; i++)
+					if (StringUtils::is0To9Digit((*text)[i])) foundNumber = true;
+				foundName = true;
+			}
+			pos = end;
+		}
+		return foundName && foundNumber;
 	}
 
 	API_VISIBLE bool Expression::checkPartialSyntaxInvalidToken(const StringPtr &recursionInfoLevel, const TokenPtr &token,
@@ -2254,15 +2304,14 @@ namespace org::mariuszgromada::math::mxparser {
 			int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
 			if (maxLength > 0 && errorMessage->length() >= static_cast<std::size_t>(maxLength))
 				return SYNTAX_ERROR;
-			if (!impliedMultiplicationMode && StringUtils::regexMatch(token->tokenStr,
-			                                                          ParserSymbol::NUMBER_NAME_IMPL_MULTI_REG_EXP))
+			if (!impliedMultiplicationMode && possiblyMissingMultiplication(token->tokenStr))
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR,
 				                                                       tokenInfo.message());
 			else
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->INVALID_TOKEN,
+				                                                       StringModel::getStringResources()->INVALID_TOKEN,
 				                                                       tokenInfo.message());
 
 			return SYNTAX_ERROR;
@@ -2286,7 +2335,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (npar <= 0) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT,
 			                                                       tokenInfoMessage);
 			return SYNTAX_CHECK_ERROR;
@@ -2294,7 +2343,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (!fun->isVariadic && fpar != npar) {
 			errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-			                                            StringModel::STRING_RESOURCES->
+			                                            StringModel::getStringResources()->
 			                                            INCORRECT_NUMBER_OF_PARAMETERS_IN_USER_DEFINED_FUNCTION, fpar,
 			                                            npar, tokenInfoMessage);
 			return SYNTAX_CHECK_ERROR;
@@ -2313,13 +2362,13 @@ namespace org::mariuszgromada::math::mxparser {
 
 			if (fun->isVariadic)
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION,
 				                                                       tokenInfoMessage,
 				                                                       fun->functionExpression->errorMessage);
 			else
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       STARTING_SYNTAX_CHECK_USER_DEFINED_FUNCTION,
 				                                                       tokenInfoMessage,
 				                                                       fun->functionExpression->errorMessage);
@@ -2337,7 +2386,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) >= 0) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->CONSTANT_WAS_EXPECTED,
+			                                                       StringModel::getStringResources()->CONSTANT_WAS_EXPECTED,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
 		}
@@ -2352,7 +2401,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) >= 0) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       USER_CONSTANT_WAS_EXPECTED, tokenInfo.message());
 			return SYNTAX_ERROR;
 		}
@@ -2367,7 +2416,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) != 1) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       UNARY_FUNCTION_EXPECTS_1_PARAMETER,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2383,7 +2432,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) != 2) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       BINARY_FUNCTION_EXPECTS_2_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2399,7 +2448,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (getParametersNumber(tokenIndex, counts) != 3) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       TERNARY_FUNCTION_EXPECTS_3_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2420,7 +2469,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (paramsNumber < 2 || paramsNumber > 5) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2431,7 +2480,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 			if (!checkIfKnownArgument(argParam)) {
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION,
 				                                                       tokenInfo.message());
 				return SYNTAX_ERROR;
@@ -2444,14 +2493,14 @@ namespace org::mariuszgromada::math::mxparser {
 			int errors = checkCalculusParameter(stackElement->tokenStr);
 			if (errors > 0) {
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION,
 				                                                       tokenInfo.message());
 				return SYNTAX_ERROR;
 			}
 			if (!checkIfKnownArgument(argParam) && !checkIfUnknownToken(argParam)) {
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION,
 				                                                       tokenInfo.message());
 				return SYNTAX_ERROR;
@@ -2472,7 +2521,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (paramsNumber != 3 && paramsNumber != 5) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2481,7 +2530,7 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& argParam = funParams->getRef(2);
 		if (!checkIfKnownArgument(argParam)) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2501,7 +2550,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (paramsNumber != 4) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2514,7 +2563,7 @@ namespace org::mariuszgromada::math::mxparser {
 		int errors = checkCalculusParameter(stackElement->tokenStr);
 		if (errors > 0) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2522,7 +2571,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (!checkIfKnownArgument(argParam) && !checkIfUnknownToken(argParam)) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2548,7 +2597,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (paramsNumber != 4 && paramsNumber != 5) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2561,14 +2610,14 @@ namespace org::mariuszgromada::math::mxparser {
 		int errors = checkCalculusParameter(stackElement->tokenStr);
 		if (errors > 0) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
 		}
 		if (!checkIfKnownArgument(indexParam) && !checkIfUnknownToken(indexParam)) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2586,7 +2635,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (paramsNumber != 2 && paramsNumber != 3) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2595,7 +2644,7 @@ namespace org::mariuszgromada::math::mxparser {
 		const FunctionParameterPtr& xParam = funParams->getRef(1);
 		if (!checkIfKnownArgument(xParam)) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2613,7 +2662,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (paramsNumber < 1) {
 			errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-			                                                       StringModel::STRING_RESOURCES->
+			                                                       StringModel::getStringResources()->
 			                                                       AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED,
 			                                                       tokenInfo.message());
 			return SYNTAX_ERROR;
@@ -2622,7 +2671,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (token->tokenId == FunctionVariadic::IFF_ID) {
 			if (paramsNumber % 2 != 0 || paramsNumber < 2) {
 				errorMessage = StringModel::addErrorMassageTokenString(errorMessage, recursionInfoLevel,
-				                                                       StringModel::STRING_RESOURCES->
+				                                                       StringModel::getStringResources()->
 				                                                       EXPECTED_EVEN_NUMBER_OF_ARGUMENTS,
 				                                                       tokenInfo.message());
 				return SYNTAX_ERROR;
@@ -2682,7 +2731,7 @@ namespace org::mariuszgromada::math::mxparser {
 			return SYNTAX_CHECK_OK;
 		}
 		if (dependencyDepth > maxSyntaxDependencyDepth && !functionWithBodyExt) {
-			errorMessage = StringModel::startErrorMassage(recursionInfoLevel, StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+			errorMessage = StringModel::startErrorMassage(recursionInfoLevel, StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
 			return SYNTAX_CHECK_DEPTH_ERROR;
 		}
 		optionsChangesetNumber = builtinTokens->optionsChangesetNumber;
@@ -2715,7 +2764,14 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (syntax) {
 			if (isFullyCompiled) markAsNotFullyCompiled();
-			tokenizeExpressionString(builtinTokens);
+			if (!tokenizeExpressionString(builtinTokens)) {
+				StringResourcesPtr resources = StringModel::getStringResources();
+				StringPtr reason = mXparser::isCalculationCancelled(activeCancelId)
+						? resources->CANCEL_REQUEST_FINISHING : resources->EVALUATION_WORK_LIMIT_EXCEEDED;
+				errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel, reason);
+				registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+				return SYNTAX_CHECK_ERROR;
+			}
 
 			syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
 			syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
@@ -2763,7 +2819,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if ((dependencyStatus & SYNTAX_CHECK_DEPTH_ERROR) != 0) {
 			int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
 			if (maxLength > 0 && errorMessage->length() >= static_cast<std::size_t>(maxLength))
-				errorMessage = StringModel::addErrorMassage(errorMessage, StringInvariant::EMPTY, StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+				errorMessage = StringModel::addErrorMassage(errorMessage, StringInvariant::EMPTY, StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
 		}
 		return syntax ? dependencyStatus : dependencyStatus | SYNTAX_CHECK_ERROR;
 	}
@@ -2899,8 +2955,8 @@ namespace org::mariuszgromada::math::mxparser {
 				restoreExpression.restoreCalculation = false;
 				context->checkStopped();
 				registerErrorWhileCalculate(
-						StringModel::STRING_RESOURCES->ERROR_WHILE_EXECUTING_THE_CALCULATE
-						+ StringInvariant::SPACE + StringModel::STRING_RESOURCES->EXCEPTION
+						StringModel::getStringResources()->ERROR_WHILE_EXECUTING_THE_CALCULATE
+						+ StringInvariant::SPACE + StringModel::getStringResources()->EXCEPTION
 						+ StringInvariant::COLON_SPACE + S(typeid(e).name())
 						+ StringInvariant::COLON_SPACE + StringUtils::trimNotNull(S(e.what())));
 				return Double::NaN;
@@ -2908,8 +2964,8 @@ namespace org::mariuszgromada::math::mxparser {
 				restoreAfterFailedCalculation(restoreExpression.recursionCallsCounterBeforeCalculation);
 				restoreExpression.restoreCalculation = false;
 				context->checkStopped();
-				registerErrorWhileCalculate(StringModel::STRING_RESOURCES->ERROR_WHILE_EXECUTING_THE_CALCULATE
-						+ StringInvariant::SPACE + StringModel::STRING_RESOURCES->EXCEPTION);
+				registerErrorWhileCalculate(StringModel::getStringResources()->ERROR_WHILE_EXECUTING_THE_CALCULATE
+						+ StringInvariant::SPACE + StringModel::getStringResources()->EXCEPTION);
 				return Double::NaN;
 			}
 		};
@@ -3016,7 +3072,7 @@ namespace org::mariuszgromada::math::mxparser {
 			storeStepsInRegister = true;
 
 			if (mXparser::isCalculationCancelled(activeCancelId)) {
-				registerErrorWhileCalculate(StringModel::STRING_RESOURCES->CANCEL_REQUEST_FINISHING);
+				registerErrorWhileCalculate(StringModel::getStringResources()->CANCEL_REQUEST_FINISHING);
 				return -1;
 			}
 
@@ -3132,7 +3188,7 @@ namespace org::mariuszgromada::math::mxparser {
 					}
 				}
 				if (lPos < 0) {
-					registerErrorWhileCalculate(StringModel::STRING_RESOURCES->INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING);
+					registerErrorWhileCalculate(StringModel::getStringResources()->INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING);
 					return -1;
 				}
 				/*
@@ -3172,7 +3228,7 @@ namespace org::mariuszgromada::math::mxparser {
 				} else {
 					if (verboseMode) {
 						printSystemInfo(
-							StringModel::STRING_RESOURCES->PARSING + StringInvariant::SPACE +
+							StringModel::getStringResources()->PARSING + StringInvariant::SPACE +
 							StringUtils::surroundBracketsAddSpace(StringUtils::toString(lPos) + StringInvariant::COMMA_SPACE + StringUtils::toString(rPos)), WITH_EXP_STR);
 						showParsing(lPos, rPos);
 					}
@@ -3327,7 +3383,7 @@ namespace org::mariuszgromada::math::mxparser {
 			if (verboseMode) {
 				showParsing(0, tokensList->size() - 1);
 				printSystemInfo(
-					StringInvariant::SPACE + StringModel::STRING_RESOURCES->DONE + StringInvariant::NEW_LINE,
+					StringInvariant::SPACE + StringModel::getStringResources()->DONE + StringInvariant::NEW_LINE,
 					NO_EXP_STR);
 			}
 
@@ -3336,7 +3392,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 			if (emptyLoopCounter > 10) {
 				registerErrorWhileCalculate(
-					StringModel::STRING_RESOURCES->FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN);
+					StringModel::getStringResources()->FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN);
 				return -1;
 			}
 		} while (tokensList->size() > 1);
@@ -3362,7 +3418,7 @@ namespace org::mariuszgromada::math::mxparser {
 				if (argumentStep >= firstArithmetic || operand->tokenId < 0 || operand->tokenId >= argumentsList->size())
 					return false;
 				const CompiledElementPtr &entry = plan->getRef(argumentStep++);
-				if (entry->toCall != CompiledElement::ToCall::FREE_ARGUMENT || entry->position1 != position)
+				if (entry == nullptr || entry->toCall != CompiledElement::ToCall::FREE_ARGUMENT || entry->position1 != position)
 					return false;
 				const ArgumentPtr &argument = argumentsList->getRef(operand->tokenId);
 				const Argument &object = *argument;
@@ -3376,7 +3432,7 @@ namespace org::mariuszgromada::math::mxparser {
 				const TokenPtr &operation = tokensList->getRef(position + 1);
 				if (operation->tokenTypeId != Operator::TYPE_ID) return false;
 				const CompiledElementPtr &entry = plan->getRef(firstArithmetic + position / 2);
-				if (entry->position1 != 1) return false;
+				if (entry == nullptr || entry->position1 != 1) return false;
 				if (operation->tokenId == Operator::PLUS_ID) {
 					if (entry->toCall != CompiledElement::ToCall::PLUS) return false;
 				} else if (operation->tokenId != Operator::MINUS_ID || entry->toCall != CompiledElement::ToCall::MINUS)
@@ -3423,7 +3479,13 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		materialize();
 		if (step == plan->size()) return 0;
-		registerErrorWhileCalculate(StringModel::STRING_RESOURCES->CANCEL_REQUEST_FINISHING);
+		registerErrorWhileCalculate(StringModel::getStringResources()->CANCEL_REQUEST_FINISHING);
+		return -1;
+	}
+
+	int Expression::rejectCompiledSequence() {
+		markAsNotFullyCompiled();
+		registerErrorWhileCalculate(StringModel::getStringResources()->FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN);
 		return -1;
 	}
 
@@ -3433,8 +3495,8 @@ namespace org::mariuszgromada::math::mxparser {
 		CalcStepRecord::StepType stepTypePrev = CalcStepRecord::StepType::Unknown;
 		bool storeStepsInRegister = true;
 		// Keep the iterated plan alive across user callbacks, as a Java iterator does.
-		if (initialCompilationDetails == nullptr)
-			throw std::runtime_error("Initial compilation details must not be null");
+		if (initialCompilationDetails == nullptr || initialCompilationDetails->compiledElements == nullptr)
+			return rejectCompiledSequence();
 		ListPtr<CompiledElementPtr> compiledElements = initialCompilationDetails->compiledElements;
 		context.consumeWork(compiledElements->size());
 		if (tokensList->size() >= 64 && calcStepsRegister == nullptr && !verboseMode && !internalClone
@@ -3444,9 +3506,18 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		for (const CompiledElementPtr &compiledElement: *compiledElements) {
 			if (mXparser::isCalculationCancelled(activeCancelId)) {
-				registerErrorWhileCalculate(StringModel::STRING_RESOURCES->CANCEL_REQUEST_FINISHING);
+				registerErrorWhileCalculate(StringModel::getStringResources()->CANCEL_REQUEST_FINISHING);
 				return -1;
 			}
+
+			if (compiledElement == nullptr) return rejectCompiledSequence();
+			int pos = compiledElement->position1;
+			int tokenCount = tokensList->size();
+			if (static_cast<unsigned int>(pos) >= static_cast<unsigned int>(tokenCount))
+				return rejectCompiledSequence();
+			if (compiledElement->toCall == CompiledElement::ToCall::PARENTHESES
+					&& (compiledElement->position2 <= pos || compiledElement->position2 >= tokenCount))
+				return rejectCompiledSequence();
 
 			if (storeStepsInRegister && calcStepsRegister != nullptr) {
 				stepsRegisteredCounter++;
@@ -3454,11 +3525,10 @@ namespace org::mariuszgromada::math::mxparser {
 			}
 
 			storeStepsInRegister = true;
-			int pos = compiledElement->position1;
 
 			if (verboseMode) {
 				printSystemInfo(
-					StringModel::STRING_RESOURCES->PARSING + StringInvariant::SPACE +
+					StringModel::getStringResources()->PARSING + StringInvariant::SPACE +
 					StringUtils::surroundBracketsAddSpace(StringUtils::toString(pos) + StringInvariant::COMMA_SPACE + StringUtils::toString(pos)),
 					WITH_EXP_STR);
 				showParsing(pos, pos);
@@ -3563,19 +3633,18 @@ namespace org::mariuszgromada::math::mxparser {
 					PARENTHESES(compiledElement->position1, compiledElement->position2);
 					storeStepsInRegister = false;
 					break;
-				case CompiledElement::ToCall::Null:
-					break;
+				default: return rejectCompiledSequence();
 			}
 
 			if (verboseMode) {
 				showParsing(0, tokensList->size() - 1);
 				printSystemInfo(
-					StringInvariant::SPACE + StringModel::STRING_RESOURCES->DONE + StringInvariant::NEW_LINE,
+					StringInvariant::SPACE + StringModel::getStringResources()->DONE + StringInvariant::NEW_LINE,
 					NO_EXP_STR);
 			}
 		}
 
-		return stepsRegisteredCounter;
+		return tokensList->size() == 1 ? stepsRegisteredCounter : rejectCompiledSequence();
 	}
 
 	API_VISIBLE double Expression::calculateInternal(const CalcStepsRegisterPtr &calcStepsRegister) {
@@ -3590,7 +3659,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (verboseMode) {
 			printSystemInfo(StringInvariant::NEW_LINE, NO_EXP_STR);
 			printSystemInfo(StringInvariant::NEW_LINE, WITH_EXP_STR);
-			printSystemInfo(StringModel::STRING_RESOURCES->STARTING + StringInvariant::NEW_LINE, WITH_EXP_STR);
+			printSystemInfo(StringModel::getStringResources()->STARTING + StringInvariant::NEW_LINE, WITH_EXP_STR);
 			showArguments();
 		}
 		/*
@@ -3603,7 +3672,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (syntaxStatus == SYNTAX_ERROR) {
 			if (verboseMode)
 				printSystemInfo(
-					StringModel::STRING_RESOURCES->PROBLEM_WITH_EXPRESSION_SYNTAX + StringInvariant::NEW_LINE,
+					StringModel::getStringResources()->PROBLEM_WITH_EXPRESSION_SYNTAX + StringInvariant::NEW_LINE,
 					NO_EXP_STR);
 			/*
 			 * Recursive counter to aAPI_VISIBLE void Expression::infinite loops in expressions
@@ -3640,10 +3709,10 @@ namespace org::mariuszgromada::math::mxparser {
 		 * if nothing to calculate return Double::NaN
 		 */
 		if (tokensList->isEmpty()) {
-			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS);
+			registerErrorWhileCalculate(StringModel::getStringResources()->EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS);
 			if (verboseMode)
 				printSystemInfo(
-					StringModel::STRING_RESOURCES->EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS + StringInvariant::NEW_LINE,
+					StringModel::getStringResources()->EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS + StringInvariant::NEW_LINE,
 					NO_EXP_STR);
 			recursionCallsCounter = 0;
 			return Double::NaN;
@@ -3666,16 +3735,16 @@ namespace org::mariuszgromada::math::mxparser {
 		if (recursionCallsCounter == LOCAL_RECURSION_REJECTED || recursionCallsCounter >= mXparser::MAX_RECURSION_CALLS) {
 			if (verboseMode)
 				printSystemInfo(
-					StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED + StringInvariant::NEW_LINE,
+					StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED + StringInvariant::NEW_LINE,
 					NO_EXP_STR);
-			registerErrorWhileCalculate(StringModel::STRING_RESOURCES->RECURSION_CALLS_COUNTER_EXCEEDED);
+			registerErrorWhileCalculate(StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
 			rejectLocalRecursion(context);
 			return Double::NaN;
 		}
 		recursionCallsCounter++;
 
 		if (verboseMode)
-			printSystemInfo(StringModel::STRING_RESOURCES->STARTING_CALCULATION_LOOP + StringInvariant::NEW_LINE,
+			printSystemInfo(StringModel::getStringResources()->STARTING_CALCULATION_LOOP + StringInvariant::NEW_LINE,
 			                WITH_EXP_STR);
 
 		CalcStepsRegister::stepNumberGroupIncrease(calcStepsRegister, THIS(Expression));
@@ -3685,7 +3754,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (verboseMode)
 			printSystemInfo(
-				StringModel::STRING_RESOURCES->FULLY_COMPILED + StringInvariant::SPACE_EQUAL_SPACE +
+				StringModel::getStringResources()->FULLY_COMPILED + StringInvariant::SPACE_EQUAL_SPACE +
 				StringUtils::toString(isFullyCompiled) + StringInvariant::NEW_LINE, WITH_EXP_STR);
 
 		int stepsRegisteredCounter;
@@ -3702,9 +3771,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		if (verboseMode) {
 			printSystemInfo(
-				StringModel::STRING_RESOURCES->CALCULATED_VALUE + StringInvariant::COLON_SPACE +
+				StringModel::getStringResources()->CALCULATED_VALUE + StringInvariant::COLON_SPACE +
 				StringUtils::toString(tokensList->getRef(0)->tokenValue) + StringInvariant::NEW_LINE, WITH_EXP_STR);
-			printSystemInfo(StringModel::STRING_RESOURCES->EXITING + StringInvariant::NEW_LINE, WITH_EXP_STR);
+			printSystemInfo(StringModel::getStringResources()->EXITING + StringInvariant::NEW_LINE, WITH_EXP_STR);
 			printSystemInfo(StringInvariant::NEW_LINE, NO_EXP_STR);
 		}
 
@@ -4390,6 +4459,7 @@ namespace org::mariuszgromada::math::mxparser {
 	struct Expression::ImpliedMultiplicationNames {
 		std::array<std::wstring_view, 4> small;
 		size_t size = 0;
+		size_t longestName = 0;
 		std::optional<std::unordered_set<std::wstring_view>> index;
 
 		bool contains(std::wstring_view name) const {
@@ -4398,6 +4468,7 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 
 		void add(std::wstring_view name) {
+			longestName = std::max(longestName, name.size());
 			if (size < small.size()) {
 				small[size++] = name;
 				return;
@@ -4779,20 +4850,48 @@ namespace org::mariuszgromada::math::mxparser {
 			token->tokenValue = argumentsList->get(token->tokenId)->argumentValue;
 	}
 
+	struct Expression::TokenizationKeywordIndex {
+		const ArrayPtr<int> candidates;
+		const ListPtr<KeyWordPtr> keywords;
+		std::optional<std::unordered_map<Char, int>> unicodeHeads;
+
+		TokenizationKeywordIndex(ArrayPtr<int> candidates, const ListPtr<KeyWordPtr> &keywords)
+				: candidates(std::move(candidates)), keywords(keywords) {}
+
+		int first(Char initial) {
+			if (static_cast<unsigned int>(initial) < ASCII_KEYWORD_BUCKETS) return (*candidates)(CAST_INT(initial)) - 1;
+			if (!unicodeHeads) {
+				unicodeHeads.emplace();
+				for (int i = keywords->size() - 1; i >= 0; i--) {
+					Char c = keywords->getRef(i)->wordString->front();
+					if (static_cast<unsigned int>(c) >= ASCII_KEYWORD_BUCKETS) {
+						int &head = (*unicodeHeads)[c];
+						(*candidates)(ASCII_KEYWORD_BUCKETS + i) = head;
+						head = i + 1;
+					}
+				}
+			}
+			auto found = unicodeHeads->find(initial);
+			return found != unicodeHeads->end() ? found->second - 1 : -1;
+		}
+
+		int next(int keyword) const { return (*candidates)(ASCII_KEYWORD_BUCKETS + keyword) - 1; }
+	};
+
 	/**
 	 * \brief Tries to find known keyword for a given token
 	 * via string matching
 	 * \param tokenStr  Token string
 	 * \return known keyword if match found, otherwise not matched keyword
 	 */
-	API_VISIBLE KeyWordPtr Expression::tryFindKnownKeyword(const StringPtr &tokenStr, const ArrayPtr<int> &asciiCandidates) {
-		if (asciiCandidates != nullptr && !tokenStr->empty() && static_cast<unsigned int>(tokenStr->at(0)) < ASCII_KEYWORD_BUCKETS) {
-			int kwId = (*asciiCandidates)(CAST_INT(tokenStr->at(0))) - 1;
+	API_VISIBLE KeyWordPtr Expression::tryFindKnownKeyword(const StringPtr &tokenStr, TokenizationKeywordIndex *keywordIndex) {
+		if (keywordIndex != nullptr && !tokenStr->empty()) {
+			int kwId = keywordIndex->first(tokenStr->front());
 			while (kwId >= 0) {
 				const KeyWordPtr &kw = keyWordsList->getRef(kwId);
 				if (*kw->wordString == *tokenStr)
 					return kw;
-				kwId = (*asciiCandidates)(ASCII_KEYWORD_BUCKETS + kwId) - 1;
+				kwId = keywordIndex->next(kwId);
 			}
 		} else {
 			for (const KeyWordPtr &kw : *keyWordsList) {
@@ -4880,14 +4979,26 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \return returns true in case there was a reason to parse, otherwise returns false
 	 * \param parenthesisIsOnTheRight Whether a parenthesis follows this token.
 	 */
-	API_VISIBLE bool Expression::checkNumberNameManyImpliedMultiplication(const TokenPtr &token, bool parenthesisIsOnTheRight, const ArrayPtr<int> &asciiCandidates) {
-		return checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, asciiCandidates, nullptr);
+	API_VISIBLE bool Expression::checkNumberNameManyImpliedMultiplication(const TokenPtr &token, bool parenthesisIsOnTheRight, TokenizationKeywordIndex *keywordIndex) {
+		return checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, keywordIndex, nullptr);
 	}
 
 	bool Expression::checkNumberNameManyImpliedMultiplication(const TokenPtr &token, bool parenthesisIsOnTheRight,
-		const ArrayPtr<int> &asciiCandidates, const ImpliedMultiplicationNames *names) {
+		TokenizationKeywordIndex *keywordIndex, const ImpliedMultiplicationNames *names) {
 		int tokenStrLength = CAST_INT(token->tokenStr->length());
 		if (tokenStrLength < 2) return false;
+		int longestName = tokenStrLength;
+		if (tokenStrLength >= 32 && names != nullptr && !keyWordsList->isEmpty()) {
+			const KeyWordPtr &first = keyWordsList->getRef(0);
+			if (first != nullptr && first->wordString != nullptr)
+				longestName = CAST_INT(std::min(first->wordString->size(), static_cast<std::size_t>(tokenStrLength)));
+			longestName = std::max(longestName, CAST_INT(std::min(names->longestName, static_cast<std::size_t>(tokenStrLength))));
+		}
+		if (tokenStrLength >= 256) {
+			std::optional<EvaluationContext> standalone;
+			EvaluationContext *work = EvaluationContext::numericalWork(standalone);
+			if (work != nullptr && !work->tryConsumeNumericalWork(CAST_LONG(tokenStrLength) * std::min(tokenStrLength, longestName))) return false;
+		}
 		Char c;
 		bool canStartDecimal, decimalFound;
 		bool canStartOtherNumberBase, otherNumberBaseFound;
@@ -4899,10 +5010,15 @@ namespace org::mariuszgromada::math::mxparser {
 		int lPos = 0;
 		int rPos;
 		int lastConsumedPos = -1;
+		Long nextCancelCheck = 256;
 		ListPtr<TokenPartPtr> tokenParts = new_List<TokenPartPtr>();
 		TokenPartPtr tokenPart = nullptr;
 
 		do {
+			if (lPos >= nextCancelCheck) {
+				if (mXparser::isCalculationCancelled(activeCancelId)) return false;
+				nextCancelCheck = CAST_LONG(lPos) + 256;
+			}
 			canStartDecimal = false;
 			canStartOtherNumberBase = false;
 
@@ -4929,10 +5045,12 @@ namespace org::mariuszgromada::math::mxparser {
 			int fractionEnd = canStartFraction ? findFractionLiteralEnd(token->tokenStr, lPos) : -1;
 			int numberEnd = std::max(decimalEnd, fractionEnd);
 			const bool scanOtherBase = canStartOtherNumberBase
-					&& static_cast<std::size_t>(tokenStrLength - lPos) > ParserSymbol::MAX_NATIVE_REGEX_TOKEN_LENGTH
 					&& *ParserSymbol::BASE_OTHER_REG_EXP == *ParserSymbol::defaultOtherBasePattern;
 			const int otherBaseEnd = scanOtherBase ? findOtherBaseLiteralEnd(token->tokenStr, lPos) : -1;
-			for (rPos = canStartDecimal ? numberEnd + 1 : tokenStrLength; rPos > lPos; rPos--) {
+			int nameEnd = lPos + std::min(longestName, tokenStrLength - lPos);
+			int candidateEnd = canStartDecimal ? numberEnd + 1
+					: (canStartOtherNumberBase && !scanOtherBase ? tokenStrLength : std::max(nameEnd, otherBaseEnd + 1));
+			for (rPos = candidateEnd; rPos > lPos; rPos--) {
 				substr = S(token->tokenStr->substr(lPos, rPos - lPos));
 				//  Longest possible decimal checking
 				if (canStartDecimal) {
@@ -4955,7 +5073,7 @@ namespace org::mariuszgromada::math::mxparser {
 				}
 				//  Longest possible keyword checking
 				if (canStartKeyword) {
-					kw = tryFindKnownKeyword(substr, asciiCandidates);
+					kw = tryFindKnownKeyword(substr, keywordIndex);
 					if (kw->wordTypeId != KeyWord::NO_DEFINITION) {
 						if (!KeyWord::isFunctionForm(kw) || (rPos == tokenStrLength && parenthesisIsOnTheRight)) {
 							parserKeyword = kw;
@@ -5066,12 +5184,12 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \param keyWord             the keyword
 	 * \param parenthesisIsOnTheRight Whether a parenthesis follows this token.
 	 */
-	API_VISIBLE void Expression::addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord, bool parenthesisIsOnTheRight, const ArrayPtr<int> &asciiCandidates) {
-		addToken(tokenStr, keyWord, parenthesisIsOnTheRight, asciiCandidates, nullptr);
+	API_VISIBLE void Expression::addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord, bool parenthesisIsOnTheRight, TokenizationKeywordIndex *keywordIndex) {
+		addToken(tokenStr, keyWord, parenthesisIsOnTheRight, keywordIndex, nullptr);
 	}
 
 	void Expression::addToken(const StringPtr &tokenStr, const KeyWordPtr &keyWord, bool parenthesisIsOnTheRight,
-		const ArrayPtr<int> &asciiCandidates, ImpliedMultiplicationNames *names) {
+		TokenizationKeywordIndex *keywordIndex, ImpliedMultiplicationNames *names) {
 		TokenPtr token = new_Token();
 		token->tokenStr = tokenStr;
 		token->keyWord = keyWord->wordString;
@@ -5090,7 +5208,7 @@ namespace org::mariuszgromada::math::mxparser {
 			if (!alternativeMatchFound) alternativeMatchFound = checkOtherNumberBases(token);
 			if (!alternativeMatchFound) alternativeMatchFound = checkFraction(token);
 			if (impliedMultiplicationMode && !alternativeMatchFound)
-				alternativeMatchFound = checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, asciiCandidates, names);
+				alternativeMatchFound = checkNumberNameManyImpliedMultiplication(token, parenthesisIsOnTheRight, keywordIndex, names);
 			if (!alternativeMatchFound) initialTokensAdd(token);
 		}
 	}
@@ -5222,7 +5340,7 @@ namespace org::mariuszgromada::math::mxparser {
 	/**
 	 * \brief Tokenizing expression string
 	 */
-	API_VISIBLE void Expression::tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens) {
+	API_VISIBLE bool Expression::tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens) {
 		impliedMultiplicationError = false;
 		/*
 		 * Add parser and argument keywords
@@ -5256,8 +5374,7 @@ namespace org::mariuszgromada::math::mxparser {
 		initialTokens = new_List<TokenPtr>();
 		neverParseForImpliedMultiplication = new_PtrsSet<String>();
 		ImpliedMultiplicationNames impliedMultiplicationNames;
-		int expLen = CAST_INT(expressionString->length());
-		if (expLen == 0) return;
+		if (expressionString->empty()) return true;
 		/*
 		 * Clearing expression string from spaces
 		 */
@@ -5266,10 +5383,22 @@ namespace org::mariuszgromada::math::mxparser {
 		/*
 		 * words list and tokens list
 		 */
-		if (newExpressionString->empty()) return;
-		ArrayPtr<int> asciiCandidates = newExpressionString->length() >= 32 ? indexAsciiKeywords() : nullptr;
+		if (newExpressionString->empty()) return true;
+		if (newExpressionString->size() >= 256) {
+			if (mXparser::isCalculationCancelled(activeCancelId) || newExpressionString->size() > static_cast<std::size_t>(Integer::MAX_VALUE)) return false;
+			std::optional<EvaluationContext> standalone;
+			EvaluationContext *work = EvaluationContext::numericalWork(standalone);
+			if (work != nullptr && !work->tryConsumeNumericalWork(CAST_LONG(newExpressionString->size()))) return false;
+		}
+		std::optional<TokenizationKeywordIndex> keywordIndexStorage;
+		if (newExpressionString->size() >= 32) {
+			ArrayPtr<int> candidates = indexAsciiKeywords();
+			if (candidates != nullptr) keywordIndexStorage.emplace(std::move(candidates), keyWordsList);
+		}
+		TokenizationKeywordIndex *keywordIndex = keywordIndexStorage ? &*keywordIndexStorage : nullptr;
 		int lastPos = 0; /* position of the keyword previously added*/
 		int pos = 0; /* current position */
+		Long nextCancelCheck = 256;
 		StringPtr tokenStr = StringInvariant::EMPTY;
 		bool matchFoundPrev = false; /* unknown keyword (previous) */
 		bool matchFound = false; /* unknown keyword (current) */
@@ -5279,13 +5408,18 @@ namespace org::mariuszgromada::math::mxparser {
 		Char precedingChar;
 		Char followingChar;
 		Char firstChar;
-		Char c;
+		std::size_t lastRightBracket = String::npos;
+		bool bracketSearchDone = false;
 		bool specialConstFound = false;
 		StringPtr specialConstStr = StringInvariant::EMPTY;
 		/*
 		 * Check all available positions in the expression tokens list
 		 */
 		do {
+			if (pos >= nextCancelCheck) {
+				if (mXparser::isCalculationCancelled(activeCancelId)) return false;
+				nextCancelCheck = CAST_LONG(pos) + 256;
+			}
 			/* Scan once, and never rescan a suffix whose left boundary rejects it. */
 			int numEnd = -1;
 			if (pos == 0 || StringUtils::canBeSeparatingChar(newExpressionString->at(pos - 1)))
@@ -5311,7 +5445,7 @@ namespace org::mariuszgromada::math::mxparser {
 					 * as unknown keyword word
 					 */
 					tokenStr = S(newExpressionString->substr(lastPos, pos - lastPos));
-					addToken(tokenStr, new_KeyWord(), StringUtils::charIsLeftParenthesis(newExpressionString, pos), asciiCandidates, &impliedMultiplicationNames);
+					addToken(tokenStr, new_KeyWord(), StringUtils::charIsLeftParenthesis(newExpressionString, pos), keywordIndex, &impliedMultiplicationNames);
 				}
 				/*
 				 * Check leading operators ('-' or '+')
@@ -5369,8 +5503,8 @@ namespace org::mariuszgromada::math::mxparser {
 				 */
 				matchFound = false;
 				firstChar = newExpressionString->at(pos);
-				bool indexed = asciiCandidates != nullptr && static_cast<unsigned int>(firstChar) < ASCII_KEYWORD_BUCKETS;
-				int kwId = indexed ? (*asciiCandidates)(CAST_INT(firstChar)) - 1 : 0;
+				bool indexed = keywordIndex != nullptr;
+				int kwId = indexed ? keywordIndex->first(firstChar) : 0;
 				while (kwId >= 0) {
 					const KeyWordPtr& kw = keyWordsList->getRef(kwId);
 					const StringPtr& kwStr = kw->wordString;
@@ -5418,7 +5552,7 @@ namespace org::mariuszgromada::math::mxparser {
 					if (matchFound)
 						break;
 					if (indexed)
-						kwId = (*asciiCandidates)(ASCII_KEYWORD_BUCKETS + kwId) - 1;
+						kwId = keywordIndex->next(kwId);
 					else
 						kwId = kwId < keyWordsList->size() - 1 ? kwId + 1 : -1;
 				}
@@ -5437,16 +5571,14 @@ namespace org::mariuszgromada::math::mxparser {
 				specialConstFound = false;
 				if (!matchFound) {
 					if (firstChar == UTF('[')) {
-						for (int i = pos + 1; i < newExpressionString->length(); i++) {
-							/*
-							 * Escaping if encountering char ']'
-							 */
-							c = newExpressionString->at(i);
-							if (c == UTF(']')) {
-								specialConstFound = true;
-								specialConstStr = S(newExpressionString->substr(pos, i + 1 - pos));
-								break;
-							}
+						if (!bracketSearchDone) {
+							lastRightBracket = newExpressionString->rfind(UTF(']'));
+							bracketSearchDone = true;
+						}
+						if (lastRightBracket != String::npos && static_cast<std::size_t>(pos) < lastRightBracket) {
+							const std::size_t end = newExpressionString->find(UTF(']'), pos + 1);
+							specialConstFound = true;
+							specialConstStr = S(newExpressionString->substr(pos, end + 1 - pos));
 						}
 					}
 				}
@@ -5464,7 +5596,7 @@ namespace org::mariuszgromada::math::mxparser {
 						 * as unknown keyword
 						 */
 						tokenStr = S(newExpressionString->substr(lastPos, pos - lastPos));
-						addToken(tokenStr, new_KeyWord(), StringUtils::charIsLeftParenthesis(newExpressionString, pos), asciiCandidates, &impliedMultiplicationNames);
+						addToken(tokenStr, new_KeyWord(), StringUtils::charIsLeftParenthesis(newExpressionString, pos), keywordIndex, &impliedMultiplicationNames);
 					}
 					matchFoundPrev = true;
 					/*
@@ -5478,7 +5610,7 @@ namespace org::mariuszgromada::math::mxparser {
 						}
 					} else {
 						tokenStr = specialConstStr;
-						addToken(tokenStr, new_KeyWord(), false, asciiCandidates, &impliedMultiplicationNames);
+						addToken(tokenStr, new_KeyWord(), false, keywordIndex, &impliedMultiplicationNames);
 					}
 					/*
 					 * Remember position where last added word ends + 1
@@ -5512,7 +5644,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		if (!matchFound) {
 			tokenStr = S(newExpressionString->substr(lastPos, pos - lastPos));
-			addToken(tokenStr, new_KeyWord(), StringUtils::charIsLeftParenthesis(newExpressionString, pos), asciiCandidates, &impliedMultiplicationNames);
+			addToken(tokenStr, new_KeyWord(), StringUtils::charIsLeftParenthesis(newExpressionString, pos), keywordIndex, &impliedMultiplicationNames);
 		}
 		/*
 		 * Evaluate tokens levels
@@ -5520,6 +5652,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * token level identifies the sequence of parsing
 		 */
 		ExpressionUtils::evaluateTokensLevels(initialTokens);
+		return true;
 	}
 
 
@@ -5560,7 +5693,8 @@ namespace org::mariuszgromada::math::mxparser {
 	 */
 	API_VISIBLE void Expression::copyInitialTokens() {
 		bool prepareInitialTokensListInfo = false;
-		if (initialCompilationDetails == nullptr || !isFullyCompiled) {
+		if (!isFullyCompiled || initialCompilationDetails == nullptr || initialCompilationDetails->compiledElements == nullptr) {
+			isFullyCompiled = false;
 			initialCompilationDetails = new_CompilationDetails();
 			initialCompilationDetails->compiledElements = new_List<CompiledElementPtr>();
 			prepareInitialTokensListInfo = true;
@@ -5593,12 +5727,13 @@ namespace org::mariuszgromada::math::mxparser {
 
 		compilationDetails->containsCalculus = initialCompilationDetails->containsCalculus;
 		compilationDetails->containsIf = initialCompilationDetails->containsIf;
-		compilationDetails->compiledElements = initialCompilationDetails->compiledElements;
+		if (compilationDetails->compiledElements != initialCompilationDetails->compiledElements)
+			compilationDetails->compiledElements = initialCompilationDetails->compiledElements;
 	}
 
 	API_VISIBLE ListPtr<TokenPtr> Expression::getCopyOfInitialTokens() {
 		if (expressionString == nullptr) return new_List<TokenPtr>();
-		tokenizeExpressionString(mXparser::getBuiltinTokensConfig());
+		if (!tokenizeExpressionString(mXparser::getBuiltinTokensConfig())) return new_List<TokenPtr>();
 		return ExpressionUtils::getCopyOfInitialTokens(expressionString, initialTokens);
 	}
 
@@ -5868,7 +6003,15 @@ namespace org::mariuszgromada::math::mxparser {
 			expressionClone = new_Expression(thisPtr, true, cloneCache);
 			if (initialTokens != nullptr && !initialTokens->isEmpty()) {
 				expressionClone->initialTokens = createInitialTokens(0, initialTokens->size() - 1, initialTokens);
-				expressionClone->initialCompilationDetails = isFullyCompiled ? initialCompilationDetails : nullptr;
+				if (isFullyCompiled && initialCompilationDetails != nullptr && initialCompilationDetails->compiledElements != nullptr) {
+					CompilationDetailsPtr plan = new_CompilationDetails();
+					plan->containsCalculus = initialCompilationDetails->containsCalculus;
+					plan->containsIf = initialCompilationDetails->containsIf;
+					// Entries are initialized before insertion and read-only during replay.
+					plan->compiledElements = new_List<CompiledElementPtr>();
+					plan->compiledElements->addAll(initialCompilationDetails->compiledElements);
+					expressionClone->initialCompilationDetails = plan;
+				}
 			}
 			cloneCache->clearCloneInProgress(thisPtr);
 			cloneCache->cacheExpressionClone(thisPtr, expressionClone);

@@ -402,31 +402,33 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		xradFrom = xrad - EPSILON;
 		xradTo = xrad + EPSILON;
 
-		/*
-		 * Adding values to the special values lists of inverse trigonometric functions
-		 */
-		if ((-MathConstants::PIBY2 - EPSILON <= xrad) && (xrad <= MathConstants::PIBY2 + EPSILON)) {
-			if (valuesListAsin == nullptr) valuesListAsin = new_List<SpecialValuePtr>();
-			if (valuesListAtan == nullptr) valuesListAtan = new_List<SpecialValuePtr>();
-			if (valuesListAcsc == nullptr) valuesListAcsc = new_List<SpecialValuePtr>();
-			valuesListAsin->add(new_SpecialValue(sin, xrad, xdeg));
-			valuesListAtan->add(new_SpecialValue(tan, xrad, xdeg));
-			valuesListAcsc->add(new_SpecialValue(csc, xrad, xdeg));
-		}
-
-
-		/*
-		 * Adding values to the special values lists of inverse trigonometric functions
-		 */
-		if ((-EPSILON <= xrad) && (xrad <= MathConstants::PI + EPSILON)) {
-			if (valuesListAcos == nullptr) valuesListAcos = new_List<SpecialValuePtr>();
-			if (valuesListActan == nullptr) valuesListActan = new_List<SpecialValuePtr>();
-			if (valuesListAsec == nullptr) valuesListAsec = new_List<SpecialValuePtr>();
-			valuesListAcos->add(new_SpecialValue(cos, xrad, xdeg));
-			valuesListActan->add(new_SpecialValue(ctan, xrad, xdeg));
-			valuesListAsec->add(new_SpecialValue(sec, xrad, xdeg));
-		}
 	}
+
+	const bool SpecialValueTrigonometric::inverseValuesInitialized = [] {
+		valuesListAsin = new_List<SpecialValuePtr>();
+		valuesListAcos = new_List<SpecialValuePtr>();
+		valuesListAtan = new_List<SpecialValuePtr>();
+		valuesListActan = new_List<SpecialValuePtr>();
+		valuesListAsec = new_List<SpecialValuePtr>();
+		valuesListAcsc = new_List<SpecialValuePtr>();
+		for (const auto &value : valuesListTrig) {
+			/*
+			 * Adding values to the special values lists of inverse trigonometric functions
+			 */
+			if ((-MathConstants::PIBY2 - EPSILON <= value->xrad) && (value->xrad <= MathConstants::PIBY2 + EPSILON)) {
+				valuesListAsin->add(new_SpecialValue(value->sin, value->xrad, value->xdeg));
+				valuesListAtan->add(new_SpecialValue(value->tan, value->xrad, value->xdeg));
+				valuesListAcsc->add(new_SpecialValue(value->csc, value->xrad, value->xdeg));
+			}
+
+			if ((-EPSILON <= value->xrad) && (value->xrad <= MathConstants::PI + EPSILON)) {
+				valuesListAcos->add(new_SpecialValue(value->cos, value->xrad, value->xdeg));
+				valuesListActan->add(new_SpecialValue(value->ctan, value->xrad, value->xdeg));
+				valuesListAsec->add(new_SpecialValue(value->sec, value->xrad, value->xdeg));
+			}
+		}
+		return true;
+	}();
 
 	API_VISIBLE SpecialValueTrigonometricPtr SpecialValueTrigonometric::getSpecialValueTrigonometric(double xrad) {
 		if (SpecialValue::specialCasesDisabled) return nullptr;

@@ -228,6 +228,7 @@ namespace org::mariuszgromada::math::mxparser {
 	class Function;
 	class LaTeXUtils;
 	namespace expressionutils { class ExpressionUtils; }
+	namespace mathcollection { class NumberTheory; }
 }
 
 namespace org::mariuszgromada::math::mxparser::parsertokens {
@@ -397,6 +398,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		friend class org::mariuszgromada::math::mxparser::Function;
 		friend class org::mariuszgromada::math::mxparser::expressionutils::ExpressionUtils;
 		friend class org::mariuszgromada::math::mxparser::LaTeXUtils;
+		friend class org::mariuszgromada::math::mxparser::mathcollection::NumberTheory;
 		// Keep stock token classification off the recursive regex path for long values.
 		static constexpr std::size_t MAX_NATIVE_REGEX_TOKEN_LENGTH = 128;
 		static StringPtr defaultArgumentNamePattern;
@@ -404,7 +406,9 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		static StringPtr defaultDecimalPattern;
 		static StringPtr defaultFractionPattern;
 		static StringPtr defaultOtherBasePattern;
+		static StringPtr defaultImpliedMultiplicationPattern;
 		static bool matchesDefinition(const StringPtr &definition, const StringPtr &pattern, bool matchesDefault);
+		static const StringPtr &basePattern(int base);
 		static bool matchesLongAsciiName(const String& token, bool bracketed);
 		static StringPtr defaultNumberKeyword;
 		static const StringPtr &numberKeywordForReduction();

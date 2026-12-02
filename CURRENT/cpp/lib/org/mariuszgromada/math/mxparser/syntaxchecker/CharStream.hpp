@@ -250,6 +250,9 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 
 	class CharStream {
 	public:
+		CharStream(const CharStream &) = delete;
+		CharStream &operator=(const CharStream &) = delete;
+
 		void setTabSize(int i) { tabSize = i; }
 		[[nodiscard]] int getTabSize(int i) const { return tabSize; }
 
@@ -323,9 +326,14 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 				return buffer[bufpos];
 			}
 
+			if (bufpos + 1 >= maxNextCharInd && endOfInput()) return JJChar{};
 			++bufpos;
 			if (bufpos >= maxNextCharInd) {
 				FillBuff();
+				if (bufpos >= maxNextCharInd) {
+					--bufpos;
+					return JJChar{};
+				}
 			}
 
 			JJChar c = buffer[bufpos];
@@ -349,6 +357,7 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 		 * to just return NULL, which is a valid implementation.
 		 */
 		virtual JJString GetImage() {
+			if (tokenBegin < 0 || bufpos < 0) return JJString{};
 			if (bufpos >= tokenBegin)
 				return JJString(buffer + tokenBegin, bufpos - tokenBegin + 1);
 			else
@@ -382,7 +391,7 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 		}
 
 		bool endOfInput() {
-			return inBuf == 0 && bufpos + 1 >= maxNextCharInd && inputStream->endOfInput();
+			return inBuf == 0 && bufpos + 1 >= maxNextCharInd && (inputStream == nullptr || inputStream->endOfInput());
 		}
 
 		CharStream(const JJChar *buf, int sz, int startline,

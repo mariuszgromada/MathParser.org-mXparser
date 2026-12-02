@@ -248,6 +248,8 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/StringBuilder.hpp"
 #include <algorithm>
+#include <array>
+#include <mutex>
 #include <optional>
 #include <regex>
 #include <stdexcept>
@@ -338,6 +340,15 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE ListPtr<KeyWordPtr> ExpressionUtils::baseKeyWordsListParUdfUni001 = nullptr;
 	API_VISIBLE ListPtr<KeyWordPtr> ExpressionUtils::baseKeyWordsListParUdfUni000 = nullptr;
 
+	namespace {
+		constexpr std::array<ListPtr<KeyWordPtr>*, 8> baseKeywordLists{
+			&ExpressionUtils::baseKeyWordsListParUdfUni000, &ExpressionUtils::baseKeyWordsListParUdfUni001,
+			&ExpressionUtils::baseKeyWordsListParUdfUni010, &ExpressionUtils::baseKeyWordsListParUdfUni011,
+			&ExpressionUtils::baseKeyWordsListParUdfUni100, &ExpressionUtils::baseKeyWordsListParUdfUni101,
+			&ExpressionUtils::baseKeyWordsListParUdfUni110, &ExpressionUtils::baseKeyWordsListParUdfUni111
+		};
+	}
+
 	API_VISIBLE void ExpressionUtils::addParserKeyWords(bool parserKeyWordsOnly, bool UDFExpression, bool unicodeKeyWordsEnabled,
 	                                        const ListPtr<KeyWordPtr> &keyWordsList) {
 		ListPtr<KeyWordPtr> baseKeyWordsList = getBaseKeyWordsList(parserKeyWordsOnly, UDFExpression,
@@ -347,25 +358,19 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE ListPtr<KeyWordPtr> ExpressionUtils::getBaseKeyWordsList(bool parserKeyWordsOnly, bool UDFExpression,
 	                                                         bool unicodeKeyWordsEnabled) {
-		if (parserKeyWordsOnly && UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni111;
-		if (parserKeyWordsOnly && UDFExpression && !unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni110;
-		if (parserKeyWordsOnly && !UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni101;
-		if (parserKeyWordsOnly && !UDFExpression && !unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni100;
-		if (!parserKeyWordsOnly && UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni011;
-		if (!parserKeyWordsOnly && UDFExpression && !unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni010;
-		if (!parserKeyWordsOnly && !UDFExpression && unicodeKeyWordsEnabled) return baseKeyWordsListParUdfUni001;
-		return baseKeyWordsListParUdfUni000;
+		std::lock_guard<std::recursive_mutex> lock(mXparser::helpMutex());
+		const unsigned int index = (parserKeyWordsOnly ? 4u : 0u)
+				+ (UDFExpression ? 2u : 0u) + (unicodeKeyWordsEnabled ? 1u : 0u);
+		return *baseKeywordLists[index];
 	}
 
 	API_VISIBLE void ExpressionUtils::makeAllParserKeyWords() {
-		baseKeyWordsListParUdfUni111 = makeParserKeyWords(true, true, true);
-		baseKeyWordsListParUdfUni110 = makeParserKeyWords(true, true, false);
-		baseKeyWordsListParUdfUni101 = makeParserKeyWords(true, false, true);
-		baseKeyWordsListParUdfUni100 = makeParserKeyWords(true, false, false);
-		baseKeyWordsListParUdfUni011 = makeParserKeyWords(false, true, true);
-		baseKeyWordsListParUdfUni010 = makeParserKeyWords(false, true, false);
-		baseKeyWordsListParUdfUni001 = makeParserKeyWords(false, false, true);
-		baseKeyWordsListParUdfUni000 = makeParserKeyWords(false, false, false);
+		std::lock_guard<std::recursive_mutex> lock(mXparser::helpMutex());
+		std::array<ListPtr<KeyWordPtr>, baseKeywordLists.size()> lists;
+		for (unsigned int index = 0; index < lists.size(); index++)
+			lists[index] = makeParserKeyWords((index & 4u) != 0, (index & 2u) != 0, (index & 1u) != 0);
+		for (unsigned int index = 0; index < lists.size(); index++)
+			*baseKeywordLists[index] = std::move(lists[index]);
 	}
 
 	API_VISIBLE ListPtr<KeyWordPtr> ExpressionUtils::makeParserKeyWords(bool parserKeyWordsOnly, bool UDFExpression,
@@ -2045,16 +2050,16 @@ namespace org::mariuszgromada::math::mxparser {
 			                                      , StringUtils::getLeftSpaces(S(UTF("12345")), S(UTF("#  ")))
 			                                      , StringUtils::getRightSpaces(
 				                                      S(UTF("01234567890123456789")),
-				                                      StringModel::STRING_RESOURCES->KEYWORD)
+				                                      StringModel::getStringResources()->KEYWORD)
 			                                      , StringUtils::getRightSpaces(
 				                                      S(UTF("                        ")),
-				                                      StringModel::STRING_RESOURCES->TYPE)
+				                                      StringModel::getStringResources()->TYPE)
 			                                      , StringUtils::getRightSpaces(
 				                                      S(UTF("0123456789012345678901234567890123456789012345")),
-				                                      StringModel::STRING_RESOURCES->SYNTAX)
+				                                      StringModel::getStringResources()->SYNTAX)
 			                                      , StringUtils::getRightSpaces(
-				                                      S(UTF("012345")), StringModel::STRING_RESOURCES->SINCE)
-			                                      , StringModel::STRING_RESOURCES->DESCRIPTION
+				                                      S(UTF("012345")), StringModel::getStringResources()->SINCE)
+			                                      , StringModel::getStringResources()->DESCRIPTION
 			                                      , StringInvariant::NEW_LINE
 			);
 
@@ -2430,7 +2435,7 @@ namespace org::mariuszgromada::math::mxparser {
 		StringPtr maxStr = S(UTF("TokenTypeId"));
 		mXparser::consolePrintln(UTF(" --------------------"));
 		mXparser::consolePrintln(
-			UTF("| ") + StringModel::STRING_RESOURCES->EXPRESSION_TOKENS + StringInvariant::COLON + UTF(" |"));
+			UTF("| ") + StringModel::getStringResources()->EXPRESSION_TOKENS + StringInvariant::COLON + UTF(" |"));
 		mXparser::consolePrintln(UTF(
 			" ---------------------------------------------------------------------------------------------------------------"));
 		mXparser::consolePrintln(UTF(
@@ -2438,7 +2443,7 @@ namespace org::mariuszgromada::math::mxparser {
 		mXparser::consolePrintln(UTF(
 			" ---------------------------------------------------------------------------------------------------------------"));
 		if (tokensList == nullptr) {
-			mXparser::consolePrintln(StringModel::STRING_RESOURCES->NULL_TOKENS_LIST);
+			mXparser::consolePrintln(StringModel::getStringResources()->NULL_TOKENS_LIST);
 			return;
 		}
 		int tokensNumber = tokensList->size();

@@ -341,7 +341,8 @@ jjCheckNAdd(jjnextStates[x]);\
 
 	public:
 		explicit SyntaxCheckerTokenManager(JAVACC_CHARSTREAM *stream, int lexState = 0);
-
+		SyntaxCheckerTokenManager(const SyntaxCheckerTokenManager &) = delete;
+		SyntaxCheckerTokenManager &operator=(const SyntaxCheckerTokenManager &) = delete;
 		~SyntaxCheckerTokenManager() override;
 
 		void ReInit(JAVACC_CHARSTREAM *stream, int lexState = 0);

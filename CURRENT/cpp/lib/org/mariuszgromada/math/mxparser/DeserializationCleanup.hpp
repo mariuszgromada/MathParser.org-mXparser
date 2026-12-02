@@ -235,6 +235,7 @@ namespace org::mariuszgromada::math::mxparser {
 			void observe(const std::weak_ptr<PrimitiveElement> &node) {
 				if (!node.expired()) loadedNodes.push_back(node);
 			}
+			bool validate() const;
 			void rollback() noexcept;
 		private:
 			std::vector<std::weak_ptr<PrimitiveElement>> loadedNodes;

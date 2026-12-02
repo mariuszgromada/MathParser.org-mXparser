@@ -220,6 +220,8 @@ package org.mariuszgromada.math.mxparser;
 import java.util.Arrays;
 import java.util.regex.Pattern;
 
+import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
+
 /**
  * A class containing all string utils.
  *
@@ -236,6 +238,7 @@ import java.util.regex.Pattern;
  * @version        6.2.0
  */
 public final class StringUtils {
+    private static final Pattern UNICODE_PARSER_NAME = Pattern.compile(ParserSymbol.UNICODE_NAME_REG_EXP);
     /**
      * Function used to introduce some compatibility
      * between JAVA and C# while regexp matching.
@@ -246,7 +249,94 @@ public final class StringUtils {
      * @return            True if pattern matches entirely, False otherwise
      */
     public static boolean regexMatch(String str, String pattern){
+        if (ParserSymbol.nameOnlyTokenRegExp.equals(pattern)) return parserNameEnd(str, 0, str.length()) == str.length();
+        if (ParserSymbol.nameOnlyTokenOptBracketsRegExp.equals(pattern)) return parserNameOrUnit(str, 0, str.length());
+        if (ParserSymbol.constArgDefStrRegExp.equals(pattern)) return parserDefinition(str, false, false, false, false);
+        if (ParserSymbol.constUnitgDefStrRegExp.equals(pattern)) return parserDefinition(str, true, false, false, false);
+        if (ParserSymbol.functionDefStrRegExp.equals(pattern)) return parserDefinition(str, false, true, false, false);
+        if (ParserSymbol.function1ArgDefStrRegExp.equals(pattern)) return parserDefinition(str, false, true, true, false);
+        if (ParserSymbol.functionVariadicDefStrRegExp.equals(pattern)) return parserDefinition(str, false, true, false, true);
         return Pattern.matches(pattern, str);
+    }
+
+    static int parserNameEnd(String text, int start, int end) {
+        if (start >= end) return -1;
+        char first = text.charAt(start);
+        if (!parserNameLetter(first))
+            return first >= 128 && UNICODE_PARSER_NAME.matcher(text).region(start, start + 1).matches() ? start + 1 : -1;
+        int pos = start + 1;
+        while (pos < end) {
+            char c = text.charAt(pos);
+            if (!parserNameLetter(c) && !is0To9Digit(c)) break;
+            pos++;
+        }
+        return pos;
+    }
+
+    private static boolean parserNameLetter(char c) {
+        return c == '_' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z';
+    }
+
+    private static boolean parserNameOrUnit(String text, int start, int end) {
+        if (start < end && text.charAt(start) == '[')
+            return text.charAt(end - 1) == ']' && parserNameEnd(text, start + 1, end - 1) == end - 1;
+        return parserNameEnd(text, start, end) == end;
+    }
+
+    private static boolean parserDefinition(String text, boolean unit, boolean function, boolean unary, boolean variadic) {
+        int equal = text.indexOf('=');
+        if (equal < 0 || !parserDefinitionBody(text, equal + 1)) return false;
+        int start = skipPatternSpace(text, 0, equal);
+        int end = equal;
+        while (end > start && patternSpace(text.charAt(end - 1))) end--;
+        if (!function) return unit ? parserNameOrUnit(text, start, end) : parserNameEnd(text, start, end) == end;
+
+        int pos = parserNameEnd(text, start, end);
+        if (pos < 0) return false;
+        pos = skipPatternSpace(text, pos, end);
+        if (pos >= end || text.charAt(pos++) != '(' || text.charAt(end - 1) != ')') return false;
+        end--;
+        pos = skipPatternSpace(text, pos, end);
+        if (variadic)
+            return end - pos >= 3 && text.startsWith("...", pos) && skipPatternSpace(text, pos + 3, end) == end;
+
+        int count = 0;
+        while (pos < end) {
+            int nameEnd = parserNameEnd(text, pos, end);
+            if (nameEnd < 0) return false;
+            count++;
+            pos = skipPatternSpace(text, nameEnd, end);
+            if (pos == end) return !unary || count == 1;
+            if (text.charAt(pos++) != ',') return false;
+            pos = skipPatternSpace(text, pos, end);
+        }
+        return false;
+    }
+
+    private static boolean parserDefinitionBody(String text, int begin) {
+        int end = text.length();
+        int start = skipPatternSpace(text, begin, end);
+        if (start == end) {
+            // A body containing only whitespace still needs one character matched by '.'.
+            for (int i = begin; i < end; i++)
+                if (text.charAt(i) != '\n' && text.charAt(i) != '\r') return true;
+            return false;
+        }
+        while (patternSpace(text.charAt(end - 1))) end--;
+        for (int i = start; i < end; i++) {
+            char c = text.charAt(i);
+            if (c == '\n' || c == '\r' || c == '\u0085' || c == '\u2028' || c == '\u2029') return false;
+        }
+        return true;
+    }
+
+    private static int skipPatternSpace(String text, int pos, int end) {
+        while (pos < end && patternSpace(text.charAt(pos))) pos++;
+        return pos;
+    }
+
+    private static boolean patternSpace(char c) {
+        return c == ' ' || c >= '\t' && c <= '\r';
     }
 
     static String surroundBrackets(String str) {

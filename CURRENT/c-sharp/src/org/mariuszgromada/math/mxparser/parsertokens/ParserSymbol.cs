@@ -414,12 +414,12 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 											+ "|" + "\u2202" /* ∂ */
 									+ ")";
 		public const String FRACTION							= "(" + INTEGER + "_)?" + INTEGER + "_" + INTEGER;
-		public const String nameOnlyTokenRegExp					= "(" + "([a-zA-Z_])+([a-zA-Z0-9_])*" + "|" + UNICODE_NAME_REG_EXP + ")";
+		public const String nameOnlyTokenRegExp					= "(" + "[a-zA-Z_][a-zA-Z0-9_]*" + "|" + UNICODE_NAME_REG_EXP + ")";
 		public const String unitOnlyTokenRegExp					= "\\[" + nameOnlyTokenRegExp + "\\]";
 		public const String nameOnlyTokenOptBracketsRegExp		= "(" +  nameOnlyTokenRegExp + "|" + unitOnlyTokenRegExp + ")";
-		public const String nameTokenRegExp						= "(\\s)*" + nameOnlyTokenRegExp + "(\\s)*";
-		public const String nameTokenOptBracketsRegExp			= "(\\s)*" + nameOnlyTokenOptBracketsRegExp + "(\\s)*";
-		public const String paramsTokenRegeExp					= "(\\s)*\\(" + "(" + nameTokenRegExp + ",(\\s)*)*" + nameTokenRegExp + "\\)(\\s)*";
+		public const String nameTokenRegExp						= "\\s*" + nameOnlyTokenRegExp + "\\s*";
+		public const String nameTokenOptBracketsRegExp			= "\\s*" + nameOnlyTokenOptBracketsRegExp + "\\s*";
+		public const String paramsTokenRegeExp					= "\\s*\\(" + nameTokenRegExp + "(," + nameTokenRegExp + ")*\\)\\s*";
 		public const String constArgDefStrRegExp				= nameTokenRegExp + "=" + "(\\s)*(.)+(\\s)*";
 		public const String constUnitgDefStrRegExp				= nameTokenOptBracketsRegExp + "=" + "(\\s)*(.)+(\\s)*";
 		public const String functionDefStrRegExp				= nameTokenRegExp + paramsTokenRegeExp + "=" + "(\\s)*(.)+(\\s)*";

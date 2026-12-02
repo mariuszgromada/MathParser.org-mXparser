@@ -220,26 +220,43 @@
 #include "org/mariuszgromada/math/mxparser/Argument.hpp"
 #include "org/mariuszgromada/math/mxparser/Expression.hpp"
 #include "org/mariuszgromada/math/mxparser/Function.hpp"
+#include "org/mariuszgromada/math/mxparser/RecursiveArgument.hpp"
 // --------------------------------------------------------------------------
 #include "org/mariuszgromada/math/mxparser/StringModel.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPolish.hpp"
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 
+#include <mutex>
+
 namespace org::mariuszgromada::math::mxparser {
+	namespace {
+		std::mutex &serializationStatusMutex() {
+			static std::mutex mutex;
+			return mutex;
+		}
+	}
+
 	bool SerializationUtils::binarySerializationEnabled = false;
 	void SerializationUtils::enableBinarySerializationIamAwareOfSecurityRisks() {
-		binarySerializationEnabled = true;
-		lastOperationWasSuccessful = true;
-		logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_ENABLED);
+		setBinarySerializationEnabled(true);
 	}
 
 	void SerializationUtils::disableBinarySerialization() {
-		binarySerializationEnabled = false;
+		setBinarySerializationEnabled(false);
+	}
+
+	void SerializationUtils::setBinarySerializationEnabled(bool enabled) {
+		const auto resources = StringModel::getStringResources();
+		const StringPtr message = enabled ? resources->BINARY_SERIALIZATION_ENABLED : resources->BINARY_SERIALIZATION_DISABLED;
+		const StringPtr text = message + StringInvariant::NEW_LINE + resources->WARNING_BINARY_SERIALIZATION_SECURITY_RISKS;
+		std::lock_guard<std::mutex> lock(serializationStatusMutex());
+		binarySerializationEnabled = enabled;
 		lastOperationWasSuccessful = true;
-		logLastOperationMessage(StringModel::STRING_RESOURCES->BINARY_SERIALIZATION_DISABLED);
+		lastOperationMessage = text;
 	}
 
 	bool SerializationUtils::isBinarySerializationEnabled() {
+		std::lock_guard<std::mutex> lock(serializationStatusMutex());
 		return binarySerializationEnabled;
 	}
 
@@ -247,16 +264,29 @@ namespace org::mariuszgromada::math::mxparser {
 
 	StringPtr SerializationUtils::lastOperationMessage = StringInvariant::EMPTY;
 	bool SerializationUtils::checkLastOperationWasSuccessful() {
+		std::lock_guard<std::mutex> lock(serializationStatusMutex());
 		return lastOperationWasSuccessful;
 	}
 
 	StringPtr SerializationUtils::getLastOperationMessage() {
+		std::lock_guard<std::mutex> lock(serializationStatusMutex());
 		return lastOperationMessage;
 	}
 
+	// Older consumers of the public templates still call this overload.
 	void SerializationUtils::logLastOperationMessage(const StringPtr &message) {
-		lastOperationMessage = message + StringInvariant::NEW_LINE + StringModel::STRING_RESOURCES->
+		const StringPtr text = message + StringInvariant::NEW_LINE + StringModel::getStringResources()->
 		                       WARNING_BINARY_SERIALIZATION_SECURITY_RISKS;
+		std::lock_guard<std::mutex> lock(serializationStatusMutex());
+		lastOperationMessage = text;
+	}
+
+	void SerializationUtils::logLastOperationMessage(const StringPtr &message, bool successful) {
+		const StringPtr text = message + StringInvariant::NEW_LINE + StringModel::getStringResources()->
+		                       WARNING_BINARY_SERIALIZATION_SECURITY_RISKS;
+		std::lock_guard<std::mutex> lock(serializationStatusMutex());
+		lastOperationWasSuccessful = successful;
+		lastOperationMessage = text;
 	}
 
 } // org::mariuszgromada::math::mxparser
@@ -265,6 +295,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void SerializationUtils::discardFailedNode(const PrimitiveElementPtr &node) noexcept {
 		// These nodes belong to an unsuccessful input transaction, never an existing
 		// caller graph. Cereal's original shared-pointer cache keeps them alive here.
+		node->listOfWhomToInformAboutMe.reset();
 		if (const auto expression = std::dynamic_pointer_cast<Expression>(node)) {
 			expression->weakArgumentOwnerKeepAlive.reset();
 			expression->weakFunctionOwnerKeepAlive.reset();
@@ -286,6 +317,34 @@ namespace org::mariuszgromada::math::mxparser {
 
 	// Anchor this private archive RTTI in the engine DLL as well as its callers.
 	API_VISIBLE serialization_detail::NativeDeserializationArchive::~NativeDeserializationArchive() = default;
+
+	API_VISIBLE bool SerializationUtils::validateLoadedNode(const PrimitiveElementPtr &node) {
+		if (const auto expression = std::dynamic_pointer_cast<Expression>(node)) {
+			if (!expression->argumentsList || !expression->functionsList
+				|| !expression->constantsList || !expression->relatedExpressionsList)
+				return false;
+		} else if (const auto argument = std::dynamic_pointer_cast<Argument>(node)) {
+			if (!argument->argumentExpression || (argument->argumentBodyType != Argument::BODY_RUNTIME
+					&& argument->argumentBodyType != Argument::BODY_EXTENDED)
+				|| (argument->argumentBodyType == Argument::BODY_EXTENDED && !argument->argumentExtension))
+				return false;
+			if (const auto recursive = std::dynamic_pointer_cast<RecursiveArgument>(argument); recursive && !recursive->baseValues)
+				return false;
+		} else if (const auto function = std::dynamic_pointer_cast<Function>(node)) {
+			if (!function->functionExpression || (function->functionBodyType != Function::BODY_RUNTIME
+					&& function->functionBodyType != Function::BODY_EXTENDED)
+				|| (function->functionBodyType == Function::BODY_EXTENDED
+					&& (function->isVariadic ? !function->functionExtensionVariadic : !function->functionExtension)))
+				return false;
+		}
+		return true;
+	}
+
+	API_VISIBLE bool serialization_detail::NativeDeserializationArchive::validate() const {
+		for (const auto &observer : loadedNodes)
+			if (const auto node = observer.lock(); node && !SerializationUtils::validateLoadedNode(node)) return false;
+		return true;
+	}
 
 	API_VISIBLE void serialization_detail::NativeDeserializationArchive::rollback() noexcept {
 		for (const auto &observer : loadedNodes)

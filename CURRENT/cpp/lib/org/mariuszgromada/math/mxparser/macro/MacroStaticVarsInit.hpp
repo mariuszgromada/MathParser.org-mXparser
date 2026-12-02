@@ -219,6 +219,16 @@
 #ifndef ORG_MARIUSZGROMADA_MATH_MXPARSER_MACRO_MACROSTATICVARSINIT_H
 #define ORG_MARIUSZGROMADA_MATH_MXPARSER_MACRO_MACROSTATICVARSINIT_H
 
+#include <atomic>
+#include <mutex>
+
+namespace org::mariuszgromada::math::mxparser::initialization_detail {
+	inline std::recursive_mutex &staticVariablesMutex() {
+		static std::recursive_mutex mutex;
+		return mutex;
+	}
+}
+
 #define STATIC_VARS_PARTIAL_INITI_H \
 	/* static int MEM_ID; */ \
 	static bool STATIC_VARS_PARTIAL_INIT_IN_PROGRESS; \
@@ -240,14 +250,21 @@
 	API_VISIBLE bool CLASS::STATIC_VARS_INIT_IN_PROGRESS = false; \
 	API_VISIBLE bool CLASS::STATIC_VARS_INITIALIZED = false; \
 	API_VISIBLE bool CLASS::staticVarsInit() { \
-		/* std::wcout << FUNCTION_SIGNATURE << " " << &MEM_ID << ": START\n"; */ \
-		if (STATIC_VARS_INITIALIZED) return true; \
-		if (STATIC_VARS_INIT_IN_PROGRESS) return true; \
+		static std::atomic<bool> completed{false}; \
+		if (completed.load(std::memory_order_acquire)) return true; \
+		std::lock_guard<std::recursive_mutex> lock( \
+			::org::mariuszgromada::math::mxparser::initialization_detail::staticVariablesMutex()); \
+		if (STATIC_VARS_INITIALIZED || STATIC_VARS_INIT_IN_PROGRESS) return true; \
 		STATIC_VARS_INIT_IN_PROGRESS = true; \
-		STATIC_VARS_INITIALIZED = true; \
-		CODE; \
+		try { \
+			CODE; \
+		} catch (...) { \
+			STATIC_VARS_INIT_IN_PROGRESS = false; \
+			throw; \
+		} \
 		STATIC_VARS_INIT_IN_PROGRESS = false; \
-		/* std::wcout << FUNCTION_SIGNATURE << " " << &MEM_ID << ": END\n"; */ \
+		STATIC_VARS_INITIALIZED = true; \
+		completed.store(true, std::memory_order_release); \
 		return true; \
 	} \
 	API_VISIBLE bool CLASS::STATIC_VARS_INIT_STARTED = CLASS::staticVarsInit()
@@ -258,14 +275,21 @@
 	API_VISIBLE bool CLASS::STATIC_VARS_PARTIAL_INIT_IN_PROGRESS = false; \
 	API_VISIBLE bool CLASS::STATIC_VARS_PARTIAL_INITIALIZED = false; \
 	API_VISIBLE bool CLASS::staticVarsPartialInit() { \
-		/* std::wcout << FUNCTION_SIGNATURE << " " << &MEM_ID << ": START\n"; */ \
-		if (STATIC_VARS_PARTIAL_INITIALIZED) return true; \
-		if (STATIC_VARS_PARTIAL_INIT_IN_PROGRESS) return true; \
+		static std::atomic<bool> completed{false}; \
+		if (completed.load(std::memory_order_acquire)) return true; \
+		std::lock_guard<std::recursive_mutex> lock( \
+			::org::mariuszgromada::math::mxparser::initialization_detail::staticVariablesMutex()); \
+		if (STATIC_VARS_PARTIAL_INITIALIZED || STATIC_VARS_PARTIAL_INIT_IN_PROGRESS) return true; \
 		STATIC_VARS_PARTIAL_INIT_IN_PROGRESS = true; \
-		STATIC_VARS_PARTIAL_INITIALIZED = true; \
-		CODE; \
+		try { \
+			CODE; \
+		} catch (...) { \
+			STATIC_VARS_PARTIAL_INIT_IN_PROGRESS = false; \
+			throw; \
+		} \
 		STATIC_VARS_PARTIAL_INIT_IN_PROGRESS = false; \
-		/* std::wcout << FUNCTION_SIGNATURE << " " << &MEM_ID << ": END\n"; */ \
+		STATIC_VARS_PARTIAL_INITIALIZED = true; \
+		completed.store(true, std::memory_order_release); \
 		return true; \
 	} \
 	API_VISIBLE bool CLASS::STATIC_VARS_PARTIAL_INIT_STARTED = CLASS::staticVarsPartialInit()

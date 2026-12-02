@@ -219,6 +219,7 @@
 #ifndef ORG_MARIUSZGROMADA_MATH_MXPARSER_MXPARSER_H
 #define ORG_MARIUSZGROMADA_MATH_MXPARSER_MXPARSER_H
 
+#include <mutex>
 #include <atomic>
 #include <stdexcept>
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
@@ -2570,11 +2571,12 @@ namespace org::mariuszgromada::math::mxparser {
 		/**
 		 * \brief Indicator whether to select best matching language to OS locale
 		 */
-		static bool selectBestMatchingLanguage;
+		static std::atomic<bool> selectBestMatchingLanguage;
 		/**
 		 * \brief Empty expression for general help purposes.
 		 */
 		static ExpressionPtr HELP_EXPRESSION;
+		static std::recursive_mutex &helpMutex();
 
 		static void refreshHelp();
 

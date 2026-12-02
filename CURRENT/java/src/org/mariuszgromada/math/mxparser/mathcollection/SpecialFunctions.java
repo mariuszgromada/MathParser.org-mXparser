@@ -289,6 +289,7 @@ public final class SpecialFunctions {
 	 */
 	private static final double EI_DBL_EPSILON = Math.ulp(1.0);
 	private static final double EI_EPSILON = 10.0 * EI_DBL_EPSILON;
+	private static final int EI_MAX_CONTINUED_FRACTION_ITERATIONS = 10_000;
 	private static final int SPECIAL_FUNCTION_WORK_BLOCK = 64;
 	/**
 	 * Supporting function
@@ -307,7 +308,7 @@ public final class SpecialFunctions {
 		int j = 1;
 		a = 1.0;
 		while (Math.abs(Ap1 * B0 - A0 * Bp1) > EI_EPSILON * Math.abs(A0 * Bp1)) {
-			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+			if (j > EI_MAX_CONTINUED_FRACTION_ITERATIONS || mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			if (Math.abs(Bp1) > 1.0) {
 				Am1 = A0 / Bp1;
 				A0 = Ap1 / Bp1;
@@ -319,7 +320,7 @@ public final class SpecialFunctions {
 				Bm1 = B0;
 				B0 = Bp1;
 			}
-			a = -j * j;
+			a = -(double)j * j;
 			b += 2.0;
 			Ap1 = b * A0 + a * Am1;
 			Bp1 = b * B0 + a * Bm1;
@@ -1542,7 +1543,7 @@ public final class SpecialFunctions {
 		if (Double.isNaN(lgy)) lgy = Math.log( Math.abs( gammaWithCancel(y, cancelId) ) );
 
 		double lgxy = logGammaWithCancel(x+y, cancelId);
-		if (Double.isNaN(lgy)) lgxy = Math.log( Math.abs( gammaWithCancel(x+y, cancelId) ) );
+		if (Double.isNaN(lgxy)) lgxy = Math.log( Math.abs( gammaWithCancel(x+y, cancelId) ) );
 
 		if ( (!Double.isNaN(lgx)) && (!Double.isNaN(lgy)) && (!Double.isNaN(lgxy)) )
 			return (lgx + lgy - lgxy);
@@ -1661,8 +1662,10 @@ public final class SpecialFunctions {
 				if (n == 2) return Math.log(x) + x;
 				if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 				double v = Math.log(x);
-				for (long i = 1; i <= n-1; i++)
+				for (long i = 1; i <= n-1; i++) {
+					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					v -= MathFunctions.binomCoeffWithCancel(n-1, i, cancelId) * Math.pow(-1, i) * ( Math.pow(x, i) / i );
+				}
 				return v;
 			}
 			if (n <= -1) {
@@ -1681,8 +1684,10 @@ public final class SpecialFunctions {
 				if (n == 2) return -Math.log(1-x) - x;
 				if (n > 16 && !EvaluationContext.consumeNumericalWork(n - 1)) return Double.NaN;
 				double v = -Math.log(1-x);
-				for (long i = 1; i <= n-1; i++)
+				for (long i = 1; i <= n-1; i++) {
+					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					v -= Math.pow(x, i) / i;
+				}
 				return v;
 			}
 			if (n <= -1) {
@@ -1918,6 +1923,7 @@ public final class SpecialFunctions {
 		double afac = -logGammaWithCancel(a, cancelId) - logGammaWithCancel(b, cancelId) + logGammaWithCancel(a + b, cancelId);
 		for (int j = 0; j < 10; j++) {
 			if (x == 0.0 || x == 1.0) return x;
+			if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 			err = regularizedBetaWithCancel(a, b, x, cancelId) - p;
 			t = Math.exp(a1 * Math.log(x) + b1 * Math.log(1.0 - x) + afac);
 			u = err / t;

@@ -221,39 +221,37 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
 
 /** Shared cancellation signals and reservations. Raw IDs have no ownership generation. */
 final class CancellationRegistry {
-    private static final AtomicIntegerArray cancellations = new AtomicIntegerArray(1024);
-    private static final AtomicIntegerArray reservations = new AtomicIntegerArray(1024);
+    private static final int IDS_PER_WORD = 16;
+    // The low half holds cancellation signals and the high half reservations.
+    private static final AtomicIntegerArray states = new AtomicIntegerArray(2048);
 
     /** Reads a domain bit; the caller must first validate that id is positive. */
     static boolean isCancelled(int id) {
-        return (cancellations.get(id >>> 5) & (1 << (id & 31))) != 0;
+        return (states.get(id >>> 4) & (1 << (id & 15))) != 0;
     }
 
     static void cancel(int id) {
         validate(id);
-        update(cancellations, id, true);
+        updateSignal(id, true);
     }
 
     static void reset(int id) {
         validate(id);
-        update(cancellations, id, false);
+        updateSignal(id, false);
     }
 
     static int acquire() {
-        for (int word = 0; word < reservations.length(); word++) {
-            int previous = reservations.get(word);
+        for (int word = 0; word < states.length(); word++) {
+            int previous = states.get(word);
             while (true) {
-                int available = ~previous;
+                int available = ~previous >>> IDS_PER_WORD;
                 if (word == 0) available &= ~1;
                 if (available == 0) break;
                 int bit = Integer.numberOfTrailingZeros(available);
-                int mask = 1 << bit;
-                if (reservations.compareAndSet(word, previous, previous | mask)) {
-                    int id = (word << 5) + bit;
-                    reset(id);
-                    return id;
-                }
-                previous = reservations.get(word);
+                int signal = 1 << bit;
+                int next = (previous & ~signal) | (signal << IDS_PER_WORD);
+                if (states.compareAndSet(word, previous, next)) return word * IDS_PER_WORD + bit;
+                previous = states.get(word);
             }
         }
         throw new IllegalStateException("No cancellation token ID available");
@@ -261,26 +259,30 @@ final class CancellationRegistry {
 
     static boolean reserve(int id) {
         validate(id);
-        int word = id >>> 5;
-        int mask = 1 << (id & 31);
-        int previous = reservations.get(word);
+        int word = id >>> 4;
+        int signal = 1 << (id & 15);
+        int reservation = signal << IDS_PER_WORD;
+        int previous = states.get(word);
         while (true) {
-            if ((previous & mask) != 0) return false;
-            if (reservations.compareAndSet(word, previous, previous | mask)) {
-                reset(id);
-                return true;
-            }
-            previous = reservations.get(word);
+            if ((previous & reservation) != 0) return false;
+            int next = (previous & ~signal) | reservation;
+            if (states.compareAndSet(word, previous, next)) return true;
+            previous = states.get(word);
         }
     }
 
     static void release(int id) {
         validate(id);
-        int mask = 1 << (id & 31);
-        if ((reservations.get(id >>> 5) & mask) == 0)
-            throw new IllegalStateException("Cancellation token ID is not reserved");
-        reset(id);
-        update(reservations, id, false);
+        int word = id >>> 4;
+        int signal = 1 << (id & 15);
+        int reservation = signal << IDS_PER_WORD;
+        int previous = states.get(word);
+        while ((previous & reservation) != 0) {
+            int next = previous & ~(reservation | signal);
+            if (states.compareAndSet(word, previous, next)) return;
+            previous = states.get(word);
+        }
+        throw new IllegalStateException("Cancellation token ID is not reserved");
     }
 
     private static void validate(int id) {
@@ -288,14 +290,14 @@ final class CancellationRegistry {
             throw new IllegalArgumentException("cancelId out of range");
     }
 
-    private static void update(AtomicIntegerArray words, int id, boolean set) {
-        int word = id >>> 5;
-        int mask = 1 << (id & 31);
-        int previous = words.get(word);
+    private static void updateSignal(int id, boolean set) {
+        int word = id >>> 4;
+        int mask = 1 << (id & 15);
+        int previous = states.get(word);
         while (true) {
             int next = set ? previous | mask : previous & ~mask;
-            if (words.compareAndSet(word, previous, next)) return;
-            previous = words.get(word);
+            if (states.compareAndSet(word, previous, next)) return;
+            previous = states.get(word);
         }
     }
 }

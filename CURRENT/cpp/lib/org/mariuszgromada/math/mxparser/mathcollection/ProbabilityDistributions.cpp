@@ -240,8 +240,6 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	using namespace org::mariuszgromada::math::mxparser::parsertokens;
 
 
-	API_VISIBLE ConstantPtr ProbabilityDistributions::pp = nullptr;
-	API_VISIBLE ConstantPtr ProbabilityDistributions::vv = nullptr;
 
 	API_VISIBLE RandomPtr ProbabilityDistributions::randomGenerator = new_Random();
 
@@ -249,15 +247,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		return new_Expression(UTF("solve( cStud(x, v) - p, x, -100000000000000.0, 100000000000000.0)"), ppp, vvv);
 	}
 
-	API_VISIBLE ExpressionPtr ProbabilityDistributions::qntSolveStud = nullptr;
 
 	STATIC_VARS_INITI_CPP(ProbabilityDistributions,
 		STATIC_VARS_INITI_DEPENDENCY(Constant);
 		STATIC_VARS_INITI_DEPENDENCY(Expression);
 
-		pp = new_Constant(UTF("p"), 1);
-		vv = new_Constant(UTF("v"), 1);
-		qntSolveStud = createSolveExpression(pp, vv);
 	);
 
 	API_VISIBLE double ProbabilityDistributions::rndUniformContinuous(double a, double b, const RandomPtr &rnd) {
@@ -270,7 +264,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndUniformContinuous(double a, double b) {
-		return rndUniformContinuous(a, b, randomGenerator);
+		return rndUniformContinuous(a, b, std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire));
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndUniformContinuous(const RandomPtr &rnd) {
@@ -279,7 +273,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double ProbabilityDistributions::randomUniformContinuous() {
-		return rndUniformContinuous(randomGenerator);
+		return rndUniformContinuous(std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire));
 	}
 
 	API_VISIBLE double ProbabilityDistributions::pdfUniformContinuous(double x, double a, double b) {
@@ -346,7 +340,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndInteger(int a, int b) {
-		return rndInteger(a, b, randomGenerator);
+		return rndInteger(a, b, std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire));
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndInteger(const RandomPtr &rnd) {
@@ -360,13 +354,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	int API_VISIBLE ProbabilityDistributions::rndIndex(int n) {
-		if (n < 0) return -1;
-		if (randomGenerator == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndIndex requires a non-null random generator");
-		return CAST_INT(randomGenerator->nextInt(n));
+		return rndIndex(n, std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire));
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndInteger() {
-		return rndInteger(randomGenerator);
+		return rndInteger(std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire));
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndNormal(double mean, double stddev, const RandomPtr &rnd) {
@@ -385,6 +377,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		double b, v2;
 		double r, fac;
 		bool polarTransform;
+		int attempts = 0;
 		do {
 			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 			a = rnd->nextDouble();
@@ -400,12 +393,13 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 				x = v1 * fac;
 				polarTransform = true;
 			}
-		} while (!polarTransform);
+		} while (!polarTransform && ++attempts < 128);
+		if (!polarTransform) return Double::NaN;
 		return mean + (stddev * x);
 	}
 
 	API_VISIBLE double ProbabilityDistributions::rndNormal(double mean, double stddev) {
-		return rndNormal(mean, stddev, randomGenerator);
+		return rndNormal(mean, stddev, std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire));
 	}
 
 	 API_VISIBLE double ProbabilityDistributions::pdfNormal(double x, double mean, double stddev) {
@@ -607,9 +601,18 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		}
 
 		if (Double::isNaN(x)) {
-			pp->setConstantValue(Math::max(p, 1.0 - p));
-			vv->setConstantValue(v);
-			x = qntSolveStud->calculateWithCancel(cancelId);
+			if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+			struct StudentQuantileSolver {
+				ConstantPtr probability = new_Constant(UTF("p"), 1);
+				ConstantPtr degreesOfFreedom = new_Constant(UTF("v"), 1);
+				ExpressionPtr expression = createSolveExpression(probability, degreesOfFreedom);
+
+				StudentQuantileSolver() { expression->checkSyntax(); }
+			};
+			static thread_local StudentQuantileSolver solver;
+			solver.probability->setConstantValue(Math::max(p, 1.0 - p));
+			solver.degreesOfFreedom->setConstantValue(v);
+			x = solver.expression->calculateWithCancel(cancelId);
 		}
 
 		return p >= 0.5 ? x : -x;
@@ -624,8 +627,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			throw std::invalid_argument("cancelId out of range");
 		if (Double::isNaN(v)) return Double::NaN;
 		if (v <= 0) return Double::NaN;
-		if (randomGenerator == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndStudentT requires a non-null random generator");
-		return qntStudentTWithCancel(randomGenerator->nextDouble(), v, cancelId);
+		RandomPtr rnd = std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire);
+		if (rnd == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndStudentT requires a non-null random generator");
+		return qntStudentTWithCancel(rnd->nextDouble(), v, cancelId);
 	}
 
 	/*
@@ -772,8 +776,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (Double::isNaN(k)) return Double::NaN;
 		k = Math::round(k);
 		if (k < 1.0) return Double::NaN;
-		if (randomGenerator == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndChiSquared requires a non-null random generator");
-		return qntChiSquaredWithCancel(randomGenerator->nextDouble(), k, cancelId);
+		RandomPtr rnd = std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire);
+		if (rnd == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndChiSquared requires a non-null random generator");
+		return qntChiSquaredWithCancel(rnd->nextDouble(), k, cancelId);
 	}
 
 	 API_VISIBLE double ProbabilityDistributions::pdfSnedecordF(double x, double d1, double d2) {
@@ -870,8 +875,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (d2 < 0.0) return Double::NaN;
 		if (BinaryRelations::isEqualOrAlmost(d1, 0.0)) return Double::NaN;
 		if (BinaryRelations::isEqualOrAlmost(d2, 0.0)) return Double::NaN;
-		if (randomGenerator == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndSnedecordF requires a non-null random generator");
-		return qntSnedecordFWithCancel(randomGenerator->nextDouble(), d1, d2, cancelId);
+		RandomPtr rnd = std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire);
+		if (rnd == nullptr) throw std::invalid_argument("ProbabilityDistributions.rndSnedecordF requires a non-null random generator");
+		return qntSnedecordFWithCancel(rnd->nextDouble(), d1, d2, cancelId);
 	}
 
 	 API_VISIBLE double ProbabilityDistributions::getRandomVariableValue(int randomVariableId) {
@@ -881,75 +887,76 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE double ProbabilityDistributions::getRandomVariableValueWithCancel(int randomVariableId, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
+		RandomPtr rnd = std::atomic_load_explicit(&randomGenerator, std::memory_order_acquire);
 		switch (randomVariableId) {
 			case RandomVariable::UNIFORM_ID:
-				return ProbabilityDistributions::rndUniformContinuous(ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndUniformContinuous(rnd);
 			case RandomVariable::INT_ID:
-				return ProbabilityDistributions::rndInteger(ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(rnd);
 			case RandomVariable::INT1_ID:
-				return ProbabilityDistributions::rndInteger(-10, 10, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(-10, 10, rnd);
 			case RandomVariable::INT2_ID:
-				return ProbabilityDistributions::rndInteger(-100, 100, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(-100, 100, rnd);
 			case RandomVariable::INT3_ID:
-				return ProbabilityDistributions::rndInteger(-1000, 1000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(-1000, 1000, rnd);
 			case RandomVariable::INT4_ID:
-				return ProbabilityDistributions::rndInteger(-10000, 10000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(-10000, 10000, rnd);
 			case RandomVariable::INT5_ID:
-				return ProbabilityDistributions::rndInteger(-100000, 100000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(-100000, 100000, rnd);
 			case RandomVariable::INT6_ID:
 				return ProbabilityDistributions::rndInteger(-1000000, 1000000,
-				                                            ProbabilityDistributions::randomGenerator);
+				                                            rnd);
 			case RandomVariable::INT7_ID:
 				return ProbabilityDistributions::rndInteger(-10000000, 10000000,
-				                                            ProbabilityDistributions::randomGenerator);
+				                                            rnd);
 			case RandomVariable::INT8_ID:
 				return ProbabilityDistributions::rndInteger(-100000000, 100000000,
-				                                            ProbabilityDistributions::randomGenerator);
+				                                            rnd);
 			case RandomVariable::INT9_ID:
 				return ProbabilityDistributions::rndInteger(-1000000000, 1000000000,
-				                                            ProbabilityDistributions::randomGenerator);
+				                                            rnd);
 			case RandomVariable::NAT0_ID:
-				return ProbabilityDistributions::rndInteger(0, 2147483646, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 2147483646, rnd);
 			case RandomVariable::NAT0_1_ID:
-				return ProbabilityDistributions::rndInteger(0, 10, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 10, rnd);
 			case RandomVariable::NAT0_2_ID:
-				return ProbabilityDistributions::rndInteger(0, 100, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 100, rnd);
 			case RandomVariable::NAT0_3_ID:
-				return ProbabilityDistributions::rndInteger(0, 1000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 1000, rnd);
 			case RandomVariable::NAT0_4_ID:
-				return ProbabilityDistributions::rndInteger(0, 10000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 10000, rnd);
 			case RandomVariable::NAT0_5_ID:
-				return ProbabilityDistributions::rndInteger(0, 100000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 100000, rnd);
 			case RandomVariable::NAT0_6_ID:
-				return ProbabilityDistributions::rndInteger(0, 1000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 1000000, rnd);
 			case RandomVariable::NAT0_7_ID:
-				return ProbabilityDistributions::rndInteger(0, 10000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 10000000, rnd);
 			case RandomVariable::NAT0_8_ID:
-				return ProbabilityDistributions::rndInteger(0, 100000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 100000000, rnd);
 			case RandomVariable::NAT0_9_ID:
-				return ProbabilityDistributions::rndInteger(0, 1000000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(0, 1000000000, rnd);
 			case RandomVariable::NAT1_ID:
-				return ProbabilityDistributions::rndInteger(1, 2147483646, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 2147483646, rnd);
 			case RandomVariable::NAT1_1_ID:
-				return ProbabilityDistributions::rndInteger(1, 10, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 10, rnd);
 			case RandomVariable::NAT1_2_ID:
-				return ProbabilityDistributions::rndInteger(1, 100, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 100, rnd);
 			case RandomVariable::NAT1_3_ID:
-				return ProbabilityDistributions::rndInteger(1, 1000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 1000, rnd);
 			case RandomVariable::NAT1_4_ID:
-				return ProbabilityDistributions::rndInteger(1, 10000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 10000, rnd);
 			case RandomVariable::NAT1_5_ID:
-				return ProbabilityDistributions::rndInteger(1, 100000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 100000, rnd);
 			case RandomVariable::NAT1_6_ID:
-				return ProbabilityDistributions::rndInteger(1, 1000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 1000000, rnd);
 			case RandomVariable::NAT1_7_ID:
-				return ProbabilityDistributions::rndInteger(1, 10000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 10000000, rnd);
 			case RandomVariable::NAT1_8_ID:
-				return ProbabilityDistributions::rndInteger(1, 100000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 100000000, rnd);
 			case RandomVariable::NAT1_9_ID:
-				return ProbabilityDistributions::rndInteger(1, 1000000000, ProbabilityDistributions::randomGenerator);
+				return ProbabilityDistributions::rndInteger(1, 1000000000, rnd);
 			case RandomVariable::NOR_ID:
-				return ProbabilityDistributions::rndNormalWithCancel(0.0, 1.0, ProbabilityDistributions::randomGenerator, cancelId);
+				return ProbabilityDistributions::rndNormalWithCancel(0.0, 1.0, rnd, cancelId);
 			default: break;
 		}
 		return Double::NaN;

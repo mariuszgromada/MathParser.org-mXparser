@@ -240,6 +240,7 @@ public class PrimesCache {
 	 * Default range of integer to store in cache
 	 */
 	public static final int DEFAULT_MAX_NUM_IN_CACHE = 10000000;
+	private static final int MAX_NUM_IN_CACHE = 10 * DEFAULT_MAX_NUM_IN_CACHE;
 	/**
 	 * Empty cache status
 	 */
@@ -295,16 +296,8 @@ public class PrimesCache {
 	private void EratosthenesSieve() {
 		long startTime = System.currentTimeMillis();
 		try {
-			int size = maxNumInCache+1;
-			if (size <= 0) {
-				numberOfPrimes = 0;
-				maxNumInCache = 0;
-				initSuccessful = false;
-				long endTime = System.currentTimeMillis();
-				computingTime = (endTime - startTime)/1000.0;
-				return;
-			}
-			isPrime = new boolean[size];
+			if (maxNumInCache > MAX_NUM_IN_CACHE) return;
+			isPrime = new boolean[maxNumInCache + 1];
 			numberOfPrimes = 0;
 			/*
 			 * Initially assume all integers are primes
@@ -368,13 +361,12 @@ public class PrimesCache {
 	 */
 	public PrimesCache(int maxNumInCache) {
 		if (maxNumInCache > 2)
-			this.maxNumInCache = Math.min(maxNumInCache, Integer.MAX_VALUE - 1);
+			this.maxNumInCache = maxNumInCache;
 		else
 			this.maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		initSuccessful = false;
 		cacheStatus = CACHE_EMPTY;
 		computingTime = Double.NaN;
-		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		EratosthenesSieve();
 		if (initSuccessful && countPrimes()) {
 			cacheStatus = CACHING_FINISHED;

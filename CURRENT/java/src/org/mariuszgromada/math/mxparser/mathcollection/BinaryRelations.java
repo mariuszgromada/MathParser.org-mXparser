@@ -240,11 +240,11 @@ public final class BinaryRelations {
 	/**
 	 * Epsilon for comparison
 	 */
-	static double epsilon = DEFAULT_COMPARISON_EPSILON;
+	static volatile double epsilon = DEFAULT_COMPARISON_EPSILON;
 	/**
 	 * COmparison mode indicator
 	 */
-	static boolean epsilonComparison = true;
+	static volatile boolean epsilonComparison = true;
 	/**
 	 * Sets comparison mode to EXACT.
 	 */

@@ -264,14 +264,14 @@ namespace org::mariuszgromada::math::mxparser {
 	 */
 	API_VISIBLE StringPtr Argument::buildErrorMessageInvalidArgumentName(const StringPtr &argumentName) {
 		return StringModel::buildErrorMessagePatternDoesNotMatchWithExamples(
-			argumentName, StringModel::STRING_RESOURCES->INVALID_ARGUMENT_NAME,
+			argumentName, StringModel::getStringResources()->INVALID_ARGUMENT_NAME,
 			StringInvariant::ARGUMENT_NAME_EXAMPLES);
 	}
 
 	API_VISIBLE StringPtr Argument::buildErrorMessageInvalidArgumentDefinition(const StringPtr &argumentDefinitionString,
 	                                                               const StringPtr &argumentDefinitionExamples) {
 		return StringModel::buildErrorMessagePatternDoesNotMatchWithExamples(
-			argumentDefinitionString, StringModel::STRING_RESOURCES->INVALID_ARGUMENT_DEFINITION,
+			argumentDefinitionString, StringModel::getStringResources()->INVALID_ARGUMENT_DEFINITION,
 			argumentDefinitionExamples);
 	}
 
@@ -373,7 +373,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Argument::registerNoSyntaxErrorInDefinition() {
 		syntaxStatusDefinition = NO_SYNTAX_ERRORS;
-		errorMessageDefinition = StringModel::STRING_RESOURCES->NO_ERRORS_DETECTED_IN_ARGUMENT_DEFINITION;
+		errorMessageDefinition = StringModel::getStringResources()->NO_ERRORS_DETECTED_IN_ARGUMENT_DEFINITION;
 		if (argumentExpression == nullptr)
 			argumentExpression = new_Expression();
 		if (iAmFullyConstructed) restoreSelfReferenceOwnership();
@@ -422,11 +422,11 @@ namespace org::mariuszgromada::math::mxparser {
 	 */
 	API_VISIBLE void Argument::analyzeArgumentDefinitionString(bool isRecursive, bool forceDependent, const StringPtr &argumentDefinitionString, const ListPtr<PrimitiveElementPtr> &elements) {
 		if (argumentDefinitionString == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (elements == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 			return;
 		}
 		StringPtr argumentDefinitionStringTrim = StringUtils::trim(argumentDefinitionString);
@@ -487,11 +487,11 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE void Argument::executeConstrutorConstPPEnonTemplatePart(const StringPtr &argumentName, const StringPtr &argumentExpressionString, const ListPtr<PrimitiveElementPtr>& paramsPrimitiveElement) {
 		if (argumentName == nullptr || argumentExpressionString == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (paramsPrimitiveElement == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_ELEMENTS_ARE_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_ELEMENTS_ARE_NULL);
 			return;
 		}
 		StringPtr argumentNameTrim = StringUtils::trim(argumentName);
@@ -527,7 +527,7 @@ namespace org::mariuszgromada::math::mxparser {
 	 */
 	API_VISIBLE void Argument::executeConstrutorConst(const StringPtr &argumentName, double argumentValue) {
 		if (argumentName == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr argumentNameTrim = StringUtils::trim(argumentName);
@@ -553,11 +553,11 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Argument::executeConstrutorConst(const StringPtr &argumentName,
 	                                      const ArgumentExtensionPtr &argumentExtension) {
 		if (argumentName == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		if (argumentExtension == nullptr) {
-			registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_EXTENSION_IS_NULL);
+			registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_EXTENSION_IS_NULL);
 			return;
 		}
 		StringPtr argumentNameTrim = StringUtils::trim(argumentName);
@@ -636,7 +636,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Argument::setArgumentName(const StringPtr &argumentName) {
 		if (argumentName == nullptr) {
 			if (!syntaxStatusDefinition)
-				registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+				registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr argumentNameTrim = StringUtils::trim(argumentName);
@@ -655,7 +655,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE void Argument::setArgumentExpressionString(const StringPtr &argumentExpressionString) {
 		if (argumentExpressionString == nullptr) {
 			if (!syntaxStatusDefinition)
-				registerSyntaxErrorInDefinition(StringModel::STRING_RESOURCES->PROVIDED_STRING_IS_NULL);
+				registerSyntaxErrorInDefinition(StringModel::getStringResources()->PROVIDED_STRING_IS_NULL);
 			return;
 		}
 		StringPtr argumentExpressionStringTrim = StringUtils::trim(argumentExpressionString);

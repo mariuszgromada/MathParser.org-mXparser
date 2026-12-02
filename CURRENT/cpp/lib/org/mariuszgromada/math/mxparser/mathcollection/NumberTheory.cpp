@@ -233,7 +233,9 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/Double.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/List.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
+#include <algorithm>
 #include <cstdio>
+#include <limits>
 #include <optional>
 #include <stdexcept>
 
@@ -439,6 +441,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		return maxIndex + 1;
 	}
 
+	static void heapSortAscWithCancel(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder,
+	                                  int leftIndex, int rightIndex, int cancelId);
+	static bool siftSortHeapWithCancel(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder,
+	                                  int offset, int root, int size, int cancelId);
+	static void swapSortEntries(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder, int i, int j);
+
 	/**
 	 * \brief Sorting array - ascending - quick sort algorithm. Initial ordering swapped according to sort order.
 	 * \param array         Array to be sorted
@@ -447,38 +455,92 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	 * \param rightIndex    Starting right index->
 	 * \param cancelId The cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID.
 	 */
-	API_VISIBLE void NumberTheory::sortAscWithCancel(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder, int leftIndex,
-	                           int rightIndex, int cancelId) {
-		int i = leftIndex;
-		int j = rightIndex;
-		double x = (*array)((leftIndex + rightIndex) / 2);
-		double w;
-		do {
-			while (BinaryRelations::lt((*array)(i), x) == BooleanAlgebra::TRUE) {
-				i++;
+	API_VISIBLE void NumberTheory::sortAscWithCancel(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder, int leftIndex, int rightIndex, int cancelId) {
+		const Array<double> &values = *array;
+		int depthLimit = 0;
+		for (int size = rightIndex - leftIndex + 1; size > 1; size >>= 1) depthLimit += 2;
+		int depth = depthLimit;
+		int pending[3 * 2 * std::numeric_limits<int>::digits];
+		int pendingCount = 0;
+		for (;;) {
+			if (depth == 0) {
+				heapSortAscWithCancel(array, initOrder, leftIndex, rightIndex, cancelId);
+			} else {
+				int i = leftIndex;
+				int j = rightIndex;
+				double pivot = values(leftIndex + (rightIndex - leftIndex) / 2);
+				do {
+					while (i <= rightIndex && BinaryRelations::lt(values(i), pivot) == BooleanAlgebra::TRUE) {
+						i++;
+						if (mXparser::isCalculationCancelled(cancelId)) return;
+					}
+					while (j >= leftIndex && BinaryRelations::gt(values(j), pivot) == BooleanAlgebra::TRUE) {
+						j--;
+						if (mXparser::isCalculationCancelled(cancelId)) return;
+					}
+					if (i <= j) {
+						swapSortEntries(array, initOrder, i, j);
+						i++;
+						j--;
+					}
+					if (mXparser::isCalculationCancelled(cancelId)) return;
+				} while (i <= j);
 				if (mXparser::isCalculationCancelled(cancelId)) return;
-			}
-			while (BinaryRelations::gt((*array)(j), x) == BooleanAlgebra::TRUE) {
-				j--;
-				if (mXparser::isCalculationCancelled(cancelId)) return;
-			}
-			if (i <= j) {
-				w = (*array)(i);
-				(*array)(i) = (*array)(j);
-				(*array)(j) = w;
-				if (initOrder != nullptr) {
-					int v = (*initOrder)(i);
-					(*initOrder)(i) = (*initOrder)(j);
-					(*initOrder)(j) = v;
+				depth--;
+				if (leftIndex < j) {
+					if (i < rightIndex) {
+						pending[pendingCount++] = i;
+						pending[pendingCount++] = rightIndex;
+						pending[pendingCount++] = depth;
+					}
+					rightIndex = j;
+					continue;
 				}
-				i++;
-				j--;
+				if (i < rightIndex) {
+					leftIndex = i;
+					continue;
+				}
 			}
+			if (pendingCount == 0 || mXparser::isCalculationCancelled(cancelId)) return;
+			depth = pending[--pendingCount];
+			rightIndex = pending[--pendingCount];
+			leftIndex = pending[--pendingCount];
+		}
+	}
+
+	static void heapSortAscWithCancel(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder, int leftIndex, int rightIndex, int cancelId) {
+		int size = rightIndex - leftIndex + 1;
+		for (int root = size / 2 - 1; root >= 0; root--)
+			if (!siftSortHeapWithCancel(array, initOrder, leftIndex, root, size, cancelId)) return;
+		for (int end = size - 1; end > 0; end--) {
 			if (mXparser::isCalculationCancelled(cancelId)) return;
-		} while (i <= j);
-		if (mXparser::isCalculationCancelled(cancelId)) return;
-		if (leftIndex < j) sortAscWithCancel(array, initOrder, leftIndex, j, cancelId);
-		if (i < rightIndex) sortAscWithCancel(array, initOrder, i, rightIndex, cancelId);
+			swapSortEntries(array, initOrder, leftIndex, leftIndex + end);
+			if (!siftSortHeapWithCancel(array, initOrder, leftIndex, 0, end, cancelId)) return;
+		}
+	}
+
+	static bool siftSortHeapWithCancel(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder, int offset, int root, int size, int cancelId) {
+		while (root < size / 2) {
+			if (mXparser::isCalculationCancelled(cancelId)) return false;
+			int child = 2 * root + 1;
+			if (child + 1 < size && BinaryRelations::gt((*array)(offset + child + 1), (*array)(offset + child)) == BooleanAlgebra::TRUE)
+				child++;
+			if (BinaryRelations::gt((*array)(offset + child), (*array)(offset + root)) != BooleanAlgebra::TRUE) break;
+			swapSortEntries(array, initOrder, offset + root, offset + child);
+			root = child;
+		}
+		return true;
+	}
+
+	static void swapSortEntries(const ArrayPtr<double> &array, const ArrayPtr<int> &initOrder, int i, int j) {
+		double value = (*array)(i);
+		(*array)(i) = (*array)(j);
+		(*array)(j) = value;
+		if (initOrder != nullptr) {
+			int order = (*initOrder)(i);
+			(*initOrder)(i) = (*initOrder)(j);
+			(*initOrder)(j) = order;
+		}
 	}
 
 	ArrayPtr<int> API_VISIBLE NumberTheory::sortAsc(const ArrayPtr<double> &array) {
@@ -520,7 +582,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	double NumberTheory::getModeWithCancel(const ArrayPtr<double> &array, int cancelId) {
-		return (*getDistValuesWithCancel(array, true, true, cancelId))(0, 0);
+		ArrayPtr<double> values = getDistValuesWithCancel(array, true, true, cancelId);
+		return values == nullptr || values->rows == 0 ? Double::NaN : (*values)(0, 0);
 	}
 
 	ArrayPtr<double> NumberTheory::getDistValuesWithCancel(const ArrayPtr<double> &array, bool returnOrderByDescFreqAndAscOrigPos,
@@ -537,7 +600,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		const int value = 0;
 		const int count = 1;
 		const int initPosFirst = 2;
-		if (array->rows >= Integer::MAX_VALUE) return new_Array<double>(0, 3);
+		if (array->rows > Integer::MAX_VALUE / 3) return new_Array<double>(0, 3);
 		ArrayPtr<double> distVal = new_Array<double>(array->rows, 3);
 		if (array->rows == 0) return distVal;
 		if (array->rows == 1) {
@@ -727,7 +790,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		// The native array wrapper also accepts multidimensional inputs.
 		if (numbers->rows != numbers->length)
 			return getDistValuesWithCancel(numbers, false, cancelId)->rows;
-		if (numbers->rows >= Integer::MAX_VALUE) return 0;
+		if (numbers->rows > Integer::MAX_VALUE / 3) return 0;
 		ArrayPtr<int> initPos = sortAscWithCancel(numbers, cancelId);
 		return collectDistinctGroups(numbers, initPos, nullptr, cancelId);
 	}
@@ -739,31 +802,23 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE Long NumberTheory::gcdWithCancel(Long a, Long b, int cancelId) {
 		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
 			throw std::invalid_argument("cancelId out of range");
-		if (a < 0) a = native_numeric_detail::checkedNativeAbsoluteLong(a, "NumberTheory.gcd");
-		if (b < 0) b = native_numeric_detail::checkedNativeAbsoluteLong(b, "NumberTheory.gcd");
-		if ((a == 0) && (b != 0)) return b;
-		if ((a != 0) && (b == 0)) return a;
-		if (a == 0) return -1;
-		if (b == 0) return -1;
-		if (a == b) return a;
-		Long quotient;
-		while (b != 0) {
-			if (mXparser::isCalculationCancelled(cancelId)) return Long{0};
-			if (a > b) {
-				quotient = a / b - 1;
-				if (quotient > 0)
-					a -= b * quotient;
-				else
-					a -= b;
-			} else {
-				quotient = b / a - 1;
-				if (quotient > 0)
-					b -= a * quotient;
-				else
-					b -= a;
+		// Preserve native rejection of the signed minimum for the public long API.
+		if (a == std::numeric_limits<Long>::min()) native_numeric_detail::checkedNativeAbsoluteLong(a, "NumberTheory.gcd");
+		if (b == std::numeric_limits<Long>::min()) native_numeric_detail::checkedNativeAbsoluteLong(b, "NumberTheory.gcd");
+		if (a == 0 && b == 0) return -1;
+		if (a > 0) a = -a;
+		if (b > 0) b = -b;
+		if (a == 0) a = b;
+		else if (a != b) {
+			while (b != 0) {
+				if (mXparser::isCalculationCancelled(cancelId)) return 0;
+				if (b == -1) return 1;
+				Long remainder = a % b;
+				a = b;
+				b = remainder;
 			}
 		}
-		return a;
+		return -a;
 	}
 
 	API_VISIBLE double NumberTheory::gcd(double a, double b) {
@@ -1006,21 +1061,22 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		/*
 		 * If prime cache exist
 		 */
-		if (mXparser::primesCache != nullptr)
-			if ( mXparser::primesCache->cacheStatus == PrimesCache::CACHING_FINISHED ) {
+		PrimesCachePtr cache = std::atomic_load_explicit(&mXparser::primesCache, std::memory_order_acquire);
+		if (cache != nullptr)
+			if ( cache->cacheStatus == PrimesCache::CACHING_FINISHED ) {
 					/*
 					 * If prime cache is ready and number we are querying
 					 * is in cache the cache answer will be returned
 					 */
-					if ( n <= mXparser::primesCache->maxNumInCache )
-						return (*mXparser::primesCache->isPrime)(CAST_INT(n)) ? 1 : 0;
+					if ( n <= cache->maxNumInCache )
+						return (*cache->isPrime)(CAST_INT(n)) ? 1 : 0;
 					else {
 						/*
 						 * If number is bigger than maximum stored in cache
 						 * the we are querying each prime in cache
 						 * and checking if it is a divisor of n
 						 */
-						Long topCache = Math::min(top, CAST_LONG(mXparser::primesCache->maxNumInCache));
+						Long topCache = Math::min(top, CAST_LONG(cache->maxNumInCache));
 						if (work == nullptr && top >= 2 * NUMBER_THEORY_WORK_BLOCK)
 							work = EvaluationContext::numericalWork(standalone, allowStandaloneWorkLimit);
 						Long nextWorkCheck = 3;
@@ -1031,7 +1087,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 								if (block == 0) return -1;
 								nextWorkCheck += 2L * block;
 							}
-							if ((*mXparser::primesCache->isPrime)(CAST_INT(i)))
+							if ((*cache->isPrime)(CAST_INT(i)))
 								if (n % i == 0) return 0;
 							if (mXparser::isCalculationCancelled(cancelId)) return 0;
 						}
@@ -1449,49 +1505,6 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	 * \return Regular expression string if base between 1 and 36,
 	 *                otherwise empty string "" is returned.
 	 */
-	API_VISIBLE StringPtr NumberTheory::getRegExpForNumeralSystem(int numeralSystemBase) {
-		switch (numeralSystemBase) {
-			case 1: return ParserSymbol::BASE1_REG_EXP;
-			case 2: return ParserSymbol::BASE2_REG_EXP;
-			case 3: return ParserSymbol::BASE3_REG_EXP;
-			case 4: return ParserSymbol::BASE4_REG_EXP;
-			case 5: return ParserSymbol::BASE5_REG_EXP;
-			case 6: return ParserSymbol::BASE6_REG_EXP;
-			case 7: return ParserSymbol::BASE7_REG_EXP;
-			case 8: return ParserSymbol::BASE8_REG_EXP;
-			case 9: return ParserSymbol::BASE9_REG_EXP;
-			case 10: return ParserSymbol::BASE10_REG_EXP;
-			case 11: return ParserSymbol::BASE11_REG_EXP;
-			case 12: return ParserSymbol::BASE12_REG_EXP;
-			case 13: return ParserSymbol::BASE13_REG_EXP;
-			case 14: return ParserSymbol::BASE14_REG_EXP;
-			case 15: return ParserSymbol::BASE15_REG_EXP;
-			case 16: return ParserSymbol::BASE16_REG_EXP;
-			case 17: return ParserSymbol::BASE17_REG_EXP;
-			case 18: return ParserSymbol::BASE18_REG_EXP;
-			case 19: return ParserSymbol::BASE19_REG_EXP;
-			case 20: return ParserSymbol::BASE20_REG_EXP;
-			case 21: return ParserSymbol::BASE21_REG_EXP;
-			case 22: return ParserSymbol::BASE22_REG_EXP;
-			case 23: return ParserSymbol::BASE23_REG_EXP;
-			case 24: return ParserSymbol::BASE24_REG_EXP;
-			case 25: return ParserSymbol::BASE25_REG_EXP;
-			case 26: return ParserSymbol::BASE26_REG_EXP;
-			case 27: return ParserSymbol::BASE27_REG_EXP;
-			case 28: return ParserSymbol::BASE28_REG_EXP;
-			case 29: return ParserSymbol::BASE29_REG_EXP;
-			case 30: return ParserSymbol::BASE30_REG_EXP;
-			case 31: return ParserSymbol::BASE31_REG_EXP;
-			case 32: return ParserSymbol::BASE32_REG_EXP;
-			case 33: return ParserSymbol::BASE33_REG_EXP;
-			case 34: return ParserSymbol::BASE34_REG_EXP;
-			case 35: return ParserSymbol::BASE35_REG_EXP;
-			case 36: return ParserSymbol::BASE36_REG_EXP;
-			default: break;
-		}
-		/* reg exp that does not match anything */
-		return S(UTF("\\b\\B"));
-	}
 
 	API_VISIBLE int NumberTheory::digitIndex(Char digitChar) {
 		switch (digitChar) {
@@ -1607,10 +1620,40 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 	API_VISIBLE int NumberTheory::getNumeralSystemBase(const StringPtr &numberLiteral) {
 		if (numberLiteral == nullptr) return -1;
-		for (int b = 0; b <= 36; b++) {
-			StringPtr pattern = getRegExpForNumeralSystem(b);
-			if (StringUtils::regexMatch(numberLiteral, pattern)) return b;
-		}
+		const int directBase = [&] {
+			if (numberLiteral->size() < 2) return -1;
+			const auto length = numberLiteral->size();
+			std::size_t pos = 0;
+			Char prefix = (*numberLiteral)[pos++];
+			if (prefix == UTF('+') || prefix == UTF('-')) prefix = (*numberLiteral)[pos++];
+			int base;
+			if (prefix == UTF('b') || prefix == UTF('B')) {
+				base = 2;
+				Char firstDigit = pos < length ? (*numberLiteral)[pos] : Char{};
+				if (firstDigit >= UTF('0') && firstDigit <= UTF('9')) {
+					base = firstDigit - UTF('0');
+					pos++;
+					if (base == 0) return -1;
+					Char secondDigit = pos < length ? (*numberLiteral)[pos] : Char{};
+					if (secondDigit >= UTF('0') && secondDigit <= UTF('9')) {
+						base = 10 * base + secondDigit - UTF('0');
+						pos++;
+					}
+				}
+			} else if (prefix == UTF('o') || prefix == UTF('O')) base = 8;
+			else if (prefix == UTF('h') || prefix == UTF('H')) base = 16;
+			else return -1;
+			if (base > 36 || pos == length || (*numberLiteral)[pos++] != UTF('.')) return -1;
+			if (base != 1 && pos == length) return -1;
+			while (pos < length) {
+				int digit = digitIndex((*numberLiteral)[pos++]);
+				if (base == 1 ? digit != 1 : digit < 0 || digit >= base) return -1;
+			}
+			return base;
+		}();
+		for (int base = 1; base <= 36; base++)
+			if (ParserSymbol::matchesDefinition(numberLiteral, ParserSymbol::basePattern(base), base == directBase))
+				return base;
 		return -1;
 	}
 
@@ -1783,21 +1826,22 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		StringPtr signChar = StringInvariant::EMPTY;
 		if (sign < 0) signChar = S(UTF("-"));
 		if (intPart < numeralSystemBase) return S(*signChar) + S(digitChar(CAST_INT(intPart)));
-		StringPtr numberLiteral = StringInvariant::EMPTY;
-		double quotient = intPart;
-		int reminder;
-		if (numeralSystemBase > 1)
-			while (quotient >= 1.0) {
-				reminder = native_numeric_detail::checkedNativeInt(Math::mod(quotient, numeralSystemBase), "NumberTheory.convDecimal2OthBase");
-				quotient = MathFunctions::floor(quotient / numeralSystemBase);
-				numberLiteral = S(digitChar(reminder)) + S(*numberLiteral);
-				if (mXparser::isCalculationCancelled(cancelId)) return S(UTF("NaN"));
-			}
-		else {
-			String repeat(native_numeric_detail::checkedNativeInt(intPart, "NumberTheory.convDecimal2OthBase"), UTF('1'));
-			numberLiteral = S(repeat);
+		if (numeralSystemBase == 1) {
+			int count = native_numeric_detail::checkedNativeInt(intPart, "NumberTheory.convDecimal2OthBase");
+			if (count > 1000000) return S(UTF("NaN"));
+			return signChar + S(String(count, UTF('1')));
 		}
-		return signChar + numberLiteral;
+		String digits;
+		double quotient = intPart;
+		while (quotient >= 1.0) {
+			int remainder = native_numeric_detail::checkedNativeInt(Math::mod(quotient, numeralSystemBase), "NumberTheory.convDecimal2OthBase");
+			quotient = MathFunctions::floor(quotient / numeralSystemBase);
+			digits.push_back(digitChar(remainder));
+			if (mXparser::isCalculationCancelled(cancelId)) return S(UTF("NaN"));
+		}
+		if (sign < 0) digits.push_back(UTF('-'));
+		std::reverse(digits.begin(), digits.end());
+		return S(digits);
 	}
 
 	API_VISIBLE StringPtr NumberTheory::convDecimal2OthBase(double decimalNumber, int numeralSystemBase, int format) {
@@ -1813,7 +1857,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		}
 		StringPtr sign = StringInvariant::EMPTY;
 		if (decimalNumber < 0) sign = S(UTF("-"));
-		return sign + prefix + convDecimal2OthBase(MathFunctions::abs(decimalNumber), numeralSystemBase);
+		StringPtr numberLiteral = convDecimal2OthBase(MathFunctions::abs(decimalNumber), numeralSystemBase);
+		return *numberLiteral == UTF("NaN") ? numberLiteral : sign + prefix + numberLiteral;
 	}
 
 	API_VISIBLE int NumberTheory::numberOfDigits(Long number) {
@@ -2005,10 +2050,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			(*factors)(0) = 1;
 			return factors;
 		}
-		if (mXparser::primesCache != nullptr)
-			if (mXparser::primesCache->getCacheStatus() == PrimesCache::CACHING_FINISHED)
+		PrimesCachePtr cache = std::atomic_load_explicit(&mXparser::primesCache, std::memory_order_acquire);
+		if (cache != nullptr)
+			if (cache->getCacheStatus() == PrimesCache::CACHING_FINISHED)
 				if (number <= Integer::MAX_VALUE)
-					if (mXparser::primesCache->primeTest(CAST_INT(number)) == PrimesCache::IS_PRIME) {
+					if (cache->primeTest(CAST_INT(number)) == PrimesCache::IS_PRIME) {
 						factors = new_Long(1);
 						(*factors)(0) = number;
 						return factors;
@@ -2019,8 +2065,10 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		EvaluationContext* work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
 				? EvaluationContext::numericalWork(standalone) : nullptr;
 		Long nextWorkCheck = 2;
+		if (mXparser::isCalculationCancelled(cancelId)) return longZeroArray;
 		for (Long i = 2; i <= n / i; i++) {
 			if (work != nullptr && i == nextWorkCheck) {
+				if (mXparser::isCalculationCancelled(cancelId)) return longZeroArray;
 				int block = work->reserveNumericalWorkBlock((int)Math::min(CAST_LONG(NUMBER_THEORY_WORK_BLOCK), CAST_LONG(Math::sqrt(n)) - i + 1));
 				if (block == 0) return longZeroArray;
 				nextWorkCheck += block;
@@ -2059,10 +2107,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 			(*factors)(0) = 1.0;
 			return factors;
 		}
-		if (mXparser::primesCache != nullptr)
-			if (mXparser::primesCache->getCacheStatus() == PrimesCache::CACHING_FINISHED)
+		PrimesCachePtr cache = std::atomic_load_explicit(&mXparser::primesCache, std::memory_order_acquire);
+		if (cache != nullptr)
+			if (cache->getCacheStatus() == PrimesCache::CACHING_FINISHED)
 				if (number <= Integer::MAX_VALUE)
-					if (mXparser::primesCache->primeTest(CAST_INT(number)) == PrimesCache::IS_PRIME) {
+					if (cache->primeTest(CAST_INT(number)) == PrimesCache::IS_PRIME) {
 						factors = new_double(1);
 						(*factors)(0) = number;
 						return factors;
@@ -2073,9 +2122,11 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		EvaluationContext* work = n > NUMBER_THEORY_WORK_BLOCK * NUMBER_THEORY_WORK_BLOCK
 				? EvaluationContext::numericalWork(standalone) : nullptr;
 		double nextWorkCheck = 2.0;
+		if (mXparser::isCalculationCancelled(cancelId)) return doubleZeroArray;
 		for (double i = 2.0; i <= MathFunctions::floor(n / i); MathFunctions::floor(i++)) {
 			if (i == 9007199254740992.0) return doubleZeroArray;
 			if (work != nullptr && i == nextWorkCheck) {
+				if (mXparser::isCalculationCancelled(cancelId)) return doubleZeroArray;
 				int block = work->reserveNumericalWorkBlock((int)Math::min(CAST_DOUBLE(NUMBER_THEORY_WORK_BLOCK), Math::floor(Math::sqrt(n)) - i + 1));
 				if (block == 0) return doubleZeroArray;
 				nextWorkCheck += block;

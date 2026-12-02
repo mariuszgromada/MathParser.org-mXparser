@@ -372,9 +372,9 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 
 	API_VISIBLE StringPtr StringUtils::stringConcatenateMaxLength(const StringPtr &str1, const StringPtr &str2, int maxLength) {
 		if (str1->length() + str2->length() > maxLength) {
-			if (contains(str1, StringModel::STRING_RESOURCES->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED))
+			if (contains(str1, StringModel::getStringResources()->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED))
 				return str1;
-			return str1 + StringModel::STRING_RESOURCES->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED + StringInvariant::NEW_LINE;
+			return str1 + StringModel::getStringResources()->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED + StringInvariant::NEW_LINE;
 		}
 		return str1 + str2;
 	}
@@ -414,7 +414,7 @@ namespace org::mariuszgromada::math::mxparser::stringutils {
 			return result;
 		}
 
-		StringPtr marker = StringModel::STRING_RESOURCES->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+		StringPtr marker = StringModel::getStringResources()->MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
 		if (marker == nullptr || marker->empty())
 			marker = StringInvariant::DOTS;
 		marker = diagnosticPrefix(marker, scaledDiagnosticMaximumLength(maxLength, 8));

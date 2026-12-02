@@ -234,6 +234,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.Unit;
 import org.mariuszgromada.math.mxparser.parsertokens.*;
 
 import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -928,6 +929,10 @@ final class LaTeXUtils {
 		private final Set<String> names = new HashSet<>();
 		private final Set<String> builtinSymbols = new HashSet<>();
 		private int outputDepth;
+		private static final class RepeatedFragment {
+			int start = -1;
+			String text;
+		}
 		Renderer(Node root) {
 			pending.push(visit(root));
 			ArrayDeque<Node> nodes = new ArrayDeque<>();
@@ -945,21 +950,15 @@ final class LaTeXUtils {
 			}
 		}
 		String render() {
+			int pieces = 0;
 			while (!pending.isEmpty()) {
+				if ((++pieces & 63) == 0 && mXparser.isCurrentCalculationCancelled())
+					throw resourceLimit(-1, "rendering cancelled");
 				Object item = pending.pop();
+				String text;
 				if (item instanceof String) {
-					String text = (String)item;
-					// A TeX control word consumes subsequent ASCII letters. Check the
-					// actual emitted boundary, including operands of postfix operators.
-					if (!text.isEmpty() && asciiLetter(text.charAt(0)) && endsControlWord(result)) result.append(' ');
-					if (text.length() > MAX_OUTPUT - result.length()) throw resourceLimit(-1, "output budget exceeded");
-					for (int i = 0; i < text.length(); i++) {
-						if (text.charAt(i) == '{' && ++outputDepth > MAX_DEPTH)
-							throw resourceLimit(-1, "presentation nesting budget exceeded");
-						if (text.charAt(i) == '}' && --outputDepth < 0) throw error(-1, "unbalanced rendering rule");
-					}
-					result.append(text);
-				} else {
+					text = (String)item;
+				} else if (item instanceof Visit) {
 					Visit v = (Visit)item;
 					List<Object> output = new ArrayList<>();
 					if (v.wrap) {
@@ -968,7 +967,29 @@ final class LaTeXUtils {
 						output.add(")");
 					} else emit(output, v);
 					for (int i = output.size() - 1; i >= 0; i--) pending.push(output.get(i));
+					continue;
+				} else {
+					RepeatedFragment fragment = (RepeatedFragment)item;
+					if (fragment.start < 0) {
+						fragment.start = result.length();
+						continue;
+					}
+					if (fragment.text == null) {
+						fragment.text = result.substring(fragment.start);
+						continue;
+					}
+					text = fragment.text;
 				}
+				// A TeX control word consumes subsequent ASCII letters. Check the
+				// actual emitted boundary, including operands of postfix operators.
+				if (!text.isEmpty() && asciiLetter(text.charAt(0)) && endsControlWord(result)) result.append(' ');
+				if (text.length() > MAX_OUTPUT - result.length()) throw resourceLimit(-1, "output budget exceeded");
+				for (int i = 0; i < text.length(); i++) {
+					if (text.charAt(i) == '{' && ++outputDepth > MAX_DEPTH)
+						throw resourceLimit(-1, "presentation nesting budget exceeded");
+					if (text.charAt(i) == '}' && --outputDepth < 0) throw error(-1, "unbalanced rendering rule");
+				}
+				result.append(text);
 			}
 			if (outputDepth != 0) throw error(-1, "unbalanced rendering rule");
 			return result.toString();
@@ -1217,9 +1238,18 @@ final class LaTeXUtils {
 			if (!nth && !r.symbol.isEmpty()) {
 				out.add("D"); script(out, x, '_'); out.add("^" + r.symbol + "[");
 			} else if (nth) {
-				out.add("\\frac{\\mathrm d^{"); out.add(visit(n.children.get(1)));
+				Node order = presentation(n.children.get(1));
+				Object repeated;
+				out.add("\\frac{\\mathrm d^{");
+				if (order.form == Form.ATOM && order.token.isNumber()) {
+					repeated = number(order);
+					out.add(repeated);
+				} else {
+					repeated = new RepeatedFragment();
+					out.add(repeated); out.add(visit(order)); out.add(repeated);
+				}
 				out.add("}}{\\mathrm d "); out.add(visit(x)); out.add("^{");
-				out.add(visit(n.children.get(1))); out.add("}}[");
+				out.add(repeated); out.add("}}[");
 			} else { out.add("\\frac{\\mathrm d}{\\mathrm d "); out.add(visit(x)); out.add("}["); }
 			out.add(visit(n.children.get(0))); out.add("]");
 			if (point) {
@@ -1871,6 +1901,7 @@ final class LaTeXUtils {
 	        final int start;
 	        final int end;
 	        final Node[] children;
+	        final int expandedNodes;
 
 	        Node(Kind kind, String text, int binding, int start, int end, Node... children) {
 	            this.kind = kind;
@@ -1879,6 +1910,13 @@ final class LaTeXUtils {
 	            this.start = start;
 	            this.end = end;
 	            this.children = children;
+	            int expanded = 1;
+	            for (Node child : children) {
+	                if (child.expandedNodes > MAX_BODY_TOKENS - expanded)
+	                    throw new Failure(Error.RESOURCE_LIMIT, start, end);
+	                expanded += child.expandedNodes;
+	            }
+	            expandedNodes = expanded;
 	        }
 	    }
 
@@ -2054,7 +2092,10 @@ final class LaTeXUtils {
 	        ArrayDeque<Piece> stack = new ArrayDeque<>();
 	        stack.push(new Piece(root, null, false, 0));
 	        int tokens = 0;
+	        int pieces = 0;
 	        while (!stack.isEmpty()) {
+	            if ((++pieces & 63) == 0 && mXparser.isCurrentCalculationCancelled())
+	                throw new Failure(Error.RESOURCE_LIMIT, root.start, root.end);
 	            Piece piece = stack.pop();
 	            if (piece.node == null) {
 	                tokens++;
@@ -2342,6 +2383,7 @@ final class LaTeXUtils {
 
 	        Node node(Kind kind, String name, int binding, int begin, int end, Node... children) {
 	            if (++nodes > MAX_NODES) throw failure(Error.RESOURCE_LIMIT);
+	            if ((nodes & 63) == 0 && mXparser.isCurrentCalculationCancelled()) throw failure(Error.RESOURCE_LIMIT);
 	            return new Node(kind, name, binding, begin, end, children);
 	        }
 
@@ -2817,7 +2859,7 @@ final class LaTeXUtils {
 	                    bottomOrder = symbol.children[1];
 	                    symbol = symbol.children[0];
 	                }
-	                if (!isName(symbol) || !emit(order, null).equals(bottomOrder == null ? "1" : emit(bottomOrder, null)))
+	                if (!isName(symbol) || !sameDerivativeOrder(order, bottomOrder))
 	                    throw new Failure(Error.INVALID_SYNTAX, bottom.start, bottom.end);
 	                Node body = token.equals("(") ? group("(", ")", false) : group("[", "]", false);
 	                return order.kind == Kind.NUMBER && order.text.equals("1") && bottomOrder == null
@@ -2825,6 +2867,30 @@ final class LaTeXUtils {
 	                        : call(CalculusOperator.DERN_STR, begin, body, order, symbol);
 	            }
 	            return operator(new Op(Operator.DIVIDE_STR, PRODUCT), top, bottom);
+	        }
+
+	        boolean sameDerivativeOrder(Node top, Node bottom) {
+	            if (bottom == null) return top.children.length == 0 && top.text.equals("1");
+	            Deque<Node> tops = new ArrayDeque<>();
+	            Deque<Node> bottoms = new ArrayDeque<>();
+	            tops.push(top);
+	            bottoms.push(bottom);
+	            int visited = 0;
+	            while (!tops.isEmpty()) {
+	                if ((++visited & 63) == 0 && mXparser.isCurrentCalculationCancelled()) throw failure(Error.RESOURCE_LIMIT);
+	                Node left = tops.pop(), right = bottoms.pop();
+	                if (left == right) continue;
+	                if (left.children.length != right.children.length || left.binding != right.binding || !left.text.equals(right.text))
+	                    return false;
+	                if (left.children.length > 0 && left.kind != right.kind
+	                        && !((left.kind == Kind.CALL || left.kind == Kind.USER_CALL)
+	                        && (right.kind == Kind.CALL || right.kind == Kind.USER_CALL))) return false;
+	                for (int i = left.children.length - 1; i >= 0; i--) {
+	                    tops.push(left.children[i]);
+	                    bottoms.push(right.children[i]);
+	                }
+	            }
+	            return true;
 	        }
 
 	        Node derivativeOrder(Node node) {
