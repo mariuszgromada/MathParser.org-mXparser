@@ -13074,7 +13074,7 @@ public final class ApiTest {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14219,7 +14219,7 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14227,7 +14227,8 @@ public final class ApiTest {
                 "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。",
                 "Неподдерживаемая конструкция MathJSON",
                 "Desteklenmeyen MathJSON yapısı",
-                "지원되지 않는 MathJSON 구문 요소"
+                "지원되지 않는 MathJSON 구문 요소",
+                "Nepodporovaná konstrukce MathJSON"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14236,7 +14237,8 @@ public final class ApiTest {
                 "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。",
                 "Величина переведена в метры",
                 "Nicelik metreye dönüştürüldü",
-                "물리량을 미터로 환산했습니다"
+                "물리량을 미터로 환산했습니다",
+                "Veličina byla převedena na metry"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17613,6 +17615,73 @@ public final class ApiTest {
                 && korean.FUNCTION_VARIADIC_ARGMIN.equals("최솟값이 처음 나타나는 인수의 위치(1부터 시작)")
                 && korean.FUNCTION_VARIADIC_ARGMAX.equals("최댓값이 처음 나타나는 인수의 위치(1부터 시작)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("잘못된 토큰입니다")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0623() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Czech";
+        TestCommonTools.consolePrintTestApiStart(623, testDescr);
+        StringResources czech = StringResources.languageCzech();
+        StringModel.setStringResources(czech);
+        StringResources active = StringModel.getStringResources();
+        if (active == czech && active.USER_LANGUAGE.equals("Čeština")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("V definici konstanty nebyly zjištěny žádné chyby."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0624() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Czech";
+        TestCommonTools.consolePrintTestApiStart(624, testDescr);
+        StringResources czech = StringResources.bestMatchingLanguage("cs");
+        if (czech.USER_LANGUAGE.equals("Čeština"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0625() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - cs-CZ";
+        TestCommonTools.consolePrintTestApiStart(625, testDescr);
+        StringResources czech = StringResources.bestMatchingLanguage(new Locale("cs", "CZ"));
+        if (czech.USER_LANGUAGE.equals("Čeština"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0626() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Czech help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(626, testDescr);
+        mXparser.changeLanguageTo("cs");
+        StringResources czech = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (czech.USER_LANGUAGE.equals("Čeština") && help.contains("Klíčové slovo")
+                && help.contains("Dvouargumentový arkus tangens") && constant.getErrorMessage().contains("definici konstanty")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("Polynom v čitateli řetězového zlomku (kontinuant)")
+                && czech.FUNCTION_VARIADIC_ARGMIN.equals("Pozice prvního výskytu minima (číslováno od 1)")
+                && czech.FUNCTION_VARIADIC_ARGMAX.equals("Pozice prvního výskytu maxima (číslováno od 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Neplatný token")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

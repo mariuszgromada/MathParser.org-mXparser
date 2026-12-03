@@ -221,6 +221,7 @@
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 #include "org/mariuszgromada/math/mxparser/StringInvariant.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesChinese.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesCzech.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesFrench.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesGerman.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesItalian.hpp"
@@ -1516,6 +1517,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringResourcesPtr StringResources::languageDefault() { return new_StringResources(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageChinese() { return new_StringResourcesChinese(); }
+	API_VISIBLE StringResourcesPtr StringResources::languageCzech() { return new_StringResourcesCzech(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageEnglish() { return new_StringResources(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageFrench() { return new_StringResourcesFrench(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageGerman() { return new_StringResourcesGerman(); }
@@ -1532,6 +1534,7 @@ namespace org::mariuszgromada::math::mxparser {
 		std::string lang = getLanguageIso(UTF16toUTF8(*language));
 
 		if (lang == "en") return languageEnglish();
+		if (lang == "cs") return languageCzech();
 		if (lang == "us") return languageEnglish();
 		if (lang == "fr") return languageFrench();
 		if (lang == "de") return languageGerman();
@@ -1551,6 +1554,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE std::string StringResources::getLanguageIso(const std::string &language) {
 
 		std::string languageEnglish = "en";
+		std::string languageCzech = "cs";
 		std::string languageFrench = "fr";
 		std::string languageGerman = "de";
 		std::string languageItalian = "it";
@@ -1567,6 +1571,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (lang->length() < 2) return languageEnglish;
 
 		if (*lang == UTF("en")) return languageEnglish;
+		if (*lang == UTF("cs")) return languageCzech;
 		if (*lang == UTF("us")) return languageEnglish;
 		if (*lang == UTF("fr")) return languageFrench;
 		if (*lang == UTF("de")) return languageGerman;
@@ -1616,6 +1621,10 @@ namespace org::mariuszgromada::math::mxparser {
 		if (StringUtils::startsWith(lang, UTF("korean"))) return languageKorean;
 		if (StringUtils::startsWith(lang, UTF("ko-")) || StringUtils::startsWith(lang, UTF("ko_"))
 		    || StringUtils::startsWith(lang, UTF("ko "))) return languageKorean;
+
+		if (StringUtils::startsWith(lang, UTF("czech"))) return languageCzech;
+		if (StringUtils::startsWith(lang, UTF("cs-")) || StringUtils::startsWith(lang, UTF("cs_"))
+		    || StringUtils::startsWith(lang, UTF("cs "))) return languageCzech;
 
 		if (StringUtils::contains(lang, UTF("portug"))) return languagePortuguese;
 		if (StringUtils::contains(lang, UTF("brasil"))) return languagePortuguese;

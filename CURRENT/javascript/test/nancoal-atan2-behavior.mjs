@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -464,6 +464,22 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("잘못된 토큰입니다"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Czech language factory and regional selection', () => {
+            const czech = keep(mx.StringResources.languageCzech());
+            eq(czech.USER_LANGUAGE, "Čeština");
+            eq(keep(mx.StringResources.bestMatchingLanguage('cs-CZ')).USER_LANGUAGE, "Čeština");
+            m.changeLanguageTo('cs');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "Čeština");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("Klíčové slovo"), true);
+            eq(help.includes("Dvouargumentový arkus tangens"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("Polynom v čitateli řetězového zlomku (kontinuant)"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("Neplatný token"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

@@ -222,7 +222,7 @@ import java.util.Locale;
 /**
  * A class containing definition of user (interface) language.
  * List of available languages:
- * English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+ * English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
  *
  * Class also allows a new user language definition - for instance
  * user defined translation. Translation can be done via extending
@@ -260,13 +260,22 @@ public class StringResources {
      * Simplified Chinese translations
      *
      * @return Returns a new instance of StringResources object
-     * containing English translations.
+     * containing Simplified Chinese translations.
      *
      * @see StringModel
      * @see StringModel#setStringResources(StringResources)
      * @see StringModel#setDefaultStringResources()
      */
     public static StringResources languageChinese() { return new StringResourcesChinese(); }
+    /**
+     * Czech translations.
+     *
+     * @return a new instance containing Czech translations
+     * @see StringModel#setStringResources(StringResources)
+     * @see StringModel#setDefaultStringResources()
+     * @since 6.2.0
+     */
+    public static StringResources languageCzech() { return new StringResourcesCzech(); }
     /**
      * English translations
      *
@@ -383,9 +392,9 @@ public class StringResources {
 
     /**
      * Returns translation that best matches to provided language code.
-     * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+     * Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
      *
-     * @param language     Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+     * @param language     Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
      * @return             Returns translation that matches the language code.
      *                     If language code does not belong to the supported language codes
      *                     English translation is returned.
@@ -397,6 +406,7 @@ public class StringResources {
     public static StringResources bestMatchingLanguage(String language) {
         if (language.equals("zh")) return languageChinese();
         if (language.equals("en")) return languageEnglish();
+        if (language.equals("cs")) return languageCzech();
         if (language.equals("fr")) return languageFrench();
         if (language.equals("de")) return languageGerman();
         if (language.equals("it")) return languageItalian();
@@ -412,9 +422,9 @@ public class StringResources {
 
     /**
      * Returns translation that best matches to provided locale.
-     * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+     * Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
      *
-     * @param locale    Supported locale language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+     * @param locale    Supported locale language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
      * @return          Returns translation that matches the language code in locale.
      *                  If language code does not belong to the supported languages
      *                  English translation is returned.
@@ -430,7 +440,7 @@ public class StringResources {
 
     /**
      * Returns translation that best matches to the current system locale.
-     * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+     * Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
      *
      * @return          Returns translation that matches the language code in locale.
      *                  If language code does not belong to the supported languages

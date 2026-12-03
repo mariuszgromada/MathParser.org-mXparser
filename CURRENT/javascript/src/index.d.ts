@@ -4733,13 +4733,23 @@ export interface StringResourcesConstructor {
 
     /**
      * Simplified Chinese translations
-     * @returns Returns a new instance of StringResources object containing English translations. Release the
+     * @returns Returns a new instance of StringResources object containing Simplified Chinese translations. Release the
      *   returned native handle with delete() when non-null.
      * @see {@link StringModelStatics}
      * @see {@link StringModelStatics.setStringResources}
      * @see {@link StringModelStatics.setDefaultStringResources}
      */
     "languageChinese"(): StringResources | null;
+
+    /**
+     * Czech translations
+     * @returns Returns a new instance of StringResources object containing Czech translations. Release the
+     *   returned native handle with delete() when non-null.
+     * @see {@link StringModelStatics}
+     * @see {@link StringModelStatics.setStringResources}
+     * @see {@link StringModelStatics.setDefaultStringResources}
+     */
+    "languageCzech"(): StringResources | null;
 
     /**
      * English translations
@@ -4852,9 +4862,9 @@ export interface StringResourcesConstructor {
     "languageTurkish"(): StringResources | null;
 
     /**
-     * Returns translation that best matches to provided language code. Supported languages: English, French,
+     * Returns translation that best matches to provided language code. Supported languages: English, Czech, French,
      * German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
-     * @param p0 - Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+     * @param p0 - Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
      * @returns Returns translation that matches the language code. If language code does not belong to the
      *   supported language codes English translation is returned. Release the returned native handle with
      *   delete() when non-null.
@@ -4865,9 +4875,9 @@ export interface StringResourcesConstructor {
     "bestMatchingLanguage"(p0: string | null): StringResources | null;
 
     /**
-     * Returns translation that best matches to provided language code. Supported languages: English, French,
+     * Returns translation that best matches to provided language code. Supported languages: English, Czech, French,
      * German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
-     * @param p0 - Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+     * @param p0 - Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
      * @returns Returns translation that matches the language code. If language code does not belong to the
      *   supported language codes English translation is returned. Release the returned native handle with
      *   delete() when non-null.
@@ -4878,7 +4888,7 @@ export interface StringResourcesConstructor {
     "bestMatchingLanguage"(p0: string): StringResources | null;
 
     /**
-     * Returns translation that best matches to the current system locale. Supported languages: English,
+     * Returns translation that best matches to the current system locale. Supported languages: English, Czech,
      * French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
      * @returns Returns translation that matches the language code in locale. If language code does not belong
      *   to the supported languages English translation is returned. Release the returned native handle with
@@ -7664,7 +7674,7 @@ export interface mXparserStatics {
 
     /**
      * Option that enables selection of best matching language based on the current OS locale. Supported
-     * languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese. If OS language is not
+     * languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese. If OS language is not
      * supported, then English is selected.
      * @see {@link StringModelStatics}
      * @see {@link StringResources}
@@ -7691,10 +7701,10 @@ export interface mXparserStatics {
     "checkIfSelectBestMatchingLanguage"(): boolean;
 
     /**
-     * Changes language to the one that best matches provided language code. Supported languages: English,
+     * Changes language to the one that best matches provided language code. Supported languages: English, Czech,
      * French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese. If language code does not belong to the supported
      * language codes English language is selected.
-     * @param p0 - Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+     * @param p0 - Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
      * @see {@link StringModelStatics}
      * @see {@link StringModelStatics.setStringResources}
      * @see {@link StringResources}
@@ -7703,10 +7713,10 @@ export interface mXparserStatics {
     "changeLanguageTo"(p0: string | null): void;
 
     /**
-     * Changes language to the one that best matches provided language code. Supported languages: English,
+     * Changes language to the one that best matches provided language code. Supported languages: English, Czech,
      * French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese. If language code does not belong to the supported
      * language codes English language is selected.
-     * @param p0 - Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+     * @param p0 - Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
      * @see {@link StringModelStatics}
      * @see {@link StringModelStatics.setStringResources}
      * @see {@link StringResources}
@@ -7715,7 +7725,7 @@ export interface mXparserStatics {
     "changeLanguageTo"(p0: string): void;
 
     /**
-     * Changes language to the one that best matches current OS locale. Supported languages: English, French,
+     * Changes language to the one that best matches current OS locale. Supported languages: English, Czech, French,
      * German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese. If OS language is not supported, then English is selected.
      * @see {@link StringModelStatics}
      * @see {@link StringModelStatics.setStringResources}

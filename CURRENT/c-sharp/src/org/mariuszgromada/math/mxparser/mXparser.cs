@@ -1205,7 +1205,7 @@ namespace org.mariuszgromada.math.mxparser {
 			return attemptToFixExpStrEnabled;
 		}
 		/// <summary>Option that enables selection of best matching language based on the current OS locale.
-		/// Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		/// Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 		/// If OS language is not supported, then English is selected.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>
@@ -1232,10 +1232,10 @@ namespace org.mariuszgromada.math.mxparser {
 			return selectBestMatchingLanguage;
 		}
 		/// <summary>Changes language to the one that best matches provided language code.
-		/// Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		/// Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 		/// If language code does not belong to the supported language codes
 		/// English language is selected.</summary>
-		/// <param name="language">Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.</param>
+		/// <param name="language">Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>
@@ -1244,10 +1244,10 @@ namespace org.mariuszgromada.math.mxparser {
 			StringModel.setStringResources(StringResources.bestMatchingLanguage(language));
 		}
 		/// <summary>Changes language to the one that best matches provided language code in locale.
-		/// Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		/// Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 		/// If language code does not belong to the supported language codes
 		/// English language is selected.</summary>
-		/// <param name="locale">Supported locale language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.</param>
+		/// <param name="locale">Supported locale language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>
@@ -1256,7 +1256,7 @@ namespace org.mariuszgromada.math.mxparser {
 			StringModel.setStringResources(StringResources.bestMatchingLanguage(locale));
 		}
 		/// <summary>Changes language to the one that best matches current OS locale.
-		/// Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		/// Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 		/// If OS language is not supported, then English is selected.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel"/>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>

@@ -250,12 +250,19 @@ namespace org::mariuszgromada::math::mxparser {
 		/**
 		 * \brief Simplified Chinese translations
 		 * \return Returns a new instance of StringResources object
-		 * containing English translations.
+		 * containing Simplified Chinese translations.
 		 * \sa org::mariuszgromada::math::mxparser::StringModel
 		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
 		 * \sa org::mariuszgromada::math::mxparser::StringModel::setDefaultStringResources()
 		 */
 		static StringResourcesPtr languageChinese();
+		/**
+		 * \brief Czech translations.
+		 * \return A new instance containing Czech translations.
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setDefaultStringResources()
+		 */
+		static StringResourcesPtr languageCzech();
 		/**
 		 * \brief English translations
 		 * \return Returns a new instance of StringResources object
@@ -356,8 +363,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to provided language code.
-		 * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
-		 * \param language     Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
+		 * Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		 * \param language     Supported language codes: en, cs, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
 		 * \return Returns translation that matches the language code.
 		 *                     If language code does not belong to the supported language codes
 		 *                     English translation is returned.
@@ -387,7 +394,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to the current system locale.
-		 * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		 * Supported languages: English, Czech, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 		 * \return Returns translation that matches the language code in locale.
 		 *                  If language code does not belong to the supported languages
 		 *                  English translation is returned.
