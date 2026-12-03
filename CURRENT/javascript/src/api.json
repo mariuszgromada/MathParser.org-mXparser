@@ -17737,6 +17737,22 @@
           "language": "csharp"
         }
       ],
+      "StringResources|languageTurkish|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/StringResources.java",
+          "line": 373,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/StringResources.cs",
+          "line": 318,
+          "language": "csharp"
+        }
+      ],
       "StringResources|bestMatchingLanguage|static": [
         {
           "parameters": [
@@ -25874,12 +25890,12 @@
     "kept_cpp_type_registrations": "All original69 native class registrations retained internally for Embind shared_ptr/polymorphic transport;not exported as public JS constructors unless listed.",
     "managed_source_counts": {
       "java_types": 57,
-      "java_members": 4514,
+      "java_members": 4515,
       "csharp_types": 58,
-      "csharp_members": 4526,
-      "emitted": 6648,
+      "csharp_members": 4527,
+      "emitted": 6649,
       "classification": {
-        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4534,
+        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4535,
         "CPP_ONLY_MEMBER_ON_PUBLIC_TYPE": 1014,
         "CPP_ONLY_OWNER_OR_INFRASTRUCTURE": 922,
         "UNRESOLVED_OVERLOAD_OR_FIELD": 178
@@ -26054,6 +26070,14 @@
       "added_public_members": 1,
       "exports": [
         "api_C1_10215"
+      ],
+      "policy": "Direct typed factory backed by the native locale resources."
+    },
+    "turkish_locale_review": {
+      "native_cpp_snapshot": "ca33c93779e9813d661f4369682573238b273af413236a9a199ed3bfe309acf4",
+      "added_public_members": 1,
+      "exports": [
+        "api_C1_10216"
       ],
       "policy": "Direct typed factory backed by the native locale resources."
     },
@@ -106978,6 +107002,22 @@
         "C1-10215"
       ],
       "export": "api_C1_10215"
+    },
+    {
+      "owner": "StringResources",
+      "name": "languageTurkish",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "handle",
+        "name": "StringResources",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-10216"
+      ],
+      "export": "api_C1_10216"
     }
   ]
 }

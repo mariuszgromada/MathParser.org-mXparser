@@ -1390,7 +1390,7 @@ public final class mXparser {
 	}
 	/**
 	 * Option that enables selection of best matching language based on the current OS locale.
-	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
+	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 	 * If OS language is not supported, then English is selected.
 	 *
 	 * @see StringModel
@@ -1427,11 +1427,11 @@ public final class mXparser {
 	}
 	/**
 	 * Changes language to the one that best matches provided language code.
-	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
+	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 	 * If language code does not belong to the supported language codes
 	 * English language is selected.
 	 *
-	 * @param language     Supported language codes: en, fr, de, it, ja, pl, pt, ru, es, zh.
+	 * @param language     Supported language codes: en, fr, de, it, ja, pl, pt, ru, es, tr, zh.
 	 *
 	 * @see StringModel
 	 * @see StringModel#setStringResources(StringResources)
@@ -1443,11 +1443,11 @@ public final class mXparser {
 	}
 	/**
 	 * Changes language to the one that best matches provided language code in locale.
-	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
+	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 	 * If language code does not belong to the supported language codes
 	 * English language is selected.
 	 *
-	 * @param locale      Supported locale language codes: en, fr, de, it, ja, pl, pt, ru, es, zh.
+	 * @param locale      Supported locale language codes: en, fr, de, it, ja, pl, pt, ru, es, tr, zh.
 	 *
 	 * @see StringModel
 	 * @see StringModel#setStringResources(StringResources)
@@ -1459,7 +1459,7 @@ public final class mXparser {
 	}
 	/**
 	 * Changes language to the one that best matches current OS locale.
-	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
+	 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 	 * If OS language is not supported, then English is selected.
 	 *
 	 * @see StringModel

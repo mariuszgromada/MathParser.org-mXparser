@@ -656,6 +656,8 @@ add_library(MathParserOrgMxParser SHARED
 		org/mariuszgromada/math/mxparser/StringResourcesRussian.hpp
 		org/mariuszgromada/math/mxparser/StringResourcesSpanish.cpp
 		org/mariuszgromada/math/mxparser/StringResourcesSpanish.hpp
+		org/mariuszgromada/math/mxparser/StringResourcesTurkish.cpp
+		org/mariuszgromada/math/mxparser/StringResourcesTurkish.hpp
 		org/mariuszgromada/math/mxparser/StringUtils.cpp
 		org/mariuszgromada/math/mxparser/StringUtils.hpp
 		org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.cpp

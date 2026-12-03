@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -432,6 +432,22 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("Недопустимый токен"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Turkish language factory and regional selection', () => {
+            const turkish = keep(mx.StringResources.languageTurkish());
+            eq(turkish.USER_LANGUAGE, "Türkçe");
+            eq(keep(mx.StringResources.bestMatchingLanguage('tr-TR')).USER_LANGUAGE, "Türkçe");
+            m.changeLanguageTo('tr');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "Türkçe");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("Anahtar sözcük"), true);
+            eq(help.includes("İki argümanlı arktanjant"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("Sürekli kesrin pay polinomu (continuant)"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("Geçersiz belirteç"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

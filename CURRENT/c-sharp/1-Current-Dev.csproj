@@ -152,6 +152,7 @@
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesPortuguese.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesRussian.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesSpanish.cs" />
+    <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesTurkish.cs" />
   </ItemGroup>
   <ItemGroup>
     <BootstrapperPackage Include=".NETFramework,Version=v4.0,Profile=Client">

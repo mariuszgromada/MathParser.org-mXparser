@@ -13073,7 +13073,8 @@ public final class ApiTest {
         StringResources[] languages = {StringResources.languageEnglish(), StringResources.languageChinese(),
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
-                StringResources.languageJapanese(), StringResources.languageRussian()};
+                StringResources.languageJapanese(), StringResources.languageRussian(),
+                StringResources.languageTurkish()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14218,20 +14219,22 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
                 "Construcción MathJSON no admitida", "Costrutto MathJSON non supportato",
                 "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。",
-                "Неподдерживаемая конструкция MathJSON"
+                "Неподдерживаемая конструкция MathJSON",
+                "Desteklenmeyen MathJSON yapısı"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
                 "Größe in Meter umgerechnet", "Quantité convertie en mètres",
                 "Magnitud convertida a metros", "Quantità convertita in metri",
                 "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。",
-                "Величина переведена в метры"
+                "Величина переведена в метры",
+                "Nicelik metreye dönüştürüldü"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17474,6 +17477,73 @@ public final class ApiTest {
                 && russian.FUNCTION_VARIADIC_ARGMIN.equals("Позиция первого минимума (нумерация с 1)")
                 && russian.FUNCTION_VARIADIC_ARGMAX.equals("Позиция первого максимума (нумерация с 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Недопустимый токен")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0615() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Turkish";
+        TestCommonTools.consolePrintTestApiStart(615, testDescr);
+        StringResources turkish = StringResources.languageTurkish();
+        StringModel.setStringResources(turkish);
+        StringResources active = StringModel.getStringResources();
+        if (active == turkish && active.USER_LANGUAGE.equals("Türkçe")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("Sabit tanımında hata bulunmadı."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0616() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Turkish";
+        TestCommonTools.consolePrintTestApiStart(616, testDescr);
+        StringResources turkish = StringResources.bestMatchingLanguage("tr");
+        if (turkish.USER_LANGUAGE.equals("Türkçe"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0617() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - tr-TR";
+        TestCommonTools.consolePrintTestApiStart(617, testDescr);
+        StringResources turkish = StringResources.bestMatchingLanguage(new Locale("tr", "TR"));
+        if (turkish.USER_LANGUAGE.equals("Türkçe"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0618() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Turkish help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(618, testDescr);
+        mXparser.changeLanguageTo("tr");
+        StringResources turkish = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (turkish.USER_LANGUAGE.equals("Türkçe") && help.contains("Anahtar sözcük")
+                && help.contains("İki argümanlı arktanjant") && constant.getErrorMessage().contains("Sabit tanımında")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("Sürekli kesrin pay polinomu (continuant)")
+                && turkish.FUNCTION_VARIADIC_ARGMIN.equals("En küçük değerin ilk konumu (1'den başlayarak)")
+                && turkish.FUNCTION_VARIADIC_ARGMAX.equals("En büyük değerin ilk konumu (1'den başlayarak)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Geçersiz belirteç")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();
