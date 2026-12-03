@@ -224,6 +224,7 @@
 #include "org/mariuszgromada/math/mxparser/StringResourcesFrench.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesGerman.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesItalian.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesJapanese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPolish.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPortuguese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesSpanish.hpp"
@@ -1310,7 +1311,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_2_ARG_KRONECKER_DELTA = S(UTF("Kronecker delta"));
 		DEFAULT_FUNCTION_2_ARG_EULER_POLYNOMIAL = S(UTF("Euler polynomial"));
 		DEFAULT_FUNCTION_2_ARG_HARMONIC_NUMBER = S(UTF("Harmonic number"));
-		DEFAULT_FUNCTION_2_ARG_ROUND = S(UTF("Half-up rounding"));
+		DEFAULT_FUNCTION_2_ARG_ROUND = S(UTF("Round to nearest, with ties away from zero (HALF_UP)"));
 		DEFAULT_FUNCTION_2_ARG_NDIG = S(UTF("Number of digits representing the number in numeral system with given base"));
 		DEFAULT_FUNCTION_2_ARG_DIGIT10 = S(UTF("Digit at position 1 ... n (left -> right) or 0 ... -(n-1) (right -> left) - base 10 numeral system"));
 		DEFAULT_FUNCTION_2_ARG_FACTVAL = S(UTF("Prime decomposition - factor value at position between 1 ... nfact(n) - ascending order by factor value"));
@@ -1350,8 +1351,8 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_VARIADIC_OR = S(UTF("Logical disjunction (OR) - variadic"));
 		DEFAULT_FUNCTION_VARIADIC_AND = S(UTF("Logical conjunction (AND) - variadic"));
 		DEFAULT_FUNCTION_VARIADIC_XOR = S(UTF("Exclusive or (XOR) - variadic"));
-		DEFAULT_FUNCTION_VARIADIC_ARGMIN = S(UTF("Arguments / indices of the minima"));
-		DEFAULT_FUNCTION_VARIADIC_ARGMAX = S(UTF("Arguments / indices of the maxima"));
+		DEFAULT_FUNCTION_VARIADIC_ARGMIN = S(UTF("Position of the first minimum (starting at 1)"));
+		DEFAULT_FUNCTION_VARIADIC_ARGMAX = S(UTF("Position of the first maximum (starting at 1)"));
 		DEFAULT_FUNCTION_VARIADIC_MEDIAN = S(UTF("The sample median"));
 		DEFAULT_FUNCTION_VARIADIC_MODE = S(UTF("Mode - the value that appears most often"));
 		DEFAULT_FUNCTION_VARIADIC_BASE = S(UTF("Returns number in given numeral system base represented by list of digits"));
@@ -1516,6 +1517,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringResourcesPtr StringResources::languageFrench() { return new_StringResourcesFrench(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageGerman() { return new_StringResourcesGerman(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageItalian() { return new_StringResourcesItalian(); }
+	API_VISIBLE StringResourcesPtr StringResources::languageJapanese() { return new_StringResourcesJapanese(); }
 	API_VISIBLE StringResourcesPtr StringResources::languagePolish() { return new_StringResourcesPolish(); }
 	API_VISIBLE StringResourcesPtr StringResources::languagePortuguese() { return new_StringResourcesPortuguese(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageSpanish() { return new_StringResourcesSpanish(); }
@@ -1528,6 +1530,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (lang == "fr") return languageFrench();
 		if (lang == "de") return languageGerman();
 		if (lang == "it") return languageItalian();
+		if (lang == "ja") return languageJapanese();
 		if (lang == "pl") return languagePolish();
 		if (lang == "pt") return languagePortuguese();
 		if (lang == "es") return languageSpanish();
@@ -1542,6 +1545,7 @@ namespace org::mariuszgromada::math::mxparser {
 		std::string languageFrench = "fr";
 		std::string languageGerman = "de";
 		std::string languageItalian = "it";
+		std::string languageJapanese = "ja";
 		std::string languagePolish = "pl";
 		std::string languagePortuguese = "pt";
 		std::string languageSpanish = "es";
@@ -1555,6 +1559,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (*lang == UTF("fr")) return languageFrench;
 		if (*lang == UTF("de")) return languageGerman;
 		if (*lang == UTF("it")) return languageItalian;
+		if (*lang == UTF("ja")) return languageJapanese;
 		if (*lang == UTF("pl")) return languagePolish;
 		if (*lang == UTF("pt")) return languagePortuguese;
 		if (*lang == UTF("es")) return languageSpanish;
@@ -1588,6 +1593,10 @@ namespace org::mariuszgromada::math::mxparser {
 		if (StringUtils::contains(lang, UTF("italy"))) return languageItalian;
 		if (StringUtils::contains(lang, UTF("italian"))) return languageItalian;
 		if (StringUtils::contains(lang, UTF("italia"))) return languageItalian;
+
+		if (StringUtils::contains(lang, UTF("japan"))) return languageJapanese;
+		if (StringUtils::startsWith(lang, UTF("ja-")) || StringUtils::startsWith(lang, UTF("ja_"))
+		    || StringUtils::startsWith(lang, UTF("ja "))) return languageJapanese;
 
 		if (StringUtils::contains(lang, UTF("portug"))) return languagePortuguese;
 		if (StringUtils::contains(lang, UTF("brasil"))) return languagePortuguese;
@@ -4488,7 +4497,7 @@ namespace org::mariuszgromada::math::mxparser {
 		/* ------------------------------------------------- */
 		StringUtils::consolePrintln(LINE_BREAK);
 		printCurrentVsDefault(UTF("DIMENSIONLESS_UNIT_PERC"), stringResources.DIMENSIONLESS_UNIT_PERC, DEFAULT_DIMENSIONLESS_UNIT_PERC, printDefault, printAsSrc);
-		printCurrentVsDefault(UTF("DIMENSIONLESS_UNIT_PROMIL"), stringResources.DIMENSIONLESS_UNIT_PERM, DEFAULT_DIMENSIONLESS_UNIT_PERM, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("DIMENSIONLESS_UNIT_PERM"), stringResources.DIMENSIONLESS_UNIT_PERM, DEFAULT_DIMENSIONLESS_UNIT_PERM, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("DIMENSIONLESS_UNIT_YOTTA"), stringResources.DIMENSIONLESS_UNIT_YOTTA, DEFAULT_DIMENSIONLESS_UNIT_YOTTA, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("DIMENSIONLESS_UNIT_ZETTA"), stringResources.DIMENSIONLESS_UNIT_ZETTA, DEFAULT_DIMENSIONLESS_UNIT_ZETTA, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("DIMENSIONLESS_UNIT_EXA"), stringResources.DIMENSIONLESS_UNIT_EXA, DEFAULT_DIMENSIONLESS_UNIT_EXA, printDefault, printAsSrc);

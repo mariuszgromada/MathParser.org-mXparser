@@ -13089,11 +13089,12 @@ namespace org.mariuszgromada.math.mxparser.test {
     public void testApi0455() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "NaN-coalescing and atan2 metadata in all eight languages";
+        String testDescr = "NaN-coalescing and atan2 metadata in all supported languages";
         TestCommonTools.consolePrintTestApiStart(455, testDescr);
         StringResources[] languages = {StringResources.languageEnglish(), StringResources.languageChinese(),
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
-                StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish()};
+                StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
+                StringResources.languageJapanese()};
         bool ok = true;
         foreach (StringResources language in languages) {
             StringModel.setStringResources(language);
@@ -14247,18 +14248,18 @@ namespace org.mariuszgromada.math.mxparser.test {
             TestCommonTools.testApiSettingsInit();
             String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
             TestCommonTools.consolePrintTestApiStart(494, testDescr);
-            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh"};
+            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja"};
             String[] messages = {
                     "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                     "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
                     "Construcción MathJSON no admitida", "Costrutto MathJSON non supportato",
-                    "Construção MathJSON não suportada", "不支持的 MathJSON 结构"
+                    "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。"
             };
             String[] warningMessages = {
                     "Quantity converted to metres", "Przeliczono wielkość na metry",
                     "Größe in Meter umgerechnet", "Quantité convertie en mètres",
                     "Magnitud convertida a metros", "Quantità convertita in metri",
-                    "Grandeza convertida em metros", "量值已换算为米"
+                    "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。"
             };
             String foreign = "[\"Add\",1,[\"List\",0]]";
             String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17432,6 +17433,94 @@ namespace org.mariuszgromada.math.mxparser.test {
             mXparser.setDefaultMaxAllowedDefinitionRecursionDepth();
         }
 
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0606() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - Japanese";
+        TestCommonTools.consolePrintTestApiStart(606, testDescr);
+        StringResources japanese = StringResources.languageJapanese();
+        StringModel.setStringResources(japanese);
+        StringResources active = StringModel.getStringResources();
+        if (active == japanese && active.USER_LANGUAGE.Equals("日本語")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.Equals("定数の定義にエラーは見つかりませんでした。"))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0607() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Japanese";
+        TestCommonTools.consolePrintTestApiStart(607, testDescr);
+        StringResources japanese = StringResources.bestMatchingLanguage("ja");
+        if (japanese.USER_LANGUAGE.Equals("日本語"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0608() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - ja-JP";
+        TestCommonTools.consolePrintTestApiStart(608, testDescr);
+        StringResources japanese = StringResources.bestMatchingLanguage(new CultureInfo("ja-JP"));
+        if (japanese.USER_LANGUAGE.Equals("日本語"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0609() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Japanese help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(609, testDescr);
+        mXparser.changeLanguageTo("ja");
+        StringResources japanese = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (japanese.USER_LANGUAGE.Equals("日本語") && help.Contains("キーワード")
+                && help.Contains("二引数の逆正接") && constant.getErrorMessage().Contains("定数の定義")
+                && japanese.FUNCTION_VARIADIC_CONT_POL.Equals("コンティニュアント多項式")
+                && japanese.FUNCTION_VARIADIC_ARGMIN.Equals("最初に最小値をとる引数の位置（1 始まり）")
+                && japanese.FUNCTION_VARIADIC_ARGMAX.Equals("最初に最大値をとる引数の位置（1 始まり）")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("無効なトークン")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0610() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "Localized help uses the expected mathematical terms and constant diagnostics";
+        TestCommonTools.consolePrintTestApiStart(610, testDescr);
+        Constant constant = new Constant("c", 2);
+        String englishMessage = constant.getErrorMessage();
+        String englishSquareRoot = StringModel.getStringResources().FUNCTION_1_ARG_SQRT;
+        mXparser.changeLanguageTo("pl");
+        StringResources polish = StringModel.getStringResources();
+        if (englishMessage.Contains("constant definition") && englishSquareRoot.Equals("Square root")
+                && polish.FUNCTION_VARIADIC_CONT_FRAC.Equals("Ułamek łańcuchowy")
+                && polish.FUNCTION_VARIADIC_VAR.Equals("Skorygowana wariancja z próby")
+                && new Constant("c", 2).getErrorMessage().Contains("definicji stałej"))
+            testResult = true;
+        StringModel.setDefaultStringResources();
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }

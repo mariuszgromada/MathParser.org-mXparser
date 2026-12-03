@@ -689,7 +689,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_KRONECKER_DELTA = "Kronecker-Delta";
             FUNCTION_2_ARG_EULER_POLYNOMIAL = "Euler-Polynom";
             FUNCTION_2_ARG_HARMONIC_NUMBER = "Harmonische Zahl";
-            FUNCTION_2_ARG_ROUND = "Runden zur nächsten Ganzzahl";
+            FUNCTION_2_ARG_ROUND = "Auf den nächsten Wert runden, bei Gleichstand von null weg (HALF_UP)";
             FUNCTION_2_ARG_NDIG = "Anzahl der Ziffern, die die Zahl im Zahlsystem mit gegebener Basis darstellen";
             FUNCTION_2_ARG_DIGIT10 = "Ziffer an Position 1 ... n (links -> rechts) oder 0 ... -(n-1) (rechts -> links) - Zehnersystem";
             FUNCTION_2_ARG_FACTVAL = "Primzerlegung - Faktorwert an Position zwischen 1 ... nfact(n) - aufsteigende Reihenfolge nach Faktorwert";
@@ -729,8 +729,8 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_VARIADIC_OR = "Logische Disjunktion (ODER) - variadisch";
             FUNCTION_VARIADIC_AND = "Logische Konjunktion (UND) - variadisch";
             FUNCTION_VARIADIC_XOR = "Exklusives Oder (XOR) - variadisch";
-            FUNCTION_VARIADIC_ARGMIN = "Argumente / Indizes der Minima";
-            FUNCTION_VARIADIC_ARGMAX = "Argumente / Indizes der Maxima";
+            FUNCTION_VARIADIC_ARGMIN = "Position des ersten Minimums (ab 1)";
+            FUNCTION_VARIADIC_ARGMAX = "Position des ersten Maximums (ab 1)";
             FUNCTION_VARIADIC_MEDIAN = "Der Stichprobenmedian";
             FUNCTION_VARIADIC_MODE = "Modus - der Wert, der am häufigsten vorkommt";
             FUNCTION_VARIADIC_BASE = "Gibt die Zahl in der gegebenen Zahlensystembasis zurück, die durch eine Liste von Ziffern dargestellt wird";

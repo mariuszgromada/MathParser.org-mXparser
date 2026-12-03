@@ -239,6 +239,13 @@ mx.mXparser.setMaxAllowedErrorMessageLength('64');
 mx.mXparser.setMaxAllowedEvaluationWork(32);
 const evaluationWork: number = mx.mXparser.getMaxAllowedEvaluationWork();
 mx.mXparser.setDefaultMaxAllowedEvaluationWork();
+const japaneseResources = mx.StringResources.languageJapanese();
+if (japaneseResources === null) throw new Error('Expected the Japanese string resources');
+const japaneseName: string | null = japaneseResources.USER_LANGUAGE;
+japaneseResources.delete();
+void japaneseName;
+// @ts-expect-error locale implementation types are internal in the managed ports
+mx.StringResourcesJapanese;
 const evaluationWorkResources = mx.StringModel.getStringResources();
 if (evaluationWorkResources === null) throw new Error('Expected the active string resources');
 const evaluationWorkMessage: string | null = evaluationWorkResources.EVALUATION_WORK_LIMIT_EXCEEDED;

@@ -221,7 +221,7 @@ using System.Globalization;
 namespace org.mariuszgromada.math.mxparser {
     /// <summary>A class containing definition of user (interface) language.
     /// List of available languages:
-    /// English, French, German, Italian, Polish, Portuguese, Spanish, Chinese.
+    /// English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
     ///
     /// Class also allows a new user language definition - for instance
     /// user defined translation. Translation can be done via extending
@@ -279,6 +279,12 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
         public static StringResources languageItalian() { return new StringResourcesItalian(); }
+        /// <summary>Japanese translations.</summary>
+        /// <returns>A new instance containing Japanese translations.</returns>
+        /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
+        /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
+        public static StringResources languageJapanese() { return new StringResourcesJapanese(); }
+
         /// <summary>Polish translations</summary>
         /// <returns>Returns a new instance of StringResources object
         /// containing Polish translations.</returns>
@@ -302,8 +308,8 @@ namespace org.mariuszgromada.math.mxparser {
         public static StringResources languageSpanish() { return new StringResourcesSpanish(); }
 
         /// <summary>Returns translation that best matches to provided language code.
-        /// Supported languages: English, French, German, Italian, Polish, Portuguese, Spanish, Simplified Chinese.</summary>
-        /// <param name="language">Supported language codes: en, fr, de, it, pl, pt, es, zh.</param>
+        /// Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.</summary>
+        /// <param name="language">Supported language codes: en, fr, de, it, ja, pl, pt, es, zh.</param>
         /// <returns>Returns translation that matches the language code.
         ///                     If language code does not belong to the supported language codes
         ///                     English translation is returned.</returns>
@@ -315,6 +321,7 @@ namespace org.mariuszgromada.math.mxparser {
             if (language.Equals("fr")) return languageFrench();
             if (language.Equals("de")) return languageGerman();
             if (language.Equals("it")) return languageItalian();
+            if (language.Equals("ja")) return languageJapanese();
             if (language.Equals("pl")) return languagePolish();
             if (language.Equals("pt")) return languagePortuguese();
             if (language.Equals("es")) return languageSpanish();
@@ -323,8 +330,8 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         /// <summary>Returns translation that best matches to provided locale.
-        /// Supported languages: English, French, German, Italian, Polish, Portuguese, Spanish, Simplified Chinese.</summary>
-        /// <param name="locale">Supported locale language codes: en, fr, de, it, pl, pt, es, zh.</param>
+        /// Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.</summary>
+        /// <param name="locale">Supported locale language codes: en, fr, de, it, ja, pl, pt, es, zh.</param>
         /// <returns>Returns translation that matches the language code in locale.
         ///                  If language code does not belong to the supported languages
         ///                  English translation is returned.</returns>
@@ -337,7 +344,7 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         /// <summary>Returns translation that best matches to the current system locale.
-        /// Supported languages: English, French, German, Italian, Polish, Portuguese, Spanish, Simplified Chinese.</summary>
+        /// Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.</summary>
         /// <returns>Returns translation that matches the language code in locale.
         ///                  If language code does not belong to the supported languages
         ///                  English translation is returned.</returns>
@@ -383,7 +390,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_NO_ERRORS_DETECTED_IN_ARGUMENT_DEFINITION = "No errors detected in argument definition.";
         internal const String DEFAULT_NO_ERRORS_DETECTED_IN_RECURSIVE_ARGUMENT_DEFINITION = "No errors detected in recursive argument definition.";
         internal const String DEFAULT_NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION = "No errors detected in function definition.";
-        internal const String DEFAULT_NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION = "No errors detected in function definition.";
+        internal const String DEFAULT_NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION = "No errors detected in constant definition.";
         internal const String DEFAULT_LEXICAL_ERROR_HAS_BEEN_FOUND = "A lexical error has been found.";
         internal const String DEFAULT_ERRORS_HAVE_BEEN_FOUND = "Errors have been found.";
         internal const String DEFAULT_ALREADY_CHECKED_NO_ERRORS = "The syntax has already been checked - no errors detected.";
@@ -740,7 +747,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_1_ARG_LOG10 = "Common logarithm (base 10)";
         internal const String DEFAULT_FUNCTION_1_ARG_RAD = "Degrees to radians";
         internal const String DEFAULT_FUNCTION_1_ARG_EXP = "Exponential";
-        internal const String DEFAULT_FUNCTION_1_ARG_SQRT = "Squre root";
+        internal const String DEFAULT_FUNCTION_1_ARG_SQRT = "Square root";
         internal const String DEFAULT_FUNCTION_1_ARG_SINH = "Hyperbolic sine";
         internal const String DEFAULT_FUNCTION_1_ARG_COSH = "Hyperbolic cosine";
         internal const String DEFAULT_FUNCTION_1_ARG_TANH = "Hyperbolic tangent";
@@ -800,7 +807,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_2_ARG_KRONECKER_DELTA = "Kronecker delta";
         internal const String DEFAULT_FUNCTION_2_ARG_EULER_POLYNOMIAL = "Euler polynomial";
         internal const String DEFAULT_FUNCTION_2_ARG_HARMONIC_NUMBER = "Harmonic number";
-        internal const String DEFAULT_FUNCTION_2_ARG_ROUND = "Half-up rounding";
+        internal const String DEFAULT_FUNCTION_2_ARG_ROUND = "Round to nearest, with ties away from zero (HALF_UP)";
         internal const String DEFAULT_FUNCTION_2_ARG_NDIG = "Number of digits representing the number in numeral system with given base";
         internal const String DEFAULT_FUNCTION_2_ARG_DIGIT10 = "Digit at position 1 ... n (left -> right) or 0 ... -(n-1) (right -> left) - base 10 numeral system";
         internal const String DEFAULT_FUNCTION_2_ARG_FACTVAL = "Prime decomposition - factor value at position between 1 ... nfact(n) - ascending order by factor value";
@@ -840,8 +847,8 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_VARIADIC_OR = "Logical disjunction (OR) - variadic";
         internal const String DEFAULT_FUNCTION_VARIADIC_AND = "Logical conjunction (AND) - variadic";
         internal const String DEFAULT_FUNCTION_VARIADIC_XOR = "Exclusive or (XOR) - variadic";
-        internal const String DEFAULT_FUNCTION_VARIADIC_ARGMIN = "Arguments / indices of the minima";
-        internal const String DEFAULT_FUNCTION_VARIADIC_ARGMAX = "Arguments / indices of the maxima";
+        internal const String DEFAULT_FUNCTION_VARIADIC_ARGMIN = "Position of the first minimum (starting at 1)";
+        internal const String DEFAULT_FUNCTION_VARIADIC_ARGMAX = "Position of the first maximum (starting at 1)";
         internal const String DEFAULT_FUNCTION_VARIADIC_MEDIAN = "The sample median";
         internal const String DEFAULT_FUNCTION_VARIADIC_MODE = "Mode - the value that appears most often";
         internal const String DEFAULT_FUNCTION_VARIADIC_BASE = "Returns number in given numeral system base represented by list of digits";

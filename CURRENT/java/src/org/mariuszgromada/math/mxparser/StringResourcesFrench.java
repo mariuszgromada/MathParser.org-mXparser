@@ -691,7 +691,7 @@ class StringResourcesFrench extends StringResources {
         FUNCTION_2_ARG_KRONECKER_DELTA = "Delta de Kronecker";
         FUNCTION_2_ARG_EULER_POLYNOMIAL = "Polynôme d'Euler";
         FUNCTION_2_ARG_HARMONIC_NUMBER = "Nombre harmonique";
-        FUNCTION_2_ARG_ROUND = "Arrondissement à la moitié supérieure";
+        FUNCTION_2_ARG_ROUND = "Arrondi au plus proche, avec les cas à mi-chemin arrondis en s’éloignant de zéro (HALF_UP)";
         FUNCTION_2_ARG_NDIG = "Nombre de chiffres représentant le nombre dans le système numérique de base donnée";
         FUNCTION_2_ARG_DIGIT10 = "Chiffre à la position 1 ... n (gauche -> droite) ou 0 ... -(n-1) (droite -> gauche) - système numérique de base 10";
         FUNCTION_2_ARG_FACTVAL = "Décomposition en facteurs premiers - valeur du facteur à la position entre 1 ... nfact(n) - ordre croissant par valeur du facteur";
@@ -718,7 +718,7 @@ class StringResourcesFrench extends StringResources {
         FUNCTION_VARIADIC_MIN = "Minimum";
         FUNCTION_VARIADIC_MAX = "Maximum";
         FUNCTION_VARIADIC_CONT_FRAC = "Fraction continue";
-        FUNCTION_VARIADIC_CONT_POL = "Polynôme continu";
+        FUNCTION_VARIADIC_CONT_POL = "Polynôme continuant";
         FUNCTION_VARIADIC_GCD = "Plus grand commun diviseur";
         FUNCTION_VARIADIC_LCM = "Plus petit commun multiple";
         FUNCTION_VARIADIC_SUM = "Somme";
@@ -728,11 +728,11 @@ class StringResourcesFrench extends StringResources {
         FUNCTION_VARIADIC_STD = "Écart type d'échantillon corrigé";
         FUNCTION_VARIADIC_RND_LIST = "Nombre aléatoire à partir d'une liste donnée de nombres";
         FUNCTION_VARIADIC_COALESCE = "Renvoie la première valeur non-NaN";
-        FUNCTION_VARIADIC_OR = "Disjonction logique (OU) - variadic";
-        FUNCTION_VARIADIC_AND = "Conjonction logique (ET) - variadic";
-        FUNCTION_VARIADIC_XOR = "Ou exclusif (XOR) - variadic";
-        FUNCTION_VARIADIC_ARGMIN = "Arguments / indices des minima";
-        FUNCTION_VARIADIC_ARGMAX = "Arguments / indices des maxima";
+        FUNCTION_VARIADIC_OR = "Disjonction logique (OU) à nombre variable d’arguments";
+        FUNCTION_VARIADIC_AND = "Conjonction logique (ET) à nombre variable d’arguments";
+        FUNCTION_VARIADIC_XOR = "Ou exclusif (XOR) à nombre variable d’arguments";
+        FUNCTION_VARIADIC_ARGMIN = "Position du premier minimum (à partir de 1)";
+        FUNCTION_VARIADIC_ARGMAX = "Position du premier maximum (à partir de 1)";
         FUNCTION_VARIADIC_MEDIAN = "La médiane de l'échantillon";
         FUNCTION_VARIADIC_MODE = "Mode - la valeur qui apparaît le plus souvent";
         FUNCTION_VARIADIC_BASE = "Renvoie le nombre dans la base du système numérique donnée représentée par une liste de chiffres";

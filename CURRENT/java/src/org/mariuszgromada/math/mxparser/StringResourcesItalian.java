@@ -691,7 +691,7 @@ class StringResourcesItalian extends StringResources {
         FUNCTION_2_ARG_KRONECKER_DELTA = "Delta di Kronecker";
         FUNCTION_2_ARG_EULER_POLYNOMIAL = "Polinomio di Euler";
         FUNCTION_2_ARG_HARMONIC_NUMBER = "Numero armonico";
-        FUNCTION_2_ARG_ROUND = "Arrotondamento all'intero più vicino";
+        FUNCTION_2_ARG_ROUND = "Arrotondamento al valore più vicino, a metà lontano da zero (HALF_UP)";
         FUNCTION_2_ARG_NDIG = "Numero di cifre che rappresentano il numero in un sistema numerale con base data";
         FUNCTION_2_ARG_DIGIT10 = "Cifra in posizione 1 ... n (da sinistra -> a destra) o 0 ... -(n-1) (da destra -> a sinistra) - sistema numerale in base 10";
         FUNCTION_2_ARG_FACTVAL = "Scomposizione in fattori primi - valore del fattore in posizione tra 1 ... nfact(n) - ordine crescente per valore del fattore";
@@ -718,7 +718,7 @@ class StringResourcesItalian extends StringResources {
         FUNCTION_VARIADIC_MIN = "Minimo";
         FUNCTION_VARIADIC_MAX = "Massimo";
         FUNCTION_VARIADIC_CONT_FRAC = "Frazione continua";
-        FUNCTION_VARIADIC_CONT_POL = "Polinomio continuo";
+        FUNCTION_VARIADIC_CONT_POL = "Polinomio continuante";
         FUNCTION_VARIADIC_GCD = "Massimo comune divisore";
         FUNCTION_VARIADIC_LCM = "Minimo comune multiplo";
         FUNCTION_VARIADIC_SUM = "Somma";
@@ -728,11 +728,11 @@ class StringResourcesItalian extends StringResources {
         FUNCTION_VARIADIC_STD = "Deviazione standard campionaria corretta per il bias";
         FUNCTION_VARIADIC_RND_LIST = "Numero casuale da un elenco di numeri dato";
         FUNCTION_VARIADIC_COALESCE = "Restituisce il primo valore non-NaN";
-        FUNCTION_VARIADIC_OR = "Disgiunzione logica (OR) - variabili";
-        FUNCTION_VARIADIC_AND = "Congiunzione logica (AND) - variabili";
-        FUNCTION_VARIADIC_XOR = "O esclusivo (XOR) - variabili";
-        FUNCTION_VARIADIC_ARGMIN = "Argomenti / indici dei minimi";
-        FUNCTION_VARIADIC_ARGMAX = "Argomenti / indici dei massimi";
+        FUNCTION_VARIADIC_OR = "Disgiunzione logica (OR) con un numero variabile di argomenti";
+        FUNCTION_VARIADIC_AND = "Congiunzione logica (AND) con un numero variabile di argomenti";
+        FUNCTION_VARIADIC_XOR = "O esclusivo (XOR) con un numero variabile di argomenti";
+        FUNCTION_VARIADIC_ARGMIN = "Posizione del primo minimo (a partire da 1)";
+        FUNCTION_VARIADIC_ARGMAX = "Posizione del primo massimo (a partire da 1)";
         FUNCTION_VARIADIC_MEDIAN = "La mediana del campione";
         FUNCTION_VARIADIC_MODE = "Moda - il valore che appare più spesso";
         FUNCTION_VARIADIC_BASE = "Restituisce il numero nel sistema numerale con base data rappresentato da una lista di cifre";

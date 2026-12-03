@@ -676,8 +676,8 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_VARIADIC_OR = S(UTF("逻辑或（OR） - 可变参数"));
 		FUNCTION_VARIADIC_AND = S(UTF("逻辑与（AND） - 可变参数"));
 		FUNCTION_VARIADIC_XOR = S(UTF("异或（XOR） - 可变参数"));
-		FUNCTION_VARIADIC_ARGMIN = S(UTF("最小值的参数/索引"));
-		FUNCTION_VARIADIC_ARGMAX = S(UTF("最大值的参数/索引"));
+		FUNCTION_VARIADIC_ARGMIN = S(UTF("第一个最小值的位置（从 1 开始）"));
+		FUNCTION_VARIADIC_ARGMAX = S(UTF("第一个最大值的位置（从 1 开始）"));
 		FUNCTION_VARIADIC_MEDIAN = S(UTF("样本中位数"));
 		FUNCTION_VARIADIC_MODE = S(UTF("众数 - 出现次数最多的值"));
 		FUNCTION_VARIADIC_BASE = S(UTF("返回由数位表示的给定数码系统中的数字"));

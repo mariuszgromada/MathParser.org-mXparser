@@ -685,7 +685,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_KRONECKER_DELTA = "Delta de Kronecker";
             FUNCTION_2_ARG_EULER_POLYNOMIAL = "Polinómio de Euler";
             FUNCTION_2_ARG_HARMONIC_NUMBER = "Número harmónico";
-            FUNCTION_2_ARG_ROUND = "Arredondamento para cima";
+            FUNCTION_2_ARG_ROUND = "Arredondamento para o valor mais próximo, em caso de empate para longe de zero (HALF_UP)";
             FUNCTION_2_ARG_NDIG = "Número de dígitos que representam o número no sistema numérico com base fornecida";
             FUNCTION_2_ARG_DIGIT10 = "Dígito na posição 1 ... n (esquerda -> direita) ou 0 ... -(n-1) (direita -> esquerda) - sistema numérico base 10";
             FUNCTION_2_ARG_FACTVAL = "Decomposição em fatores primos - valor do fator na posição entre 1 ... nfact(n) - ordem crescente pelo valor do fator";
@@ -712,7 +712,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_VARIADIC_MIN = "Mínimo";
             FUNCTION_VARIADIC_MAX = "Máximo";
             FUNCTION_VARIADIC_CONT_FRAC = "Fração contínua";
-            FUNCTION_VARIADIC_CONT_POL = "Polinómio contínuo";
+            FUNCTION_VARIADIC_CONT_POL = "Polinómio continuante";
             FUNCTION_VARIADIC_GCD = "Maior divisor comum";
             FUNCTION_VARIADIC_LCM = "Mínimo múltiplo comum";
             FUNCTION_VARIADIC_SUM = "Soma";
@@ -722,11 +722,11 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_VARIADIC_STD = "Desvio padrão amostral corrigido";
             FUNCTION_VARIADIC_RND_LIST = "Número aleatório de uma lista de números fornecida";
             FUNCTION_VARIADIC_COALESCE = "Retorna o primeiro valor não-NaN";
-            FUNCTION_VARIADIC_OR = "Disjunção lógica (OR) - variadic";
-            FUNCTION_VARIADIC_AND = "Conjunção lógica (AND) - variadic";
-            FUNCTION_VARIADIC_XOR = "Ou exclusivo (XOR) - variadic";
-            FUNCTION_VARIADIC_ARGMIN = "Argumentos / índices dos mínimos";
-            FUNCTION_VARIADIC_ARGMAX = "Argumentos / índices dos máximos";
+            FUNCTION_VARIADIC_OR = "Disjunção lógica (OR) com número variável de argumentos";
+            FUNCTION_VARIADIC_AND = "Conjunção lógica (AND) com número variável de argumentos";
+            FUNCTION_VARIADIC_XOR = "Ou exclusivo (XOR) com número variável de argumentos";
+            FUNCTION_VARIADIC_ARGMIN = "Posição do primeiro mínimo (a partir de 1)";
+            FUNCTION_VARIADIC_ARGMAX = "Posição do primeiro máximo (a partir de 1)";
             FUNCTION_VARIADIC_MEDIAN = "A mediana da amostra";
             FUNCTION_VARIADIC_MODE = "Moda - o valor que aparece com mais frequência";
             FUNCTION_VARIADIC_BASE = "Retorna número no sistema numérico de base fornecida representado por lista de dígitos";

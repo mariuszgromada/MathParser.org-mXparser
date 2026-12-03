@@ -686,7 +686,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_KRONECKER_DELTA = "Delta de Kronecker";
             FUNCTION_2_ARG_EULER_POLYNOMIAL = "Polinomio de Euler";
             FUNCTION_2_ARG_HARMONIC_NUMBER = "Número armónico";
-            FUNCTION_2_ARG_ROUND = "Redondeo a la mitad hacia arriba";
+            FUNCTION_2_ARG_ROUND = "Redondeo al valor más cercano, en caso de empate alejándose del cero (HALF_UP)";
             FUNCTION_2_ARG_NDIG = "Número de dígitos que representan el número en el sistema numérico con base dada";
             FUNCTION_2_ARG_DIGIT10 = "Dígito en la posición 1 ... n (izquierda -> derecha) o 0 ... -(n-1) (derecha -> izquierda) - sistema numeral base 10";
             FUNCTION_2_ARG_FACTVAL = "Descomposición en factores primos - valor del factor en la posición entre 1 ... nfact(n) - orden ascendente por valor del factor";
@@ -723,11 +723,11 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_VARIADIC_STD = "Desviación estándar de la muestra corregida por sesgo";
             FUNCTION_VARIADIC_RND_LIST = "Número aleatorio de una lista dada de números";
             FUNCTION_VARIADIC_COALESCE = "Devuelve el primer valor no-NaN";
-            FUNCTION_VARIADIC_OR = "Disyunción lógica (OR) - variadic";
-            FUNCTION_VARIADIC_AND = "Conjunción lógica (AND) - variadic";
-            FUNCTION_VARIADIC_XOR = "O exclusivo (XOR) - variadic";
-            FUNCTION_VARIADIC_ARGMIN = "Argumentos / índices de los mínimos";
-            FUNCTION_VARIADIC_ARGMAX = "Argumentos / índices de los máximos";
+            FUNCTION_VARIADIC_OR = "Disyunción lógica (OR) con un número variable de argumentos";
+            FUNCTION_VARIADIC_AND = "Conjunción lógica (AND) con un número variable de argumentos";
+            FUNCTION_VARIADIC_XOR = "O exclusivo (XOR) con un número variable de argumentos";
+            FUNCTION_VARIADIC_ARGMIN = "Posición del primer mínimo (a partir de 1)";
+            FUNCTION_VARIADIC_ARGMAX = "Posición del primer máximo (a partir de 1)";
             FUNCTION_VARIADIC_MEDIAN = "La mediana de la muestra";
             FUNCTION_VARIADIC_MODE = "Moda - el valor que aparece con más frecuencia";
             FUNCTION_VARIADIC_BASE = "Devuelve el número en la base del sistema numérico dado representado por una lista de dígitos";

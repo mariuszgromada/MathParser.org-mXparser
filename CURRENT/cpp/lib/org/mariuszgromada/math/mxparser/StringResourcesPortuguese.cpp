@@ -649,7 +649,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_2_ARG_KRONECKER_DELTA = S(UTF("Delta de Kronecker"));
 		FUNCTION_2_ARG_EULER_POLYNOMIAL = S(UTF("Polinómio de Euler"));
 		FUNCTION_2_ARG_HARMONIC_NUMBER = S(UTF("Número harmónico"));
-		FUNCTION_2_ARG_ROUND = S(UTF("Arredondamento para cima"));
+		FUNCTION_2_ARG_ROUND = S(UTF("Arredondamento para o valor mais próximo, em caso de empate para longe de zero (HALF_UP)"));
 		FUNCTION_2_ARG_NDIG = S(UTF("Número de dígitos que representam o número no sistema numérico com base fornecida"));
 		FUNCTION_2_ARG_DIGIT10 = S(UTF("Dígito na posição 1 ... n (esquerda -> direita) ou 0 ... -(n-1) (direita -> esquerda) - sistema numérico base 10"));
 		FUNCTION_2_ARG_FACTVAL = S(UTF("Decomposição em fatores primos - valor do fator na posição entre 1 ... nfact(n) - ordem crescente pelo valor do fator"));
@@ -676,7 +676,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_VARIADIC_MIN = S(UTF("Mínimo"));
 		FUNCTION_VARIADIC_MAX = S(UTF("Máximo"));
 		FUNCTION_VARIADIC_CONT_FRAC = S(UTF("Fração contínua"));
-		FUNCTION_VARIADIC_CONT_POL = S(UTF("Polinómio contínuo"));
+		FUNCTION_VARIADIC_CONT_POL = S(UTF("Polinómio continuante"));
 		FUNCTION_VARIADIC_GCD = S(UTF("Maior divisor comum"));
 		FUNCTION_VARIADIC_LCM = S(UTF("Mínimo múltiplo comum"));
 		FUNCTION_VARIADIC_SUM = S(UTF("Soma"));
@@ -686,11 +686,11 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_VARIADIC_STD = S(UTF("Desvio padrão amostral corrigido"));
 		FUNCTION_VARIADIC_RND_LIST = S(UTF("Número aleatório de uma lista de números fornecida"));
 		FUNCTION_VARIADIC_COALESCE = S(UTF("Retorna o primeiro valor não-NaN"));
-		FUNCTION_VARIADIC_OR = S(UTF("Disjunção lógica (OR) - variadic"));
-		FUNCTION_VARIADIC_AND = S(UTF("Conjunção lógica (AND) - variadic"));
-		FUNCTION_VARIADIC_XOR = S(UTF("Ou exclusivo (XOR) - variadic"));
-		FUNCTION_VARIADIC_ARGMIN = S(UTF("Argumentos / índices dos mínimos"));
-		FUNCTION_VARIADIC_ARGMAX = S(UTF("Argumentos / índices dos máximos"));
+		FUNCTION_VARIADIC_OR = S(UTF("Disjunção lógica (OR) com número variável de argumentos"));
+		FUNCTION_VARIADIC_AND = S(UTF("Conjunção lógica (AND) com número variável de argumentos"));
+		FUNCTION_VARIADIC_XOR = S(UTF("Ou exclusivo (XOR) com número variável de argumentos"));
+		FUNCTION_VARIADIC_ARGMIN = S(UTF("Posição do primeiro mínimo (a partir de 1)"));
+		FUNCTION_VARIADIC_ARGMAX = S(UTF("Posição do primeiro máximo (a partir de 1)"));
 		FUNCTION_VARIADIC_MEDIAN = S(UTF("A mediana da amostra"));
 		FUNCTION_VARIADIC_MODE = S(UTF("Moda - o valor que aparece com mais frequência"));
 		FUNCTION_VARIADIC_BASE = S(UTF("Retorna número no sistema numérico de base fornecida representado por lista de dígitos"));

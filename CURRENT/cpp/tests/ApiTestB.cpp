@@ -9413,11 +9413,12 @@ TEST_CASE("testSyntaxCheckerAdaptation", "[API]") {
 TEST_CASE("testApi0455", "[API]") {
     TestCommonTools::testApiSettingsInit();
     bool testResult = false;
-    string testDescr = "NaN-coalescing and atan2 metadata in all eight languages";
+    string testDescr = "NaN-coalescing and atan2 metadata in all supported languages";
     TestCommonTools::consolePrintTestApiStart(455, testDescr);
     std::vector<StringResourcesPtr> languages = {StringResources::languageEnglish(), StringResources::languageChinese(),
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
-            StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish()};
+            StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
+            StringResources::languageJapanese()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10703,18 +10704,18 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
             L"Construcción MathJSON no admitida", L"Costrutto MathJSON non supportato",
-            L"Construção MathJSON não suportada", L"不支持的 MathJSON 结构"
+            L"Construção MathJSON não suportada", L"不支持的 MathJSON 结构", L"対応していない MathJSON の構造です。"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
             L"Größe in Meter umgerechnet", L"Quantité convertie en mètres",
             L"Magnitud convertida a metros", L"Quantità convertita in metri",
-            L"Grandeza convertida em metros", L"量值已换算为米"
+            L"Grandeza convertida em metros", L"量值已换算为米", L"単位付きの量をメートルに換算しました。"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14230,4 +14231,87 @@ TEST_CASE("testApi0605", "[API]") {
 
     TestCommonTools::consolePrintTestApiEnd(testResult);
     REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0606", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Japanese";
+    TestCommonTools::consolePrintTestApiStart(606, testDescr);
+    StringResourcesPtr japanese = StringResources::languageJapanese();
+    StringModel::setStringResources(japanese);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == japanese && *active->USER_LANGUAGE == UTF("日本語")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("定数の定義にエラーは見つかりませんでした。"))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0607", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - Japanese";
+    TestCommonTools::consolePrintTestApiStart(607, testDescr);
+    StringResourcesPtr japanese = StringResources::bestMatchingLanguage("ja");
+    if (*japanese->USER_LANGUAGE == UTF("日本語"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0608", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - ja-JP";
+    TestCommonTools::consolePrintTestApiStart(608, testDescr);
+    StringResourcesPtr japanese = StringResources::bestMatchingLanguage("ja-JP");
+    if (*japanese->USER_LANGUAGE == UTF("日本語"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0609", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Japanese help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(609, testDescr);
+    mXparser::changeLanguageTo("ja");
+    StringResourcesPtr japanese = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*japanese->USER_LANGUAGE == UTF("日本語") && StringUtils::contains(help, UTF("キーワード"))
+            && StringUtils::contains(help, UTF("二引数の逆正接")) && StringUtils::contains(constant->getErrorMessage(), UTF("定数の定義"))
+            && *japanese->FUNCTION_VARIADIC_CONT_POL == UTF("コンティニュアント多項式")
+            && *japanese->FUNCTION_VARIADIC_ARGMIN == UTF("最初に最小値をとる引数の位置（1 始まり）")
+            && *japanese->FUNCTION_VARIADIC_ARGMAX == UTF("最初に最大値をとる引数の位置（1 始まり）")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("無効なトークン"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0610", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Localized help uses the expected mathematical terms and constant diagnostics";
+    TestCommonTools::consolePrintTestApiStart(610, testDescr);
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    StringPtr englishMessage = constant->getErrorMessage();
+    StringPtr englishSquareRoot = StringModel::getStringResources()->FUNCTION_1_ARG_SQRT;
+    mXparser::changeLanguageTo("pl");
+    StringResourcesPtr polish = StringModel::getStringResources();
+    if (StringUtils::contains(englishMessage, UTF("constant definition")) && *englishSquareRoot == UTF("Square root")
+            && *polish->FUNCTION_VARIADIC_CONT_FRAC == UTF("Ułamek łańcuchowy")
+            && *polish->FUNCTION_VARIADIC_VAR == UTF("Skorygowana wariancja z próby")
+            && StringUtils::contains(new_Constant(UTF("c"), 2)->getErrorMessage(), UTF("definicji stałej")))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
 }

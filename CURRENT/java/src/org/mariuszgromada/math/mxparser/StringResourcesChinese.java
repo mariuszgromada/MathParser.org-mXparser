@@ -718,8 +718,8 @@ class StringResourcesChinese extends StringResources {
 		FUNCTION_VARIADIC_OR = "逻辑或（OR） - 可变参数";
 		FUNCTION_VARIADIC_AND = "逻辑与（AND） - 可变参数";
 		FUNCTION_VARIADIC_XOR = "异或（XOR） - 可变参数";
-		FUNCTION_VARIADIC_ARGMIN = "最小值的参数/索引";
-		FUNCTION_VARIADIC_ARGMAX = "最大值的参数/索引";
+		FUNCTION_VARIADIC_ARGMIN = "第一个最小值的位置（从 1 开始）";
+		FUNCTION_VARIADIC_ARGMAX = "第一个最大值的位置（从 1 开始）";
 		FUNCTION_VARIADIC_MEDIAN = "样本中位数";
 		FUNCTION_VARIADIC_MODE = "众数 - 出现次数最多的值";
 		FUNCTION_VARIADIC_BASE = "返回由数位表示的给定数码系统中的数字";
