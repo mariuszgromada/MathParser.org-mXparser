@@ -9419,7 +9419,7 @@ TEST_CASE("testApi0455", "[API]") {
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
             StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
             StringResources::languageJapanese(), StringResources::languageRussian(),
-            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian(), StringResources::languageArabic(), StringResources::languageDutch()};
+            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian(), StringResources::languageArabic(), StringResources::languageDutch(), StringResources::languageIndonesian()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10705,7 +10705,7 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk", L"ar", L"nl"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk", L"ar", L"nl", L"id"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
@@ -10717,7 +10717,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Nepodporovaná konstrukce MathJSON",
             L"Непідтримувана конструкція MathJSON",
             L"بنية MathJSON غير مدعومة",
-            L"Niet-ondersteunde MathJSON-constructie"
+            L"Niet-ondersteunde MathJSON-constructie",
+            L"Konstruksi MathJSON tidak didukung"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
@@ -10730,7 +10731,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Veličina byla převedena na metry",
             L"Величину переведено в метри",
             L"حُوّلت الكمية إلى أمتار",
-            L"De grootheid is omgerekend naar meters"
+            L"De grootheid is omgerekend naar meters",
+            L"Besaran dikonversi ke meter"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14767,6 +14769,71 @@ TEST_CASE("testApi0638", "[API]") {
             && *dutch->FUNCTION_VARIADIC_ARGMIN == UTF("Positie van het eerste voorkomen van het minimum (geteld vanaf 1)")
             && *dutch->FUNCTION_VARIADIC_ARGMAX == UTF("Positie van het eerste voorkomen van het maximum (geteld vanaf 1)")
             && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Ongeldig token"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0639", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Indonesian";
+    TestCommonTools::consolePrintTestApiStart(639, testDescr);
+    StringResourcesPtr indonesian = StringResources::languageIndonesian();
+    StringModel::setStringResources(indonesian);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == indonesian && *active->USER_LANGUAGE == UTF("Bahasa Indonesia")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("Tidak ditemukan kesalahan pada definisi konstanta."))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0640", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - id and legacy in";
+    TestCommonTools::consolePrintTestApiStart(640, testDescr);
+    StringResourcesPtr indonesian = StringResources::bestMatchingLanguage("id");
+    StringResourcesPtr legacy = StringResources::bestMatchingLanguage("in");
+    if (*indonesian->USER_LANGUAGE == UTF("Bahasa Indonesia")
+            && *legacy->USER_LANGUAGE == UTF("Bahasa Indonesia"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0641", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - id-ID";
+    TestCommonTools::consolePrintTestApiStart(641, testDescr);
+    StringResourcesPtr indonesian = StringResources::bestMatchingLanguage("id-ID");
+    if (*indonesian->USER_LANGUAGE == UTF("Bahasa Indonesia"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0642", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Indonesian help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(642, testDescr);
+    mXparser::changeLanguageTo("id");
+    StringResourcesPtr indonesian = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*indonesian->USER_LANGUAGE == UTF("Bahasa Indonesia") && StringUtils::contains(help, UTF("Kata kunci"))
+            && StringUtils::contains(help, UTF("Arkus tangen dua argumen")) && StringUtils::contains(constant->getErrorMessage(), UTF("definisi konstanta"))
+            && StringUtils::contains(mXparser::getHelpAsMarkdownTable("ConPol"), UTF("Polinomial pembilang pecahan berlanjut (continuant)"))
+            && *indonesian->FUNCTION_VARIADIC_ARGMIN == UTF("Posisi kemunculan pertama nilai minimum (dihitung dari 1)")
+            && *indonesian->FUNCTION_VARIADIC_ARGMAX == UTF("Posisi kemunculan pertama nilai maksimum (dihitung dari 1)")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Token tidak valid"))
             && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
     StringModel::setDefaultStringResources();

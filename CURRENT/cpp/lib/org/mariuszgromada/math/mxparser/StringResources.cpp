@@ -226,6 +226,7 @@
 #include "org/mariuszgromada/math/mxparser/StringResourcesDutch.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesFrench.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesGerman.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesIndonesian.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesItalian.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesJapanese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesKorean.hpp"
@@ -1526,6 +1527,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringResourcesPtr StringResources::languageArabic() { return new_StringResourcesArabic(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageFrench() { return new_StringResourcesFrench(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageGerman() { return new_StringResourcesGerman(); }
+	API_VISIBLE StringResourcesPtr StringResources::languageIndonesian() { return new_StringResourcesIndonesian(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageItalian() { return new_StringResourcesItalian(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageJapanese() { return new_StringResourcesJapanese(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageKorean() { return new_StringResourcesKorean(); }
@@ -1546,6 +1548,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (lang == "us") return languageEnglish();
 		if (lang == "fr") return languageFrench();
 		if (lang == "de") return languageGerman();
+		if (lang == "id") return languageIndonesian();
 		if (lang == "it") return languageItalian();
 		if (lang == "ja") return languageJapanese();
 		if (lang == "ko") return languageKorean();
@@ -1568,6 +1571,7 @@ namespace org::mariuszgromada::math::mxparser {
 		std::string languageDutch = "nl";
 		std::string languageFrench = "fr";
 		std::string languageGerman = "de";
+		std::string languageIndonesian = "id";
 		std::string languageItalian = "it";
 		std::string languageJapanese = "ja";
 		std::string languageKorean = "ko";
@@ -1590,6 +1594,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (*lang == UTF("us")) return languageEnglish;
 		if (*lang == UTF("fr")) return languageFrench;
 		if (*lang == UTF("de")) return languageGerman;
+		if (*lang == UTF("id") || *lang == UTF("in")) return languageIndonesian;
 		if (*lang == UTF("it")) return languageItalian;
 		if (*lang == UTF("ja")) return languageJapanese;
 		if (*lang == UTF("ko")) return languageKorean;
@@ -1633,6 +1638,12 @@ namespace org::mariuszgromada::math::mxparser {
 		if (StringUtils::contains(lang, UTF("polish"))) return languagePolish;
 		if (StringUtils::contains(lang, UTF("polski"))) return languagePolish;
 		if (StringUtils::contains(lang, UTF("polska"))) return languagePolish;
+
+		if (StringUtils::startsWith(lang, UTF("indonesian"))) return languageIndonesian;
+		if (StringUtils::startsWith(lang, UTF("id-")) || StringUtils::startsWith(lang, UTF("id_"))
+		    || StringUtils::startsWith(lang, UTF("id "))) return languageIndonesian;
+		if (StringUtils::startsWith(lang, UTF("in-")) || StringUtils::startsWith(lang, UTF("in_"))
+		    || StringUtils::startsWith(lang, UTF("in "))) return languageIndonesian;
 
 		if (StringUtils::contains(lang, UTF("italy"))) return languageItalian;
 		if (StringUtils::contains(lang, UTF("italian"))) return languageItalian;

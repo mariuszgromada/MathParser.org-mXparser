@@ -13074,7 +13074,7 @@ public final class ApiTest {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch(), StringResources.languageIndonesian()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14219,7 +14219,7 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl", "id"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14231,7 +14231,8 @@ public final class ApiTest {
                 "Nepodporovaná konstrukce MathJSON",
                 "Непідтримувана конструкція MathJSON",
                 "بنية MathJSON غير مدعومة",
-                "Niet-ondersteunde MathJSON-constructie"
+                "Niet-ondersteunde MathJSON-constructie",
+                "Konstruksi MathJSON tidak didukung"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14244,7 +14245,8 @@ public final class ApiTest {
                 "Veličina byla převedena na metry",
                 "Величину переведено в метри",
                 "حُوّلت الكمية إلى أمتار",
-                "De grootheid is omgerekend naar meters"
+                "De grootheid is omgerekend naar meters",
+                "Besaran dikonversi ke meter"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17891,6 +17893,75 @@ public final class ApiTest {
                 && dutch.FUNCTION_VARIADIC_ARGMIN.equals("Positie van het eerste voorkomen van het minimum (geteld vanaf 1)")
                 && dutch.FUNCTION_VARIADIC_ARGMAX.equals("Positie van het eerste voorkomen van het maximum (geteld vanaf 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Ongeldig token")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0639() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Indonesian";
+        TestCommonTools.consolePrintTestApiStart(639, testDescr);
+        StringResources indonesian = StringResources.languageIndonesian();
+        StringModel.setStringResources(indonesian);
+        StringResources active = StringModel.getStringResources();
+        if (active == indonesian && active.USER_LANGUAGE.equals("Bahasa Indonesia")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("Tidak ditemukan kesalahan pada definisi konstanta."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0640() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - id and legacy in";
+        TestCommonTools.consolePrintTestApiStart(640, testDescr);
+        StringResources indonesian = StringResources.bestMatchingLanguage("id");
+        StringResources legacy = StringResources.bestMatchingLanguage("in");
+        if (indonesian.USER_LANGUAGE.equals("Bahasa Indonesia")
+                && legacy.USER_LANGUAGE.equals("Bahasa Indonesia"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0641() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - id-ID";
+        TestCommonTools.consolePrintTestApiStart(641, testDescr);
+        StringResources indonesian = StringResources.bestMatchingLanguage(new Locale("id", "ID"));
+        if (indonesian.USER_LANGUAGE.equals("Bahasa Indonesia"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0642() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Indonesian help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(642, testDescr);
+        mXparser.changeLanguageTo("id");
+        StringResources indonesian = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (indonesian.USER_LANGUAGE.equals("Bahasa Indonesia") && help.contains("Kata kunci")
+                && help.contains("Arkus tangen dua argumen") && constant.getErrorMessage().contains("definisi konstanta")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("Polinomial pembilang pecahan berlanjut (continuant)")
+                && indonesian.FUNCTION_VARIADIC_ARGMIN.equals("Posisi kemunculan pertama nilai minimum (dihitung dari 1)")
+                && indonesian.FUNCTION_VARIADIC_ARGMAX.equals("Posisi kemunculan pertama nilai maksimum (dihitung dari 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Token tidak valid")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

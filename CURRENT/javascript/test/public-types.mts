@@ -302,6 +302,14 @@ dutchResources.delete();
 void dutchName;
 // @ts-expect-error locale implementation types are internal in the managed ports
 mx.StringResourcesDutch;
+
+const indonesianResources = mx.StringResources.languageIndonesian();
+if (indonesianResources === null) throw new Error('Expected the Indonesian string resources');
+const indonesianName: string | null = indonesianResources.USER_LANGUAGE;
+indonesianResources.delete();
+void indonesianName;
+// @ts-expect-error locale implementation types are internal in the managed ports
+mx.StringResourcesIndonesian;
 const evaluationWorkResources = mx.StringModel.getStringResources();
 if (evaluationWorkResources === null) throw new Error('Expected the active string resources');
 const evaluationWorkMessage: string | null = evaluationWorkResources.EVALUATION_WORK_LIMIT_EXCEEDED;

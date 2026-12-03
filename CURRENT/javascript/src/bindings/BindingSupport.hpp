@@ -1047,7 +1047,7 @@ namespace mx_binding {
     }
 
     inline void requireResourceNewLineForIso(const std::string &iso) {
-        if (iso == "ar" || iso == "cs" || iso == "nl" || iso == "fr" || iso == "de" || iso == "it" || iso == "ja" || iso == "ko" || iso == "pl" || iso == "pt" || iso == "ru" || iso == "es" || iso == "tr" || iso == "uk")
+        if (iso == "ar" || iso == "cs" || iso == "nl" || iso == "fr" || iso == "de" || iso == "id" || iso == "it" || iso == "ja" || iso == "ko" || iso == "pl" || iso == "pt" || iso == "ru" || iso == "es" || iso == "tr" || iso == "uk")
             requireResourceNewLine();
     }
 
@@ -1153,6 +1153,11 @@ namespace mx_binding {
     template<>
     struct NumericUtilityDomain<static_cast<StringResourcesPtr(*)()>(&
                 StringResources::languageDutch)> : ResourceNewLineDomain {
+    };
+
+    template<>
+    struct NumericUtilityDomain<static_cast<StringResourcesPtr(*)()>(&
+                StringResources::languageIndonesian)> : ResourceNewLineDomain {
     };
 
     template<>

@@ -221,7 +221,7 @@ using System.Globalization;
 namespace org.mariuszgromada.math.mxparser {
     /// <summary>A class containing definition of user (interface) language.
     /// List of available languages:
-    /// English, Arabic, Czech, Dutch, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.
+    /// English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.
     ///
     /// Class also allows a new user language definition - for instance
     /// user defined translation. Translation can be done via extending
@@ -287,6 +287,11 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
         public static StringResources languageGerman() { return new StringResourcesGerman(); }
+        /// <summary>Indonesian translations.</summary>
+        /// <returns>A new instance containing Indonesian translations.</returns>
+        /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
+        /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
+        public static StringResources languageIndonesian() { return new StringResourcesIndonesian(); }
         /// <summary>Italian translations</summary>
         /// <returns>Returns a new instance of StringResources object
         /// containing Italian translations.</returns>
@@ -343,8 +348,8 @@ namespace org.mariuszgromada.math.mxparser {
         public static StringResources languageUkrainian() { return new StringResourcesUkrainian(); }
 
         /// <summary>Returns translation that best matches to provided language code.
-        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.</summary>
-        /// <param name="language">Supported language codes: en, ar, cs, nl, fr, de, it, ja, ko, pl, pt, ru, es, tr, uk, zh.</param>
+        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.</summary>
+        /// <param name="language">Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, zh.</param>
         /// <returns>Returns translation that matches the language code.
         ///                     If language code does not belong to the supported language codes
         ///                     English translation is returned.</returns>
@@ -358,6 +363,7 @@ namespace org.mariuszgromada.math.mxparser {
             if (language.Equals("nl")) return languageDutch();
             if (language.Equals("fr")) return languageFrench();
             if (language.Equals("de")) return languageGerman();
+            if (language.Equals("id") || language.Equals("in")) return languageIndonesian();
             if (language.Equals("it")) return languageItalian();
             if (language.Equals("ja")) return languageJapanese();
             if (language.Equals("ko")) return languageKorean();
@@ -372,8 +378,8 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         /// <summary>Returns translation that best matches to provided locale.
-        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.</summary>
-        /// <param name="locale">Supported locale language codes: en, ar, cs, nl, fr, de, it, ja, ko, pl, pt, ru, es, tr, uk, zh.</param>
+        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.</summary>
+        /// <param name="locale">Supported locale language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, zh.</param>
         /// <returns>Returns translation that matches the language code in locale.
         ///                  If language code does not belong to the supported languages
         ///                  English translation is returned.</returns>
@@ -386,7 +392,7 @@ namespace org.mariuszgromada.math.mxparser {
         }
 
         /// <summary>Returns translation that best matches to the current system locale.
-        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.</summary>
+        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Simplified Chinese.</summary>
         /// <returns>Returns translation that matches the language code in locale.
         ///                  If language code does not belong to the supported languages
         ///                  English translation is returned.</returns>
