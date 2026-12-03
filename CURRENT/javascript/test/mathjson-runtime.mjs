@@ -494,6 +494,7 @@ try {
             ['ja','対応していない MathJSON の構造です。','単位付きの量をメートルに換算しました。'],
             ['ru',"Неподдерживаемая конструкция MathJSON","Величина переведена в метры"],
             ['tr',"Desteklenmeyen MathJSON yapısı","Nicelik metreye dönüştürüldü"],
+            ['ko',"지원되지 않는 MathJSON 구문 요소","물리량을 미터로 환산했습니다"],
         ];
         try {
             for (const [language, msg, warning] of cases) {

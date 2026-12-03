@@ -9419,7 +9419,7 @@ TEST_CASE("testApi0455", "[API]") {
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
             StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
             StringResources::languageJapanese(), StringResources::languageRussian(),
-            StringResources::languageTurkish()};
+            StringResources::languageTurkish(), StringResources::languageKorean()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10705,14 +10705,15 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
             L"Construcción MathJSON no admitida", L"Costrutto MathJSON non supportato",
             L"Construção MathJSON não suportada", L"不支持的 MathJSON 结构", L"対応していない MathJSON の構造です。",
             L"Неподдерживаемая конструкция MathJSON",
-            L"Desteklenmeyen MathJSON yapısı"
+            L"Desteklenmeyen MathJSON yapısı",
+            L"지원되지 않는 MathJSON 구문 요소"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
@@ -10720,7 +10721,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Magnitud convertida a metros", L"Quantità convertita in metri",
             L"Grandeza convertida em metros", L"量值已换算为米", L"単位付きの量をメートルに換算しました。",
             L"Величина переведена в метры",
-            L"Nicelik metreye dönüştürüldü"
+            L"Nicelik metreye dönüştürüldü",
+            L"물리량을 미터로 환산했습니다"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14440,6 +14442,69 @@ TEST_CASE("testApi0618", "[API]") {
             && *turkish->FUNCTION_VARIADIC_ARGMIN == UTF("En küçük değerin ilk konumu (1'den başlayarak)")
             && *turkish->FUNCTION_VARIADIC_ARGMAX == UTF("En büyük değerin ilk konumu (1'den başlayarak)")
             && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Geçersiz belirteç"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0619", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Korean";
+    TestCommonTools::consolePrintTestApiStart(619, testDescr);
+    StringResourcesPtr korean = StringResources::languageKorean();
+    StringModel::setStringResources(korean);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == korean && *active->USER_LANGUAGE == UTF("한국어")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("상수 정의에서 오류가 발견되지 않았습니다."))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0620", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - Korean";
+    TestCommonTools::consolePrintTestApiStart(620, testDescr);
+    StringResourcesPtr korean = StringResources::bestMatchingLanguage("ko");
+    if (*korean->USER_LANGUAGE == UTF("한국어"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0621", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - ko-KR";
+    TestCommonTools::consolePrintTestApiStart(621, testDescr);
+    StringResourcesPtr korean = StringResources::bestMatchingLanguage("ko-KR");
+    if (*korean->USER_LANGUAGE == UTF("한국어"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0622", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Korean help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(622, testDescr);
+    mXparser::changeLanguageTo("ko");
+    StringResourcesPtr korean = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*korean->USER_LANGUAGE == UTF("한국어") && StringUtils::contains(help, UTF("키워드"))
+            && StringUtils::contains(help, UTF("두 인수의 아크탄젠트")) && StringUtils::contains(constant->getErrorMessage(), UTF("상수 정의"))
+            && StringUtils::contains(mXparser::getHelpAsMarkdownTable("ConPol"), UTF("연분수의 분자 다항식(continuant)"))
+            && *korean->FUNCTION_VARIADIC_ARGMIN == UTF("최솟값이 처음 나타나는 인수의 위치(1부터 시작)")
+            && *korean->FUNCTION_VARIADIC_ARGMAX == UTF("최댓값이 처음 나타나는 인수의 위치(1부터 시작)")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("잘못된 토큰입니다"))
             && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
     StringModel::setDefaultStringResources();

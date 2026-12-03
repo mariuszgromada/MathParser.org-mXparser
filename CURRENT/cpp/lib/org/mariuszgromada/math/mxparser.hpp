@@ -283,6 +283,7 @@
 #include "org/mariuszgromada/math/mxparser/StringResourcesGerman.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesItalian.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesJapanese.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesKorean.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPolish.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPortuguese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesRussian.hpp"

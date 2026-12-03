@@ -80,6 +80,7 @@
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesGerman.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesGerman.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesItalian.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesItalian.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesJapanese.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesJapanese.cs" />
+    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesKorean.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesKorean.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesPolish.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesPolish.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesPortuguese.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesPortuguese.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesRussian.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesRussian.cs" />

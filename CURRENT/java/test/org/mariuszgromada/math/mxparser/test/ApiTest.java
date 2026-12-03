@@ -13074,7 +13074,7 @@ public final class ApiTest {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish()};
+                StringResources.languageTurkish(), StringResources.languageKorean()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14219,14 +14219,15 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
                 "Construcción MathJSON no admitida", "Costrutto MathJSON non supportato",
                 "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。",
                 "Неподдерживаемая конструкция MathJSON",
-                "Desteklenmeyen MathJSON yapısı"
+                "Desteklenmeyen MathJSON yapısı",
+                "지원되지 않는 MathJSON 구문 요소"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14234,7 +14235,8 @@ public final class ApiTest {
                 "Magnitud convertida a metros", "Quantità convertita in metri",
                 "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。",
                 "Величина переведена в метры",
-                "Nicelik metreye dönüştürüldü"
+                "Nicelik metreye dönüştürüldü",
+                "물리량을 미터로 환산했습니다"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17544,6 +17546,73 @@ public final class ApiTest {
                 && turkish.FUNCTION_VARIADIC_ARGMIN.equals("En küçük değerin ilk konumu (1'den başlayarak)")
                 && turkish.FUNCTION_VARIADIC_ARGMAX.equals("En büyük değerin ilk konumu (1'den başlayarak)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Geçersiz belirteç")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0619() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Korean";
+        TestCommonTools.consolePrintTestApiStart(619, testDescr);
+        StringResources korean = StringResources.languageKorean();
+        StringModel.setStringResources(korean);
+        StringResources active = StringModel.getStringResources();
+        if (active == korean && active.USER_LANGUAGE.equals("한국어")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("상수 정의에서 오류가 발견되지 않았습니다."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0620() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Korean";
+        TestCommonTools.consolePrintTestApiStart(620, testDescr);
+        StringResources korean = StringResources.bestMatchingLanguage("ko");
+        if (korean.USER_LANGUAGE.equals("한국어"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0621() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - ko-KR";
+        TestCommonTools.consolePrintTestApiStart(621, testDescr);
+        StringResources korean = StringResources.bestMatchingLanguage(new Locale("ko", "KR"));
+        if (korean.USER_LANGUAGE.equals("한국어"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0622() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Korean help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(622, testDescr);
+        mXparser.changeLanguageTo("ko");
+        StringResources korean = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (korean.USER_LANGUAGE.equals("한국어") && help.contains("키워드")
+                && help.contains("두 인수의 아크탄젠트") && constant.getErrorMessage().contains("상수 정의")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("연분수의 분자 다항식(continuant)")
+                && korean.FUNCTION_VARIADIC_ARGMIN.equals("최솟값이 처음 나타나는 인수의 위치(1부터 시작)")
+                && korean.FUNCTION_VARIADIC_ARGMAX.equals("최댓값이 처음 나타나는 인수의 위치(1부터 시작)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("잘못된 토큰입니다")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

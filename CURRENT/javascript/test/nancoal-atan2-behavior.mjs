@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -448,6 +448,22 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("Geçersiz belirteç"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Korean language factory and regional selection', () => {
+            const korean = keep(mx.StringResources.languageKorean());
+            eq(korean.USER_LANGUAGE, "한국어");
+            eq(keep(mx.StringResources.bestMatchingLanguage('ko-KR')).USER_LANGUAGE, "한국어");
+            m.changeLanguageTo('ko');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "한국어");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("키워드"), true);
+            eq(help.includes("두 인수의 아크탄젠트"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("연분수의 분자 다항식(continuant)"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("잘못된 토큰입니다"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

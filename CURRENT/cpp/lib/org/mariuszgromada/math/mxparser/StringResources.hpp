@@ -300,6 +300,13 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		static StringResourcesPtr languageJapanese();
 		/**
+		 * \brief Korean translations.
+		 * \return A new instance containing Korean translations.
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setDefaultStringResources()
+		 */
+		static StringResourcesPtr languageKorean();
+		/**
 		 * \brief Polish translations
 		 * \return Returns a new instance of StringResources object
 		 * containing Polish translations.
@@ -349,8 +356,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to provided language code.
-		 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
-		 * \param language     Supported language codes: en, fr, de, it, ja, pl, pt, ru, es, tr, zh.
+		 * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		 * \param language     Supported language codes: en, fr, de, it, ja, ko, pl, pt, ru, es, tr, zh.
 		 * \return Returns translation that matches the language code.
 		 *                     If language code does not belong to the supported language codes
 		 *                     English translation is returned.
@@ -380,7 +387,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to the current system locale.
-		 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
+		 * Supported languages: English, French, German, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Simplified Chinese.
 		 * \return Returns translation that matches the language code in locale.
 		 *                  If language code does not belong to the supported languages
 		 *                  English translation is returned.

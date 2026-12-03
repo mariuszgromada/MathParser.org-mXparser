@@ -13095,7 +13095,7 @@ namespace org.mariuszgromada.math.mxparser.test {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish()};
+                StringResources.languageTurkish(), StringResources.languageKorean()};
         bool ok = true;
         foreach (StringResources language in languages) {
             StringModel.setStringResources(language);
@@ -14249,14 +14249,15 @@ namespace org.mariuszgromada.math.mxparser.test {
             TestCommonTools.testApiSettingsInit();
             String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
             TestCommonTools.consolePrintTestApiStart(494, testDescr);
-            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr"};
+            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko"};
             String[] messages = {
                     "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                     "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
                     "Construcción MathJSON no admitida", "Costrutto MathJSON non supportato",
                     "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。",
                     "Неподдерживаемая конструкция MathJSON",
-                    "Desteklenmeyen MathJSON yapısı"
+                    "Desteklenmeyen MathJSON yapısı",
+                    "지원되지 않는 MathJSON 구문 요소"
             };
             String[] warningMessages = {
                     "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14264,7 +14265,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "Magnitud convertida a metros", "Quantità convertita in metri",
                     "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。",
                     "Величина переведена в метры",
-                    "Nicelik metreye dönüştürüldü"
+                    "Nicelik metreye dönüştürüldü",
+                    "물리량을 미터로 환산했습니다"
             };
             String foreign = "[\"Add\",1,[\"List\",0]]";
             String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17657,6 +17659,73 @@ namespace org.mariuszgromada.math.mxparser.test {
                 && turkish.FUNCTION_VARIADIC_ARGMIN.Equals("En küçük değerin ilk konumu (1'den başlayarak)")
                 && turkish.FUNCTION_VARIADIC_ARGMAX.Equals("En büyük değerin ilk konumu (1'den başlayarak)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("Geçersiz belirteç")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0619() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - Korean";
+        TestCommonTools.consolePrintTestApiStart(619, testDescr);
+        StringResources korean = StringResources.languageKorean();
+        StringModel.setStringResources(korean);
+        StringResources active = StringModel.getStringResources();
+        if (active == korean && active.USER_LANGUAGE.Equals("한국어")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.Equals("상수 정의에서 오류가 발견되지 않았습니다."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0620() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Korean";
+        TestCommonTools.consolePrintTestApiStart(620, testDescr);
+        StringResources korean = StringResources.bestMatchingLanguage("ko");
+        if (korean.USER_LANGUAGE.Equals("한국어"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0621() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - ko-KR";
+        TestCommonTools.consolePrintTestApiStart(621, testDescr);
+        StringResources korean = StringResources.bestMatchingLanguage(CultureInfo.GetCultureInfo("ko-KR"));
+        if (korean.USER_LANGUAGE.Equals("한국어"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0622() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Korean help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(622, testDescr);
+        mXparser.changeLanguageTo("ko");
+        StringResources korean = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (korean.USER_LANGUAGE.Equals("한국어") && help.Contains("키워드")
+                && help.Contains("두 인수의 아크탄젠트") && constant.getErrorMessage().Contains("상수 정의")
+                && mXparser.getHelpAsMarkdownTable("ConPol").Contains("연분수의 분자 다항식(continuant)")
+                && korean.FUNCTION_VARIADIC_ARGMIN.Equals("최솟값이 처음 나타나는 인수의 위치(1부터 시작)")
+                && korean.FUNCTION_VARIADIC_ARGMAX.Equals("최댓값이 처음 나타나는 인수의 위치(1부터 시작)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("잘못된 토큰입니다")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();
