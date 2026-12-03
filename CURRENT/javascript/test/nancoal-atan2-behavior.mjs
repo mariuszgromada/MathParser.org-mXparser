@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic','Dutch','Indonesian','Vietnamese']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic','Dutch','Indonesian','Vietnamese','ChineseTraditional']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -562,6 +562,30 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("Token không hợp lệ"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Traditional Chinese language factory and regional selection', () => {
+            const traditional = keep(mx.StringResources.languageChineseTraditional());
+            const simplified = keep(mx.StringResources.languageChinese());
+            eq(traditional.USER_LANGUAGE, "繁體中文");
+            for (const [locale, expected] of [
+                ['zh', simplified], ['zh-Hans', simplified], ['zh-Hant', traditional],
+                ['zh-TW', traditional], ['zh-HK', traditional], ['zh-MO', traditional],
+                ['zh-CN', simplified], ['zh-SG', simplified],
+                ['zh-Hans-HK', simplified], ['zh-Hant-CN', traditional],
+            ]) {
+                eq(keep(mx.StringResources.bestMatchingLanguage(locale)).USER_LANGUAGE, expected.USER_LANGUAGE);
+            }
+            m.changeLanguageTo('zh-Hant');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "繁體中文");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("關鍵字"), true);
+            eq(help.includes("雙引數反正切函數"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("連分數的分子多項式（continuant）"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("詞元無效。"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

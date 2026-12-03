@@ -715,6 +715,8 @@ add_library(MathParserOrgMxParser SHARED
 		org/mariuszgromada/math/mxparser/wrapper/VariadicProcessor.hpp
 		org/mariuszgromada/math/mxparser/StringResourcesChinese.hpp
 		org/mariuszgromada/math/mxparser/StringResourcesChinese.cpp
+		org/mariuszgromada/math/mxparser/StringResourcesChineseTraditional.hpp
+		org/mariuszgromada/math/mxparser/StringResourcesChineseTraditional.cpp
 		org/mariuszgromada/math/mxparser/StringResourcesCzech.hpp
 		org/mariuszgromada/math/mxparser/StringResourcesCzech.cpp
 )

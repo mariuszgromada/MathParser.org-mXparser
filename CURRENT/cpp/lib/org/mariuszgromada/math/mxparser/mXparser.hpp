@@ -1034,7 +1034,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Option that enables selection of best matching language based on the current OS locale.
-		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		 * If OS language is not supported, then English is selected.
 		 * \sa org::mariuszgromada::math::mxparser::StringModel
 		 * \sa org::mariuszgromada::math::mxparser::StringResources
@@ -1062,10 +1062,10 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Changes language to the one that best matches provided language code.
-		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		 * If language code does not belong to the supported language codes
 		 * English language is selected.
-		 * \param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.
+		 * \param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.
 		 * \sa org::mariuszgromada::math::mxparser::StringModel
 		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
 		 * \sa org::mariuszgromada::math::mxparser::StringResources
@@ -1078,10 +1078,10 @@ namespace org::mariuszgromada::math::mxparser {
 		static void changeLanguageTo(const String &language) { changeLanguageTo(S(language)); }
 		/**
 		 * \brief Changes language to the one that best matches provided language code.
-		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		 * If language code does not belong to the supported language codes
 		 * English language is selected.
-		 * \param locale     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.
+		 * \param locale     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.
 		 * \sa org::mariuszgromada::math::mxparser::StringModel
 		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
 		 * \sa org::mariuszgromada::math::mxparser::StringResources
@@ -1090,7 +1090,7 @@ namespace org::mariuszgromada::math::mxparser {
 		static void changeLanguageTo(const char *locale) { changeLanguageTo(S(locale)); }
 		/**
 		 * \brief Changes language to the one that best matches current OS locale.
-		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		 * If OS language is not supported, then English is selected.
 		 * \sa org::mariuszgromada::math::mxparser::StringModel
 		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)

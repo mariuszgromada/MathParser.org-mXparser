@@ -221,6 +221,7 @@
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 #include "org/mariuszgromada/math/mxparser/StringInvariant.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesChinese.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesChineseTraditional.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesCzech.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesArabic.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesDutch.hpp"
@@ -1522,6 +1523,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE StringResourcesPtr StringResources::languageDefault() { return new_StringResources(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageChinese() { return new_StringResourcesChinese(); }
+	API_VISIBLE StringResourcesPtr StringResources::languageChineseTraditional() { return new_StringResourcesChineseTraditional(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageCzech() { return new_StringResourcesCzech(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageDutch() { return new_StringResourcesDutch(); }
 	API_VISIBLE StringResourcesPtr StringResources::languageEnglish() { return new_StringResources(); }
@@ -1562,6 +1564,7 @@ namespace org::mariuszgromada::math::mxparser {
 		if (lang == "uk") return languageUkrainian();
 		if (lang == "vi") return languageVietnamese();
 		if (lang == "zh") return languageChinese();
+		if (lang == "zh-Hant") return languageChineseTraditional();
 
 		return languageEnglish(); // Default to English if no match is found
 	}
@@ -1586,6 +1589,7 @@ namespace org::mariuszgromada::math::mxparser {
 		std::string languageUkrainian = "uk";
 		std::string languageVietnamese = "vi";
 		std::string languageChinese = "zh";
+		std::string languageChineseTraditional = "zh-Hant";
 
 		StringPtr trimmed = StringUtils::trim(S(language));
 		StringPtr lang = StringUtils::toLowerCase(trimmed);
@@ -1614,6 +1618,14 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		if (*lang == UTF("vi")) return languageVietnamese;
 		if (*lang == UTF("zh")) return languageChinese;
+		if (StringUtils::startsWith(lang, UTF("zh-")) || StringUtils::startsWith(lang, UTF("zh_"))) {
+			std::size_t separator = lang->find_first_of(UTF("-_. @"), 3);
+			String subtag = lang->substr(3, separator == String::npos ? String::npos : separator - 3);
+			if (subtag == UTF("hant") || subtag == UTF("tw") || subtag == UTF("hk") || subtag == UTF("mo") || subtag == UTF("cht"))
+				return languageChineseTraditional;
+			if (subtag == UTF("hans") || subtag == UTF("cn") || subtag == UTF("sg") || subtag == UTF("chs"))
+				return languageChinese;
+		}
 
 		if (StringUtils::contains(lang, UTF("french"))) return languageFrench;
 		if (StringUtils::contains(lang, UTF("france"))) return languageFrench;
@@ -1693,8 +1705,14 @@ namespace org::mariuszgromada::math::mxparser {
 		if (StringUtils::startsWith(lang, UTF("vi-")) || StringUtils::startsWith(lang, UTF("vi_"))
 		    || StringUtils::startsWith(lang, UTF("vi "))) return languageVietnamese;
 
+		if (StringUtils::contains(lang, UTF("chinese"))) {
+			if (StringUtils::contains(lang, UTF("simplified"))) return languageChinese;
+			if (StringUtils::contains(lang, UTF("traditional")) || StringUtils::contains(lang, UTF("taiwan"))
+					|| StringUtils::contains(lang, UTF("hong kong")) || StringUtils::contains(lang, UTF("macao"))
+					|| StringUtils::contains(lang, UTF("macau"))) return languageChineseTraditional;
+			return languageChinese;
+		}
 		if (StringUtils::contains(lang, UTF("china"))) return languageChinese;
-		if (StringUtils::contains(lang, UTF("chinese"))) return languageChinese;
 
 		if (lang->length() > 5) return languageEnglish;
 

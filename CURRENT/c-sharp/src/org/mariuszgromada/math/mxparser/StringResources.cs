@@ -221,7 +221,7 @@ using System.Globalization;
 namespace org.mariuszgromada.math.mxparser {
     /// <summary>A class containing definition of user (interface) language.
     /// List of available languages:
-    /// English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+    /// English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
     ///
     /// Class also allows a new user language definition - for instance
     /// user defined translation. Translation can be done via extending
@@ -251,6 +251,11 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
         public static StringResources languageChinese() { return new StringResourcesChinese(); }
+        /// <summary>Traditional Chinese translations.</summary>
+        /// <returns>A new instance containing Traditional Chinese translations.</returns>
+        /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
+        /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
+        public static StringResources languageChineseTraditional() { return new StringResourcesChineseTraditional(); }
         /// <summary>Czech translations.</summary>
         /// <returns>A new instance containing Czech translations.</returns>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
@@ -353,8 +358,9 @@ namespace org.mariuszgromada.math.mxparser {
         public static StringResources languageVietnamese() { return new StringResourcesVietnamese(); }
 
         /// <summary>Returns translation that best matches to provided language code.
-        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.</summary>
-        /// <param name="language">Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.</param>
+        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.</summary>
+        /// <remarks>Chinese tags may include a script or region. An explicit script takes precedence.</remarks>
+        /// <param name="language">Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.</param>
         /// <returns>Returns translation that matches the language code.
         ///                     If language code does not belong to the supported language codes
         ///                     English translation is returned.</returns>
@@ -380,12 +386,29 @@ namespace org.mariuszgromada.math.mxparser {
             if (language.Equals("uk")) return languageUkrainian();
             if (language.Equals("vi")) return languageVietnamese();
 			if (language.Equals("zh")) return languageChinese();
+            if (language.StartsWith("zh-", StringComparison.OrdinalIgnoreCase)) {
+                StringResources chinese = matchChineseLanguageTag(language);
+                if (chinese != null) return chinese;
+            }
 			return StringResources.languageEnglish(); // Default to English if no match is found
         }
 
+        private static StringResources matchChineseLanguageTag(String languageTag) {
+            if (languageTag.Length <= 3) return null;
+            int separator = languageTag.IndexOf('-', 3);
+            String subtag = separator < 0 ? languageTag.Substring(3) : languageTag.Substring(3, separator - 3);
+            if (subtag.Equals("Hant", StringComparison.OrdinalIgnoreCase) || subtag.Equals("TW", StringComparison.OrdinalIgnoreCase)
+                    || subtag.Equals("HK", StringComparison.OrdinalIgnoreCase) || subtag.Equals("MO", StringComparison.OrdinalIgnoreCase))
+                return languageChineseTraditional();
+            if (subtag.Equals("Hans", StringComparison.OrdinalIgnoreCase) || subtag.Equals("CN", StringComparison.OrdinalIgnoreCase)
+                    || subtag.Equals("SG", StringComparison.OrdinalIgnoreCase))
+                return languageChinese();
+            return null;
+        }
+
         /// <summary>Returns translation that best matches to provided locale.
-        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.</summary>
-        /// <param name="locale">Supported locale language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.</param>
+        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.</summary>
+        /// <param name="locale">Supported locale language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.</param>
         /// <returns>Returns translation that matches the language code in locale.
         ///                  If language code does not belong to the supported languages
         ///                  English translation is returned.</returns>
@@ -394,11 +417,15 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
         public static StringResources bestMatchingLanguage(CultureInfo locale) {
             String lang = locale.TwoLetterISOLanguageName;
+            if (lang.Equals("zh")) {
+                StringResources chinese = matchChineseLanguageTag(locale.IetfLanguageTag);
+                if (chinese != null) return chinese;
+            }
             return bestMatchingLanguage(lang);
         }
 
         /// <summary>Returns translation that best matches to the current system locale.
-        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.</summary>
+        /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.</summary>
         /// <returns>Returns translation that matches the language code in locale.
         ///                  If language code does not belong to the supported languages
         ///                  English translation is returned.</returns>

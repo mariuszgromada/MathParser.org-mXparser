@@ -2025,6 +2025,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
                          &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languageIndonesian)>::call);
     emscripten::function("api_C1_10223",
                          &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languageVietnamese)>::call);
+    emscripten::function("api_C1_10224",
+                         &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languageChineseTraditional)>::call);
     emscripten::function("api_C1_01612",
                          &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languagePolish)>::call);
     emscripten::function("api_C1_01613",

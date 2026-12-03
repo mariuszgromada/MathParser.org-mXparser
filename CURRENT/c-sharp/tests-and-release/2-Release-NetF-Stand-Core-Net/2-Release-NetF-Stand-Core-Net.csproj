@@ -119,6 +119,7 @@
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesTurkish.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesTurkish.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesUkrainian.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesUkrainian.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesVietnamese.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesVietnamese.cs" />
+    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringResourcesChineseTraditional.cs" Link="src\org\mariuszgromada\math\mxparser\StringResourcesChineseTraditional.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringUtils.cs" Link="src\org\mariuszgromada\math\mxparser\StringUtils.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\Tutorial.cs" Link="src\org\mariuszgromada\math\mxparser\Tutorial.cs" />
   </ItemGroup>

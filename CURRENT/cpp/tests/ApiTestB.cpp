@@ -9419,7 +9419,7 @@ TEST_CASE("testApi0455", "[API]") {
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
             StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
             StringResources::languageJapanese(), StringResources::languageRussian(),
-            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian(), StringResources::languageArabic(), StringResources::languageDutch(), StringResources::languageIndonesian(), StringResources::languageVietnamese()};
+            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian(), StringResources::languageArabic(), StringResources::languageDutch(), StringResources::languageIndonesian(), StringResources::languageVietnamese(), StringResources::languageChineseTraditional()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10705,7 +10705,7 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk", L"ar", L"nl", L"id", L"vi"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk", L"ar", L"nl", L"id", L"vi", L"zh-Hant"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
@@ -10719,7 +10719,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"بنية MathJSON غير مدعومة",
             L"Niet-ondersteunde MathJSON-constructie",
             L"Konstruksi MathJSON tidak didukung",
-            L"Cấu trúc MathJSON không được hỗ trợ"
+            L"Cấu trúc MathJSON không được hỗ trợ",
+            L"不支援此 MathJSON 結構"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
@@ -10734,7 +10735,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"حُوّلت الكمية إلى أمتار",
             L"De grootheid is omgerekend naar meters",
             L"Besaran dikonversi ke meter",
-            L"Đại lượng đã được đổi sang mét"
+            L"Đại lượng đã được đổi sang mét",
+            L"已將量值換算為公尺"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14899,6 +14901,89 @@ TEST_CASE("testApi0646", "[API]") {
             && *vietnamese->FUNCTION_VARIADIC_ARGMIN == UTF("Vị trí xuất hiện đầu tiên của giá trị nhỏ nhất (đếm từ 1)")
             && *vietnamese->FUNCTION_VARIADIC_ARGMAX == UTF("Vị trí xuất hiện đầu tiên của giá trị lớn nhất (đếm từ 1)")
             && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Token không hợp lệ"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0647", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Traditional Chinese";
+    TestCommonTools::consolePrintTestApiStart(647, testDescr);
+    StringResourcesPtr traditional = StringResources::languageChineseTraditional();
+    StringModel::setStringResources(traditional);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == traditional && *active->USER_LANGUAGE == UTF("繁體中文")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("常數定義未發現錯誤。"))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0648", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - Chinese scripts and regions";
+    TestCommonTools::consolePrintTestApiStart(648, testDescr);
+    std::vector<std::string> languageCodes = {"zh", "zh-Hans", "zh-Hant", "zh-hant", "zh-TW", "zh-HK", "zh-MO",
+                "zh-CN", "zh-SG", "zh-Hans-HK", "zh-Hant-CN", "zh-Unknown"};
+    String simplified = *StringResources::languageChinese()->USER_LANGUAGE;
+    String traditional = UTF("繁體中文");
+    std::vector<String> expected = {simplified, simplified, traditional, traditional, traditional, traditional, traditional,
+                simplified, simplified, simplified, traditional, UTF("English")};
+    testResult = true;
+    for (std::size_t i = 0; i < languageCodes.size(); i++) {
+        if (*StringResources::bestMatchingLanguage(languageCodes[i])->USER_LANGUAGE != expected[i]) {
+            testResult = false;
+            break;
+        }
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0649", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - Chinese scripts and regions";
+    TestCommonTools::consolePrintTestApiStart(649, testDescr);
+    std::vector<std::string> languageTags = {"zh", "zh-TW", "zh-HK", "zh-MO", "zh-CN", "zh-SG", "zh-Hans-HK", "zh-Hant-CN", "zh-US"};
+    String simplified = *StringResources::languageChinese()->USER_LANGUAGE;
+    String traditional = UTF("繁體中文");
+    std::vector<String> expected = {simplified, traditional, traditional, traditional, simplified, simplified, simplified,
+                traditional, simplified};
+    testResult = true;
+    for (std::size_t i = 0; i < languageTags.size(); i++) {
+        const std::string &locale = languageTags[i];
+        if (*StringResources::bestMatchingLanguage(locale)->USER_LANGUAGE != expected[i]) {
+            testResult = false;
+            break;
+        }
+    }
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0650", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Traditional Chinese help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(650, testDescr);
+    mXparser::changeLanguageTo("zh-Hant");
+    StringResourcesPtr traditional = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*traditional->USER_LANGUAGE == UTF("繁體中文") && StringUtils::contains(help, UTF("關鍵字"))
+            && StringUtils::contains(help, UTF("雙引數反正切函數")) && StringUtils::contains(constant->getErrorMessage(), UTF("常數定義未發現錯誤"))
+            && StringUtils::contains(mXparser::getHelpAsMarkdownTable("ConPol"), UTF("連分數的分子多項式（continuant）"))
+            && *traditional->FUNCTION_VARIADIC_ARGMIN == UTF("最小值首次出現的位置（從 1 起算）")
+            && *traditional->FUNCTION_VARIADIC_ARGMAX == UTF("最大值首次出現的位置（從 1 起算）")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("詞元無效。"))
             && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
     StringModel::setDefaultStringResources();

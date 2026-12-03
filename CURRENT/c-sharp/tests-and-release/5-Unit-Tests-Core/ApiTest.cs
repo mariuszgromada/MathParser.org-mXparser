@@ -13095,7 +13095,7 @@ namespace org.mariuszgromada.math.mxparser.test {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch(), StringResources.languageIndonesian(), StringResources.languageVietnamese()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch(), StringResources.languageIndonesian(), StringResources.languageVietnamese(), StringResources.languageChineseTraditional()};
         bool ok = true;
         foreach (StringResources language in languages) {
             StringModel.setStringResources(language);
@@ -14249,7 +14249,7 @@ namespace org.mariuszgromada.math.mxparser.test {
             TestCommonTools.testApiSettingsInit();
             String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
             TestCommonTools.consolePrintTestApiStart(494, testDescr);
-            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl", "id", "vi"};
+            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl", "id", "vi", "zh-Hant"};
             String[] messages = {
                     "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                     "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14263,7 +14263,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "بنية MathJSON غير مدعومة",
                     "Niet-ondersteunde MathJSON-constructie",
                     "Konstruksi MathJSON tidak didukung",
-                    "Cấu trúc MathJSON không được hỗ trợ"
+                    "Cấu trúc MathJSON không được hỗ trợ",
+                    "不支援此 MathJSON 結構"
             };
             String[] warningMessages = {
                     "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14278,7 +14279,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "حُوّلت الكمية إلى أمتار",
                     "De grootheid is omgerekend naar meters",
                     "Besaran dikonversi ke meter",
-                    "Đại lượng đã được đổi sang mét"
+                    "Đại lượng đã được đổi sang mét",
+                    "已將量值換算為公尺"
             };
             String foreign = "[\"Add\",1,[\"List\",0]]";
             String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -18144,6 +18146,93 @@ namespace org.mariuszgromada.math.mxparser.test {
                 && vietnamese.FUNCTION_VARIADIC_ARGMIN.Equals("Vị trí xuất hiện đầu tiên của giá trị nhỏ nhất (đếm từ 1)")
                 && vietnamese.FUNCTION_VARIADIC_ARGMAX.Equals("Vị trí xuất hiện đầu tiên của giá trị lớn nhất (đếm từ 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("Token không hợp lệ")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0647() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - Traditional Chinese";
+        TestCommonTools.consolePrintTestApiStart(647, testDescr);
+        StringResources traditional = StringResources.languageChineseTraditional();
+        StringModel.setStringResources(traditional);
+        StringResources active = StringModel.getStringResources();
+        if (active == traditional && active.USER_LANGUAGE.Equals("繁體中文")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.Equals("常數定義未發現錯誤。"))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0648() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Chinese scripts and regions";
+        TestCommonTools.consolePrintTestApiStart(648, testDescr);
+        String[] languageCodes = {"zh", "zh-Hans", "zh-Hant", "zh-hant", "zh-TW", "zh-HK", "zh-MO",
+                "zh-CN", "zh-SG", "zh-Hans-HK", "zh-Hant-CN", "zh-Unknown"};
+        String simplified = StringResources.languageChinese().USER_LANGUAGE;
+        String traditional = "繁體中文";
+        String[] expected = {simplified, simplified, traditional, traditional, traditional, traditional, traditional,
+                simplified, simplified, simplified, traditional, "English"};
+        testResult = true;
+        for (int i = 0; i < languageCodes.Length; i++) {
+            if (!StringResources.bestMatchingLanguage(languageCodes[i]).USER_LANGUAGE.Equals(expected[i])) {
+                testResult = false;
+                break;
+            }
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0649() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - Chinese scripts and regions";
+        TestCommonTools.consolePrintTestApiStart(649, testDescr);
+        String[] languageTags = {"zh", "zh-TW", "zh-HK", "zh-MO", "zh-CN", "zh-SG", "zh-Hans-HK", "zh-Hant-CN", "zh-US"};
+        String simplified = StringResources.languageChinese().USER_LANGUAGE;
+        String traditional = "繁體中文";
+        String[] expected = {simplified, traditional, traditional, traditional, simplified, simplified, simplified,
+                traditional, simplified};
+        testResult = true;
+        for (int i = 0; i < languageTags.Length; i++) {
+            CultureInfo locale = CultureInfo.GetCultureInfo(languageTags[i]);
+            if (!StringResources.bestMatchingLanguage(locale).USER_LANGUAGE.Equals(expected[i])) {
+                testResult = false;
+                break;
+            }
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0650() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Traditional Chinese help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(650, testDescr);
+        mXparser.changeLanguageTo("zh-Hant");
+        StringResources traditional = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (traditional.USER_LANGUAGE.Equals("繁體中文") && help.Contains("關鍵字")
+                && help.Contains("雙引數反正切函數") && constant.getErrorMessage().Contains("常數定義未發現錯誤")
+                && mXparser.getHelpAsMarkdownTable("ConPol").Contains("連分數的分子多項式（continuant）")
+                && traditional.FUNCTION_VARIADIC_ARGMIN.Equals("最小值首次出現的位置（從 1 起算）")
+                && traditional.FUNCTION_VARIADIC_ARGMAX.Equals("最大值首次出現的位置（從 1 起算）")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("詞元無效。")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

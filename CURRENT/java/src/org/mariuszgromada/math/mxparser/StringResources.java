@@ -222,7 +222,7 @@ import java.util.Locale;
 /**
  * A class containing definition of user (interface) language.
  * List of available languages:
- * English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+ * English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
  *
  * Class also allows a new user language definition - for instance
  * user defined translation. Translation can be done via extending
@@ -267,6 +267,15 @@ public class StringResources {
      * @see StringModel#setDefaultStringResources()
      */
     public static StringResources languageChinese() { return new StringResourcesChinese(); }
+    /**
+     * Traditional Chinese translations.
+     *
+     * @return a new instance containing Traditional Chinese translations
+     * @see StringModel#setStringResources(StringResources)
+     * @see StringModel#setDefaultStringResources()
+     * @since 6.2.0
+     */
+    public static StringResources languageChineseTraditional() { return new StringResourcesChineseTraditional(); }
     /**
      * Czech translations.
      *
@@ -437,9 +446,11 @@ public class StringResources {
 
     /**
      * Returns translation that best matches to provided language code.
-     * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+     * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
      *
-     * @param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.
+     * Chinese tags may include a script or region. An explicit script takes precedence.
+     *
+     * @param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.
      * @return             Returns translation that matches the language code.
      *                     If language code does not belong to the supported language codes
      *                     English translation is returned.
@@ -450,6 +461,10 @@ public class StringResources {
      */
     public static StringResources bestMatchingLanguage(String language) {
         if (language.equals("zh")) return languageChinese();
+        if (language.regionMatches(true, 0, "zh-", 0, 3)) {
+            StringResources chinese = matchChineseLanguageTag(language);
+            if (chinese != null) return chinese;
+        }
         if (language.equals("en")) return languageEnglish();
         if (language.equals("ar")) return languageArabic();
         if (language.equals("cs")) return languageCzech();
@@ -470,11 +485,23 @@ public class StringResources {
         return StringResources.languageEnglish(); // Default to English if no match is found
     }
 
+    private static StringResources matchChineseLanguageTag(String languageTag) {
+        if (languageTag.length() <= 3) return null;
+        int separator = languageTag.indexOf('-', 3);
+        String subtag = separator < 0 ? languageTag.substring(3) : languageTag.substring(3, separator);
+        if (subtag.equalsIgnoreCase("Hant") || subtag.equalsIgnoreCase("TW")
+                || subtag.equalsIgnoreCase("HK") || subtag.equalsIgnoreCase("MO"))
+            return languageChineseTraditional();
+        if (subtag.equalsIgnoreCase("Hans") || subtag.equalsIgnoreCase("CN") || subtag.equalsIgnoreCase("SG"))
+            return languageChinese();
+        return null;
+    }
+
     /**
      * Returns translation that best matches to provided locale.
-     * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+     * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
      *
-     * @param locale    Supported locale language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.
+     * @param locale    Supported locale language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.
      * @return          Returns translation that matches the language code in locale.
      *                  If language code does not belong to the supported languages
      *                  English translation is returned.
@@ -485,12 +512,16 @@ public class StringResources {
      */
     public static StringResources bestMatchingLanguage(Locale locale) {
         String lang = locale.getLanguage();
+        if (lang.equals("zh")) {
+            StringResources chinese = matchChineseLanguageTag(locale.toLanguageTag());
+            if (chinese != null) return chinese;
+        }
         return bestMatchingLanguage(lang);
     }
 
     /**
      * Returns translation that best matches to the current system locale.
-     * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+     * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
      *
      * @return          Returns translation that matches the language code in locale.
      *                  If language code does not belong to the supported languages

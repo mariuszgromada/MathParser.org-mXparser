@@ -257,6 +257,13 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		static StringResourcesPtr languageChinese();
 		/**
+		 * \brief Traditional Chinese translations.
+		 * \return A new instance containing Traditional Chinese translations.
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setDefaultStringResources()
+		 */
+		static StringResourcesPtr languageChineseTraditional();
+		/**
 		 * \brief Czech translations.
 		 * \return A new instance containing Czech translations.
 		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
@@ -398,8 +405,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to provided language code.
-		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
-		 * \param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh.
+		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
+		 * \param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.
 		 * \return Returns translation that matches the language code.
 		 *                     If language code does not belong to the supported language codes
 		 *                     English translation is returned.
@@ -429,7 +436,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to the current system locale.
-		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese.
+		 * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		 * \return Returns translation that matches the language code in locale.
 		 *                  If language code does not belong to the supported languages
 		 *                  English translation is returned.
