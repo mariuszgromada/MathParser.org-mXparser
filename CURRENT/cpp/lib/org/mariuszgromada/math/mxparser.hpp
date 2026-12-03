@@ -281,6 +281,7 @@
 #include "org/mariuszgromada/math/mxparser/StringResourcesChinese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesCzech.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesArabic.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesDutch.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesFrench.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesGerman.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesItalian.hpp"

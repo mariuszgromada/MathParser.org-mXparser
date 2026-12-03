@@ -13074,7 +13074,7 @@ public final class ApiTest {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14219,7 +14219,7 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14230,7 +14230,8 @@ public final class ApiTest {
                 "지원되지 않는 MathJSON 구문 요소",
                 "Nepodporovaná konstrukce MathJSON",
                 "Непідтримувана конструкція MathJSON",
-                "بنية MathJSON غير مدعومة"
+                "بنية MathJSON غير مدعومة",
+                "Niet-ondersteunde MathJSON-constructie"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14242,7 +14243,8 @@ public final class ApiTest {
                 "물리량을 미터로 환산했습니다",
                 "Veličina byla převedena na metry",
                 "Величину переведено в метри",
-                "حُوّلت الكمية إلى أمتار"
+                "حُوّلت الكمية إلى أمتار",
+                "De grootheid is omgerekend naar meters"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17820,6 +17822,75 @@ public final class ApiTest {
                 && arabic.FUNCTION_VARIADIC_ARGMIN.equals("موضع أول ظهور لأصغر قيمة (يبدأ الترقيم من 1)")
                 && arabic.FUNCTION_VARIADIC_ARGMAX.equals("موضع أول ظهور لأكبر قيمة (يبدأ الترقيم من 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("وحدة معجمية غير صالحة")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0635() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Dutch";
+        TestCommonTools.consolePrintTestApiStart(635, testDescr);
+        StringResources dutch = StringResources.languageDutch();
+        StringModel.setStringResources(dutch);
+        StringResources active = StringModel.getStringResources();
+        if (active == dutch && active.USER_LANGUAGE.equals("Nederlands")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("Geen fouten gevonden in de definitie van de constante."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0636() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Dutch";
+        TestCommonTools.consolePrintTestApiStart(636, testDescr);
+        StringResources dutch = StringResources.bestMatchingLanguage("nl");
+        if (dutch.USER_LANGUAGE.equals("Nederlands"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0637() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - nl-NL and nl-BE";
+        TestCommonTools.consolePrintTestApiStart(637, testDescr);
+        StringResources netherlandsDutch = StringResources.bestMatchingLanguage(new Locale("nl", "NL"));
+        StringResources belgianDutch = StringResources.bestMatchingLanguage(new Locale("nl", "BE"));
+        if (netherlandsDutch.USER_LANGUAGE.equals("Nederlands")
+                && belgianDutch.USER_LANGUAGE.equals("Nederlands"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0638() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Dutch help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(638, testDescr);
+        mXparser.changeLanguageTo("nl");
+        StringResources dutch = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (dutch.USER_LANGUAGE.equals("Nederlands") && help.contains("Trefwoord")
+                && help.contains("Arctangens met twee argumenten") && constant.getErrorMessage().contains("definitie van de constante")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("Polynoom in de teller van een kettingbreuk (continuant)")
+                && dutch.FUNCTION_VARIADIC_ARGMIN.equals("Positie van het eerste voorkomen van het minimum (geteld vanaf 1)")
+                && dutch.FUNCTION_VARIADIC_ARGMAX.equals("Positie van het eerste voorkomen van het maximum (geteld vanaf 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Ongeldig token")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

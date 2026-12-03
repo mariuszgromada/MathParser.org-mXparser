@@ -147,6 +147,7 @@
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesFrench.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesChinese.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesCzech.cs" />
+    <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesDutch.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesGerman.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesItalian.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesJapanese.cs" />

@@ -498,6 +498,7 @@ try {
             ['cs',"Nepodporovaná konstrukce MathJSON","Veličina byla převedena na metry"],
             ['uk',"Непідтримувана конструкція MathJSON","Величину переведено в метри"],
             ['ar',"بنية MathJSON غير مدعومة","حُوّلت الكمية إلى أمتار"],
+            ['nl',"Niet-ondersteunde MathJSON-constructie","De grootheid is omgerekend naar meters"],
         ];
         try {
             for (const [language, msg, warning] of cases) {

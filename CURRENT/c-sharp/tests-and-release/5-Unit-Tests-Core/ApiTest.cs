@@ -13095,7 +13095,7 @@ namespace org.mariuszgromada.math.mxparser.test {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch()};
         bool ok = true;
         foreach (StringResources language in languages) {
             StringModel.setStringResources(language);
@@ -14249,7 +14249,7 @@ namespace org.mariuszgromada.math.mxparser.test {
             TestCommonTools.testApiSettingsInit();
             String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
             TestCommonTools.consolePrintTestApiStart(494, testDescr);
-            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar"};
+            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl"};
             String[] messages = {
                     "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                     "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14260,7 +14260,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "지원되지 않는 MathJSON 구문 요소",
                     "Nepodporovaná konstrukce MathJSON",
                     "Непідтримувана конструкція MathJSON",
-                    "بنية MathJSON غير مدعومة"
+                    "بنية MathJSON غير مدعومة",
+                    "Niet-ondersteunde MathJSON-constructie"
             };
             String[] warningMessages = {
                     "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14272,7 +14273,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "물리량을 미터로 환산했습니다",
                     "Veličina byla převedena na metry",
                     "Величину переведено в метри",
-                    "حُوّلت الكمية إلى أمتار"
+                    "حُوّلت الكمية إلى أمتار",
+                    "De grootheid is omgerekend naar meters"
             };
             String foreign = "[\"Add\",1,[\"List\",0]]";
             String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17933,6 +17935,75 @@ namespace org.mariuszgromada.math.mxparser.test {
                 && arabic.FUNCTION_VARIADIC_ARGMIN.Equals("موضع أول ظهور لأصغر قيمة (يبدأ الترقيم من 1)")
                 && arabic.FUNCTION_VARIADIC_ARGMAX.Equals("موضع أول ظهور لأكبر قيمة (يبدأ الترقيم من 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("وحدة معجمية غير صالحة")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0635() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - Dutch";
+        TestCommonTools.consolePrintTestApiStart(635, testDescr);
+        StringResources dutch = StringResources.languageDutch();
+        StringModel.setStringResources(dutch);
+        StringResources active = StringModel.getStringResources();
+        if (active == dutch && active.USER_LANGUAGE.Equals("Nederlands")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.Equals("Geen fouten gevonden in de definitie van de constante."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0636() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Dutch";
+        TestCommonTools.consolePrintTestApiStart(636, testDescr);
+        StringResources dutch = StringResources.bestMatchingLanguage("nl");
+        if (dutch.USER_LANGUAGE.Equals("Nederlands"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0637() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - nl-NL and nl-BE";
+        TestCommonTools.consolePrintTestApiStart(637, testDescr);
+        StringResources netherlandsDutch = StringResources.bestMatchingLanguage(CultureInfo.GetCultureInfo("nl-NL"));
+        StringResources belgianDutch = StringResources.bestMatchingLanguage(CultureInfo.GetCultureInfo("nl-BE"));
+        if (netherlandsDutch.USER_LANGUAGE.Equals("Nederlands")
+                && belgianDutch.USER_LANGUAGE.Equals("Nederlands"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0638() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Dutch help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(638, testDescr);
+        mXparser.changeLanguageTo("nl");
+        StringResources dutch = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (dutch.USER_LANGUAGE.Equals("Nederlands") && help.Contains("Trefwoord")
+                && help.Contains("Arctangens met twee argumenten") && constant.getErrorMessage().Contains("definitie van de constante")
+                && mXparser.getHelpAsMarkdownTable("ConPol").Contains("Polynoom in de teller van een kettingbreuk (continuant)")
+                && dutch.FUNCTION_VARIADIC_ARGMIN.Equals("Positie van het eerste voorkomen van het minimum (geteld vanaf 1)")
+                && dutch.FUNCTION_VARIADIC_ARGMAX.Equals("Positie van het eerste voorkomen van het maximum (geteld vanaf 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("Ongeldig token")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

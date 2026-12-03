@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic','Dutch']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -512,6 +512,23 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("وحدة معجمية غير صالحة"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Dutch language factory and regional selection', () => {
+            const dutch = keep(mx.StringResources.languageDutch());
+            eq(dutch.USER_LANGUAGE, "Nederlands");
+            eq(keep(mx.StringResources.bestMatchingLanguage('nl-NL')).USER_LANGUAGE, "Nederlands");
+            eq(keep(mx.StringResources.bestMatchingLanguage('nl-BE')).USER_LANGUAGE, "Nederlands");
+            m.changeLanguageTo('nl');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "Nederlands");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("Trefwoord"), true);
+            eq(help.includes("Arctangens met twee argumenten"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("Polynoom in de teller van een kettingbreuk (continuant)"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("Ongeldig token"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

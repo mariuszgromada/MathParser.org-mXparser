@@ -2019,6 +2019,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
                          &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languageUkrainian)>::call);
     emscripten::function("api_C1_10220",
                          &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languageArabic)>::call);
+    emscripten::function("api_C1_10221",
+                         &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languageDutch)>::call);
     emscripten::function("api_C1_01612",
                          &StaticCall<static_cast<StringResourcesPtr (*)()>(&StringResources::languagePolish)>::call);
     emscripten::function("api_C1_01613",
