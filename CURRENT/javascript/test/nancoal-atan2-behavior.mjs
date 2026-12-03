@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -496,6 +496,22 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("Неприпустимий токен"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Arabic language factory and regional selection', () => {
+            const arabic = keep(mx.StringResources.languageArabic());
+            eq(arabic.USER_LANGUAGE, "العربية");
+            eq(keep(mx.StringResources.bestMatchingLanguage('ar-SA')).USER_LANGUAGE, "العربية");
+            m.changeLanguageTo('ar');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "العربية");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("الكلمة المفتاحية"), true);
+            eq(help.includes("قوس الظل بوسيطين"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("كثير الحدود في بسط الكسر المستمر (continuant)"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("وحدة معجمية غير صالحة"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

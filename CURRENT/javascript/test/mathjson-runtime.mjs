@@ -497,6 +497,7 @@ try {
             ['ko',"지원되지 않는 MathJSON 구문 요소","물리량을 미터로 환산했습니다"],
             ['cs',"Nepodporovaná konstrukce MathJSON","Veličina byla převedena na metry"],
             ['uk',"Непідтримувана конструкція MathJSON","Величину переведено в метри"],
+            ['ar',"بنية MathJSON غير مدعومة","حُوّلت الكمية إلى أمتار"],
         ];
         try {
             for (const [language, msg, warning] of cases) {

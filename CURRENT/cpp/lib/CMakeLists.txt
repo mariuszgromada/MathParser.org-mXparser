@@ -640,6 +640,8 @@ add_library(MathParserOrgMxParser SHARED
 		org/mariuszgromada/math/mxparser/StringModel.hpp
 		org/mariuszgromada/math/mxparser/StringResources.cpp
 		org/mariuszgromada/math/mxparser/StringResources.hpp
+		org/mariuszgromada/math/mxparser/StringResourcesArabic.cpp
+		org/mariuszgromada/math/mxparser/StringResourcesArabic.hpp
 		org/mariuszgromada/math/mxparser/StringResourcesFrench.cpp
 		org/mariuszgromada/math/mxparser/StringResourcesFrench.hpp
 		org/mariuszgromada/math/mxparser/StringResourcesGerman.cpp

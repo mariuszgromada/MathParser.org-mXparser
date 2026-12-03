@@ -13074,7 +13074,7 @@ public final class ApiTest {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14219,7 +14219,7 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14229,7 +14229,8 @@ public final class ApiTest {
                 "Desteklenmeyen MathJSON yapısı",
                 "지원되지 않는 MathJSON 구문 요소",
                 "Nepodporovaná konstrukce MathJSON",
-                "Непідтримувана конструкція MathJSON"
+                "Непідтримувана конструкція MathJSON",
+                "بنية MathJSON غير مدعومة"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14240,7 +14241,8 @@ public final class ApiTest {
                 "Nicelik metreye dönüştürüldü",
                 "물리량을 미터로 환산했습니다",
                 "Veličina byla převedena na metry",
-                "Величину переведено в метри"
+                "Величину переведено в метри",
+                "حُوّلت الكمية إلى أمتار"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17751,6 +17753,73 @@ public final class ApiTest {
                 && ukrainian.FUNCTION_VARIADIC_ARGMIN.equals("Позиція першого входження мінімуму (нумерація від 1)")
                 && ukrainian.FUNCTION_VARIADIC_ARGMAX.equals("Позиція першого входження максимуму (нумерація від 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Неприпустимий токен")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0631() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Arabic";
+        TestCommonTools.consolePrintTestApiStart(631, testDescr);
+        StringResources arabic = StringResources.languageArabic();
+        StringModel.setStringResources(arabic);
+        StringResources active = StringModel.getStringResources();
+        if (active == arabic && active.USER_LANGUAGE.equals("العربية")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("لم تُكتشف أخطاء في تعريف الثابت."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0632() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Arabic";
+        TestCommonTools.consolePrintTestApiStart(632, testDescr);
+        StringResources arabic = StringResources.bestMatchingLanguage("ar");
+        if (arabic.USER_LANGUAGE.equals("العربية"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0633() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - ar-SA";
+        TestCommonTools.consolePrintTestApiStart(633, testDescr);
+        StringResources arabic = StringResources.bestMatchingLanguage(new Locale("ar", "SA"));
+        if (arabic.USER_LANGUAGE.equals("العربية"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0634() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Arabic help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(634, testDescr);
+        mXparser.changeLanguageTo("ar");
+        StringResources arabic = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (arabic.USER_LANGUAGE.equals("العربية") && help.contains("الكلمة المفتاحية")
+                && help.contains("قوس الظل بوسيطين") && constant.getErrorMessage().contains("تعريف الثابت")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("كثير الحدود في بسط الكسر المستمر (continuant)")
+                && arabic.FUNCTION_VARIADIC_ARGMIN.equals("موضع أول ظهور لأصغر قيمة (يبدأ الترقيم من 1)")
+                && arabic.FUNCTION_VARIADIC_ARGMAX.equals("موضع أول ظهور لأكبر قيمة (يبدأ الترقيم من 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("وحدة معجمية غير صالحة")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

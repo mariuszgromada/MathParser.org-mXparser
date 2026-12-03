@@ -286,6 +286,14 @@ ukrainianResources.delete();
 void ukrainianName;
 // @ts-expect-error locale implementation types are internal in the managed ports
 mx.StringResourcesUkrainian;
+
+const arabicResources = mx.StringResources.languageArabic();
+if (arabicResources === null) throw new Error('Expected the Arabic string resources');
+const arabicName: string | null = arabicResources.USER_LANGUAGE;
+arabicResources.delete();
+void arabicName;
+// @ts-expect-error locale implementation types are internal in the managed ports
+mx.StringResourcesArabic;
 const evaluationWorkResources = mx.StringModel.getStringResources();
 if (evaluationWorkResources === null) throw new Error('Expected the active string resources');
 const evaluationWorkMessage: string | null = evaluationWorkResources.EVALUATION_WORK_LIMIT_EXCEEDED;

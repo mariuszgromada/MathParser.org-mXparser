@@ -13095,7 +13095,7 @@ namespace org.mariuszgromada.math.mxparser.test {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic()};
         bool ok = true;
         foreach (StringResources language in languages) {
             StringModel.setStringResources(language);
@@ -14249,7 +14249,7 @@ namespace org.mariuszgromada.math.mxparser.test {
             TestCommonTools.testApiSettingsInit();
             String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
             TestCommonTools.consolePrintTestApiStart(494, testDescr);
-            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk"};
+            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar"};
             String[] messages = {
                     "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                     "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14259,7 +14259,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "Desteklenmeyen MathJSON yapısı",
                     "지원되지 않는 MathJSON 구문 요소",
                     "Nepodporovaná konstrukce MathJSON",
-                    "Непідтримувана конструкція MathJSON"
+                    "Непідтримувана конструкція MathJSON",
+                    "بنية MathJSON غير مدعومة"
             };
             String[] warningMessages = {
                     "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14270,7 +14271,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "Nicelik metreye dönüştürüldü",
                     "물리량을 미터로 환산했습니다",
                     "Veličina byla převedena na metry",
-                    "Величину переведено в метри"
+                    "Величину переведено в метри",
+                    "حُوّلت الكمية إلى أمتار"
             };
             String foreign = "[\"Add\",1,[\"List\",0]]";
             String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17864,6 +17866,73 @@ namespace org.mariuszgromada.math.mxparser.test {
                 && ukrainian.FUNCTION_VARIADIC_ARGMIN.Equals("Позиція першого входження мінімуму (нумерація від 1)")
                 && ukrainian.FUNCTION_VARIADIC_ARGMAX.Equals("Позиція першого входження максимуму (нумерація від 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("Неприпустимий токен")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0631() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - Arabic";
+        TestCommonTools.consolePrintTestApiStart(631, testDescr);
+        StringResources arabic = StringResources.languageArabic();
+        StringModel.setStringResources(arabic);
+        StringResources active = StringModel.getStringResources();
+        if (active == arabic && active.USER_LANGUAGE.Equals("العربية")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.Equals("لم تُكتشف أخطاء في تعريف الثابت."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0632() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Arabic";
+        TestCommonTools.consolePrintTestApiStart(632, testDescr);
+        StringResources arabic = StringResources.bestMatchingLanguage("ar");
+        if (arabic.USER_LANGUAGE.Equals("العربية"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0633() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - ar-SA";
+        TestCommonTools.consolePrintTestApiStart(633, testDescr);
+        StringResources arabic = StringResources.bestMatchingLanguage(CultureInfo.GetCultureInfo("ar-SA"));
+        if (arabic.USER_LANGUAGE.Equals("العربية"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0634() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Arabic help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(634, testDescr);
+        mXparser.changeLanguageTo("ar");
+        StringResources arabic = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (arabic.USER_LANGUAGE.Equals("العربية") && help.Contains("الكلمة المفتاحية")
+                && help.Contains("قوس الظل بوسيطين") && constant.getErrorMessage().Contains("تعريف الثابت")
+                && mXparser.getHelpAsMarkdownTable("ConPol").Contains("كثير الحدود في بسط الكسر المستمر (continuant)")
+                && arabic.FUNCTION_VARIADIC_ARGMIN.Equals("موضع أول ظهور لأصغر قيمة (يبدأ الترقيم من 1)")
+                && arabic.FUNCTION_VARIADIC_ARGMAX.Equals("موضع أول ظهور لأكبر قيمة (يبدأ الترقيم من 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("وحدة معجمية غير صالحة")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();
