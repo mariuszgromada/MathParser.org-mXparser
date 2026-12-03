@@ -13095,7 +13095,7 @@ namespace org.mariuszgromada.math.mxparser.test {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian()};
         bool ok = true;
         foreach (StringResources language in languages) {
             StringModel.setStringResources(language);
@@ -14249,7 +14249,7 @@ namespace org.mariuszgromada.math.mxparser.test {
             TestCommonTools.testApiSettingsInit();
             String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
             TestCommonTools.consolePrintTestApiStart(494, testDescr);
-            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs"};
+            String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk"};
             String[] messages = {
                     "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                     "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14258,7 +14258,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "Неподдерживаемая конструкция MathJSON",
                     "Desteklenmeyen MathJSON yapısı",
                     "지원되지 않는 MathJSON 구문 요소",
-                    "Nepodporovaná konstrukce MathJSON"
+                    "Nepodporovaná konstrukce MathJSON",
+                    "Непідтримувана конструкція MathJSON"
             };
             String[] warningMessages = {
                     "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14268,7 +14269,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                     "Величина переведена в метры",
                     "Nicelik metreye dönüştürüldü",
                     "물리량을 미터로 환산했습니다",
-                    "Veličina byla převedena na metry"
+                    "Veličina byla převedena na metry",
+                    "Величину переведено в метри"
             };
             String foreign = "[\"Add\",1,[\"List\",0]]";
             String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17795,6 +17797,73 @@ namespace org.mariuszgromada.math.mxparser.test {
                 && czech.FUNCTION_VARIADIC_ARGMIN.Equals("Pozice prvního výskytu minima (číslováno od 1)")
                 && czech.FUNCTION_VARIADIC_ARGMAX.Equals("Pozice prvního výskytu maxima (číslováno od 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("Neplatný token")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0627() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - Ukrainian";
+        TestCommonTools.consolePrintTestApiStart(627, testDescr);
+        StringResources ukrainian = StringResources.languageUkrainian();
+        StringModel.setStringResources(ukrainian);
+        StringResources active = StringModel.getStringResources();
+        if (active == ukrainian && active.USER_LANGUAGE.Equals("Українська")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.Equals("У визначенні сталої помилок не виявлено."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0628() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Ukrainian";
+        TestCommonTools.consolePrintTestApiStart(628, testDescr);
+        StringResources ukrainian = StringResources.bestMatchingLanguage("uk");
+        if (ukrainian.USER_LANGUAGE.Equals("Українська"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0629() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - uk-UA";
+        TestCommonTools.consolePrintTestApiStart(629, testDescr);
+        StringResources ukrainian = StringResources.bestMatchingLanguage(CultureInfo.GetCultureInfo("uk-UA"));
+        if (ukrainian.USER_LANGUAGE.Equals("Українська"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0630() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Ukrainian help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(630, testDescr);
+        mXparser.changeLanguageTo("uk");
+        StringResources ukrainian = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (ukrainian.USER_LANGUAGE.Equals("Українська") && help.Contains("Ключове слово")
+                && help.Contains("Арктангенс двох аргументів") && constant.getErrorMessage().Contains("визначенні сталої")
+                && mXparser.getHelpAsMarkdownTable("ConPol").Contains("Многочлен у чисельнику ланцюгового дробу (континуант)")
+                && ukrainian.FUNCTION_VARIADIC_ARGMIN.Equals("Позиція першого входження мінімуму (нумерація від 1)")
+                && ukrainian.FUNCTION_VARIADIC_ARGMAX.Equals("Позиція першого входження максимуму (нумерація від 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().Contains("Неприпустимий токен")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

@@ -17785,6 +17785,22 @@
           "language": "csharp"
         }
       ],
+      "StringResources|languageUkrainian|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/StringResources.java",
+          "line": 400,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/StringResources.cs",
+          "line": 333,
+          "language": "csharp"
+        }
+      ],
       "StringResources|bestMatchingLanguage|static": [
         {
           "parameters": [
@@ -25922,12 +25938,12 @@
     "kept_cpp_type_registrations": "All original69 native class registrations retained internally for Embind shared_ptr/polymorphic transport;not exported as public JS constructors unless listed.",
     "managed_source_counts": {
       "java_types": 57,
-      "java_members": 4517,
+      "java_members": 4518,
       "csharp_types": 58,
-      "csharp_members": 4529,
-      "emitted": 6651,
+      "csharp_members": 4530,
+      "emitted": 6652,
       "classification": {
-        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4537,
+        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4538,
         "CPP_ONLY_MEMBER_ON_PUBLIC_TYPE": 1014,
         "CPP_ONLY_OWNER_OR_INFRASTRUCTURE": 922,
         "UNRESOLVED_OVERLOAD_OR_FIELD": 178
@@ -26126,6 +26142,14 @@
       "added_public_members": 1,
       "exports": [
         "api_C1_10218"
+      ],
+      "policy": "Direct typed factory backed by the native locale resources."
+    },
+    "ukrainian_locale_review": {
+      "native_cpp_snapshot": "1632255f6209b2f02dc949c52cd927903e2e0ae5481b83d0d7155197aee59c3b",
+      "added_public_members": 1,
+      "exports": [
+        "api_C1_10219"
       ],
       "policy": "Direct typed factory backed by the native locale resources."
     },
@@ -107098,6 +107122,22 @@
         "C1-10218"
       ],
       "export": "api_C1_10218"
+    },
+    {
+      "owner": "StringResources",
+      "name": "languageUkrainian",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "handle",
+        "name": "StringResources",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-10219"
+      ],
+      "export": "api_C1_10219"
     }
   ]
 }

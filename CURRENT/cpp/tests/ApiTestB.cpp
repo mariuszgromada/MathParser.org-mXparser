@@ -9419,7 +9419,7 @@ TEST_CASE("testApi0455", "[API]") {
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
             StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
             StringResources::languageJapanese(), StringResources::languageRussian(),
-            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech()};
+            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10705,7 +10705,7 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
@@ -10714,7 +10714,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Неподдерживаемая конструкция MathJSON",
             L"Desteklenmeyen MathJSON yapısı",
             L"지원되지 않는 MathJSON 구문 요소",
-            L"Nepodporovaná konstrukce MathJSON"
+            L"Nepodporovaná konstrukce MathJSON",
+            L"Непідтримувана конструкція MathJSON"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
@@ -10724,7 +10725,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Величина переведена в метры",
             L"Nicelik metreye dönüştürüldü",
             L"물리량을 미터로 환산했습니다",
-            L"Veličina byla převedena na metry"
+            L"Veličina byla převedena na metry",
+            L"Величину переведено в метри"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14570,6 +14572,69 @@ TEST_CASE("testApi0626", "[API]") {
             && *czech->FUNCTION_VARIADIC_ARGMIN == UTF("Pozice prvního výskytu minima (číslováno od 1)")
             && *czech->FUNCTION_VARIADIC_ARGMAX == UTF("Pozice prvního výskytu maxima (číslováno od 1)")
             && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Neplatný token"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0627", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Ukrainian";
+    TestCommonTools::consolePrintTestApiStart(627, testDescr);
+    StringResourcesPtr ukrainian = StringResources::languageUkrainian();
+    StringModel::setStringResources(ukrainian);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == ukrainian && *active->USER_LANGUAGE == UTF("Українська")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("У визначенні сталої помилок не виявлено."))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0628", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - Ukrainian";
+    TestCommonTools::consolePrintTestApiStart(628, testDescr);
+    StringResourcesPtr ukrainian = StringResources::bestMatchingLanguage("uk");
+    if (*ukrainian->USER_LANGUAGE == UTF("Українська"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0629", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - uk-UA";
+    TestCommonTools::consolePrintTestApiStart(629, testDescr);
+    StringResourcesPtr ukrainian = StringResources::bestMatchingLanguage("uk-UA");
+    if (*ukrainian->USER_LANGUAGE == UTF("Українська"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0630", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Ukrainian help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(630, testDescr);
+    mXparser::changeLanguageTo("uk");
+    StringResourcesPtr ukrainian = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*ukrainian->USER_LANGUAGE == UTF("Українська") && StringUtils::contains(help, UTF("Ключове слово"))
+            && StringUtils::contains(help, UTF("Арктангенс двох аргументів")) && StringUtils::contains(constant->getErrorMessage(), UTF("визначенні сталої"))
+            && StringUtils::contains(mXparser::getHelpAsMarkdownTable("ConPol"), UTF("Многочлен у чисельнику ланцюгового дробу (континуант)"))
+            && *ukrainian->FUNCTION_VARIADIC_ARGMIN == UTF("Позиція першого входження мінімуму (нумерація від 1)")
+            && *ukrainian->FUNCTION_VARIADIC_ARGMAX == UTF("Позиція першого входження максимуму (нумерація від 1)")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Неприпустимий токен"))
             && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
     StringModel::setDefaultStringResources();
