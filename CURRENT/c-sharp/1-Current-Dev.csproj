@@ -150,6 +150,7 @@
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesJapanese.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesPolish.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesPortuguese.cs" />
+    <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesRussian.cs" />
     <Compile Include="src\org\mariuszgromada\math\mxparser\StringResourcesSpanish.cs" />
   </ItemGroup>
   <ItemGroup>

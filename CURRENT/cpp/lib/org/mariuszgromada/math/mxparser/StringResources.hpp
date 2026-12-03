@@ -318,6 +318,13 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		static StringResourcesPtr languagePortuguese();
 		/**
+		 * \brief Russian translations.
+		 * \return A new instance containing Russian translations.
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setStringResources(const StringResourcesPtr &)
+		 * \sa org::mariuszgromada::math::mxparser::StringModel::setDefaultStringResources()
+		 */
+		static StringResourcesPtr languageRussian();
+		/**
 		 * \brief Spanish translations
 		 * \return Returns a new instance of StringResources object
 		 * containing Spanish translations.
@@ -335,8 +342,8 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to provided language code.
-		 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
-		 * \param language     Supported language codes: en, fr, de, it, ja, pl, pt, es, zh.
+		 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
+		 * \param language     Supported language codes: en, fr, de, it, ja, pl, pt, ru, es, zh.
 		 * \return Returns translation that matches the language code.
 		 *                     If language code does not belong to the supported language codes
 		 *                     English translation is returned.
@@ -366,7 +373,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		/**
 		 * \brief Returns translation that best matches to the current system locale.
-		 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
+		 * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
 		 * \return Returns translation that matches the language code in locale.
 		 *                  If language code does not belong to the supported languages
 		 *                  English translation is returned.

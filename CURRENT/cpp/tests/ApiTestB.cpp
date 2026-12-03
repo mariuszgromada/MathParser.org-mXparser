@@ -9418,7 +9418,7 @@ TEST_CASE("testApi0455", "[API]") {
     std::vector<StringResourcesPtr> languages = {StringResources::languageEnglish(), StringResources::languageChinese(),
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
             StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
-            StringResources::languageJapanese()};
+            StringResources::languageJapanese(), StringResources::languageRussian()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10704,18 +10704,20 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
             L"Construcción MathJSON no admitida", L"Costrutto MathJSON non supportato",
-            L"Construção MathJSON não suportada", L"不支持的 MathJSON 结构", L"対応していない MathJSON の構造です。"
+            L"Construção MathJSON não suportada", L"不支持的 MathJSON 结构", L"対応していない MathJSON の構造です。",
+            L"Неподдерживаемая конструкция MathJSON"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
             L"Größe in Meter umgerechnet", L"Quantité convertie en mètres",
             L"Magnitud convertida a metros", L"Quantità convertita in metri",
-            L"Grandeza convertida em metros", L"量值已换算为米", L"単位付きの量をメートルに換算しました。"
+            L"Grandeza convertida em metros", L"量值已换算为米", L"単位付きの量をメートルに換算しました。",
+            L"Величина переведена в метры"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14310,6 +14312,69 @@ TEST_CASE("testApi0610", "[API]") {
             && *polish->FUNCTION_VARIADIC_CONT_FRAC == UTF("Ułamek łańcuchowy")
             && *polish->FUNCTION_VARIADIC_VAR == UTF("Skorygowana wariancja z próby")
             && StringUtils::contains(new_Constant(UTF("c"), 2)->getErrorMessage(), UTF("definicji stałej")))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0611", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Russian";
+    TestCommonTools::consolePrintTestApiStart(611, testDescr);
+    StringResourcesPtr russian = StringResources::languageRussian();
+    StringModel::setStringResources(russian);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == russian && *active->USER_LANGUAGE == UTF("Русский")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("В определении константы ошибок не обнаружено."))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0612", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - Russian";
+    TestCommonTools::consolePrintTestApiStart(612, testDescr);
+    StringResourcesPtr russian = StringResources::bestMatchingLanguage("ru");
+    if (*russian->USER_LANGUAGE == UTF("Русский"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0613", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - ru-RU";
+    TestCommonTools::consolePrintTestApiStart(613, testDescr);
+    StringResourcesPtr russian = StringResources::bestMatchingLanguage("ru-RU");
+    if (*russian->USER_LANGUAGE == UTF("Русский"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0614", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Russian help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(614, testDescr);
+    mXparser::changeLanguageTo("ru");
+    StringResourcesPtr russian = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*russian->USER_LANGUAGE == UTF("Русский") && StringUtils::contains(help, UTF("Ключевое слово"))
+            && StringUtils::contains(help, UTF("Двухаргументный арктангенс")) && StringUtils::contains(constant->getErrorMessage(), UTF("определении константы"))
+            && StringUtils::contains(mXparser::getHelpAsMarkdownTable("ConPol"), UTF("Многочлен-континуант"))
+            && *russian->FUNCTION_VARIADIC_ARGMIN == UTF("Позиция первого минимума (нумерация с 1)")
+            && *russian->FUNCTION_VARIADIC_ARGMAX == UTF("Позиция первого максимума (нумерация с 1)")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Недопустимый токен"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
     StringModel::setDefaultStringResources();
     TestCommonTools::consolePrintTestApiEnd(testResult);

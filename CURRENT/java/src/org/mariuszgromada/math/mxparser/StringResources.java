@@ -222,7 +222,7 @@ import java.util.Locale;
 /**
  * A class containing definition of user (interface) language.
  * List of available languages:
- * English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
+ * English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
  *
  * Class also allows a new user language definition - for instance
  * user defined translation. Translation can be done via extending
@@ -343,6 +343,15 @@ public class StringResources {
      */
     public static StringResources languagePortuguese() { return new StringResourcesPortuguese(); }
     /**
+     * Russian translations.
+     *
+     * @return a new instance containing Russian translations
+     * @see StringModel#setStringResources(StringResources)
+     * @see StringModel#setDefaultStringResources()
+     * @since 6.2.0
+     */
+    public static StringResources languageRussian() { return new StringResourcesRussian(); }
+    /**
      * Spanish translations
      *
      * @return Returns a new instance of StringResources object
@@ -356,9 +365,9 @@ public class StringResources {
 
     /**
      * Returns translation that best matches to provided language code.
-     * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
+     * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
      *
-     * @param language     Supported language codes: en, fr, de, it, ja, pl, pt, es, zh.
+     * @param language     Supported language codes: en, fr, de, it, ja, pl, pt, ru, es, zh.
      * @return             Returns translation that matches the language code.
      *                     If language code does not belong to the supported language codes
      *                     English translation is returned.
@@ -376,15 +385,16 @@ public class StringResources {
         if (language.equals("ja")) return languageJapanese();
         if (language.equals("pl")) return languagePolish();
         if (language.equals("pt")) return languagePortuguese();
+        if (language.equals("ru")) return languageRussian();
         if (language.equals("es")) return languageSpanish();
         return StringResources.languageEnglish(); // Default to English if no match is found
     }
 
     /**
      * Returns translation that best matches to provided locale.
-     * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
+     * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
      *
-     * @param locale    Supported locale language codes: en, fr, de, it, ja, pl, pt, es, zh.
+     * @param locale    Supported locale language codes: en, fr, de, it, ja, pl, pt, ru, es, zh.
      * @return          Returns translation that matches the language code in locale.
      *                  If language code does not belong to the supported languages
      *                  English translation is returned.
@@ -400,7 +410,7 @@ public class StringResources {
 
     /**
      * Returns translation that best matches to the current system locale.
-     * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Spanish, Simplified Chinese.
+     * Supported languages: English, French, German, Italian, Japanese, Polish, Portuguese, Russian, Spanish, Simplified Chinese.
      *
      * @return          Returns translation that matches the language code in locale.
      *                  If language code does not belong to the supported languages

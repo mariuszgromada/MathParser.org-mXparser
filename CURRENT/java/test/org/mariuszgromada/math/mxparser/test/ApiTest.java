@@ -13073,7 +13073,7 @@ public final class ApiTest {
         StringResources[] languages = {StringResources.languageEnglish(), StringResources.languageChinese(),
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
-                StringResources.languageJapanese()};
+                StringResources.languageJapanese(), StringResources.languageRussian()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14218,18 +14218,20 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
                 "Construcción MathJSON no admitida", "Costrutto MathJSON non supportato",
-                "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。"
+                "Construção MathJSON não suportada", "不支持的 MathJSON 结构", "対応していない MathJSON の構造です。",
+                "Неподдерживаемая конструкция MathJSON"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
                 "Größe in Meter umgerechnet", "Quantité convertie en mètres",
                 "Magnitud convertida a metros", "Quantità convertita in metri",
-                "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。"
+                "Grandeza convertida em metros", "量值已换算为米", "単位付きの量をメートルに換算しました。",
+                "Величина переведена в метры"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17406,6 +17408,73 @@ public final class ApiTest {
                 && polish.FUNCTION_VARIADIC_CONT_FRAC.equals("Ułamek łańcuchowy")
                 && polish.FUNCTION_VARIADIC_VAR.equals("Skorygowana wariancja z próby")
                 && new Constant("c", 2).getErrorMessage().contains("definicji stałej"))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0611() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Russian";
+        TestCommonTools.consolePrintTestApiStart(611, testDescr);
+        StringResources russian = StringResources.languageRussian();
+        StringModel.setStringResources(russian);
+        StringResources active = StringModel.getStringResources();
+        if (active == russian && active.USER_LANGUAGE.equals("Русский")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("В определении константы ошибок не обнаружено."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0612() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Russian";
+        TestCommonTools.consolePrintTestApiStart(612, testDescr);
+        StringResources russian = StringResources.bestMatchingLanguage("ru");
+        if (russian.USER_LANGUAGE.equals("Русский"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0613() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - ru-RU";
+        TestCommonTools.consolePrintTestApiStart(613, testDescr);
+        StringResources russian = StringResources.bestMatchingLanguage(new Locale("ru", "RU"));
+        if (russian.USER_LANGUAGE.equals("Русский"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0614() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Russian help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(614, testDescr);
+        mXparser.changeLanguageTo("ru");
+        StringResources russian = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (russian.USER_LANGUAGE.equals("Русский") && help.contains("Ключевое слово")
+                && help.contains("Двухаргументный арктангенс") && constant.getErrorMessage().contains("определении константы")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("Многочлен-континуант")
+                && russian.FUNCTION_VARIADIC_ARGMIN.equals("Позиция первого минимума (нумерация с 1)")
+                && russian.FUNCTION_VARIADIC_ARGMAX.equals("Позиция первого максимума (нумерация с 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Недопустимый токен")
+                && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();
         TestCommonTools.consolePrintTestApiEnd(testResult);

@@ -285,6 +285,7 @@
 #include "org/mariuszgromada/math/mxparser/StringResourcesJapanese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPolish.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesPortuguese.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesRussian.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesSpanish.hpp"
 #include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Array.hpp"

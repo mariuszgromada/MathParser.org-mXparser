@@ -492,6 +492,7 @@ try {
             ['pt','Construção MathJSON não suportada','Grandeza convertida em metros'],
             ['zh','不支持的 MathJSON 结构','量值已换算为米'],
             ['ja','対応していない MathJSON の構造です。','単位付きの量をメートルに換算しました。'],
+            ['ru',"Неподдерживаемая конструкция MathJSON","Величина переведена в метры"],
         ];
         try {
             for (const [language, msg, warning] of cases) {
