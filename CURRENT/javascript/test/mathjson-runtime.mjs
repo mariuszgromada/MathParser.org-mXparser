@@ -500,6 +500,7 @@ try {
             ['ar',"بنية MathJSON غير مدعومة","حُوّلت الكمية إلى أمتار"],
             ['nl',"Niet-ondersteunde MathJSON-constructie","De grootheid is omgerekend naar meters"],
             ['id',"Konstruksi MathJSON tidak didukung","Besaran dikonversi ke meter"],
+            ['vi',"Cấu trúc MathJSON không được hỗ trợ","Đại lượng đã được đổi sang mét"],
         ];
         try {
             for (const [language, msg, warning] of cases) {

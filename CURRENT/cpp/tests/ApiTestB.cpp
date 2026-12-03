@@ -9419,7 +9419,7 @@ TEST_CASE("testApi0455", "[API]") {
             StringResources::languageFrench(), StringResources::languageGerman(), StringResources::languageItalian(),
             StringResources::languagePolish(), StringResources::languagePortuguese(), StringResources::languageSpanish(),
             StringResources::languageJapanese(), StringResources::languageRussian(),
-            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian(), StringResources::languageArabic(), StringResources::languageDutch(), StringResources::languageIndonesian()};
+            StringResources::languageTurkish(), StringResources::languageKorean(), StringResources::languageCzech(), StringResources::languageUkrainian(), StringResources::languageArabic(), StringResources::languageDutch(), StringResources::languageIndonesian(), StringResources::languageVietnamese()};
     bool ok = true;
     for (const StringResourcesPtr& language : languages) {
         StringModel::setStringResources(language);
@@ -10705,7 +10705,7 @@ TEST_CASE("testApi0494", "[API]") {
     TestCommonTools::testApiSettingsInit();
     std::string testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
     TestCommonTools::consolePrintTestApiStart(494, testDescr);
-    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk", L"ar", L"nl", L"id"};
+    std::vector<String> languages = {L"en", L"pl", L"de", L"fr", L"es", L"it", L"pt", L"zh", L"ja", L"ru", L"tr", L"ko", L"cs", L"uk", L"ar", L"nl", L"id", L"vi"};
     std::vector<String> messages = {
             L"Unsupported MathJSON construct", L"Nieobsługiwana konstrukcja MathJSON",
             L"Nicht unterstützte MathJSON-Konstruktion", L"Construction MathJSON non prise en charge",
@@ -10718,7 +10718,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Непідтримувана конструкція MathJSON",
             L"بنية MathJSON غير مدعومة",
             L"Niet-ondersteunde MathJSON-constructie",
-            L"Konstruksi MathJSON tidak didukung"
+            L"Konstruksi MathJSON tidak didukung",
+            L"Cấu trúc MathJSON không được hỗ trợ"
     };
     std::vector<String> warningMessages = {
             L"Quantity converted to metres", L"Przeliczono wielkość na metry",
@@ -10732,7 +10733,8 @@ TEST_CASE("testApi0494", "[API]") {
             L"Величину переведено в метри",
             L"حُوّلت الكمية إلى أمتار",
             L"De grootheid is omgerekend naar meters",
-            L"Besaran dikonversi ke meter"
+            L"Besaran dikonversi ke meter",
+            L"Đại lượng đã được đổi sang mét"
     };
     String foreign = L"[\"Add\",1,[\"List\",0]]";
     String quantity = L"[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -14834,6 +14836,69 @@ TEST_CASE("testApi0642", "[API]") {
             && *indonesian->FUNCTION_VARIADIC_ARGMIN == UTF("Posisi kemunculan pertama nilai minimum (dihitung dari 1)")
             && *indonesian->FUNCTION_VARIADIC_ARGMAX == UTF("Posisi kemunculan pertama nilai maksimum (dihitung dari 1)")
             && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Token tidak valid"))
+            && new_Expression(UTF("2+3"))->calculate() == 5.0)
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0643", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - Vietnamese";
+    TestCommonTools::consolePrintTestApiStart(643, testDescr);
+    StringResourcesPtr vietnamese = StringResources::languageVietnamese();
+    StringModel::setStringResources(vietnamese);
+    StringResourcesPtr active = StringModel::getStringResources();
+    if (active == vietnamese && *active->USER_LANGUAGE == UTF("Tiếng Việt")
+            && *active->NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION == UTF("Không phát hiện lỗi trong định nghĩa hằng số."))
+        testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0644", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(String) - Vietnamese";
+    TestCommonTools::consolePrintTestApiStart(644, testDescr);
+    StringResourcesPtr vietnamese = StringResources::bestMatchingLanguage("vi");
+    if (*vietnamese->USER_LANGUAGE == UTF("Tiếng Việt"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0645", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "StringResources - BestMatchingLanguage(Locale) - vi-VN";
+    TestCommonTools::consolePrintTestApiStart(645, testDescr);
+    StringResourcesPtr vietnamese = StringResources::bestMatchingLanguage("vi-VN");
+    if (*vietnamese->USER_LANGUAGE == UTF("Tiếng Việt"))
+        testResult = true;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0646", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "mXparser - changeLanguageTo(String) - Vietnamese help and diagnostics";
+    TestCommonTools::consolePrintTestApiStart(646, testDescr);
+    mXparser::changeLanguageTo("vi");
+    StringResourcesPtr vietnamese = StringModel::getStringResources();
+    StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    ConstantPtr constant = new_Constant(UTF("c"), 2);
+    ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
+    if (*vietnamese->USER_LANGUAGE == UTF("Tiếng Việt") && StringUtils::contains(help, UTF("Từ khóa"))
+            && StringUtils::contains(help, UTF("Hàm arctan hai đối số")) && StringUtils::contains(constant->getErrorMessage(), UTF("định nghĩa hằng số"))
+            && StringUtils::contains(mXparser::getHelpAsMarkdownTable("ConPol"), UTF("Đa thức tử số của liên phân số (continuant)"))
+            && *vietnamese->FUNCTION_VARIADIC_ARGMIN == UTF("Vị trí xuất hiện đầu tiên của giá trị nhỏ nhất (đếm từ 1)")
+            && *vietnamese->FUNCTION_VARIADIC_ARGMAX == UTF("Vị trí xuất hiện đầu tiên của giá trị lớn nhất (đếm từ 1)")
+            && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("Token không hợp lệ"))
             && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
     StringModel::setDefaultStringResources();

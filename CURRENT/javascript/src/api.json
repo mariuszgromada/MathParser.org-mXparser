@@ -17657,6 +17657,22 @@
           "language": "csharp"
         }
       ],
+      "StringResources|languageVietnamese|static": [
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/StringResources.java",
+          "line": 436,
+          "language": "java"
+        },
+        {
+          "parameters": [],
+          "variadic": false,
+          "source": "CURRENT/c-sharp/src/org/mariuszgromada/math/mxparser/StringResources.cs",
+          "line": 353,
+          "language": "csharp"
+        }
+      ],
       "StringResources|languageEnglish|static": [
         {
           "parameters": [],
@@ -25986,12 +26002,12 @@
     "kept_cpp_type_registrations": "All original69 native class registrations retained internally for Embind shared_ptr/polymorphic transport;not exported as public JS constructors unless listed.",
     "managed_source_counts": {
       "java_types": 57,
-      "java_members": 4521,
+      "java_members": 4522,
       "csharp_types": 58,
-      "csharp_members": 4533,
-      "emitted": 6655,
+      "csharp_members": 4534,
+      "emitted": 6656,
       "classification": {
-        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4541,
+        "CANDIDATE_SIGNATURE_MATCH_REQUIRES_REVIEW": 4542,
         "CPP_ONLY_MEMBER_ON_PUBLIC_TYPE": 1014,
         "CPP_ONLY_OWNER_OR_INFRASTRUCTURE": 922,
         "UNRESOLVED_OVERLOAD_OR_FIELD": 178
@@ -26222,6 +26238,14 @@
       "added_public_members": 1,
       "exports": [
         "api_C1_10222"
+      ],
+      "policy": "Direct typed factory backed by the native locale resources."
+    },
+    "vietnamese_locale_review": {
+      "native_cpp_snapshot": "5e6c374bbf3c6d0cd202b29b41c20699fd027ffaca68584c1b65a28f9dddc3a0",
+      "added_public_members": 1,
+      "exports": [
+        "api_C1_10223"
       ],
       "policy": "Direct typed factory backed by the native locale resources."
     },
@@ -107258,6 +107282,22 @@
         "C1-10222"
       ],
       "export": "api_C1_10222"
+    },
+    {
+      "owner": "StringResources",
+      "name": "languageVietnamese",
+      "kind": "method",
+      "static": true,
+      "parameters": [],
+      "result": {
+        "kind": "handle",
+        "name": "StringResources",
+        "nullable": true
+      },
+      "native_ids": [
+        "C1-10223"
+      ],
+      "export": "api_C1_10223"
     }
   ]
 }

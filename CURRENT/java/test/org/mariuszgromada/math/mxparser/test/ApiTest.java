@@ -13074,7 +13074,7 @@ public final class ApiTest {
                 StringResources.languageFrench(), StringResources.languageGerman(), StringResources.languageItalian(),
                 StringResources.languagePolish(), StringResources.languagePortuguese(), StringResources.languageSpanish(),
                 StringResources.languageJapanese(), StringResources.languageRussian(),
-                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch(), StringResources.languageIndonesian()};
+                StringResources.languageTurkish(), StringResources.languageKorean(), StringResources.languageCzech(), StringResources.languageUkrainian(), StringResources.languageArabic(), StringResources.languageDutch(), StringResources.languageIndonesian(), StringResources.languageVietnamese()};
         boolean ok = true;
         for (StringResources language : languages) {
             StringModel.setStringResources(language);
@@ -14219,7 +14219,7 @@ public final class ApiTest {
         TestCommonTools.testApiSettingsInit();
         String testDescr = "MathJSON errors and warnings use the active mXparser StringResources";
         TestCommonTools.consolePrintTestApiStart(494, testDescr);
-        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl", "id"};
+        String[] languages = {"en", "pl", "de", "fr", "es", "it", "pt", "zh", "ja", "ru", "tr", "ko", "cs", "uk", "ar", "nl", "id", "vi"};
         String[] messages = {
                 "Unsupported MathJSON construct", "Nieobsługiwana konstrukcja MathJSON",
                 "Nicht unterstützte MathJSON-Konstruktion", "Construction MathJSON non prise en charge",
@@ -14232,7 +14232,8 @@ public final class ApiTest {
                 "Непідтримувана конструкція MathJSON",
                 "بنية MathJSON غير مدعومة",
                 "Niet-ondersteunde MathJSON-constructie",
-                "Konstruksi MathJSON tidak didukung"
+                "Konstruksi MathJSON tidak didukung",
+                "Cấu trúc MathJSON không được hỗ trợ"
         };
         String[] warningMessages = {
                 "Quantity converted to metres", "Przeliczono wielkość na metry",
@@ -14246,7 +14247,8 @@ public final class ApiTest {
                 "Величину переведено в метри",
                 "حُوّلت الكمية إلى أمتار",
                 "De grootheid is omgerekend naar meters",
-                "Besaran dikonversi ke meter"
+                "Besaran dikonversi ke meter",
+                "Đại lượng đã được đổi sang mét"
         };
         String foreign = "[\"Add\",1,[\"List\",0]]";
         String quantity = "[\"Quantity\",2,{\"str\":\"km\"}]";
@@ -17962,6 +17964,73 @@ public final class ApiTest {
                 && indonesian.FUNCTION_VARIADIC_ARGMIN.equals("Posisi kemunculan pertama nilai minimum (dihitung dari 1)")
                 && indonesian.FUNCTION_VARIADIC_ARGMAX.equals("Posisi kemunculan pertama nilai maksimum (dihitung dari 1)")
                 && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Token tidak valid")
+                && new Expression("2+3").calculate() == 5.0)
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0643() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - Vietnamese";
+        TestCommonTools.consolePrintTestApiStart(643, testDescr);
+        StringResources vietnamese = StringResources.languageVietnamese();
+        StringModel.setStringResources(vietnamese);
+        StringResources active = StringModel.getStringResources();
+        if (active == vietnamese && active.USER_LANGUAGE.equals("Tiếng Việt")
+                && active.NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION.equals("Không phát hiện lỗi trong định nghĩa hằng số."))
+            testResult = true;
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0644() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(String) - Vietnamese";
+        TestCommonTools.consolePrintTestApiStart(644, testDescr);
+        StringResources vietnamese = StringResources.bestMatchingLanguage("vi");
+        if (vietnamese.USER_LANGUAGE.equals("Tiếng Việt"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0645() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "StringResources - BestMatchingLanguage(Locale) - vi-VN";
+        TestCommonTools.consolePrintTestApiStart(645, testDescr);
+        StringResources vietnamese = StringResources.bestMatchingLanguage(new Locale("vi", "VN"));
+        if (vietnamese.USER_LANGUAGE.equals("Tiếng Việt"))
+            testResult = true;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0646() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "mXparser - changeLanguageTo(String) - Vietnamese help and diagnostics";
+        TestCommonTools.consolePrintTestApiStart(646, testDescr);
+        mXparser.changeLanguageTo("vi");
+        StringResources vietnamese = StringModel.getStringResources();
+        String help = mXparser.getHelpAsHtmlTable("atan2");
+        Constant constant = new Constant("c", 2);
+        Expression malformed = new Expression("unknownName+1");
+        if (vietnamese.USER_LANGUAGE.equals("Tiếng Việt") && help.contains("Từ khóa")
+                && help.contains("Hàm arctan hai đối số") && constant.getErrorMessage().contains("định nghĩa hằng số")
+                && mXparser.getHelpAsMarkdownTable("ConPol").contains("Đa thức tử số của liên phân số (continuant)")
+                && vietnamese.FUNCTION_VARIADIC_ARGMIN.equals("Vị trí xuất hiện đầu tiên của giá trị nhỏ nhất (đếm từ 1)")
+                && vietnamese.FUNCTION_VARIADIC_ARGMAX.equals("Vị trí xuất hiện đầu tiên của giá trị lớn nhất (đếm từ 1)")
+                && !malformed.checkSyntax() && malformed.getErrorMessage().contains("Token không hợp lệ")
                 && new Expression("2+3").calculate() == 5.0)
             testResult = true;
         StringModel.setDefaultStringResources();

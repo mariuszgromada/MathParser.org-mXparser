@@ -380,7 +380,7 @@ export function runNaNAtan2Behavior(mx) {
             ['ID','STR','SYN','DESC','SINCE'].forEach(s=>eq('ATAN2_'+s in mx.Function2Arg,true));
             eq(mx.Operator.NAN_COALESCE_ID,14);eq(mx.Function2Arg.ATAN2_ID,35);eq(m.NAMEv62,'6.2');
             eq(mx.Operator.NAN_COALESCE_STR,'??');eq(mx.Function2Arg.ATAN2_STR,'atan2');
-            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic','Dutch','Indonesian']) {
+            for(const locale of ['English','Chinese','French','German','Italian','Polish','Portuguese','Spanish','Japanese','Russian','Turkish','Korean','Czech','Ukrainian','Arabic','Dutch','Indonesian','Vietnamese']) {
                 const resources=keep(mx.StringResources['language'+locale]());mx.StringModel.setStringResources(resources);
                 const words=m.getKeyWords();let found=0;
                 for(const kw of words) {
@@ -546,6 +546,22 @@ export function runNaNAtan2Behavior(mx) {
             const expression = keep(new mx.Expression('unknownName+1'));
             eq(expression.checkSyntax(), false);
             eq(expression.getErrorMessage().includes("Token tidak valid"), true);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
+        scenario('Vietnamese language factory and regional selection', () => {
+            const vietnamese = keep(mx.StringResources.languageVietnamese());
+            eq(vietnamese.USER_LANGUAGE, "Tiếng Việt");
+            eq(keep(mx.StringResources.bestMatchingLanguage('vi-VN')).USER_LANGUAGE, "Tiếng Việt");
+            m.changeLanguageTo('vi');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, "Tiếng Việt");
+            const help = m.getHelpAsHtmlTable('atan2');
+            eq(help.includes("Từ khóa"), true);
+            eq(help.includes("Hàm arctan hai đối số"), true);
+            eq(m.getHelpAsMarkdownTable('ConPol').includes("Đa thức tử số của liên phân số (continuant)"), true);
+            const expression = keep(new mx.Expression('unknownName+1'));
+            eq(expression.checkSyntax(), false);
+            eq(expression.getErrorMessage().includes("Token không hợp lệ"), true);
             mx.StringModel.setDefaultStringResources();
             release();
         });

@@ -294,6 +294,7 @@
 #include "org/mariuszgromada/math/mxparser/StringResourcesSpanish.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesTurkish.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResourcesUkrainian.hpp"
+#include "org/mariuszgromada/math/mxparser/StringResourcesVietnamese.hpp"
 #include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Array.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/BigDecimal.hpp"
