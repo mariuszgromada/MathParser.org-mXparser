@@ -468,16 +468,17 @@ namespace org::mariuszgromada::math::mxparser::wrapper {
 		if (languages) CFRelease(languages);
 		return "Unknown";
 #elif defined(__unix__)
-		// Dla systemów Unix/Linux
-		const char* lang = std::getenv("LANG");
-		if (lang) {
-			// Zwracamy część przed kropką, jeśli LANG zawiera kodowanie
+		const char* const variables[] = {
+#if !defined(__EMSCRIPTEN__)
+			"LC_ALL", "LC_MESSAGES",
+#endif
+			"LANG"
+		};
+		for (const char* variable : variables) {
+			const char* lang = std::getenv(variable);
+			if (lang == nullptr || *lang == '\0') continue;
 			std::string langStr(lang);
-			auto pos = langStr.find('.');
-			if (pos != std::string::npos) {
-				langStr = langStr.substr(0, pos);
-			}
-			return langStr;
+			return langStr.substr(0, langStr.find_first_of(".@"));
 		}
 		return "en-US";
 #else

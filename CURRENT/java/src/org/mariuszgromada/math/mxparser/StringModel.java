@@ -270,10 +270,10 @@ public final class StringModel {
         setStringResources(mXparser.selectBestMatchingLanguage ? DEFAULT_STRING_RESOURCES : DEFAULT_ENGLISH_STRING_RESOURCES);
     }
     /**
-     * Forces to use default string resources
+     * Selects resources for the current locale regardless of automatic selection mode.
      */
     static void forceDefaultStringResources() {
-        setStringResources(DEFAULT_STRING_RESOURCES);
+        setStringResources(StringResources.bestMatchingLanguage());
     }
     /**
      * Sets default english string resources.

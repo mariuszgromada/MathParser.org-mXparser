@@ -217,6 +217,7 @@
  */
 
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <array>
 #include "Miscellaneous.hpp"
@@ -14990,3 +14991,67 @@ TEST_CASE("testApi0650", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CHECK(testResult);
 }
+
+TEST_CASE("testApi0652", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "StringResources and mXparser select translations for language tags";
+    TestCommonTools::consolePrintTestApiStart(652, testDescr);
+    String spanish = *StringResources::languageSpanish()->USER_LANGUAGE;
+    String polish = *StringResources::languagePolish()->USER_LANGUAGE;
+    String german = *StringResources::languageGerman()->USER_LANGUAGE;
+    String simplified = *StringResources::languageChinese()->USER_LANGUAGE;
+    String traditional = *StringResources::languageChineseTraditional()->USER_LANGUAGE;
+    String ukrainian = *StringResources::languageUkrainian()->USER_LANGUAGE;
+    std::vector<std::string> tags = {"es-419", "ES_419", "pl-Latn-PL", "de-DE-u-co-phonebk", "zh_Hant_CN", "zh-Hans-HK",
+                "zh-US", "zh-Unknown", "UK-UA", "UK", "xx-DE", "es--419", "es-419,fr"};
+    std::vector<String> expected = {spanish, spanish, polish, german, traditional, simplified,
+                simplified, UTF("English"), ukrainian, UTF("English"), UTF("English"), UTF("English"), UTF("English")};
+    bool testResult = true;
+    for (std::size_t i = 0; i < tags.size(); i++) {
+        if (*StringResources::bestMatchingLanguage(tags[i])->USER_LANGUAGE != expected[i]) {
+            testResult = false;
+            break;
+        }
+    }
+    mXparser::changeLanguageTo("es-419");
+    testResult = testResult && *StringModel::getStringResources()->USER_LANGUAGE == spanish;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+#if defined(__unix__) && !defined(__APPLE__) && !defined(__EMSCRIPTEN__)
+TEST_CASE("testApi0653", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "mXparser - explicit language selection reads the current locale";
+    TestCommonTools::consolePrintTestApiStart(653, testDescr);
+    const char* previous = std::getenv("LC_ALL");
+    bool hadPrevious = previous != nullptr;
+    std::string previousValue = hadPrevious ? previous : "";
+    auto restoreLocale = [&]() {
+        return (hadPrevious ? ::setenv("LC_ALL", previousValue.c_str(), 1) : ::unsetenv("LC_ALL")) == 0;
+    };
+    mXparser::disableSelectBestMatchingLanguage();
+    bool testResult;
+    try {
+        bool spanishLocaleSet = ::setenv("LC_ALL", "es-419", 1) == 0;
+        mXparser::changeLanguageToBestMatching();
+        String spanish = *StringModel::getStringResources()->USER_LANGUAGE;
+        bool traditionalLocaleSet = ::setenv("LC_ALL", "zh-Hant-HK", 1) == 0;
+        mXparser::changeLanguageToBestMatching();
+        String traditional = *StringModel::getStringResources()->USER_LANGUAGE;
+        testResult = spanishLocaleSet && traditionalLocaleSet
+                && spanish == *StringResources::languageSpanish()->USER_LANGUAGE
+                && traditional == *StringResources::languageChineseTraditional()->USER_LANGUAGE
+                && !mXparser::checkIfSelectBestMatchingLanguage();
+    } catch (...) {
+        restoreLocale();
+        StringModel::setDefaultStringResources();
+        throw;
+    }
+    testResult = restoreLocale() && testResult;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+#endif

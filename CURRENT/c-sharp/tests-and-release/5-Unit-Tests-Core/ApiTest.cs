@@ -18240,5 +18240,60 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+
+    [TestMethod]
+    public void testApi0652() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "StringResources and mXparser select translations for language tags";
+        TestCommonTools.consolePrintTestApiStart(652, testDescr);
+        String spanish = StringResources.languageSpanish().USER_LANGUAGE;
+        String polish = StringResources.languagePolish().USER_LANGUAGE;
+        String german = StringResources.languageGerman().USER_LANGUAGE;
+        String simplified = StringResources.languageChinese().USER_LANGUAGE;
+        String traditional = StringResources.languageChineseTraditional().USER_LANGUAGE;
+        String ukrainian = StringResources.languageUkrainian().USER_LANGUAGE;
+        String[] tags = {"es-419", "ES_419", "pl-Latn-PL", "de-DE-u-co-phonebk", "zh_Hant_CN", "zh-Hans-HK",
+                "zh-US", "zh-Unknown", "UK-UA", "UK", "xx-DE", "es--419", "es-419,fr"};
+        String[] expected = {spanish, spanish, polish, german, traditional, simplified,
+                simplified, "English", ukrainian, "English", "English", "English", "English"};
+        bool testResult = true;
+        for (int i = 0; i < tags.Length; i++) {
+            if (!StringResources.bestMatchingLanguage(tags[i]).USER_LANGUAGE.Equals(expected[i])) {
+                testResult = false;
+                break;
+            }
+        }
+        mXparser.changeLanguageTo("es-419");
+        testResult = testResult && StringModel.getStringResources().USER_LANGUAGE.Equals(spanish);
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0653() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "mXparser - explicit language selection reads the current locale";
+        TestCommonTools.consolePrintTestApiStart(653, testDescr);
+        CultureInfo previous = Thread.CurrentThread.CurrentCulture;
+        mXparser.disableSelectBestMatchingLanguage();
+        bool testResult;
+        try {
+            Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("es-419");
+            mXparser.changeLanguageToBestMatching();
+            String spanish = StringModel.getStringResources().USER_LANGUAGE;
+            Thread.CurrentThread.CurrentCulture = CultureInfo.GetCultureInfo("zh-Hant-HK");
+            mXparser.changeLanguageToBestMatching();
+            String traditional = StringModel.getStringResources().USER_LANGUAGE;
+            testResult = spanish.Equals(StringResources.languageSpanish().USER_LANGUAGE)
+                    && traditional.Equals(StringResources.languageChineseTraditional().USER_LANGUAGE)
+                    && !mXparser.checkIfSelectBestMatchingLanguage();
+        } finally {
+            Thread.CurrentThread.CurrentCulture = previous;
+            StringModel.setDefaultStringResources();
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
 }
 }

@@ -448,7 +448,8 @@ public class StringResources {
      * Returns translation that best matches to provided language code.
      * Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
      *
-     * Chinese tags may include a script or region. An explicit script takes precedence.
+     * Language tags are matched case-insensitively. Subtags may be separated by hyphens or underscores.
+     * For Chinese, a recognized script takes precedence over the region.
      *
      * @param language     Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.
      * @return             Returns translation that matches the language code.
@@ -460,11 +461,9 @@ public class StringResources {
      * @see StringModel#setDefaultStringResources()
      */
     public static StringResources bestMatchingLanguage(String language) {
+        language = getLanguageCode(language.trim());
         if (language.equals("zh")) return languageChinese();
-        if (language.regionMatches(true, 0, "zh-", 0, 3)) {
-            StringResources chinese = matchChineseLanguageTag(language);
-            if (chinese != null) return chinese;
-        }
+        if (language.equals("zh-Hant")) return languageChineseTraditional();
         if (language.equals("en")) return languageEnglish();
         if (language.equals("ar")) return languageArabic();
         if (language.equals("cs")) return languageCzech();
@@ -485,16 +484,42 @@ public class StringResources {
         return StringResources.languageEnglish(); // Default to English if no match is found
     }
 
-    private static StringResources matchChineseLanguageTag(String languageTag) {
-        if (languageTag.length() <= 3) return null;
-        int separator = languageTag.indexOf('-', 3);
-        String subtag = separator < 0 ? languageTag.substring(3) : languageTag.substring(3, separator);
-        if (subtag.equalsIgnoreCase("Hant") || subtag.equalsIgnoreCase("TW")
-                || subtag.equalsIgnoreCase("HK") || subtag.equalsIgnoreCase("MO"))
-            return languageChineseTraditional();
-        if (subtag.equalsIgnoreCase("Hans") || subtag.equalsIgnoreCase("CN") || subtag.equalsIgnoreCase("SG"))
-            return languageChinese();
-        return null;
+    private static boolean isAsciiLetter(char ch) {
+        return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+    }
+
+    private static String getLanguageCode(String language) {
+        int length = language.length();
+        if (length < 2 || !isAsciiLetter(language.charAt(0)) || !isAsciiLetter(language.charAt(1))) return "";
+        int firstSubtagEnd = length;
+        int subtagLength = 0;
+        for (int i = 2; i < length; i++) {
+            char ch = language.charAt(i);
+            if (ch == '-' || ch == '_') {
+                if (i > 2) {
+                    if (subtagLength == 0) return "";
+                    if (firstSubtagEnd == length) firstSubtagEnd = i;
+                }
+                subtagLength = 0;
+            } else {
+                if (i == 2 || (!isAsciiLetter(ch) && !(ch >= '0' && ch <= '9'))) return "";
+                subtagLength++;
+                if (subtagLength > 8) return "";
+            }
+        }
+        if (length > 2 && subtagLength == 0) return "";
+
+        // Preserve the bare uppercase UK alias, distinct from Ukrainian (uk).
+        if (language.equals("UK")) return "en";
+        String code = language.substring(0, 2).toLowerCase(Locale.ROOT);
+        if (length == 2 || !code.equals("zh")) return code;
+
+        String subtag = language.substring(3, firstSubtagEnd).toLowerCase(Locale.ROOT);
+        if (subtag.equals("hant") || subtag.equals("tw") || subtag.equals("hk")
+                || subtag.equals("mo") || subtag.equals("cht")) return "zh-Hant";
+        if (subtag.equals("hans") || subtag.equals("chs")
+                || (subtag.length() == 2 && isAsciiLetter(subtag.charAt(0)) && isAsciiLetter(subtag.charAt(1)))) return "zh";
+        return "en";
     }
 
     /**
@@ -512,10 +537,8 @@ public class StringResources {
      */
     public static StringResources bestMatchingLanguage(Locale locale) {
         String lang = locale.getLanguage();
-        if (lang.equals("zh")) {
-            StringResources chinese = matchChineseLanguageTag(locale.toLanguageTag());
-            if (chinese != null) return chinese;
-        }
+        if (lang.equals("zh") && getLanguageCode(locale.toLanguageTag()).equals("zh-Hant"))
+            return languageChineseTraditional();
         return bestMatchingLanguage(lang);
     }
 

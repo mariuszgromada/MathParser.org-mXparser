@@ -257,9 +257,9 @@ namespace org.mariuszgromada.math.mxparser {
         public static void setDefaultStringResources() {
             setStringResources(mXparser.selectBestMatchingLanguage ? DEFAULT_STRING_RESOURCES : DEFAULT_ENGLISH_STRING_RESOURCES);
         }
-        /// <summary>Forces to use default string resources</summary>
+        /// <summary>Selects resources for the current locale regardless of automatic selection mode.</summary>
         internal static void forceDefaultStringResources() {
-            setStringResources(DEFAULT_STRING_RESOURCES);
+            setStringResources(StringResources.bestMatchingLanguage());
         }
         /// <summary>Sets default english string resources.</summary>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringResources"/>

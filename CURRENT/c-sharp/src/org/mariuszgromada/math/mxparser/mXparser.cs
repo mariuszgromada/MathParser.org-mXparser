@@ -1231,7 +1231,7 @@ namespace org.mariuszgromada.math.mxparser {
 		public static bool checkIfSelectBestMatchingLanguage() {
 			return selectBestMatchingLanguage;
 		}
-		/// <summary>Changes language to the one that best matches provided language code.
+		/// <summary>Changes language to the one that best matches the provided language tag.
 		/// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		/// If language code does not belong to the supported language codes
 		/// English language is selected.</summary>
@@ -1255,7 +1255,8 @@ namespace org.mariuszgromada.math.mxparser {
 		public static void changeLanguageTo(CultureInfo locale) {
 			StringModel.setStringResources(StringResources.bestMatchingLanguage(locale));
 		}
-		/// <summary>Changes language to the one that best matches current OS locale.
+		/// <summary>Changes language to the one that best matches the current locale at the time of this call.
+		/// The automatic language selection mode is unaffected.
 		/// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.
 		/// If OS language is not supported, then English is selected.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.StringModel"/>

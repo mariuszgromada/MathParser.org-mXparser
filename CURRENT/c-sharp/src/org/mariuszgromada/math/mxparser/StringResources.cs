@@ -359,7 +359,8 @@ namespace org.mariuszgromada.math.mxparser {
 
         /// <summary>Returns translation that best matches to provided language code.
         /// Supported languages: English, Arabic, Czech, Dutch, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Russian, Spanish, Turkish, Ukrainian, Vietnamese, Simplified Chinese, Traditional Chinese.</summary>
-        /// <remarks>Chinese tags may include a script or region. An explicit script takes precedence.</remarks>
+        /// <remarks>Language tags are matched case-insensitively. Subtags may be separated by hyphens or underscores.
+        /// For Chinese, a recognized script takes precedence over the region.</remarks>
         /// <param name="language">Supported language codes: en, ar, cs, nl, fr, de, id, in, it, ja, ko, pl, pt, ru, es, tr, uk, vi, zh, zh-Hans, zh-Hant.</param>
         /// <returns>Returns translation that matches the language code.
         ///                     If language code does not belong to the supported language codes
@@ -368,6 +369,9 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setStringResources(StringResources)"/>
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
         public static StringResources bestMatchingLanguage(String language) {
+            language = getLanguageCode(language.Trim());
+            if (language.Equals("zh")) return languageChinese();
+            if (language.Equals("zh-Hant")) return languageChineseTraditional();
             if (language.Equals("en")) return languageEnglish();
             if (language.Equals("ar")) return languageArabic();
             if (language.Equals("cs")) return languageCzech();
@@ -385,25 +389,45 @@ namespace org.mariuszgromada.math.mxparser {
             if (language.Equals("tr")) return languageTurkish();
             if (language.Equals("uk")) return languageUkrainian();
             if (language.Equals("vi")) return languageVietnamese();
-			if (language.Equals("zh")) return languageChinese();
-            if (language.StartsWith("zh-", StringComparison.OrdinalIgnoreCase)) {
-                StringResources chinese = matchChineseLanguageTag(language);
-                if (chinese != null) return chinese;
-            }
-			return StringResources.languageEnglish(); // Default to English if no match is found
+            return StringResources.languageEnglish(); // Default to English if no match is found
         }
 
-        private static StringResources matchChineseLanguageTag(String languageTag) {
-            if (languageTag.Length <= 3) return null;
-            int separator = languageTag.IndexOf('-', 3);
-            String subtag = separator < 0 ? languageTag.Substring(3) : languageTag.Substring(3, separator - 3);
-            if (subtag.Equals("Hant", StringComparison.OrdinalIgnoreCase) || subtag.Equals("TW", StringComparison.OrdinalIgnoreCase)
-                    || subtag.Equals("HK", StringComparison.OrdinalIgnoreCase) || subtag.Equals("MO", StringComparison.OrdinalIgnoreCase))
-                return languageChineseTraditional();
-            if (subtag.Equals("Hans", StringComparison.OrdinalIgnoreCase) || subtag.Equals("CN", StringComparison.OrdinalIgnoreCase)
-                    || subtag.Equals("SG", StringComparison.OrdinalIgnoreCase))
-                return languageChinese();
-            return null;
+        private static bool isAsciiLetter(char ch) {
+            return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+        }
+
+        private static String getLanguageCode(String language) {
+            int length = language.Length;
+            if (length < 2 || !isAsciiLetter(language[0]) || !isAsciiLetter(language[1])) return "";
+            int firstSubtagEnd = length;
+            int subtagLength = 0;
+            for (int i = 2; i < length; i++) {
+                char ch = language[i];
+                if (ch == '-' || ch == '_') {
+                    if (i > 2) {
+                        if (subtagLength == 0) return "";
+                        if (firstSubtagEnd == length) firstSubtagEnd = i;
+                    }
+                    subtagLength = 0;
+                } else {
+                    if (i == 2 || (!isAsciiLetter(ch) && !(ch >= '0' && ch <= '9'))) return "";
+                    subtagLength++;
+                    if (subtagLength > 8) return "";
+                }
+            }
+            if (length > 2 && subtagLength == 0) return "";
+
+            // Preserve the bare uppercase UK alias, distinct from Ukrainian (uk).
+            if (language.Equals("UK")) return "en";
+            String code = language.Substring(0, 2).ToLowerInvariant();
+            if (length == 2 || !code.Equals("zh")) return code;
+
+            String subtag = language.Substring(3, firstSubtagEnd - 3).ToLowerInvariant();
+            if (subtag.Equals("hant") || subtag.Equals("tw") || subtag.Equals("hk")
+                    || subtag.Equals("mo") || subtag.Equals("cht")) return "zh-Hant";
+            if (subtag.Equals("hans") || subtag.Equals("chs")
+                    || (subtag.Length == 2 && isAsciiLetter(subtag[0]) && isAsciiLetter(subtag[1]))) return "zh";
+            return "en";
         }
 
         /// <summary>Returns translation that best matches to provided locale.
@@ -417,10 +441,8 @@ namespace org.mariuszgromada.math.mxparser {
         /// <seealso cref="org.mariuszgromada.math.mxparser.StringModel.setDefaultStringResources()"/>
         public static StringResources bestMatchingLanguage(CultureInfo locale) {
             String lang = locale.TwoLetterISOLanguageName;
-            if (lang.Equals("zh")) {
-                StringResources chinese = matchChineseLanguageTag(locale.IetfLanguageTag);
-                if (chinese != null) return chinese;
-            }
+            if (lang.Equals("zh") && getLanguageCode(locale.IetfLanguageTag).Equals("zh-Hant"))
+                return languageChineseTraditional();
             return bestMatchingLanguage(lang);
         }
 

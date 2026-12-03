@@ -1569,6 +1569,49 @@ namespace org::mariuszgromada::math::mxparser {
 		return languageEnglish(); // Default to English if no match is found
 	}
 
+	static bool isAsciiLetter(char ch) {
+		return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+	}
+
+	static std::string lowerLanguageAscii(std::string text) {
+		for (char &ch : text) ch = std::tolower(ch, std::locale::classic());
+		return text;
+	}
+
+	static std::string getLanguageCode(const std::string &language) {
+		std::size_t length = language.length();
+		if (length < 2 || !isAsciiLetter(language[0]) || !isAsciiLetter(language[1])) return "";
+		std::size_t firstSubtagEnd = length;
+		std::size_t subtagLength = 0;
+		for (std::size_t i = 2; i < length; i++) {
+			char ch = language[i];
+			if (ch == '-' || ch == '_') {
+				if (i > 2) {
+					if (subtagLength == 0) return "";
+					if (firstSubtagEnd == length) firstSubtagEnd = i;
+				}
+				subtagLength = 0;
+			} else {
+				if (i == 2 || (!isAsciiLetter(ch) && !(ch >= '0' && ch <= '9'))) return "";
+				subtagLength++;
+				if (subtagLength > 8) return "";
+			}
+		}
+		if (length > 2 && subtagLength == 0) return "";
+
+		// Preserve the bare uppercase UK alias, distinct from Ukrainian (uk).
+		if (language == "UK") return "en";
+		std::string code = lowerLanguageAscii(language.substr(0, 2));
+		if (length == 2 || code != "zh") return code;
+
+		std::string subtag = lowerLanguageAscii(language.substr(3, firstSubtagEnd - 3));
+		if (subtag == "hant" || subtag == "tw" || subtag == "hk"
+				|| subtag == "mo" || subtag == "cht") return "zh-Hant";
+		if (subtag == "hans" || subtag == "chs"
+				|| (subtag.length() == 2 && isAsciiLetter(subtag[0]) && isAsciiLetter(subtag[1]))) return "zh";
+		return "en";
+	}
+
 	API_VISIBLE std::string StringResources::getLanguageIso(const std::string &language) {
 
 		std::string languageEnglish = "en";
@@ -1592,7 +1635,9 @@ namespace org::mariuszgromada::math::mxparser {
 		std::string languageChineseTraditional = "zh-Hant";
 
 		StringPtr trimmed = StringUtils::trim(S(language));
-		StringPtr lang = StringUtils::toLowerCase(trimmed);
+		std::string code = getLanguageCode(UTF16toUTF8(*trimmed));
+		if (code == "zh-Hant") return languageChineseTraditional;
+		StringPtr lang = code.empty() ? StringUtils::toLowerCase(trimmed) : S(code);
 		if (lang->length() < 2) return languageEnglish;
 
 		if (*lang == UTF("en")) return languageEnglish;
@@ -1611,13 +1656,10 @@ namespace org::mariuszgromada::math::mxparser {
 		if (*lang == UTF("ru")) return languageRussian;
 		if (*lang == UTF("es")) return languageSpanish;
 		if (*lang == UTF("tr")) return languageTurkish;
-		if (*lang == UTF("uk")) {
-			// Preserve the uppercase UK locale alias for English.
-			if (*trimmed == UTF("UK")) return languageEnglish;
-			return languageUkrainian;
-		}
+		if (*lang == UTF("uk")) return languageUkrainian;
 		if (*lang == UTF("vi")) return languageVietnamese;
 		if (*lang == UTF("zh")) return languageChinese;
+		if (!code.empty()) return languageEnglish;
 		if (StringUtils::startsWith(lang, UTF("zh-")) || StringUtils::startsWith(lang, UTF("zh_"))) {
 			std::size_t separator = lang->find_first_of(UTF("-_. @"), 3);
 			String subtag = lang->substr(3, separator == String::npos ? String::npos : separator - 3);
@@ -1729,9 +1771,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	API_VISIBLE StringResourcesPtr StringResources::bestMatchingLanguage() {
-		std::string locStr = SystemUtils::getDefaultOsLanguage();
-		std::string isoLang = getLanguageIso(locStr);
-		return bestMatchingLanguage(isoLang);
+		return bestMatchingLanguage(SystemUtils::getDefaultOsLanguage());
 	}
 
 	API_VISIBLE void StringResources::print() const {

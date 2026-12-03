@@ -589,6 +589,25 @@ export function runNaNAtan2Behavior(mx) {
             mx.StringModel.setDefaultStringResources();
             release();
         });
+        scenario('testApi0652', () => {
+            const spanish = keep(mx.StringResources.languageSpanish()).USER_LANGUAGE;
+            const polish = keep(mx.StringResources.languagePolish()).USER_LANGUAGE;
+            const german = keep(mx.StringResources.languageGerman()).USER_LANGUAGE;
+            const simplified = keep(mx.StringResources.languageChinese()).USER_LANGUAGE;
+            const traditional = keep(mx.StringResources.languageChineseTraditional()).USER_LANGUAGE;
+            const ukrainian = keep(mx.StringResources.languageUkrainian()).USER_LANGUAGE;
+            for (const [tag, expected] of [
+                ['es-419', spanish], ['ES_419', spanish], ['pl-Latn-PL', polish], ['de-DE-u-co-phonebk', german],
+                ['zh_Hant_CN', traditional], ['zh-Hans-HK', simplified], ['zh-US', simplified], ['zh-Unknown', 'English'],
+                ['UK-UA', ukrainian], ['UK', 'English'], ['xx-DE', 'English'], ['es--419', 'English'], ['es-419,fr', 'English'],
+            ]) {
+                eq(keep(mx.StringResources.bestMatchingLanguage(tag)).USER_LANGUAGE, expected);
+            }
+            m.changeLanguageTo('es-419');
+            eq(keep(mx.StringModel.getStringResources()).USER_LANGUAGE, spanish);
+            mx.StringModel.setDefaultStringResources();
+            release();
+        });
         scenario('testApi0456', () => {
             const values=[0,-0,1,-1,Infinity,-Infinity,NaN,Number.MIN_VALUE,-Number.MIN_VALUE,Number.MAX_VALUE,-Number.MAX_VALUE];
             for(const y of values) for(const x of values) {

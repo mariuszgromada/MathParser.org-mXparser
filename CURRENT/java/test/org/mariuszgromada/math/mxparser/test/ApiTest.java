@@ -18127,4 +18127,63 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+
+    @Test
+    public void testApi0652() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "StringResources and mXparser select translations for language tags";
+        TestCommonTools.consolePrintTestApiStart(652, testDescr);
+        String spanish = StringResources.languageSpanish().USER_LANGUAGE;
+        String polish = StringResources.languagePolish().USER_LANGUAGE;
+        String german = StringResources.languageGerman().USER_LANGUAGE;
+        String simplified = StringResources.languageChinese().USER_LANGUAGE;
+        String traditional = StringResources.languageChineseTraditional().USER_LANGUAGE;
+        String ukrainian = StringResources.languageUkrainian().USER_LANGUAGE;
+        String[] tags = {"es-419", "ES_419", "pl-Latn-PL", "de-DE-u-co-phonebk", "zh_Hant_CN", "zh-Hans-HK",
+                "zh-US", "zh-Unknown", "UK-UA", "UK", "xx-DE", "es--419", "es-419,fr"};
+        String[] expected = {spanish, spanish, polish, german, traditional, simplified,
+                simplified, "English", ukrainian, "English", "English", "English", "English"};
+        boolean testResult = true;
+        for (int i = 0; i < tags.length; i++) {
+            if (!StringResources.bestMatchingLanguage(tags[i]).USER_LANGUAGE.equals(expected[i])) {
+                testResult = false;
+                break;
+            }
+        }
+        mXparser.changeLanguageTo("es-419");
+        testResult = testResult && StringModel.getStringResources().USER_LANGUAGE.equals(spanish);
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0653() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "mXparser - explicit language selection reads the current locale";
+        TestCommonTools.consolePrintTestApiStart(653, testDescr);
+        Locale previous = Locale.getDefault();
+        Locale previousDisplay = Locale.getDefault(Locale.Category.DISPLAY);
+        Locale previousFormat = Locale.getDefault(Locale.Category.FORMAT);
+        mXparser.disableSelectBestMatchingLanguage();
+        boolean testResult;
+        try {
+            Locale.setDefault(Locale.forLanguageTag("es-419"));
+            mXparser.changeLanguageToBestMatching();
+            String spanish = StringModel.getStringResources().USER_LANGUAGE;
+            Locale.setDefault(Locale.forLanguageTag("zh-Hant-HK"));
+            mXparser.changeLanguageToBestMatching();
+            String traditional = StringModel.getStringResources().USER_LANGUAGE;
+            testResult = spanish.equals(StringResources.languageSpanish().USER_LANGUAGE)
+                    && traditional.equals(StringResources.languageChineseTraditional().USER_LANGUAGE)
+                    && !mXparser.checkIfSelectBestMatchingLanguage();
+        } finally {
+            Locale.setDefault(previous);
+            Locale.setDefault(Locale.Category.DISPLAY, previousDisplay);
+            Locale.setDefault(Locale.Category.FORMAT, previousFormat);
+            StringModel.setDefaultStringResources();
+        }
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
 }

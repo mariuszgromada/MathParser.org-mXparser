@@ -286,7 +286,7 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \brief Forces to use default string resources
 	 */
 	API_VISIBLE void StringModel::forceDefaultStringResources() {
-		setStringResources(DEFAULT_STRING_RESOURCES);
+		setStringResources(StringResources::bestMatchingLanguage());
 	}
 
 	API_VISIBLE void StringModel::setDefaultEnglishStringResources() {
