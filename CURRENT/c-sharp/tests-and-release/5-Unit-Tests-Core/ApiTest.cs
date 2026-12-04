@@ -18348,5 +18348,59 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
+    [TestMethod]
+    public void testApi0656() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "LaTeX import preserves equality after a factorial";
+        TestCommonTools.consolePrintTestApiStart(656, testDescr);
+
+        Expression nestedFactorial = latexImport("2+3! = 10");
+        Expression directFactorial = latexImport("3! = 6");
+        Expression plainEquality = latexImport("2+3 = 5");
+        bool testResult = nestedFactorial.calculate() == 0
+                && directFactorial.calculate() == 1 && plainEquality.calculate() == 1;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0657() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Localized number help leaves identifier parsing independent of language";
+        TestCommonTools.consolePrintTestApiStart(657, testDescr);
+
+        bool testResult;
+        mXparser.changeLanguageTo("de");
+        try {
+            Argument argument = new Argument("basisZahlenliteral = 3");
+            testResult = "basisZahlenliteral".Equals(argument.getArgumentName())
+                    && argument.getArgumentValue() == 3
+                    && new Expression("basisZahlenliteral+2.5", argument).calculate() == 5.5
+                    && mXparser.getHelpAsMarkdownTable("key=Zahlenliteral").Contains("Zahlenliteral");
+        } finally {
+            StringModel.setDefaultStringResources();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0659() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Variadic parameter indices are checked before indexing";
+        TestCommonTools.consolePrintTestApiStart(659, testDescr);
+
+        Function last = new Function("pickLast(...) = par(-1)");
+        Function outside = new Function("outside(...) = par(-2147483648)");
+        bool testResult = last.calculate(4, 8) == 8
+                && Double.IsNaN(outside.calculate(4, 8))
+                && !outside.getErrorMessage().Contains(StringModel.getStringResources().EXCEPTION);
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
 }
 }

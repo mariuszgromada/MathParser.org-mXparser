@@ -4375,15 +4375,24 @@ namespace org::mariuszgromada::math::mxparser {
 	 * \brief Creates parser keywords list
 	 */
 	API_VISIBLE void Expression::initParserKeyWords() {
-		initParserKeyWords(mXparser::getBuiltinTokensConfig());
+		initParserKeyWords(mXparser::getBuiltinTokensConfig(), false);
 	}
 
-	void Expression::initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens) {
+	KeyWordPtr Expression::initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens, bool forTokenization) {
 		keyWordsList = new_List<KeyWordPtr>();
 		ExpressionUtils::addParserKeyWords(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled, keyWordsList);
+		// The cached vocabulary places the localized number help entry immediately before the blank.
+		// The decimal scanner uses its token metadata, but the name must not participate in keyword matching.
+		KeyWordPtr numberKeyword;
+		if (forTokenization) {
+			int numberIndex = keyWordsList->size() - 2;
+			numberKeyword = keyWordsList->getRef(numberIndex);
+			keyWordsList->remove(numberIndex);
+		}
 		modifyParserKeyWords(builtinTokens);
 		validateParserKeyWords(builtinTokens);
 		addUserDefinedKeyWords();
+		return numberKeyword;
 	}
 
 	namespace {
@@ -5449,11 +5458,10 @@ namespace org::mariuszgromada::math::mxparser {
 		/*
 		 * Add parser and argument keywords
 		 */
-		initParserKeyWords(builtinTokens);
+		KeyWordPtr numberKeyword = initParserKeyWords(builtinTokens, true);
 		sortTokenizationKeyWords(builtinTokens);
 		/*
 		 * Evaluate position after sorting for the following keywords types
-		 *    number
 		 *    plus operator
 		 *    minus operator
 		 *
@@ -5465,11 +5473,9 @@ namespace org::mariuszgromada::math::mxparser {
 		 * 1-2 : two numbers and one operator, but -2 is also a valid number
 		 * (-2)+3 : two number and one operator
 		 */
-		int numberKwId = ConstantValue::NaN;
 		int plusKwId = ConstantValue::NaN;
 		int minusKwId = ConstantValue::NaN;
 		for (int kwId = 0; kwId < keyWordsList->size(); kwId++) {
-			if (keyWordsList->getRef(kwId)->wordTypeId == ParserSymbol::NUMBER_TYPE_ID) numberKwId = kwId;
 			if (keyWordsList->getRef(kwId)->wordTypeId == Operator::TYPE_ID) {
 				if (keyWordsList->getRef(kwId)->wordId == Operator::PLUS_ID) plusKwId = kwId;
 				if (keyWordsList->getRef(kwId)->wordId == Operator::MINUS_ID) minusKwId = kwId;
@@ -5589,7 +5595,7 @@ namespace org::mariuszgromada::math::mxparser {
 				 * Add found number to the tokens list
 				 */
 				tokenStr = S(newExpressionString->substr(pos, numEnd + 1 - pos));
-				addToken(tokenStr, keyWordsList->getRef(numberKwId));
+				addToken(tokenStr, numberKeyword);
 				/*
 				 * change current position (just after the number ends)
 				 */
@@ -6002,7 +6008,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	ListPtr<KeyWordPtr> Expression::getKeyWords(const StringPtr &query, const BuiltinTokensConfigPtr &builtinTokens) {
-		initParserKeyWords(builtinTokens);
+		initParserKeyWords(builtinTokens, false);
 		return ExpressionUtils::getKeyWords(query, keyWordsList);
 	}
 

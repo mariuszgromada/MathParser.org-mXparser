@@ -445,13 +445,17 @@ public class RecursiveArgument extends Argument implements Serializable {
 	}
 
 	private double getArgumentValueCoreWithCancel(double index, int cancelId) {
+		long roundedIndex = Math.round(index);
+		// A nonnegative int only uses the low 31 bits. Math.round returns zero for NaN.
+		if ((roundedIndex & ~((long)Integer.MAX_VALUE)) != 0
+				|| (roundedIndex == 0 && Double.isNaN(index))) return Double.NaN;
+		int idx = (int)roundedIndex;
 		/*
 		 * Remember starting index
 		 */
 		if (recursiveCounter == -1)
-			startingIndex = (int)Math.round(index);
+			startingIndex = idx;
 		int recSize = baseValues.size();
-		int idx = (int)Math.round(index);
 		/*
 		 * Count recursive calls
 		 */
@@ -469,7 +473,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 		 * if recursive counter is still lower than starting index
 		 * and current index is not increasing
 		 */
-		if (idx >= 0 && idx < recSize && !Double.isNaN(baseValues.get(idx))) {
+		if (idx < recSize && !Double.isNaN(baseValues.get(idx))) {
 			/*
 			 * decrease recursive counter and return value
 			 * if recursive value for the current index was already
@@ -477,14 +481,6 @@ public class RecursiveArgument extends Argument implements Serializable {
 			 */
 			recursiveCounter--;
 			return baseValues.get(idx);
-		}
-		if (idx < 0) {
-			/*
-			 * decrease recursive counter and
-			 * return Double.NaN for negative index call
-			 */
-			recursiveCounter--;
-			return Double.NaN;
 		}
 		/*
 		 * value is to be calculated by the recursive calls

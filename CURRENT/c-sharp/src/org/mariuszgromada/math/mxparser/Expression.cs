@@ -2811,12 +2811,11 @@ namespace org.mariuszgromada.math.mxparser {
 					int i = (int)MathFunctions.integerPart(x);
 					if (i == 0) {
 						value = npar;
-					} else if (Math.Abs(i) <= npar) {
-						if (i >= 1) {
+					} else if (i > 0) {
+						if (i <= npar)
 							value = UDFVariadicParamsAtRunTime[i - 1];
-						} else if (i <= -1) {
-							value = UDFVariadicParamsAtRunTime[npar + i];
-						}
+					} else if (i >= -npar) {
+						value = UDFVariadicParamsAtRunTime[npar + i];
 					}
 				}
 			}
@@ -5964,15 +5963,24 @@ namespace org.mariuszgromada.math.mxparser {
 		 */
 		/// <summary>Creates parser keywords list</summary>
 		private void initParserKeyWords() {
-			initParserKeyWords(mXparser.getBuiltinTokensConfig());
+			initParserKeyWords(mXparser.getBuiltinTokensConfig(), false);
 		}
 
-		private void initParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
+		private KeyWord initParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens, bool forTokenization) {
 			keyWordsList = new List<KeyWord>();
 			ExpressionUtils.addParserKeyWords(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled, keyWordsList);
+			// The cached vocabulary places the localized number help entry immediately before the blank.
+			// The decimal scanner uses its token metadata, but the name must not participate in keyword matching.
+			KeyWord numberKeyword = null;
+			if (forTokenization) {
+				int numberIndex = keyWordsList.Count - 2;
+				numberKeyword = keyWordsList[numberIndex];
+				keyWordsList.RemoveAt(numberIndex);
+			}
 			modifyParserKeyWords(builtinTokens);
 			validateParserKeyWords(builtinTokens);
 			addUserDefinedKeyWords();
+			return numberKeyword;
 		}
 
 		private static volatile ArgumentLiteralKeywords argumentLiteralKeywords;
@@ -6921,11 +6929,10 @@ namespace org.mariuszgromada.math.mxparser {
             /*
 			 * Add parser and argument keywords
 			 */
-            initParserKeyWords(builtinTokens);
+            KeyWord numberKeyword = initParserKeyWords(builtinTokens, true);
             sortTokenizationKeyWords(builtinTokens);
 			/*
 			 * Evaluate position after sorting for the following keywords types
-			 *    number
 			 *    plus operator
 			 *    minus operator
 			 *
@@ -6937,11 +6944,9 @@ namespace org.mariuszgromada.math.mxparser {
 			 * 1-2 : two numbers and one operator, but -2 is also a valid number
 			 * (-2)+3 : two number and one operator
 			 */
-			int numberKwId = ConstantValue.NaN;
 			int plusKwId = ConstantValue.NaN;
 			int minusKwId = ConstantValue.NaN;
 			for (int kwId = 0; kwId < keyWordsList.Count; kwId++) {
-				if (keyWordsList[kwId].wordTypeId == ParserSymbol.NUMBER_TYPE_ID) numberKwId = kwId;
 				if (keyWordsList[kwId].wordTypeId == Operator.TYPE_ID) {
 					if (keyWordsList[kwId].wordId == Operator.PLUS_ID) plusKwId = kwId;
 					if (keyWordsList[kwId].wordId == Operator.MINUS_ID) minusKwId = kwId;
@@ -7048,7 +7053,7 @@ namespace org.mariuszgromada.math.mxparser {
 					 * Add found number to the tokens list
 					 */
 					tokenStr = newExpressionString.Substring(pos, numEnd+1-pos);
-					addToken(tokenStr, keyWordsList[numberKwId] );
+					addToken(tokenStr, numberKeyword);
 					/*
 					 * change current position (just after the number ends)
 					 */
@@ -7609,7 +7614,7 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 
 		internal List<KeyWord> getKeyWords(String query, mXparser.BuiltinTokensConfig builtinTokens) {
-			initParserKeyWords(builtinTokens);
+			initParserKeyWords(builtinTokens, false);
 			return ExpressionUtils.getKeyWords(query, keyWordsList);
 		}
 		/*

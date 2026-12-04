@@ -1836,7 +1836,7 @@ internal sealed class LaTeXUtils {
 	    internal static Expression expression(String latex, PrimitiveElement[] definitions) {
 	        Parser parser = input(latex, definitions);
 	        Node root = parser.formula();
-	        Expression expression = checkBody(new Expression(emit(root, parser.spellings)), root);
+	        Expression expression = checkBody(new Expression(emit(root, parser.spellings, parser.hasFactorial)), root);
 	        expression.addDefinitions(nonNull(definitions, new HashSet<String>()));
 	        return expression;
 	    }
@@ -1852,7 +1852,7 @@ internal sealed class LaTeXUtils {
 	        if (kind == typeof(Constant) && !validName(slice(declaration.name, 1, declaration.name.Length - 1)))
 	            throw new Failure(Error.INVALID_SYNTAX, declaration.start, declaration.headerEnd);
 	        if (kind == typeof(Function)) parser.spellings.function(declaration.name, declaration.parameters);
-	        String text = emit(root, parser.spellings);
+	        String text = emit(root, parser.spellings, parser.hasFactorial);
 	        PrimitiveElement result;
 	        if (kind == typeof(Function)) {
 	            Function function = declaration.variadic
@@ -2107,7 +2107,17 @@ internal sealed class LaTeXUtils {
 	                || parent.binding <= RELATION && !parent.text.Equals(child.text));
 	    }
 
-	    private static String emit(Node root, Spellings spellings) {
+	    private static bool endsWithUngroupedFactorial(Node node) {
+	        while (node.kind == Kind.BINARY || node.kind == Kind.PREFIX) {
+	            int last = node.children.Length - 1;
+	            Node child = node.children[last];
+	            if (child.binding == ATOM || groupChild(node, child, last)) return false;
+	            node = child;
+	        }
+	        return node.kind == Kind.POSTFIX && Operator.FACT_STR.Equals(node.text);
+	    }
+
+	    private static String emit(Node root, Spellings spellings, bool hasFactorial) {
 	        StringBuilder body = new StringBuilder();
 	        Stack<Piece> stack = new Stack<Piece>();
 	        stack.Push(new Piece(root, null, false, 0));
@@ -2149,7 +2159,11 @@ internal sealed class LaTeXUtils {
 	                case Kind.BINARY:
 	                    stack.Push(new Piece(node.children[1], null, groupChild(node, node.children[1], 1), depth));
 	                    emitText(stack, node.text);
-	                    stack.Push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
+	                    Node left = node.children[0];
+	                    bool groupLeft = groupChild(node, left, 0)
+	                            || hasFactorial && node.binding == RELATION && BinaryRelation.EQ_STR.Equals(node.text)
+	                            && endsWithUngroupedFactorial(left);
+	                    stack.Push(new Piece(left, null, groupLeft, depth));
 	                    break;
 	                case Kind.PREFIX:
 	                    stack.Push(new Piece(node.children[0], null, groupChild(node, node.children[0], 0), depth));
@@ -2180,6 +2194,7 @@ internal sealed class LaTeXUtils {
 	        int nodes;
 	        int depth;
 	        int plainRunEnd;
+	        internal bool hasFactorial;
 
 	        internal Parser(String source, PrimitiveElement[] definitions) {
 	            this.source = source;
@@ -2340,7 +2355,9 @@ internal sealed class LaTeXUtils {
 	                } else if (token.Equals("!") || token.Equals("\\%")) {
 	                    if (postfix) throw failure(Error.INVALID_SYNTAX);
 	                    position += token.Length;
-	                    value = node(Kind.POSTFIX, token.Equals("!") ? Operator.FACT_STR : Operator.PERC_STR,
+	                    bool factorial = token.Equals("!");
+	                    hasFactorial |= factorial;
+	                    value = node(Kind.POSTFIX, factorial ? Operator.FACT_STR : Operator.PERC_STR,
 	                            POSTFIX, value.start, position, value);
 	                    postfix = true;
 	                } else return value;

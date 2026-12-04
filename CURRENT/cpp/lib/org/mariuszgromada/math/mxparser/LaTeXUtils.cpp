@@ -2199,7 +2199,17 @@ bool groupChild(const NodePtr& parent, const NodePtr& child, int index) {
             || parent->binding <= RELATION && !parent->text.equals(child->text));
 }
 
-Text emit(const NodePtr& root, Spellings* spellings) {
+bool endsWithUngroupedFactorial(NodePtr node) {
+    while (node->kind == Kind::BINARY || node->kind == Kind::PREFIX) {
+        std::size_t last = node->children.size() - 1;
+        const NodePtr& child = node->children[last];
+        if (child->binding == ATOM || groupChild(node, child, static_cast<int>(last))) return false;
+        node = child;
+    }
+    return node->kind == Kind::POSTFIX && node->text.equals(Operator::FACT_STR);
+}
+
+Text emit(const NodePtr& root, Spellings* spellings, bool hasFactorial) {
     TextBuilder body;
     Stack<Piece> stack;
     stack.push({root, nullptr, false, 0});
@@ -2238,11 +2248,16 @@ Text emit(const NodePtr& root, Spellings* spellings) {
                 emitText(stack, LP());
                 emitText(stack, spellings == nullptr || node->kind == Kind::USER_CALL ? node->text : spellings->resolve(node));
                 break;
-            case Kind::BINARY:
+            case Kind::BINARY: {
                 stack.push({node->children[1], nullptr, groupChild(node, node->children[1], 1), depth});
                 emitText(stack, node->text);
-                stack.push({node->children[0], nullptr, groupChild(node, node->children[0], 0), depth});
+                const NodePtr& left = node->children[0];
+                bool groupLeft = groupChild(node, left, 0)
+                        || hasFactorial && node->binding == RELATION && node->text.equals(BinaryRelation::EQ_STR)
+                        && endsWithUngroupedFactorial(left);
+                stack.push({left, nullptr, groupLeft, depth});
                 break;
+            }
             case Kind::PREFIX:
                 stack.push({node->children[0], nullptr, groupChild(node, node->children[0], 0), depth});
                 emitText(stack, node->text);
@@ -2271,6 +2286,7 @@ public:
     int nodes = 0;
     int depth = 0;
     int plainRunEnd = 0;
+    bool hasFactorial = false;
 
     explicit Parser(Text value, const ListPtr<PrimitiveElementPtr>& definitions)
         : source(std::move(value)), spellings(definitions) {
@@ -2429,7 +2445,9 @@ public:
             } else if (token.equals(UTF("!")) || token.equals(UTF("\\%"))) {
                 if (postfix) throw failure(LaTeXUtils::ImportError::INVALID_SYNTAX);
                 position += token.length();
-                value = node(Kind::POSTFIX, token.equals(UTF("!")) ? Operator::FACT_STR : Operator::PERC_STR,
+                bool factorial = token.equals(UTF("!"));
+                hasFactorial |= factorial;
+                value = node(Kind::POSTFIX, factorial ? Operator::FACT_STR : Operator::PERC_STR,
                         POSTFIX, value->start, position, value);
                 postfix = true;
             } else return value;
@@ -3193,7 +3211,7 @@ bool literal(const NodePtr& root) {
 ExpressionPtr LaTeXUtils::importExpression(const StringPtr& latex, const ListPtr<PrimitiveElementPtr>& definitions) {
     Parser parser = input(latex, definitions);
     NodePtr root = parser.formula();
-    const StringPtr text = emit(root, &parser.spellings).pointer();
+    const StringPtr text = emit(root, &parser.spellings, parser.hasFactorial).pointer();
     ExpressionPtr expression = checked(new_Expression(text), root);
     const ListPtr<PrimitiveElementPtr> elements = nonNull(definitions, {});
     expression->addDefinitions(elements);
@@ -3212,7 +3230,7 @@ PrimitiveElementPtr LaTeXUtils::importDefinition(const StringPtr& latex, Declara
     if (kind == DeclarationKind::CONSTANT && !validName(declaration.name.substring(1, declaration.name.length() - 1)))
         throw ImportFailure(ImportError::INVALID_SYNTAX, declaration.start, declaration.headerEnd);
     if (kind == DeclarationKind::FUNCTION) parser.spellings.function(declaration.name, *declaration.parameters);
-    const StringPtr text = emit(root, &parser.spellings).pointer();
+    const StringPtr text = emit(root, &parser.spellings, parser.hasFactorial).pointer();
     const StringPtr name = declaration.name.pointer();
     PrimitiveElementPtr result;
     if (kind == DeclarationKind::FUNCTION) {

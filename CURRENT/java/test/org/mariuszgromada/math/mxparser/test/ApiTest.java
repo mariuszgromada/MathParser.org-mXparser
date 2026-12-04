@@ -18205,4 +18205,75 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }
+
+    @Test
+    public void testApi0656() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "LaTeX import preserves equality after a factorial";
+        TestCommonTools.consolePrintTestApiStart(656, testDescr);
+
+        Expression nestedFactorial = latexImport("2+3! = 10");
+        Expression directFactorial = latexImport("3! = 6");
+        Expression plainEquality = latexImport("2+3 = 5");
+        boolean testResult = nestedFactorial.calculate() == 0
+                && directFactorial.calculate() == 1 && plainEquality.calculate() == 1;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0657() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Localized number help leaves identifier parsing independent of language";
+        TestCommonTools.consolePrintTestApiStart(657, testDescr);
+
+        boolean testResult;
+        mXparser.changeLanguageTo("de");
+        try {
+            Argument argument = new Argument("basisZahlenliteral = 3");
+            testResult = "basisZahlenliteral".equals(argument.getArgumentName())
+                    && argument.getArgumentValue() == 3
+                    && new Expression("basisZahlenliteral+2.5", argument).calculate() == 5.5
+                    && mXparser.getHelpAsMarkdownTable("key=Zahlenliteral").contains("Zahlenliteral");
+        } finally {
+            StringModel.setDefaultStringResources();
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0658() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Recursive arguments reject indices outside the representable range";
+        TestCommonTools.consolePrintTestApiStart(658, testDescr);
+
+        RecursiveArgument argument = new RecursiveArgument("sample(n) = n");
+        argument.addBaseCase(1, 17);
+        boolean testResult = argument.getArgumentValue(1) == 17
+                && Double.isNaN(argument.getArgumentValue(4294967297.0))
+                && Double.isNaN(argument.getArgumentValue(Double.NaN))
+                && argument.getArgumentValue(1) == 17;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0659() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Variadic parameter indices are checked before indexing";
+        TestCommonTools.consolePrintTestApiStart(659, testDescr);
+
+        Function last = new Function("pickLast(...) = par(-1)");
+        Function outside = new Function("outside(...) = par(-2147483648)");
+        boolean testResult = last.calculate(4, 8) == 8
+                && Double.isNaN(outside.calculate(4, 8))
+                && !outside.getErrorMessage().contains(StringModel.getStringResources().EXCEPTION);
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
 }

@@ -15074,3 +15074,50 @@ TEST_CASE("testApi0654", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CHECK(testResult);
 }
+
+TEST_CASE("testApi0656", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "LaTeX import preserves equality after a factorial";
+    TestCommonTools::consolePrintTestApiStart(656, testDescr);
+
+    ExpressionPtr nestedFactorial = latexImport(Text(UTF("2+3! = 10")));
+    ExpressionPtr directFactorial = latexImport(Text(UTF("3! = 6")));
+    ExpressionPtr plainEquality = latexImport(Text(UTF("2+3 = 5")));
+    bool testResult = nestedFactorial->calculate() == 0
+            && directFactorial->calculate() == 1 && plainEquality->calculate() == 1;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0657", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Localized number help leaves identifier parsing independent of language";
+    TestCommonTools::consolePrintTestApiStart(657, testDescr);
+
+    mXparser::changeLanguageTo("de");
+    ArgumentPtr argument = new_Argument(UTF("basisZahlenliteral = 3"));
+    bool testResult = *argument->getArgumentName() == UTF("basisZahlenliteral")
+            && argument->getArgumentValue() == 3
+            && new_Expression(UTF("basisZahlenliteral+2.5"), argument)->calculate() == 5.5
+            && mXparser::getHelpAsMarkdownTable("key=Zahlenliteral")->find(UTF("Zahlenliteral")) != String::npos;
+    StringModel::setDefaultStringResources();
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0659", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Variadic parameter indices are checked before indexing";
+    TestCommonTools::consolePrintTestApiStart(659, testDescr);
+
+    FunctionPtr last = new_Function(UTF("pickLast(...) = par(-1)"));
+    FunctionPtr outside = new_Function(UTF("outside(...) = par(-2147483648)"));
+    bool testResult = last->calculate(4, 8) == 8
+            && Double::isNaN(outside->calculate(4, 8))
+            && outside->getErrorMessage()->find(*StringModel::getStringResources()->EXCEPTION) == String::npos;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}

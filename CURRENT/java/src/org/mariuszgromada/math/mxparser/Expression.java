@@ -3542,12 +3542,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 				int i = (int) MathFunctions.integerPart(x);
 				if (i == 0) {
 					value = npar;
-				} else if (Math.abs(i) <= npar) {
-					if (i >= 1) {
+				} else if (i > 0) {
+					if (i <= npar)
 						value = UDFVariadicParamsAtRunTime.get(i - 1);
-					} else if (i <= -1) {
-						value = UDFVariadicParamsAtRunTime.get(npar + i);
-					}
+				} else if (i >= -npar) {
+					value = UDFVariadicParamsAtRunTime.get(npar + i);
 				}
 			}
 		}
@@ -6986,15 +6985,19 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * Creates parser keywords list
 	 */
 	private void initParserKeyWords() {
-		initParserKeyWords(mXparser.getBuiltinTokensConfig());
+		initParserKeyWords(mXparser.getBuiltinTokensConfig(), false);
 	}
 
-	private void initParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens) {
+	private KeyWord initParserKeyWords(mXparser.BuiltinTokensConfig builtinTokens, boolean forTokenization) {
 		keyWordsList = new ArrayList<>();
 		ExpressionUtils.addParserKeyWords(parserKeyWordsOnly, UDFExpression, unicodeKeyWordsEnabled, keyWordsList);
+		// The cached vocabulary places the localized number help entry immediately before the blank.
+		// The decimal scanner uses its token metadata, but the name must not participate in keyword matching.
+		KeyWord numberKeyword = forTokenization ? keyWordsList.remove(keyWordsList.size() - 2) : null;
 		modifyParserKeyWords(builtinTokens);
 		validateParserKeyWords(builtinTokens);
 		addUserDefinedKeyWords();
+		return numberKeyword;
 	}
 
 	private static volatile ArgumentLiteralKeywords argumentLiteralKeywords;
@@ -7968,11 +7971,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 		/*
 		 * Add parser and argument keywords
 		 */
-		initParserKeyWords(builtinTokens);
+		KeyWord numberKeyword = initParserKeyWords(builtinTokens, true);
 		sortTokenizationKeyWords(builtinTokens);
 		/*
 		 * Evaluate position after sorting for the following keywords types
-		 *    number
 		 *    plus operator
 		 *    minus operator
 		 *
@@ -7984,11 +7986,9 @@ public class Expression extends PrimitiveElement implements Serializable {
 		 * 1-2 : two numbers and one operator, but -2 is also a valid number
 		 * (-2)+3 : two number and one operator
 		 */
-		int numberKwId = ConstantValue.NaN;
 		int plusKwId = ConstantValue.NaN;
 		int minusKwId = ConstantValue.NaN;
 		for (int kwId = 0; kwId < keyWordsList.size(); kwId++) {
-			if ( keyWordsList.get(kwId).wordTypeId == ParserSymbol.NUMBER_TYPE_ID) numberKwId = kwId;
 			if ( keyWordsList.get(kwId).wordTypeId == Operator.TYPE_ID) {
 				if (keyWordsList.get(kwId).wordId == Operator.PLUS_ID) plusKwId = kwId;
 				if (keyWordsList.get(kwId).wordId == Operator.MINUS_ID) minusKwId = kwId;
@@ -8095,7 +8095,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 				 * Add found number to the tokens list
 				 */
 				tokenStr = newExpressionString.substring(pos, numEnd+1);
-				addToken(tokenStr, keyWordsList.get(numberKwId));
+				addToken(tokenStr, numberKeyword);
 				/*
 				 * change current position (just after the number ends)
 				 */
@@ -8777,7 +8777,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	}
 
 	List<KeyWord> getKeyWords(String query, mXparser.BuiltinTokensConfig builtinTokens) {
-		initParserKeyWords(builtinTokens);
+		initParserKeyWords(builtinTokens, false);
 		return ExpressionUtils.getKeyWords(query, keyWordsList);
 	}
 	/*

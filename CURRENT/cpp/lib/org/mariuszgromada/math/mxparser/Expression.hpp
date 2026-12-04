@@ -3009,7 +3009,7 @@ namespace org::mariuszgromada::math::mxparser {
 		void bolCalc(int pos);
 		void bitwiseCalc(int pos);
 		void initParserKeyWords();
-		void initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
+		KeyWordPtr initParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens, bool forTokenization);
 		ListPtr<KeyWordPtr> getKeyWords(const StringPtr &query, const BuiltinTokensConfigPtr &builtinTokens);
 		void modifyParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
 		void validateParserKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
