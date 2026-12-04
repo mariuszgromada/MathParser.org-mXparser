@@ -2056,7 +2056,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if (!isFullyCompiled) registerCompiledElement(CompiledElement.ToCall.POWER, pos);
 			double a = getTokenValue(pos-1);
 			double b = getTokenValue(pos+1);
-			opSetDecreaseRemove(pos, MathFunctions.power(a, b), true);
+			opSetDecreaseRemove(pos, MathFunctions.powerWithCancel(a, b, activeCancelId), true);
 		}
 		/// <summary>Modulo handling.</summary>
 		/// <param name="pos">the token position</param>

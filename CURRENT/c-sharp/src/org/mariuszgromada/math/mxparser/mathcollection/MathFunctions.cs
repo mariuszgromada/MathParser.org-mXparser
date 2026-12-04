@@ -2145,24 +2145,30 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			return aBits[0] == bBits[0] && aBits[1] == bBits[1]
 				&& aBits[2] == bBits[2] && aBits[3] == bBits[3];
 		}
-		private static double powIntSequential(double a, decimal da, int n) {
+		private static double powIntSequential(double a, decimal da, int n, int cancelId) {
 			if (a == 1 || a == -1) return (n & 1) == 0 ? 1 : a;
-			double r = a * a * a * a;
-			bool decimalStillInRange = !isNotInDecimalRange(r);
-			decimal dr = decimalStillInRange ? da * da * da * da : Decimal.Zero;
 			int nabs = Math.Abs(n);
 			const int blockSize = 256;
 			int i = 4;
+			// Only the potentially long path can execute more than the short tail.
+			EvaluationContext work = nabs - i >= 2 * blockSize ? EvaluationContext.numericalWork() : null;
+			double r = a * a * a * a;
+			bool decimalStillInRange = !isNotInDecimalRange(r);
+			decimal dr = decimalStillInRange ? da * da * da * da : Decimal.Zero;
 			while (i < nabs) {
 				bool checkForRepeat = nabs - i >= 2 * blockSize;
 				int end = checkForRepeat ? i + blockSize : nabs;
+				if (work != null && (mXparser.isCalculationCancelled(cancelId)
+						|| !work.tryConsumeNumericalWork(end - i))) return Double.NaN;
 				double previousR = r;
 				decimal previousDr = dr;
 				bool previousInRange = decimalStillInRange;
 				for (; i < end; i++) {
 					r = r * a;
-					if (isNotInDecimalRange(r)) decimalStillInRange = false;
-					if (decimalStillInRange) dr = dr * da;
+					if (decimalStillInRange) {
+						if (isNotInDecimalRange(r)) decimalStillInRange = false;
+						else dr = dr * da;
+					}
 				}
 				// An identical block state repeats exactly, including zero signs and decimal scale.
 				// Skip whole blocks and run the remaining steps in the original order.
@@ -2185,7 +2191,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <param name="a">The base</param>
 		/// <param name="n">The integer exponent</param>
 		/// <returns>Return a to the power of n, if canonical rounding is enable, the it operates on big numbers</returns>
-		private static double powInt(double a, int n) {
+		private static double powInt(double a, int n, int cancelId) {
 			if (Double.IsNaN(a)) return Double.NaN;
 			if (Double.IsInfinity(a)) return Math.Pow(a, n);
 			if (a == 0) return Math.Pow(a, n);
@@ -2195,7 +2201,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (canonical && n >= 2 && n <= 4) {
 				// These bounds keep all intermediate integers at or below 2^48.
 				double limit = n == 2 ? 16777216.0 : n == 3 ? 65536.0 : 4096.0;
-				if (a >= -limit && a <= limit && isSmallCanonicalInteger(a)) {
+				if (a >= -limit && a <= limit && a == Math.Round(a)) {
 					double square = a * a;
 					if (n == 2) return square;
 					if (n == 3) return square * a;
@@ -2254,7 +2260,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 					dr = Decimal.One / (da * da * da * da);
 					return shorterResult(dr, r);
 				}
-				return powIntSequential(a, da, n);
+				return powIntSequential(a, da, n, cancelId);
 			} else {
 				return r;
 			}
@@ -2265,6 +2271,10 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <returns>if a,b &lt;&gt; Double.NaN returns Math.pow(a, b),
 		///             otherwise returns Double.NaN.</returns>
 		public static double power(double a, double b) {
+			return powerWithCancel(a, b, 0);
+		}
+
+		internal static double powerWithCancel(double a, double b, int cancelId) {
 			if (Double.IsNaN(a) || Double.IsNaN(b))
 				return Double.NaN;
 			if (Double.IsInfinity(a)) return Math.Pow(a, b);
@@ -2272,8 +2282,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			double babs = Math.Abs(b);
 			double bint = Math.Round(babs);
 			if ( MathFunctions.abs(babs - bint) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON && babs < int.MaxValue && -babs > int.MinValue) {
-				if (b >= 0) return powInt(a, (int)bint);
-				else return powInt(a, -(int)bint);
+				if (b >= 0) return powInt(a, (int)bint, cancelId);
+				else return powInt(a, -(int)bint, cancelId);
 			} else if (a >= 0)
 				return Math.Pow(a, b);
 			else if (abs(b) >= 1)

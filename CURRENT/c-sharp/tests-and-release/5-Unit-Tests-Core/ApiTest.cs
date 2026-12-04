@@ -18314,5 +18314,39 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
+    [TestMethod]
+    public void testApi0655() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Long canonical powers observe the evaluation work limit and cancellation";
+        TestCommonTools.consolePrintTestApiStart(655, testDescr);
+
+        int previousWork = mXparser.getMaxAllowedEvaluationWork();
+        bool testResult;
+        try {
+            mXparser.enableCanonicalRounding();
+            Expression prepared = new Expression("1.01^600");
+            double expected = prepared.calculate();
+            String exhausted = StringModel.getStringResources().EVALUATION_WORK_LIMIT_EXCEEDED;
+
+            mXparser.setMaxAllowedEvaluationWork(256);
+            Expression fresh = new Expression("1.01^600");
+            testResult = !Double.IsNaN(expected)
+                    && Double.IsNaN(fresh.calculate()) && fresh.getErrorMessage().Contains(exhausted)
+                    && Double.IsNaN(prepared.calculate()) && prepared.getErrorMessage().Contains(exhausted)
+                    && Double.IsNaN(MathFunctions.power(1.01, 600));
+
+            mXparser.setMaxAllowedEvaluationWork(previousWork);
+            testResult = testResult && prepared.calculate() == expected;
+            mXparser.cancelCurrentCalculation();
+            testResult = testResult && Double.IsNaN(MathFunctions.power(1.01, 600));
+        } finally {
+            mXparser.resetCancelCurrentCalculationFlag();
+            mXparser.setMaxAllowedEvaluationWork(previousWork);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
 }
 }
