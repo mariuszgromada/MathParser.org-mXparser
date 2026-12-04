@@ -216,11 +216,49 @@
  * - online store: https://payhip.com/infima
  */
 
+import assert from 'node:assert/strict';
 import {runPublicBehavior} from './behavior.mjs';
 const {initMxParser} = await import(process.env.MXPARSER_MODULE ?? '@mathparser.org/mxparser');
 let native;
 const mx = await initMxParser({print() {}, printErr() {}, onRuntimeInitialized() { native = this; }});
 const baseline = native.count_emval_handles?.();
+const numbers = [12, 18];
+assert.equal(mx.NumberTheory.gcd(numbers), 6);
+Object.defineProperty(numbers, Symbol.iterator, {value: function* () { yield 14; yield 21; }});
+assert.equal(mx.NumberTheory.gcd(numbers), 7);
+
+const sparse = [12, , 18];
+const arrayFrom = Array.from;
+let copies = 0;
+Array.from = function (value, ...args) {
+    if (value === sparse) copies++;
+    return Reflect.apply(arrayFrom, this, [value, ...args]);
+};
+try {
+    assert.throws(() => mx.NumberTheory.gcd(sparse), TypeError);
+} finally {
+    Array.from = arrayFrom;
+}
+assert.equal(copies, 0);
+
+const serialization = mx.SerializationUtils;
+const origin = new mx.Expression('2+2');
+let archive;
+serialization.enableBinarySerializationIamAwareOfSecurityRisks();
+try {
+    archive = serialization.serializeToBytes(origin);
+} finally {
+    serialization.disableBinarySerialization();
+    origin.delete();
+}
+let reads = 0;
+const length = archive.length;
+Object.defineProperty(archive, 'length', {get() { reads++; return length; }});
+// This native bridge uses zero for both an Expression root and the byte format.
+assert.equal(native.deserialize_root(0, 0, archive), null);
+assert.equal(reads, 0);
+assert.equal(serialization.checkLastOperationWasSuccessful(), false);
+
 const report = runPublicBehavior(mx, {onScenario(name, status) { console.log('BEHAVIOR_SCENARIO', name, status); }});
 if (baseline !== undefined && native.count_emval_handles() !== baseline) throw new Error('SDK handle leak in public behavior suite');
 console.log(JSON.stringify({status: 'PASS', ...report, sdkVal: baseline === undefined ? null : {baseline, final: native.count_emval_handles()}}));

@@ -265,9 +265,10 @@ namespace mx_binding {
     template<class T>
     val deserializeRoot(val data, int format) {
         std::shared_ptr<T> root;
-        if (format == 2)root = SerializationUtils::deserializeFromFile<T>(readPath(data));
+        const bool serializationEnabled = SerializationUtils::isBinarySerializationEnabled();
+        if (format == 2)root = SerializationUtils::deserializeFromFile<T>(serializationEnabled ? readPath(data) : nullptr);
         else {
-            const auto bytes = readBytes(data);
+            const auto bytes = serializationEnabled ? readBytes(data) : nullptr;
             if (format == 1) {
                 const StdStringPtr binary = bytes ? new_StdString(std::string(bytes->begin(), bytes->end())) : nullptr;
                 root = SerializationUtils::deserializeFromString<T>(binary);

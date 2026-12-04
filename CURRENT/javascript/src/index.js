@@ -1644,8 +1644,13 @@ export async function initMxParser(options = {}) {
                     return managedDescriptorMatches(catalog.lists[value.kind].element, type.element);
                 if (value instanceof NativeListHandle) return managedDescriptorMatches(value[elementDescriptor], type.element);
                 if (value instanceof NativeFixedArrayHandle) return managedDescriptorMatches(value[elementDescriptor], type.element);
-                if (Array.isArray(value) || ArrayBuffer.isView(value)) return Array.from(value).every(v => managedValueMatches(v, type.element));
-                return false;
+                const isArray = Array.isArray(value);
+                if (isArray && value[Symbol.iterator] === Array.prototype.values) {
+                    for (let index = 0; index < value.length; index++)
+                        if (!managedValueMatches(value[index], type.element)) return false;
+                    return true;
+                }
+                return (isArray || ArrayBuffer.isView(value)) && Array.from(value).every(v => managedValueMatches(v, type.element));
             }
             case 'handle': {
                 if (type.name === 'ReaderStream' && typeof value === 'string') return true; // Existing native text/reader naturalization.
