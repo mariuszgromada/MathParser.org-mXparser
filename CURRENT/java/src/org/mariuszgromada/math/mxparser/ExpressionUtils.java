@@ -262,17 +262,21 @@ final class ExpressionUtils {
         int argumentsNumber = argumentsList.size();
         for (int argumentIndex = 0; argumentIndex<argumentsNumber; argumentIndex++) {
             Argument arg = argumentsList.get(argumentIndex);
+            String name = arg.getArgumentName();
+            if (name == null || name.isEmpty()) continue;
             if (arg.getArgumentType() != Argument.RECURSIVE_ARGUMENT)
-                addKeyWord(arg.getArgumentName(),arg.getDescription(), argumentIndex, arg.getArgumentName(), StringInvariant.EMPTY, Argument.TYPE_ID, keyWordsList);
+                addKeyWord(name, arg.getDescription(), argumentIndex, name, StringInvariant.EMPTY, Argument.TYPE_ID, keyWordsList);
             else
-                addKeyWord(arg.getArgumentName(),arg.getDescription(), argumentIndex, arg.getArgumentName() + "(n)", StringInvariant.EMPTY, RecursiveArgument.TYPE_ID_RECURSIVE, keyWordsList);
+                addKeyWord(name, arg.getDescription(), argumentIndex, name + "(n)", StringInvariant.EMPTY, RecursiveArgument.TYPE_ID_RECURSIVE, keyWordsList);
         }
     }
     static void addFunctionsKeyWords(List<Function> functionsList, List<KeyWord> keyWordsList) {
         int functionsNumber = functionsList.size();
         for (int functionIndex = 0; functionIndex<functionsNumber; functionIndex++) {
             Function fun = functionsList.get(functionIndex);
-            StringBuilder syntax = new StringBuilder(fun.getFunctionName());
+            String name = fun.getFunctionName();
+            if (name == null || name.isEmpty()) continue;
+            StringBuilder syntax = new StringBuilder(name);
             syntax.append("(");
             int paramsNum = fun.getParametersNumber();
             for (int i = 0; i < paramsNum; i++) {
@@ -281,14 +285,16 @@ final class ExpressionUtils {
                     syntax.append(",");
             }
             syntax.append(")");
-            addKeyWord(fun.getFunctionName(), fun.getDescription(), functionIndex, syntax.toString(), StringInvariant.EMPTY, Function.TYPE_ID, keyWordsList);
+            addKeyWord(name, fun.getDescription(), functionIndex, syntax.toString(), StringInvariant.EMPTY, Function.TYPE_ID, keyWordsList);
         }
     }
     static void addConstantsKeyWords(List<Constant> constantsList, List<KeyWord> keyWordsList) {
         int constantsNumber = constantsList.size();
         for (int constantIndex = 0; constantIndex < constantsNumber; constantIndex++) {
             Constant c = constantsList.get(constantIndex);
-            addKeyWord(c.getConstantName(), c.getDescription(), constantIndex, c.getConstantName(), StringInvariant.EMPTY, Constant.TYPE_ID, keyWordsList);
+            String name = c.getConstantName();
+            if (name == null || name.isEmpty()) continue;
+            addKeyWord(name, c.getDescription(), constantIndex, name, StringInvariant.EMPTY, Constant.TYPE_ID, keyWordsList);
         }
     }
 

@@ -15055,3 +15055,22 @@ TEST_CASE("testApi0653", "[API]") {
     CHECK(testResult);
 }
 #endif
+
+TEST_CASE("testApi0654", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Expression keywords exclude unnamed definitions without shifting valid definitions";
+    TestCommonTools::consolePrintTestApiStart(654, testDescr);
+
+    ExpressionPtr expression = new_Expression(UTF("freeValue+baseValue+doubleIt(4)"),
+            new_Argument(UTF(""), 0.0), new_Argument(UTF("freeValue"), 2.0),
+            new_Constant(UTF(""), 0.0), new_Constant(UTF("baseValue"), 3.0),
+            new_Function(UTF(""), UTF("t"), UTF("t")), new_Function(UTF("doubleIt"), UTF("2*t"), UTF("t")));
+    const ListPtr<KeyWordPtr> keywords = expression->getKeyWords();
+    bool testResult = true;
+    for (const KeyWordPtr& keyword : *keywords)
+        testResult &= !keyword->wordString->empty();
+    testResult = testResult && expression->checkSyntax() && expression->calculate() == 13;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}

@@ -18295,5 +18295,24 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
+    [TestMethod]
+    public void testApi0654() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Expression keywords exclude unnamed definitions without shifting valid definitions";
+        TestCommonTools.consolePrintTestApiStart(654, testDescr);
+
+        Expression expression = new Expression("freeValue+baseValue+doubleIt(4)",
+                new Argument("", 0), new Argument("freeValue", 2),
+                new Constant("", 0), new Constant("baseValue", 3),
+                new Function("", "t", "t"), new Function("doubleIt", "2*t", "t"));
+        bool testResult = true;
+        foreach (KeyWord keyword in expression.getKeyWords())
+            testResult &= keyword.wordString.Length != 0;
+        testResult = testResult && expression.checkSyntax() && expression.calculate() == 13;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
 }
 }

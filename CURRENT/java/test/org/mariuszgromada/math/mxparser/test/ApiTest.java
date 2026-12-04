@@ -18186,4 +18186,23 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }
+
+    @Test
+    public void testApi0654() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Expression keywords exclude unnamed definitions without shifting valid definitions";
+        TestCommonTools.consolePrintTestApiStart(654, testDescr);
+
+        Expression expression = new Expression("freeValue+baseValue+doubleIt(4)",
+                new Argument("", 0), new Argument("freeValue", 2),
+                new Constant("", 0), new Constant("baseValue", 3),
+                new Function("", "t", "t"), new Function("doubleIt", "2*t", "t"));
+        boolean testResult = true;
+        for (KeyWord keyword : expression.getKeyWords())
+            testResult &= !keyword.wordString.isEmpty();
+        testResult = testResult && expression.checkSyntax() && expression.calculate() == 13;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
 }

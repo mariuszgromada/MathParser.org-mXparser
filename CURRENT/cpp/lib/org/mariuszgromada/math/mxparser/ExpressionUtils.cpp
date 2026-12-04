@@ -276,12 +276,14 @@ namespace org::mariuszgromada::math::mxparser {
 		int argumentsNumber = argumentsList->size();
 		for (int argumentIndex = 0; argumentIndex < argumentsNumber; argumentIndex++) {
 			const ArgumentPtr& arg = argumentsList->get(argumentIndex);
+			const StringPtr name = arg->getArgumentName();
+			if (name == nullptr || name->empty()) continue;
 			if (arg->getArgumentType() != Argument::RECURSIVE_ARGUMENT)
-				addKeyWord(arg->getArgumentName(), arg->getDescription(), argumentIndex, arg->getArgumentName(),
+				addKeyWord(name, arg->getDescription(), argumentIndex, name,
 				           StringInvariant::EMPTY, Argument::TYPE_ID, keyWordsList);
 			else
-				addKeyWord(arg->getArgumentName(), arg->getDescription(), argumentIndex,
-				           arg->getArgumentName() + UTF("(n)"), StringInvariant::EMPTY,
+				addKeyWord(name, arg->getDescription(), argumentIndex,
+				           name + UTF("(n)"), StringInvariant::EMPTY,
 				           RecursiveArgument::TYPE_ID_RECURSIVE, keyWordsList);
 		}
 	}
@@ -291,7 +293,9 @@ namespace org::mariuszgromada::math::mxparser {
 		int functionsNumber = functionsList->size();
 		for (int functionIndex = 0; functionIndex < functionsNumber; functionIndex++) {
 			const FunctionPtr& fun = functionsList->get(functionIndex);
-			StringBuilderPtr syntax = new_StringBuilder(fun->getFunctionName());
+			const StringPtr name = fun->getFunctionName();
+			if (name == nullptr || name->empty()) continue;
+			StringBuilderPtr syntax = new_StringBuilder(name);
 			syntax->append(UTF("("));
 			int paramsNum = fun->getParametersNumber();
 			for (int i = 0; i < paramsNum; i++) {
@@ -300,7 +304,7 @@ namespace org::mariuszgromada::math::mxparser {
 					syntax->append(UTF(","));
 			}
 			syntax->append(UTF(")"));
-			addKeyWord(fun->getFunctionName(), fun->getDescription(), functionIndex, syntax->toString(),
+			addKeyWord(name, fun->getDescription(), functionIndex, syntax->toString(),
 			           StringInvariant::EMPTY, Function::TYPE_ID, keyWordsList);
 		}
 	}
@@ -310,7 +314,9 @@ namespace org::mariuszgromada::math::mxparser {
 		int constantsNumber = constantsList->size();
 		for (int constantIndex = 0; constantIndex < constantsNumber; constantIndex++) {
 			const ConstantPtr& c = constantsList->getRef(constantIndex);
-			addKeyWord(c->getConstantName(), c->getDescription(), constantIndex, c->getConstantName(),
+			const StringPtr name = c->getConstantName();
+			if (name == nullptr || name->empty()) continue;
+			addKeyWord(name, c->getDescription(), constantIndex, name,
 			           StringInvariant::EMPTY, Constant::TYPE_ID, keyWordsList);
 		}
 	}
