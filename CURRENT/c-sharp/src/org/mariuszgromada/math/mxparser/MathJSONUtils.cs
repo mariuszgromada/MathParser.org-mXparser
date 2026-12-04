@@ -308,15 +308,58 @@ internal sealed class MathJSONUtils {
 
         internal enum Kind { NUMBER, STRING, ARRAY, OBJECT, BOOLEAN, NULL }
 
+        internal sealed class JsonPath {
+            internal static readonly JsonPath ROOT = new JsonPath(null, null, 0, 0);
+
+            internal readonly JsonPath parent;
+            internal readonly String key;
+            internal readonly int arrayIndex;
+            internal readonly int length;
+
+            internal JsonPath(JsonPath parent, String key, int arrayIndex, int length) {
+                this.parent = parent;
+                this.key = key;
+                this.arrayIndex = arrayIndex;
+                this.length = length;
+            }
+
+            internal String render() {
+                if (length == 0) return EMPTY;
+                char[] pointer = new char[length];
+                int position = length;
+                for (JsonPath path = this; path.parent != null; path = path.parent) {
+                    if (path.key == null) {
+                        int value = path.arrayIndex;
+                        do {
+                            pointer[--position] = (char) ('0' + value % 10);
+                            value /= 10;
+                        } while (value != 0);
+                    } else {
+                        for (int i = path.key.Length - 1; i >= 0; i--) {
+                            char c = path.key[i];
+                            if (c == '~' || c == '/') {
+                                pointer[--position] = c == '~' ? '0' : '1';
+                                pointer[--position] = '~';
+                            } else {
+                                pointer[--position] = c;
+                            }
+                        }
+                    }
+                    pointer[--position] = '/';
+                }
+                return new String(pointer);
+            }
+        }
+
         internal sealed class Value {
             internal readonly Kind kind;
-            internal readonly String path;
+            internal readonly JsonPath path;
             internal readonly int offset;
             internal String text;
             internal List<Value> array;
             internal OrderedDictionary members;
 
-            internal Value(Kind kind, String path, int offset) {
+            internal Value(Kind kind, JsonPath path, int offset) {
                 this.kind = kind;
                 this.path = path;
                 this.offset = offset;
@@ -325,7 +368,7 @@ internal sealed class MathJSONUtils {
 
         internal static ConversionFailure error(String code, Value value, String message) {
             return value == null ? new ConversionFailure(code, EMPTY, NO_OFFSET, message)
-                    : new ConversionFailure(code, value.path, value.offset, message);
+                    : new ConversionFailure(code, value.path.render(), value.offset, message);
         }
 
         internal static String errorJson(Diagnostic error) {
@@ -371,7 +414,7 @@ internal sealed class MathJSONUtils {
             internal Value read() {
                 checkTransport(source, budget);
                 if (source.Length != 0 && source[0] == '\uFEFF') index++;
-                Value root = value(EMPTY);
+                Value root = value(JsonPath.ROOT);
                 Stack<Value> stack = new Stack<Value>();
                 if (container(root)) stack.Push(root);
                 while (stack.Count != 0) {
@@ -390,42 +433,50 @@ internal sealed class MathJSONUtils {
                         require(',', current.path);
                         skipSpace();
                     }
-                    String key = array ? size.ToString(CultureInfo.InvariantCulture) : readString(current.path);
-                    int remaining = MAX_PATH - current.path.Length - 1;
-                    if (key.Length > remaining) throw pathLimit(current.path);
-                    remaining -= key.Length;
-                    for (int i = 0; i < key.Length; i++) {
-                        char c = key[i];
-                        if ((c == '~' || c == '/') && --remaining < 0) throw pathLimit(current.path);
+                    String key = array ? null : readString(current.path);
+                    int remaining = MAX_PATH - current.path.length - 1;
+                    int keyLength = 1;
+                    if (array) {
+                        for (int digits = size; digits >= 10; digits /= 10) keyLength++;
+                    } else {
+                        keyLength = key.Length;
                     }
-                    String path = current.path + "/" + key.Replace("~", "~0").Replace("/", "~1");
+                    if (keyLength > remaining) throw pathLimit(current.path);
+                    remaining -= keyLength;
+                    if (!array) {
+                        for (int i = 0; i < keyLength; i++) {
+                            char c = key[i];
+                            if ((c == '~' || c == '/') && --remaining < 0) throw pathLimit(current.path);
+                        }
+                    }
+                    JsonPath path = new JsonPath(current.path, key, size, MAX_PATH - remaining);
                     if (!array) {
                         if (current.members.Contains(key)) throw syntax(path);
                         skipSpace();
                         require(':', path);
                     }
                     if (stack.Count >= MAX_DEPTH)
-                        throw new ConversionFailure(RESOURCE_LIMIT, path, index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_DEPTH));
+                        throw new ConversionFailure(RESOURCE_LIMIT, path.render(), index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_DEPTH));
                     Value child = value(path);
                     if (array) current.array.Add(child);
                     else current.members.Add(key, child);
                     if (container(child)) stack.Push(child);
                 }
                 skipSpace();
-                if (index != source.Length) throw syntax(EMPTY);
+                if (index != source.Length) throw syntax(JsonPath.ROOT);
                 return root;
             }
 
-            private ConversionFailure pathLimit(String parent) {
-                return new ConversionFailure(RESOURCE_LIMIT, parent, index,
+            private ConversionFailure pathLimit(JsonPath parent) {
+                return new ConversionFailure(RESOURCE_LIMIT, parent.render(), index,
                         formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_PATH));
             }
 
-            private Value value(String path) {
+            private Value value(JsonPath path) {
                 skipSpace();
                 if (index == source.Length) throw syntax(path);
                 if (++values > MAX_VALUES)
-                    throw new ConversionFailure(RESOURCE_LIMIT, path, index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_VALUES));
+                    throw new ConversionFailure(RESOURCE_LIMIT, path.render(), index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_VALUES));
                 int start = index;
                 char c = source[index];
                 Value result;
@@ -459,12 +510,12 @@ internal sealed class MathJSONUtils {
                 } else {
                     throw syntax(path);
                 }
-                budget.allocate(112L + path.Length * 2L
+                budget.allocate(112L + path.length * 2L
                         + (result.text == null ? 0 : result.text.Length * 2L), result);
                 return result;
             }
 
-            private String readString(String path) {
+            private String readString(JsonPath path) {
                 require('"', path);
                 StringBuilder result = new StringBuilder();
                 while (index < source.Length) {
@@ -512,7 +563,7 @@ internal sealed class MathJSONUtils {
                 throw syntax(path);
             }
 
-            private void digits(String path) {
+            private void digits(JsonPath path) {
                 int start = index;
                 while (index < source.Length && digit(source[index])) index++;
                 if (start == index) throw syntax(path);
@@ -532,12 +583,12 @@ internal sealed class MathJSONUtils {
                 return true;
             }
 
-            private void require(char c, String path) {
+            private void require(char c, JsonPath path) {
                 if (!take(c)) throw syntax(path);
             }
 
-            private ConversionFailure syntax(String path) {
-                return new ConversionFailure("INVALID_JSON", path, index, STRING_RESOURCES.MATHJSON_INVALID_JSON);
+            private ConversionFailure syntax(JsonPath path) {
+                return new ConversionFailure("INVALID_JSON", path.render(), index, STRING_RESOURCES.MATHJSON_INVALID_JSON);
             }
         }
 
@@ -896,7 +947,7 @@ internal sealed class MathJSONUtils {
         }
 
         internal static void warning(List<MathJSON.Diagnostic> diagnostics, Codec.Value at, String code, String message) {
-            diagnostics.Add(new MathJSON.Diagnostic(code, at == null ? EMPTY : at.path,
+            diagnostics.Add(new MathJSON.Diagnostic(code, at == null ? EMPTY : at.path.render(),
                     at == null ? NO_OFFSET : at.offset, message));
         }
 
@@ -1630,6 +1681,10 @@ internal sealed class MathJSONUtils {
             if (depth >= Codec.MAX_DEPTH)
                 throw error(RESOURCE_LIMIT, null, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, Codec.MAX_DEPTH));
             if (slots.Count == 0) throw invalid(STRING_RESOURCES.MATHJSON_INVALID_MXPARSER_SOURCE);
+            if (slots.Count >= 256) {
+                Node chain = reduceSingleOperatorChain(slots, budget);
+                if (chain != null) return chain;
+            }
             // A calculus frame preempts the ordinary reduction scan.
             for (;;) {
                 int first = -1;
@@ -1750,6 +1805,30 @@ internal sealed class MathJSONUtils {
             }
             if (!ready(slots, 0)) throw invalid(STRING_RESOURCES.MATHJSON_INVALID_MXPARSER_SOURCE);
             return slots[0].value;
+        }
+
+        private static Node reduceSingleOperatorChain(List<Slot> slots, Codec.Budget budget) {
+            int begin = 0;
+            int end = slots.Count;
+            while (end - begin >= 3 && slots[begin].open()
+                    && slots[begin].close == slots[end - 1]) {
+                begin++;
+                end--;
+            }
+            int size = end - begin;
+            if (size < 3 || (size & 1) == 0) return null;
+            Operation operation = slots[begin + 1].operation;
+            if (operation == null || !operation.chain()) return null;
+            int level = slots[begin].level;
+            for (int i = begin; i < end; i++) {
+                Slot slot = slots[i];
+                if (slot.level != level || (((i - begin) & 1) == 0 ? !ready(slots, i) : slot.operation != operation))
+                    return null;
+            }
+            budget.work(slots.Count + (long)size, null);
+            List<Node> children = new List<Node>((size + 1) / 2);
+            for (int i = begin; i < end; i += 2) children.Add(slots[i].value);
+            return call(operation.head, null, children);
         }
 
         private static int rank(List<Slot> slots, int i) {

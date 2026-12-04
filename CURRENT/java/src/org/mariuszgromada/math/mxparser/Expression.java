@@ -5247,6 +5247,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
 				StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 	}
+	private int registerTokenizationStopped(String recursionInfoLevel) {
+		StringResources resources = StringModel.STRING_RESOURCES;
+		String reason = mXparser.isCalculationCancelled(activeCancelId)
+				? resources.CANCEL_REQUEST_FINISHING : resources.EVALUATION_WORK_LIMIT_EXCEEDED;
+		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, reason);
+		registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+		return SYNTAX_CHECK_ERROR;
+	}
 	private void registerFinalSyntax(String recursionInfoLevel, boolean syntax) {
 		if (syntax == NO_SYNTAX_ERRORS) {
 			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.NO_ERRORS_DETECTED);
@@ -5778,16 +5786,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 				return SYNTAX_CHECK_DEPTH_ERROR;
 			}
 			try {
+				int sourceLength = expressionStringCleaned.length();
+				if (sourceLength >= 256 && !reserveTokenizationWork(sourceLength)) return registerTokenizationStopped(recursionInfoLevel);
 				validation.check(expressionStringCleaned);
 				if (isFullyCompiled) markAsNotFullyCompiled();
-				if (!tokenizeExpressionString(builtinTokens)) {
-					StringResources resources = StringModel.STRING_RESOURCES;
-					String reason = mXparser.isCalculationCancelled(activeCancelId)
-							? resources.CANCEL_REQUEST_FINISHING : resources.EVALUATION_WORK_LIMIT_EXCEEDED;
-					errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, reason);
-					registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
-					return SYNTAX_CHECK_ERROR;
-				}
+				if (!tokenizeExpressionString(builtinTokens, true)) return registerTokenizationStopped(recursionInfoLevel);
 
 				syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
 				syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
@@ -7963,10 +7966,15 @@ public class Expression extends PrimitiveElement implements Serializable {
 		slot.publish(new TokenizationKeywordOrder(lengths, swapWith));
 	}
 
+	private boolean reserveTokenizationWork(int length) {
+		return !mXparser.isCalculationCancelled(activeCancelId)
+				&& EvaluationContext.numericalWork().tryConsumeNumericalWork(length);
+	}
+
 	/**
 	 * Tokenizing expression string
 	 */
-	private boolean tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
+	private boolean tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens, boolean prepared) {
         impliedMultiplicationError = false;
 		/*
 		 * Add parser and argument keywords
@@ -8001,14 +8009,14 @@ public class Expression extends PrimitiveElement implements Serializable {
 		/*
 		 * Clearing expression string from spaces
 		 */
-		if (syntaxStatus == SYNTAX_ERROR || syntaxStatus == SYNTAX_STATUS_UNKNOWN) cleanExpressionString();
+		if (!prepared && (syntaxStatus == SYNTAX_ERROR || syntaxStatus == SYNTAX_STATUS_UNKNOWN)) cleanExpressionString();
 		String newExpressionString = expressionStringCleaned;
 		/*
 		 * words list and tokens list
 		 */
 		if (newExpressionString.isEmpty()) return true;
-		if (newExpressionString.length() >= 256 && (mXparser.isCalculationCancelled(activeCancelId)
-				|| !EvaluationContext.numericalWork().tryConsumeNumericalWork(newExpressionString.length()))) return false;
+		if (!prepared && newExpressionString.length() >= 256
+				&& !reserveTokenizationWork(newExpressionString.length())) return false;
 		TokenizationKeywordIndex keywordIndex = newExpressionString.length() >= 32 ? indexKeywords() : null;
 		int lastPos = 0; /* position of the keyword previously added*/
 		int pos = 0; /* current position */
@@ -8339,7 +8347,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 */
 	public List<Token> getCopyOfInitialTokens() {
 		if (expressionString == null) return new ArrayList<>();
-		if (!tokenizeExpressionString(mXparser.getBuiltinTokensConfig())) return new ArrayList<>();
+		if (!tokenizeExpressionString(mXparser.getBuiltinTokensConfig(), false)) return new ArrayList<>();
 		return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
 	}
 	/**

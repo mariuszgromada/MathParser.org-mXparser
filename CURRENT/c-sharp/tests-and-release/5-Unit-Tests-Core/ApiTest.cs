@@ -18402,5 +18402,61 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
+    [TestMethod]
+    public void testApi0660() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "MathJSON escapes object keys in nested diagnostic paths";
+        TestCommonTools.consolePrintTestApiStart(660, testDescr);
+
+        MathJSON.Result<Expression> rejected = MathJSON.importExpression("{\"part/~\":[2,]}");
+        MathJSON.Diagnostic error = rejected.getError();
+        bool testResult = mathJsonError(rejected, "INVALID_JSON")
+                && "/part~1~0/1".Equals(error.getPath()) && error.getOffset() == 13;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0661() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "A long flat MathJSON sum round-trips";
+        TestCommonTools.consolePrintTestApiStart(661, testDescr);
+
+        StringBuilder text = new StringBuilder("1");
+        for (int i = 1; i < 2800; i++) text.Append("+1");
+        MathJSON.Result<String> exported = MathJSON.exportExpressionWithDiagnostics(new Expression(text.ToString()));
+        MathJSON.Result<Expression> imported = exported.isSuccess() ? MathJSON.importExpression(exported.getValue()) : null;
+        bool testResult = imported != null && imported.isSuccess()
+                && exported.getValue().Equals(MathJSON.exportExpressionWithDiagnostics(imported.getValue()).getValue());
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0662() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Long expressions use the work limit before grammar checking";
+        TestCommonTools.consolePrintTestApiStart(662, testDescr);
+
+        StringBuilder text = new StringBuilder("1");
+        for (int i = 0; i < 160; i++) text.Append("+1");
+        int previousWork = mXparser.getMaxAllowedEvaluationWork();
+        bool testResult;
+        try {
+            mXparser.setMaxAllowedEvaluationWork(256);
+            Expression incomplete = new Expression(text + "+(");
+            testResult = !incomplete.checkSyntax() && incomplete.getErrorMessage().Contains(
+                    StringModel.getStringResources().EVALUATION_WORK_LIMIT_EXCEEDED);
+        } finally {
+            mXparser.setMaxAllowedEvaluationWork(previousWork);
+        }
+        testResult = testResult && new Expression(text.ToString()).calculate() == 161;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
 }
 }

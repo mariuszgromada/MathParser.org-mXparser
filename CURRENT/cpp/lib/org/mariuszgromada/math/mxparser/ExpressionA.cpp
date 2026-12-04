@@ -2132,6 +2132,15 @@ namespace org::mariuszgromada::math::mxparser {
 			StringModel::getStringResources()->LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant::SPACE + StringModel::getStringResources()->RECURSION_CALLS_COUNTER_EXCEEDED);
 	}
 
+	int Expression::registerTokenizationStopped(const StringPtr &recursionInfoLevel) {
+		StringResourcesPtr resources = StringModel::getStringResources();
+		StringPtr reason = mXparser::isCalculationCancelled(activeCancelId)
+				? resources->CANCEL_REQUEST_FINISHING : resources->EVALUATION_WORK_LIMIT_EXCEEDED;
+		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel, reason);
+		registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+		return SYNTAX_CHECK_ERROR;
+	}
+
 	API_VISIBLE void Expression::registerFinalSyntax(const StringPtr &recursionInfoLevel, bool syntax) {
 		if (syntax == NO_SYNTAX_ERRORS) {
 			errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
@@ -2862,20 +2871,15 @@ namespace org::mariuszgromada::math::mxparser {
 			registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
 			return SYNTAX_CHECK_DEPTH_ERROR;
 		}
+		std::size_t sourceLength = expressionStringCleaned->size();
+		if (sourceLength >= 256 && !reserveTokenizationWork(sourceLength)) return registerTokenizationStopped(recursionInfoLevel);
 		syntax = validation->check(expressionStringCleaned);
 		if (syntax && validation->shortSyntaxBufferSize > 0)
 			syntaxchecker::grammarValidationSlot().context = std::move(validation);
 
 		if (syntax) {
 			if (isFullyCompiled) markAsNotFullyCompiled();
-			if (!tokenizeExpressionString(builtinTokens)) {
-				StringResourcesPtr resources = StringModel::getStringResources();
-				StringPtr reason = mXparser::isCalculationCancelled(activeCancelId)
-						? resources->CANCEL_REQUEST_FINISHING : resources->EVALUATION_WORK_LIMIT_EXCEEDED;
-				errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel, reason);
-				registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
-				return SYNTAX_CHECK_ERROR;
-			}
+			if (!tokenizeExpressionString(builtinTokens, true)) return registerTokenizationStopped(recursionInfoLevel);
 
 			syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
 			syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
@@ -5450,10 +5454,17 @@ namespace org::mariuszgromada::math::mxparser {
 		captureTokenizationKeywordOrder(keyWordsList, slot);
 	}
 
+	bool Expression::reserveTokenizationWork(std::size_t length) {
+		if (mXparser::isCalculationCancelled(activeCancelId) || length > static_cast<std::size_t>(Integer::MAX_VALUE)) return false;
+		std::optional<EvaluationContext> standalone;
+		EvaluationContext *work = EvaluationContext::numericalWork(standalone);
+		return work == nullptr || work->tryConsumeNumericalWork(CAST_LONG(length));
+	}
+
 	/**
 	 * \brief Tokenizing expression string
 	 */
-	API_VISIBLE bool Expression::tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens) {
+	API_VISIBLE bool Expression::tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens, bool prepared) {
 		impliedMultiplicationError = false;
 		/*
 		 * Add parser and argument keywords
@@ -5488,18 +5499,14 @@ namespace org::mariuszgromada::math::mxparser {
 		/*
 		 * Clearing expression string from spaces
 		 */
-		if (syntaxStatus == SYNTAX_ERROR || syntaxStatus == SYNTAX_STATUS_UNKNOWN) cleanExpressionString();
+		if (!prepared && (syntaxStatus == SYNTAX_ERROR || syntaxStatus == SYNTAX_STATUS_UNKNOWN)) cleanExpressionString();
 		StringPtr newExpressionString = expressionStringCleaned;
 		/*
 		 * words list and tokens list
 		 */
 		if (newExpressionString->empty()) return true;
-		if (newExpressionString->size() >= 256) {
-			if (mXparser::isCalculationCancelled(activeCancelId) || newExpressionString->size() > static_cast<std::size_t>(Integer::MAX_VALUE)) return false;
-			std::optional<EvaluationContext> standalone;
-			EvaluationContext *work = EvaluationContext::numericalWork(standalone);
-			if (work != nullptr && !work->tryConsumeNumericalWork(CAST_LONG(newExpressionString->size()))) return false;
-		}
+		if (!prepared && newExpressionString->size() >= 256
+				&& !reserveTokenizationWork(newExpressionString->size())) return false;
 		std::optional<TokenizationKeywordIndex> keywordIndexStorage;
 		if (newExpressionString->size() >= 32) {
 			ArrayPtr<int> candidates = indexAsciiKeywords();
@@ -5843,7 +5850,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 	API_VISIBLE ListPtr<TokenPtr> Expression::getCopyOfInitialTokens() {
 		if (expressionString == nullptr) return new_List<TokenPtr>();
-		if (!tokenizeExpressionString(mXparser::getBuiltinTokensConfig())) return new_List<TokenPtr>();
+		if (!tokenizeExpressionString(mXparser::getBuiltinTokensConfig(), false)) return new_List<TokenPtr>();
 		return ExpressionUtils::getCopyOfInitialTokens(expressionString, initialTokens);
 	}
 

@@ -4247,6 +4247,14 @@ namespace org.mariuszgromada.math.mxparser {
 			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
 				StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.STRING_RESOURCES.RECURSION_CALLS_COUNTER_EXCEEDED);
 		}
+		private int registerTokenizationStopped(String recursionInfoLevel) {
+			StringResources resources = StringModel.STRING_RESOURCES;
+			String reason = mXparser.isCalculationCancelled(activeCancelId)
+					? resources.CANCEL_REQUEST_FINISHING : resources.EVALUATION_WORK_LIMIT_EXCEEDED;
+			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, reason);
+			registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+			return SYNTAX_CHECK_ERROR;
+		}
 		private void registerFinalSyntax(String recursionInfoLevel, bool syntax) {
 			if (syntax == NO_SYNTAX_ERRORS) {
 				errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.NO_ERRORS_DETECTED);
@@ -4779,16 +4787,11 @@ namespace org.mariuszgromada.math.mxparser {
 					return SYNTAX_CHECK_DEPTH_ERROR;
 				}
 				try {
+					int sourceLength = expressionStringCleaned.Length;
+					if (sourceLength >= 256 && !reserveTokenizationWork(sourceLength)) return registerTokenizationStopped(recursionInfoLevel);
 					validation.check(expressionStringCleaned);
 					if (isFullyCompiled) markAsNotFullyCompiled();
-					if (!tokenizeExpressionString(builtinTokens)) {
-						StringResources resources = StringModel.STRING_RESOURCES;
-						String reason = mXparser.isCalculationCancelled(activeCancelId)
-								? resources.CANCEL_REQUEST_FINISHING : resources.EVALUATION_WORK_LIMIT_EXCEEDED;
-						errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, reason);
-						registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
-						return SYNTAX_CHECK_ERROR;
-					}
+					if (!tokenizeExpressionString(builtinTokens, true)) return registerTokenizationStopped(recursionInfoLevel);
 
 					syntax = checkPartialSyntaxImpliedMultiplication(recursionInfoLevel) && syntax;
 					syntax = checkPartialSyntaxDuplicatedKeywords(recursionInfoLevel, builtinTokens) && syntax;
@@ -6923,8 +6926,13 @@ namespace org.mariuszgromada.math.mxparser {
 			slot.publish(new TokenizationKeywordOrder(lengths, swapWith));
 		}
 
+		private bool reserveTokenizationWork(int length) {
+			return !mXparser.isCalculationCancelled(activeCancelId)
+					&& EvaluationContext.numericalWork().tryConsumeNumericalWork(length);
+		}
+
 		/// <summary>Tokenizing expressiong string</summary>
-		private bool tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens) {
+		private bool tokenizeExpressionString(mXparser.BuiltinTokensConfig builtinTokens, bool prepared) {
 			impliedMultiplicationError = false;
             /*
 			 * Add parser and argument keywords
@@ -6959,14 +6967,14 @@ namespace org.mariuszgromada.math.mxparser {
 			/*
 			 * Clearing expression string from spaces
 			 */
-			if (syntaxStatus == SYNTAX_ERROR || syntaxStatus == SYNTAX_STATUS_UNKNOWN) cleanExpressionString();
+			if (!prepared && (syntaxStatus == SYNTAX_ERROR || syntaxStatus == SYNTAX_STATUS_UNKNOWN)) cleanExpressionString();
 			String newExpressionString = expressionStringCleaned;
 			/*
 			 * words list and tokens list
 			 */
 			if (newExpressionString.Length == 0) return true;
-			if (newExpressionString.Length >= 256 && (mXparser.isCalculationCancelled(activeCancelId)
-					|| !EvaluationContext.numericalWork().tryConsumeNumericalWork(newExpressionString.Length))) return false;
+			if (!prepared && newExpressionString.Length >= 256
+					&& !reserveTokenizationWork(newExpressionString.Length)) return false;
 			TokenizationKeywordIndex keywordIndex = newExpressionString.Length >= 32 ? indexKeywords() : null;
 			int lastPos = 0; /* position of the keyword previously added*/
 			int pos = 0; /* current position */
@@ -7292,7 +7300,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mXparser.consolePrintTokens(List{Token})"/>
 		public List<Token> getCopyOfInitialTokens() {
             if (expressionString == null) return new List<Token>();
-            if (!tokenizeExpressionString(mXparser.getBuiltinTokensConfig())) return new List<Token>();
+            if (!tokenizeExpressionString(mXparser.getBuiltinTokensConfig(), false)) return new List<Token>();
             return ExpressionUtils.getCopyOfInitialTokens(expressionString, initialTokens);
         }
 		/// <summary>Returns this expression in classical mathematical LaTeX notation, without

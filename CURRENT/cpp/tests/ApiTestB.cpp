@@ -15121,3 +15121,52 @@ TEST_CASE("testApi0659", "[API]") {
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CHECK(testResult);
 }
+
+TEST_CASE("testApi0660", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "MathJSON escapes object keys in nested diagnostic paths";
+    TestCommonTools::consolePrintTestApiStart(660, testDescr);
+
+    auto rejected = MathJSON::importExpression("{\"part/~\":[2,]}");
+    auto error = rejected->getError();
+    bool testResult = mathJsonError(rejected, L"INVALID_JSON")
+            && mathJsonEqual(L"/part~1~0/1", error->getPath()) && error->getOffset() == 13;
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0661", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "A long flat MathJSON sum round-trips";
+    TestCommonTools::consolePrintTestApiStart(661, testDescr);
+
+    String text = UTF("1");
+    for (int i = 1; i < 2800; i++) text += UTF("+1");
+    auto exported = MathJSON::exportExpressionWithDiagnostics(new_Expression(text));
+    auto imported = exported->isSuccess() ? MathJSON::importExpression(exported->getValue()) : nullptr;
+    bool testResult = imported != nullptr && imported->isSuccess()
+            && mathJsonEqual(*exported->getValue(), MathJSON::exportExpressionWithDiagnostics(imported->getValue())->getValue());
+
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0662", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Long expressions use the work limit before grammar checking";
+    TestCommonTools::consolePrintTestApiStart(662, testDescr);
+
+    String text = UTF("1");
+    for (int i = 0; i < 160; i++) text += UTF("+1");
+    int previousWork = mXparser::getMaxAllowedEvaluationWork();
+    mXparser::setMaxAllowedEvaluationWork(256);
+    String incompleteText = text + UTF("+(");
+    ExpressionPtr incomplete = new_Expression(incompleteText);
+    bool testResult = !incomplete->checkSyntax() && incomplete->getErrorMessage()->find(
+            *StringModel::getStringResources()->EVALUATION_WORK_LIMIT_EXCEEDED) != String::npos;
+    mXparser::setMaxAllowedEvaluationWork(previousWork);
+    testResult = testResult && new_Expression(text)->calculate() == 161;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}

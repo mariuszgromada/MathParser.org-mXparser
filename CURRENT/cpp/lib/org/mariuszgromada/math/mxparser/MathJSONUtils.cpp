@@ -329,16 +329,6 @@ String nativeWide(const String& units) {
     return output;
 }
 
-String escapedPathSegment(const String& key) {
-    String result;
-    for (wchar_t c : key) {
-        if (c == L'~') result.append(L"~0");
-        else if (c == L'/') result.append(L"~1");
-        else result.push_back(c);
-    }
-    return result;
-}
-
 } // namespace
 
 /** Internal components of the MathJSON exchange codec. */
@@ -369,18 +359,58 @@ class MathJSONUtils::Implementation final {
     enum class JsonKind { NUMBER, STRING, ARRAY, OBJECT, BOOLEAN, NULL_VALUE };
     enum class NodeKind { CALL, NUMBER, SYMBOL, STRING };
 
+    struct JsonPath;
+    using JsonPathPtr = std::shared_ptr<const JsonPath>;
+    struct JsonPath {
+        const JsonPathPtr parent;
+        const String key;
+        const int arrayIndex;
+        const int length;
+
+        JsonPath(const JsonPathPtr& parent, const String& key, int arrayIndex, int length)
+            : parent(parent), key(key), arrayIndex(arrayIndex), length(length) {}
+
+        String render() const {
+            if (length == 0) return {};
+            String pointer(length, L'\0');
+            int position = length;
+            for (const JsonPath* path = this; path->parent; path = path->parent.get()) {
+                if (path->arrayIndex >= 0) {
+                    int value = path->arrayIndex;
+                    do {
+                        pointer[--position] = static_cast<wchar_t>(L'0' + value % 10);
+                        value /= 10;
+                    } while (value != 0);
+                } else {
+                    for (int i = static_cast<int>(path->key.size()) - 1; i >= 0; i--) {
+                        wchar_t c = path->key[i];
+                        if (c == L'~' || c == L'/') {
+                            pointer[--position] = c == L'~' ? L'0' : L'1';
+                            pointer[--position] = L'~';
+                        } else {
+                            pointer[--position] = c;
+                        }
+                    }
+                }
+                pointer[--position] = L'/';
+            }
+            return pointer;
+        }
+    };
+    inline static const JsonPathPtr ROOT_PATH = std::make_shared<JsonPath>(nullptr, String(), NO_OFFSET, 0);
+
     struct JsonValue;
     using Value = std::shared_ptr<JsonValue>;
     struct JsonValue {
         const JsonKind kind;
-        const String path;
+        const JsonPathPtr path;
         const int offset;
         String text;
         std::vector<Value> array;
         std::unordered_map<String, Value> members;
         std::vector<String> memberOrder;
 
-        JsonValue(JsonKind kind, const String& path, int offset) : kind(kind), path(path), offset(offset) {}
+        JsonValue(JsonKind kind, const JsonPathPtr& path, int offset) : kind(kind), path(path), offset(offset) {}
     };
 
     struct AstNode;
@@ -461,7 +491,7 @@ class MathJSONUtils::Implementation final {
 
         static ConversionFailure error(const String& code, const Value& value, const String& message) {
             return value == nullptr ? ConversionFailure(code, {}, NO_OFFSET, message)
-                     : ConversionFailure(code, value->path, value->offset, message);
+                     : ConversionFailure(code, value->path->render(), value->offset, message);
         }
         static ConversionFailure error(const String& code, const Value& value, const StringPtr& message) {
             return error(code, value, utf16(textOrEmpty(message)));
@@ -514,7 +544,7 @@ class MathJSONUtils::Implementation final {
             Value read() {
                 checkTransport(source, budget);
                 if (!source.empty() && source.front() == L'\ufeff') ++index;
-                Value root = value({});
+                Value root = value(ROOT_PATH);
                 std::vector<Value> stack;
                 if (container(root)) stack.push_back(root);
                 while (!stack.empty()) {
@@ -533,20 +563,31 @@ class MathJSONUtils::Implementation final {
                         require(L',', current->path);
                         skipSpace();
                     }
-                    String key = array ? std::to_wstring(size) : readString(current->path);
-                    int remaining = MAX_PATH - static_cast<int>(current->path.size()) - 1;
-                    if (remaining < 0 || key.size() > static_cast<std::size_t>(remaining)) throw pathLimit(current->path);
-                    remaining -= static_cast<int>(key.size());
-                    for (Char c : key)
-                        if ((c == L'~' || c == L'/') && --remaining < 0) throw pathLimit(current->path);
-                    String path = current->path + L"/" + escapedPathSegment(key);
+                    String key = array ? String() : readString(current->path);
+                    int remaining = MAX_PATH - current->path->length - 1;
+                    int keyLength = 1;
+                    if (array) {
+                        for (int digits = size; digits >= 10; digits /= 10) keyLength++;
+                    } else {
+                        keyLength = static_cast<int>(key.size());
+                    }
+                    if (keyLength > remaining) throw pathLimit(current->path);
+                    remaining -= keyLength;
+                    if (!array) {
+                        for (int i = 0; i < keyLength; i++) {
+                            wchar_t c = key[i];
+                            if ((c == L'~' || c == L'/') && --remaining < 0) throw pathLimit(current->path);
+                        }
+                    }
+                    JsonPathPtr path = std::make_shared<JsonPath>(current->path, key, array ? size : NO_OFFSET,
+                            MAX_PATH - remaining);
                     if (!array) {
                         if (current->members.count(key) != 0) throw syntax(path);
                         skipSpace();
                         require(L':', path);
                     }
                     if (stack.size() >= MAX_DEPTH)
-                        throw ConversionFailure(RESOURCE_LIMIT, path, static_cast<int>(index),
+                        throw ConversionFailure(RESOURCE_LIMIT, path->render(), static_cast<int>(index),
                                 formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, MAX_DEPTH));
                     Value child = value(path);
                     if (array) current->array.push_back(child);
@@ -557,20 +598,20 @@ class MathJSONUtils::Implementation final {
                     if (container(child)) stack.push_back(child);
                 }
                 skipSpace();
-                if (index != source.size()) throw syntax({});
+                if (index != source.size()) throw syntax(ROOT_PATH);
                 return root;
             }
 
-            ConversionFailure pathLimit(const String& parent) const {
-                return ConversionFailure(RESOURCE_LIMIT, parent, static_cast<int>(index),
+            ConversionFailure pathLimit(const JsonPathPtr& parent) const {
+                return ConversionFailure(RESOURCE_LIMIT, parent->render(), static_cast<int>(index),
                         formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, MAX_PATH));
             }
 
-            Value value(const String& path) {
+            Value value(const JsonPathPtr& path) {
                 skipSpace();
                 if (index == source.size()) throw syntax(path);
                 if (++values > MAX_VALUES)
-                    throw ConversionFailure(RESOURCE_LIMIT, path, static_cast<int>(index),
+                    throw ConversionFailure(RESOURCE_LIMIT, path->render(), static_cast<int>(index),
                             formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, MAX_VALUES));
                 int start = static_cast<int>(index);
                 wchar_t c = source[index];
@@ -602,11 +643,11 @@ class MathJSONUtils::Implementation final {
                     }
                     result->text = source.substr(start, index - start);
                 } else throw syntax(path);
-                budget.allocate(112LL + 2LL * path.size() + 2LL * result->text.size(), result);
+                budget.allocate(112LL + 2LL * path->length + 2LL * result->text.size(), result);
                 return result;
             }
 
-            String readString(const String& path) {
+            String readString(const JsonPathPtr& path) {
                 require(L'"', path);
                 String result;
                 while (index < source.size()) {
@@ -656,7 +697,7 @@ class MathJSONUtils::Implementation final {
                 throw syntax(path);
             }
 
-            void digits(const String& path) {
+            void digits(const JsonPathPtr& path) {
                 std::size_t start = index;
                 while (index < source.size() && digit(source[index])) ++index;
                 if (start == index) throw syntax(path);
@@ -676,12 +717,12 @@ class MathJSONUtils::Implementation final {
                 return true;
             }
 
-            void require(wchar_t c, const String& path) {
+            void require(wchar_t c, const JsonPathPtr& path) {
                 if (!take(c)) throw syntax(path);
             }
 
-            ConversionFailure syntax(const String& path) const {
-                return ConversionFailure(L"INVALID_JSON", path, static_cast<int>(index),
+            ConversionFailure syntax(const JsonPathPtr& path) const {
+                return ConversionFailure(L"INVALID_JSON", path->render(), static_cast<int>(index),
                         utf16(textOrEmpty(resources()->MATHJSON_INVALID_JSON)));
             }
         };
@@ -1019,7 +1060,7 @@ class MathJSONUtils::Implementation final {
         }
 
         static void warning(Warnings& diagnostics, const Value& at, const String& code, const StringPtr& message) {
-            diagnostics.push_back(DiagnosticPtr(new Diagnostic(code, at ? nativeWide(at->path) : String(),
+            diagnostics.push_back(DiagnosticPtr(new Diagnostic(code, at ? nativeWide(at->path->render()) : String(),
                     at ? at->offset : NO_OFFSET, textOrEmpty(message))));
         }
 
@@ -1801,6 +1842,10 @@ class MathJSONUtils::Implementation final {
             if (depth >= Codec::MAX_DEPTH)
                 throw Codec::error(RESOURCE_LIMIT, nullptr, formatMessage(resources()->MATHJSON_RESOURCE_LIMIT, Codec::MAX_DEPTH));
             if (slots.empty()) throw invalid(resources()->MATHJSON_INVALID_MXPARSER_SOURCE);
+            if (slots.size() >= 256) {
+                Node chain = reduceSingleOperatorChain(slots, budget);
+                if (chain != nullptr) return chain;
+            }
             // A calculus frame preempts the ordinary reduction scan.
             for (;;) {
                 int first = -1;
@@ -1921,6 +1966,30 @@ class MathJSONUtils::Implementation final {
             }
             if (!ready(slots, 0)) throw invalid(resources()->MATHJSON_INVALID_MXPARSER_SOURCE);
             return slots.front()->value;
+        }
+
+        static Node reduceSingleOperatorChain(const Slots& slots, Codec::Budget& budget) {
+            int begin = 0;
+            int end = static_cast<int>(slots.size());
+            while (end - begin >= 3 && slots[begin]->open() && slots[begin]->close == slots[end - 1]) {
+                begin++;
+                end--;
+            }
+            int size = end - begin;
+            if (size < 3 || (size & 1) == 0) return nullptr;
+            const Operation* operation = slots[begin + 1]->operation;
+            if (operation == nullptr || !operation->chain()) return nullptr;
+            int level = slots[begin]->level;
+            for (int i = begin; i < end; i++) {
+                const Slot* slot = slots[i];
+                if (slot->level != level || (((i - begin) & 1) == 0 ? !ready(slots, i) : slot->operation != operation))
+                    return nullptr;
+            }
+            budget.work(slots.size() + size, nullptr);
+            Nodes children;
+            children.reserve((size + 1) / 2);
+            for (int i = begin; i < end; i += 2) children.push_back(slots[i]->value);
+            return Tree::call(operation->head, nullptr, std::move(children));
         }
 
         static int rank(const Slots& slots, int i) {

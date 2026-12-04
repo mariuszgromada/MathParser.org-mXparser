@@ -1820,6 +1820,7 @@ public final class NumberTheory {
 		private BigDecimal product;
 		private BigDecimal block;
 		private int factors;
+		private final EvaluationContext work = EvaluationContext.numericalWork();
 
 		DecimalProduct(BigDecimal prefix) {
 			product = prefix;
@@ -1829,7 +1830,7 @@ public final class NumberTheory {
 			if (product.signum() == 0) return true;
 			block = block == null ? factor : block.multiply(factor);
 			if (++factors == BLOCK_SIZE) {
-				if (!fitsCoefficientBudget()) return false;
+				if (!canMultiplyBlock()) return false;
 				product = product.multiply(block);
 				block = null;
 				factors = 0;
@@ -1837,15 +1838,20 @@ public final class NumberTheory {
 			return true;
 		}
 
-		private boolean fitsCoefficientBudget() {
+		private boolean canMultiplyBlock() {
 			long scale = (long)product.scale() + block.scale();
-			return scale >= Integer.MIN_VALUE && scale <= Integer.MAX_VALUE
-					&& (block.signum() == 0 || product.unscaledValue().bitLength() <= MAX_COEFFICIENT_BITS - block.unscaledValue().bitLength());
+			if (scale < Integer.MIN_VALUE || scale > Integer.MAX_VALUE) return false;
+			if (block.signum() == 0) return true;
+			int productBits = product.unscaledValue().bitLength();
+			int blockBits = block.unscaledValue().bitLength();
+			if (productBits > MAX_COEFFICIENT_BITS - blockBits) return false;
+			// Estimate multiplication work from the operand sizes in 32-bit words.
+			return work.tryConsumeNumericalWork(((productBits + 32L) / 32) * ((blockBits + 32L) / 32));
 		}
 
 		double doubleValue() {
 			if (block == null) return product.doubleValue();
-			return fitsCoefficientBudget() ? product.multiply(block).doubleValue() : Double.NaN;
+			return canMultiplyBlock() ? product.multiply(block).doubleValue() : Double.NaN;
 		}
 	}
 

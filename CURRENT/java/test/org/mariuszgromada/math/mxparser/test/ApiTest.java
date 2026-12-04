@@ -18276,4 +18276,82 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }
+
+    @Test
+    public void testApi0660() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "MathJSON escapes object keys in nested diagnostic paths";
+        TestCommonTools.consolePrintTestApiStart(660, testDescr);
+
+        MathJSON.Result<Expression> rejected = MathJSON.importExpression("{\"part/~\":[2,]}");
+        MathJSON.Diagnostic error = rejected.getError();
+        boolean testResult = mathJsonError(rejected, "INVALID_JSON")
+                && "/part~1~0/1".equals(error.getPath()) && error.getOffset() == 13;
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0661() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "A long flat MathJSON sum round-trips";
+        TestCommonTools.consolePrintTestApiStart(661, testDescr);
+
+        StringBuilder text = new StringBuilder("1");
+        for (int i = 1; i < 2800; i++) text.append("+1");
+        MathJSON.Result<String> exported = MathJSON.exportExpressionWithDiagnostics(new Expression(text.toString()));
+        MathJSON.Result<Expression> imported = exported.isSuccess() ? MathJSON.importExpression(exported.getValue()) : null;
+        boolean testResult = imported != null && imported.isSuccess()
+                && exported.getValue().equals(MathJSON.exportExpressionWithDiagnostics(imported.getValue()).getValue());
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0662() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Long expressions use the work limit before grammar checking";
+        TestCommonTools.consolePrintTestApiStart(662, testDescr);
+
+        StringBuilder text = new StringBuilder("1");
+        for (int i = 0; i < 160; i++) text.append("+1");
+        int previousWork = mXparser.getMaxAllowedEvaluationWork();
+        boolean testResult;
+        try {
+            mXparser.setMaxAllowedEvaluationWork(256);
+            Expression incomplete = new Expression(text + "+(");
+            testResult = !incomplete.checkSyntax() && incomplete.getErrorMessage().contains(
+                    StringModel.getStringResources().EVALUATION_WORK_LIMIT_EXCEEDED);
+        } finally {
+            mXparser.setMaxAllowedEvaluationWork(previousWork);
+        }
+        testResult = testResult && new Expression(text.toString()).calculate() == 161;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0663() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Grouped decimal products account for multiplying their accumulated values";
+        TestCommonTools.consolePrintTestApiStart(663, testDescr);
+
+        mXparser.enableCanonicalRounding();
+        Expression product = new Expression("prod(i,1,5000,1.001)");
+        double expected = product.calculate();
+        int previousWork = mXparser.getMaxAllowedEvaluationWork();
+        boolean testResult;
+        try {
+            mXparser.setMaxAllowedEvaluationWork(150000);
+            testResult = expected > 100 && Double.isNaN(product.calculate())
+                    && product.getErrorMessage().contains(StringModel.getStringResources().EVALUATION_WORK_LIMIT_EXCEEDED);
+        } finally {
+            mXparser.setMaxAllowedEvaluationWork(previousWork);
+        }
+        testResult = testResult && product.calculate() == expected;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
 }

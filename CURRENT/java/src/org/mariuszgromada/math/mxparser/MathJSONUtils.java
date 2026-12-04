@@ -319,15 +319,58 @@ final class MathJSONUtils {
 
         enum Kind { NUMBER, STRING, ARRAY, OBJECT, BOOLEAN, NULL }
 
+        static final class JsonPath {
+            static final JsonPath ROOT = new JsonPath(null, null, 0, 0);
+
+            final JsonPath parent;
+            final String key;
+            final int arrayIndex;
+            final int length;
+
+            JsonPath(JsonPath parent, String key, int arrayIndex, int length) {
+                this.parent = parent;
+                this.key = key;
+                this.arrayIndex = arrayIndex;
+                this.length = length;
+            }
+
+            String render() {
+                if (length == 0) return EMPTY;
+                char[] pointer = new char[length];
+                int position = length;
+                for (JsonPath path = this; path.parent != null; path = path.parent) {
+                    if (path.key == null) {
+                        int value = path.arrayIndex;
+                        do {
+                            pointer[--position] = (char) ('0' + value % 10);
+                            value /= 10;
+                        } while (value != 0);
+                    } else {
+                        for (int i = path.key.length() - 1; i >= 0; i--) {
+                            char c = path.key.charAt(i);
+                            if (c == '~' || c == '/') {
+                                pointer[--position] = c == '~' ? '0' : '1';
+                                pointer[--position] = '~';
+                            } else {
+                                pointer[--position] = c;
+                            }
+                        }
+                    }
+                    pointer[--position] = '/';
+                }
+                return new String(pointer);
+            }
+        }
+
         static final class Value {
             final Kind kind;
-            final String path;
+            final JsonPath path;
             final int offset;
             String text;
             List<Value> array;
             Map<String, Value> members;
 
-            Value(Kind kind, String path, int offset) {
+            Value(Kind kind, JsonPath path, int offset) {
                 this.kind = kind;
                 this.path = path;
                 this.offset = offset;
@@ -336,7 +379,7 @@ final class MathJSONUtils {
 
         static ConversionFailure error(String code, Value value, String message) {
             return value == null ? new ConversionFailure(code, EMPTY, NO_OFFSET, message)
-                    : new ConversionFailure(code, value.path, value.offset, message);
+                    : new ConversionFailure(code, value.path.render(), value.offset, message);
         }
 
         static String errorJson(Diagnostic error) {
@@ -380,7 +423,7 @@ final class MathJSONUtils {
             Value read() {
                 checkTransport(source, budget);
                 if (!source.isEmpty() && source.charAt(0) == '\uFEFF') index++;
-                Value root = value(EMPTY);
+                Value root = value(JsonPath.ROOT);
                 Deque<Value> stack = new ArrayDeque<>();
                 if (container(root)) stack.push(root);
                 while (!stack.isEmpty()) {
@@ -399,42 +442,50 @@ final class MathJSONUtils {
                         require(',', current.path);
                         skipSpace();
                     }
-                    String key = array ? Integer.toString(size) : readString(current.path);
-                    int remaining = MAX_PATH - current.path.length() - 1;
-                    if (key.length() > remaining) throw pathLimit(current.path);
-                    remaining -= key.length();
-                    for (int i = 0; i < key.length(); i++) {
-                        char c = key.charAt(i);
-                        if ((c == '~' || c == '/') && --remaining < 0) throw pathLimit(current.path);
+                    String key = array ? null : readString(current.path);
+                    int remaining = MAX_PATH - current.path.length - 1;
+                    int keyLength = 1;
+                    if (array) {
+                        for (int digits = size; digits >= 10; digits /= 10) keyLength++;
+                    } else {
+                        keyLength = key.length();
                     }
-                    String path = current.path + "/" + key.replace("~", "~0").replace("/", "~1");
+                    if (keyLength > remaining) throw pathLimit(current.path);
+                    remaining -= keyLength;
+                    if (!array) {
+                        for (int i = 0; i < keyLength; i++) {
+                            char c = key.charAt(i);
+                            if ((c == '~' || c == '/') && --remaining < 0) throw pathLimit(current.path);
+                        }
+                    }
+                    JsonPath path = new JsonPath(current.path, key, size, MAX_PATH - remaining);
                     if (!array) {
                         if (current.members.containsKey(key)) throw syntax(path);
                         skipSpace();
                         require(':', path);
                     }
                     if (stack.size() >= MAX_DEPTH)
-                        throw new ConversionFailure(RESOURCE_LIMIT, path, index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_DEPTH));
+                        throw new ConversionFailure(RESOURCE_LIMIT, path.render(), index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_DEPTH));
                     Value child = value(path);
                     if (array) current.array.add(child);
                     else current.members.put(key, child);
                     if (container(child)) stack.push(child);
                 }
                 skipSpace();
-                if (index != source.length()) throw syntax(EMPTY);
+                if (index != source.length()) throw syntax(JsonPath.ROOT);
                 return root;
             }
 
-            private ConversionFailure pathLimit(String parent) {
-                return new ConversionFailure(RESOURCE_LIMIT, parent, index,
+            private ConversionFailure pathLimit(JsonPath parent) {
+                return new ConversionFailure(RESOURCE_LIMIT, parent.render(), index,
                         formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_PATH));
             }
 
-            private Value value(String path) {
+            private Value value(JsonPath path) {
                 skipSpace();
                 if (index == source.length()) throw syntax(path);
                 if (++values > MAX_VALUES)
-                    throw new ConversionFailure(RESOURCE_LIMIT, path, index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_VALUES));
+                    throw new ConversionFailure(RESOURCE_LIMIT, path.render(), index, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, MAX_VALUES));
                 int start = index;
                 char c = source.charAt(index);
                 Value result;
@@ -468,12 +519,12 @@ final class MathJSONUtils {
                 } else {
                     throw syntax(path);
                 }
-                budget.allocate(112L + path.length() * 2L
+                budget.allocate(112L + path.length * 2L
                         + (result.text == null ? 0 : result.text.length() * 2L), result);
                 return result;
             }
 
-            private String readString(String path) {
+            private String readString(JsonPath path) {
                 require('"', path);
                 StringBuilder result = new StringBuilder();
                 while (index < source.length()) {
@@ -521,7 +572,7 @@ final class MathJSONUtils {
                 throw syntax(path);
             }
 
-            private void digits(String path) {
+            private void digits(JsonPath path) {
                 int start = index;
                 while (index < source.length() && digit(source.charAt(index))) index++;
                 if (start == index) throw syntax(path);
@@ -541,12 +592,12 @@ final class MathJSONUtils {
                 return true;
             }
 
-            private void require(char c, String path) {
+            private void require(char c, JsonPath path) {
                 if (!take(c)) throw syntax(path);
             }
 
-            private ConversionFailure syntax(String path) {
-                return new ConversionFailure("INVALID_JSON", path, index, STRING_RESOURCES.MATHJSON_INVALID_JSON);
+            private ConversionFailure syntax(JsonPath path) {
+                return new ConversionFailure("INVALID_JSON", path.render(), index, STRING_RESOURCES.MATHJSON_INVALID_JSON);
             }
         }
 
@@ -885,7 +936,7 @@ final class MathJSONUtils {
         }
 
         static void warning(List<MathJSON.Diagnostic> diagnostics, Codec.Value at, String code, String message) {
-            diagnostics.add(new MathJSON.Diagnostic(code, at == null ? EMPTY : at.path,
+            diagnostics.add(new MathJSON.Diagnostic(code, at == null ? EMPTY : at.path.render(),
                     at == null ? NO_OFFSET : at.offset, message));
         }
 
@@ -1611,6 +1662,10 @@ final class MathJSONUtils {
             if (depth >= Codec.MAX_DEPTH)
                 throw error(RESOURCE_LIMIT, null, formatMessage(STRING_RESOURCES.MATHJSON_RESOURCE_LIMIT, Codec.MAX_DEPTH));
             if (slots.isEmpty()) throw invalid(STRING_RESOURCES.MATHJSON_INVALID_MXPARSER_SOURCE);
+            if (slots.size() >= 256) {
+                Node chain = reduceSingleOperatorChain(slots, budget);
+                if (chain != null) return chain;
+            }
             // A calculus frame preempts the ordinary reduction scan.
             for (;;) {
                 int first = -1;
@@ -1731,6 +1786,30 @@ final class MathJSONUtils {
             }
             if (!ready(slots, 0)) throw invalid(STRING_RESOURCES.MATHJSON_INVALID_MXPARSER_SOURCE);
             return slots.get(0).value;
+        }
+
+        private static Node reduceSingleOperatorChain(List<Slot> slots, Codec.Budget budget) {
+            int begin = 0;
+            int end = slots.size();
+            while (end - begin >= 3 && slots.get(begin).open()
+                    && slots.get(begin).close == slots.get(end - 1)) {
+                begin++;
+                end--;
+            }
+            int size = end - begin;
+            if (size < 3 || (size & 1) == 0) return null;
+            Operation operation = slots.get(begin + 1).operation;
+            if (operation == null || !operation.chain()) return null;
+            int level = slots.get(begin).level;
+            for (int i = begin; i < end; i++) {
+                Slot slot = slots.get(i);
+                if (slot.level != level || (((i - begin) & 1) == 0 ? !ready(slots, i) : slot.operation != operation))
+                    return null;
+            }
+            budget.work(slots.size() + (long)size, null);
+            List<Node> children = new ArrayList<>((size + 1) / 2);
+            for (int i = begin; i < end; i += 2) children.add(slots.get(i).value);
+            return call(operation.head, null, children);
         }
 
         private static int rank(List<Slot> slots, int i) {

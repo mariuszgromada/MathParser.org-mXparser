@@ -2902,6 +2902,7 @@ namespace org::mariuszgromada::math::mxparser {
 		void registerSyntaxLexicalErrorFromParserErrorMessage(const StringPtr &recursionInfoLevel,
 		                                                      const ErrorMessagePtr &parserErrorMessege);
 		void registerSyntaxDepthError(const StringPtr &recursionInfoLevel);
+		int registerTokenizationStopped(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntax(const StringPtr &recursionInfoLevel, bool syntax);
 		void registerPartialSyntaxStartingSyntaxCheck(const StringPtr &recursionInfoLevel);
 		bool checkPartialSyntaxImpliedMultiplication(const StringPtr &recursionInfoLevel);
@@ -3041,7 +3042,8 @@ namespace org::mariuszgromada::math::mxparser {
 		static constexpr int ASCII_KEYWORD_BUCKETS = 128;
 		ArrayPtr<int> indexAsciiKeywords();
 		void sortTokenizationKeyWords(const BuiltinTokensConfigPtr &builtinTokens);
-		bool tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens);
+		bool reserveTokenizationWork(std::size_t length);
+		bool tokenizeExpressionString(const BuiltinTokensConfigPtr &builtinTokens, bool prepared);
 		void copyReusableTokens();
 		void copyInitialTokens();
 		void showArguments() const;
