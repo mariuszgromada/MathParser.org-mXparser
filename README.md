@@ -314,7 +314,7 @@ mxparser_link(YourExecutable)
 
 ### JavaScript and TypeScript
 
-See the [npm installation and local package instructions](CURRENT/javascript/README.md) for the WebAssembly package.
+See the [WebAssembly npm package overview](CURRENT/javascript/README.md).
 
 ## Supported environments
 
