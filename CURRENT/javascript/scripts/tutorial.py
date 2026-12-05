@@ -235,6 +235,7 @@ def blocks():
     for match in re.finditer(r'<!-- mx-example (\{[^\n]+\}) -->\s*```javascript\n(.*?)\n```', text, re.S):
         item = json.loads(match[1])
         item['code'] = match[2]
+        assert 'console.log(' not in item['code'], f"{item['id']} should use the mXparser console"
         found.append(item)
     ids = [item['id'] for item in found]
     assert len(ids) == len(set(ids)) == 271
@@ -248,6 +249,38 @@ def blocks():
     assert {item['setting'] for item in found if item.get('setting')} == {item['id'] for item in coverage['setting']}
     assert hashlib.sha256((PROJECT / 'test/tutorial/native-reference.json.gz').read_bytes()).hexdigest() == coverage['native_reference_sha256']
     return found
+
+
+def test_body(item):
+    """Capture console arguments before formatting for exact reference checks."""
+    body = item['code']
+    if item['id'] == 'JS-setup-001':
+        original = "import { initMxParser } from '@mathparser.org/mxparser';"
+        assert body.count(original) == 1
+        body = body.replace(original, '')
+    console_call = '.mXparser.consolePrintln('
+    for form, captured in (
+        ('String(', 'captureTutorialValue('),
+        ('JSON.stringify([', 'captureTutorialJsonFields(['),
+        ('JSON.stringify(', 'captureTutorialJsonValue('),
+    ):
+        body = body.replace(console_call + form, console_call + captured)
+    body = re.sub(
+        r"(\.mXparser\.consolePrintln\()(\[[^\n]*\])\.join\(' '\)\);",
+        r"\1captureTutorialFields(\2));",
+        body,
+    )
+    body = re.sub(
+        r"(\.mXparser\.consolePrintln\()(?!captureTutorial)([^\n]+?) \+ (' (?:= )?') \+ ([^\n]+?)\);",
+        r"\1captureTutorialPair(\2, \3, \4));",
+        body,
+    )
+    if item.get('nativeStepsConsole'):
+        # Compare the native register print separately from the example's other output.
+        original = 'register.consolePrint();'
+        assert body.count(original) == 1
+        body = body.replace(original, 'mx.mXparser.resetConsoleOutput();\n    ' + original)
+    return body
 
 
 def teaching_source(items):
@@ -290,18 +323,13 @@ def main():
     template = template.replace("const report=", 'const reportDirectory=' + json.dumps(target.as_uri() + '/') + ';\nconst report=')
     code = [template, 'try{']
     for item in items:
-        body = item['code']
-        if item['id'] == 'JS-setup-001':
-            original = "import { initMxParser } from '@mathparser.org/mxparser';"
-            assert body.count(original) == 1
-            body = body.replace(original, '')
         code.append('begin(' + json.dumps(item['id']) + ');')
         if item.get('setting'):
             code.append('settingsBefore=checkedSettings;')
-        code.extend([body, 'finish(checkedSettings);' if item.get('setting') else 'finish();'])
+        code.extend([test_body(item), 'finish(checkedSettings);' if item.get('setting') else 'finish();'])
     code.append("""report.status='PASS';
 }catch(error){report.status='FAILED';report.failed++;report.examples.push({id:current.id,status:'FAIL'});report.error=String(error);report.stack=error.stack;process.exitCode=1;}
-finally{console.log=output;await writeFile(new URL('./report.json',reportDirectory),JSON.stringify(report,null,2));output(JSON.stringify({status:report.status,executed:report.executed,passed:report.passed,failed:report.failed}));}
+finally{await writeFile(new URL('./report.json',reportDirectory),JSON.stringify(report,null,2));console.log(JSON.stringify({status:report.status,executed:report.executed,passed:report.passed,failed:report.failed}));}
 """)
     runner = target / 'runner.mjs'
     runner.write_text('\n'.join(code), encoding='utf8')

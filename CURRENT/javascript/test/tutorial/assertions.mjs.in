@@ -226,12 +226,26 @@ import {gunzipSync} from 'node:zlib';
 const reference=JSON.parse(gunzipSync(readFileSync(new URL(REFERENCE))).toString('utf8'));
 const {native,licenseNative}=reference;
 const report={scope:'Every executable fence in the final public tutorial',status:'RUNNING',executed:0,passed:0,failed:0,examples:[]};
-const output=console.log;let current,events=[],scriptEvents=[],scriptModes=[],nativeEvents=[],initializedModule,settingsBefore=0;
-console.log=(...args)=>{scriptEvents.push(args);scriptModes.push(initializedModule?.mXparser.checkIfUlpRounding());events.push(args);};
-const nativeOutput=text=>{nativeEvents.push([text]);events.push([text]);};
+let current,scriptEvents=[],scriptModes=[],nativeEvents=[],nativeVerboseOutput,initializedModule,settingsBefore=0;
+const nativeOutput=text=>{nativeEvents.push([text]);};
 const initMxParser=async(options={})=>{initializedModule=await initialize({...options,print:nativeOutput,printErr:nativeOutput});return initializedModule;};
-function begin(id){current=definitions.find(x=>x.id===id);events=[];scriptEvents=[];scriptModes=[];nativeEvents=[];report.executed++;if(current.nativeConsole||current.nativeStepsConsole||current.nativeVerbose)initializedModule.mXparser.resetConsoleOutput();}
+function captureTutorialValues(values){
+ scriptEvents.push(values);
+ scriptModes.push(initializedModule.mXparser.checkIfUlpRounding());
+ if(current.nativeVerbose)nativeVerboseOutput=initializedModule.mXparser.getConsoleOutput();
+ return values;
+}
+const captureTutorialValue=value=>String(captureTutorialValues([value])[0]);
+const captureTutorialPair=(left,separator,right)=>{
+ captureTutorialValues([left,right]);
+ return left+separator+right;
+};
+const captureTutorialFields=values=>captureTutorialValues(values).join(' ');
+const captureTutorialJsonValue=value=>JSON.stringify(captureTutorialValues([value])[0]);
+const captureTutorialJsonFields=values=>JSON.stringify(captureTutorialValues(values));
+function begin(id){current=definitions.find(x=>x.id===id);scriptEvents=[];scriptModes=[];nativeEvents=[];nativeVerboseOutput=undefined;report.executed++;if(current.nativeConsole||current.nativeStepsConsole||current.nativeVerbose)initializedModule.mXparser.resetConsoleOutput();}
 function finish(settingsAfter=0){
+ assert.ok(nativeEvents.length>=scriptEvents.length,'Tutorial result lines reached the native print hook');
  if(current.setting)assert.equal(settingsAfter-settingsBefore,current.settingAssertions,'All concrete native setting assertions actually executed');
  const references=native.filter(row=>row.id===current.id).sort((a,b)=>a.index-b.index);
  if(current.nativeReference){
@@ -392,7 +406,7 @@ function finish(settingsAfter=0){
  if(current.nativeVerbose){
    const rows=references.filter(row=>row.kind==='console');assert.equal(rows.length,1);
    assert.ok(nativeEvents.length>0,'Verbose engine actually emitted output');
-   assert.equal(initializedModule.mXparser.getConsoleOutput(),new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(rows[0].bytes)),'Complete original native verbose trace');
+   assert.equal(nativeVerboseOutput,new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(rows[0].bytes)),'Complete original native verbose trace');
  }
  if(current.nativeText){
    assert.equal(references.length,1);assert.equal(references[0].kind,'text');
@@ -427,7 +441,7 @@ function finish(settingsAfter=0){
    const actual=scriptEvents.filter(row=>row.length===1&&Array.isArray(row[0])).map(row=>row[0]);
    assert.deepEqual(actual,[references[0].missingFunctions,references[0].missing],'Original native missing function/argument names');
  }
- for(const needle of current.nativeContains??[])assert.ok(events.flat().join('\\n').toLowerCase().includes(needle.toLowerCase()),current.id+': missing native help '+needle);
- report.passed++;report.examples.push({id:current.id,status:'PASS',chapter:current.chapter,case:current.case,outputs:events,script_outputs:scriptEvents,native_outputs:nativeEvents,native_reference:current.nativeReference??false,setting:current.setting??null,setting_assertions:current.setting?settingsAfter-settingsBefore:0});
+ for(const needle of current.nativeContains??[])assert.ok(nativeEvents.flat().join('\\n').toLowerCase().includes(needle.toLowerCase()),current.id+': missing native help '+needle);
+ report.passed++;report.examples.push({id:current.id,status:'PASS',chapter:current.chapter,case:current.case,outputs:nativeEvents,script_outputs:scriptEvents,native_outputs:nativeEvents,native_reference:current.nativeReference??false,setting:current.setting??null,setting_assertions:current.setting?settingsAfter-settingsBefore:0});
  writeFileSync(new URL('./tutorial-progress.json',reportDirectory),JSON.stringify({executed:report.executed,passed:report.passed,last:current.id}));
 }

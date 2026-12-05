@@ -231,11 +231,11 @@ const mx = await initMxParser();
   const alias = e.getArgument('x');
   x.delete();
   y.delete();
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   alias.setArgumentValue(3);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   alias.setArgumentValue(4);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   alias.delete();
   e.delete();
 }
@@ -247,8 +247,8 @@ const mx = await initMxParser();
   try {
     f.addFunctions(g);
     g.addFunctions(f);
-    console.log('first(2)', f.calculate(2));
-    console.log('second(2)', g.calculate(2));
+    mx.mXparser.consolePrintln('first(2)' + ' = ' + f.calculate(2));
+    mx.mXparser.consolePrintln('second(2)' + ' = ' + g.calculate(2));
   } finally {
     f.removeFunctions(g);
     g.removeFunctions(f);
@@ -276,7 +276,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 // C2-example-004 | C2-chapter-004
 {
   const e = new mx.Expression('2+1');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -284,21 +284,21 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const e = new mx.Expression('2+1');
   e.setExpressionString('2-1');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-006 | C2-chapter-004
 {
   const e = new mx.Expression('2-(32-4)/(23+4/5)-(2-4)*(4+6-98.2)+4');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-007 | C2-chapter-004
 {
   const e = new mx.Expression('2^3+2^(-3)+2^3^(-4)');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -308,67 +308,67 @@ mx.mXparser.consolePrintHelp('desc=inver');
     new mx.Expression('1.2e2 + 1.2e+2 + 1.2e-2'),
     new mx.Expression('1.2E2 + 1.2E+2 + 1.2E-2')
   ];
-  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   for (const e of expressions) e.delete();
 }
 
 // C2-example-009 | C2-chapter-004
 {
   const expressions = [new mx.Expression('2%'), new mx.Expression('2% * 100'), new mx.Expression('pi% * 100')];
-  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   for (const e of expressions) e.delete();
 }
 
 // C2-example-010 | C2-chapter-004
 {
   const expressions = [new mx.Expression('00123'), new mx.Expression('-00123'), new mx.Expression('-00000123.123e-10')];
-  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   for (const e of expressions) e.delete();
 }
 
 // C2-example-011 | C2-chapter-004
 {
   const e = new mx.Expression('1_2 + 2_1_2');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-012 | C2-chapter-004
 {
   const expressions = [new mx.Expression('6:3'), new mx.Expression('7\\3')];
-  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   for (const e of expressions) e.delete();
 }
 
 // C2-example-013 | C2-chapter-005
 {
   const e = new mx.Expression('2(3+4)3');
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-014 | C2-chapter-005
 {
   const e = new mx.Expression('2pi+3e');
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-015 | C2-chapter-005
 {
   const e = new mx.Expression('2pi(3+4)2e');
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-016 | C2-chapter-005
 {
   const e = new mx.Expression('2pi(3+4)2sin(3)e');
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -376,9 +376,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const e = new mx.Expression('2pi2');
   const valid = e.checkSyntax();
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(valid);
-  console.log(e.getErrorMessage());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(String(valid));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   e.delete();
 }
 
@@ -387,7 +387,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const e = new mx.Expression('2pi(3+4)2e');
   e.consolePrintCopyOfInitialTokens();
   const tokens = e.getCopyOfInitialTokens();
-  console.log(tokens.map(token => token?.tokenStr));
+  mx.mXparser.consolePrintln(String(tokens.map(token => token?.tokenStr)));
   for (const token of tokens) token?.delete();
   e.delete();
 }
@@ -396,95 +396,95 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const e = new mx.Expression('2pi+3e');
   e.disableImpliedMultiplicationMode();
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   e.enableImpliedMultiplicationMode();
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   e.delete();
 }
 
 // C2-example-020 | C2-chapter-006
 {
   const e = new mx.Expression("2=3");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-021 | C2-chapter-006
 {
   const e = new mx.Expression("2<3");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-022 | C2-chapter-006
 {
   const e = new mx.Expression("(2=3) | (2<3)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-023 | C2-chapter-006
 {
   const e = new mx.Expression("(2=3) & (2<3)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-024 | C2-chapter-007
 {
   const e = new mx.Expression("sin(2)-cos(3)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-025 | C2-chapter-007
 {
   const e = new mx.Expression("min(3,4) + max(-2,-1)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-026 | C2-chapter-007
 {
   const e = new mx.Expression("C(10,5)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-027 | C2-chapter-007
 {
   const e = new mx.Expression("if(2<3, 1, 0)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-028 | C2-chapter-007
 {
   const e = new mx.Expression("if(3<2, 1, if(1=1, 5, 0) )");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-029 | C2-chapter-007
 {
   const e = new mx.Expression("gcd(4,2,8,20)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-030 | C2-chapter-007
 {
   const e = new mx.Expression("iff( 1>2, 1, 3<2, 2, 5>3, 3, 7 < 3, 4 )");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-031 | C2-chapter-007
 {
   const e = new mx.Expression("iff( 1>2, 1; 3<2, 2; 5>3, 3; 7 < 3, 4 )");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -495,12 +495,12 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const z = new mx.Argument('z', 3);
   const n = new mx.Argument('n', 4);
   const e = new mx.Expression('n*( sin(x+y)-cos(y/z) )', x, y, z, n);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   x.setArgumentValue(0);
   z.setArgumentValue(4);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   x.setArgumentValue(5);
-  console.log(x.getArgumentName(), x.getArgumentValue());
+  mx.mXparser.consolePrintln(x.getArgumentName() + ' = ' + x.getArgumentValue());
   e.delete(); n.delete(); z.delete(); y.delete(); x.delete();
 }
 
@@ -510,13 +510,13 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const y = new mx.Argument('y = x^2', x);
   let e;
   x.setArgumentValue(1);
-  console.log(y.getArgumentName(), y.getArgumentValue());
+  mx.mXparser.consolePrintln(y.getArgumentName() + ' = ' + y.getArgumentValue());
   x.setArgumentValue(2);
-  console.log(y.getArgumentName(), y.getArgumentValue());
+  mx.mXparser.consolePrintln(y.getArgumentName() + ' = ' + y.getArgumentValue());
   x.setArgumentValue(3);
-  console.log(y.getArgumentName(), y.getArgumentValue());
+  mx.mXparser.consolePrintln(y.getArgumentName() + ' = ' + y.getArgumentValue());
   e = new mx.Expression('x*y', x, y);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e?.delete();
   y.delete();
   x.delete();
@@ -535,9 +535,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const extension = new PiMultArgExt();
   const pim = new mx.Argument('pim', extension);
   const e = new mx.Expression('pim', pim);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log(e.getExpressionString(), e.calculate());
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   pim.delete();
 }
@@ -546,9 +546,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x = 2');
   const e = new mx.Expression('2x+3y+4*a', x);
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
-  console.log(e.getMissingUserDefinedArguments());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   e.delete();
   x.delete();
 }
@@ -556,8 +556,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 // C2-example-036 | C2-chapter-008
 {
   const e = new mx.Expression('3*CasterAttack');
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getMissingUserDefinedArguments());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   e.delete();
 }
 
@@ -565,8 +565,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const e = new mx.Expression('3*CasterAttack');
   e.disableImpliedMultiplicationMode();
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getMissingUserDefinedArguments());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   e.delete();
 }
 
@@ -577,8 +577,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
   let e;
   try {
     e = new mx.Expression('3*CasterAttack');
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedArguments());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   } finally {
     e?.delete();
     if (previous) mx.mXparser.enableImpliedMultiplicationMode();
@@ -592,8 +592,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
   let e;
   try {
     e = new mx.Expression('3*CasterAttack');
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedArguments());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   } finally { e?.delete(); mx.mXparser.unremoveBuiltinTokens('e'); }
 }
 
@@ -603,8 +603,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
   let e;
   try {
     e = new mx.Expression('3*CasterAttack');
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedArguments());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   } finally { e?.delete(); mx.mXparser.unmodifyBuiltinTokens('e'); }
 }
 
@@ -612,8 +612,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const f = new mx.Function('f', 'x^2', 'x');
   const e = new mx.Expression('f(2)', f);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('f(5)', f.calculate(5));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('f(5)' + ' = ' + f.calculate(5));
   e.delete();
   f.delete();
 }
@@ -622,8 +622,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const f = new mx.Function('f(x) = x^2');
   const e = new mx.Expression('f(2)', f);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('f(5)', f.calculate(5));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('f(5)' + ' = ' + f.calculate(5));
   e.delete();
   f.delete();
 }
@@ -632,8 +632,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const f = new mx.Function('f(a, b, c) = a+b+c');
   const e = new mx.Expression('f(1,2,3)', f);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('f(1,2,3)', f.calculate(1, 2, 3));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('f(1,2,3)' + ' = ' + f.calculate(1, 2, 3));
   e.delete();
   f.delete();
 }
@@ -642,8 +642,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const g = new mx.Function('g(x) = 2*x');
   const f = new mx.Function('f(x) = g(x)^2', g);
-  console.log('g(1)', g.calculate(1));
-  console.log('f(1)', f.calculate(1));
+  mx.mXparser.consolePrintln('g(1)' + ' = ' + g.calculate(1));
+  mx.mXparser.consolePrintln('f(1)' + ' = ' + f.calculate(1));
   f.delete();
   g.delete();
 }
@@ -672,9 +672,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const addition = new Addition();
   const f = new mx.Function('f', addition);
   let e;
-  console.log('f(1,2)', f.calculate(1, 2));
+  mx.mXparser.consolePrintln('f(1,2)' + ' = ' + f.calculate(1, 2));
   e = new mx.Expression('f(2,3)', f);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e?.delete();
   f.delete();
 }
@@ -682,19 +682,19 @@ mx.mXparser.consolePrintHelp('desc=inver');
 // C2-example-046 | C2-chapter-009
 {
   const e = new mx.Expression('2sin(pi)+2f(1)g(3,4)+4*x');
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
-  console.log(e.getMissingUserDefinedFunctions());
-  console.log(e.getMissingUserDefinedArguments());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedFunctions()));
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   e.delete();
 }
 
 // C2-example-047 | C2-chapter-009
 {
   const e = new mx.Expression('3*CasterAttack(4,5)');
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getMissingUserDefinedFunctions());
-  console.log(e.getMissingUserDefinedArguments());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedFunctions()));
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   e.delete();
 }
 
@@ -702,9 +702,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const e = new mx.Expression('3*CasterAttack(4,5)');
   e.disableImpliedMultiplicationMode();
-  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-  console.log(e.getMissingUserDefinedFunctions());
-  console.log(e.getMissingUserDefinedArguments());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedFunctions()));
+  mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   e.delete();
 }
 
@@ -715,9 +715,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
   let e;
   try {
     e = new mx.Expression('3*CasterAttack(4,5)');
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedFunctions());
-    console.log(e.getMissingUserDefinedArguments());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedFunctions()));
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   } finally {
     e?.delete();
     if (previous) mx.mXparser.enableImpliedMultiplicationMode();
@@ -731,9 +731,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
   let e;
   try {
     e = new mx.Expression('3*CasterAttack(4,5)');
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedFunctions());
-    console.log(e.getMissingUserDefinedArguments());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedFunctions()));
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   } finally { e?.delete(); mx.mXparser.unremoveBuiltinTokens('e'); }
 }
 
@@ -743,9 +743,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
   let e;
   try {
     e = new mx.Expression('3*CasterAttack(4,5)');
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedFunctions());
-    console.log(e.getMissingUserDefinedArguments());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.getCanonicalExpressionString());
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedFunctions()));
+    mx.mXparser.consolePrintln(String(e.getMissingUserDefinedArguments()));
   } finally { e?.delete(); mx.mXparser.unmodifyBuiltinTokens('e'); }
 }
 
@@ -762,8 +762,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
     x.delete();
   }
   const finished = performance.now();
-  console.log('Computing time =', Number(finished - started) / 1000, 's');
-  console.log('2sin(x)', lastResult);
+  mx.mXparser.consolePrintln(['Computing time =', Number(finished - started) / 1000, 's'].join(' '));
+  mx.mXparser.consolePrintln('2sin(x)' + ' ' + lastResult);
 }
 
 // C2-example-053 | C2-chapter-010
@@ -785,8 +785,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
       lastResult = e.calculate();
     }
     const finished = performance.now();
-    console.log('Computing time =', Number(finished - started) / 1000, 's');
-    console.log(e.getExpressionString(), lastResult);
+    mx.mXparser.consolePrintln(['Computing time =', Number(finished - started) / 1000, 's'].join(' '));
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + lastResult);
   } finally {
     e?.delete(); x?.delete();
     if (previousUlp) mx.mXparser.enableUlpRounding();
@@ -802,7 +802,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   for (const text of ['sum(i, 1, 10, 2*i)', 'sum(i, 1, 10, i, 0.5)']) {
     const e = new mx.Expression(text);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     e.delete();
   }
 }
@@ -811,7 +811,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   for (const text of ['prod(i, 1, 5, i)', 'prod(i, 1, 5, 2*i, 0.5)']) {
     const e = new mx.Expression(text);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     e.delete();
   }
 }
@@ -821,15 +821,15 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const x = new mx.Argument('x = 2*pi');
   const n = new mx.Argument('n = 3');
   const e = new mx.Expression('sin(x) - sum(k, 0, n, (-1)^k*(x^(2*k+1))/(2*k+1)! )', x, n);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   n.setArgumentValue(5);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   n.setArgumentValue(10);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   n.setArgumentValue(20);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   x.setArgumentValue(2);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   n.delete();
   x.delete();
@@ -839,9 +839,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const d = new mx.Argument('d', 0.1);
   const e = new mx.Expression('2 * sum(x, -1, 1, d*sqrt(1-x^2), d)', d);
-  console.log(e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate());
+  mx.mXparser.consolePrintln([e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate()].join(' '));
   d.setArgumentValue(0.01);
-  console.log(e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate());
+  mx.mXparser.consolePrintln([e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate()].join(' '));
   e.delete();
   d.delete();
 }
@@ -849,7 +849,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 // C2-example-058 | C2-chapter-012
 {
   const e = new mx.Expression('cos(1) - der(sin(x), x, 1)');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -857,7 +857,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression('cos(x) - der(sin(x), x)', x);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   x.delete();
 }
@@ -866,8 +866,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const left = new mx.Expression('der-(abs(x), x, 0)');
   const right = new mx.Expression('der+(abs(x), x, 0)');
-  console.log(left.getExpressionString(), left.calculate());
-  console.log(right.getExpressionString(), right.calculate());
+  mx.mXparser.consolePrintln(left.getExpressionString() + ' = ' + left.calculate());
+  mx.mXparser.consolePrintln(right.getExpressionString() + ' = ' + right.calculate());
   right.delete();
   left.delete();
 }
@@ -877,8 +877,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const x = new mx.Argument('x = 0');
   const left = new mx.Expression('der-(abs(x), x)', x);
   const right = new mx.Expression('der+(abs(x), x)', x);
-  console.log(left.getExpressionString(), left.calculate());
-  console.log(right.getExpressionString(), right.calculate());
+  mx.mXparser.consolePrintln(left.getExpressionString() + ' = ' + left.calculate());
+  mx.mXparser.consolePrintln(right.getExpressionString() + ' = ' + right.calculate());
   right.delete();
   left.delete();
   x.delete();
@@ -892,7 +892,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
     'cos(3) - der( sum(k,0,10,(-1)^k*(x^(2*k+1))/(2*k+1)!), x, 3)',
   ]) {
     const e = new mx.Expression(text);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     e.delete();
   }
 }
@@ -901,11 +901,11 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression('cos(x) - der( sum(k,0,10,(-1)^k*(x^(2*k+1))/(2*k+1)!), x)', x);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   x.setArgumentValue(2);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   x.setArgumentValue(3);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   x.delete();
 }
@@ -913,21 +913,21 @@ mx.mXparser.consolePrintHelp('desc=inver');
 // C2-example-064 | C2-chapter-012
 {
   const e = new mx.Expression('2 * int( sqrt(1-x^2), x, -1, 1 )');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-065 | C2-chapter-013
 {
   const e = new mx.Expression('solve( 2*x - 4, x, 0, 10 )');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-066 | C2-chapter-013
 {
   const e = new mx.Expression('solve( cos(x), x, 0, pi )');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -938,7 +938,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const e = new mx.Expression('solve( cos(x), x, -pi, pi )');
   try {
     mx.mXparser.setRandomGenerator(random);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previous;
     e.delete(); random.delete(); previous?.delete();
@@ -949,7 +949,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const y = new mx.Argument('y = 4');
   const e = new mx.Expression('solve( x-y, x, 0, 10 )', y);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   y.delete();
 }
@@ -958,7 +958,7 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x');
   const e = new mx.Expression('solve( der( sin(x), x ), x, 0, pi )', x);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   x.delete();
 }
@@ -967,8 +967,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const first = new mx.Expression('if(2<3, 1, 2)');
   const second = new mx.Expression('if(4<3, 1, 2)');
-  console.log(first.getExpressionString(), first.calculate());
-  console.log(second.getExpressionString(), second.calculate());
+  mx.mXparser.consolePrintln(first.getExpressionString() + ' = ' + first.calculate());
+  mx.mXparser.consolePrintln(second.getExpressionString() + ' = ' + second.calculate());
   second.delete();
   first.delete();
 }
@@ -977,9 +977,9 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x = 2');
   const e = new mx.Expression('if(x<3, x+2, x-2)', x);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(4);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   e.delete();
   x.delete();
 }
@@ -989,8 +989,8 @@ mx.mXparser.consolePrintHelp('desc=inver');
   const f = new mx.Function('f(x) = if(x<3, x+2, x-2)');
   const first = new mx.Expression('f(2)', f);
   const second = new mx.Expression('f(4)', f);
-  console.log(first.getExpressionString(), first.calculate());
-  console.log(second.getExpressionString(), second.calculate());
+  mx.mXparser.consolePrintln(first.getExpressionString() + ' = ' + first.calculate());
+  mx.mXparser.consolePrintln(second.getExpressionString() + ' = ' + second.calculate());
   second.delete();
   first.delete();
   f.delete();
@@ -1000,13 +1000,13 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x = 0.5');
   const e = new mx.Expression('iff(x<1, 1; x<2, 2; x<3, 3)', x);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(1.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(2.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(3.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   e.delete();
   x.delete();
 }
@@ -1015,15 +1015,15 @@ mx.mXparser.consolePrintHelp('desc=inver');
 {
   const x = new mx.Argument('x = 0.5');
   const e = new mx.Expression('iff(x<1, 1; x<2, 2; x<3, 3; x<4, 4; x<5, 5)', x);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(1.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(2.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(3.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(4.5);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   e.delete();
   x.delete();
 }
@@ -1031,63 +1031,63 @@ mx.mXparser.consolePrintHelp('desc=inver');
 // C2-example-075 | C2-chapter-015
 {
   const e = new mx.Expression('pi+e');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-076 | C2-chapter-015
 {
   const e = new mx.Expression('( [G.] * [Moon-M] / [Moon-R]^2 ) * ( [m] / [s]^2 )');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-077 | C2-chapter-015
 {
   const e = new mx.Expression();
-  console.log(e.getHelp('constant'));
+  mx.mXparser.consolePrintln(String(e.getHelp('constant')));
   e.delete();
 }
 
 // C2-example-078 | C2-chapter-016
 {
   const e = new mx.Expression('( 95*[cm] + 200*[m] + 1*[km] ) / [km]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-079 | C2-chapter-016
 {
   const e = new mx.Expression('( 60*[min] + 2*[h] ) / [h]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-080 | C2-chapter-016
 {
   const e = new mx.Expression('8*[Mb] / [MB]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-081 | C2-chapter-016
 {
   const e = new mx.Expression('2000*[l] / [m3]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-082 | C2-chapter-016
 {
   const e = new mx.Expression('4[ft]/[inch]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-083 | C2-chapter-016
 {
   const e = new mx.Expression('100[m] * 2[km] / [km2]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1097,7 +1097,7 @@ mx.mXparser.consolePrintHelp('type=unit');
 // C2-example-085 | C2-chapter-017
 {
   const e = new mx.Expression('10*[M] / [k]');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1110,9 +1110,9 @@ mx.mXparser.consolePrintHelp('metric prefix');
   const e2 = new mx.Expression("@~ b.10");
   const v1 = e1.calculate();
   const v2 = e2.calculate();
-  console.log(e1.getExpressionString(), v1);
-  console.log(e2.getExpressionString(), v2);
-  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + v1);
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + v2);
+  mx.mXparser.consolePrintln(String(mx.mXparser.convDecimal2OthBase(v2, 2)));
   e2.delete();
   e1.delete();
 }
@@ -1123,9 +1123,9 @@ mx.mXparser.consolePrintHelp('metric prefix');
   const e2 = new mx.Expression("b.1101 @& b.1010");
   const v1 = e1.calculate();
   const v2 = e2.calculate();
-  console.log(e1.getExpressionString(), v1);
-  console.log(e2.getExpressionString(), v2);
-  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + v1);
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + v2);
+  mx.mXparser.consolePrintln(String(mx.mXparser.convDecimal2OthBase(v2, 2)));
   e2.delete();
   e1.delete();
 }
@@ -1136,9 +1136,9 @@ mx.mXparser.consolePrintHelp('metric prefix');
   const e2 = new mx.Expression("b.1101 @^ b.1010");
   const v1 = e1.calculate();
   const v2 = e2.calculate();
-  console.log(e1.getExpressionString(), v1);
-  console.log(e2.getExpressionString(), v2);
-  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + v1);
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + v2);
+  mx.mXparser.consolePrintln(String(mx.mXparser.convDecimal2OthBase(v2, 2)));
   e2.delete();
   e1.delete();
 }
@@ -1149,9 +1149,9 @@ mx.mXparser.consolePrintHelp('metric prefix');
   const e2 = new mx.Expression("b.1101 @| b.1010");
   const v1 = e1.calculate();
   const v2 = e2.calculate();
-  console.log(e1.getExpressionString(), v1);
-  console.log(e2.getExpressionString(), v2);
-  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + v1);
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + v2);
+  mx.mXparser.consolePrintln(String(mx.mXparser.convDecimal2OthBase(v2, 2)));
   e2.delete();
   e1.delete();
 }
@@ -1162,9 +1162,9 @@ mx.mXparser.consolePrintHelp('metric prefix');
   const e2 = new mx.Expression("b.1101 @<< b.10");
   const v1 = e1.calculate();
   const v2 = e2.calculate();
-  console.log(e1.getExpressionString(), v1);
-  console.log(e2.getExpressionString(), v2);
-  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + v1);
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + v2);
+  mx.mXparser.consolePrintln(String(mx.mXparser.convDecimal2OthBase(v2, 2)));
   e2.delete();
   e1.delete();
 }
@@ -1175,15 +1175,15 @@ mx.mXparser.consolePrintHelp('metric prefix');
   const e2 = new mx.Expression("b.1101 @>> b.10");
   const v1 = e1.calculate();
   const v2 = e2.calculate();
-  console.log(e1.getExpressionString(), v1);
-  console.log(e2.getExpressionString(), v2);
-  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + v1);
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + v2);
+  mx.mXparser.consolePrintln(String(mx.mXparser.convDecimal2OthBase(v2, 2)));
   e2.delete();
   e1.delete();
 }
 
 // C2-example-093 | C2-chapter-018
-console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
+mx.mXparser.consolePrintln(String(mx.mXparser.getHelpAsHtmlTable('bitwise')));
 
 // C2-example-094 | C2-chapter-019
 {
@@ -1191,9 +1191,9 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(5,2)", f);
   const e3 = new mx.Expression("f(5,2,4)", f);
-  console.log(e1.getExpressionString(), e1.calculate());
-  console.log(e2.getExpressionString(), e2.calculate());
-  console.log(e3.getExpressionString(), e3.calculate());
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+  mx.mXparser.consolePrintln(e3.getExpressionString() + ' = ' + e3.calculate());
   e3.delete();
   e2.delete();
   e1.delete();
@@ -1206,9 +1206,9 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(5,2)", f);
   const e3 = new mx.Expression("f(5,2,4)", f);
-  console.log(e1.getExpressionString(), e1.calculate());
-  console.log(e2.getExpressionString(), e2.calculate());
-  console.log(e3.getExpressionString(), e3.calculate());
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+  mx.mXparser.consolePrintln(e3.getExpressionString() + ' = ' + e3.calculate());
   e3.delete();
   e2.delete();
   e1.delete();
@@ -1221,9 +1221,9 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(1,2)", f);
   const e3 = new mx.Expression("f(3,2,4)", f);
-  console.log(e1.getExpressionString(), e1.calculate());
-  console.log(e2.getExpressionString(), e2.calculate());
-  console.log(e3.getExpressionString(), e3.calculate());
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+  mx.mXparser.consolePrintln(e3.getExpressionString() + ' = ' + e3.calculate());
   e3.delete();
   e2.delete();
   e1.delete();
@@ -1236,9 +1236,9 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(1,2)", f);
   const e3 = new mx.Expression("f(3,2,4)", f);
-  console.log(e1.getExpressionString(), e1.calculate());
-  console.log(e2.getExpressionString(), e2.calculate());
-  console.log(e3.getExpressionString(), e3.calculate());
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+  mx.mXparser.consolePrintln(e3.getExpressionString() + ' = ' + e3.calculate());
   e3.delete();
   e2.delete();
   e1.delete();
@@ -1262,9 +1262,9 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const e3 = new mx.Expression('sumVar(1,2,3)', sumVar);
   let copied;
   try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e3.getExpressionString(), e3.calculate());
+    mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+    mx.mXparser.consolePrintln(e3.getExpressionString() + ' = ' + e3.calculate());
     copied = sumVar.cloneForThreadSafe();
     if (copied.calculate(1, 2, 3) !== 6) throw new Error('Extension clone failed');
   } finally {
@@ -1277,9 +1277,9 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const a = new mx.Constant('a', 5);
   const b = new mx.Constant('b = 10');
   const e = new mx.Expression('a+b', a, b);
-  console.log(a.getConstantName(), a.getConstantValue());
-  console.log(b.getConstantName(), b.getConstantValue());
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln([a.getConstantName(), a.getConstantValue()].join(' '));
+  mx.mXparser.consolePrintln([b.getConstantName(), b.getConstantValue()].join(' '));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   b.delete();
   a.delete();
@@ -1291,8 +1291,8 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   fib.addBaseCase(0, 0);
   fib.addBaseCase(1, 1);
   const e = new mx.Expression('fib(10)', fib);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('fib(11)', fib.getArgumentValue(11));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('fib(11)' + ' = ' + fib.getArgumentValue(11));
   e.delete();
   fib.delete();
 }
@@ -1303,8 +1303,8 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   fib.addBaseCase(0, 0);
   fib.addBaseCase(1, 1);
   const e = new mx.Expression('fib(10)', fib);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('fib(11)', fib.getArgumentValue(11));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('fib(11)' + ' = ' + fib.getArgumentValue(11));
   e.delete();
   fib.delete();
 }
@@ -1313,8 +1313,8 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
 {
   const fib = new mx.Function('fib(n) = if( n>1, fib(n-1)+fib(n-2), if(n>0, 1, 0) )');
   const e = new mx.Expression('fib(10)', fib);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('fib(11)', fib.calculate(11));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('fib(11)' + ' = ' + fib.calculate(11));
   e.delete();
   fib.delete();
 }
@@ -1323,8 +1323,8 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
 {
   const Cnk = new mx.Function('Cnk(n,k) = if( k>0, if( k<n, Cnk(n-1,k-1)+Cnk(n-1,k), 1), 1)');
   const e = new mx.Expression('Cnk(10,3) - C(10,3)', Cnk);
-  console.log(e.getExpressionString(), e.calculate());
-  console.log('Cnk(10,3)', Cnk.calculate(10, 3));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+  mx.mXparser.consolePrintln('Cnk(10,3)' + ' = ' + Cnk.calculate(10, 3));
   e.delete();
   Cnk.delete();
 }
@@ -1335,7 +1335,7 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const k = new mx.Argument('k = 5');
   const x = new mx.Argument('x = 2');
   const e = new mx.Expression('T(k,x) - ( (x + sqrt(x^2-1))^k + (x - sqrt(x^2-1))^k)/2', T, k, x);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   x.delete();
   k.delete();
@@ -1352,8 +1352,8 @@ console.log(mx.mXparser.getHelpAsHtmlTable('bitwise'));
   const e1 = new mx.Expression('sin(5)-s(5)', s);
   const e2 = new mx.Expression('cos(5)-c(5)', c);
   try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
+    mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
   } finally {
     s.removeDefinitions(c);
     c.removeDefinitions(s);
@@ -1366,8 +1366,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
 {
   const e1 = new mx.Expression('ispr(5)');
   const e2 = new mx.Expression('ispr(9)');
-  console.log(e1.getExpressionString(), e1.calculate());
-  console.log(e2.getExpressionString(), e2.calculate());
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
   e2.delete();
   e1.delete();
 }
@@ -1376,10 +1376,10 @@ const previousPrimesCache = mx.mXparser.primesCache;
 {
   const e = new mx.Expression('Pi(10000000)');
   try {
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     const seconds = e.getComputingTime();
     if (!Number.isFinite(seconds) || seconds < 0) throw new Error('Invalid elapsed time');
-    console.log('Time: ' + seconds + ' s.');
+    mx.mXparser.consolePrintln(String('Time: ' + seconds + ' s.'));
   } finally { e.delete(); }
 }
 
@@ -1390,16 +1390,16 @@ const previousPrimesCache = mx.mXparser.primesCache;
   const e = new mx.Expression('Pi(10000000)');
   try {
     if (cache === null || !cache.isInitSuccessful()) throw new Error('Primes cache initialization failed');
-    console.log('Primes cache init time: ' + cache.getComputingTime() + ' s.');
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('Time: ' + e.getComputingTime() + ' s.');
+    mx.mXparser.consolePrintln(String('Primes cache init time: ' + cache.getComputingTime() + ' s.'));
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(String('Time: ' + e.getComputingTime() + ' s.'));
   } finally { e.delete(); cache?.delete(); }
 }
 
 // C2-example-109 | C2-chapter-023
 {
   const e = new mx.Expression('Pi(10000000) / Li(10000000)');
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1407,7 +1407,7 @@ const previousPrimesCache = mx.mXparser.primesCache;
 {
   const x = new mx.Argument('x = 12345');
   const e = new mx.Expression('sgn(x) * prod(i, 1, nfact(x), factval(x, i)^factexp(x, i) )', x);
-  try { console.log(e.getExpressionString(), e.calculate()); }
+  try { mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate()); }
   finally {
     e.delete(); x.delete();
     mx.mXparser.primesCache = previousPrimesCache;
@@ -1422,8 +1422,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   mx.mXparser.setRandomGenerator(seeded);
   const e = new mx.Expression("rUni(1,2)");
   try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e.delete();
@@ -1438,8 +1438,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   mx.mXparser.setRandomGenerator(seeded);
   const e = new mx.Expression("rUnid(1,10)");
   try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e.delete();
@@ -1454,8 +1454,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   mx.mXparser.setRandomGenerator(seeded);
   const e = new mx.Expression("rNor(0,1)");
   try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e.delete();
@@ -1470,8 +1470,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   mx.mXparser.setRandomGenerator(seeded);
   const e = new mx.Expression("rList(0,3,6,9,12)");
   try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e.delete();
@@ -1488,9 +1488,9 @@ const previousPrimesCache = mx.mXparser.primesCache;
   const e100 = new mx.Expression("avg(i, 1,  100, rNor(2,4) )");
   const e1000 = new mx.Expression("avg(i, 1, 1000, rNor(2,4) )");
   try {
-    console.log(e10.getExpressionString(), e10.calculate());
-    console.log(e100.getExpressionString(), e100.calculate());
-    console.log(e1000.getExpressionString(), e1000.calculate());
+    mx.mXparser.consolePrintln(e10.getExpressionString() + ' = ' + e10.calculate());
+    mx.mXparser.consolePrintln(e100.getExpressionString() + ' = ' + e100.calculate());
+    mx.mXparser.consolePrintln(e1000.getExpressionString() + ' = ' + e1000.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e1000.delete();
@@ -1509,9 +1509,9 @@ const previousPrimesCache = mx.mXparser.primesCache;
   const e100 = new mx.Expression("stdi(i, 1,  100, rNor(2,4) )");
   const e1000 = new mx.Expression("stdi(i, 1, 1000, rNor(2,4) )");
   try {
-    console.log(e10.getExpressionString(), e10.calculate());
-    console.log(e100.getExpressionString(), e100.calculate());
-    console.log(e1000.getExpressionString(), e1000.calculate());
+    mx.mXparser.consolePrintln(e10.getExpressionString() + ' = ' + e10.calculate());
+    mx.mXparser.consolePrintln(e100.getExpressionString() + ' = ' + e100.calculate());
+    mx.mXparser.consolePrintln(e1000.getExpressionString() + ' = ' + e1000.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e1000.delete();
@@ -1530,9 +1530,9 @@ const previousPrimesCache = mx.mXparser.primesCache;
   const e100 = new mx.Expression("vari(i, 1,  100, rNor(2,4) )");
   const e1000 = new mx.Expression("vari(i, 1, 1000, rNor(2,4) )");
   try {
-    console.log(e10.getExpressionString(), e10.calculate());
-    console.log(e100.getExpressionString(), e100.calculate());
-    console.log(e1000.getExpressionString(), e1000.calculate());
+    mx.mXparser.consolePrintln(e10.getExpressionString() + ' = ' + e10.calculate());
+    mx.mXparser.consolePrintln(e100.getExpressionString() + ' = ' + e100.calculate());
+    mx.mXparser.consolePrintln(e1000.getExpressionString() + ' = ' + e1000.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e1000.delete();
@@ -1545,21 +1545,21 @@ const previousPrimesCache = mx.mXparser.primesCache;
 // C2-example-118 | C2-chapter-025
 {
   const e = new mx.Expression("int( x * pNor(x, 2, 4), x, -18, 22)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-119 | C2-chapter-025
 {
   const e = new mx.Expression("cNor(3,0,1) - cNor(-3,0,1)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-120 | C2-chapter-025
 {
   const e = new mx.Expression("qNor(0.9, 170, 15)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1571,8 +1571,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   let e;
   try {
     e = new mx.Expression("[Int]");
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e?.delete();
@@ -1588,11 +1588,11 @@ const previousPrimesCache = mx.mXparser.primesCache;
   let e2, e5;
   try {
     e2 = new mx.Expression("[Int2]");
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
     e5 = new mx.Expression("[Int5]");
-    console.log(e5.getExpressionString(), e5.calculate());
-    console.log(e5.getExpressionString(), e5.calculate());
+    mx.mXparser.consolePrintln(e5.getExpressionString() + ' = ' + e5.calculate());
+    mx.mXparser.consolePrintln(e5.getExpressionString() + ' = ' + e5.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e5?.delete();
@@ -1609,11 +1609,11 @@ const previousPrimesCache = mx.mXparser.primesCache;
   let e1, e2;
   try {
     e1 = new mx.Expression("[nat]");
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e1.getExpressionString(), e1.calculate());
+    mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+    mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
     e2 = new mx.Expression("[Nat]");
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e2?.delete();
@@ -1630,11 +1630,11 @@ const previousPrimesCache = mx.mXparser.primesCache;
   let e1, e2;
   try {
     e1 = new mx.Expression("[nat1]");
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e1.getExpressionString(), e1.calculate());
+    mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+    mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
     e2 = new mx.Expression("[Nat3]");
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+    mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e2?.delete();
@@ -1651,8 +1651,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   let e;
   try {
     e = new mx.Expression("[Uni]");
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e?.delete();
@@ -1668,8 +1668,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   let e;
   try {
     e = new mx.Expression("[Nor]");
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e?.delete();
@@ -1686,8 +1686,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   try {
     X = new mx.Argument("X", "5*[Uni]+1");
     e = new mx.Expression("X", X);
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e?.delete();
@@ -1705,8 +1705,8 @@ const previousPrimesCache = mx.mXparser.primesCache;
   try {
     rWalk = new mx.Function("rWalk(n) = sum( i, 1, n, rList(-1,1) )");
     e = new mx.Expression("rWalk(20)", rWalk);
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previousGenerator;
     e?.delete();
@@ -1718,35 +1718,35 @@ const previousPrimesCache = mx.mXparser.primesCache;
 // C2-example-129 | C2-chapter-028
 {
   const e = new mx.Expression("√2");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-130 | C2-chapter-028
 {
   const e = new mx.Expression("√√16");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-131 | C2-chapter-028
 {
   const e = new mx.Expression("√√(8+8)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-132 | C2-chapter-028
 {
   const e = new mx.Expression("∜16 + ∛27 + √16");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-133 | C2-chapter-028
 {
   const e = new mx.Expression("∑(i, 1, 5, i^2)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1755,7 +1755,7 @@ const previousPrimesCache = mx.mXparser.primesCache;
   const a = new mx.Argument("α = 2π");
   const b = new mx.Argument("β = π/2");
   const e = new mx.Expression("sin(α) + cos(β)", a, b);
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   b.delete();
   a.delete();
@@ -1779,35 +1779,35 @@ mx.mXparser.consolePrintHelp('unicode');
 // C2-example-137 | C2-chapter-029
 {
   const e = new mx.Expression("1_2");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-138 | C2-chapter-029
 {
   const e = new mx.Expression("-6_5");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-139 | C2-chapter-029
 {
   const e = new mx.Expression("2_3_5");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-140 | C2-chapter-029
 {
   const e = new mx.Expression("2_12_5");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-141 | C2-chapter-029
 {
   const e = new mx.Expression("1_2-6_5*2_3_5/2_12_5");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1816,56 +1816,56 @@ mx.mXparser.consolePrintHelp('unicode');
   const e = new mx.Expression('1_2-6_5*2_3_5/2_12_5');
   const resultAsDouble = e.calculate();
   const resultAsFraction = mx.mXparser.toFractionString(resultAsDouble);
-  console.log(e.getExpressionString(), resultAsFraction);
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + resultAsFraction);
   e.delete();
 }
 
 // C2-example-143 | C2-chapter-030
 {
   const e = new mx.Expression("b.10101 + B.10101");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-144 | C2-chapter-030
 {
   const e = new mx.Expression("o.120 + O.120");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-145 | C2-chapter-030
 {
   const e = new mx.Expression("h.2FE + H.2fE");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-146 | C2-chapter-030
 {
   const e = new mx.Expression("b1.111 + B1.111");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-147 | C2-chapter-030
 {
   const e = new mx.Expression("b1. + 2");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-148 | C2-chapter-030
 {
   const e = new mx.Expression("b1.1 + b2.101 + b3.102 + b8.71 + b10.12340 + b11.12340A + b16.FF + b25.fgh + b36.xYZ");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
 // C2-example-149 | C2-chapter-030
 {
   const e = new mx.Expression("base(1, 1, 1, 1) + base(2, 1, 0, 1) + base(10, 1, 2, 3, 9) + base(16, 0, 1, 15) + base(50, 1, 2, 3, 49)");
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
 }
 
@@ -1873,9 +1873,9 @@ mx.mXparser.consolePrintHelp('unicode');
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression("if( isNaN( 2 / x ), 1, -1 )", x);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(0);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   e.delete();
   x.delete();
 }
@@ -1884,9 +1884,9 @@ mx.mXparser.consolePrintHelp('unicode');
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression("if( x >= 1, 1, [NaN] )", x);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(0);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   e.delete();
   x.delete();
 }
@@ -1895,9 +1895,9 @@ mx.mXparser.consolePrintHelp('unicode');
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression("coalesce( 2/0 , x , 3)", x);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   x.setArgumentValue(NaN);
-  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(['x =', x.getArgumentValue(), e.getExpressionString(), e.calculate()].join(' '));
   e.delete();
   x.delete();
 }
@@ -1911,20 +1911,20 @@ mx.mXparser.consolePrintHelp('unicode');
     const radians = mx.mXparser.checkIfRadiansMode();
     const degrees = mx.mXparser.checkIfDegreesMode();
     if (radians !== expectedRadians || degrees !== !expectedRadians) throw new Error('Unexpected angle mode');
-    console.log(radians, degrees);
+    mx.mXparser.consolePrintln([radians, degrees].join(' '));
   };
   try {
     showMode(true);
-    console.log(eRad.getExpressionString(), eRad.calculate());
-    console.log(eDeg.getExpressionString(), eDeg.calculate());
+    mx.mXparser.consolePrintln(eRad.getExpressionString() + ' = ' + eRad.calculate());
+    mx.mXparser.consolePrintln(eDeg.getExpressionString() + ' = ' + eDeg.calculate());
     mx.mXparser.setDegreesMode();
     showMode(false);
-    console.log(eRad.getExpressionString(), eRad.calculate());
-    console.log(eDeg.getExpressionString(), eDeg.calculate());
+    mx.mXparser.consolePrintln(eRad.getExpressionString() + ' = ' + eRad.calculate());
+    mx.mXparser.consolePrintln(eDeg.getExpressionString() + ' = ' + eDeg.calculate());
     mx.mXparser.setRadiansMode();
     showMode(true);
-    console.log(eRad.getExpressionString(), eRad.calculate());
-    console.log(eDeg.getExpressionString(), eDeg.calculate());
+    mx.mXparser.consolePrintln(eRad.getExpressionString() + ' = ' + eRad.calculate());
+    mx.mXparser.consolePrintln(eDeg.getExpressionString() + ' = ' + eDeg.calculate());
   } finally {
     eDeg.delete();
     eRad.delete();
@@ -1941,17 +1941,17 @@ mx.mXparser.consolePrintHelp('unicode');
     const radians = mx.mXparser.checkIfRadiansMode();
     const degrees = mx.mXparser.checkIfDegreesMode();
     if (radians !== expectedRadians || degrees !== !expectedRadians) throw new Error('Unexpected angle mode');
-    console.log(radians, degrees);
+    mx.mXparser.consolePrintln([radians, degrees].join(' '));
   };
   try {
     showMode(true);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     mx.mXparser.setDegreesMode();
     showMode(false);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     mx.mXparser.setRadiansMode();
     showMode(true);
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     e.delete();
     if (previouslyRadians) mx.mXparser.setRadiansMode();
@@ -1966,10 +1966,10 @@ mx.mXparser.consolePrintHelp('unicode');
   const e2 = new mx.Expression("sin(π[rad])");
   const e3 = new mx.Expression("sin(180)");
   const e4 = new mx.Expression("sin(180[deg])");
-  console.log(e1.getExpressionString(), e1.calculate());
-  console.log(e2.getExpressionString(), e2.calculate());
-  console.log(e3.getExpressionString(), e3.calculate());
-  console.log(e4.getExpressionString(), e4.calculate());
+  mx.mXparser.consolePrintln(e1.getExpressionString() + ' = ' + e1.calculate());
+  mx.mXparser.consolePrintln(e2.getExpressionString() + ' = ' + e2.calculate());
+  mx.mXparser.consolePrintln(e3.getExpressionString() + ' = ' + e3.calculate());
+  mx.mXparser.consolePrintln(e4.getExpressionString() + ' = ' + e4.calculate());
   e4.delete();
   e3.delete();
   e2.delete();
@@ -1978,18 +1978,18 @@ mx.mXparser.consolePrintHelp('unicode');
 
 // C2-example-156 | C2-chapter-033
 function printCalculationSteps(register, detailed = false) {
-  console.log('register', {
+  mx.mXparser.consolePrintln(JSON.stringify(['register', {
     argumentNameStart: register.argumentNameStart,
     functionNameStart: register.functionNameStart,
     expressionStringStart: register.expressionStringStart,
     errorMessage: register.errorMessage,
     result: register.result,
     computingTime: register.computingTime
-  });
+  }]));
   const records = register.calcStepRecords;
   for (const step of records) {
     const typeText = (Object.keys(mx.StepType).find(name => mx.StepType[name] === step.type) ?? 'Unknown');
-    console.log('step', {
+    mx.mXparser.consolePrintln(JSON.stringify(['step', {
       numberGroup: step.numberGroup,
       numberGroupWithin: step.numberGroupWithin,
       type: step.type,
@@ -1998,10 +1998,10 @@ function printCalculationSteps(register, detailed = false) {
       content: step.content,
       firstInGroup: step.firstInGroup,
       lastInGroup: step.lastInGroup
-    });
+    }]));
     if (detailed) {
       const indent = '   '.repeat(step.numberGroup - 1);
-      console.log('trace', step.numberGroup + '.' + step.numberGroupWithin + ' ' + indent + typeText + ' ' + step.content);
+      mx.mXparser.consolePrintln('trace' + ' ' + (step.numberGroup + '.' + step.numberGroupWithin + ' ' + indent + typeText + ' ' + step.content));
     }
     step.delete();
   }
@@ -2010,7 +2010,7 @@ function printCalculationSteps(register, detailed = false) {
 {
   const e = new mx.Expression('2*(3+4)+5');
   const register = new mx.CalcStepsRegister();
-  console.log(e.getExpressionString(), e.calculate(register));
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate(register));
   printCalculationSteps(register);
   register.delete();
   e.delete();
@@ -2020,7 +2020,7 @@ function printCalculationSteps(register, detailed = false) {
 {
   const x = new mx.Argument('x', '2*(3+4)+5');
   const register = new mx.CalcStepsRegister();
-  console.log(x.getArgumentName(), x.getArgumentValue(register));
+  mx.mXparser.consolePrintln(x.getArgumentName() + ' = ' + x.getArgumentValue(register));
   printCalculationSteps(register);
   register.delete();
   x.delete();
@@ -2031,7 +2031,7 @@ function printCalculationSteps(register, detailed = false) {
   const f = new mx.Function('f(x) = x*(2*(3+4)+5)');
   const register = new mx.CalcStepsRegister();
   f.setArgumentValue(0, 2);
-  console.log(f.getFunctionName(), f.calculate(register));
+  mx.mXparser.consolePrintln([f.getFunctionName(), f.calculate(register)].join(' '));
   printCalculationSteps(register);
   register.delete();
   f.delete();
@@ -2049,7 +2049,7 @@ function printCalculationSteps(register, detailed = false) {
   const register = new mx.CalcStepsRegister();
   const e = new mx.Expression('f(x,y)+z+(x*y)/z', x, y, z, f);
   try {
-    console.log(e.getExpressionString(), e.calculate(register));
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate(register));
     printCalculationSteps(register, true);
     register.consolePrint();
   } finally {
@@ -2065,7 +2065,7 @@ function printCalculationSteps(register, detailed = false) {
   const e = new mx.Expression('f(2)+(2+3)^2', f);
   e.setDescription('Example - verbose mode');
   e.setVerboseMode();
-  console.log(e.getExpressionString(), e.calculate());
+  mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   e.delete();
   f.delete();
 }
@@ -2075,12 +2075,12 @@ function printCalculationSteps(register, detailed = false) {
   const fib = new mx.Function('fib(n) = if( n>1, fib(n-1)+fib(n-2), if(n > 0, 1, 0) )');
   const e = new mx.Expression('fib(10) + 20/sin(x)', fib);
   let x;
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   x = new mx.Argument('x = 2');
   e.addDefinitions(x);
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   e.delete();
   x?.delete();
   fib.delete();
@@ -2089,9 +2089,9 @@ function printCalculationSteps(register, detailed = false) {
 // C2-example-162 | C2-chapter-034
 {
   const e = new mx.Expression('fun(1,2)+3');
-  console.log(e.checkSyntax());
-  console.log(e.getErrorMessage());
-  console.log(e.checkLexSyntax());
+  mx.mXparser.consolePrintln(String(e.checkSyntax()));
+  mx.mXparser.consolePrintln(String(e.getErrorMessage()));
+  mx.mXparser.consolePrintln(String(e.checkLexSyntax()));
   e.delete();
 }
 
@@ -2099,10 +2099,10 @@ function printCalculationSteps(register, detailed = false) {
 {
   const e = new mx.Expression('sum(i, 1, 1000000, 1)');
   try {
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
     const seconds = e.getComputingTime();
     if (!Number.isFinite(seconds) || seconds < 0) throw new Error('Invalid elapsed time');
-    console.log('Computing time = ' + seconds + ' s.');
+    mx.mXparser.consolePrintln(String('Computing time = ' + seconds + ' s.'));
   } finally { e.delete(); }
 }
 
@@ -2112,7 +2112,7 @@ function printCalculationSteps(register, detailed = false) {
   const expressions = ['2++3', '2+-3', '2-+3', '2--3', '2-3+', '+2-3', '+2--3-']
     .map(source => new mx.Expression(source));
   let createdAfterGlobalChange;
-  const show = e => console.log(e.getExpressionString(), e.getCanonicalExpressionString(), e.checkSyntax());
+  const show = e => mx.mXparser.consolePrintln([e.getExpressionString(), e.getCanonicalExpressionString(), e.checkSyntax()].join(' '));
   try {
     for (const e of expressions) show(e);
     for (const e of expressions) e.disableAttemptToFixExpStrMode();
@@ -2186,20 +2186,20 @@ function printCalculationSteps(register, detailed = false) {
   let e;
   try {
     e = new mx.Expression('sin(pi)+cos(pi)');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.removeBuiltinTokens('sin', 'cos');
     e.delete();
     e = new mx.Expression('sin(pi)+cos(pi)');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    console.log('removed', mx.mXparser.getBuiltinTokensToRemove());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
+    mx.mXparser.consolePrintln('removed' + ' ' + mx.mXparser.getBuiltinTokensToRemove());
     mx.mXparser.unremoveBuiltinTokens('cos');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.unremoveAllBuiltinTokens();
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   } finally {
     e?.delete();
     mx.mXparser.unremoveAllBuiltinTokens();
@@ -2227,29 +2227,29 @@ function printCalculationSteps(register, detailed = false) {
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     e = new mx.Expression('sine(pi)+cosine(pi)');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.modifyBuiltinToken('sin', 'sine');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.modifyBuiltinToken('cos', 'cosine', 'My new cosine token');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.resetConsoleOutput();
     mx.mXparser.consolePrintHelp('My new_cosine');
-    console.log('help', mx.mXparser.getConsoleOutput());
+    mx.mXparser.consolePrintln('help' + ' ' + mx.mXparser.getConsoleOutput());
     mx.mXparser.resetConsoleOutput();
     mx.mXparser.consolePrintHelp('My new cosine');
-    console.log('help', mx.mXparser.getConsoleOutput());
-    console.log('modified', mx.mXparser.getBuiltinTokensToModify());
+    mx.mXparser.consolePrintln('help' + ' ' + mx.mXparser.getConsoleOutput());
+    mx.mXparser.consolePrintln('modified' + ' ' + mx.mXparser.getBuiltinTokensToModify());
     e.delete();
     e = new mx.Expression('sine(pi)+cosine(pi)');
     mx.mXparser.unmodifyBuiltinTokens('sin');
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.unmodifyAllBuiltinTokens();
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   } finally {
     e?.delete();
     mx.mXparser.unremoveAllBuiltinTokens();
@@ -2279,18 +2279,18 @@ function printCalculationSteps(register, detailed = false) {
     sin = new mx.Function('sin(x) = 2*x');
     pi = new mx.Constant('pi = 1');
     e = new mx.Expression('sin(pi)', sin, pi);
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
     mx.mXparser.setToOverrideBuiltinTokens();
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('override', mx.mXparser.checkIfsetToOverrideBuiltinTokens());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
+    mx.mXparser.consolePrintln('override' + ' ' + mx.mXparser.checkIfsetToOverrideBuiltinTokens());
     e.delete();
     e = new mx.Expression('sin(pi)', sin, pi);
     mx.mXparser.setNotToOverrideBuiltinTokens();
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
+    mx.mXparser.consolePrintln(String(e.checkSyntax()));
+    mx.mXparser.consolePrintln(String(e.getErrorMessage()));
   } finally {
     e?.delete(); sin?.delete(); pi?.delete();
     mx.mXparser.unremoveAllBuiltinTokens();
@@ -2309,13 +2309,13 @@ function printCalculationSteps(register, detailed = false) {
 {
   const a = 0.1, b = 0.1, c = 0.1;
   const d = a + b + c;
-  console.log('d-0.3', d - 0.3);
+  mx.mXparser.consolePrintln('d-0.3' + ' ' + (d - 0.3));
 }
 
 // C2-example-172 | C2-chapter-037
-console.log(mx.mXparser.checkIfAlmostIntRounding());
-console.log(mx.mXparser.checkIfUlpRounding());
-console.log(mx.mXparser.checkIfCanonicalRounding());
+mx.mXparser.consolePrintln(String(mx.mXparser.checkIfAlmostIntRounding()));
+mx.mXparser.consolePrintln(String(mx.mXparser.checkIfUlpRounding()));
+mx.mXparser.consolePrintln(String(mx.mXparser.checkIfCanonicalRounding()));
 
 // C2-example-173 | C2-chapter-037
 {
@@ -2327,15 +2327,15 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     mx.mXparser.disableAlmostIntRounding();
     mx.mXparser.disableUlpRounding();
     mx.mXparser.enableCanonicalRounding();
-    console.log(mx.mXparser.checkIfAlmostIntRounding());
-    console.log(mx.mXparser.checkIfUlpRounding());
-    console.log(mx.mXparser.checkIfCanonicalRounding());
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfAlmostIntRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfUlpRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfCanonicalRounding()));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("2.5 - 2.2"));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("5.55 / 5"));
     expressions.push(new mx.Expression("(1/6.2)^(-3)"));
-    for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+    for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     for (const e of expressions) e.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2357,15 +2357,15 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     mx.mXparser.disableAlmostIntRounding();
     mx.mXparser.enableUlpRounding();
     mx.mXparser.disableCanonicalRounding();
-    console.log(mx.mXparser.checkIfAlmostIntRounding());
-    console.log(mx.mXparser.checkIfUlpRounding());
-    console.log(mx.mXparser.checkIfCanonicalRounding());
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfAlmostIntRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfUlpRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfCanonicalRounding()));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("2.5 - 2.2"));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("5.55 / 5"));
     expressions.push(new mx.Expression("(1/6.2)^(-3)"));
-    for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+    for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     for (const e of expressions) e.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2387,15 +2387,15 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     mx.mXparser.enableAlmostIntRounding();
     mx.mXparser.disableUlpRounding();
     mx.mXparser.disableCanonicalRounding();
-    console.log(mx.mXparser.checkIfAlmostIntRounding());
-    console.log(mx.mXparser.checkIfUlpRounding());
-    console.log(mx.mXparser.checkIfCanonicalRounding());
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfAlmostIntRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfUlpRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfCanonicalRounding()));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("2.5 - 2.2"));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("5.55 / 5"));
     expressions.push(new mx.Expression("(1/6.2)^(-3)"));
-    for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+    for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     for (const e of expressions) e.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2417,15 +2417,15 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     mx.mXparser.disableAlmostIntRounding();
     mx.mXparser.disableUlpRounding();
     mx.mXparser.disableCanonicalRounding();
-    console.log(mx.mXparser.checkIfAlmostIntRounding());
-    console.log(mx.mXparser.checkIfUlpRounding());
-    console.log(mx.mXparser.checkIfCanonicalRounding());
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfAlmostIntRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfUlpRounding()));
+    mx.mXparser.consolePrintln(String(mx.mXparser.checkIfCanonicalRounding()));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("2.5 - 2.2"));
     expressions.push(new mx.Expression("0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1"));
     expressions.push(new mx.Expression("5.55 / 5"));
     expressions.push(new mx.Expression("(1/6.2)^(-3)"));
-    for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+    for (const e of expressions) mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   } finally {
     for (const e of expressions) e.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2443,8 +2443,8 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
   const e = new mx.Expression('2sin(x)', x);
   for (let i = 0; i <= 10; i++) {
     x.setArgumentValue(i / 10.0);
-    console.log({ input: x.getArgumentValue() });
-    console.log(e.getExpressionString(), e.calculate());
+    mx.mXparser.consolePrintln(JSON.stringify({ input: x.getArgumentValue() }));
+    mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate());
   }
   e.delete();
   x.delete();
@@ -2454,8 +2454,8 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
 {
   const f = new mx.Function('f(i) = 2sin(i/10)');
   for (let i = 0; i <= 10; i++) {
-    console.log({ input: i });
-    console.log('f(i)', f.calculate(i));
+    mx.mXparser.consolePrintln(JSON.stringify({ input: i }));
+    mx.mXparser.consolePrintln('f(i)' + ' = ' + f.calculate(i));
   }
   f.delete();
 }
@@ -2466,8 +2466,8 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
   const y = new mx.Argument('y = 2sin(x)', x);
   for (let i = 0; i <= 10; i++) {
     x.setArgumentValue(i / 10.0);
-    console.log({ input: x.getArgumentValue() });
-    console.log('y', y.getArgumentValue());
+    mx.mXparser.consolePrintln(JSON.stringify({ input: x.getArgumentValue() }));
+    mx.mXparser.consolePrintln('y' + ' = ' + y.getArgumentValue());
   }
   y.delete();
   x.delete();
@@ -2492,13 +2492,13 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     const computingTimeSec = (performance.now() - start) / 1000;
     if (evaluations !== numOfIter + 1 || !Number.isFinite(computingTimeSec) || computingTimeSec < 0)
       throw new Error('Invalid benchmark count or elapsed time');
-    console.log("2sin(x)", result);
-    console.log('evaluations', evaluations);
-    console.log({ benchmark: true, numOfIter, evaluations, computingTimeSec,
+    mx.mXparser.consolePrintln("2sin(x)" + ' ' + result);
+    mx.mXparser.consolePrintln('evaluations' + ' ' + evaluations);
+    mx.mXparser.consolePrintln(JSON.stringify({ benchmark: true, numOfIter, evaluations, computingTimeSec,
       iterationsPerSecond: computingTimeSec > 0 ? numOfIter / computingTimeSec : null,
       almost: mx.mXparser.checkIfAlmostIntRounding(),
       ulp: mx.mXparser.checkIfUlpRounding(),
-      canonical: mx.mXparser.checkIfCanonicalRounding() });
+      canonical: mx.mXparser.checkIfCanonicalRounding() }));
   } finally {
     e.delete(); x.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2532,13 +2532,13 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     const computingTimeSec = (performance.now() - start) / 1000;
     if (evaluations !== numOfIter + 1 || !Number.isFinite(computingTimeSec) || computingTimeSec < 0)
       throw new Error('Invalid benchmark count or elapsed time');
-    console.log("2sin(x)", result);
-    console.log('evaluations', evaluations);
-    console.log({ benchmark: true, numOfIter, evaluations, computingTimeSec,
+    mx.mXparser.consolePrintln("2sin(x)" + ' ' + result);
+    mx.mXparser.consolePrintln('evaluations' + ' ' + evaluations);
+    mx.mXparser.consolePrintln(JSON.stringify({ benchmark: true, numOfIter, evaluations, computingTimeSec,
       iterationsPerSecond: computingTimeSec > 0 ? numOfIter / computingTimeSec : null,
       almost: mx.mXparser.checkIfAlmostIntRounding(),
       ulp: mx.mXparser.checkIfUlpRounding(),
-      canonical: mx.mXparser.checkIfCanonicalRounding() });
+      canonical: mx.mXparser.checkIfCanonicalRounding() }));
   } finally {
     e.delete(); x.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2570,13 +2570,13 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     const computingTimeSec = (performance.now() - start) / 1000;
     if (evaluations !== numOfIter + 1 || !Number.isFinite(computingTimeSec) || computingTimeSec < 0)
       throw new Error('Invalid benchmark count or elapsed time');
-    console.log("f(x)", result);
-    console.log('evaluations', evaluations);
-    console.log({ benchmark: true, numOfIter, evaluations, computingTimeSec,
+    mx.mXparser.consolePrintln("f(x)" + ' = ' + result);
+    mx.mXparser.consolePrintln('evaluations' + ' ' + evaluations);
+    mx.mXparser.consolePrintln(JSON.stringify({ benchmark: true, numOfIter, evaluations, computingTimeSec,
       iterationsPerSecond: computingTimeSec > 0 ? numOfIter / computingTimeSec : null,
       almost: mx.mXparser.checkIfAlmostIntRounding(),
       ulp: mx.mXparser.checkIfUlpRounding(),
-      canonical: mx.mXparser.checkIfCanonicalRounding() });
+      canonical: mx.mXparser.checkIfCanonicalRounding() }));
   } finally {
     f.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2610,13 +2610,13 @@ console.log(mx.mXparser.checkIfCanonicalRounding());
     const computingTimeSec = (performance.now() - start) / 1000;
     if (evaluations !== numOfIter + 1 || !Number.isFinite(computingTimeSec) || computingTimeSec < 0)
       throw new Error('Invalid benchmark count or elapsed time');
-    console.log("y", result);
-    console.log('evaluations', evaluations);
-    console.log({ benchmark: true, numOfIter, evaluations, computingTimeSec,
+    mx.mXparser.consolePrintln("y" + ' = ' + result);
+    mx.mXparser.consolePrintln('evaluations' + ' ' + evaluations);
+    mx.mXparser.consolePrintln(JSON.stringify({ benchmark: true, numOfIter, evaluations, computingTimeSec,
       iterationsPerSecond: computingTimeSec > 0 ? numOfIter / computingTimeSec : null,
       almost: mx.mXparser.checkIfAlmostIntRounding(),
       ulp: mx.mXparser.checkIfUlpRounding(),
-      canonical: mx.mXparser.checkIfCanonicalRounding() });
+      canonical: mx.mXparser.checkIfCanonicalRounding() }));
   } finally {
     y.delete(); x.delete();
     if (previousAlmost) mx.mXparser.enableAlmostIntRounding();
@@ -2935,12 +2935,12 @@ function requireSetting(condition) {
   mx.mXparser.changeLanguageTo('en');
   try {
     mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
-    console.log('Was the last operation successful = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('The last operation message = ', mx.SerializationUtils.getLastOperationMessage());
-    console.log('-----------------------------------');
+    mx.mXparser.consolePrintln('Was the last operation successful = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('The last operation message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln(String('-----------------------------------'));
     mx.SerializationUtils.disableBinarySerialization();
-    console.log('Was the last operation successful = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('The last operation message = ', mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln('Was the last operation successful = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('The last operation message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
   } finally { mx.SerializationUtils.disableBinarySerialization(); }
 }
 
@@ -2950,18 +2950,18 @@ function requireSetting(condition) {
   let copy;
   try {
     mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
-    console.log('This is where the entire object is serialized');
+    mx.mXparser.consolePrintln(String('This is where the entire object is serialized'));
     const data = mx.SerializationUtils.serializeToBytes(e);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
-    console.log('This is where the entire object is deserialized');
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln(String('This is where the entire object is deserialized'));
     copy = mx.SerializationUtils.deserializeFromBytes(data, mx.Expression);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
     mx.SerializationUtils.disableBinarySerialization();
-    console.log('And here we check if the copy of the Expression works');
+    mx.mXparser.consolePrintln(String('And here we check if the copy of the Expression works'));
     if (copy === null) throw new Error('Native deserialization failed');
-    console.log('eCopy.calculate() = ', copy.calculate());
+    mx.mXparser.consolePrintln('eCopy.calculate() = ' + ' ' + copy.calculate());
   } finally {
     mx.SerializationUtils.disableBinarySerialization();
     copy?.delete(); e.delete();
@@ -2974,18 +2974,18 @@ function requireSetting(condition) {
   let copy;
   try {
     mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
-    console.log('This is where the entire object is serialized');
+    mx.mXparser.consolePrintln(String('This is where the entire object is serialized'));
     const data = mx.SerializationUtils.serializeToString(e);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
-    console.log('This is where the entire object is deserialized');
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln(String('This is where the entire object is deserialized'));
     copy = mx.SerializationUtils.deserializeFromString(data, mx.Expression);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
     mx.SerializationUtils.disableBinarySerialization();
-    console.log('And here we check if the copy of the Expression works');
+    mx.mXparser.consolePrintln(String('And here we check if the copy of the Expression works'));
     if (copy === null) throw new Error('Native deserialization failed');
-    console.log('eCopy.calculate() = ', copy.calculate());
+    mx.mXparser.consolePrintln('eCopy.calculate() = ' + ' ' + copy.calculate());
   } finally {
     mx.SerializationUtils.disableBinarySerialization();
     copy?.delete(); e.delete();
@@ -3000,18 +3000,18 @@ function requireSetting(condition) {
   let written = false;
   try {
     mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
-    console.log('This is where the entire object is serialized');
+    mx.mXparser.consolePrintln(String('This is where the entire object is serialized'));
     written = mx.SerializationUtils.serializeToFile(e, path);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
-    console.log('This is where the entire object is deserialized');
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln(String('This is where the entire object is deserialized'));
     copy = mx.SerializationUtils.deserializeFromFile(path, mx.Expression);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
     mx.SerializationUtils.disableBinarySerialization();
-    console.log('And here we check if the copy of the Expression works');
+    mx.mXparser.consolePrintln(String('And here we check if the copy of the Expression works'));
     if (copy === null) throw new Error('Native deserialization failed');
-    console.log('eCopy.calculate() = ', copy.calculate());
+    mx.mXparser.consolePrintln('eCopy.calculate() = ' + ' ' + copy.calculate());
   } finally {
     mx.SerializationUtils.disableBinarySerialization();
     copy?.delete(); e.delete();
@@ -3028,29 +3028,29 @@ function requireSetting(condition) {
   const e = new mx.Expression('g(a,b)', g, a, b);
   let copy, aCopy, bCopy, gCopy, fCopy;
   try {
-    console.log('Syntax status before pre-compilation: ', e.getSyntaxStatus());
-    console.log('Message before pre-compilation: ', e.getErrorMessage());
-    console.log('----------------------------------');
-    console.log('Calculated value = ', e.calculate());
-    console.log('Syntax status before serialization: ', e.getSyntaxStatus());
-    console.log('Message after before serialization: ', e.getErrorMessage());
-    console.log('----------------------------------');
+    mx.mXparser.consolePrintln('Syntax status before pre-compilation: ' + ' ' + e.getSyntaxStatus());
+    mx.mXparser.consolePrintln('Message before pre-compilation: ' + ' ' + e.getErrorMessage());
+    mx.mXparser.consolePrintln(String('----------------------------------'));
+    mx.mXparser.consolePrintln('Calculated value = ' + ' ' + e.calculate());
+    mx.mXparser.consolePrintln('Syntax status before serialization: ' + ' ' + e.getSyntaxStatus());
+    mx.mXparser.consolePrintln('Message after before serialization: ' + ' ' + e.getErrorMessage());
+    mx.mXparser.consolePrintln(String('----------------------------------'));
     mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
     const data = mx.SerializationUtils.serializeToBytes(e);
-    console.log('Last operation = ', mx.SerializationUtils.checkLastOperationWasSuccessful());
-    console.log('Message = ', mx.SerializationUtils.getLastOperationMessage());
+    mx.mXparser.consolePrintln('Last operation = ' + ' ' + mx.SerializationUtils.checkLastOperationWasSuccessful());
+    mx.mXparser.consolePrintln('Message = ' + ' ' + mx.SerializationUtils.getLastOperationMessage());
     copy = mx.SerializationUtils.deserializeFromBytes(data, mx.Expression);
     mx.SerializationUtils.disableBinarySerialization();
     if (copy === null) throw new Error('Native deserialization failed');
-    console.log('----------------------------------');
-    console.log('Syntax status after deserialization: ', copy.getSyntaxStatus());
-    console.log('Message after deserialization: ', copy.getErrorMessage());
-    console.log('Calculated value after deserialization = ', copy.calculate());
-    console.log('----------------------------------');
+    mx.mXparser.consolePrintln(String('----------------------------------'));
+    mx.mXparser.consolePrintln('Syntax status after deserialization: ' + ' ' + copy.getSyntaxStatus());
+    mx.mXparser.consolePrintln('Message after deserialization: ' + ' ' + copy.getErrorMessage());
+    mx.mXparser.consolePrintln('Calculated value after deserialization = ' + ' ' + copy.calculate());
+    mx.mXparser.consolePrintln(String('----------------------------------'));
     aCopy = copy.getArgument('a'); bCopy = copy.getArgument('b');
     gCopy = copy.getFunction('g'); fCopy = gCopy.getFunction('f');
     aCopy.setArgumentValue(5); bCopy.setArgumentValue(12);
-    console.log('Calculated value after arguments values modification = ', copy.calculate());
+    mx.mXparser.consolePrintln('Calculated value after arguments values modification = ' + ' ' + copy.calculate());
     if (aCopy.isAliasOf(a) || bCopy.isAliasOf(b) || gCopy.isAliasOf(g) || fCopy.isAliasOf(f))
       throw new Error('Restored dependencies unexpectedly alias the original graph');
     if (e.calculate() !== 5) throw new Error('Restored graph mutation changed the original');
@@ -3076,11 +3076,11 @@ function requireSetting(condition) {
     const f = fn.cloneForThreadSafe(); copies.push(f);
     const e = expression.cloneForThreadSafe(); copies.push(e);
     if (!(r instanceof mx.RecursiveArgument)) throw new Error('Recursive clone lost its native subtype');
-    console.log([constant.getConstantValue(), c.getConstantValue(), c.isAliasOf(constant)]);
-    console.log([argument.getArgumentValue(), a.getArgumentValue(), a.isAliasOf(argument)]);
-    console.log([recursive.getArgumentValue(8), r.getArgumentValue(8), r.isAliasOf(recursive)]);
-    console.log([fn.calculate(3), f.calculate(3), f.isAliasOf(fn)]);
-    console.log([expression.calculate(), e.calculate(), e.isAliasOf(expression)]);
+    mx.mXparser.consolePrintln(String([constant.getConstantValue(), c.getConstantValue(), c.isAliasOf(constant)]));
+    mx.mXparser.consolePrintln(String([argument.getArgumentValue(), a.getArgumentValue(), a.isAliasOf(argument)]));
+    mx.mXparser.consolePrintln(String([recursive.getArgumentValue(8), r.getArgumentValue(8), r.isAliasOf(recursive)]));
+    mx.mXparser.consolePrintln(String([fn.calculate(3), f.calculate(3), f.isAliasOf(fn)]));
+    mx.mXparser.consolePrintln(String([expression.calculate(), e.calculate(), e.isAliasOf(expression)]));
   } finally {
     for (const copy of copies.reverse()) copy.delete();
     expression.delete(); fn.delete(); recursive.delete(); argument.delete(); constant.delete();
@@ -3093,9 +3093,9 @@ function requireSetting(condition) {
   const y = new mx.Argument('y = 2x', x);
   let yc;
   yc = y.cloneForThreadSafe();
-  console.log([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]);
+  mx.mXparser.consolePrintln(String([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]));
   x.setArgumentValue(4);
-  console.log([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]);
+  mx.mXparser.consolePrintln(String([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]));
   yc?.delete();
   y.delete();
   x.delete();
@@ -3107,11 +3107,11 @@ function requireSetting(condition) {
   const y = new mx.Argument('y = 2x', x);
   let yc, xc;
   yc = y.cloneForThreadSafe(); xc = yc.getArgument('x');
-  console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
+  mx.mXparser.consolePrintln(String([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]));
   x.setArgumentValue(4);
-  console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
+  mx.mXparser.consolePrintln(String([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]));
   xc.setArgumentValue(5);
-  console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
+  mx.mXparser.consolePrintln(String([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]));
   xc?.delete();
   yc?.delete();
   y.delete();
@@ -3127,10 +3127,10 @@ function requireSetting(condition) {
   const e = new mx.Expression('f(1,2) + y', f, y);
   let ec, fc, yc, xc, ac1, ac2;
   ec = e.cloneForThreadSafe();
-  console.log([e.calculate(), ec.calculate()]);
+  mx.mXparser.consolePrintln(String([e.calculate(), ec.calculate()]));
   fc = ec.getFunction('f'); ac1 = fc.getConstant('a');
   yc = ec.getArgument('y'); xc = yc.getArgument('x'); ac2 = xc.getConstant('a');
-  console.log([ac1.isAliasOf(ac2), a.isAliasOf(ac1), a.isAliasOf(ac2)]);
+  mx.mXparser.consolePrintln(String([ac1.isAliasOf(ac2), a.isAliasOf(ac1), a.isAliasOf(ac2)]));
   for (const handle of [ac2, ac1, xc, yc, fc, ec, e, f, y, x, a]) handle?.delete();
 }
 
@@ -3148,8 +3148,8 @@ function requireSetting(condition) {
     sc1 = e1c.getFunction('s'); cc1 = sc1.getFunction('c');
     e2c = e2.cloneForThreadSafe();
     cc2 = e2c.getFunction('c'); sc2 = cc2.getFunction('s');
-    console.log([e1.calculate(), e1c.calculate()]);
-    console.log([e2.calculate(), e2c.calculate()]);
+    mx.mXparser.consolePrintln(String([e1.calculate(), e1c.calculate()]));
+    mx.mXparser.consolePrintln(String([e2.calculate(), e2c.calculate()]));
     if (s.isAliasOf(sc1) || s.isAliasOf(sc2) || sc1.isAliasOf(sc2) ||
         c.isAliasOf(cc1) || c.isAliasOf(cc2) || cc1.isAliasOf(cc2))
       throw new Error('Independent expression clones unexpectedly share function nodes');
@@ -3180,26 +3180,26 @@ function requireSetting(condition) {
       if (typeof value !== 'string') throw new Error('Expected native help text');
       counts.push(new TextEncoder().encode(value).length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally { e.delete(); }
 }
 
 // C2-example-216 | C2-chapter-042
 {
   const help = mx.mXparser.getHelp("type=Bitwise operator", true, true, "");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-217 | C2-chapter-042
 {
   const help = mx.mXparser.getHelp("type=Bitwise operator", true, true, "This is a caption");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-218 | C2-chapter-042
 {
   const help = mx.mXparser.getHelp("type=Bitwise operator", false, false, "This is a caption");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-219 | C2-chapter-043
@@ -3221,32 +3221,32 @@ function requireSetting(condition) {
       if (typeof value !== 'string') throw new Error('Expected native help text');
       counts.push(new TextEncoder().encode(value).length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally { e.delete(); }
 }
 
 // C2-example-220 | C2-chapter-043
 {
   const help = mx.mXparser.getHelpAsCsv("type=Bitwise operator", "\"", ";", true);
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-221 | C2-chapter-043
 {
   const help = mx.mXparser.getHelpAsCsv("type=Bitwise operator", "'", ",", true);
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-222 | C2-chapter-043
 {
   const help = mx.mXparser.getHelpAsCsv("type=Bitwise operator", "", ";", true);
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-223 | C2-chapter-043
 {
   const help = mx.mXparser.getHelpAsCsv("type=Bitwise operator", "\"", ";", false);
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-224 | C2-chapter-044
@@ -3268,32 +3268,32 @@ function requireSetting(condition) {
       if (typeof value !== 'string') throw new Error('Expected native help text');
       counts.push(new TextEncoder().encode(value).length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally { e.delete(); }
 }
 
 // C2-example-225 | C2-chapter-044
 {
   const help = mx.mXparser.getHelpAsHtmlTable("type=Bitwise operator", true, true, true, "", "wp-block-table");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-226 | C2-chapter-044
 {
   const help = mx.mXparser.getHelpAsHtmlTable("type=Bitwise operator", true, true, false, "", "wp-block-table");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-227 | C2-chapter-044
 {
   const help = mx.mXparser.getHelpAsHtmlTable("type=Bitwise operator", true, true, false, "This is a caption", "wp-block-table");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-228 | C2-chapter-044
 {
   const help = mx.mXparser.getHelpAsHtmlTable("type=Bitwise operator", false, false, false, "", "");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-229 | C2-chapter-045
@@ -3315,32 +3315,32 @@ function requireSetting(condition) {
       if (typeof value !== 'string') throw new Error('Expected native help text');
       counts.push(new TextEncoder().encode(value).length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally { e.delete(); }
 }
 
 // C2-example-230 | C2-chapter-045
 {
   const help = mx.mXparser.getHelpAsMarkdownTable("type=Bitwise operator", true, true, "");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-231 | C2-chapter-045
 {
   const help = mx.mXparser.getHelpAsMarkdownTable("type=Bitwise operator", true, true, "This is a caption");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-232 | C2-chapter-045
 {
   const help = mx.mXparser.getHelpAsMarkdownTable("type=Bitwise operator", true, false, "This is a caption");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-233 | C2-chapter-045
 {
   const help = mx.mXparser.getHelpAsMarkdownTable("type=Bitwise operator", false, false, "");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-234 | C2-chapter-046
@@ -3363,26 +3363,26 @@ function requireSetting(condition) {
       if (!Array.isArray(JSON.parse(value))) throw new Error('Expected the native help JSON array');
       counts.push(new TextEncoder().encode(value).length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally { e.delete(); }
 }
 
 // C2-example-235 | C2-chapter-046
 {
   const help = mx.mXparser.getHelpAsJson("type=Bitwise operator", true, "");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-236 | C2-chapter-046
 {
   const help = mx.mXparser.getHelpAsJson("type=Bitwise operator", true, "This is a caption");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-237 | C2-chapter-046
 {
   const help = mx.mXparser.getHelpAsJson("type=Bitwise operator", false, "");
-  console.log(help);
+  mx.mXparser.consolePrintln(String(help));
 }
 
 // C2-example-238 | C2-chapter-047
@@ -3396,7 +3396,7 @@ function requireSetting(condition) {
       if (words === null) throw new Error('Expected keyword arrays');
       counts.push(words.length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally {
     for (const words of lists) for (const word of words ?? []) word?.delete();
   }
@@ -3414,7 +3414,7 @@ function requireSetting(condition) {
       if (words === null) throw new Error('Expected keyword arrays');
       counts.push(words.length);
     }
-    console.log(counts);
+    mx.mXparser.consolePrintln(String(counts));
   } finally {
     for (const words of lists) for (const word of words ?? []) word?.delete();
     e.delete();
@@ -3426,7 +3426,7 @@ function requireSetting(condition) {
   const words = mx.mXparser.getKeyWords();
   try {
     if (words === null) throw new Error('Expected keyword array');
-    console.log([words.length]);
+    mx.mXparser.consolePrintln(String([words.length]));
   } finally { for (const word of words ?? []) word?.delete(); }
 }
 
@@ -3435,7 +3435,7 @@ function requireSetting(condition) {
   const words = mx.mXparser.getKeyWords("type=Bitwise operator");
   try {
     if (words === null) throw new Error('Expected keyword array');
-    console.log([words.length]);
+    mx.mXparser.consolePrintln(String([words.length]));
   } finally { for (const word of words ?? []) word?.delete(); }
 }
 
@@ -3445,12 +3445,12 @@ function requireSetting(condition) {
   const resources = mx.StringModel.getStringResources();
   try {
     if (words === null || resources === null) throw new Error('Missing native help data');
-    console.log([words.length]);
+    mx.mXparser.consolePrintln(String([words.length]));
     for (const word of words) {
       if (word === null) throw new Error('Missing native keyword');
-      console.log({ labels: [resources.KEYWORD, resources.DESCRIPTION, resources.SYNTAX, resources.SINCE, resources.TYPE],
+      mx.mXparser.consolePrintln(JSON.stringify({ labels: [resources.KEYWORD, resources.DESCRIPTION, resources.SYNTAX, resources.SINCE, resources.TYPE],
         keyword: word.wordString, description: word.description, syntax: word.syntax, since: word.since,
-        type: mx.Token.getTokenTypeDescription(word.wordTypeId), typeId: word.wordTypeId, id: word.wordId });
+        type: mx.Token.getTokenTypeDescription(word.wordTypeId), typeId: word.wordTypeId, id: word.wordId }));
     }
   } finally {
     resources?.delete();
@@ -3466,9 +3466,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("fr");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3490,7 +3490,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("fr");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3505,9 +3505,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("de");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3529,7 +3529,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("de");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3544,9 +3544,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("it");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3568,7 +3568,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("it");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3583,9 +3583,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("pl");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3607,7 +3607,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("pl");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3622,9 +3622,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("pt");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3646,7 +3646,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("pt");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3661,9 +3661,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("es");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3685,7 +3685,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("es");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3700,9 +3700,9 @@ function requireSetting(condition) {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
     mx.mXparser.changeLanguageTo('en');
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     mx.mXparser.changeLanguageTo("zh");
-    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.consolePrintln(String([e.getExpressionString(), e.calculate(), e.getErrorMessage()]));
     const decimal = new mx.Expression('1.5+2.5');
     const parameters = new mx.Expression('max(1,2)');
     const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
@@ -3724,7 +3724,7 @@ function requireSetting(condition) {
   try {
     mx.mXparser.changeLanguageTo("zh");
     const help = mx.mXparser.getHelpAsHtmlTable();
-    console.log(help);
+    mx.mXparser.consolePrintln(String(help));
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -3866,7 +3866,7 @@ function requireSetting(condition) {
 // C2-example-263 | C2-chapter-058
 {
   const example = await initMxParser();
-  console.log(example.License.iConfirmNonCommercialUse('John Doe'));
+  example.mXparser.consolePrintln(String(example.License.iConfirmNonCommercialUse('John Doe')));
 }
 
 // C2-example-264 | C2-chapter-058
@@ -3875,15 +3875,15 @@ function requireSetting(condition) {
   const isCallSuccessful = example.License.iConfirmNonCommercialUse('John Doe');
   const isConfirmed = example.License.checkIfUseTypeConfirmed();
   const message = example.License.getUseTypeConfirmationMessage();
-  console.log('isCallSuccessful =', isCallSuccessful);
-  console.log('isConfirmed =', isConfirmed);
-  console.log('message =', message);
+  example.mXparser.consolePrintln('isCallSuccessful =' + ' ' + isCallSuccessful);
+  example.mXparser.consolePrintln('isConfirmed =' + ' ' + isConfirmed);
+  example.mXparser.consolePrintln('message =' + ' ' + message);
 }
 
 // C2-example-265 | C2-chapter-058
 {
   const example = await initMxParser();
-  console.log(example.License.iConfirmCommercialUse('John Doe'));
+  example.mXparser.consolePrintln(String(example.License.iConfirmCommercialUse('John Doe')));
 }
 
 // C2-example-266 | C2-chapter-058
@@ -3892,7 +3892,7 @@ function requireSetting(condition) {
   const isCallSuccessful = example.License.iConfirmCommercialUse('John Doe');
   const isConfirmed = example.License.checkIfUseTypeConfirmed();
   const message = example.License.getUseTypeConfirmationMessage();
-  console.log('isCallSuccessful =', isCallSuccessful);
-  console.log('isConfirmed =', isConfirmed);
-  console.log('message =', message);
+  example.mXparser.consolePrintln('isCallSuccessful =' + ' ' + isCallSuccessful);
+  example.mXparser.consolePrintln('isConfirmed =' + ' ' + isConfirmed);
+  example.mXparser.consolePrintln('message =' + ' ' + message);
 }

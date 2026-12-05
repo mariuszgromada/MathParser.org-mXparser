@@ -279,12 +279,10 @@ def main():
             source=replace_once(source,'const report=',"const reportDirectory=new URL('./',import.meta.url);\nconst report=")
             code=[source,'try{']
             for item in items:
-                body=item['code']
-                if item['id']=='JS-setup-001':body=replace_once(body,"import { initMxParser } from '@mathparser.org/mxparser';",'')
                 code.append('begin('+json.dumps(item['id'])+');')
                 if item.get('setting'):code.append('settingsBefore=checkedSettings;')
-                code += [body,'finish(checkedSettings);' if item.get('setting') else 'finish();']
-            code.append("report.status='PASS';}catch(error){report.status='FAILED';report.failed++;report.error=String(error);report.stack=error.stack;}finally{console.log=output;await writeFile(new URL('./report.json',reportDirectory),JSON.stringify(report));}")
+                code += [tutorial.test_body(item),'finish(checkedSettings);' if item.get('setting') else 'finish();']
+            code.append("report.status='PASS';}catch(error){report.status='FAILED';report.failed++;report.error=String(error);report.stack=error.stack;}finally{await writeFile(new URL('./report.json',reportDirectory),JSON.stringify(report));}")
             source='\n'.join(code);count=271
         if "from 'node:" in source:raise RuntimeError('Unadapted Node host import')
         script=target/(args.suite+'.mjs');script.write_text(prelude+source,encoding='utf8')
