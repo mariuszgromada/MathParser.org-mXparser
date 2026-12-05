@@ -220,8 +220,9 @@
 // ApiTest 0390–0422; the fixture records the native API source hashes.
 import reference from './latex-reference.json' with {type: 'json'};
 
-export function runLaTeXBehavior(mx) {
+export function runLaTeXBehavior(mx, testId) {
     let checks = 0, exports = 0, aliases = 0, imports = 0;
+    const keys = new Set();
     const facade = mx.LaTeX;
     const owned = [], keep = value => { if (value) owned.push(value); return value; };
     const equal = (a, b, context = '') => {
@@ -263,6 +264,30 @@ export function runLaTeXBehavior(mx) {
         try { return e.getExpressionAsLaTeX(); }
         catch (error) { throw new Error('Export ' + source + ': ' + error.message, {cause: error}); }
     }
+    function calculusVariants(c, id) {
+        if (id === c.INT_ID) return [['f(x),x,a,b', '\\int_a^bf(x)\\,\\mathrm{d}x']];
+        if (id === c.SOLVE_ID) return [['f(x),x,a,b', '\\operatorname{root}_{x\\in[a,b]}(f(x)=0)']];
+        if (id === c.DERN_ID) {
+            const expected = '\\frac{\\mathrm d^{n}}{\\mathrm d x^{n}}[f(x)]';
+            return [['f(x),n,x', expected], ['f(x),n,x,eps,m', expected]];
+        }
+        if ([c.DER_ID, c.DER_LEFT_ID, c.DER_RIGHT_ID].includes(id)) {
+            const derivative = id === c.DER_ID ? '\\frac{\\mathrm d}{\\mathrm d x}[f(x)]'
+                : 'D_x^' + (id === c.DER_LEFT_ID ? '-' : '+') + '[f(x)]';
+            const atPoint = '\\left.' + derivative + '\\right\\rvert_{x=p}';
+            return [['f(x),x', derivative], ['f(x),x,p', atPoint],
+                ['f(x),x,eps,m', derivative], ['f(x),x,p,eps,m', atPoint]];
+        }
+        if (id === c.FORW_DIFF_ID || id === c.BACKW_DIFF_ID) {
+            const sign = id === c.FORW_DIFF_ID ? '\\Delta' : '\\nabla';
+            return [['f(x),x', sign + '_{x,1}[f(x)]'], ['f(x),x,h', sign + '_{x,h}[f(x)]']];
+        }
+        const formats = new Map([[c.SUM_ID, '\\sum'], [c.PROD_ID, '\\prod'], [c.MIN_ID, '\\min'], [c.MAX_ID, '\\max']]);
+        const renders = range => formats.has(id) ? formats.get(id) + range + 'f(i)'
+            : (id === c.AVG_ID ? '\\operatorname{mean}' : id === c.VAR_ID ? 's^2' : 's') + '\\left((f(i))' + range + '\\right)';
+        const stepped = '_{\\substack{i=a+k\\cdot h\\\\k\\in\\mathbb Z,\\;0\\le k\\le\\frac{b-a}{h}}}';
+        return [['i,a,b,f(i)', renders('_{i=a}^{b}')], ['i,a,b,f(i),h', renders(stepped)]];
+    }
     mx.mXparser.setDefaultOptions();
     try {
         equal('LaTeXExporter' in mx, false);
@@ -272,12 +297,15 @@ export function runLaTeXBehavior(mx) {
         equal('Kind' in mx, false);
         equal('LaTeXParser' in mx, false);
         equal('parse' in facade, false);
+        const surfaceChecks = checks;
         for (const row of reference.exports) {
+            if (testId !== undefined && testId !== 'testApi' + row.test) continue;
             equal(exportText(row.input), row.expected, 'Java API ' + row.test + ' ' + row.input);
             exports++;
             release();
         }
         for (const row of reference.imports) {
+            if (testId !== undefined && testId !== 'testApi' + row.test) continue;
             const result = facade.importExpression(row.input);
             if (row.error) failure(result, row.error, -1, row.offset, row.endOffset);
             else {
@@ -290,245 +318,277 @@ export function runLaTeXBehavior(mx) {
             imports++;
             release();
         }
-        // Native Api0556, including a signed factor inside the right operand.
-        const signedArgument = keep(new mx.Argument('x', 32));
-        const signedSum = keep(new mx.Expression('(2)*x+(-23)', signedArgument));
-        signedSum.disableAttemptToFixExpStrMode();
-        const signedExport = keep(facade.exportExpressionWithDiagnostics(signedSum));
-        equal(signedExport.isSuccess(), true);
-        const signed = [[signedExport.getValue(), 41], ['2x-(-23)', 87], ['2x+(+3)', 67],
-            ['2x-(+3)', 61], ['2x+(-x)', 32], ['2x+(-x^2)', -960], ['2x+(-x)^2', 1088], ['2x+(-x)/(-2)', 80]];
-        for (const [input, expected] of signed) {
-            equal(imported(facade.importExpression(input, signedArgument)).calculate(), expected, input);
-        }
-        equal(imported(facade.importFunction('f(t)=2t+(-3)')).calculate(4), 5, 'signed function definition');
-        release();
-        // Every declared alias shares its native type/ID rule. Token predicates
-        // supply fixity; no operator/name interpretation is recreated in JS.
-        const keys = new Set(), canonical = new Map();
-        const words = mx.mXparser.getKeyWords();
-        for (const kw of words) {
-            keep(kw);
-            const t = kw.wordTypeId, id = kw.wordId, w = kw.wordString;
-            keys.add(t + ':' + id);
-            let source;
-            if (t === mx.ParserSymbol.NUMBER_TYPE_ID) source = '2.10';
-            else if (t === mx.ParserSymbol.TYPE_ID) source = id === mx.ParserSymbol.BLANK_ID ? ' ' : id === mx.ParserSymbol.COMMA_ID ? 'f(a' + w + 'b)' : '(a)';
-            else if (t === mx.Function1Arg.TYPE_ID) source = w + '(x)';
-            else if (t === mx.Function2Arg.TYPE_ID) source = w + '(a,b)';
-            else if (t === mx.Function3Arg.TYPE_ID) source = w + '(a,b,c)';
-            else if (t === mx.FunctionVariadic.TYPE_ID) source = w + (id === mx.FunctionVariadic.IFF_ID ? '(a,b,c,x)' : '(a,b,c)');
-            else if (t === mx.CalculusOperator.TYPE_ID) {
-                const c = mx.CalculusOperator;
-                source = w + '(' + ([c.INT_ID, c.SOLVE_ID].includes(id) ? 'f(x),x,a,b'
-                    : id === c.DERN_ID ? 'f(x),n,x'
-                    : [c.DER_ID, c.DER_LEFT_ID, c.DER_RIGHT_ID, c.FORW_DIFF_ID, c.BACKW_DIFF_ID].includes(id) ? 'f(x),x' : 'i,a,b,f(i)') + ')';
-            } else {
-                const token = keep(new mx.Token()); token.tokenTypeId = t; token.tokenId = id;
-                source = token.isUnaryLeftOperator() ? w + 'a' : token.isUnaryRightOperator() ? 'a' + w : token.isBinaryOperator() ? 'a' + w + 'b' : w;
+        if (testId === undefined || ['testApi0556'].includes(testId)) {
+            // Native Api0556, including a signed factor inside the right operand.
+            const signedArgument = keep(new mx.Argument('x', 32));
+            const signedSum = keep(new mx.Expression('(2)*x+(-23)', signedArgument));
+            signedSum.disableAttemptToFixExpStrMode();
+            const signedExport = keep(facade.exportExpressionWithDiagnostics(signedSum));
+            equal(signedExport.isSuccess(), true);
+            const signed = [[signedExport.getValue(), 41], ['2x-(-23)', 87], ['2x+(+3)', 67],
+                ['2x-(+3)', 61], ['2x+(-x)', 32], ['2x+(-x^2)', -960], ['2x+(-x)^2', 1088], ['2x+(-x)/(-2)', 80]];
+            for (const [input, expected] of signed) {
+                equal(imported(facade.importExpression(input, signedArgument)).calculate(), expected, input);
             }
-            const text = exportText(source), key = t + ':' + id;
-            if (!canonical.has(key)) canonical.set(key, text);
-            equal(text, canonical.get(key), 'alias ' + source);
-            aliases++;
+            equal(imported(facade.importFunction('f(t)=2t+(-3)')).calculate(4), 5, 'signed function definition');
             release();
         }
-        equal(aliases, 529); equal(keys.size, 414);
-        const udf = keep(new mx.Function('f(...) = par(1)+[npar]'));
-        // Ordinary expressions intentionally lack the two UDF-only keywords;
-        // exporting user functions preserves calls instead of expanding bodies.
-        equal(exportText('f(x)'), 'f(x)');
-        equal(udf.calculate(2, 3), 4);
-        release();
-        // ApiTest 0414–0417 and 0546–0548: import results, typed declarations and native dependencies.
-        for (const [source, start, end] of [['a+', 2, 2], ['a+}', 2, 3], ['\\frac{x}', 8, 8],
-            ['\ud800', 0, 1], ['\udfff', 0, 1], ['\ud835\udc65', 0, 2], ['α+🧮+x', 2, 4]]) {
-            failure(facade.importExpression(source), 'INVALID_SYNTAX', -1, start, end);
-        }
-        for (const source of ['', ' ', '\\', 'x^-1', 'x^{2}^{3}', '\\left(x', 'a=b=c'])
-            failure(facade.importExpression(source), 'INVALID_SYNTAX', -1, null);
-        for (const source of ['\\input{secret}', '\\write18{cmd}', '\\begin{matrix}1\\end{matrix}'])
-            failure(facade.importExpression(source), 'UNSUPPORTED_NOTATION', -1, null);
-        failure(facade.importExpression('f^{2}(x)'), 'AMBIGUOUS_NOTATION', -1, null);
-        failure(facade.importExpression(' '.repeat(1000001)), 'RESOURCE_LIMIT', -1, 1000000, 1000001);
-
-        const a = imported(facade.importArgument('a=3')), x = keep(new mx.Argument('x', 99));
-        equal(a instanceof mx.Argument, true);
-        equal(imported(facade.importDefinition('a=2')) instanceof mx.Argument, true);
-        equal(imported(facade.importDefinition('h(x)=x^2')) instanceof mx.Function, true);
-        equal(imported(facade.importDefinition('[\\mathrm{u}]=5')) instanceof mx.Constant, true);
-        const constant = imported(facade.importConstant('[\\mathrm{u}]=-5'));
-        equal(constant instanceof mx.Constant, true);
-        equal(constant.getConstantName(), '[u]');
-        equal(constant.getConstantValue(), -5);
-        const dependent = imported(facade.importArgument('y=2x', [x]));
-        equal(dependent.getArgumentValue(), 198);
-        const functionResult = keep(facade.importFunction('f(x)=a*x', a, x, null));
-        const f = imported(functionResult), fAgain = keep(functionResult.getValue());
-        equal(f instanceof mx.Function, true);
-        equal(f === fAgain, false);
-        equal(f.isAliasOf(fAgain), true);
-        const functionResultCopy = keep(functionResult.cloneHandle());
-        equal(functionResult === functionResultCopy, false);
-        equal(functionResult.isAliasOf(functionResultCopy), true);
-        functionResult.delete();
-        functionResultCopy.delete();
-        equal(f.getParametersNumber(), 1);
-        equal(f.getParameterName(0), 'x');
-        equal(f.calculate(4), 12);
-        equal(x.getArgumentValue(), 99);
-        a.setArgumentValue(5);
-        equal(fAgain.calculate(4), 20);
-        const variadic = imported(facade.importFunction('g(\\ldots)=n_{\\mathrm{args}}+\\operatorname{par}(1)'));
-        equal(variadic.calculate(4, 5, 6), 7);
-        const open = imported(facade.importExpression('\\mathit{beta}+\\operatorname{custom}(2)+[\\mathrm{qvc}]'));
-        equal(open.checkLexSyntax(), true);
-        equal(open.checkSyntax(), false);
-        equal(open.getMissingUserDefinedArguments().join(','), 'beta');
-        equal(open.getMissingUserDefinedFunctions().join(','), 'custom');
-        equal(open.getMissingUserDefinedUnits().join(','), '[qvc]');
-        open.addDefinitions(keep(new mx.Argument('beta', 3)), keep(new mx.Function('custom(x)=x^2')),
-            keep(new mx.Constant('[qvc]', 4)));
-        equal(open.calculate(), 11);
-        equal(imported(facade.importExpression('$\\frac{a+1}{2}$', [a, null])).calculate(), 3);
-        equal(imported(facade.importExpression('1/2\\times10^3')).calculate(), 500);
-        equal(imported(facade.importExpression('\\sum_{i=1}^{3} i')).calculate(), 6);
-        equal(imported(facade.importExpression('\\begin{cases}3&1<2\\\\4&\\text{otherwise}\\end{cases}')).calculate(), 3);
-        failure(facade.importFunction('a=2'), 'INVALID_SYNTAX', -1, 0, 1);
-        failure(facade.importArgument('f(x)=x^2'), 'INVALID_SYNTAX', -1, 0, 4);
-        failure(facade.importConstant('f(x)=x^2'), 'INVALID_SYNTAX', -1, 0, 4);
-        failure(facade.importDefinition('a=x=2'), 'INVALID_SYNTAX', -1, 3, 4);
-        const deletedArgument = keep(new mx.Argument('a', 1));
-        deletedArgument.delete();
-        for (const method of ['importExpression', 'importDefinition', 'importArgument', 'importFunction', 'importConstant']) {
-            for (const args of [[], [null], [undefined], [2], [new String('a=2')], ['a=2', null], ['a=2', [undefined]],
-                ['a=2', deletedArgument], ['a=2', {}], ['a=2', a, [x]], ['a=2', Object.create(mx.Argument.prototype)]])
-                failure(facade[method](...args), 'INVALID_ARGUMENT');
-        }
-        equal(imported(facade.importExpression('1+2')).calculate(), 3);
-        release();
-
-        // ApiTest 0544/0545 through the public facade and the existing instance method.
-        equal('LaTeXUtils' in mx, false);
-        equal('Result' in mx, false);
-        equal('Diagnostic' in mx, false);
-        throws(() => new facade.Result(), /no public constructor/);
-        throws(() => new facade.Diagnostic(), /no public constructor/);
-        for (const source of ['', '2^-a*3', 'max(2^3!,2^-x)', 'root(3,x)']) {
-            const expression = keep(new mx.Expression(source));
-            const expected = expression.getExpressionAsLaTeX();
-            equal(facade.exportExpression(expression), expected);
-            const result = keep(facade.exportExpressionWithDiagnostics(expression));
-            equal(result.isSuccess(), true);
-            equal(result.getValue(), expected);
-            equal(result.getError(), null);
-        }
-        const deleted = keep(new mx.Expression('1'));
-        deleted.delete();
-        equal(throws(() => facade.exportExpression(null), /Expression must not be null/).name, 'std::invalid_argument');
-        for (const value of [null, undefined, 1, {}, Object.create(mx.Expression.prototype), deleted])
-            failure(facade.exportExpressionWithDiagnostics(value), 'INVALID_ARGUMENT', -1);
-        failure(facade.exportExpressionWithDiagnostics(), 'INVALID_ARGUMENT', -1);
-
-        const noSource = keep(new mx.Expression('1'));
-        failure(facade.exportExpressionWithDiagnostics(noSource, noSource), 'INVALID_ARGUMENT', -1);
-        noSource.setExpressionString(null);
-        failure(facade.exportExpressionWithDiagnostics(noSource), 'INVALID_MXPARSER_SOURCE', -1);
-        equal(throws(() => noSource.getExpressionAsLaTeX(), /non-null stored expression text/).name, 'std::invalid_argument');
-        equal(throws(() => facade.exportExpression(noSource), /expression text is null/).name, 'std::logic_error');
-        noSource.setExpressionString('1');
-        equal(keep(facade.exportExpressionWithDiagnostics(noSource)).getValue(), '1');
-
-        const malformed = keep(new mx.Expression('a*'));
-        equal(throws(() => facade.exportExpression(malformed), /missing operand or adjacent expressions \(token 1\)/).name,
-            'std::logic_error');
-        const failed = facade.exportExpressionWithDiagnostics(malformed);
-        const error = failure(failed, 'INVALID_MXPARSER_SOURCE', 1), copy = keep(failed.cloneHandle());
-        const errorCopy = keep(error.cloneHandle());
-        equal(copy === failed, false); equal(copy.isAliasOf(failed), true);
-        equal(errorCopy === error, false); equal(errorCopy.isAliasOf(error), true);
-        failed.delete(); copy.delete();
-        equal(error.getCode(), 'INVALID_MXPARSER_SOURCE');
-        error.delete();
-        equal(errorCopy.getTokenIndex(), 1);
-        failure(facade.exportExpressionWithDiagnostics(keep(new mx.Expression('f(1+,,2)'))), 'INVALID_MXPARSER_SOURCE', 5);
-        failure(facade.exportExpressionWithDiagnostics(keep(new mx.Expression('('.repeat(10000) + 'x' + ')'.repeat(10000)))),
-            'RESOURCE_LIMIT', 256);
-
-        const saved = keep(mx.StringModel.getStringResources()), custom = keep(mx.StringResources.languagePolish());
-        try {
-            const message = custom.LATEX_INVALID_MXPARSER_SOURCE;
-            equal(typeof custom.LATEX_INVALID_ARGUMENT, 'string');
-            equal(typeof custom.LATEX_RESOURCE_LIMIT, 'string');
-            equal(typeof custom.LATEX_UNSUPPORTED_NOTATION, 'string');
-            equal(typeof custom.LATEX_AMBIGUOUS_NOTATION, 'string');
-            mx.StringModel.setStringResources(custom);
-            const importMessage = custom.LATEX_INVALID_SYNTAX;
-            const importDiagnostic = failure(facade.importExpression('a+'), 'INVALID_SYNTAX', -1, 2, 2);
-            equal(importDiagnostic.getMessage(), importMessage);
-            custom.LATEX_INVALID_SYNTAX = null;
-            equal(failure(facade.importExpression('a+'), 'INVALID_SYNTAX', -1, 2, 2).getMessage(), '');
-            equal(importDiagnostic.getMessage(), importMessage);
-            const diagnostic = failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1);
-            equal(diagnostic.getMessage(), message);
-            custom.LATEX_INVALID_MXPARSER_SOURCE = null;
-            equal(failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1).getMessage(), '');
-            custom.LATEX_INVALID_MXPARSER_SOURCE = 'Błąd eksportu.';
-            equal(failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1).getMessage(), 'Błąd eksportu.');
-            equal(diagnostic.getMessage(), message);
-        } finally { mx.StringModel.setStringResources(saved); }
-
-        for (const length of [128, 129, 4096]) {
-            const digits = '1'.repeat(length), name = 'x'.repeat(length);
-            equal(facade.exportExpression(keep(new mx.Expression(digits))), digits);
-            const expression = keep(new mx.Expression(name));
-            expression.disableImpliedMultiplicationMode();
-            equal(facade.exportExpression(expression), '\\mathit{' + name + '}');
-            const numerator = digits.slice(2);
-            equal(facade.exportExpression(keep(new mx.Expression(numerator + '_2'))), '\\frac{' + numerator + '}{2}');
-        }
-        const digits = '1'.repeat(4096), zero = '0'.repeat(4096);
-        equal(facade.exportExpression(keep(new mx.Expression('sin(x)^' + digits))), '\\sin^{' + digits + '}x');
-        equal(facade.exportExpression(keep(new mx.Expression('sin(x)^' + zero))), '(\\sin x)^{' + zero + '}');
-        for (const [prefix, digit, base, suffix, suffixLaTeX] of [['b2.', '1', 2, '2', '2'], ['h.', 'F', 16, 'Z', 'Z']]) {
-            const number = digit.repeat(600), rendered = '(\\mathrm{' + number + '})_{' + base + '}';
-            equal(facade.exportExpression(keep(new mx.Expression(prefix + number))), rendered);
-            equal(facade.exportExpression(keep(new mx.Expression(prefix + number + suffix))), rendered + '\\cdot ' + suffixLaTeX);
-        }
-        const oversizedNumber = keep(new mx.Expression('1'.repeat(100001)));
-        const oversizedName = keep(new mx.Expression('x'.repeat(100001)));
-        oversizedName.disableImpliedMultiplicationMode();
-        failure(facade.exportExpressionWithDiagnostics(oversizedNumber), 'RESOURCE_LIMIT', 0);
-        failure(facade.exportExpressionWithDiagnostics(oversizedName), 'RESOURCE_LIMIT', 0);
-
-        class Extension extends mx.FunctionExtension {
-            metadata = 0;
-            calculations = 0;
-            assignments = 0;
-            failMetadata = false;
-            getParametersNumber() { return 1; }
-            getParameterName() {
-                this.metadata++;
-                if (this.failMetadata) throw new Error('test metadata failure');
-                return 'x';
+        if (testId === undefined || ['testApi0389', 'testApi0405'].includes(testId)) {
+            // Every declared alias shares its native type/ID rule. Token predicates
+            // supply fixity; no operator/name interpretation is recreated in JS.
+            const canonical = new Map();
+            const words = mx.mXparser.getKeyWords();
+            const contexts = ['X', '(X)^2', '(X)*c', 'c-(X)', '(X)!', 'c/(X)', 'sin(X)',
+                '-(X)', 'sin(X)^2', '2*(X)', 'rNor(0,X)', '(X)+c', 'c^(X)'];
+            let contextCount = 0;
+            for (const kw of words) {
+                keep(kw);
+                const t = kw.wordTypeId, id = kw.wordId, w = kw.wordString;
+                keys.add(t + ':' + id);
+                let source;
+                if (t === mx.ParserSymbol.NUMBER_TYPE_ID) source = '2.10';
+                else if (t === mx.ParserSymbol.TYPE_ID) source = id === mx.ParserSymbol.BLANK_ID ? ' ' : id === mx.ParserSymbol.COMMA_ID ? 'f(a' + w + 'b)' : '(a)';
+                else if (t === mx.Function1Arg.TYPE_ID) source = w + '(x)';
+                else if (t === mx.Function2Arg.TYPE_ID) source = w + '(a,b)';
+                else if (t === mx.Function3Arg.TYPE_ID) source = w + '(a,b,c)';
+                else if (t === mx.FunctionVariadic.TYPE_ID) source = w + (id === mx.FunctionVariadic.IFF_ID ? '(a,b,c,x)' : '(a,b,c)');
+                else if (t === mx.CalculusOperator.TYPE_ID) {
+                    const c = mx.CalculusOperator;
+                    source = w + '(' + ([c.INT_ID, c.SOLVE_ID].includes(id) ? 'f(x),x,a,b'
+                        : id === c.DERN_ID ? 'f(x),n,x'
+                        : [c.DER_ID, c.DER_LEFT_ID, c.DER_RIGHT_ID, c.FORW_DIFF_ID, c.BACKW_DIFF_ID].includes(id) ? 'f(x),x' : 'i,a,b,f(i)') + ')';
+                } else {
+                    const token = keep(new mx.Token()); token.tokenTypeId = t; token.tokenId = id;
+                    source = token.isUnaryLeftOperator() ? w + 'a' : token.isUnaryRightOperator() ? 'a' + w : token.isBinaryOperator() ? 'a' + w + 'b' : w;
+                }
+                const text = exportText(source), key = t + ':' + id;
+                if (!canonical.has(key)) canonical.set(key, text);
+                equal(text, canonical.get(key), 'alias ' + source);
+                equal(text.includes('@+') || text.includes('@-'), false, source);
+                if (testId === 'testApi0389' && t === mx.CalculusOperator.TYPE_ID) {
+                    for (const [argumentsText, expected] of calculusVariants(mx.CalculusOperator, id)) {
+                        const input = w + '(' + argumentsText + ')';
+                        equal(exportText(input), expected, input);
+                    }
+                }
+                if (testId === 'testApi0405') {
+                    if (t === mx.ParserSymbol.TYPE_ID && id === mx.ParserSymbol.BLANK_ID) source = ' a ';
+                    for (const context of contexts) {
+                        const input = context.replace('X', source);
+                        const output = exportText(input);
+                        equal(output.includes('@+') || output.includes('@-'), false, input);
+                        contextCount++;
+                    }
+                }
+                aliases++;
+                release();
             }
-            setParameterValue() { this.assignments++; }
-            calculate() { this.calculations++; return 2; }
-            clone() { return new Extension(); }
+            equal(aliases, 529); equal(keys.size, 414);
+            if (testId === 'testApi0405') equal(contextCount, 529 * contexts.length);
+            const udf = keep(new mx.Function('f(...) = par(1)+[npar]'));
+            // Ordinary expressions intentionally lack the two UDF-only keywords;
+            // exporting user functions preserves calls instead of expanding bodies.
+            equal(exportText('f(x)'), 'f(x)');
+            equal(udf.calculate(2, 3), 4);
+            release();
         }
-        const extension = new Extension(), callback = keep(new mx.Function('custom', extension));
-        const withExtension = keep(new mx.Expression('custom(x)', callback));
-        let before = extension.metadata;
-        withExtension.getCopyOfInitialTokens().forEach(keep);
-        const snapshotCalls = extension.metadata - before;
-        equal(snapshotCalls > 0, true);
-        before = extension.metadata;
-        equal(keep(facade.exportExpressionWithDiagnostics(withExtension)).getValue(), '\\operatorname{custom}(x)');
-        equal(extension.metadata - before, snapshotCalls);
-        equal(extension.calculations, 0); equal(extension.assignments, 0);
-        extension.failMetadata = true;
-        failure(facade.exportExpressionWithDiagnostics(withExtension), 'INVALID_MXPARSER_SOURCE', -1);
-        throws(() => facade.exportExpression(withExtension), /test metadata failure/);
-        return {status: 'PASS', checks, exports, imports, aliases, keys: keys.size};
+        if (testId === undefined || ['testApi0546', 'testApi0547', 'testApi0548', 'testApi0549'].includes(testId)) {
+            // ApiTest 0414–0417 and 0546–0548: import results, typed declarations and native dependencies.
+            for (const [source, start, end] of [['a+', 2, 2], ['a+}', 2, 3], ['\\frac{x}', 8, 8],
+                ['\ud800', 0, 1], ['\udfff', 0, 1], ['\ud835\udc65', 0, 2], ['α+🧮+x', 2, 4]]) {
+                failure(facade.importExpression(source), 'INVALID_SYNTAX', -1, start, end);
+            }
+            for (const source of ['', ' ', '\\', 'x^-1', 'x^{2}^{3}', '\\left(x', 'a=b=c'])
+                failure(facade.importExpression(source), 'INVALID_SYNTAX', -1, null);
+            for (const source of ['\\input{secret}', '\\write18{cmd}', '\\begin{matrix}1\\end{matrix}'])
+                failure(facade.importExpression(source), 'UNSUPPORTED_NOTATION', -1, null);
+            failure(facade.importExpression('f^{2}(x)'), 'AMBIGUOUS_NOTATION', -1, null);
+            failure(facade.importExpression(' '.repeat(1000001)), 'RESOURCE_LIMIT', -1, 1000000, 1000001);
+
+            const a = imported(facade.importArgument('a=3')), x = keep(new mx.Argument('x', 99));
+            equal(a instanceof mx.Argument, true);
+            equal(imported(facade.importDefinition('a=2')) instanceof mx.Argument, true);
+            equal(imported(facade.importDefinition('h(x)=x^2')) instanceof mx.Function, true);
+            equal(imported(facade.importDefinition('[\\mathrm{u}]=5')) instanceof mx.Constant, true);
+            const constant = imported(facade.importConstant('[\\mathrm{u}]=-5'));
+            equal(constant instanceof mx.Constant, true);
+            equal(constant.getConstantName(), '[u]');
+            equal(constant.getConstantValue(), -5);
+            const dependent = imported(facade.importArgument('y=2x', [x]));
+            equal(dependent.getArgumentValue(), 198);
+            const functionResult = keep(facade.importFunction('f(x)=a*x', a, x, null));
+            const f = imported(functionResult), fAgain = keep(functionResult.getValue());
+            equal(f instanceof mx.Function, true);
+            equal(f === fAgain, false);
+            equal(f.isAliasOf(fAgain), true);
+            const functionResultCopy = keep(functionResult.cloneHandle());
+            equal(functionResult === functionResultCopy, false);
+            equal(functionResult.isAliasOf(functionResultCopy), true);
+            functionResult.delete();
+            functionResultCopy.delete();
+            equal(f.getParametersNumber(), 1);
+            equal(f.getParameterName(0), 'x');
+            equal(f.calculate(4), 12);
+            equal(x.getArgumentValue(), 99);
+            a.setArgumentValue(5);
+            equal(fAgain.calculate(4), 20);
+            const variadic = imported(facade.importFunction('g(\\ldots)=n_{\\mathrm{args}}+\\operatorname{par}(1)'));
+            equal(variadic.calculate(4, 5, 6), 7);
+            const open = imported(facade.importExpression('\\mathit{beta}+\\operatorname{custom}(2)+[\\mathrm{qvc}]'));
+            equal(open.checkLexSyntax(), true);
+            equal(open.checkSyntax(), false);
+            equal(open.getMissingUserDefinedArguments().join(','), 'beta');
+            equal(open.getMissingUserDefinedFunctions().join(','), 'custom');
+            equal(open.getMissingUserDefinedUnits().join(','), '[qvc]');
+            open.addDefinitions(keep(new mx.Argument('beta', 3)), keep(new mx.Function('custom(x)=x^2')),
+                keep(new mx.Constant('[qvc]', 4)));
+            equal(open.calculate(), 11);
+            equal(imported(facade.importExpression('$\\frac{a+1}{2}$', [a, null])).calculate(), 3);
+            equal(imported(facade.importExpression('1/2\\times10^3')).calculate(), 500);
+            equal(imported(facade.importExpression('\\sum_{i=1}^{3} i')).calculate(), 6);
+            equal(imported(facade.importExpression('\\begin{cases}3&1<2\\\\4&\\text{otherwise}\\end{cases}')).calculate(), 3);
+            failure(facade.importFunction('a=2'), 'INVALID_SYNTAX', -1, 0, 1);
+            failure(facade.importArgument('f(x)=x^2'), 'INVALID_SYNTAX', -1, 0, 4);
+            failure(facade.importConstant('f(x)=x^2'), 'INVALID_SYNTAX', -1, 0, 4);
+            failure(facade.importDefinition('a=x=2'), 'INVALID_SYNTAX', -1, 3, 4);
+            const deletedArgument = keep(new mx.Argument('a', 1));
+            deletedArgument.delete();
+            for (const method of ['importExpression', 'importDefinition', 'importArgument', 'importFunction', 'importConstant']) {
+                for (const args of [[], [null], [undefined], [2], [new String('a=2')], ['a=2', null], ['a=2', [undefined]],
+                    ['a=2', deletedArgument], ['a=2', {}], ['a=2', a, [x]], ['a=2', Object.create(mx.Argument.prototype)]])
+                    failure(facade[method](...args), 'INVALID_ARGUMENT');
+            }
+            equal(imported(facade.importExpression('1+2')).calculate(), 3);
+            release();
+
+        }
+        if (testId === undefined || ['testApi0544', 'testApi0545'].includes(testId)) {
+            // ApiTest 0544/0545 through the public facade and the existing instance method.
+            equal('LaTeXUtils' in mx, false);
+            equal('Result' in mx, false);
+            equal('Diagnostic' in mx, false);
+            throws(() => new facade.Result(), /no public constructor/);
+            throws(() => new facade.Diagnostic(), /no public constructor/);
+            for (const source of ['', '2^-a*3', 'max(2^3!,2^-x)', 'root(3,x)']) {
+                const expression = keep(new mx.Expression(source));
+                const expected = expression.getExpressionAsLaTeX();
+                equal(facade.exportExpression(expression), expected);
+                const result = keep(facade.exportExpressionWithDiagnostics(expression));
+                equal(result.isSuccess(), true);
+                equal(result.getValue(), expected);
+                equal(result.getError(), null);
+            }
+            const deleted = keep(new mx.Expression('1'));
+            deleted.delete();
+            equal(throws(() => facade.exportExpression(null), /Expression must not be null/).name, 'std::invalid_argument');
+            for (const value of [null, undefined, 1, {}, Object.create(mx.Expression.prototype), deleted])
+                failure(facade.exportExpressionWithDiagnostics(value), 'INVALID_ARGUMENT', -1);
+            failure(facade.exportExpressionWithDiagnostics(), 'INVALID_ARGUMENT', -1);
+
+            const noSource = keep(new mx.Expression('1'));
+            failure(facade.exportExpressionWithDiagnostics(noSource, noSource), 'INVALID_ARGUMENT', -1);
+            noSource.setExpressionString(null);
+            failure(facade.exportExpressionWithDiagnostics(noSource), 'INVALID_MXPARSER_SOURCE', -1);
+            equal(throws(() => noSource.getExpressionAsLaTeX(), /non-null stored expression text/).name, 'std::invalid_argument');
+            equal(throws(() => facade.exportExpression(noSource), /expression text is null/).name, 'std::logic_error');
+            noSource.setExpressionString('1');
+            equal(keep(facade.exportExpressionWithDiagnostics(noSource)).getValue(), '1');
+
+            const malformed = keep(new mx.Expression('a*'));
+            equal(throws(() => facade.exportExpression(malformed), /missing operand or adjacent expressions \(token 1\)/).name,
+                'std::logic_error');
+            const failed = facade.exportExpressionWithDiagnostics(malformed);
+            const error = failure(failed, 'INVALID_MXPARSER_SOURCE', 1), copy = keep(failed.cloneHandle());
+            const errorCopy = keep(error.cloneHandle());
+            equal(copy === failed, false); equal(copy.isAliasOf(failed), true);
+            equal(errorCopy === error, false); equal(errorCopy.isAliasOf(error), true);
+            failed.delete(); copy.delete();
+            equal(error.getCode(), 'INVALID_MXPARSER_SOURCE');
+            error.delete();
+            equal(errorCopy.getTokenIndex(), 1);
+            failure(facade.exportExpressionWithDiagnostics(keep(new mx.Expression('f(1+,,2)'))), 'INVALID_MXPARSER_SOURCE', 5);
+            failure(facade.exportExpressionWithDiagnostics(keep(new mx.Expression('('.repeat(10000) + 'x' + ')'.repeat(10000)))),
+                'RESOURCE_LIMIT', 256);
+
+            const saved = keep(mx.StringModel.getStringResources()), custom = keep(mx.StringResources.languagePolish());
+            try {
+                const message = custom.LATEX_INVALID_MXPARSER_SOURCE;
+                equal(typeof custom.LATEX_INVALID_ARGUMENT, 'string');
+                equal(typeof custom.LATEX_RESOURCE_LIMIT, 'string');
+                equal(typeof custom.LATEX_UNSUPPORTED_NOTATION, 'string');
+                equal(typeof custom.LATEX_AMBIGUOUS_NOTATION, 'string');
+                mx.StringModel.setStringResources(custom);
+                const importMessage = custom.LATEX_INVALID_SYNTAX;
+                const importDiagnostic = failure(facade.importExpression('a+'), 'INVALID_SYNTAX', -1, 2, 2);
+                equal(importDiagnostic.getMessage(), importMessage);
+                custom.LATEX_INVALID_SYNTAX = null;
+                equal(failure(facade.importExpression('a+'), 'INVALID_SYNTAX', -1, 2, 2).getMessage(), '');
+                equal(importDiagnostic.getMessage(), importMessage);
+                const diagnostic = failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1);
+                equal(diagnostic.getMessage(), message);
+                custom.LATEX_INVALID_MXPARSER_SOURCE = null;
+                equal(failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1).getMessage(), '');
+                custom.LATEX_INVALID_MXPARSER_SOURCE = 'Błąd eksportu.';
+                equal(failure(facade.exportExpressionWithDiagnostics(malformed), 'INVALID_MXPARSER_SOURCE', 1).getMessage(), 'Błąd eksportu.');
+                equal(diagnostic.getMessage(), message);
+            } finally { mx.StringModel.setStringResources(saved); }
+
+        }
+        if (testId === undefined || ['testApi0401'].includes(testId)) {
+            for (const length of [128, 129, 4096]) {
+                const digits = '1'.repeat(length), name = 'x'.repeat(length);
+                equal(facade.exportExpression(keep(new mx.Expression(digits))), digits);
+                const expression = keep(new mx.Expression(name));
+                expression.disableImpliedMultiplicationMode();
+                equal(facade.exportExpression(expression), '\\mathit{' + name + '}');
+                const numerator = digits.slice(2);
+                equal(facade.exportExpression(keep(new mx.Expression(numerator + '_2'))), '\\frac{' + numerator + '}{2}');
+            }
+            const digits = '1'.repeat(4096), zero = '0'.repeat(4096);
+            equal(facade.exportExpression(keep(new mx.Expression('sin(x)^' + digits))), '\\sin^{' + digits + '}x');
+            equal(facade.exportExpression(keep(new mx.Expression('sin(x)^' + zero))), '(\\sin x)^{' + zero + '}');
+            for (const [prefix, digit, base, suffix, suffixLaTeX] of [['b2.', '1', 2, '2', '2'], ['h.', 'F', 16, 'Z', 'Z']]) {
+                const number = digit.repeat(600), rendered = '(\\mathrm{' + number + '})_{' + base + '}';
+                equal(facade.exportExpression(keep(new mx.Expression(prefix + number))), rendered);
+                equal(facade.exportExpression(keep(new mx.Expression(prefix + number + suffix))), rendered + '\\cdot ' + suffixLaTeX);
+            }
+            const oversizedNumber = keep(new mx.Expression('1'.repeat(100001)));
+            const oversizedName = keep(new mx.Expression('x'.repeat(100001)));
+            oversizedName.disableImpliedMultiplicationMode();
+            failure(facade.exportExpressionWithDiagnostics(oversizedNumber), 'RESOURCE_LIMIT', 0);
+            failure(facade.exportExpressionWithDiagnostics(oversizedName), 'RESOURCE_LIMIT', 0);
+
+        }
+        if (testId === undefined || ['testApi0398'].includes(testId)) {
+            class Extension extends mx.FunctionExtension {
+                metadata = 0;
+                calculations = 0;
+                assignments = 0;
+                failMetadata = false;
+                getParametersNumber() { return 1; }
+                getParameterName() {
+                    this.metadata++;
+                    if (this.failMetadata) throw new Error('test metadata failure');
+                    return 'x';
+                }
+                setParameterValue() { this.assignments++; }
+                calculate() { this.calculations++; return 2; }
+                clone() { return new Extension(); }
+            }
+            const extension = new Extension(), callback = keep(new mx.Function('custom', extension));
+            const withExtension = keep(new mx.Expression('custom(x)', callback));
+            let before = extension.metadata;
+            withExtension.getCopyOfInitialTokens().forEach(keep);
+            const snapshotCalls = extension.metadata - before;
+            equal(snapshotCalls > 0, true);
+            before = extension.metadata;
+            equal(keep(facade.exportExpressionWithDiagnostics(withExtension)).getValue(), '\\operatorname{custom}(x)');
+            equal(extension.metadata - before, snapshotCalls);
+            equal(extension.calculations, 0); equal(extension.assignments, 0);
+            extension.failMetadata = true;
+            failure(facade.exportExpressionWithDiagnostics(withExtension), 'INVALID_MXPARSER_SOURCE', -1);
+            throws(() => facade.exportExpression(withExtension), /test metadata failure/);
+        }
+        return {status: 'PASS', checks, exports, imports, aliases, keys: keys.size, selectedChecks: checks - surfaceChecks};
     } finally { release(); mx.mXparser.setDefaultOptions(); }
 }

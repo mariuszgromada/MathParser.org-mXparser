@@ -231,6 +231,32 @@ import uuid
 
 PROJECT = Path(__file__).resolve().parents[1]
 REGRESSION = Path('test/regression')
+REGRESSION_INPUTS = (
+    REGRESSION.as_posix(),
+    'test/behavior.mjs',
+    'test/callback-recovery.mjs',
+    'test/cancellation-behavior.mjs',
+    'test/cancellation-pool.mjs',
+    'test/clone-contract.mjs',
+    'test/latex-behavior.mjs',
+    'test/latex-reference.json',
+    'test/mathjson-behavior.mjs',
+    'test/nancoal-atan2-behavior.mjs',
+)
+
+
+def copy_regression_inputs(consumer):
+    tracked = subprocess.check_output(
+        ['git', 'ls-files', '-z', '--', *REGRESSION_INPUTS], cwd=PROJECT)
+    files = [Path(path) for path in tracked.decode('utf-8').split('\0') if path]
+    required = {REGRESSION / 'run.mjs', *(Path(path) for path in REGRESSION_INPUTS[1:])}
+    missing = required.difference(files)
+    if missing:
+        raise RuntimeError(f'Regression inputs are missing from Git: {", ".join(sorted(p.as_posix() for p in missing))}')
+    for path in files:
+        target = consumer / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(PROJECT / path, target)
 
 
 def run():
@@ -251,19 +277,10 @@ def run():
     if not node or not npm:
         raise RuntimeError('Node.js and npm must be available on PATH')
 
-    tracked = subprocess.check_output(
-        ['git', 'ls-files', '-z', '--', REGRESSION.as_posix()], cwd=PROJECT)
-    files = [Path(path) for path in tracked.decode('utf-8').split('\0') if path]
     runner = REGRESSION / 'run.mjs'
-    if runner not in files:
-        raise RuntimeError(f'The regression runner is missing from Git: {runner}')
-
     consumer = PROJECT / 'build' / 'release-tests' / f'run-{uuid.uuid4().hex}'
     consumer.mkdir(parents=True)
-    for path in files:
-        target = consumer / path
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(PROJECT / path, target)
+    copy_regression_inputs(consumer)
 
     (consumer / 'package.json').write_text('{"private":true}\n', encoding='utf-8')
     local_archive = consumer / 'release.tgz'

@@ -220,6 +220,7 @@ import {nativeCompletionCases} from './native-completion4-cases.mjs';
 import {nativeRenewalCases} from './native-renewal16-cases.mjs';
 import {testGammaNonprogress} from './gamma-nonprogress.mjs';
 import {testNativeNumericRuntime} from './native-numeric-runtime.mjs';
+import {nativeCurrentCases} from './native-current-cases.mjs';
 export const nativeNewCases={testNativeNumericRuntimeConversions(mx,keep,check){
  const result=testNativeNumericRuntime(mx,(actual,expected)=>check(Object.is(actual,expected)),keep);
  check(result.publicAssertions>150);
@@ -230,3 +231,5 @@ export const nativeNewCases={testNativeNumericRuntimeConversions(mx,keep,check){
 Object.assign(nativeNewCases,nativeRenewalCases);
 
 Object.assign(nativeNewCases,nativeCompletionCases);
+
+Object.assign(nativeNewCases,nativeCurrentCases);

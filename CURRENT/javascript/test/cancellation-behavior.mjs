@@ -217,7 +217,7 @@
  */
 
 // Shared public API scenarios for Node and browsers; all calculations stay native.
-export function runCancellationBehavior(mx) {
+export function runCancellationBehavior(mx, testId) {
     let checks = 0;
     const scenarios = [], owned = [], domains = [];
     const keep = value => { if (value) owned.push(value); return value; };
@@ -235,6 +235,7 @@ export function runCancellationBehavior(mx) {
         throw new Error('Cancellation: expected an exception');
     };
     const scenario = (nativeId, description, run) => {
+        if (testId !== undefined && testId !== nativeId) return;
         mx.mXparser.resetCancelCurrentCalculationFlag();
         for (const id of domains) mx.mXparser.resetCalculationCancellation(id);
         run();

@@ -235,7 +235,7 @@ const publicCatalog=new URL('./api.json',publicLoader);
 const {initMxParser}=await import(publicLoader.href);
 const {default:catalog}=await import(publicCatalog.href,{with:{type:'json'}});
 
-const report={scope:'W2 public API, complete native inventory and partial translated scenarios',
+const report={scope:'Public JavaScript/WASM regression against native scenarios',
   status:'RUNNING',runtime:process.version,discovered:fixtures.discovered,mapped:fixtures.tests.length-Object.keys(fixtures.not_applicable).length,
   executed:0,passed:0,failed:0,unmapped:0,tests:[]};
 const selected=new Set(process.argv.filter(value=>value.startsWith('--test-id=')).map(value=>value.slice('--test-id='.length)));
@@ -315,6 +315,7 @@ try{
   for(const item of fixtures.tests){
     const entry={cpp_id:item.cpp_id,source:item.source,line:item.line,
       native_assertions:item.native_assertions};
+    if(item.scenario?.adaptation)entry.execution_adaptation={reason:item.scenario.adaptation};
     if(item.cpp_id==='testApi0376')entry.execution_adaptation={reason:'JS numbers select the native double overload; its explicit range exceptions replace C++ int-pack NaN checks. No production algorithm is emulated.'};
     if(fixtures.not_applicable[item.cpp_id]){report.not_applicable++;report.tests.push({...entry,status:'NOT_APPLICABLE',reason:fixtures.not_applicable[item.cpp_id]});continue;}
     assert.ok(item.scenario, 'Unclassified public regression case '+item.cpp_id);
@@ -324,13 +325,34 @@ try{
     bindingOperations=new Map();nativeOutputTail=[];nativeOutputTruncated=false;numericResults=[];
     try{
       settings(item.scenario.settings);
-      if(item.scenario.style==='assertions'){
+      if(item.scenario.style==='syntax-corpus'){
+        const {expression,expected}=item.scenario;
+        mx.mXparser.disableAttemptToFixExpStrMode();
+        const parsed=new mx.Expression(expression);
+        handles.push(parsed);
+        entry.actual={lexical:parsed.checkLexSyntax()};
+        if('contextual' in expected){
+          const definitions=[
+            new mx.Argument('_x',2),new mx.Argument('alpha_2',3),new mx.Argument('rate2',4),
+            new mx.Constant('Offset2',5),new mx.Function('mix_2(a,b)=a+2*b'),
+            new mx.Function('_shift(x)=x+1'),new mx.Function('Poly2(t)=t^2-1'),
+          ];
+          handles.push(...definitions);
+          parsed.addDefinitions(...definitions);
+          entry.actual.contextual=parsed.checkSyntax();
+        }
+        entry.executed_assertions=Object.keys(entry.actual).length;
+        entry.predicate={kind:'syntax-corpus',expected};
+        for(const [method,actual] of Object.entries(entry.actual)){
+          assert.equal(actual,expected[method],`${item.cpp_id}: ${method} syntax for ${expression}`);
+        }
+      }else if(item.scenario.style==='assertions'){
         const test=nativeNewCases[item.scenario.test]??nativeEdgeCases[item.scenario.test];assert.equal(typeof test,'function');
         let assertions=0;const failures=[];
         const check=value=>{assertions++;if(value!==true)failures.push({assertion:assertions,actual:String(value)});};
         const require=value=>{assertions++;assert.equal(value,true,item.cpp_id+': original fatal assertion failed');};
         test(mx,object=>{handles.push(object);return object;},check,require,{
-          observeStdout,recordAdaptation:result=>{entry.execution_adaptation={
+          assert,observeStdout,recordAdaptation:result=>{entry.execution_adaptation={
             trigger:result.trigger,parallelExecution:result.parallelExecution,
             original_predicate_terms:result.predicates,
             observed:Object.fromEntries(Object.entries(result.observed).map(([name,value])=>[name,printable(value)]))};}

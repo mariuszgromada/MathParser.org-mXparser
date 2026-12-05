@@ -219,11 +219,18 @@
 // Shared browser/Node public behavior tests; calculations always use the native API.
 import {testCallbackRecovery} from './callback-recovery.mjs';
 import {testCloneContract} from './clone-contract.mjs';
-export function runPublicBehavior(mx, {onScenario = () => {}} = {}) {
+export function runPublicBehavior(mx, {onScenario = () => {}, onlyScenario} = {}) {
     let checks=0; const scenarios=[];
     const equal=(actual,expected)=>{checks++;if(!Object.is(actual,expected))throw Error(`Expected ${String(expected)}, received ${String(actual)}`);};
     const throws=(operation,expected)=>{checks++;try{operation();}catch(error){if(typeof expected==='function'&&!(error instanceof expected))throw error;if(expected instanceof RegExp&&!expected.test(String(error)))throw error;return;}throw Error('Expected an exception');};
-    function scenario(name,operation){const owned=[],before=checks,keep=x=>{if(x)owned.push(x);return x;};mx.mXparser.setDefaultOptions();onScenario(name, 'START');try{operation(keep);}catch(error){throw new Error(name+': '+error.message,{cause:error});}finally{for(const x of owned.reverse())if(!x.isDeleted())x.delete();mx.mXparser.setDefaultOptions();}scenarios.push({name,assertions:checks-before});onScenario(name, 'PASS');}
+    function scenario(name,operation){
+        if(onlyScenario!==undefined&&onlyScenario!==name)return;
+        const owned=[],before=checks,keep=x=>{if(x)owned.push(x);return x;};
+        mx.mXparser.setDefaultOptions();onScenario(name, 'START');
+        try{operation(keep);}catch(error){throw new Error(name+': '+error.message,{cause:error});}
+        finally{for(const x of owned.reverse())if(!x.isDeleted())x.delete();mx.mXparser.setDefaultOptions();}
+        scenarios.push({name,assertions:checks-before});onScenario(name, 'PASS');
+    }
     scenario('dependencies aliases release and clone',keep=>{
         const x=keep(new mx.Argument('x',1)),y=keep(new mx.Argument('y=x^2',x)),e=keep(new mx.Expression('x*y',x,y));
         equal(e.calculate(),1);x.setArgumentValue(3);equal(e.calculate(),27);

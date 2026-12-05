@@ -218,7 +218,7 @@
 
 // Scenarios correspond to native testSyn0421–0422, testExpr1447–1452,
 // testApi0455–0457; additional checks cover the JS binding and handle lifetime.
-export function runNaNAtan2Behavior(mx) {
+export function runNaNAtan2Behavior(mx, testId) {
     let checks = 0;
     const owned = [], scenarios = [];
     const keep = value => { if (value) owned.push(value); return value; };
@@ -246,7 +246,11 @@ export function runNaNAtan2Behavior(mx) {
         const expression = new mx.Expression(input);
         try { return expression.checkSyntax(); } finally { expression.delete(); }
     };
-    const scenario = (nativeId, fn) => { fn(); scenarios.push({nativeId, status: 'PASS'}); };
+    const scenario = (nativeId, fn) => {
+        if (testId !== undefined && nativeId !== testId) return;
+        fn();
+        scenarios.push({nativeId, status: 'PASS'});
+    };
     const m = mx.mXparser, math = mx.mathcollection.MathFunctions;
     m.setDefaultOptions();
     try {
@@ -256,6 +260,7 @@ export function runNaNAtan2Behavior(mx) {
             for (const input of ['1??','??2','1???2','1??unknown','1??sin(1,2)']) eq(syntax(input), false, input);
         });
         scenario('testSyn0422', () => {
+            m.disableAttemptToFixExpStrMode();
             for (const input of ['atan2(1,2)','atan2(1;2)','atan2(sin(1),2)','atan2(1??2,3)']) eq(syntax(input), true, input);
             for (const input of ['atan2()','atan2(1)','atan2(1,2,3)','atan2(1,unknown)','atan2(,2)']) eq(syntax(input), false, input);
         });

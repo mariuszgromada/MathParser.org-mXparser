@@ -252,8 +252,10 @@ def main():
     save()
     try:
         prelude="const process={env:{MXPARSER_MODULE:new URL('/dist/index.js',location.href).href,MXPARSER_TEST_REPORT:'browser-report.json'},argv:[],version:navigator.userAgent,exitCode:0};\n"
-        if args.test_id:
+        if args.suite=='regression':
             inventory=json.loads((P/'test/regression/cases.json').read_text(encoding='utf8'))
+            applicable=[case['cpp_id'] for case in inventory['tests'] if case['cpp_id'] not in inventory['not_applicable']]
+        if args.test_id:
             assert all(any(x['cpp_id']==i and x.get('scenario') for x in inventory['tests']) and i not in inventory['not_applicable'] for i in args.test_id)
             prelude=prelude.replace('argv:[]','argv:'+json.dumps(['--partial',*['--test-id='+i for i in args.test_id]]))
             report['selected_ids']=args.test_id
@@ -265,7 +267,7 @@ def main():
                 source=source.replace("'./"+name+"'","'/test/regression/"+name+"'")
             source=replace_once(source,"const hash=buffer=>createHash('sha256').update(buffer).digest('hex');",'')
             source=replace_once(source,'report.binding_catalog_sha256=hash(await readFile(publicCatalog));','report.binding_catalog_sha256=await hash(await readFile(publicCatalog));')
-            count=len(args.test_id) if args.test_id else 2242
+            count=len(args.test_id) if args.test_id else len(applicable)
         else:
             spec=importlib.util.spec_from_file_location('mx_tutorial',P/'scripts/tutorial.py');tutorial=importlib.util.module_from_spec(spec);spec.loader.exec_module(tutorial)
             items=tutorial.blocks();assert (P/'examples/tutorial.mjs').read_text(encoding='utf8')==tutorial.teaching_source(items)
@@ -302,10 +304,9 @@ try{await import('./SUITE.mjs');const report=globalThis.browserReport;globalThis
         if result.returncode:raise RuntimeError('Browser failed; actual report retained: '+str(actual.get('failed'))+' failures')
         assert actual['status']==('PARTIAL' if args.test_id else 'PASS') and actual['executed']==actual['passed']==count and actual['failed']==0
         if args.suite=='regression':
-            fixtures=json.loads((P/'test/regression/cases.json').read_text(encoding='utf8'));expected=[x['cpp_id'] for x in fixtures['tests'] if x['cpp_id'] not in fixtures['not_applicable']]
-            if args.test_id:expected=[i for i in expected if i in args.test_id]
-            assert [x['cpp_id'] for x in actual['tests'] if x['status']=='PASS']==expected and actual['not_applicable']==56 and actual['unmapped']==0
-            assert actual['not_selected']==2242-len(expected)
+            expected=[i for i in applicable if i in args.test_id] if args.test_id else applicable
+            assert [x['cpp_id'] for x in actual['tests'] if x['status']=='PASS']==expected and actual['not_applicable']==len(inventory['not_applicable']) and actual['unmapped']==0
+            assert actual['not_selected']==len(applicable)-len(expected)
         (target/'report.json').write_text(json.dumps(actual,indent=2),encoding='utf8');report['source_after']=snapshot();assert report['source_before']==report['source_after']
         report.update(status='PASS',executed=count,passed=count,log_sha256=sha(target/'browser.log'))
     except BaseException as error:report.update(status='FAILED',error=str(error));raise

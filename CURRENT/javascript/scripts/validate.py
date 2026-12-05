@@ -227,6 +227,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import runpy
 import shutil
 import subprocess
 import sys
@@ -395,7 +396,8 @@ def main():
             env=os.environ.copy();env['MXPARSER_MODULE']=(installed/'dist/index.js').as_uri()
             for filename in ['public-runtime.mjs','varargs.mjs','numeric-types.mts','behavior-runtime.mjs','latex-runtime.mjs','extension-serialization.mjs','resilience.mjs','cancellation.mjs']:
                 run('consumer-'+Path(filename).stem,[node,str(PROJECT/'test'/filename)],env=env)
-            shutil.copytree(PROJECT/'test/regression',consumer/'test/regression')
+            copy_regression_inputs = runpy.run_path(str(PROJECT/'scripts/test-release.py'))['copy_regression_inputs']
+            copy_regression_inputs(consumer)
             regression_env = {**env, 'MXPARSER_TEST_REPORT': str(target/'consumer-regression.json')}
             run('consumer-regression',[node,'test/regression/run.mjs'],cwd=consumer,env=regression_env)
             run('consumer-basic',[node,str(installed/'examples/basic.mjs')],cwd=consumer)

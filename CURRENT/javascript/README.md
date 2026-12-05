@@ -347,6 +347,12 @@ checksum are saved in a new directory under `build/release-tests/`. The suite
 can take several minutes. Use `npm run test:release -- --archive /path/to/package.tgz`
 when the archive was built with a custom output directory.
 
+The regression report preserves the C++ scenario IDs
+(`testApiNNNN`, `testSynNNNN` and `testExprNNNN`). It records the reason when a
+native scenario uses a platform-specific API or when the public JS binding
+requires an input or assertion to be adapted. To diagnose one case using the
+development build, run `npm run test:regression -- --partial --test-id=testSyn0548`.
+
 These development checks use the existing `dist/`.
 
 ```sh
