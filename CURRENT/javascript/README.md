@@ -313,6 +313,29 @@ prefix ranges can be selected with `MXPARSER_SERIALIZATION_PREFIX_START` and
 
 Node 24.19/24.20 and TypeScript 7.0.2 are the validated development versions.
 
+Build a local release archive from `CURRENT/javascript` in a Git checkout.
+
+```sh
+npm run pack:release
+```
+
+The script builds WebAssembly and writes the `.tgz` under `build/packages/`.
+It reads the package name and version from `package.json` and checks that the
+WASM engine reports the same version. The package staging directory includes
+Git-tracked inputs and the fresh build. The staged manifest permits publication
+of the resulting archive. The command performs a local build and pack.
+
+Use the activated Emscripten environment or pass `--emsdk` after `--`. On
+Windows, the script can also find an SDK installed in `C:/Tools/emsdk`.
+Use `--out` for another output directory and `--jobs` to set the build
+parallelism.
+
+```sh
+npm run pack:release -- --emsdk /path/to/emsdk --jobs 8
+```
+
+These development checks use the existing `dist/`.
+
 ```sh
 npm ci
 npm test

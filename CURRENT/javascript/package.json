@@ -61,6 +61,7 @@
   ],
   "scripts": {
     "build": "python scripts/build.py",
+    "pack:release": "python scripts/pack-release.py",
     "test": "node test/public-runtime.mjs && node test/browser-host-assertions.mjs && node test/varargs.mjs && node test/numeric-types.mts && node test/behavior-runtime.mjs && node test/extension-serialization.mjs && node test/resilience.mjs && node test/worker.mjs && node test/interop.mjs && node test/latex-runtime.mjs && node test/cancellation.mjs && node test/nancoal-atan2.mjs && node test/mathjson-runtime.mjs",
     "test:types": "tsc --noEmit --project tsconfig.json",
     "test:browser": "node scripts/serve.mjs",
