@@ -136,7 +136,7 @@ mxparser_link(YourExecutable)
 ### npm: JavaScript and TypeScript
 
 ```bash
-npm install @mathparser.org/mxparser@6.2.0
+npm install "@mathparser.org/mxparser@6.2.0"
 ```
 
 See the [WebAssembly npm package overview](CURRENT/javascript/README.md).
