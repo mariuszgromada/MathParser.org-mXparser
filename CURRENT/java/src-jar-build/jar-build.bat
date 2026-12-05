@@ -1,5 +1,5 @@
 SET MXPARSER=MathParser.org-mXparser
-SET VER=v.6.1.2
+SET VER=v.6.2.0
 SET JAVAC="%JDK_HOME%\bin\javac"
 SET JAR="%JDK_HOME%\bin\jar"
 SET MANIFEST=%ROOT_PATH%\Manifest.txt
