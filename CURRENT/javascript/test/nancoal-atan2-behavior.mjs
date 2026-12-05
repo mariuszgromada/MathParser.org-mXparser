@@ -218,6 +218,9 @@
 
 // Scenarios correspond to native testSyn0421–0422, testExpr1447–1452,
 // testApi0455–0457; additional checks cover the JS binding and handle lifetime.
+import {consolePrintTestExprStart, consolePrintTestExprEnd,
+    consolePrintTestSynStart, consolePrintTestSynEnd} from './regression/test-common-tools.mjs';
+
 export function runNaNAtan2Behavior(mx, testId) {
     let checks = 0;
     const owned = [], scenarios = [];
@@ -255,25 +258,39 @@ export function runNaNAtan2Behavior(mx, testId) {
     m.setDefaultOptions();
     try {
         scenario('testSyn0421', () => {
+            consolePrintTestSynStart(mx, 421, 'NaN-coalescing contextual syntax');
             m.disableAttemptToFixExpStrMode();
+            const expression = keep(new mx.Expression('1'));
             for (const input of ['1??2','[NaN]??2','(1??2)+3','min(1??2,3)','1??2??3','π??2']) eq(syntax(input), true, input);
             for (const input of ['1??','??2','1???2','1??unknown','1??sin(1,2)']) eq(syntax(input), false, input);
+            consolePrintTestSynEnd(mx, true, true, true, expression);
         });
         scenario('testSyn0422', () => {
+            consolePrintTestSynStart(mx, 422, 'atan2 contextual syntax and arity');
             m.disableAttemptToFixExpStrMode();
+            const expression = keep(new mx.Expression('1'));
             for (const input of ['atan2(1,2)','atan2(1;2)','atan2(sin(1),2)','atan2(1??2,3)']) eq(syntax(input), true, input);
             for (const input of ['atan2()','atan2(1)','atan2(1,2,3)','atan2(1,unknown)','atan2(,2)']) eq(syntax(input), false, input);
+            consolePrintTestSynEnd(mx, true, true, true, expression);
         });
         scenario('testExpr1447', () => {
+            consolePrintTestExprStart(mx, 1447, 'NaN-coalescing values and complete operand precedence');
             const inputs = ['1??2','[NaN]??2','0??9','-3??9','[NaN]??[NaN]','0/0??7',
                 '1+2??9','[NaN]??2+3*4','1??2+3','(1??2)+3','[NaN]??[NaN]??5','2^3??9',
                 '1<2??9','0|1??9','2@|1??9','min(9,[NaN]??3)','atan2(1??2,1)','2(1??9)',
                 'sum(i,1,3,i??9)','if(0,1??2,7)','iff(0,1??2,1,8)','(0/0??2)*(3??4)',
                 '1??sum(i,1,3,i)','[NaN]??if(1,8,9)','[NaN]??2;3'];
             const expected = [1,2,0,-3,NaN,7,3,14,1,4,5,8,1,1,3,3,Math.PI/4,2,6,7,8,6,1,8,NaN];
-            inputs.forEach((input, i) => near(calculate(input), expected[i], input));
+            let expression, received;
+            inputs.forEach((input, i) => {
+                expression = keep(new mx.Expression(input));
+                received = expression.calculate();
+                near(received, expected[i], input);
+            });
+            consolePrintTestExprEnd(mx, received, expected.at(-1), true, expression);
         });
         scenario('testExpr1448', () => {
+            consolePrintTestExprStart(mx, 1448, 'NaN-coalescing eagerly evaluates both operands and replays side effects');
             const state = {calls: 0};
             class Tick extends mx.FunctionExtension {
                 value = 0;
@@ -297,14 +314,18 @@ export function runNaNAtan2Behavior(mx, testId) {
                 }
             });
             const chain = keep(new mx.Expression('tick([NaN])??tick(2)??tick(3)',tick));
+            let received;
             for (let repeat = 0; repeat < 2; repeat++) {
                 state.calls = 0;
-                eq(chain.calculate(),2);
+                received = chain.calculate();
+                eq(received,2);
                 eq(state.calls,3);
             }
+            consolePrintTestExprEnd(mx, received, 2, true, chain);
             release();
         });
         scenario('testExpr1449', () => {
+            consolePrintTestExprStart(mx, 1449, 'NaN-coalescing repeated evaluation, cloning and invalidation');
             const x=keep(new mx.Argument('x',NaN)), y=keep(new mx.Argument('y',4));
             const e=keep(new mx.Expression('x??y+1',x,y));
             for(let i=0;i<16;i++) {
@@ -313,24 +334,39 @@ export function runNaNAtan2Behavior(mx, testId) {
             }
             const clone=keep(e.cloneForThreadSafe()), cx=keep(clone.getArgument('x')), cy=keep(clone.getArgument('y'));
             cx.setArgumentValue(NaN);cy.setArgumentValue(50);eq(clone.calculate(),51);eq(e.calculate(),15);
-            e.setExpressionString('(x??y)+2');eq(e.calculate(),17);
+            e.setExpressionString('(x??y)+2');
+            const received = e.calculate();
+            eq(received,17);
+            consolePrintTestExprEnd(mx, received, 17, true, e);
             release();
         });
         scenario('testExpr1450', () => {
+            consolePrintTestExprStart(mx, 1450, 'atan2 quadrants, axes and nested expressions in radians');
             const inputs=['atan2(1,1)','atan2(1,-1)','atan2(-1,-1)','atan2(-1,1)','atan2(1,0)','atan2(-1,0)',
                 'atan2(0,-1)','atan2(0,1)','atan2([NaN],1)','atan2(1,[NaN])','atan2(1+1,2)','2atan2(1,1)','atan2(1,1)??9'];
             const p=Math.PI, expected=[p/4,3*p/4,-3*p/4,-p/4,p/2,-p/2,p,0,NaN,NaN,p/4,p/2,p/4];
-            inputs.forEach((input,i)=>near(calculate(input),expected[i],input));
+            let expression, received;
+            inputs.forEach((input, i) => {
+                expression = keep(new mx.Expression(input));
+                received = expression.calculate();
+                near(received, expected[i], input);
+            });
+            consolePrintTestExprEnd(mx, received, expected.at(-1), true, expression);
         });
         scenario('testExpr1451', () => {
+            consolePrintTestExprStart(mx, 1451, 'atan2 repeated calculation in degree and radian modes');
             const y=keep(new mx.Argument('y',1)),x=keep(new mx.Argument('x',1)),e=keep(new mx.Expression('atan2(y,x)',y,x));
             const ys=[1,1,-1,-1,1,-1,0,0],xs=[1,-1,-1,1,0,0,-1,1],expected=[45,135,-135,-45,90,-90,180,0];
             m.setDegreesMode();
             ys.forEach((v,i)=>{y.setArgumentValue(v);x.setArgumentValue(xs[i]);eq(e.calculate(),expected[i]);eq(e.calculate(),expected[i]);});
-            m.setRadiansMode();y.setArgumentValue(1);x.setArgumentValue(1);near(e.calculate(),Math.PI/4);
+            m.setRadiansMode();y.setArgumentValue(1);x.setArgumentValue(1);
+            const received = e.calculate();
+            near(received,Math.PI/4);
+            consolePrintTestExprEnd(mx, received, Math.PI/4, true, e);
             release();
         });
         scenario('testExpr1452', () => {
+            consolePrintTestExprStart(mx, 1452, 'NaN-coalescing preserves global rounding and numerical algorithm context');
             const left = 'floor((0.7+0.1)*10)';
             const coalesced = keep(new mx.Expression(left+'??0'));
             eq(coalesced.calculate(),8);
@@ -376,7 +412,9 @@ export function runNaNAtan2Behavior(mx, testId) {
                 }
             }
             m.setCanonicalRounding(canonical);m.setUlpRounding(ulp);m.setAlmostIntRounding(almostInt);
-            eq(coalesced.calculate(),8);
+            const received = coalesced.calculate();
+            eq(received,8);
+            consolePrintTestExprEnd(mx, received, 8, true, coalesced);
             release();
         });
         scenario('testApi0455', () => {

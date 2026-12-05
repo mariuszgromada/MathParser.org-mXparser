@@ -263,6 +263,67 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
     if (testId === undefined) mx.License.iConfirmNonCommercialUse('MathJSON binding regression');
     try {
         test('0475/0476: formula round-trip and independent combined results', () => {
+            if (testId === undefined || testId === 'testApi0475') {
+                for (const [source, expectedWire] of [
+                    ['x+2*3', '["Add","x",["Multiply",2,3]]'],
+                    ['2^3!', '["Factorial",["Power",2,3]]'],
+                    ['2^(3!)', '["Power",2,["Factorial",3]]'],
+                    ['2^3!+2^-x', '["Add",["Power",2,["Factorial",3]],["Power",2,["Negate","x"]]]'],
+                    ['2^-x^2', '["Power",2,["Negate",["Power","x",2]]]'],
+                    ['-2^2', '["Power",-2,2]'],
+                    ['-x^2', '["Negate",["Power","x",2]]'],
+                    ['(-x)^2', '["Power",["Negate","x"],2]'],
+                    ['-2_1_3^2', '["Negate",["Power",["Rational",7,3],2]]'],
+                    ['h.ff', '255'],
+                    ['2x', '["Multiply",2,"x"]'],
+                ]) {
+                    const original = keep(new mx.Expression(source, keep(new mx.Argument('x', 1))));
+                    const expected = original.calculate();
+                    const wire = original.getExpressionAsMathJSON();
+                    const restored = keep(value(math.importExpression(wire, keep(new mx.Argument('x', 1)))));
+                    const received = restored.calculate();
+                    assert.equal(wire, expectedWire);
+                    assert.ok(Number.isFinite(expected));
+                    if (source === '-2_1_3^2') {
+                        assert.ok(Math.abs(expected + 49 / 9) <= 2e-14);
+                        assert.ok(Math.abs(received + 49 / 9) <= 2e-14);
+                        const parser = mx.mXparser;
+                        parser.disableUlpRounding();
+                        parser.disableCanonicalRounding();
+                        parser.disableAlmostIntRounding();
+                        try {
+                            assert.equal(original.calculate(), restored.calculate());
+                        } finally {
+                            parser.enableUlpRounding();
+                            parser.enableCanonicalRounding();
+                            parser.enableAlmostIntRounding();
+                        }
+                    } else {
+                        assert.equal(received, expected);
+                    }
+                    mx.mXparser.consolePrintln(source + ' -> ' + wire + ' -> ' + received.toFixed(6));
+                }
+            }
+            if (testId === undefined || testId === 'testApi0476') {
+                for (const [wire, expected] of [
+                    ['["Add",2,3,4]', 9], ['["Subtract",7,2]', 5],
+                    ['["Multiply",2,3,4]', 24], ['["Divide",1,2]', 0.5],
+                    ['["Rational",2,3]', 2 / 3], ['["Square",4]', 16],
+                    ['["Negate",2]', -2], ['["Abs",-2]', 2],
+                    ['["Sqrt",4]', 2], ['["Ln",1]', 0], ['["Log",8,2]', 3],
+                    ['["Root",27,3]', 3], ['["Floor",2.8]', 2], ['["Ceil",2.2]', 3],
+                    ['{"fn":["Power",2,["Factorial",3]],"comment":"ignored"}', 64],
+                    ['["If",["LessEqual",2,2],4,9]', 4], ['["If","False",4,9]', 9],
+                    ['["Sum",["Power","i",2],["Limits","i",1,3]]', 14],
+                    ['["Sum",["Power","i",2],["Element","i",["Range",1,3]]]', 14],
+                    ['["Product","i",["Limits","i",1,3]]', 6], ['"Pi"', Math.PI], ['"ExponentialE"', Math.E],
+                ]) {
+                    const received = keep(value(math.importExpression(wire))).calculate();
+                    assert.ok(Number.isFinite(received));
+                    assert.ok(Math.abs(expected - received) <= (expected === 2 / 3 ? 1e-14 : 0));
+                    mx.mXparser.consolePrintln(wire + ' -> ' + received.toFixed(6));
+                }
+            }
             const formulas = [
                 ['2+3*4', 14],
                 ['abs(-3)+floor(3.9)*ceil(1.1)', 9],
@@ -399,6 +460,25 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
         });
 
         test('0480/0492/0493: refusal, input offsets and error JSON without output', () => {
+            if (testId === undefined || testId === 'testApi0480') {
+                for (const [wire, code, path] of [
+                    ['["Rational",1,0]', 'UNSUPPORTED_NUMBER', '/2'],
+                    ['1e400', 'UNSUPPORTED_NUMBER', ''],
+                    ['["List",0]', 'UNSUPPORTED_NODE', ''],
+                    ['["Add",1,]', 'INVALID_JSON', '/2'],
+                    ['{"num":"2","num":"3"}', 'INVALID_JSON', '/num'],
+                    ['{"sym":"\\uD800"}', 'INVALID_JSON', '/sym'],
+                    ['["Add",["List",1,0],2]', 'UNSUPPORTED_NODE', '/1'],
+                ]) {
+                    const result = keep(math.importExpression(wire));
+                    const error = keep(result.getError());
+                    const status = error === null ? 'success' : error.getCode() + ' at ' + error.getPath();
+                    mx.mXparser.consolePrintln(wire + ' -> ' + status);
+                    assert.equal(result.isSuccess(), false);
+                    assert.equal(error.getCode(), code);
+                    assert.equal(error.getPath(), path);
+                }
+            }
             const source = '{"comment":"😀","fn":["Add",1,["List",0]]}';
             const unknown = failure(math.importExpression(source), 'UNSUPPORTED_NODE');
             assert.equal(unknown.getPath(), '/fn/2');

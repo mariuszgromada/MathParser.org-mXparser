@@ -377,6 +377,7 @@ export function runLaTeXBehavior(mx, testId) {
                         const input = context.replace('X', source);
                         const output = exportText(input);
                         equal(output.includes('@+') || output.includes('@-'), false, input);
+                        mx.mXparser.consolePrintln('LATEX-CONTEXT\t' + input + '\t=> ' + output);
                         contextCount++;
                     }
                 }

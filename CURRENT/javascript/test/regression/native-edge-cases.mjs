@@ -360,10 +360,16 @@ function serializedMutualGraphCase(mx,keep,check){
   }
   try{
     const v1=e1.calculate(),v2=e2.calculate(),syn1=e1.getSyntaxStatus(),syn2=e2.getSyntaxStatus();
-    c.delete();s.delete();mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
-    const data1=mx.SerializationUtils.serializeToBytes(e1),data2=mx.SerializationUtils.serializeToBytes(e2);
+    c.delete();s.delete();mx.mXparser.consolePrintln();
+    mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+    const data1=mx.SerializationUtils.serializeToBytes(e1);
+    mx.mXparser.consolePrintln(mx.SerializationUtils.getLastOperationMessage());
+    const data2=mx.SerializationUtils.serializeToBytes(e2);
+    mx.mXparser.consolePrintln(mx.SerializationUtils.getLastOperationMessage());
     es1=mx.SerializationUtils.deserializeFromBytes(data1,mx.Expression);if(es1!==null)keep(es1);
+    mx.mXparser.consolePrintln(mx.SerializationUtils.getLastOperationMessage());
     es2=mx.SerializationUtils.deserializeFromBytes(data2,mx.Expression);if(es2!==null)keep(es2);
+    mx.mXparser.consolePrintln(mx.SerializationUtils.getLastOperationMessage());
     mx.SerializationUtils.disableBinarySerialization();
     let result=false;
     if(es1!==null&&es2!==null){
@@ -388,22 +394,29 @@ const filesystemNativeCases={
   const e=keep(new mx.Expression('f(2,3)*x',f,x)),v=e.calculate(),path='/tmp/mxp_ser_test.ser';let created=false;
   mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
   try{
+   mx.mXparser.consolePrintln();
    const serializationDone=mx.SerializationUtils.serializeToFile(e,path);created=serializationDone;
+   mx.mXparser.consolePrintln(mx.SerializationUtils.getLastOperationMessage());
    const es=mx.SerializationUtils.deserializeFromFile(path,mx.Expression);
+   mx.mXparser.consolePrintln(mx.SerializationUtils.getLastOperationMessage());
    if(es!==null)keep(es);
+   const deleted=created;
    if(created){mx.FS.unlink(path);created=false;}
+   mx.mXparser.consolePrintln('File: '+path+' is deleted = '+deleted);
    let result=false;if(es!==null){const vs=es.calculate();if(e.getExpressionString()===es.getExpressionString()&&v===vs)result=true;}
    check(result);
   }finally{mx.SerializationUtils.disableBinarySerialization();if(created)mx.FS.unlink(path);}
  },
  testApi0175(mx,keep,check){
   const x=keep(new mx.Argument('x = 5'));mx.SerializationUtils.disableBinarySerialization();
+  mx.mXparser.consolePrintln();
   const serializationDone=mx.SerializationUtils.serializeToFile(x,'/tmp/mxp_ser_test.ser');
   check(!serializationDone&&!mx.SerializationUtils.checkLastOperationWasSuccessful());
  },
  testApi0178(mx,keep,check){
   const x=keep(new mx.Argument('x = 5')),path='/tmp/mxp_ser_test.ser';let created=false;
   try{
+   mx.mXparser.consolePrintln();
    mx.SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
    const serializationDone=mx.SerializationUtils.serializeToFile(x,path);created=serializationDone;
    mx.SerializationUtils.disableBinarySerialization();

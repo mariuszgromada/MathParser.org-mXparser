@@ -222,6 +222,8 @@ import {runCancellationPool} from '../cancellation-pool.mjs';
 import {runLaTeXBehavior} from '../latex-behavior.mjs';
 import {runMathJSONBehavior} from '../mathjson-behavior.mjs';
 import {runNaNAtan2Behavior} from '../nancoal-atan2-behavior.mjs';
+import {consolePrintTestExprStart, consolePrintTestExprEnd,
+    consolePrintTestSynStart, consolePrintTestSynEnd} from './test-common-tools.mjs';
 
 function equal(actual, expected) {
     if (actual !== expected && !(Number.isNaN(actual) && Number.isNaN(expected))) {
@@ -271,85 +273,110 @@ function latexError(mx, keep, text, code, offset, endOffset) {
 
 export const nativeCurrentCases = {
     testSyn0420(mx, keep, check) {
+        consolePrintTestSynStart(mx, 420, "NANCOAL lexical syntax through Expression (no evaluator)");
         mx.mXparser.disableAttemptToFixExpStrMode();
+        const expression = keep(new mx.Expression('1??2'));
         for (const text of ['1??2', 'a??b??c', '(1??2)+3', 'π??2']) {
             equal(keep(new mx.Expression(text)).checkLexSyntax(), true);
         }
         for (const text of ['1??', '??2', '1???2']) {
             equal(keep(new mx.Expression(text)).checkLexSyntax(), false);
         }
+        consolePrintTestSynEnd(mx, true, true, true, expression);
         check(true);
     },
 
     testSyn0423(mx, keep, check) {
+        consolePrintTestSynStart(mx, 423, "Multiple duplicate keywords use ordinal order B+a");
         const a = keep(new mx.Argument('a', 1));
         const firstB = keep(new mx.Argument('B', 2));
         const secondA = keep(new mx.Argument('a', 3));
         const secondB = keep(new mx.Argument('B', 4));
         const expression = keep(new mx.Expression('B+a', a, firstB, secondA, secondB));
         const resources = keep(mx.StringModel.getStringResources());
-        equal(expression.checkSyntax(), false);
+        const syntax = expression.checkSyntax();
+        equal(syntax, false);
         const diagnostic = expression.getErrorMessage();
         equal(diagnostic.includes(resources.DUPLICATED_KEYWORD), true);
         equal(diagnostic.includes("'B'"), true);
-        check(!diagnostic.includes("'a'"));
+        const testResult = !diagnostic.includes("'a'");
+        consolePrintTestSynEnd(mx, syntax, false, testResult, expression);
+        check(testResult);
     },
 
     testSyn0424(mx, keep, check) {
+        consolePrintTestSynStart(mx, 424, "Keyword candidates preserve prefix boundaries and Unicode");
         const x = keep(new mx.Argument('x', 2));
         const xx = keep(new mx.Argument('xx', 5));
         const expression = keep(new mx.Expression('xx+x+sin(pi/2)+sinh(0)+sqrt(4)+√(9)+xx+x', x, xx));
-        equal(expression.checkSyntax(), true);
+        const syntax = expression.checkSyntax();
+        equal(syntax, true);
         equal(expression.calculate(), 20);
         x.setArgumentName('z');
         expression.setExpressionString('xx+z+sin(pi/2)+sinh(0)+sqrt(4)+√(9)+xx+z');
         equal(expression.checkSyntax(), true);
-        check(expression.calculate() === 20);
+        const testResult = expression.calculate() === 20;
+        consolePrintTestSynEnd(mx, syntax, true, testResult, expression);
+        check(testResult);
     },
 
     testSyn0425(mx, keep, check) {
+        consolePrintTestSynStart(mx, 425, "Nested arity counts only separators at the current level");
         let nested = '2';
         for (let i = 0; i < 20; i++) nested = 'max(' + nested + ',1)';
         const expression = keep(new mx.Expression(nested));
         equal(expression.checkSyntax(), true);
         equal(expression.calculate(), 2);
         expression.setExpressionString('sin(' + nested + ',1)');
-        equal(expression.checkSyntax(), false);
+        const syntax = expression.checkSyntax();
+        equal(syntax, false);
         const resources = keep(mx.StringModel.getStringResources());
-        check(expression.getErrorMessage().includes(resources.UNARY_FUNCTION_EXPECTS_1_PARAMETER));
+        const testResult = expression.getErrorMessage().includes(resources.UNARY_FUNCTION_EXPECTS_1_PARAMETER);
+        consolePrintTestSynEnd(mx, syntax, false, testResult, expression);
+        check(testResult);
     },
 
     testSyn0426(mx, keep, check) {
+        consolePrintTestSynStart(mx, 426, "Deferred syntax diagnostics retain token indices and error order");
         const expression = keep(new mx.Expression('sin(1,2)+cos(3,4)'));
         const resources = keep(mx.StringModel.getStringResources());
-        equal(expression.checkSyntax(), false);
+        const syntax = expression.checkSyntax();
+        equal(syntax, false);
         const diagnostic = expression.getErrorMessage();
         const first = diagnostic.indexOf(resources.TOKEN + " 'sin', " + resources.INDEX + ' 1: ' +
             resources.UNARY_FUNCTION_EXPECTS_1_PARAMETER);
         const second = diagnostic.indexOf(resources.TOKEN + " 'cos', " + resources.INDEX + ' 8: ' +
             resources.UNARY_FUNCTION_EXPECTS_1_PARAMETER);
-        check(first >= 0 && second > first);
+        const testResult = first >= 0 && second > first;
+        consolePrintTestSynEnd(mx, syntax, false, testResult, expression);
+        check(testResult);
     },
 
     testSyn0427(mx, keep, check) {
+        consolePrintTestSynStart(mx, 427, "Implied keyword lookup retains longest matches and function boundaries");
         const x = keep(new mx.Argument('x', 2));
         const x3 = keep(new mx.Argument('x3', 3));
         const alpha = keep(new mx.Argument('α', 4));
         const suffix = '+0'.repeat(9);
         const expression = keep(new mx.Expression('xpi+xsin(pi/2)+x3pi' + suffix, x, x3, alpha));
-        equal(expression.checkSyntax(), true);
+        const syntax = expression.checkSyntax();
+        equal(syntax, true);
         equal(expression.getCanonicalExpressionString(), 'x*pi+x*sin(pi/2)+x3*pi' + suffix);
         expression.addArguments(keep(new mx.Argument('xpi', 7)));
         equal(expression.checkSyntax(), true);
         equal(expression.getCanonicalExpressionString(), 'xpi+x*sin(pi/2)+x3*pi' + suffix);
         expression.setExpressionString('xh.FF+αpi' + suffix);
-        check(expression.getCanonicalExpressionString() === 'x*h.FF+α*pi' + suffix);
+        const testResult = expression.getCanonicalExpressionString() === 'x*h.FF+α*pi' + suffix;
+        consolePrintTestSynEnd(mx, syntax, true, testResult, expression);
+        check(testResult);
     },
 
     testSyn0428(mx, keep, check) {
+        consolePrintTestSynStart(mx, 428, "Short grammar validation preserves diagnostics and local definitions");
         const resources = keep(mx.StringModel.getStringResources());
         const expression = keep(new mx.Expression('2*(a+1)'));
-        equal(expression.checkLexSyntax(), true);
+        const syntax = expression.checkLexSyntax();
+        equal(syntax, true);
         equal(keep(new mx.Expression('2*(a+1)')).checkSyntax(), false);
         const a = keep(new mx.Argument('a', 4));
         const defined = keep(new mx.Expression('2*(a+1)', a));
@@ -379,10 +406,13 @@ export const nativeCurrentCases = {
         expression.setExpressionString(longLiteral.slice(1));
         equal(expression.checkLexSyntax(), true);
         expression.setExpressionString(longLiteral);
-        check(expression.checkLexSyntax());
+        const testResult = expression.checkLexSyntax();
+        consolePrintTestSynEnd(mx, syntax, true, testResult, expression);
+        check(testResult);
     },
 
     testSyn0629(mx, keep, check) {
+        consolePrintTestSynStart(mx, 629, "Syntax nesting limit handles grouping, function calls, units and XOR");
         const depth = 8;
         mx.mXparser.setMaxAllowedSyntaxNestingDepth(depth);
         const groups = '('.repeat(depth);
@@ -391,7 +421,8 @@ export const nativeCurrentCases = {
         const resources = keep(mx.StringModel.getStringResources());
         const reason = resources.RECURSION_CALLS_COUNTER_EXCEEDED;
         const parsed = keep(new mx.Expression('(' + groups + '1' + closing + ')'));
-        equal(parsed.checkSyntax(), false);
+        const syntax = parsed.checkSyntax();
+        equal(syntax, false);
         equal(parsed.getErrorMessage().includes(reason), true);
         equal(parsed.calculate(), NaN);
         equal(keep(new mx.Expression(groups + '1' + closing)).calculate(), 1);
@@ -406,10 +437,13 @@ export const nativeCurrentCases = {
         }
         const unmatched = keep(new mx.Expression('[u(' + groups.slice(2)));
         equal(unmatched.checkLexSyntax(), false);
-        check(!unmatched.getErrorMessage().includes(reason));
+        const testResult = !unmatched.getErrorMessage().includes(reason);
+        consolePrintTestSynEnd(mx, syntax, false, testResult, parsed);
+        check(testResult);
     },
 
     testSyn0630(mx, keep, check) {
+        consolePrintTestSynStart(mx, 630, "Syntax dependency limit preserves reusable definitions");
         const depth = 8;
         mx.mXparser.setMaxAllowedSyntaxDependencyDepth(depth);
         let argument = keep(new mx.Argument('dep0', '1'));
@@ -420,14 +454,18 @@ export const nativeCurrentCases = {
         wrapping.setParametersNumber(1);
         const expression = keep(new mx.Expression('wrapping(1)', wrapping));
         const resources = keep(mx.StringModel.getStringResources());
-        equal(expression.checkSyntax(), false);
+        const syntax = expression.checkSyntax();
+        equal(syntax, false);
         equal(expression.getErrorMessage().includes(resources.RECURSION_CALLS_COUNTER_EXCEEDED), true);
         const atLimit = keep(new mx.Expression(argument.getArgumentName(), argument));
         equal(atLimit.checkSyntax(), true);
-        check(expression.checkSyntax());
+        const testResult = expression.checkSyntax();
+        consolePrintTestSynEnd(mx, syntax, false, testResult, expression);
+        check(testResult);
     },
 
     testSyn0631(mx, keep, check) {
+        consolePrintTestSynStart(mx, 631, "Sign cleanup preserves implication operators and adjacent minus signs");
         const cases = [
             ['1-->2--3', '1-->2+3', true], ['1<--2--3', '1<--2+3', true],
             ['----1-->2', '--1-->2', false], ['1-->2--', '1-->2', true],
@@ -435,19 +473,27 @@ export const nativeCurrentCases = {
             ['1<---2', '1<-+2', false], ['1--->2', '1+->2', false],
             ['2<-->3', '2<-->3', false],
         ];
-        for (const [text, canonical, valid] of cases) {
+        const [first, firstCanonical, firstExpected] = cases[0];
+        const firstExpression = keep(new mx.Expression(first));
+        const syntax = firstExpression.checkLexSyntax();
+        equal(syntax, firstExpected);
+        equal(firstExpression.getCanonicalExpressionString(), firstCanonical);
+        for (const [text, canonical, valid] of cases.slice(1)) {
             const expression = keep(new mx.Expression(text));
             equal(expression.checkLexSyntax(), valid);
             equal(expression.getCanonicalExpressionString(), canonical);
         }
+        consolePrintTestSynEnd(mx, syntax, firstExpected, true, firstExpression);
         check(true);
     },
 
     testSyn0632(mx, keep, check) {
+        consolePrintTestSynStart(mx, 632, "Syntax diagnostics retain the beginning and completion within the length limit");
         const limit = 512;
         mx.mXparser.setMaxAllowedErrorMessageLength(limit);
         const expression = keep(new mx.Expression('2+sqrt(9)'));
-        equal(expression.checkLexSyntax(), true);
+        const syntax = expression.checkLexSyntax();
+        equal(syntax, true);
         const firstMessage = expression.getErrorMessage();
         for (let i = 0; i < 32; i++) equal(expression.checkLexSyntax(), true);
         const message = expression.getErrorMessage();
@@ -463,17 +509,44 @@ export const nativeCurrentCases = {
         invalid.setDescription(description);
         equal(invalid.checkSyntax(), false);
         equal(invalid.getErrorMessage().length < description.length, true);
-        check(invalid.getErrorMessage().includes(resources.INVALID_TOKEN));
+        const testResult = invalid.getErrorMessage().includes(resources.INVALID_TOKEN);
+        consolePrintTestSynEnd(mx, syntax, true, testResult, expression);
+        check(testResult);
+    },
+
+    testExpr0248(mx, keep, check) {
+        const description = 'Built-in and user-defined Fibonacci sequences agree at each index';
+        consolePrintTestExprStart(mx, 248, description);
+        const fib = keep(new mx.Function('fib', 'if(n>1, fib(n-1)+fib(n-2), if(n>0,1,0))', 'n'));
+        const index = keep(new mx.Argument('i', 0));
+        const builtin = keep(new mx.Expression('Fib(i)', index));
+        const recursive = keep(new mx.Expression('fib(i)', index, fib));
+        const expected = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+        let received = NaN;
+        let testResult = true;
+        for (let i = 0; i < expected.length; i++) {
+            index.setArgumentValue(i);
+            const builtinValue = builtin.calculate();
+            received = recursive.calculate();
+            testResult = testResult && builtinValue === expected[i] && received === expected[i];
+        }
+        consolePrintTestExprEnd(mx, received, expected.at(-1), testResult, recursive);
+        check(testResult);
     },
 
     testExpr1453(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1453, "Variadic operands and user function reductions with a remaining suffix");
         const f = keep(new mx.Function('f(a,b,c,d)=a+2*b+3*c+4*d'));
         const expression = keep(new mx.Expression('f(1,2,3,4)+med(3,2,1)+gcd(12,18,30)+add(1,2,3,4)', f));
         equal(expression.calculate(), 48);
-        check(expression.calculate() === 48);
+        const result = expression.calculate();
+        const testResult = result === 48;
+        consolePrintTestExprEnd(mx, result, 48, testResult, expression);
+        check(testResult);
     },
 
     testExpr1454(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1454, "IFF keeps the selected branch and the outer suffix");
         const x = keep(new mx.Argument('x', 1));
         const y = keep(new mx.Argument('y', 1));
         const z = keep(new mx.Argument('z', 1));
@@ -482,12 +555,16 @@ export const nativeCurrentCases = {
         x.setArgumentValue(0);
         equal(expression.calculate(), 37);
         y.setArgumentValue(0);
-        equal(expression.calculate(), 41);
+        const result = expression.calculate();
+        equal(result, 41);
         z.setArgumentValue(0);
-        check(Number.isNaN(expression.calculate()));
+        const testResult = Number.isNaN(expression.calculate());
+        consolePrintTestExprEnd(mx, result, 41, testResult, expression);
+        check(testResult);
     },
 
     testExpr1455(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1455, "Conditional evaluation preserves recorded steps after argument changes");
         const x = keep(new mx.Argument('x', 1));
         const expression = keep(new mx.Expression('if(x,1+2,3+4)+5', x));
         const first = keep(new mx.CalcStepsRegister());
@@ -500,16 +577,19 @@ export const nativeCurrentCases = {
         equal(records(second, keep).size(), 5);
         x.setArgumentValue(1);
         const third = keep(new mx.CalcStepsRegister());
-        equal(expression.calculate(third), 8);
+        const result = expression.calculate(third);
+        equal(result, 8);
         const thirdRecords = records(third, keep);
         equal(thirdRecords.size(), firstRecords.size());
         for (let i = 0; i < firstRecords.size(); i++) {
             equal(keep(firstRecords.get(i)).content, keep(thirdRecords.get(i)).content);
         }
+        consolePrintTestExprEnd(mx, result, 8, true, expression);
         check(true);
     },
 
     testExpr1456(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1456, "Compiled flat addition preserves order, traces and cancellation");
         const x = keep(new mx.Argument('x', 2));
         const expression = keep(new mx.Expression('x+9007199254740992-9007199254740992' + '+2-2'.repeat(40), x));
         equal(expression.calculate(), 2);
@@ -527,13 +607,17 @@ export const nativeCurrentCases = {
             m.cancelCalculation(id);
             equal(expression.calculateWithCancel(null, id), NaN);
             m.resetCalculationCancellation(id);
-            check(expression.calculateWithCancel(null, id) === 2);
+            const result = expression.calculateWithCancel(null, id);
+            const testResult = result === 2;
+            consolePrintTestExprEnd(mx, result, 2, testResult, expression);
+            check(testResult);
         } finally {
             m.releaseCancellationTokenId(id);
         }
     },
 
     testExpr1457(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1457, "First nested reduction preserves precedence after formula mutation");
         const text = 'x' + '+((2*3+4)*(5-3)+(1+2-4))'.repeat(32);
         const x = keep(new mx.Argument('x', 70));
         const expression = keep(new mx.Expression(text, x));
@@ -542,11 +626,15 @@ export const nativeCurrentCases = {
         expression.setExpressionString(text + '-(-2)^3');
         equal(expression.calculate(), 686);
         const trace = keep(new mx.CalcStepsRegister());
-        equal(expression.calculate(trace), 686);
-        check(records(trace, keep).size() > 100);
+        const result = expression.calculate(trace);
+        equal(result, 686);
+        const testResult = records(trace, keep).size() > 100;
+        consolePrintTestExprEnd(mx, result, 686, testResult, expression);
+        check(testResult);
     },
 
     testExpr1458(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1458, "Sampled sum and integral preserve values and outer calculation trace");
         const x = keep(new mx.Argument('x', 2));
         const i = keep(new mx.Argument('i', 99));
         const expression = keep(new mx.Expression('sum(i,1,16,i*x)+int(t,t,0,1)+i', x, i));
@@ -567,13 +655,16 @@ export const nativeCurrentCases = {
             equal(expression.calculateWithCancel(null, id), NaN);
             m.resetCalculationCancellation(id);
             equal(expression.calculateWithCancel(null, id), result);
-            check(i.getArgumentValue() === 99);
+            const testResult = i.getArgumentValue() === 99;
+            consolePrintTestExprEnd(mx, result, 507.5, testResult, expression);
+            check(testResult);
         } finally {
             m.releaseCancellationTokenId(id);
         }
     },
 
     testExpr1459(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1459, "Canonical ranged sum and product preserve exact and fractional results");
         const m = mx.mXparser;
         m.setUlpRounding(false);
         const expression = keep(new mx.Expression());
@@ -602,47 +693,62 @@ export const nativeCurrentCases = {
         const result = expression.calculate();
         m.setCanonicalRounding(true);
         m.setUlpRounding(true);
-        check(result === 0.30000000000000004);
+        const testResult = result === 0.30000000000000004;
+        consolePrintTestExprEnd(mx, result, 0.30000000000000004, testResult, expression);
+        check(testResult);
     },
 
     testExpr1460(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1460, "speed*[km/h]>=limit*[m/s]");
         const speed = keep(new mx.Argument('speed', 18));
         const limit = keep(new mx.Argument('limit', 10));
         const text = 'speed*[km/h]>=limit*[m/s]';
         const expression = keep(new mx.Expression(text, speed, limit));
+        let result;
         for (const [value, expected] of [[18, 0], [36, 1], [72, 1], [35, 0]]) {
             speed.setArgumentValue(value);
-            equal(expression.calculate(), expected);
+            result = expression.calculate();
+            equal(result, expected);
             equal(keep(new mx.Expression(text, speed, limit)).calculate(), expected);
         }
+        consolePrintTestExprEnd(mx, result, 0, true, expression);
         check(true);
     },
 
     testExpr1461(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1461, "solve(2*x-4,x,lo,hi)");
         const x = keep(new mx.Argument('x', 42));
         const lo = keep(new mx.Argument('lo', 0));
         const hi = keep(new mx.Argument('hi', 5));
         const expression = keep(new mx.Expression('solve(2*x-4,x,lo,hi)', x, lo, hi));
+        let result;
         for (const [lower, upper, expected] of [[0, 5, 2], [5, 0, 2], [2, 2, 2], [3, 3, NaN], [0, 5, 2]]) {
             lo.setArgumentValue(lower);
             hi.setArgumentValue(upper);
-            near(expression.calculate(), expected, 1e-8);
+            result = expression.calculate();
+            near(result, expected, 1e-8);
             equal(x.getArgumentValue(), 42);
         }
+        consolePrintTestExprEnd(mx, result, 2, true, expression);
         check(true);
     },
 
     testExpr1462(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1462, "GammaU(-1,x)");
         const x = keep(new mx.Argument('x', 0.5));
         const expression = keep(new mx.Expression('GammaU(-1,x)', x));
+        let result;
         for (const [value, expected] of [[0.5, 0.653287724649], [2, 0.018767130910], [4, 0.000799557312]]) {
             x.setArgumentValue(value);
-            near(expression.calculate(), expected, 1e-10);
+            result = expression.calculate();
+            near(result, expected, 1e-10);
         }
+        consolePrintTestExprEnd(mx, result, 0.000799557312, true, expression);
         check(true);
     },
 
     testExpr1463(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1463, "BetaInc(0.5,a,b)");
         const a = keep(new mx.Argument('a', 1));
         const b = keep(new mx.Argument('b', 1));
         const expression = keep(new mx.Expression('BetaInc(0.5,a,b)', a, b));
@@ -651,6 +757,7 @@ export const nativeCurrentCases = {
         const expected = [[0.5, log2, NaN, 0.5], [0.125, log2 - 0.5, NaN, 0.125],
             [1 / 24, log2 - 0.625, NaN, 1 / 24]];
         const m = mx.mXparser;
+        let result;
         const almostInt = m.checkIfAlmostIntRounding();
         const ulp = m.checkIfUlpRounding();
         m.disableAlmostIntRounding();
@@ -659,21 +766,25 @@ export const nativeCurrentCases = {
             a.setArgumentValue(i + 1);
             for (let j = 0; j < shapes.length; j++) {
                 b.setArgumentValue(shapes[j]);
-                near(expression.calculate(), expected[i][j], 1e-12);
+                result = expression.calculate();
+                near(result, expected[i][j], 1e-12);
             }
         }
         m.setAlmostIntRounding(almostInt);
         m.setUlpRounding(ulp);
+        consolePrintTestExprEnd(mx, result, 1 / 24, true, expression);
         check(true);
     },
 
     testExpr1464(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1464, "Descending sum and product recover after a zero step");
         const end = keep(new mx.Argument('end', 1));
         const step = keep(new mx.Argument('step', -2));
         const sum = keep(new mx.Expression('sum(i,5,end,i,step)', end, step));
         const product = keep(new mx.Expression('prod(i,5,end,i,step)', end, step));
         const m = mx.mXparser;
         const canonicalRounding = m.checkIfCanonicalRounding();
+        let productValue;
         for (const canonical of [true, false]) {
             m.setCanonicalRounding(canonical);
             for (const [endValue, expectedSum] of [[1, 9], [2, 8]]) {
@@ -681,38 +792,49 @@ export const nativeCurrentCases = {
                 for (const stepValue of [-2, 0, -2]) {
                     step.setArgumentValue(stepValue);
                     equal(sum.calculate(), stepValue === 0 ? NaN : expectedSum);
-                    equal(product.calculate(), stepValue === 0 ? NaN : 15);
+                    productValue = product.calculate();
+                    equal(productValue, stepValue === 0 ? NaN : 15);
                 }
             }
         }
         m.setCanonicalRounding(canonicalRounding);
+        consolePrintTestExprEnd(mx, productValue, 15, true, product);
         check(true);
     },
 
     testExpr1465(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1465, "Student t quantiles, cumulative probabilities and domain endpoints");
         const p = keep(new mx.Argument('p', 0.025));
         const quantile = keep(new mx.Expression('qStud(p,10)', p));
         const cumulative = keep(new mx.Expression('cStud(qStud(p,10),10)', p));
+        let value;
         for (const [probability, q, c] of [[0.025, -2.228, 0.025], [0.975, 2.228, 0.975],
             [0, -Infinity, 0], [1, Infinity, 1], [-0.1, NaN, NaN], [1.1, NaN, NaN]]) {
             p.setArgumentValue(probability);
-            near(quantile.calculate(), q, 0.0005);
+            value = quantile.calculate();
+            near(value, q, 0.0005);
             near(cumulative.calculate(), c, 1e-8);
         }
+        consolePrintTestExprEnd(mx, value, NaN, true, quantile);
         check(true);
     },
 
     testExpr1466(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1466, "((qty#5)=0) & (qty>=10) & (qty<25)");
         const qty = keep(new mx.Argument('qty', 10));
         const expression = keep(new mx.Expression('((qty#5)=0) & (qty>=10) & (qty<25)', qty));
+        let result;
         for (const [value, expected] of [[10, 1], [11, 0], [20, 1], [25, 0], [5, 0], [10, 1]]) {
             qty.setArgumentValue(value);
-            equal(expression.calculate(), expected);
+            result = expression.calculate();
+            equal(result, expected);
         }
+        consolePrintTestExprEnd(mx, result, 1, true, expression);
         check(true);
     },
 
     testExpr1467(mx, keep, check) {
+        consolePrintTestExprStart(mx, 1467, "Chi-square and F quantiles recover after invalid inputs");
         const p = keep(new mx.Argument('p', 0.25));
         const k = keep(new mx.Argument('k', 2));
         const d1 = keep(new mx.Argument('d1', 2));
@@ -730,12 +852,15 @@ export const nativeCurrentCases = {
         equal(chiSquare.calculate(), NaN);
         k.setArgumentValue(2);
         near(chiSquare.calculate(), chiAtThreeQuarters, 1e-8);
+        let value;
         for (const degree of [d1, d2]) {
             degree.setArgumentValue(0);
             equal(fisher.calculate(), NaN);
             degree.setArgumentValue(2);
-            near(fisher.calculate(), 3, 1e-8);
+            value = fisher.calculate();
+            near(value, 3, 1e-8);
         }
+        consolePrintTestExprEnd(mx, value, 3, true, fisher);
         check(true);
     },
 };

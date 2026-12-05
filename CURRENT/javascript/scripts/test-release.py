@@ -263,6 +263,8 @@ def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path,
                         help='Archive to test (default: build/packages/<name>-<version>.tgz)')
+    parser.add_argument('--quiet', action='store_true',
+                        help='Show periodic progress instead of individual passing cases')
     args = parser.parse_args()
 
     manifest = json.loads((PROJECT / 'package.json').read_text(encoding='utf-8'))
@@ -307,7 +309,10 @@ def run():
     env.pop('MXPARSER_MODULE', None)
     env.pop('MXPARSER_TEST_LOADER', None)
     env['MXPARSER_TEST_REPORT'] = str(report)
-    subprocess.run([node, str(runner)], cwd=consumer, env=env, check=True)
+    command = [node, str(runner)]
+    if not args.quiet:
+        command.append('--verbose')
+    subprocess.run(command, cwd=consumer, env=env, check=True)
 
     result = json.loads(report.read_text(encoding='utf-8'))
     if result['status'] != 'PASS' or not 0 < result['executed'] == result['passed']:

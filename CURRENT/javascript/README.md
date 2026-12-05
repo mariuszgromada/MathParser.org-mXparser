@@ -342,16 +342,26 @@ npm run test:release
 
 The script selects the archive in `build/packages/` using the name and version
 in `package.json`, installs it offline in a separate consumer, and runs the
-Git-tracked regression harness against that consumer. The report and archive
-checksum are saved in a new directory under `build/release-tests/`. The suite
-can take several minutes. Use `npm run test:release -- --archive /path/to/package.tgz`
-when the archive was built with a custom output directory.
+Git-tracked regression harness against that consumer. The console displays
+mXparser's messages from the WASM engine and the result and C++ ID of each
+executed case, followed by a summary. Use
+`npm run test:release -- --quiet` for periodic progress and failure details.
+The report and archive checksum are saved in a new directory under
+`build/release-tests/`. The suite can take several minutes. Use
+`npm run test:release -- --archive /path/to/package.tgz` when the archive was
+built with a custom output directory.
 
 The regression report preserves the C++ scenario IDs
 (`testApiNNNN`, `testSynNNNN` and `testExprNNNN`). It records the reason when a
 native scenario uses a platform-specific API or when the public JS binding
 requires an input or assertion to be adapted. To diagnose one case using the
 development build, run `npm run test:regression -- --partial --test-id=testSyn0548`.
+
+When porting a numbered C++ scenario, keep its ID, description, inputs and
+expected result. Select the corresponding settings profile in `cases.json`.
+In the JS test body, use the matching start and end functions from
+`test/regression/test-common-tools.mjs`, keep the public mXparser console calls
+in their original order, and report the result before the final assertion.
 
 These development checks use the existing `dist/`.
 

@@ -217,6 +217,7 @@
  */
 
 import {textContains, textStartsWith, textEndsWith, textReplace, textLower, textTrim} from './text-assertions.mjs';
+import {consolePrintTestExprStart, consolePrintTestExprEnd} from './test-common-tools.mjs';
 // Faithful public API counterparts of the sixteen appended C++ regressions.
 // Weak-pointer expiration predicates are separate native/ASan evidence, so the
 // three affected cases below are explicitly partial in the W2 manifest.
@@ -296,19 +297,102 @@ export const nativeRenewalCases={
   check(String.fromCharCode(...mx.syntaxchecker.addUnicodeEscapes('¬'))==='\\u00ac');const stream=keep(new mx.CharStream('¬',1,1)),manager=keep(new mx.SyntaxCheckerTokenManager(stream)),parser=keep(new mx.SyntaxChecker(manager));check(parser.checkSyntax()===false);const errors=keep(parser.errorMessages);check(errors.size()>0);
  },
  testExpr1441(mx,keep,check){
-  const e=keep(new mx.Expression('sin(0)+cos(0)'));e.calculate();const initial=e.calculate();mx.mXparser.removeBuiltinTokens('sin');const first=e.calculate(),second=e.calculate();mx.mXparser.unremoveBuiltinTokens('sin');const restored=e.calculate(),value=e.calculate();check(initial===1&&Number.isNaN(first)&&Number.isNaN(second)&&restored===1&&value===1);mx.mXparser.unremoveAllBuiltinTokens();mx.mXparser.unmodifyAllBuiltinTokens();
+  const m=mx.mXparser, expStr='sin(0)+cos(0)';
+  consolePrintTestExprStart(mx,1441,expStr);
+  const e=keep(new mx.Expression(expStr));
+  e.calculate();
+  const initial=e.calculate();
+  m.removeBuiltinTokens('sin');
+  const first=e.calculate(), second=e.calculate();
+  m.unremoveBuiltinTokens('sin');
+  const restored=e.calculate(), value=e.calculate(), expected=1;
+  const testResult=initial===expected&&Number.isNaN(first)&&Number.isNaN(second)&&restored===expected&&value===expected;
+  consolePrintTestExprEnd(mx,value,expected,testResult,e);
+  check(testResult);
+  m.unremoveAllBuiltinTokens();
+  m.unmodifyAllBuiltinTokens();
  },
  testExpr1442(mx,keep,check){
-  const m=mx.mXparser,e=keep(new mx.Expression('sin(0)+cos(0)'));e.calculate();const initial=e.calculate();m.modifyBuiltinToken('sin','sine');const sin=e.calculate();m.unmodifyBuiltinTokens('sine');const restored=e.calculate();m.modifyBuiltinToken('cos','cosine');const cos=e.calculate();m.unmodifyAllBuiltinTokens();const value=e.calculate();check(initial===1&&Number.isNaN(sin)&&restored===1&&Number.isNaN(cos)&&value===1);m.unremoveAllBuiltinTokens();m.unmodifyAllBuiltinTokens();
+  const m=mx.mXparser, expStr='sin(0)+cos(0)';
+  consolePrintTestExprStart(mx,1442,expStr);
+  const e=keep(new mx.Expression(expStr));
+  e.calculate();
+  const initial=e.calculate();
+  m.modifyBuiltinToken('sin','sine');
+  const sin=e.calculate();
+  m.unmodifyBuiltinTokens('sine');
+  const restored=e.calculate();
+  m.modifyBuiltinToken('cos','cosine');
+  const cos=e.calculate();
+  m.unmodifyAllBuiltinTokens();
+  const value=e.calculate(), expected=1;
+  const testResult=initial===expected&&Number.isNaN(sin)&&restored===expected&&Number.isNaN(cos)&&value===expected;
+  consolePrintTestExprEnd(mx,value,expected,testResult,e);
+  check(testResult);
+  m.unremoveAllBuiltinTokens();
+  m.unmodifyAllBuiltinTokens();
  },
  testExpr1443(mx,keep,check){
-  const m=mx.mXparser,e=keep(new mx.Expression('sin(0)+cos(0)'));e.calculate();const initial=e.calculate();m.removeBuiltinTokens(null,'','sin','cos','sin');const removed=e.calculate();m.unremoveBuiltinTokens('sin');const partial=e.calculate();m.unremoveAllBuiltinTokens();const value=e.calculate();check(initial===1&&Number.isNaN(removed)&&Number.isNaN(partial)&&value===1);m.unremoveAllBuiltinTokens();m.unmodifyAllBuiltinTokens();
+  const m=mx.mXparser, expStr='sin(0)+cos(0)';
+  consolePrintTestExprStart(mx,1443,expStr);
+  const e=keep(new mx.Expression(expStr));
+  e.calculate();
+  const initial=e.calculate();
+  m.removeBuiltinTokens(null,'','sin','cos','sin');
+  const removed=e.calculate();
+  m.unremoveBuiltinTokens('sin');
+  const partial=e.calculate();
+  m.unremoveAllBuiltinTokens();
+  const value=e.calculate(), expected=1;
+  const testResult=initial===expected&&Number.isNaN(removed)&&Number.isNaN(partial)&&value===expected;
+  consolePrintTestExprEnd(mx,value,expected,testResult,e);
+  check(testResult);
+  m.unremoveAllBuiltinTokens();
+  m.unmodifyAllBuiltinTokens();
  },
  testExpr1444(mx,keep,check){
-  const m=mx.mXparser,a=keep(new mx.Argument('a=sin(0)+1',true)),f=keep(new mx.Function('f(t)=a+t'));f.addDefinitions(a);check(a.getArgumentType()===mx.Argument.DEPENDENT_ARGUMENT);check(f.getParametersNumber()===1);const e=keep(new mx.Expression('f(2)',f));e.calculate();const initial=e.calculate();m.removeBuiltinTokens('sin');const removed=e.calculate();m.unremoveAllBuiltinTokens();const value=e.calculate();check(initial===3&&Number.isNaN(removed)&&value===3);m.unremoveAllBuiltinTokens();m.unmodifyAllBuiltinTokens();
+  const m=mx.mXparser, expStr='f(2)';
+  consolePrintTestExprStart(mx,1444,expStr);
+  const a=keep(new mx.Argument('a=sin(0)+1',true)), f=keep(new mx.Function('f(t)=a+t'));
+  f.addDefinitions(a);
+  check(a.getArgumentType()===mx.Argument.DEPENDENT_ARGUMENT);
+  check(f.getParametersNumber()===1);
+  const e=keep(new mx.Expression(expStr,f));
+  e.calculate();
+  const initial=e.calculate();
+  m.removeBuiltinTokens('sin');
+  const removed=e.calculate();
+  m.unremoveAllBuiltinTokens();
+  const value=e.calculate(), expected=3;
+  const testResult=initial===expected&&Number.isNaN(removed)&&value===expected;
+  consolePrintTestExprEnd(mx,value,expected,testResult,e);
+  check(testResult);
+  m.unremoveAllBuiltinTokens();
+  m.unmodifyAllBuiltinTokens();
  },
  testExpr1445(mx,keep,check){
-  const m=mx.mXparser,x=keep(new mx.Argument('x',0)),e=keep(new mx.Expression('sin(0)+x',x));e.calculate();let result=true;for(let i=0;i<16;i++){x.setArgumentValue(i);if(e.calculate()!==i)result=false;}m.removeBuiltinTokens('sin');if(!Number.isNaN(e.calculate()))result=false;m.unremoveBuiltinTokens('sin');for(let i=16;i<32;i++){x.setArgumentValue(i);if(e.calculate()!==i)result=false;}const value=e.calculate();check(result&&value===31);m.unremoveAllBuiltinTokens();m.unmodifyAllBuiltinTokens();
+  const m=mx.mXparser, expStr='sin(0)+x';
+  consolePrintTestExprStart(mx,1445,expStr);
+  const x=keep(new mx.Argument('x',0)), e=keep(new mx.Expression(expStr,x));
+  e.calculate();
+  let testResult=true;
+  for(let i=0;i<16;i++){
+   x.setArgumentValue(i);
+   if(e.calculate()!==i)testResult=false;
+  }
+  m.removeBuiltinTokens('sin');
+  if(!Number.isNaN(e.calculate()))testResult=false;
+  m.unremoveBuiltinTokens('sin');
+  for(let i=16;i<32;i++){
+   x.setArgumentValue(i);
+   if(e.calculate()!==i)testResult=false;
+  }
+  const value=e.calculate(), expected=31;
+  testResult=testResult&&value===expected;
+  consolePrintTestExprEnd(mx,value,expected,testResult,e);
+  check(testResult);
+  m.unremoveAllBuiltinTokens();
+  m.unmodifyAllBuiltinTokens();
  },
  testExpr1446(mx,keep,check){
   const source=keep(new mx.Expression('2+3'));source.checkSyntax();const tokens=source.getCopyOfInitialTokens();for(const token of tokens)keep(token);const args=keep(mx.new_List('ArgumentPtr')),functions=keep(mx.new_List('FunctionPtr')),constants=keep(mx.new_List('ConstantPtr'));

@@ -263,7 +263,7 @@ def main():
             source=(P/'test/regression/run.mjs').read_text(encoding='utf8')
             imports=["import assert from 'node:assert/strict';","import {readFile,writeFile} from 'node:fs/promises';","import {createHash} from 'node:crypto';","import {performance} from 'node:perf_hooks';","import {pathToFileURL} from 'node:url';","import {resolve} from 'node:path';"]
             for i,line in enumerate(imports):source=replace_once(source,line,"import {assert,readFile,writeFile,hash} from '/test/browser-host.mjs';" if i==0 else '')
-            for name in ['cases.json','native-api-cases.mjs','native-typed-cases.mjs','native-edge-cases.mjs','native-new-cases.mjs']:
+            for name in ['cases.json','test-common-tools.mjs','native-api-cases.mjs','native-typed-cases.mjs','native-edge-cases.mjs','native-new-cases.mjs']:
                 source=source.replace("'./"+name+"'","'/test/regression/"+name+"'")
             source=replace_once(source,"const hash=buffer=>createHash('sha256').update(buffer).digest('hex');",'')
             source=replace_once(source,'report.binding_catalog_sha256=hash(await readFile(publicCatalog));','report.binding_catalog_sha256=await hash(await readFile(publicCatalog));')

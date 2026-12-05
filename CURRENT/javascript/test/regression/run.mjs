@@ -228,6 +228,9 @@ import {nativeApiCases} from './native-api-cases.mjs';
 import {typedCases} from './native-typed-cases.mjs';
 import {nativeEdgeCases} from './native-edge-cases.mjs';
 import {nativeNewCases} from './native-new-cases.mjs';
+import {consolePrintSuiteStart, consolePrintTestStart, consolePrintTestApiEnd,
+  consolePrintTestExprEnd, consolePrintTestSynEnd, testApiSettingsInit,
+  testExprSettingsInit, testSynSettingsInit} from './test-common-tools.mjs';
 
 const publicLoader=process.env.MXPARSER_MODULE?new URL(process.env.MXPARSER_MODULE)
   :process.env.MXPARSER_TEST_LOADER?pathToFileURL(resolve(process.env.MXPARSER_TEST_LOADER)):new URL(import.meta.resolve('@mathparser.org/mxparser'));
@@ -240,6 +243,7 @@ const report={scope:'Public JavaScript/WASM regression against native scenarios'
   executed:0,passed:0,failed:0,unmapped:0,tests:[]};
 const selected=new Set(process.argv.filter(value=>value.startsWith('--test-id=')).map(value=>value.slice('--test-id='.length)));
 const excluded=new Set(process.argv.filter(value=>value.startsWith('--exclude-test-id=')).map(value=>value.slice('--exclude-test-id='.length)));
+const verbose=process.argv.includes('--verbose');
 for(const id of selected)assert.ok(fixtures.tests.some(item=>item.cpp_id===id&&item.scenario),`Unknown/unmapped selected ID ${id}`);
 for(const id of excluded)assert.ok(fixtures.tests.some(item=>item.cpp_id===id&&item.scenario)&&!selected.has(id),`Unknown/conflicting excluded ID ${id}`);
 report.selection=selected.size?[...selected]:null;report.exclusion=[...excluded];report.not_selected=0;
@@ -253,7 +257,18 @@ const observeStdout=listener=>{
 };
 
 let nativeModule;
-const mx=await initMxParser({print:text=>{observeOutput(text);stdoutObserver?.(text);},printErr:observeOutput,onRuntimeInitialized(){nativeModule=this;}});
+const mx=await initMxParser({
+  print(text){
+    observeOutput(text);
+    stdoutObserver?.(text);
+    if(verbose)console.log(text);
+  },
+  printErr(text){
+    observeOutput(text);
+    if(verbose)console.error(text);
+  },
+  onRuntimeInitialized(){nativeModule=this;},
+});
 assert.equal(typeof nativeModule?.ctor_Expression,'function','SDK runtime callback must capture the actual native module');
 // Observe export identities without altering SDK prototypes or retaining any
 // object arguments. All scenario operations still use the public JS facade.
@@ -271,14 +286,7 @@ for(const item of catalog.emitted){
 }
 report.binding_catalog_sha256=hash(await readFile(publicCatalog));
 report.public_loader=publicLoader.href;
-function settings(kind){
-  const m=mx.mXparser;m.setDefaultOptions();
-  if(kind==='Expr'){
-    m.setEpsilonComparison();m.setDefaultEpsilon();m.enableUlpRounding();m.enableCanonicalRounding();
-    m.enableImpliedMultiplicationMode();m.enableUnicodeBuiltinKeyWordsMode();m.setRadiansMode();m.enableSpecialCases();
-  }
-  if(kind==='Api')m.disableSelectBestMatchingLanguage();
-}
+const settings={Api:testApiSettingsInit,Expr:testExprSettingsInit,Syn:testSynSettingsInit};
 function operand(description,variables,temporaries=[]){
   if('reference' in description){assert.ok(variables.has(description.reference));return variables.get(description.reference);}
   if('number' in description)return Number(description.number);
@@ -324,7 +332,11 @@ try{
     report.executed++;
     bindingOperations=new Map();nativeOutputTail=[];nativeOutputTruncated=false;numericResults=[];
     try{
-      settings(item.scenario.settings);
+      const diagnostics=fixtures.console[item.cpp_id];
+      if(diagnostics?.suite)consolePrintSuiteStart(mx,diagnostics.suite);
+      (settings[item.scenario.settings]??testSynSettingsInit)(mx);
+      if(diagnostics?.message)mx.mXparser.consolePrint(diagnostics.message);
+      if(diagnostics?.start&&diagnostics.before===undefined)consolePrintTestStart(mx,...diagnostics.start);
       if(item.scenario.style==='syntax-corpus'){
         const {expression,expected}=item.scenario;
         mx.mXparser.disableAttemptToFixExpStrMode();
@@ -343,6 +355,9 @@ try{
         }
         entry.executed_assertions=Object.keys(entry.actual).length;
         entry.predicate={kind:'syntax-corpus',expected};
+        const method='contextual' in expected?'contextual':'lexical';
+        const passed=Object.entries(entry.actual).every(([name,actual])=>actual===expected[name]);
+        if(diagnostics?.end==='Syn')consolePrintTestSynEnd(mx,entry.actual[method],expected[method],passed,parsed);
         for(const [method,actual] of Object.entries(entry.actual)){
           assert.equal(actual,expected[method],`${item.cpp_id}: ${method} syntax for ${expression}`);
         }
@@ -357,6 +372,7 @@ try{
             original_predicate_terms:result.predicates,
             observed:Object.fromEntries(Object.entries(result.observed).map(([name,value])=>[name,printable(value)]))};}
         });
+        if(diagnostics?.end==='API')consolePrintTestApiEnd(mx,failures.length===0);
         assert.equal(assertions,item.scenario.expected_assertions);
         assert.deepEqual(failures,[],item.cpp_id+': original native assertions failed');
         entry.actual=true;entry.executed_assertions=assertions;
@@ -375,9 +391,11 @@ try{
         const test=nativeApiCases[item.scenario.test];assert.equal(typeof test,'function');
         entry.actual=test(mx,object=>{handles.push(object);return object;});
         entry.predicate={kind:'complete-native-source-conjunction',implementation:item.scenario.implementation};
+        if(diagnostics?.end==='API')consolePrintTestApiEnd(mx,entry.actual);
         assert.equal(entry.actual,true,`${item.cpp_id}: original conjunction is false`);
       }else{
-       for(const operation of item.scenario.operations){
+       for(const [index,operation] of item.scenario.operations.entries()){
+        if(diagnostics?.before===index)consolePrintTestStart(mx,...diagnostics.start);
         if(operation.operation==='literal'){variables.set(operation.target,operation.value);continue;}
         const temporaries=[];
         try{
@@ -397,6 +415,7 @@ try{
           for(const object of temporaries.reverse())object.delete();
         }
       }
+      if(diagnostics?.before===item.scenario.operations.length)consolePrintTestStart(mx,...diagnostics.start);
       const expression=variables.get(item.scenario.receiver);
       let value=item.scenario.predicate.kind==='syntax'?expression.checkSyntax():expression.calculate();
       if(item.scenario.transform){
@@ -404,7 +423,13 @@ try{
         value=mx[owner][method](value,...args.map(a=>operand(a,variables)));
       }
       entry.actual=printable(value);entry.predicate=item.scenario.predicate;
-      assert.ok(validate(value,item.scenario.predicate),`${item.cpp_id}: ${String(value)} does not satisfy original native predicate`);
+      const passed=validate(value,item.scenario.predicate);
+      if(diagnostics?.end==='Syn')consolePrintTestSynEnd(mx,value,entry.predicate.expected,passed,expression);
+      if(diagnostics?.end==='Expr'){
+        const expected=entry.predicate.kind==='nan'?NaN:operand(entry.predicate.expected,new Map());
+        consolePrintTestExprEnd(mx,value,expected,passed,expression);
+      }
+      assert.ok(passed,`${item.cpp_id}: ${String(value)} does not satisfy original native predicate`);
       }
       entry.status='PASS';report.passed++;
     }catch(error){entry.status='FAIL';entry.error=error.stack;entry.native_output_tail=nativeOutputTail;entry.native_output_truncated=nativeOutputTruncated;entry.numeric_results=numericResults;report.failed++;}
@@ -424,7 +449,8 @@ try{
       entry.elapsed_ms=performance.now()-start;report.tests.push(entry);
     }
     if(entry.status==='FAIL')console.error('W2_FAIL',item.cpp_id,entry.error||entry.cleanupError);
-    if(report.executed%100===0)console.log('W2_PROGRESS',report.executed,'passed',report.passed,'failed',report.failed);
+    else if(verbose)console.log('PASS',item.cpp_id);
+    if(!verbose&&report.executed%100===0)console.log('W2_PROGRESS',report.executed,'passed',report.passed,'failed',report.failed);
   }
   report.status=report.failed?'FAILED':report.unmapped||report.not_selected?'PARTIAL':'PASS';
   report.mapped_status=report.failed?'FAILED':'PASS';
