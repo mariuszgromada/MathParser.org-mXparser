@@ -233,6 +233,10 @@ namespace org::mariuszgromada::math::mxparser {
 		NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION = S(UTF("Nie wykryto błędów w definicji funkcji."));
 		NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION = S(UTF("Nie wykryto błędów w definicji stałej."));
 		LEXICAL_ERROR_HAS_BEEN_FOUND = S(UTF("Znaleziono błąd leksykalny."));
+		WHILE_PARSING = S(UTF("podczas analizy składni"));
+		BUT_GOT = S(UTF("lecz otrzymano"));
+		LEXICAL_ERROR = S(UTF("Błąd leksykalny"));
+		AFTER = S(UTF("po"));
 		ERRORS_HAVE_BEEN_FOUND = S(UTF("Znaleziono błędy."));
 		ALREADY_CHECKED_NO_ERRORS = S(UTF("Składnia została już sprawdzona - nie wykryto błędów."));
 		SYNTAX_STATUS_UNKNOWN = S(UTF("Status składni jest nieznany."));
@@ -242,8 +246,8 @@ namespace org::mariuszgromada::math::mxparser {
 		AT_INDEX = S(UTF("na indeksie"));
 		WAS_EXPECTING = S(UTF("Oczekiwano"));
 		WAS_EXPECTING_ONE_OF = S(UTF("Oczekiwano jednego z"));
-		UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = S(UTF("Napotkano nieoczekiwany wyjątek. Prawdopodobnie błąd parsera - proszę zgłosić to."));
-		UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = S(UTF("Napotkano nieoczekiwany błąd parsera tokenów. Prawdopodobnie błąd parsera - proszę zgłosić to."));
+		UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = S(UTF("Napotkano nieoczekiwany wyjątek. Prawdopodobnie błąd parsera - proszę to zgłosić."));
+		UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = S(UTF("Napotkano nieoczekiwany błąd parsera tokenów. Prawdopodobnie błąd parsera - proszę to zgłosić."));
 		// -------------------------------------------------
 		EXPRESSION_STRING_IS_EMPTY = S(UTF("Łańcuch wyrażenia jest pusty."));
 		EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS = S(UTF("Wyrażenie nie zawiera żadnych tokenów."));
@@ -256,7 +260,7 @@ namespace org::mariuszgromada::math::mxparser {
 		INVALID_TOKEN = S(UTF("Nieprawidłowy token."));
 		INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR = S(UTF("Nieprawidłowy token. Prawdopodobnie brakuje operatora mnożenia - spróbuj trybu domniemanego mnożenia."));
 		EXPRESSION_TOKENS = S(UTF("Tokeny wyrażenia"));
-		NULL_TOKENS_LIST = S(UTF("Pusta lista tokenów"));
+		NULL_TOKENS_LIST = S(UTF("Lista tokenów ma wartość null"));
 		// -------------------------------------------------
 		FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS = S(UTF("Zdefiniowana przez użytkownika funkcja z rozszerzonym ciałem - założenie braku błędów."));
 		ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS = S(UTF("Zdefiniowany przez użytkownika argument z rozszerzonym ciałem - założenie braku błędów."));
@@ -268,7 +272,7 @@ namespace org::mariuszgromada::math::mxparser {
 		STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT = S(UTF("Rozpoczęcie sprawdzania składni zależnego argumentu zdefiniowanego przez użytkownika."));
 		STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT = S(UTF("Rozpoczęcie sprawdzania składni rekurencyjnego argumentu zdefiniowanego przez użytkownika."));
 		STARTING_SYNTAX_CHECK_USER_DEFINED_FUNCTION = S(UTF("Rozpoczęcie sprawdzania składni zdefiniowanej przez użytkownika funkcji."));
-		STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION = S(UTF("Rozpoczęcie sprawdzania składni zdefiniowanej przez użytkownika funkcji zmiennych."));
+		STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION = S(UTF("Rozpoczynanie sprawdzania składni zdefiniowanej przez użytkownika funkcji o zmiennej liczbie argumentów."));
 		// -------------------------------------------------
 		ARGUMENT_WAS_EXPECTED = S(UTF("Oczekiwano argumentu zdefiniowanego przez użytkownika."));
 		RECURSIVE_ARGUMENT_EXPECTING_1_PARAMETER = S(UTF("Rekurencyjny argument zdefiniowany przez użytkownika wymaga jednego parametru."));
@@ -277,7 +281,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS = S(UTF("Nieprawidłowa liczba parametrów funkcji."));
 		EXPECTED = S(UTF("Oczekiwano"));
-		PROVIDED = S(UTF("Podano"));
+		PROVIDED = S(UTF("podano"));
 		USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT = S(UTF("Nieprawidłowa liczba parametrów w zdefiniowanej przez użytkownika funkcji - oczekiwany jest przynajmniej jeden argument."));
 		EXPECTED_EVEN_NUMBER_OF_ARGUMENTS = S(UTF("Oczekiwano parzystej liczby argumentów."));
 		// -------------------------------------------------
@@ -297,14 +301,14 @@ namespace org::mariuszgromada::math::mxparser {
 		BINARY_FUNCTION_EXPECTS_2_PARAMETERS = S(UTF("Funkcja dwuargumentowa oczekuje 2 parametrów."));
 		TERNARY_FUNCTION_EXPECTS_3_PARAMETERS = S(UTF("Funkcja trójargumentowa oczekuje 3 parametrów."));
 		// -------------------------------------------------
-		DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = S(UTF("Operator różniczkowania oczekuje 2, 3, 4 lub 5 parametrów kalkulacyjnych."));
+		DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = S(UTF("Operator różniczkowania oczekuje 2, 3, 4 lub 5 parametrów operatora rachunku."));
 		ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION = S(UTF("Oczekiwano argumentu w wywołaniu operatora różniczkowania."));
-		DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("Znaleziono zduplikowane słowa kluczowe w wywołaniu operatora kalkulacyjnego. Sprawdź parametry kalkulacyjne."));
-		ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("Oczekiwano jednego tokenu (argumentu lub nieznanego) w wywołaniu operatora kalkulacyjnego."));
-		NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = S(UTF("Operator różniczkowania N-tego rzędu oczekuje 3 lub 5 parametrów kalkulacyjnych."));
-		INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = S(UTF("Operator całkowania / rozwiązania oczekuje 4 parametrów kalkulacyjnych."));
-		ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = S(UTF("Operator iterowany oczekuje 4 lub 5 parametrów kalkulacyjnych."));
-		FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS = S(UTF("Operator różnicy w przód / w tył oczekuje 2 lub 3 parametrów kalkulacyjnych."));
+		DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("Znaleziono zduplikowane słowa kluczowe w wywołaniu operatora rachunku. Sprawdź parametry operatora rachunku."));
+		ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("Oczekiwano jednego tokenu (argumentu lub nieznanego) w wywołaniu operatora rachunku."));
+		NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = S(UTF("Operator różniczkowania N-tego rzędu oczekuje 3 lub 5 parametrów operatora rachunku."));
+		INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = S(UTF("Operator całkowania / rozwiązywania oczekuje 4 parametrów operatora rachunku."));
+		ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = S(UTF("Operator iterowany oczekuje 4 lub 5 parametrów operatora rachunku."));
+		FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS = S(UTF("Operator różnicy w przód / w tył oczekuje 2 lub 3 parametrów operatora rachunku."));
 		FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = S(UTF("Oczekiwano argumentu w wywołaniu operatora różnicy w przód / w tył."));
 		AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED = S(UTF("Oczekiwano przynajmniej jednego argumentu."));
 		// -------------------------------------------------
@@ -316,9 +320,9 @@ namespace org::mariuszgromada::math::mxparser {
 		DERIVATIVE_ORDER_LIMIT_EXCEEDED = S(UTF("Rząd pochodnej przekracza dopuszczalne maksimum."));
 		RECURSION_CALLS_COUNTER = S(UTF("Licznik wywołań rekurencyjnych"));
 		STARTING_CALCULATION_LOOP = S(UTF("Rozpoczęcie pętli obliczeniowej."));
-		CANCEL_REQUEST_FINISHING = S(UTF("Zastosowano żądanie anulowania - zakończenie."));
-		INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING = S(UTF("Błąd wewnętrzny / dziwny poziom tokenu - zakończenie. Prawdopodobnie błąd parsera - proszę zgłosić to."));
-		FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN = S(UTF("Błąd krytyczny, nie wiadomo, co zrobić z napotkanym tokenem. Prawdopodobnie błąd parsera - proszę zgłosić to."));
+		CANCEL_REQUEST_FINISHING = S(UTF("Otrzymano żądanie anulowania - kończenie."));
+		INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING = S(UTF("Błąd wewnętrzny / dziwny poziom tokenu - zakończenie. Prawdopodobnie błąd parsera - proszę to zgłosić."));
+		FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN = S(UTF("Błąd krytyczny, nie wiadomo, co zrobić z napotkanym tokenem. Prawdopodobnie błąd parsera - proszę to zgłosić."));
 		MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED = S(UTF("Przekroczono maksymalną długość komunikatu o błędzie."));
 		// -------------------------------------------------
 		STARTING = S(UTF("Rozpoczęcie..."));
@@ -337,7 +341,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DESCRIPTION = S(UTF("Opis"));
 		// -------------------------------------------------
 		CALC_STEPS_REGISTER_IS_EMPTY = S(UTF("Rejestr kroków obliczeń jest pusty."));
-		CALC_STEPS_REGISTER_FOR = S(UTF("Rejestr kroków obliczeń dla"));
+		CALC_STEPS_REGISTER_FOR = S(UTF("Rejestr kroków obliczeń:"));
 		ARGUMENT = S(UTF("Argument"));
 		FUNCTION = S(UTF("Funkcja"));
 		EXPRESSION = S(UTF("Wyrażenie"));
@@ -358,7 +362,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FILE_PATH_IS_NOT_A_FILE = S(UTF("Ścieżka pliku nie jest plikiem:"));
 		FILE_PATH_NOT_EXISTS = S(UTF("Ścieżka pliku nie istnieje:"));
 		NULL_DATA_PROVIDED = S(UTF("Przekazano null jako dane."));
-		BINARY_SERIALIZATION_ENABLED = S(UTF("Włączona jest serializacja binarna. Używaj jej świadomie i ograniczając się do niezbędnego."));
+		BINARY_SERIALIZATION_ENABLED = S(UTF("Serializacja binarna jest włączona. Używaj jej świadomie i ograniczaj się do niezbędnego minimum."));
 		BINARY_SERIALIZATION_DISABLED = S(UTF("Serializacja binarna jest wyłączona. Możesz ją włączyć, jeśli jesteś świadomy ryzyka związanego z bezpieczeństwem."));
 		// -------------------------------------------------
 		USER_DEFINED_EXPRESSION = S(UTF("Wyrażenie zdefiniowane przez użytkownika"));
@@ -377,9 +381,9 @@ namespace org::mariuszgromada::math::mxparser {
 		+ UTF("do twojej aplikacji. W zależności od ustawień używanych podczas deserializacji,") + StringInvariant::NEW_LINE
 		+ UTF("niezaufane dane mogą być w stanie wykonać dowolny kod lub spowodować atak typu denial") + StringInvariant::NEW_LINE
 		+ UTF("of service. Niezaufane dane mogą pochodzić z sieci od niezaufanego źródła") + StringInvariant::NEW_LINE
-		+ UTF("(np. dowolny klient sieciowy), lub mogą być manipulowane/podrabiane przez pośrednika") + StringInvariant::NEW_LINE
-		+ UTF("podczas transmisji przez nieuwierzytelnione połączenie, lub z lokalnego magazynu,") + StringInvariant::NEW_LINE
-		+ UTF("gdzie mogły zostać skompromitowane/podrobione, lub z wielu innych źródeł.") + StringInvariant::NEW_LINE
+		+ UTF("(np. dowolny klient sieciowy) lub mogą być modyfikowane lub podrabiane przez pośrednika") + StringInvariant::NEW_LINE
+		+ UTF("podczas transmisji przez nieuwierzytelnione połączenie lub z lokalnego magazynu,") + StringInvariant::NEW_LINE
+		+ UTF("gdzie mogły zostać zmodyfikowane lub podrobione, lub z wielu innych źródeł.") + StringInvariant::NEW_LINE
 		+ UTF("MathParser.org-mXparser nie dostarcza żadnych środków do uwierzytelniania danych") + StringInvariant::NEW_LINE
 		+ UTF("ani zabezpieczenia ich przed manipulacją. Użyj odpowiedniej metody uwierzytelniania") + StringInvariant::NEW_LINE
 		+ UTF("danych przed deserializacją. Bądź bardzo świadomy tych scenariuszy ataku; wiele") + StringInvariant::NEW_LINE
@@ -420,9 +424,9 @@ namespace org::mariuszgromada::math::mxparser {
 		ASTRONOMICAL_CONSTANT = S(UTF("Stała astronomiczna"));
 		MATHEMATICAL_CONSTANT = S(UTF("Stała matematyczna"));
 		// -------------------------------------------------
-		PROBABILITY_DISTRIBUTION_FUNCTION = S(UTF("Funkcja rozkładu prawdopodobieństwa"));
-		CUMULATIVE_DISTRIBUTION_FUNCTION = S(UTF("Funkcja dystrybuanty"));
-		QUANTILE_FUNCTION = S(UTF("Funkcja kwantylowa (odwrotna funkcja dystrybuanty)"));
+		PROBABILITY_DISTRIBUTION_FUNCTION = S(UTF("Funkcja gęstości prawdopodobieństwa"));
+		CUMULATIVE_DISTRIBUTION_FUNCTION = S(UTF("Dystrybuanta"));
+		QUANTILE_FUNCTION = S(UTF("Funkcja kwantylowa (dystrybuanta odwrotna)"));
 		// -------------------------------------------------
 		STUDENTS_T_DISTRIBUTION = S(UTF("Rozkład t-Studenta"));
 		CHI_SQUARED_DISTRIBUTION = S(UTF("Rozkład chi-kwadrat"));
@@ -464,28 +468,28 @@ namespace org::mariuszgromada::math::mxparser {
 		BOOLEAN_OPERATOR_XOR = S(UTF("Alternatywa wykluczająca"));
 		BOOLEAN_OPERATOR_IMP = S(UTF("Implikacja"));
 		BOOLEAN_OPERATOR_CIMP = S(UTF("Implikacja odwrotna"));
-		BOOLEAN_OPERATOR_NIMP = S(UTF("Nie-implikacja"));
-		BOOLEAN_OPERATOR_CNIMP = S(UTF("Nie-implikacja odwrotna"));
+		BOOLEAN_OPERATOR_NIMP = S(UTF("Negacja implikacji"));
+		BOOLEAN_OPERATOR_CNIMP = S(UTF("Negacja implikacji odwrotnej"));
 		BOOLEAN_OPERATOR_EQV = S(UTF("Równoważność logiczna"));
 		// -------------------------------------------------
 		CALCULUS_OPERATOR_SUM = S(UTF("Sumowanie SIGMA"));
-		CALCULUS_OPERATOR_PROD = S(UTF("Produkt PI"));
+		CALCULUS_OPERATOR_PROD = S(UTF("Iloczyn PI"));
 		CALCULUS_OPERATOR_INT = S(UTF("Całka oznaczona"));
 		CALCULUS_OPERATOR_DER = S(UTF("Pochodna"));
 		CALCULUS_OPERATOR_DER_LEFT = S(UTF("Pochodna lewostronna"));
 		CALCULUS_OPERATOR_DER_RIGHT = S(UTF("Pochodna prawostronna"));
 		CALCULUS_OPERATOR_DERN = S(UTF("n-ta pochodna"));
-		CALCULUS_OPERATOR_FORW_DIFF = S(UTF("Różnica do przodu"));
-		CALCULUS_OPERATOR_BACKW_DIFF = S(UTF("Różnica do tyłu"));
+		CALCULUS_OPERATOR_FORW_DIFF = S(UTF("Różnica w przód"));
+		CALCULUS_OPERATOR_BACKW_DIFF = S(UTF("Różnica w tył"));
 		CALCULUS_OPERATOR_AVG = S(UTF("Średnia"));
-		CALCULUS_OPERATOR_VAR = S(UTF("Skorygowana wariancja próbkowa"));
-		CALCULUS_OPERATOR_STD = S(UTF("Skorygowane odchylenie standardowe próbkowe"));
+		CALCULUS_OPERATOR_VAR = S(UTF("Skorygowana wariancja z próby"));
+		CALCULUS_OPERATOR_STD = S(UTF("Pierwiastek ze skorygowanej wariancji z próby"));
 		CALCULUS_OPERATOR_MIN = S(UTF("Minimalna wartość"));
 		CALCULUS_OPERATOR_MAX = S(UTF("Maksymalna wartość"));
 		CALCULUS_OPERATOR_SOLVE = S(UTF("Rozwiązywanie równań (znajdowanie pierwiastków)"));
 		// -------------------------------------------------
 		CONSTANT_VALUE_PI = S(UTF("Pi, liczba Archimedesa lub Ludolfa"));
-		CONSTANT_VALUE_EULER = S(UTF("Liczba Napierska lub Eulera (podstawa logarytmu naturalnego)"));
+		CONSTANT_VALUE_EULER = S(UTF("Liczba Nepera lub Eulera (podstawa logarytmu naturalnego)"));
 		CONSTANT_VALUE_EULER_MASCHERONI = S(UTF("Stała Eulera-Mascheroniego"));
 		CONSTANT_VALUE_GOLDEN_RATIO = S(UTF("Złoty podział"));
 		CONSTANT_VALUE_PLASTIC = S(UTF("Stała plastyczna"));
@@ -564,9 +568,9 @@ namespace org::mariuszgromada::math::mxparser {
 		CONSTANT_VALUE_SATURN_RADIUS_MEAN = S(UTF("Średni promień Saturna"));
 		CONSTANT_VALUE_SATURN_MASS = S(UTF("Masa Saturna"));
 		CONSTANT_VALUE_SATURN_SEMI_MAJOR_AXIS = S(UTF("Odległość Saturna od Słońca"));
-		CONSTANT_VALUE_URANUS_RADIUS_MEAN = S(UTF("Średni promień Uranu"));
-		CONSTANT_VALUE_URANUS_MASS = S(UTF("Masa Uranu"));
-		CONSTANT_VALUE_URANUS_SEMI_MAJOR_AXIS = S(UTF("Odległość Uranu od Słońca"));
+		CONSTANT_VALUE_URANUS_RADIUS_MEAN = S(UTF("Średni promień Urana"));
+		CONSTANT_VALUE_URANUS_MASS = S(UTF("Masa Urana"));
+		CONSTANT_VALUE_URANUS_SEMI_MAJOR_AXIS = S(UTF("Odległość Urana od Słońca"));
 		CONSTANT_VALUE_NEPTUNE_RADIUS_MEAN = S(UTF("Średni promień Neptuna"));
 		CONSTANT_VALUE_NEPTUNE_MASS = S(UTF("Masa Neptuna"));
 		CONSTANT_VALUE_NEPTUNE_SEMI_MAJOR_AXIS = S(UTF("Odległość Neptuna od Słońca"));
@@ -620,12 +624,12 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_EXP_INT = S(UTF("Całka wykładnicza"));
 		FUNCTION_1_ARG_LOG_INT = S(UTF("Całka logarytmiczna"));
 		FUNCTION_1_ARG_OFF_LOG_INT = S(UTF("Całka logarytmiczna z przesunięciem"));
-		FUNCTION_1_ARG_GAUSS_ERF = S(UTF("Błąd Gaussa"));
-		FUNCTION_1_ARG_GAUSS_ERFC = S(UTF("Uzupełniający błąd Gaussa"));
-		FUNCTION_1_ARG_GAUSS_ERF_INV = S(UTF("Odwrotny błąd Gaussa"));
-		FUNCTION_1_ARG_GAUSS_ERFC_INV = S(UTF("Odwrotny uzupełniający błąd Gaussa"));
+		FUNCTION_1_ARG_GAUSS_ERF = S(UTF("Funkcja błędu Gaussa"));
+		FUNCTION_1_ARG_GAUSS_ERFC = S(UTF("Uzupełniająca funkcja błędu Gaussa"));
+		FUNCTION_1_ARG_GAUSS_ERF_INV = S(UTF("Odwrotna funkcja błędu Gaussa"));
+		FUNCTION_1_ARG_GAUSS_ERFC_INV = S(UTF("Funkcja odwrotna do uzupełniającej funkcji błędu Gaussa"));
 		FUNCTION_1_ARG_ULP = S(UTF("Jednostka na ostatnim miejscu"));
-		FUNCTION_1_ARG_ISNAN = S(UTF("Zwraca prawda jeśli wartość jest Nie-jest-Liczba (NaN), fałsz w przeciwnym przypadku"));
+		FUNCTION_1_ARG_ISNAN = S(UTF("Zwraca prawdę, jeśli argument ma wartość NaN, a w przeciwnym przypadku fałsz"));
 		FUNCTION_1_ARG_NDIG10 = S(UTF("Liczba cyfr w systemie liczbowym o podstawie 10"));
 		FUNCTION_1_ARG_NFACT = S(UTF("Rozkład na czynniki pierwsze - liczba różnych czynników pierwszych"));
 		FUNCTION_1_ARG_ARCSEC = S(UTF("Odwrotny trygonometryczny secans"));
@@ -654,7 +658,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_2_ARG_NDIG = S(UTF("Liczba cyfr reprezentujących liczbę w systemie liczbowym o danej podstawie"));
 		FUNCTION_2_ARG_DIGIT10 = S(UTF("Cyfra na pozycji 1 ... n (lewo -> prawo) lub 0 ... -(n-1) (prawo -> lewo) - system liczbowy o podstawie 10"));
 		FUNCTION_2_ARG_FACTVAL = S(UTF("Rozkład na czynniki pierwsze - wartość czynnika na pozycji od 1 ... nfact(n) - rosnąco według wartości czynnika"));
-		FUNCTION_2_ARG_FACTEXP = S(UTF("Rozkład na czynniki pierwsze - wykładnik czynnika / wielokrotność na pozycji między 1 ... nfact(n) - rosnąco według wartości czynnika"));
+		FUNCTION_2_ARG_FACTEXP = S(UTF("Rozkład na czynniki pierwsze - wykładnik (krotność) czynnika na pozycji od 1 do nfact(n) - rosnąco według wartości czynnika"));
 		FUNCTION_2_ARG_ROOT = S(UTF("Pierwiastek n-tego stopnia liczby"));
 		FUNCTION_2_ARG_INC_GAMMA_LOWER = S(UTF("Dolna niekompletna gamma"));
 		FUNCTION_2_ARG_INC_GAMMA_UPPER = S(UTF("Górna niekompletna Gamma"));
@@ -662,7 +666,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_2_ARG_REG_GAMMA_UPPER = S(UTF("Górna znormalizowana Q Gamma"));
 		FUNCTION_2_ARG_PERMUTATIONS = S(UTF("Liczba k-permutacji, które można wybrać z n-elementowego zbioru"));
 		FUNCTION_2_ARG_BETA = S(UTF("Beta, nazywana też całką Eulera pierwszego rodzaju"));
-		FUNCTION_2_ARG_LOG_BETA = S(UTF("Log Beta, nazywana też logarytmem całkowym Eulera pierwszego rodzaju"));
+		FUNCTION_2_ARG_LOG_BETA = S(UTF("Logarytm funkcji beta (całki Eulera pierwszego rodzaju)"));
 		// -------------------------------------------------
 		FUNCTION_3_ARG_IF = S(UTF("Jeżeli"));
 		FUNCTION_3_ARG_CHI = S(UTF("Funkcja charakterystyczna dla x w (a,b)"));
@@ -710,7 +714,7 @@ namespace org::mariuszgromada::math::mxparser {
 		OPERATOR_TETRATION = S(UTF("Tetracja (hiper-4, wieża potęg, wieża wykładnicza)"));
 		OPERATOR_SQUARE_ROOT = S(UTF("Pierwiastek kwadratowy"));
 		OPERATOR_CUBE_ROOT = S(UTF("Pierwiastek sześcienny"));
-		OPERATOR_FOURTH_ROOT = S(UTF("Pierwiastek czwarty"));
+		OPERATOR_FOURTH_ROOT = S(UTF("Pierwiastek czwartego stopnia"));
 		// -------------------------------------------------
 		PARSER_SYMBOL_LEFT_PARENTHESES = S(UTF("Lewy nawias"));
 		PARSER_SYMBOL_RIGHT_PARENTHESES = S(UTF("Prawy nawias"));
@@ -719,35 +723,35 @@ namespace org::mariuszgromada::math::mxparser {
 		PARSER_SYMBOL_BLANK = S(UTF("Znak pusty (biały znak)"));
 		PARSER_SYMBOL_NUMBER_INTEGER = S(UTF("Liczba całkowita"));
 		PARSER_SYMBOL_NUMBER_DECIMAL = S(UTF("Liczba dziesiętna"));
-		PARSER_SYMBOL_NUMBER_LEADING_ZERO = S(UTF("Zerowy znak początkowy"));
+		PARSER_SYMBOL_NUMBER_LEADING_ZERO = S(UTF("Zero wiodące"));
 		PARSER_SYMBOL_NUMBER_SCI_NOTATION = S(UTF("Notacja naukowa"));
-		PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO = S(UTF("Brak zerowego znaku początkowego"));
+		PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO = S(UTF("Brak zera wiodącego"));
 		PARSER_SYMBOL_NUMBER_FRACTIONS = S(UTF("Ułamki"));
 		PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS = S(UTF("Inne systemy liczbowe"));
 		PARSER_SYMBOL_UNICODE_MATH = S(UTF(" - Symbol matematyczny Unicode"));
 		// -------------------------------------------------
 		DIMENSIONLESS_UNIT_PERC = S(UTF("Procenty"));
 		DIMENSIONLESS_UNIT_PERM = S(UTF("Promil"));
-		DIMENSIONLESS_UNIT_YOTTA = S(UTF("Septilion / Jotta"));
-		DIMENSIONLESS_UNIT_ZETTA = S(UTF("Sekstylion / Zetta"));
-		DIMENSIONLESS_UNIT_EXA = S(UTF("Kwintylion / Eksa"));
-		DIMENSIONLESS_UNIT_PETA = S(UTF("Kwadrylion / Peta"));
-		DIMENSIONLESS_UNIT_TERA = S(UTF("Trylion / Tera"));
+		DIMENSIONLESS_UNIT_YOTTA = S(UTF("Kwadrylion / Jotta"));
+		DIMENSIONLESS_UNIT_ZETTA = S(UTF("Tryliard / Zetta"));
+		DIMENSIONLESS_UNIT_EXA = S(UTF("Trylion / Eksa"));
+		DIMENSIONLESS_UNIT_PETA = S(UTF("Biliard / Peta"));
+		DIMENSIONLESS_UNIT_TERA = S(UTF("Bilion / Tera"));
 		DIMENSIONLESS_UNIT_GIGA = S(UTF("Miliard / Giga"));
 		DIMENSIONLESS_UNIT_MEGA = S(UTF("Milion / Mega"));
 		DIMENSIONLESS_UNIT_KILO = S(UTF("Tysiąc / Kilo"));
 		DIMENSIONLESS_UNIT_HECTO = S(UTF("Sto / Hekto"));
-		DIMENSIONLESS_UNIT_DECA = S(UTF("Dziesięć / Deca"));
-		DIMENSIONLESS_UNIT_DECI = S(UTF("Dziesiąta / Deci"));
-		DIMENSIONLESS_UNIT_CENTI = S(UTF("Setna / Centi"));
-		DIMENSIONLESS_UNIT_MILLI = S(UTF("Tysięczna / Milli"));
+		DIMENSIONLESS_UNIT_DECA = S(UTF("Dziesięć / Deka"));
+		DIMENSIONLESS_UNIT_DECI = S(UTF("Dziesiąta / Decy"));
+		DIMENSIONLESS_UNIT_CENTI = S(UTF("Setna / Centy"));
+		DIMENSIONLESS_UNIT_MILLI = S(UTF("Tysięczna / Mili"));
 		DIMENSIONLESS_UNIT_MICRO = S(UTF("Milionowa / Mikro"));
 		DIMENSIONLESS_UNIT_NANO = S(UTF("Miliardowa / Nano"));
-		DIMENSIONLESS_UNIT_PICO = S(UTF("Trylionowa / Piko"));
-		DIMENSIONLESS_UNIT_FEMTO = S(UTF("Kwadrylionowa / Femto"));
-		DIMENSIONLESS_UNIT_ATTO = S(UTF("Kwintylionowa / Atto"));
-		DIMENSIONLESS_UNIT_ZEPTO = S(UTF("Sekstylionowa / Zepto"));
-		DIMENSIONLESS_UNIT_YOCTO = S(UTF("Septylionowa / Yokto"));
+		DIMENSIONLESS_UNIT_PICO = S(UTF("Bilionowa / Piko"));
+		DIMENSIONLESS_UNIT_FEMTO = S(UTF("Biliardowa / Femto"));
+		DIMENSIONLESS_UNIT_ATTO = S(UTF("Trylionowa / Atto"));
+		DIMENSIONLESS_UNIT_ZEPTO = S(UTF("Tryliardowa / Zepto"));
+		DIMENSIONLESS_UNIT_YOCTO = S(UTF("Kwadrylionowa / Jokto"));
 		// -------------------------------------------------
 		UNIT_METRE = S(UTF("Metr"));
 		UNIT_KILOMETRE = S(UTF("Kilometr"));

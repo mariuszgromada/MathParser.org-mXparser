@@ -661,7 +661,7 @@ public class StringResources {
     // -------------------------------------------------
     static final String DEFAULT_DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = "A derivative operator expects 2 or 3 or 4 or 5 calculus parameters.";
     static final String DEFAULT_ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION = "An argument was expected in a derivative operator invocation.";
-    static final String DEFAULT_DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Duplicated keywords were found in the calculus operator invocation, check calculus parameters.";
+    static final String DEFAULT_DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Duplicated keywords were found in the calculus operator invocation. Check the calculus parameters.";
     static final String DEFAULT_ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "One token (argument or unknown) was expected in the calculus operator invocation.";
     static final String DEFAULT_NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "N-th order derivative operator expects 3 or 5 calculus parameters.";
     static final String DEFAULT_INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "The integral / solve operator expects 4 calculus parameters.";
@@ -670,7 +670,7 @@ public class StringResources {
     static final String DEFAULT_FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = "An argument was expected in the forward / backward difference operator invocation.";
     static final String DEFAULT_AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED = "At least one argument was expected.";
     // -------------------------------------------------
-    static final String DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = "Error while executing the calculate.";
+    static final String DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = "Error during calculation.";
     static final String DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = "Recursion calls counter exceeded maximum calls allowed.";
     static final String DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = "Maximum evaluation depth exceeded.";
     static final String DEFAULT_EVALUATION_STACK_OVERFLOW = "The stack was exhausted during evaluation.";
@@ -715,7 +715,7 @@ public class StringResources {
     static final String DEFAULT_SERIALIZATION_PERFORMED = "Serialization has been performed:";
     static final String DEFAULT_DESERIALIZATION_PERFORMED = "Deserialization has been performed:";
     static final String DEFAULT_NULL_OBJECT_PROVIDED = "Null object passed in the parameter.";
-    static final String DEFAULT_NULL_FILE_PATH_PROVIDED = "Null file passed in the parameter.";
+    static final String DEFAULT_NULL_FILE_PATH_PROVIDED = "File path is null.";
     static final String DEFAULT_FILE_PATH_ZERO_LENGTH_PROVIDED = "The file path does not contain any characters.";
     static final String DEFAULT_FILE_PATH_IS_NOT_A_FILE = "The file path is not a file:";
     static final String DEFAULT_FILE_PATH_NOT_EXISTS = "The file path does not exist:";
@@ -738,9 +738,9 @@ public class StringResources {
                     + "to your application. Depending on the settings used during deserialization," + StringInvariant.NEW_LINE
                     + "untrusted data may be able to execute arbitrary code or cause a denial of service" + StringInvariant.NEW_LINE
                     + "attack. Untrusted data can come from over the network from an untrusted source" + StringInvariant.NEW_LINE
-                    + "(e.g. any network client), or it can be manipulated/tampered by an intermediary while" + StringInvariant.NEW_LINE
+                    + "(e.g. any network client), or it can be manipulated or tampered with by an intermediary while" + StringInvariant.NEW_LINE
                     + "in transit over an unauthenticated connection, or from local storage where it may" + StringInvariant.NEW_LINE
-                    + "have been compromised/tampered, or from many other sources. MathParser.org-mXparser" + StringInvariant.NEW_LINE
+                    + "have been compromised or tampered with, or from many other sources. MathParser.org-mXparser" + StringInvariant.NEW_LINE
                     + "does not provide any means to authenticate data or secure it from tampering. Use an" + StringInvariant.NEW_LINE
                     + "appropriate data authentication method before deserializing. Be very mindful of these" + StringInvariant.NEW_LINE
                     + "attack scenarios; many projects and companies and users of serialization libraries in" + StringInvariant.NEW_LINE
@@ -780,7 +780,7 @@ public class StringResources {
     static final String DEFAULT_ASTRONOMICAL_CONSTANT = "Astronomical constant";
     static final String DEFAULT_MATHEMATICAL_CONSTANT = "Mathematical constant";
     // -------------------------------------------------
-    static final String DEFAULT_PROBABILITY_DISTRIBUTION_FUNCTION = "Probability distribution function";
+    static final String DEFAULT_PROBABILITY_DISTRIBUTION_FUNCTION = "Probability density function";
     static final String DEFAULT_CUMULATIVE_DISTRIBUTION_FUNCTION = "Cumulative distribution function";
     static final String DEFAULT_QUANTILE_FUNCTION = "Quantile function (inverse cumulative distribution function)";
     // -------------------------------------------------
@@ -797,14 +797,14 @@ public class StringResources {
     // -------------------------------------------------
     static final String DEFAULT_SPECIAL_FUNCTION = "Special function";
     // -------------------------------------------------
-    static final String DEFAULT_SEMI_MAJOR_AXIS = "Semi major axis";
+    static final String DEFAULT_SEMI_MAJOR_AXIS = "Semi-major axis";
     // -------------------------------------------------
     static final String DEFAULT_BINARY_RELATION_EQ = "Equality";
     static final String DEFAULT_BINARY_RELATION_NEQ = "Inequation";
-    static final String DEFAULT_BINARY_RELATION_LT = "Lower than";
+    static final String DEFAULT_BINARY_RELATION_LT = "Less than";
     static final String DEFAULT_BINARY_RELATION_GT = "Greater than";
-    static final String DEFAULT_BINARY_RELATION_LEQ = "Lower or equal";
-    static final String DEFAULT_BINARY_RELATION_GEQ = "Greater or equal";
+    static final String DEFAULT_BINARY_RELATION_LEQ = "Less than or equal to";
+    static final String DEFAULT_BINARY_RELATION_GEQ = "Greater than or equal to";
     // -------------------------------------------------
     static final String DEFAULT_BITWISE_OPERATOR_COMPL = "Bitwise unary complement (NOT)";
     static final String DEFAULT_BITWISE_OPERATOR_AND = "Bitwise and (AND)";
@@ -839,13 +839,13 @@ public class StringResources {
     static final String DEFAULT_CALCULUS_OPERATOR_BACKW_DIFF = "Backward difference";
     static final String DEFAULT_CALCULUS_OPERATOR_AVG = "Average";
     static final String DEFAULT_CALCULUS_OPERATOR_VAR = "Bias-corrected sample variance";
-    static final String DEFAULT_CALCULUS_OPERATOR_STD = "Bias-corrected sample standard deviation";
+    static final String DEFAULT_CALCULUS_OPERATOR_STD = "Sample standard deviation (square root of bias-corrected sample variance)";
     static final String DEFAULT_CALCULUS_OPERATOR_MIN = "Minimum value";
     static final String DEFAULT_CALCULUS_OPERATOR_MAX = "Maximum value";
     static final String DEFAULT_CALCULUS_OPERATOR_SOLVE = "Equation solving (root finding)";
     // -------------------------------------------------
     static final String DEFAULT_CONSTANT_VALUE_PI = "Pi, Archimedes' or Ludolph's number";
-    static final String DEFAULT_CONSTANT_VALUE_EULER = "Napier's or Euler's number (base of Natural logarithm)";
+    static final String DEFAULT_CONSTANT_VALUE_EULER = "Napier's constant, or Euler's number (base of the natural logarithm)";
     static final String DEFAULT_CONSTANT_VALUE_EULER_MASCHERONI = "Euler-Mascheroni constant";
     static final String DEFAULT_CONSTANT_VALUE_GOLDEN_RATIO = "Golden ratio";
     static final String DEFAULT_CONSTANT_VALUE_PLASTIC = "Plastic constant";
@@ -984,7 +984,7 @@ public class StringResources {
     static final String DEFAULT_FUNCTION_1_ARG_GAUSS_ERFC = "Gauss complementary error";
     static final String DEFAULT_FUNCTION_1_ARG_GAUSS_ERF_INV = "Inverse Gauss error";
     static final String DEFAULT_FUNCTION_1_ARG_GAUSS_ERFC_INV = "Inverse Gauss complementary error";
-    static final String DEFAULT_FUNCTION_1_ARG_ULP = "Unit in The Last Place";
+    static final String DEFAULT_FUNCTION_1_ARG_ULP = "Unit in the last place";
     static final String DEFAULT_FUNCTION_1_ARG_ISNAN = "Returns true if value is a Not-a-Number (NaN), false otherwise";
     static final String DEFAULT_FUNCTION_1_ARG_NDIG10 = "Number of digits in numeral system with base 10";
     static final String DEFAULT_FUNCTION_1_ARG_NFACT = "Prime decomposition - number of distinct prime factors";
@@ -1001,7 +1001,7 @@ public class StringResources {
     static final String DEFAULT_FUNCTION_2_ARG_ATAN2 = "2-argument arctangent";
     static final String DEFAULT_FUNCTION_2_ARG_LOG = "Logarithm";
     static final String DEFAULT_FUNCTION_2_ARG_MOD = "Modulo";
-    static final String DEFAULT_FUNCTION_2_ARG_BINOM_COEFF = "Binomial coefficient, number of k-combinations that can be drawn from n-elements set";
+    static final String DEFAULT_FUNCTION_2_ARG_BINOM_COEFF = "Binomial coefficient, the number of k-combinations drawn from an n-element set";
     static final String DEFAULT_FUNCTION_2_ARG_BERNOULLI_NUMBER = "Bernoulli numbers";
     static final String DEFAULT_FUNCTION_2_ARG_STIRLING1_NUMBER = "Stirling numbers of the first kind";
     static final String DEFAULT_FUNCTION_2_ARG_STIRLING2_NUMBER = "Stirling numbers of the second kind";
@@ -1020,9 +1020,9 @@ public class StringResources {
     static final String DEFAULT_FUNCTION_2_ARG_INC_GAMMA_UPPER = "Upper incomplete Gamma";
     static final String DEFAULT_FUNCTION_2_ARG_REG_GAMMA_LOWER = "Lower regularized P gamma";
     static final String DEFAULT_FUNCTION_2_ARG_REG_GAMMA_UPPER = "Upper regularized Q Gamma";
-    static final String DEFAULT_FUNCTION_2_ARG_PERMUTATIONS = "Number of k-permutations that can be drawn from n-elements set";
+    static final String DEFAULT_FUNCTION_2_ARG_PERMUTATIONS = "Number of k-permutations drawn from an n-element set";
     static final String DEFAULT_FUNCTION_2_ARG_BETA = "The Beta, also called the Euler integral of the first kind";
-    static final String DEFAULT_FUNCTION_2_ARG_LOG_BETA = "The Log Beta, also called the Log Euler integral of the first kind";
+    static final String DEFAULT_FUNCTION_2_ARG_LOG_BETA = "Logarithm of the beta function (Euler integral of the first kind)";
     // -------------------------------------------------
     static final String DEFAULT_FUNCTION_3_ARG_IF = "If";
     static final String DEFAULT_FUNCTION_3_ARG_CHI = "Characteristic function for x in (a,b)";
@@ -1037,14 +1037,14 @@ public class StringResources {
     static final String DEFAULT_FUNCTION_VARIADIC_MIN = "Minimum";
     static final String DEFAULT_FUNCTION_VARIADIC_MAX = "Maximum";
     static final String DEFAULT_FUNCTION_VARIADIC_CONT_FRAC = "Continued fraction";
-    static final String DEFAULT_FUNCTION_VARIADIC_CONT_POL = "Continued polynomial";
+    static final String DEFAULT_FUNCTION_VARIADIC_CONT_POL = "Continuant (numerator polynomial of a continued fraction)";
     static final String DEFAULT_FUNCTION_VARIADIC_GCD = "Greatest common divisor";
     static final String DEFAULT_FUNCTION_VARIADIC_LCM = "Least common multiple";
     static final String DEFAULT_FUNCTION_VARIADIC_SUM = "Summation";
     static final String DEFAULT_FUNCTION_VARIADIC_PROD = "Multiplication";
     static final String DEFAULT_FUNCTION_VARIADIC_AVG = "Mean / average value";
     static final String DEFAULT_FUNCTION_VARIADIC_VAR = "Bias-corrected sample variance";
-    static final String DEFAULT_FUNCTION_VARIADIC_STD = "Bias-corrected sample standard deviation";
+    static final String DEFAULT_FUNCTION_VARIADIC_STD = "Sample standard deviation (square root of bias-corrected sample variance)";
     static final String DEFAULT_FUNCTION_VARIADIC_RND_LIST = "Random number from a given list of numbers";
     static final String DEFAULT_FUNCTION_VARIADIC_COALESCE = "Returns the first non-NaN value";
     static final String DEFAULT_FUNCTION_VARIADIC_OR = "Logical disjunction (OR) - variadic";
@@ -1072,8 +1072,8 @@ public class StringResources {
     static final String DEFAULT_OPERATOR_CUBE_ROOT = "Cube root";
     static final String DEFAULT_OPERATOR_FOURTH_ROOT = "Fourth root";
     // -------------------------------------------------
-    static final String DEFAULT_PARSER_SYMBOL_LEFT_PARENTHESES = "Left parentheses";
-    static final String DEFAULT_PARSER_SYMBOL_RIGHT_PARENTHESES = "Right parentheses";
+    static final String DEFAULT_PARSER_SYMBOL_LEFT_PARENTHESES = "Left parenthesis";
+    static final String DEFAULT_PARSER_SYMBOL_RIGHT_PARENTHESES = "Right parenthesis";
     static final String DEFAULT_PARSER_SYMBOL_COMMA = "Comma (function parameters)";
     static final String DEFAULT_PARSER_SYMBOL_SEMI = "Semicolon (function parameters)";
     static final String DEFAULT_PARSER_SYMBOL_BLANK = "Blank (whitespace) character";
@@ -1115,7 +1115,7 @@ public class StringResources {
     static final String DEFAULT_UNIT_MILLIMETRE = "Millimeter";
     static final String DEFAULT_UNIT_INCH = "Inch";
     static final String DEFAULT_UNIT_YARD = "Yard";
-    static final String DEFAULT_UNIT_FEET = "Feet";
+    static final String DEFAULT_UNIT_FEET = "Foot";
     static final String DEFAULT_UNIT_MILE = "Mile";
     static final String DEFAULT_UNIT_NAUTICAL_MILE = "Nautical mile";
     static final String DEFAULT_UNIT_METRE2 = "Square meter";
@@ -1166,11 +1166,11 @@ public class StringResources {
     static final String DEFAULT_UNIT_ZETTABYTE = "Zettabyte";
     static final String DEFAULT_UNIT_YOTTABYTE = "Yottabyte";
     static final String DEFAULT_UNIT_JOULE = "Joule";
-    static final String DEFAULT_UNIT_ELECTRONO_VOLT = "Electronovolt";
-    static final String DEFAULT_UNIT_KILO_ELECTRONO_VOLT = "Kiloelectronovolt";
-    static final String DEFAULT_UNIT_MEGA_ELECTRONO_VOLT = "Megaelectronovolt";
-    static final String DEFAULT_UNIT_GIGA_ELECTRONO_VOLT = "Gigaelectronovolt";
-    static final String DEFAULT_UNIT_TERA_ELECTRONO_VOLT = "Teraelectronovolt";
+    static final String DEFAULT_UNIT_ELECTRONO_VOLT = "Electronvolt";
+    static final String DEFAULT_UNIT_KILO_ELECTRONO_VOLT = "Kiloelectronvolt";
+    static final String DEFAULT_UNIT_MEGA_ELECTRONO_VOLT = "Megaelectronvolt";
+    static final String DEFAULT_UNIT_GIGA_ELECTRONO_VOLT = "Gigaelectronvolt";
+    static final String DEFAULT_UNIT_TERA_ELECTRONO_VOLT = "Teraelectronvolt";
     static final String DEFAULT_UNIT_METRE_PER_SECOND = "Meter per second";
     static final String DEFAULT_UNIT_KILOMETRE_PER_HOUR = "Kilometer per hour";
     static final String DEFAULT_UNIT_MILE_PER_HOUR = "Mile per hour";

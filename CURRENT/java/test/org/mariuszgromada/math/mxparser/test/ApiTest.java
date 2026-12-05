@@ -17397,10 +17397,12 @@ public final class ApiTest {
         mXparser.changeLanguageTo("ja");
         StringResources japanese = StringModel.getStringResources();
         String help = mXparser.getHelpAsHtmlTable("atan2");
+        String densityHelp = mXparser.getHelpAsMarkdownTable("key=pNor");
         Constant constant = new Constant("c", 2);
         Expression malformed = new Expression("unknownName+1");
         if (japanese.USER_LANGUAGE.equals("日本語") && help.contains("キーワード")
                 && help.contains("二引数の逆正接") && constant.getErrorMessage().contains("定数の定義")
+                && densityHelp.contains("確率密度関数")
                 && japanese.FUNCTION_VARIADIC_CONT_POL.equals("コンティニュアント多項式")
                 && japanese.FUNCTION_VARIADIC_ARGMIN.equals("最初に最小値をとる引数の位置（1 始まり）")
                 && japanese.FUNCTION_VARIADIC_ARGMAX.equals("最初に最大値をとる引数の位置（1 始まり）")
@@ -18127,6 +18129,30 @@ public final class ApiTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testApi0651() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "mXparser - original translations preserve mathematical meaning in composed help";
+        TestCommonTools.consolePrintTestApiStart(651, testDescr);
+        mXparser.changeLanguageTo("fr");
+        String booleanHelp = mXparser.getHelpAsMarkdownTable("key=[false]");
+        mXparser.changeLanguageTo("pl");
+        String prefixHelp = mXparser.getHelpAsMarkdownTable("key=[T]");
+        String zettaHelp = mXparser.getHelpAsMarkdownTable("key=[Z]");
+        CalcStepsRegister steps = new CalcStepsRegister();
+        new Expression("2+3").calculate(steps);
+        String stepReport = steps.toString();
+        mXparser.changeLanguageTo("en");
+        String densityHelp = mXparser.getHelpAsMarkdownTable("key=pNor");
+        boolean testResult = booleanHelp.contains("Booléen Faux représenté par 0")
+                && prefixHelp.contains("Bilion / Tera") && prefixHelp.contains("10¹²")
+                && zettaHelp.contains("Tryliard / Zetta") && zettaHelp.contains("10²¹")
+                && stepReport.startsWith("Rejestr kroków obliczeń: Wyrażenie 2+3")
+                && densityHelp.contains("Probability density function");
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
 
     @Test
     public void testApi0652() {

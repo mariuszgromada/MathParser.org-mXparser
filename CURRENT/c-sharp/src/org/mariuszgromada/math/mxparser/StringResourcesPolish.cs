@@ -279,8 +279,8 @@ namespace org.mariuszgromada.math.mxparser {
             AT_INDEX = "na indeksie";
             WAS_EXPECTING = "Oczekiwano";
             WAS_EXPECTING_ONE_OF = "Oczekiwano jednego z";
-            UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = "Napotkano nieoczekiwany wyjątek. Prawdopodobnie błąd parsera - proszę zgłosić to.";
-            UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = "Napotkano nieoczekiwany błąd parsera tokenów. Prawdopodobnie błąd parsera - proszę zgłosić to.";
+            UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = "Napotkano nieoczekiwany wyjątek. Prawdopodobnie błąd parsera - proszę to zgłosić.";
+            UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = "Napotkano nieoczekiwany błąd parsera tokenów. Prawdopodobnie błąd parsera - proszę to zgłosić.";
             // -------------------------------------------------
             EXPRESSION_STRING_IS_EMPTY = "Łańcuch wyrażenia jest pusty.";
             EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS = "Wyrażenie nie zawiera żadnych tokenów.";
@@ -293,7 +293,7 @@ namespace org.mariuszgromada.math.mxparser {
             INVALID_TOKEN = "Nieprawidłowy token.";
             INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR = "Nieprawidłowy token. Prawdopodobnie brakuje operatora mnożenia - spróbuj trybu domniemanego mnożenia.";
             EXPRESSION_TOKENS = "Tokeny wyrażenia";
-            NULL_TOKENS_LIST = "Pusta lista tokenów";
+            NULL_TOKENS_LIST = "Lista tokenów ma wartość null";
             // -------------------------------------------------
             FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS = "Zdefiniowana przez użytkownika funkcja z rozszerzonym ciałem - założenie braku błędów.";
             ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS = "Zdefiniowany przez użytkownika argument z rozszerzonym ciałem - założenie braku błędów.";
@@ -305,7 +305,7 @@ namespace org.mariuszgromada.math.mxparser {
             STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT = "Rozpoczęcie sprawdzania składni zależnego argumentu zdefiniowanego przez użytkownika.";
             STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT = "Rozpoczęcie sprawdzania składni rekurencyjnego argumentu zdefiniowanego przez użytkownika.";
             STARTING_SYNTAX_CHECK_USER_DEFINED_FUNCTION = "Rozpoczęcie sprawdzania składni zdefiniowanej przez użytkownika funkcji.";
-            STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION = "Rozpoczęcie sprawdzania składni zdefiniowanej przez użytkownika funkcji zmiennych.";
+            STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION = "Rozpoczynanie sprawdzania składni zdefiniowanej przez użytkownika funkcji o zmiennej liczbie argumentów.";
             // -------------------------------------------------
             ARGUMENT_WAS_EXPECTED = "Oczekiwano argumentu zdefiniowanego przez użytkownika.";
             RECURSIVE_ARGUMENT_EXPECTING_1_PARAMETER = "Rekurencyjny argument zdefiniowany przez użytkownika wymaga jednego parametru.";
@@ -314,7 +314,7 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS = "Nieprawidłowa liczba parametrów funkcji.";
             EXPECTED = "Oczekiwano";
-            PROVIDED = "Podano";
+            PROVIDED = "podano";
             USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT = "Nieprawidłowa liczba parametrów w zdefiniowanej przez użytkownika funkcji - oczekiwany jest przynajmniej jeden argument.";
             EXPECTED_EVEN_NUMBER_OF_ARGUMENTS = "Oczekiwano parzystej liczby argumentów.";
             // -------------------------------------------------
@@ -334,14 +334,14 @@ namespace org.mariuszgromada.math.mxparser {
             BINARY_FUNCTION_EXPECTS_2_PARAMETERS = "Funkcja dwuargumentowa oczekuje 2 parametrów.";
             TERNARY_FUNCTION_EXPECTS_3_PARAMETERS = "Funkcja trójargumentowa oczekuje 3 parametrów.";
             // -------------------------------------------------
-            DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = "Operator różniczkowania oczekuje 2, 3, 4 lub 5 parametrów kalkulacyjnych.";
+            DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = "Operator różniczkowania oczekuje 2, 3, 4 lub 5 parametrów operatora rachunku.";
             ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION = "Oczekiwano argumentu w wywołaniu operatora różniczkowania.";
-            DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Znaleziono zduplikowane słowa kluczowe w wywołaniu operatora kalkulacyjnego. Sprawdź parametry kalkulacyjne.";
-            ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Oczekiwano jednego tokenu (argumentu lub nieznanego) w wywołaniu operatora kalkulacyjnego.";
-            NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "Operator różniczkowania N-tego rzędu oczekuje 3 lub 5 parametrów kalkulacyjnych.";
-            INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "Operator całkowania / rozwiązania oczekuje 4 parametrów kalkulacyjnych.";
-            ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = "Operator iterowany oczekuje 4 lub 5 parametrów kalkulacyjnych.";
-            FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS = "Operator różnicy w przód / w tył oczekuje 2 lub 3 parametrów kalkulacyjnych.";
+            DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Znaleziono zduplikowane słowa kluczowe w wywołaniu operatora rachunku. Sprawdź parametry operatora rachunku.";
+            ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Oczekiwano jednego tokenu (argumentu lub nieznanego) w wywołaniu operatora rachunku.";
+            NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "Operator różniczkowania N-tego rzędu oczekuje 3 lub 5 parametrów operatora rachunku.";
+            INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "Operator całkowania / rozwiązywania oczekuje 4 parametrów operatora rachunku.";
+            ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = "Operator iterowany oczekuje 4 lub 5 parametrów operatora rachunku.";
+            FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS = "Operator różnicy w przód / w tył oczekuje 2 lub 3 parametrów operatora rachunku.";
             FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = "Oczekiwano argumentu w wywołaniu operatora różnicy w przód / w tył.";
             AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED = "Oczekiwano przynajmniej jednego argumentu.";
             // -------------------------------------------------
@@ -353,9 +353,9 @@ namespace org.mariuszgromada.math.mxparser {
             DERIVATIVE_ORDER_LIMIT_EXCEEDED = "Rząd pochodnej przekracza dopuszczalne maksimum.";
             RECURSION_CALLS_COUNTER = "Licznik wywołań rekurencyjnych";
             STARTING_CALCULATION_LOOP = "Rozpoczęcie pętli obliczeniowej.";
-            CANCEL_REQUEST_FINISHING = "Zastosowano żądanie anulowania - zakończenie.";
-            INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING = "Błąd wewnętrzny / dziwny poziom tokenu - zakończenie. Prawdopodobnie błąd parsera - proszę zgłosić to.";
-            FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN = "Błąd krytyczny, nie wiadomo, co zrobić z napotkanym tokenem. Prawdopodobnie błąd parsera - proszę zgłosić to.";
+            CANCEL_REQUEST_FINISHING = "Otrzymano żądanie anulowania - kończenie.";
+            INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING = "Błąd wewnętrzny / dziwny poziom tokenu - zakończenie. Prawdopodobnie błąd parsera - proszę to zgłosić.";
+            FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN = "Błąd krytyczny, nie wiadomo, co zrobić z napotkanym tokenem. Prawdopodobnie błąd parsera - proszę to zgłosić.";
             MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED = "Przekroczono maksymalną długość komunikatu o błędzie.";
             // -------------------------------------------------
             STARTING = "Rozpoczęcie...";
@@ -374,7 +374,7 @@ namespace org.mariuszgromada.math.mxparser {
             DESCRIPTION = "Opis";
             // -------------------------------------------------
             CALC_STEPS_REGISTER_IS_EMPTY = "Rejestr kroków obliczeń jest pusty.";
-            CALC_STEPS_REGISTER_FOR = "Rejestr kroków obliczeń dla";
+            CALC_STEPS_REGISTER_FOR = "Rejestr kroków obliczeń:";
             ARGUMENT = "Argument";
             FUNCTION = "Funkcja";
             EXPRESSION = "Wyrażenie";
@@ -395,7 +395,7 @@ namespace org.mariuszgromada.math.mxparser {
             FILE_PATH_IS_NOT_A_FILE = "Ścieżka pliku nie jest plikiem:";
             FILE_PATH_NOT_EXISTS = "Ścieżka pliku nie istnieje:";
             NULL_DATA_PROVIDED = "Przekazano null jako dane.";
-            BINARY_SERIALIZATION_ENABLED = "Włączona jest serializacja binarna. Używaj jej świadomie i ograniczając się do niezbędnego.";
+            BINARY_SERIALIZATION_ENABLED = "Serializacja binarna jest włączona. Używaj jej świadomie i ograniczaj się do niezbędnego minimum.";
             BINARY_SERIALIZATION_DISABLED = "Serializacja binarna jest wyłączona. Możesz ją włączyć, jeśli jesteś świadomy ryzyka związanego z bezpieczeństwem.";
             // -------------------------------------------------
             USER_DEFINED_EXPRESSION = "Wyrażenie zdefiniowane przez użytkownika";
@@ -413,9 +413,9 @@ namespace org.mariuszgromada.math.mxparser {
                     + "do twojej aplikacji. W zależności od ustawień używanych podczas deserializacji," + StringInvariant.NEW_LINE
                     + "niezaufane dane mogą być w stanie wykonać dowolny kod lub spowodować atak typu denial" + StringInvariant.NEW_LINE
                     + "of service. Niezaufane dane mogą pochodzić z sieci od niezaufanego źródła" + StringInvariant.NEW_LINE
-                    + "(np. dowolny klient sieciowy), lub mogą być manipulowane/podrabiane przez pośrednika" + StringInvariant.NEW_LINE
-                    + "podczas transmisji przez nieuwierzytelnione połączenie, lub z lokalnego magazynu," + StringInvariant.NEW_LINE
-                    + "gdzie mogły zostać skompromitowane/podrobione, lub z wielu innych źródeł." + StringInvariant.NEW_LINE
+                    + "(np. dowolny klient sieciowy) lub mogą być modyfikowane lub podrabiane przez pośrednika" + StringInvariant.NEW_LINE
+                    + "podczas transmisji przez nieuwierzytelnione połączenie lub z lokalnego magazynu," + StringInvariant.NEW_LINE
+                    + "gdzie mogły zostać zmodyfikowane lub podrobione, lub z wielu innych źródeł." + StringInvariant.NEW_LINE
                     + "MathParser.org-mXparser nie dostarcza żadnych środków do uwierzytelniania danych" + StringInvariant.NEW_LINE
                     + "ani zabezpieczenia ich przed manipulacją. Użyj odpowiedniej metody uwierzytelniania" + StringInvariant.NEW_LINE
                     + "danych przed deserializacją. Bądź bardzo świadomy tych scenariuszy ataku; wiele" + StringInvariant.NEW_LINE
@@ -456,9 +456,9 @@ namespace org.mariuszgromada.math.mxparser {
             ASTRONOMICAL_CONSTANT = "Stała astronomiczna";
             MATHEMATICAL_CONSTANT = "Stała matematyczna";
             // -------------------------------------------------
-            PROBABILITY_DISTRIBUTION_FUNCTION = "Funkcja rozkładu prawdopodobieństwa";
-            CUMULATIVE_DISTRIBUTION_FUNCTION = "Funkcja dystrybuanty";
-            QUANTILE_FUNCTION = "Funkcja kwantylowa (odwrotna funkcja dystrybuanty)";
+            PROBABILITY_DISTRIBUTION_FUNCTION = "Funkcja gęstości prawdopodobieństwa";
+            CUMULATIVE_DISTRIBUTION_FUNCTION = "Dystrybuanta";
+            QUANTILE_FUNCTION = "Funkcja kwantylowa (dystrybuanta odwrotna)";
             // -------------------------------------------------
             STUDENTS_T_DISTRIBUTION = "Rozkład t-Studenta";
             CHI_SQUARED_DISTRIBUTION = "Rozkład chi-kwadrat";
@@ -500,28 +500,28 @@ namespace org.mariuszgromada.math.mxparser {
             BOOLEAN_OPERATOR_XOR = "Alternatywa wykluczająca";
             BOOLEAN_OPERATOR_IMP = "Implikacja";
             BOOLEAN_OPERATOR_CIMP = "Implikacja odwrotna";
-            BOOLEAN_OPERATOR_NIMP = "Nie-implikacja";
-            BOOLEAN_OPERATOR_CNIMP = "Nie-implikacja odwrotna";
+            BOOLEAN_OPERATOR_NIMP = "Negacja implikacji";
+            BOOLEAN_OPERATOR_CNIMP = "Negacja implikacji odwrotnej";
             BOOLEAN_OPERATOR_EQV = "Równoważność logiczna";
             // -------------------------------------------------
             CALCULUS_OPERATOR_SUM = "Sumowanie SIGMA";
-            CALCULUS_OPERATOR_PROD = "Produkt PI";
+            CALCULUS_OPERATOR_PROD = "Iloczyn PI";
             CALCULUS_OPERATOR_INT = "Całka oznaczona";
             CALCULUS_OPERATOR_DER = "Pochodna";
             CALCULUS_OPERATOR_DER_LEFT = "Pochodna lewostronna";
             CALCULUS_OPERATOR_DER_RIGHT = "Pochodna prawostronna";
             CALCULUS_OPERATOR_DERN = "n-ta pochodna";
-            CALCULUS_OPERATOR_FORW_DIFF = "Różnica do przodu";
-            CALCULUS_OPERATOR_BACKW_DIFF = "Różnica do tyłu";
+            CALCULUS_OPERATOR_FORW_DIFF = "Różnica w przód";
+            CALCULUS_OPERATOR_BACKW_DIFF = "Różnica w tył";
             CALCULUS_OPERATOR_AVG = "Średnia";
-            CALCULUS_OPERATOR_VAR = "Skorygowana wariancja próbkowa";
-            CALCULUS_OPERATOR_STD = "Skorygowane odchylenie standardowe próbkowe";
+            CALCULUS_OPERATOR_VAR = "Skorygowana wariancja z próby";
+            CALCULUS_OPERATOR_STD = "Pierwiastek ze skorygowanej wariancji z próby";
             CALCULUS_OPERATOR_MIN = "Minimalna wartość";
             CALCULUS_OPERATOR_MAX = "Maksymalna wartość";
             CALCULUS_OPERATOR_SOLVE = "Rozwiązywanie równań (znajdowanie pierwiastków)";
             // -------------------------------------------------
             CONSTANT_VALUE_PI = "Pi, liczba Archimedesa lub Ludolfa";
-            CONSTANT_VALUE_EULER = "Liczba Napierska lub Eulera (podstawa logarytmu naturalnego)";
+            CONSTANT_VALUE_EULER = "Liczba Nepera lub Eulera (podstawa logarytmu naturalnego)";
             CONSTANT_VALUE_EULER_MASCHERONI = "Stała Eulera-Mascheroniego";
             CONSTANT_VALUE_GOLDEN_RATIO = "Złoty podział";
             CONSTANT_VALUE_PLASTIC = "Stała plastyczna";
@@ -600,9 +600,9 @@ namespace org.mariuszgromada.math.mxparser {
             CONSTANT_VALUE_SATURN_RADIUS_MEAN = "Średni promień Saturna";
             CONSTANT_VALUE_SATURN_MASS = "Masa Saturna";
             CONSTANT_VALUE_SATURN_SEMI_MAJOR_AXIS = "Odległość Saturna od Słońca";
-            CONSTANT_VALUE_URANUS_RADIUS_MEAN = "Średni promień Uranu";
-            CONSTANT_VALUE_URANUS_MASS = "Masa Uranu";
-            CONSTANT_VALUE_URANUS_SEMI_MAJOR_AXIS = "Odległość Uranu od Słońca";
+            CONSTANT_VALUE_URANUS_RADIUS_MEAN = "Średni promień Urana";
+            CONSTANT_VALUE_URANUS_MASS = "Masa Urana";
+            CONSTANT_VALUE_URANUS_SEMI_MAJOR_AXIS = "Odległość Urana od Słońca";
             CONSTANT_VALUE_NEPTUNE_RADIUS_MEAN = "Średni promień Neptuna";
             CONSTANT_VALUE_NEPTUNE_MASS = "Masa Neptuna";
             CONSTANT_VALUE_NEPTUNE_SEMI_MAJOR_AXIS = "Odległość Neptuna od Słońca";
@@ -656,12 +656,12 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_EXP_INT = "Całka wykładnicza";
             FUNCTION_1_ARG_LOG_INT = "Całka logarytmiczna";
             FUNCTION_1_ARG_OFF_LOG_INT = "Całka logarytmiczna z przesunięciem";
-            FUNCTION_1_ARG_GAUSS_ERF = "Błąd Gaussa";
-            FUNCTION_1_ARG_GAUSS_ERFC = "Uzupełniający błąd Gaussa";
-            FUNCTION_1_ARG_GAUSS_ERF_INV = "Odwrotny błąd Gaussa";
-            FUNCTION_1_ARG_GAUSS_ERFC_INV = "Odwrotny uzupełniający błąd Gaussa";
+            FUNCTION_1_ARG_GAUSS_ERF = "Funkcja błędu Gaussa";
+            FUNCTION_1_ARG_GAUSS_ERFC = "Uzupełniająca funkcja błędu Gaussa";
+            FUNCTION_1_ARG_GAUSS_ERF_INV = "Odwrotna funkcja błędu Gaussa";
+            FUNCTION_1_ARG_GAUSS_ERFC_INV = "Funkcja odwrotna do uzupełniającej funkcji błędu Gaussa";
             FUNCTION_1_ARG_ULP = "Jednostka na ostatnim miejscu";
-            FUNCTION_1_ARG_ISNAN = "Zwraca prawda jeśli wartość jest Nie-jest-Liczba (NaN), fałsz w przeciwnym przypadku";
+            FUNCTION_1_ARG_ISNAN = "Zwraca prawdę, jeśli argument ma wartość NaN, a w przeciwnym przypadku fałsz";
             FUNCTION_1_ARG_NDIG10 = "Liczba cyfr w systemie liczbowym o podstawie 10";
             FUNCTION_1_ARG_NFACT = "Rozkład na czynniki pierwsze - liczba różnych czynników pierwszych";
             FUNCTION_1_ARG_ARCSEC = "Odwrotny trygonometryczny secans";
@@ -690,7 +690,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_NDIG = "Liczba cyfr reprezentujących liczbę w systemie liczbowym o danej podstawie";
             FUNCTION_2_ARG_DIGIT10 = "Cyfra na pozycji 1 ... n (lewo -> prawo) lub 0 ... -(n-1) (prawo -> lewo) - system liczbowy o podstawie 10";
             FUNCTION_2_ARG_FACTVAL = "Rozkład na czynniki pierwsze - wartość czynnika na pozycji od 1 ... nfact(n) - rosnąco według wartości czynnika";
-            FUNCTION_2_ARG_FACTEXP = "Rozkład na czynniki pierwsze - wykładnik czynnika / wielokrotność na pozycji między 1 ... nfact(n) - rosnąco według wartości czynnika";
+            FUNCTION_2_ARG_FACTEXP = "Rozkład na czynniki pierwsze - wykładnik (krotność) czynnika na pozycji od 1 do nfact(n) - rosnąco według wartości czynnika";
             FUNCTION_2_ARG_ROOT = "Pierwiastek n-tego stopnia liczby";
             FUNCTION_2_ARG_INC_GAMMA_LOWER = "Dolna niekompletna gamma";
             FUNCTION_2_ARG_INC_GAMMA_UPPER = "Górna niekompletna Gamma";
@@ -698,7 +698,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_REG_GAMMA_UPPER = "Górna znormalizowana Q Gamma";
             FUNCTION_2_ARG_PERMUTATIONS = "Liczba k-permutacji, które można wybrać z n-elementowego zbioru";
             FUNCTION_2_ARG_BETA = "Beta, nazywana też całką Eulera pierwszego rodzaju";
-            FUNCTION_2_ARG_LOG_BETA = "Log Beta, nazywana też logarytmem całkowym Eulera pierwszego rodzaju";
+            FUNCTION_2_ARG_LOG_BETA = "Logarytm funkcji beta (całki Eulera pierwszego rodzaju)";
             // -------------------------------------------------
             FUNCTION_3_ARG_IF = "Jeżeli";
             FUNCTION_3_ARG_CHI = "Funkcja charakterystyczna dla x w (a,b)";
@@ -746,7 +746,7 @@ namespace org.mariuszgromada.math.mxparser {
             OPERATOR_TETRATION = "Tetracja (hiper-4, wieża potęg, wieża wykładnicza)";
             OPERATOR_SQUARE_ROOT = "Pierwiastek kwadratowy";
             OPERATOR_CUBE_ROOT = "Pierwiastek sześcienny";
-            OPERATOR_FOURTH_ROOT = "Pierwiastek czwarty";
+            OPERATOR_FOURTH_ROOT = "Pierwiastek czwartego stopnia";
             // -------------------------------------------------
             PARSER_SYMBOL_LEFT_PARENTHESES = "Lewy nawias";
             PARSER_SYMBOL_RIGHT_PARENTHESES = "Prawy nawias";
@@ -755,35 +755,35 @@ namespace org.mariuszgromada.math.mxparser {
             PARSER_SYMBOL_BLANK = "Znak pusty (biały znak)";
             PARSER_SYMBOL_NUMBER_INTEGER = "Liczba całkowita";
             PARSER_SYMBOL_NUMBER_DECIMAL = "Liczba dziesiętna";
-            PARSER_SYMBOL_NUMBER_LEADING_ZERO = "Zerowy znak początkowy";
+            PARSER_SYMBOL_NUMBER_LEADING_ZERO = "Zero wiodące";
             PARSER_SYMBOL_NUMBER_SCI_NOTATION = "Notacja naukowa";
-            PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO = "Brak zerowego znaku początkowego";
+            PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO = "Brak zera wiodącego";
             PARSER_SYMBOL_NUMBER_FRACTIONS = "Ułamki";
             PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS = "Inne systemy liczbowe";
             PARSER_SYMBOL_UNICODE_MATH = " - Symbol matematyczny Unicode";
             // -------------------------------------------------
             DIMENSIONLESS_UNIT_PERC = "Procenty";
             DIMENSIONLESS_UNIT_PERM = "Promil";
-            DIMENSIONLESS_UNIT_YOTTA = "Septilion / Jotta";
-            DIMENSIONLESS_UNIT_ZETTA = "Sekstylion / Zetta";
-            DIMENSIONLESS_UNIT_EXA = "Kwintylion / Eksa";
-            DIMENSIONLESS_UNIT_PETA = "Kwadrylion / Peta";
-            DIMENSIONLESS_UNIT_TERA = "Trylion / Tera";
+            DIMENSIONLESS_UNIT_YOTTA = "Kwadrylion / Jotta";
+            DIMENSIONLESS_UNIT_ZETTA = "Tryliard / Zetta";
+            DIMENSIONLESS_UNIT_EXA = "Trylion / Eksa";
+            DIMENSIONLESS_UNIT_PETA = "Biliard / Peta";
+            DIMENSIONLESS_UNIT_TERA = "Bilion / Tera";
             DIMENSIONLESS_UNIT_GIGA = "Miliard / Giga";
             DIMENSIONLESS_UNIT_MEGA = "Milion / Mega";
             DIMENSIONLESS_UNIT_KILO = "Tysiąc / Kilo";
             DIMENSIONLESS_UNIT_HECTO = "Sto / Hekto";
-            DIMENSIONLESS_UNIT_DECA = "Dziesięć / Deca";
-            DIMENSIONLESS_UNIT_DECI = "Dziesiąta / Deci";
-            DIMENSIONLESS_UNIT_CENTI = "Setna / Centi";
-            DIMENSIONLESS_UNIT_MILLI = "Tysięczna / Milli";
+            DIMENSIONLESS_UNIT_DECA = "Dziesięć / Deka";
+            DIMENSIONLESS_UNIT_DECI = "Dziesiąta / Decy";
+            DIMENSIONLESS_UNIT_CENTI = "Setna / Centy";
+            DIMENSIONLESS_UNIT_MILLI = "Tysięczna / Mili";
             DIMENSIONLESS_UNIT_MICRO = "Milionowa / Mikro";
             DIMENSIONLESS_UNIT_NANO = "Miliardowa / Nano";
-            DIMENSIONLESS_UNIT_PICO = "Trylionowa / Piko";
-            DIMENSIONLESS_UNIT_FEMTO = "Kwadrylionowa / Femto";
-            DIMENSIONLESS_UNIT_ATTO = "Kwintylionowa / Atto";
-            DIMENSIONLESS_UNIT_ZEPTO = "Sekstylionowa / Zepto";
-            DIMENSIONLESS_UNIT_YOCTO = "Septylionowa / Yokto";
+            DIMENSIONLESS_UNIT_PICO = "Bilionowa / Piko";
+            DIMENSIONLESS_UNIT_FEMTO = "Biliardowa / Femto";
+            DIMENSIONLESS_UNIT_ATTO = "Trylionowa / Atto";
+            DIMENSIONLESS_UNIT_ZEPTO = "Tryliardowa / Zepto";
+            DIMENSIONLESS_UNIT_YOCTO = "Kwadrylionowa / Jokto";
             // -------------------------------------------------
             UNIT_METRE = "Metr";
             UNIT_KILOMETRE = "Kilometr";

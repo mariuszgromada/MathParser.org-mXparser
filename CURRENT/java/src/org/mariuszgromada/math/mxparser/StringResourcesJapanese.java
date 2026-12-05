@@ -456,7 +456,7 @@ class StringResourcesJapanese extends StringResources {
         ASTRONOMICAL_CONSTANT = "天文定数";
         MATHEMATICAL_CONSTANT = "数学定数";
         // -------------------------------------------------
-        PROBABILITY_DISTRIBUTION_FUNCTION = "確率分布の関数";
+        PROBABILITY_DISTRIBUTION_FUNCTION = "確率密度関数";
         CUMULATIVE_DISTRIBUTION_FUNCTION = "累積分布関数";
         QUANTILE_FUNCTION = "分位点関数（累積分布関数の逆関数）";
         // -------------------------------------------------

@@ -285,7 +285,7 @@ class StringResourcesPortuguese extends StringResources {
         WAS_EXPECTING = "Esperava-se";
         WAS_EXPECTING_ONE_OF = "Esperava-se um de";
         UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = "Foi encontrada uma exceção inesperada. Provavelmente um erro de parser - por favor, informe.";
-        UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = "Foi encontrada um erro inesperado no gerenciador de tokens. Provavelmente um erro de parser - por favor, informe.";
+        UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = "Foi encontrado um erro inesperado no gerenciador de tokens. Provavelmente é um erro do analisador sintático. Por favor, informe o ocorrido.";
         // -------------------------------------------------
         EXPRESSION_STRING_IS_EMPTY = "A string de expressão está vazia.";
         EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS = "A expressão não contém nenhum token.";
@@ -319,7 +319,7 @@ class StringResourcesPortuguese extends StringResources {
         // -------------------------------------------------
         INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS = "Número incorreto de parâmetros de função.";
         EXPECTED = "Esperado";
-        PROVIDED = "Fornecido";
+        PROVIDED = "fornecido";
         USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT = "Número incorreto de parâmetros na função definida pelo usuário - é esperado pelo menos um argumento.";
         EXPECTED_EVEN_NUMBER_OF_ARGUMENTS = "Era esperado um número par de argumentos.";
         // -------------------------------------------------
@@ -344,7 +344,7 @@ class StringResourcesPortuguese extends StringResources {
         DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Foram encontradas palavras-chave duplicadas na invocação do operador de cálculo. Verifique os parâmetros de cálculo.";
         ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Esperava-se um token (argumento ou desconhecido) na invocação do operador de cálculo.";
         NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "O operador de derivada de ordem N espera 3 ou 5 parâmetros de cálculo.";
-        INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "O operador de integral/solução espera 4 parâmetros de cálculo.";
+        INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "O operador de integração ou resolução espera 4 parâmetros de cálculo.";
         ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = "O operador iterado espera 4 ou 5 parâmetros de cálculo.";
         FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS = "O operador de diferença para frente/para trás espera 2 ou 3 parâmetros de cálculo.";
         FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = "Esperava-se um argumento na invocação do operador de diferença para frente/para trás.";
@@ -379,7 +379,7 @@ class StringResourcesPortuguese extends StringResources {
         DESCRIPTION = "Descrição";
         // -------------------------------------------------
         CALC_STEPS_REGISTER_IS_EMPTY = "O registro de etapas de cálculo está vazio.";
-        CALC_STEPS_REGISTER_FOR = "Registro de etapas de cálculo para";
+        CALC_STEPS_REGISTER_FOR = "Registro de etapas de cálculo:";
         ARGUMENT = "Argumento";
         FUNCTION = "Função";
         EXPRESSION = "Expressão";
@@ -393,7 +393,7 @@ class StringResourcesPortuguese extends StringResources {
         STEP = "passo";
         // -------------------------------------------------
         SERIALIZATION_PERFORMED = "Serialização foi realizada:";
-        DESERIALIZATION_PERFORMED = "Deserialização foi realizada:";
+        DESERIALIZATION_PERFORMED = "Desserialização foi realizada:";
         NULL_OBJECT_PROVIDED = "Objeto nulo fornecido.";
         NULL_FILE_PATH_PROVIDED = "Caminho do arquivo nulo fornecido.";
         FILE_PATH_ZERO_LENGTH_PROVIDED = "O caminho do arquivo não contém caracteres.";
@@ -414,17 +414,17 @@ class StringResourcesPortuguese extends StringResources {
         CAPTION = "Legenda";
         // -------------------------------------------------
         WARNING_BINARY_SERIALIZATION_SECURITY_RISKS = "AVISO DE SEGURANÇA:" + StringInvariant.NEW_LINE
-                + "Deserializar dados de uma fonte não confiável pode introduzir vulnerabilidades de segurança" + StringInvariant.NEW_LINE
-                + "em sua aplicação. Dependendo das configurações usadas durante a deserialização," + StringInvariant.NEW_LINE
+                + "Desserializar dados de uma fonte não confiável pode introduzir vulnerabilidades de segurança" + StringInvariant.NEW_LINE
+                + "em sua aplicação. Dependendo das configurações usadas durante a desserialização," + StringInvariant.NEW_LINE
                 + "dados não confiáveis podem ser capazes de executar código arbitrário ou causar um ataque de negação de serviço." + StringInvariant.NEW_LINE
                 + "Dados não confiáveis podem vir da rede de uma fonte não confiável" + StringInvariant.NEW_LINE
                 + "(por exemplo, qualquer cliente de rede), ou podem ser manipulados/alterados por um intermediário enquanto" + StringInvariant.NEW_LINE
                 + "estão em trânsito por uma conexão não autenticada, ou do armazenamento local onde podem" + StringInvariant.NEW_LINE
                 + "ter sido comprometidos/alterados, ou de muitas outras fontes. MathParser.org-mXparser" + StringInvariant.NEW_LINE
                 + "não fornece nenhum meio para autenticar dados ou protegê-los de adulteração. Use um" + StringInvariant.NEW_LINE
-                + "método de autenticação de dados apropriado antes de deserializar. Esteja muito atento a esses" + StringInvariant.NEW_LINE
+                + "método de autenticação de dados apropriado antes de desserializar. Esteja muito atento a esses" + StringInvariant.NEW_LINE
                 + "cenários de ataque; muitos projetos e empresas e usuários de bibliotecas de serialização em" + StringInvariant.NEW_LINE
-                + "geral foram mordidos pela deserialização não confiável de dados do usuário no passado." + StringInvariant.NEW_LINE
+                + "geral já sofreram incidentes ao desserializar dados de usuário não confiáveis." + StringInvariant.NEW_LINE
         ;
         // -------------------------------------------------
         BINARY_RELATION = "Relação binária";
@@ -460,7 +460,7 @@ class StringResourcesPortuguese extends StringResources {
         ASTRONOMICAL_CONSTANT = "Constante astronômica";
         MATHEMATICAL_CONSTANT = "Constante matemática";
         // -------------------------------------------------
-        PROBABILITY_DISTRIBUTION_FUNCTION = "Função de distribuição de probabilidade";
+        PROBABILITY_DISTRIBUTION_FUNCTION = "Função de densidade de probabilidade";
         CUMULATIVE_DISTRIBUTION_FUNCTION = "Função de distribuição cumulativa";
         QUANTILE_FUNCTION = "Função quantil (função de distribuição cumulativa inversa)";
         // -------------------------------------------------
@@ -477,7 +477,7 @@ class StringResourcesPortuguese extends StringResources {
         // -------------------------------------------------
         SPECIAL_FUNCTION = "Função especial";
         // -------------------------------------------------
-        SEMI_MAJOR_AXIS = "Eixo semi-maior";
+        SEMI_MAJOR_AXIS = "Semieixo maior";
         // -------------------------------------------------
         BINARY_RELATION_EQ = "Igualdade";
         BINARY_RELATION_NEQ = "Inequação";
@@ -490,8 +490,8 @@ class StringResourcesPortuguese extends StringResources {
         BITWISE_OPERATOR_AND = "E bitwise (AND)";
         BITWISE_OPERATOR_XOR = "Ou exclusivo bitwise (XOR)";
         BITWISE_OPERATOR_OR = "Ou inclusivo bitwise (OR)";
-        BITWISE_OPERATOR_LEFT_SHIFT = "Deslocamento à esquerda assinado bitwise";
-        BITWISE_OPERATOR_RIGHT_SHIFT = "Deslocamento à direita assinado bitwise";
+        BITWISE_OPERATOR_LEFT_SHIFT = "Deslocamento bit a bit à esquerda com sinal";
+        BITWISE_OPERATOR_RIGHT_SHIFT = "Deslocamento bit a bit à direita com sinal";
         BITWISE_OPERATOR_NAND = "Bitwise não e (NAND)";
         BITWISE_OPERATOR_NOR = "Bitwise não ou (NOR)";
         BITWISE_OPERATOR_XNOR = "Bitwise NOR exclusivo (XNOR)";
@@ -519,7 +519,7 @@ class StringResourcesPortuguese extends StringResources {
         CALCULUS_OPERATOR_BACKW_DIFF = "Diferença para trás";
         CALCULUS_OPERATOR_AVG = "Média";
         CALCULUS_OPERATOR_VAR = "Variância amostral corrigida";
-        CALCULUS_OPERATOR_STD = "Desvio padrão amostral corrigido";
+        CALCULUS_OPERATOR_STD = "Desvio padrão amostral (raiz quadrada da variância amostral corrigida)";
         CALCULUS_OPERATOR_MIN = "Valor mínimo";
         CALCULUS_OPERATOR_MAX = "Valor máximo";
         CALCULUS_OPERATOR_SOLVE = "Resolução de equação (encontrar raízes)";
@@ -620,7 +620,7 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_1_ARG_TAN = "Tangente trigonométrica";
         FUNCTION_1_ARG_CTAN = "Cotangente trigonométrica";
         FUNCTION_1_ARG_SEC = "Secante trigonométrica";
-        FUNCTION_1_ARG_COSEC = "Cosecante trigonométrica";
+        FUNCTION_1_ARG_COSEC = "Cossecante trigonométrica";
         FUNCTION_1_ARG_ASIN = "Seno inverso trigonométrico";
         FUNCTION_1_ARG_ACOS = "Cosseno inverso trigonométrico";
         FUNCTION_1_ARG_ATAN = "Tangente inversa trigonométrica";
@@ -636,11 +636,11 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_1_ARG_TANH = "Tangente hiperbólica";
         FUNCTION_1_ARG_COTH = "Cotangente hiperbólica";
         FUNCTION_1_ARG_SECH = "Secante hiperbólica";
-        FUNCTION_1_ARG_CSCH = "Cosecante hiperbólica";
+        FUNCTION_1_ARG_CSCH = "Cossecante hiperbólica";
         FUNCTION_1_ARG_DEG = "Radianos para graus";
         FUNCTION_1_ARG_ABS = "Valor absoluto";
         FUNCTION_1_ARG_SGN = "Signum";
-        FUNCTION_1_ARG_FLOOR = "Chão";
+        FUNCTION_1_ARG_FLOOR = "Função piso";
         FUNCTION_1_ARG_CEIL = "Teto";
         FUNCTION_1_ARG_NOT = "Negação";
         FUNCTION_1_ARG_ARSINH = "Seno hiperbólico inverso";
@@ -648,7 +648,7 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_1_ARG_ARTANH = "Tangente hiperbólica inversa";
         FUNCTION_1_ARG_ARCOTH = "Cotangente hiperbólica inversa";
         FUNCTION_1_ARG_ARSECH = "Secante hiperbólica inversa";
-        FUNCTION_1_ARG_ARCSCH = "Cosecante hiperbólica inversa";
+        FUNCTION_1_ARG_ARCSCH = "Cossecante hiperbólica inversa";
         FUNCTION_1_ARG_SA = "Sinc (normalizado)";
         FUNCTION_1_ARG_SINC = "Sinc (não normalizado)";
         FUNCTION_1_ARG_BELL_NUMBER = "Número de Bell";
@@ -669,7 +669,7 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_1_ARG_NDIG10 = "Número de dígitos no sistema numeral de base 10";
         FUNCTION_1_ARG_NFACT = "Decomposição prima - número de fatores primos distintos";
         FUNCTION_1_ARG_ARCSEC = "Secante inversa trigonométrica";
-        FUNCTION_1_ARG_ARCCSC = "Cosecante inversa trigonométrica";
+        FUNCTION_1_ARG_ARCCSC = "Cossecante trigonométrica inversa";
         FUNCTION_1_ARG_GAMMA = "Gama";
         FUNCTION_1_ARG_LAMBERT_W0 = "Lambert-W, ramo principal 0, também chamado de logaritmo do produto ou ômega";
         FUNCTION_1_ARG_LAMBERT_W1 = "Lambert-W, ramo -1, também chamado de logaritmo do produto ou ômega";
@@ -702,7 +702,7 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_2_ARG_REG_GAMMA_UPPER = "Gama regularizado Q superior";
         FUNCTION_2_ARG_PERMUTATIONS = "Número de permutações de k que podem ser tiradas de um conjunto de n elementos";
         FUNCTION_2_ARG_BETA = "O Beta, também chamado de integral de Euler do primeiro tipo";
-        FUNCTION_2_ARG_LOG_BETA = "O Log Beta, também chamado de integral logarítmica de Euler do primeiro tipo";
+        FUNCTION_2_ARG_LOG_BETA = "Logaritmo da função beta (integral de Euler do primeiro tipo)";
         // -------------------------------------------------
         FUNCTION_3_ARG_IF = "Se";
         FUNCTION_3_ARG_CHI = "Função característica para x em (a,b)";
@@ -710,8 +710,8 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_3_ARG_CHI_L = "Função característica para x em [a,b)";
         FUNCTION_3_ARG_CHI_R = "Função característica para x em (a,b]";
         FUNCTION_3_ARG_DIGIT = "Dígito na posição 1 ... n (esquerda -> direita) ou 0 ... -(n-1) (direita -> esquerda) - sistema numérico com base fornecida";
-        FUNCTION_3_ARG_INC_BETA = "O Beta incompleto, também chamado de integral de Euler incompleto do primeiro tipo";
-        FUNCTION_3_ARG_REG_BETA = "O Beta incompleto regularizado (ou beta regularizado), também chamado de integral de Euler incompleto regularizado do primeiro tipo";
+        FUNCTION_3_ARG_INC_BETA = "Função beta incompleta, também chamada de integral de Euler incompleta do primeiro tipo";
+        FUNCTION_3_ARG_REG_BETA = "Função beta incompleta regularizada, também chamada de integral de Euler incompleta regularizada do primeiro tipo";
         // -------------------------------------------------
         FUNCTION_VARIADIC_IFF = "Função Se";
         FUNCTION_VARIADIC_MIN = "Mínimo";
@@ -724,7 +724,7 @@ class StringResourcesPortuguese extends StringResources {
         FUNCTION_VARIADIC_PROD = "Multiplicação";
         FUNCTION_VARIADIC_AVG = "Média";
         FUNCTION_VARIADIC_VAR = "Variância amostral corrigida";
-        FUNCTION_VARIADIC_STD = "Desvio padrão amostral corrigido";
+        FUNCTION_VARIADIC_STD = "Desvio padrão amostral (raiz quadrada da variância amostral corrigida)";
         FUNCTION_VARIADIC_RND_LIST = "Número aleatório de uma lista de números fornecida";
         FUNCTION_VARIADIC_COALESCE = "Retorna o primeiro valor não-NaN";
         FUNCTION_VARIADIC_OR = "Disjunção lógica (OR) com número variável de argumentos";
@@ -752,8 +752,8 @@ class StringResourcesPortuguese extends StringResources {
         OPERATOR_CUBE_ROOT = "Raiz cúbica";
         OPERATOR_FOURTH_ROOT = "Raiz quarta";
         // -------------------------------------------------
-        PARSER_SYMBOL_LEFT_PARENTHESES = "Parênteses esquerdo";
-        PARSER_SYMBOL_RIGHT_PARENTHESES = "Parênteses direito";
+        PARSER_SYMBOL_LEFT_PARENTHESES = "Parêntese esquerdo";
+        PARSER_SYMBOL_RIGHT_PARENTHESES = "Parêntese direito";
         PARSER_SYMBOL_COMMA = "Vírgula (parâmetros de função)";
         PARSER_SYMBOL_SEMI = "Ponto e vírgula (parâmetros de função)";
         PARSER_SYMBOL_BLANK = "Caractere em branco (espaço em branco)";
@@ -767,13 +767,13 @@ class StringResourcesPortuguese extends StringResources {
         PARSER_SYMBOL_UNICODE_MATH = " - Símbolo matemático Unicode";
         // -------------------------------------------------
         DIMENSIONLESS_UNIT_PERC = "Percentagem";
-        DIMENSIONLESS_UNIT_PERM = "Por milha";
-        DIMENSIONLESS_UNIT_YOTTA = "Septilião / Yotta";
-        DIMENSIONLESS_UNIT_ZETTA = "Sextilião / Zetta";
-        DIMENSIONLESS_UNIT_EXA = "Quintilião / Exa";
-        DIMENSIONLESS_UNIT_PETA = "Quadrilião / Peta";
-        DIMENSIONLESS_UNIT_TERA = "Trilião / Tera";
-        DIMENSIONLESS_UNIT_GIGA = "Bilião / Giga";
+        DIMENSIONLESS_UNIT_PERM = "Por mil";
+        DIMENSIONLESS_UNIT_YOTTA = "10^24 / Yotta";
+        DIMENSIONLESS_UNIT_ZETTA = "10^21 / Zetta";
+        DIMENSIONLESS_UNIT_EXA = "10^18 / Exa";
+        DIMENSIONLESS_UNIT_PETA = "10^15 / Peta";
+        DIMENSIONLESS_UNIT_TERA = "10^12 / Tera";
+        DIMENSIONLESS_UNIT_GIGA = "10^9 / Giga";
         DIMENSIONLESS_UNIT_MEGA = "Milhão / Mega";
         DIMENSIONLESS_UNIT_KILO = "Mil / Kilo";
         DIMENSIONLESS_UNIT_HECTO = "Cem / Hecto";
@@ -782,12 +782,12 @@ class StringResourcesPortuguese extends StringResources {
         DIMENSIONLESS_UNIT_CENTI = "Centésimo / Centi";
         DIMENSIONLESS_UNIT_MILLI = "Milésimo / Milli";
         DIMENSIONLESS_UNIT_MICRO = "Milionésimo / Micro";
-        DIMENSIONLESS_UNIT_NANO = "Bilionésimo / Nano";
-        DIMENSIONLESS_UNIT_PICO = "Trilionésimo / Pico";
-        DIMENSIONLESS_UNIT_FEMTO = "Quadrilionésimo / Femto";
-        DIMENSIONLESS_UNIT_ATTO = "Quintilionésimo / Atto";
-        DIMENSIONLESS_UNIT_ZEPTO = "Sextilionésimo / Zepto";
-        DIMENSIONLESS_UNIT_YOCTO = "Septilionésimo / Yocto";
+        DIMENSIONLESS_UNIT_NANO = "10^-9 / Nano";
+        DIMENSIONLESS_UNIT_PICO = "10^-12 / Pico";
+        DIMENSIONLESS_UNIT_FEMTO = "10^-15 / Femto";
+        DIMENSIONLESS_UNIT_ATTO = "10^-18 / Atto";
+        DIMENSIONLESS_UNIT_ZEPTO = "10^-21 / Zepto";
+        DIMENSIONLESS_UNIT_YOCTO = "10^-24 / Yocto";
         // -------------------------------------------------
         UNIT_METRE = "Metro";
         UNIT_KILOMETRE = "Quilômetro";
@@ -846,11 +846,11 @@ class StringResourcesPortuguese extends StringResources {
         UNIT_ZETTABYTE = "Zettabyte";
         UNIT_YOTTABYTE = "Yottabyte";
         UNIT_JOULE = "Joule";
-        UNIT_ELECTRONO_VOLT = "Eletronovolt";
-        UNIT_KILO_ELECTRONO_VOLT = "Quiloeletronovolt";
-        UNIT_MEGA_ELECTRONO_VOLT = "Megaeletronovolt";
-        UNIT_GIGA_ELECTRONO_VOLT = "Gigaeletronovolt";
-        UNIT_TERA_ELECTRONO_VOLT = "Teraeletronovolt";
+        UNIT_ELECTRONO_VOLT = "Eletronvolt";
+        UNIT_KILO_ELECTRONO_VOLT = "Quiloeletronvolt";
+        UNIT_MEGA_ELECTRONO_VOLT = "Megaeletronvolt";
+        UNIT_GIGA_ELECTRONO_VOLT = "Gigaeletronvolt";
+        UNIT_TERA_ELECTRONO_VOLT = "Teraeletronvolt";
         UNIT_METRE_PER_SECOND = "Metro por segundo";
         UNIT_KILOMETRE_PER_HOUR = "Quilômetro por hora";
         UNIT_MILE_PER_HOUR = "Milha por hora";

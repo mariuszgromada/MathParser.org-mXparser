@@ -233,6 +233,10 @@ namespace org::mariuszgromada::math::mxparser {
 		NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION = S(UTF("函数定义中未检测到错误。"));
 		NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION = S(UTF("常量定义中未检测到错误。"));
 		LEXICAL_ERROR_HAS_BEEN_FOUND = S(UTF("发现了词法错误。"));
+		WHILE_PARSING = S(UTF("（语法分析时）"));
+		BUT_GOT = S(UTF("但遇到"));
+		LEXICAL_ERROR = S(UTF("词法错误"));
+		AFTER = S(UTF("前置输入为"));
 		ERRORS_HAVE_BEEN_FOUND = S(UTF("发现了错误。"));
 		ALREADY_CHECKED_NO_ERRORS = S(UTF("语法已检查 - 未检测到错误。"));
 		SYNTAX_STATUS_UNKNOWN = S(UTF("语法状态未知。"));
@@ -256,7 +260,7 @@ namespace org::mariuszgromada::math::mxparser {
 		INVALID_TOKEN = S(UTF("无效标记。"));
 		INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR = S(UTF("无效标记。可能缺少乘法运算符 - 尝试启用隐含乘法模式。"));
 		EXPRESSION_TOKENS = S(UTF("表达式标记"));
-		NULL_TOKENS_LIST = S(UTF("标记列表为空。"));
+		NULL_TOKENS_LIST = S(UTF("标记列表为 null"));
 		// -------------------------------------------------
 		FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS = S(UTF("用户定义的扩展函数 - 假设无错误。"));
 		ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS = S(UTF("用户定义的扩展参数 - 假设无错误。"));
@@ -333,18 +337,18 @@ namespace org::mariuszgromada::math::mxparser {
 		NUMBER = S(UTF("数字"));
 		NUMBER_LITERAL = S(UTF("数字字面量"));
 		TYPE = S(UTF("类型"));
-		SINCE = S(UTF("自"));
+		SINCE = S(UTF("起始版本"));
 		DESCRIPTION = S(UTF("描述"));
 		// -------------------------------------------------
-		CALC_STEPS_REGISTER_IS_EMPTY = S(UTF("CalcStepsRegister 为空"));
-		CALC_STEPS_REGISTER_FOR = S(UTF("CalcStepsRegister 针对"));
+		CALC_STEPS_REGISTER_IS_EMPTY = S(UTF("计算步骤记录为空"));
+		CALC_STEPS_REGISTER_FOR = S(UTF("计算步骤记录："));
 		ARGUMENT = S(UTF("参数"));
 		FUNCTION = S(UTF("函数"));
 		EXPRESSION = S(UTF("表达式"));
 		RESULT = S(UTF("结果"));
 		COMPUTING_TIME = S(UTF("计算时间"));
 		GROUP_SHORT = S(UTF("组"));
-		NUMBER_SHORT = S(UTF("号"));
+		NUMBER_SHORT = S(UTF("编号"));
 		FIRST = S(UTF("第一"));
 		LAST = S(UTF("最后"));
 		DESCRIPTION_SHORT = S(UTF("描述"));
@@ -390,7 +394,7 @@ namespace org::mariuszgromada::math::mxparser {
 		ITERATED_OPERATOR = S(UTF("迭代运算符"));
 		// -------------------------------------------------
 		RATIO_FRACTION = S(UTF("比例/分数"));
-		METRIC_PREFIX = S(UTF("度量前缀"));
+		METRIC_PREFIX = S(UTF("国际单位制词头"));
 		UNIT_OF_LENGTH = S(UTF("长度单位"));
 		UNIT_OF_AREA = S(UTF("面积单位"));
 		UNIT_OF_VOLUME = S(UTF("体积单位"));
@@ -406,7 +410,7 @@ namespace org::mariuszgromada::math::mxparser {
 		ASTRONOMICAL_CONSTANT = S(UTF("天文常量"));
 		MATHEMATICAL_CONSTANT = S(UTF("数学常量"));
 		// -------------------------------------------------
-		PROBABILITY_DISTRIBUTION_FUNCTION = S(UTF("概率分布函数"));
+		PROBABILITY_DISTRIBUTION_FUNCTION = S(UTF("概率密度函数"));
 		CUMULATIVE_DISTRIBUTION_FUNCTION = S(UTF("累积分布函数"));
 		QUANTILE_FUNCTION = S(UTF("分位数函数（逆累积分布函数）"));
 		// -------------------------------------------------
@@ -436,8 +440,8 @@ namespace org::mariuszgromada::math::mxparser {
 		BITWISE_OPERATOR_AND = S(UTF("位与（AND）"));
 		BITWISE_OPERATOR_XOR = S(UTF("位异或（XOR）"));
 		BITWISE_OPERATOR_OR = S(UTF("位或（OR）"));
-		BITWISE_OPERATOR_LEFT_SHIFT = S(UTF("位左移"));
-		BITWISE_OPERATOR_RIGHT_SHIFT = S(UTF("位右移"));
+		BITWISE_OPERATOR_LEFT_SHIFT = S(UTF("有符号按位左移"));
+		BITWISE_OPERATOR_RIGHT_SHIFT = S(UTF("有符号按位右移"));
 		BITWISE_OPERATOR_NAND = S(UTF("位非与（NAND）"));
 		BITWISE_OPERATOR_NOR = S(UTF("位非或（NOR）"));
 		BITWISE_OPERATOR_XNOR = S(UTF("位同或（XNOR）"));
@@ -460,18 +464,18 @@ namespace org::mariuszgromada::math::mxparser {
 		CALCULUS_OPERATOR_DER = S(UTF("导数"));
 		CALCULUS_OPERATOR_DER_LEFT = S(UTF("左导数"));
 		CALCULUS_OPERATOR_DER_RIGHT = S(UTF("右导数"));
-		CALCULUS_OPERATOR_DERN = S(UTF("n 次导数"));
+		CALCULUS_OPERATOR_DERN = S(UTF("n 阶导数"));
 		CALCULUS_OPERATOR_FORW_DIFF = S(UTF("前向差分"));
 		CALCULUS_OPERATOR_BACKW_DIFF = S(UTF("后向差分"));
 		CALCULUS_OPERATOR_AVG = S(UTF("平均值"));
 		CALCULUS_OPERATOR_VAR = S(UTF("偏差校正的样本方差"));
-		CALCULUS_OPERATOR_STD = S(UTF("偏差校正的样本标准差"));
+		CALCULUS_OPERATOR_STD = S(UTF("样本标准差（校正样本方差的平方根）"));
 		CALCULUS_OPERATOR_MIN = S(UTF("最小值"));
 		CALCULUS_OPERATOR_MAX = S(UTF("最大值"));
 		CALCULUS_OPERATOR_SOLVE = S(UTF("方程求解（根求解）"));
 		// -------------------------------------------------
 		CONSTANT_VALUE_PI = S(UTF("圆周率 π"));
-		CONSTANT_VALUE_EULER = S(UTF("欧拉常数 e"));
+		CONSTANT_VALUE_EULER = S(UTF("自然常数 e（自然对数的底）"));
 		CONSTANT_VALUE_EULER_MASCHERONI = S(UTF("欧拉-马歇罗尼常数"));
 		CONSTANT_VALUE_GOLDEN_RATIO = S(UTF("黄金比例"));
 		CONSTANT_VALUE_PLASTIC = S(UTF("塑性常数"));
@@ -480,8 +484,8 @@ namespace org::mariuszgromada::math::mxparser {
 		CONSTANT_VALUE_FEIGENBAUM_ALPHA = S(UTF("费根鲍姆 α 常数"));
 		CONSTANT_VALUE_TWIN_PRIME = S(UTF("孪生素数常数"));
 		CONSTANT_VALUE_MEISSEL_MERTEENS = S(UTF("梅塞尔-梅滕斯常数"));
-		CONSTANT_VALUE_BRAUN_TWIN_PRIME = S(UTF("布朗的孪生素数常数"));
-		CONSTANT_VALUE_BRAUN_PRIME_QUADR = S(UTF("布朗的四胞素数常数"));
+		CONSTANT_VALUE_BRAUN_TWIN_PRIME = S(UTF("布伦孪生素数常数"));
+		CONSTANT_VALUE_BRAUN_PRIME_QUADR = S(UTF("布伦素数四元组常数"));
 		CONSTANT_VALUE_BRUIJN_NEWMAN = S(UTF("德布鲁因-纽曼常数"));
 		CONSTANT_VALUE_CATALAN = S(UTF("卡塔兰常数"));
 		CONSTANT_VALUE_LANDAU_RAMANUJAN = S(UTF("朗道-拉马努金常数"));
@@ -526,7 +530,7 @@ namespace org::mariuszgromada::math::mxparser {
 		CONSTANT_VALUE_PARSEC = S(UTF("秒差距"));
 		CONSTANT_VALUE_KILOPARSEC = S(UTF("千秒差距"));
 		CONSTANT_VALUE_EARTH_RADIUS_EQUATORIAL = S(UTF("地球赤道半径"));
-		CONSTANT_VALUE_EARTH_RADIUS_POLAR = S(UTF("地球极地半径"));
+		CONSTANT_VALUE_EARTH_RADIUS_POLAR = S(UTF("地球极半径"));
 		CONSTANT_VALUE_EARTH_RADIUS_MEAN = S(UTF("地球平均半径"));
 		CONSTANT_VALUE_EARTH_MASS = S(UTF("地球质量"));
 		CONSTANT_VALUE_EARTH_SEMI_MAJOR_AXIS = S(UTF("地球-太阳距离"));
@@ -612,7 +616,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_GAUSS_ERFC_INV = S(UTF("反高斯余误差函数"));
 		FUNCTION_1_ARG_ULP = S(UTF("末位单元"));
 		FUNCTION_1_ARG_ISNAN = S(UTF("如果值为非数字（NaN）返回 true，否则返回 false"));
-		FUNCTION_1_ARG_NDIG10 = S(UTF("以 10 为底的数码系统中的数字数"));
+		FUNCTION_1_ARG_NDIG10 = S(UTF("十进制中的位数"));
 		FUNCTION_1_ARG_NFACT = S(UTF("质数分解 - 不同质因数的数量"));
 		FUNCTION_1_ARG_ARCSEC = S(UTF("反正割"));
 		FUNCTION_1_ARG_ARCCSC = S(UTF("反余割"));
@@ -627,7 +631,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_2_ARG_ATAN2 = S(UTF("双参数反正切函数"));
 		FUNCTION_2_ARG_LOG = S(UTF("对数"));
 		FUNCTION_2_ARG_MOD = S(UTF("取模"));
-		FUNCTION_2_ARG_BINOM_COEFF = S(UTF("二项系数，从 n 元素集合中抽取 k 个组合的数量"));
+		FUNCTION_2_ARG_BINOM_COEFF = S(UTF("二项式系数，从含 n 个元素的集合中选取 k 个元素的组合数"));
 		FUNCTION_2_ARG_BERNOULLI_NUMBER = S(UTF("伯努利数"));
 		FUNCTION_2_ARG_STIRLING1_NUMBER = S(UTF("第一类斯特林数"));
 		FUNCTION_2_ARG_STIRLING2_NUMBER = S(UTF("第二类斯特林数"));
@@ -636,17 +640,17 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_2_ARG_KRONECKER_DELTA = S(UTF("克罗内克 δ 函数"));
 		FUNCTION_2_ARG_EULER_POLYNOMIAL = S(UTF("欧拉多项式"));
 		FUNCTION_2_ARG_HARMONIC_NUMBER = S(UTF("调和数"));
-		FUNCTION_2_ARG_ROUND = S(UTF("四舍五入"));
-		FUNCTION_2_ARG_NDIG = S(UTF("在给定底数的数码系统中表示数字的位数"));
+		FUNCTION_2_ARG_ROUND = S(UTF("舍入到最接近的值，若恰好在中点则向远离 0 的方向舍入（HALF_UP）"));
+		FUNCTION_2_ARG_NDIG = S(UTF("在给定进制下表示该数所需的位数"));
 		FUNCTION_2_ARG_DIGIT10 = S(UTF("位于位置 1 ... n（左 -> 右）或 0 ... -(n-1)（右 -> 左）的数字 - 十进制系统"));
-		FUNCTION_2_ARG_FACTVAL = S(UTF("质数分解 - 位于 1 ... nfact(n) 之间的因子值 - 按因子值升序排列"));
-		FUNCTION_2_ARG_FACTEXP = S(UTF("质数分解 - 位于 1 ... nfact(n) 之间的因子指数/多重性 - 按因子值升序排列"));
+		FUNCTION_2_ARG_FACTVAL = S(UTF("质因数分解 - 第 1 至第 nfact(n) 个质因数的值 - 按质因数值升序排列"));
+		FUNCTION_2_ARG_FACTEXP = S(UTF("质因数分解 - 第 1 至第 nfact(n) 个质因数的指数（重数） - 按质因数值升序排列"));
 		FUNCTION_2_ARG_ROOT = S(UTF("数的 n 次方根"));
 		FUNCTION_2_ARG_INC_GAMMA_LOWER = S(UTF("下不完全伽马函数"));
 		FUNCTION_2_ARG_INC_GAMMA_UPPER = S(UTF("上不完全伽马函数"));
-		FUNCTION_2_ARG_REG_GAMMA_LOWER = S(UTF("下正则化伽马函数"));
-		FUNCTION_2_ARG_REG_GAMMA_UPPER = S(UTF("上正则化伽马函数"));
-		FUNCTION_2_ARG_PERMUTATIONS = S(UTF("从 n 元素集合中抽取 k 个排列的数量"));
+		FUNCTION_2_ARG_REG_GAMMA_LOWER = S(UTF("下正则化不完全伽马函数 P"));
+		FUNCTION_2_ARG_REG_GAMMA_UPPER = S(UTF("上正则化不完全伽马函数 Q"));
+		FUNCTION_2_ARG_PERMUTATIONS = S(UTF("从含 n 个元素的集合中选取 k 个元素的排列数"));
 		FUNCTION_2_ARG_BETA = S(UTF("贝塔函数，也称为第一类欧拉积分"));
 		FUNCTION_2_ARG_LOG_BETA = S(UTF("贝塔函数对数，也称为第一类欧拉积分对数"));
 		// -------------------------------------------------
@@ -655,7 +659,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_3_ARG_CHI_LR = S(UTF("x 属于 [a,b] 的特征函数"));
 		FUNCTION_3_ARG_CHI_L = S(UTF("x 属于 [a,b) 的特征函数"));
 		FUNCTION_3_ARG_CHI_R = S(UTF("x 属于 (a,b] 的特征函数"));
-		FUNCTION_3_ARG_DIGIT = S(UTF("位于位置 1 ... n（左 -> 右）或 0 ... -(n-1)（右 -> 左）的数字 - 给定底数的数码系统"));
+		FUNCTION_3_ARG_DIGIT = S(UTF("给定进制下指定位置的数字（从左到右为 1 至 n，从右到左为 0 至 −(n−1)）"));
 		FUNCTION_3_ARG_INC_BETA = S(UTF("不完全贝塔函数，也称为不完全欧拉积分"));
 		FUNCTION_3_ARG_REG_BETA = S(UTF("正则化不完全贝塔函数，也称为正则化不完全欧拉积分"));
 		// -------------------------------------------------
@@ -663,14 +667,14 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_VARIADIC_MIN = S(UTF("最小值"));
 		FUNCTION_VARIADIC_MAX = S(UTF("最大值"));
 		FUNCTION_VARIADIC_CONT_FRAC = S(UTF("连分数"));
-		FUNCTION_VARIADIC_CONT_POL = S(UTF("连多项式"));
+		FUNCTION_VARIADIC_CONT_POL = S(UTF("连分数的分子多项式（continuant）"));
 		FUNCTION_VARIADIC_GCD = S(UTF("最大公约数"));
 		FUNCTION_VARIADIC_LCM = S(UTF("最小公倍数"));
 		FUNCTION_VARIADIC_SUM = S(UTF("求和"));
 		FUNCTION_VARIADIC_PROD = S(UTF("乘积"));
 		FUNCTION_VARIADIC_AVG = S(UTF("均值"));
 		FUNCTION_VARIADIC_VAR = S(UTF("偏差校正的样本方差"));
-		FUNCTION_VARIADIC_STD = S(UTF("偏差校正的样本标准差"));
+		FUNCTION_VARIADIC_STD = S(UTF("样本标准差（校正样本方差的平方根）"));
 		FUNCTION_VARIADIC_RND_LIST = S(UTF("从给定数字列表中返回随机数"));
 		FUNCTION_VARIADIC_COALESCE = S(UTF("返回第一个非 NaN 值"));
 		FUNCTION_VARIADIC_OR = S(UTF("逻辑或（OR） - 可变参数"));
@@ -680,7 +684,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_VARIADIC_ARGMAX = S(UTF("第一个最大值的位置（从 1 开始）"));
 		FUNCTION_VARIADIC_MEDIAN = S(UTF("样本中位数"));
 		FUNCTION_VARIADIC_MODE = S(UTF("众数 - 出现次数最多的值"));
-		FUNCTION_VARIADIC_BASE = S(UTF("返回由数位表示的给定数码系统中的数字"));
+		FUNCTION_VARIADIC_BASE = S(UTF("返回由给定进制下的数字列表表示的数"));
 		FUNCTION_VARIADIC_NDIST = S(UTF("不同值的数量"));
 		// -------------------------------------------------
 		OPERATOR_PLUS = S(UTF("加法"));
@@ -709,17 +713,17 @@ namespace org::mariuszgromada::math::mxparser {
 		PARSER_SYMBOL_NUMBER_SCI_NOTATION = S(UTF("科学计数法"));
 		PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO = S(UTF("无前导零"));
 		PARSER_SYMBOL_NUMBER_FRACTIONS = S(UTF("分数"));
-		PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS = S(UTF("其他数码系统"));
+		PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS = S(UTF("其他进制"));
 		PARSER_SYMBOL_UNICODE_MATH = S(UTF(" - Unicode 数学符号"));
 		// -------------------------------------------------
 		DIMENSIONLESS_UNIT_PERC = S(UTF("百分比"));
 		DIMENSIONLESS_UNIT_PERM = S(UTF("千分比"));
-		DIMENSIONLESS_UNIT_YOTTA = S(UTF("尧他"));
-		DIMENSIONLESS_UNIT_ZETTA = S(UTF("泽它"));
-		DIMENSIONLESS_UNIT_EXA = S(UTF("艾可"));
-		DIMENSIONLESS_UNIT_PETA = S(UTF("拍它"));
-		DIMENSIONLESS_UNIT_TERA = S(UTF("太它"));
-		DIMENSIONLESS_UNIT_GIGA = S(UTF("吉他"));
+		DIMENSIONLESS_UNIT_YOTTA = S(UTF("10^24 / 尧（Yotta）"));
+		DIMENSIONLESS_UNIT_ZETTA = S(UTF("10^21 / 泽（Zetta）"));
+		DIMENSIONLESS_UNIT_EXA = S(UTF("10^18 / 艾（Exa）"));
+		DIMENSIONLESS_UNIT_PETA = S(UTF("10^15 / 拍（Peta）"));
+		DIMENSIONLESS_UNIT_TERA = S(UTF("10^12 / 太（Tera）"));
+		DIMENSIONLESS_UNIT_GIGA = S(UTF("10^9 / 吉（Giga）"));
 		DIMENSIONLESS_UNIT_MEGA = S(UTF("兆"));
 		DIMENSIONLESS_UNIT_KILO = S(UTF("千"));
 		DIMENSIONLESS_UNIT_HECTO = S(UTF("百"));
@@ -729,11 +733,11 @@ namespace org::mariuszgromada::math::mxparser {
 		DIMENSIONLESS_UNIT_MILLI = S(UTF("千分之一"));
 		DIMENSIONLESS_UNIT_MICRO = S(UTF("百万分之一"));
 		DIMENSIONLESS_UNIT_NANO = S(UTF("十亿分之一"));
-		DIMENSIONLESS_UNIT_PICO = S(UTF("万亿分之一"));
-		DIMENSIONLESS_UNIT_FEMTO = S(UTF("千万亿分之一"));
-		DIMENSIONLESS_UNIT_ATTO = S(UTF("亿亿分之一"));
-		DIMENSIONLESS_UNIT_ZEPTO = S(UTF("万亿亿分之一"));
-		DIMENSIONLESS_UNIT_YOCTO = S(UTF("十万亿亿分之一"));
+		DIMENSIONLESS_UNIT_PICO = S(UTF("10^-12 / 皮（Pico）"));
+		DIMENSIONLESS_UNIT_FEMTO = S(UTF("10^-15 / 飞（Femto）"));
+		DIMENSIONLESS_UNIT_ATTO = S(UTF("10^-18 / 阿（Atto）"));
+		DIMENSIONLESS_UNIT_ZEPTO = S(UTF("10^-21 / 仄（Zepto）"));
+		DIMENSIONLESS_UNIT_YOCTO = S(UTF("10^-24 / 幺（Yocto）"));
 		// -------------------------------------------------
 		UNIT_METRE = S(UTF("米"));
 		UNIT_KILOMETRE = S(UTF("千米"));
@@ -805,7 +809,7 @@ namespace org::mariuszgromada::math::mxparser {
 		UNIT_KILOMETRE_PER_HOUR2 = S(UTF("千米每平方小时"));
 		UNIT_MILE_PER_HOUR2 = S(UTF("英里每平方小时"));
 		UNIT_RADIAN_ARC = S(UTF("弧度"));
-		UNIT_DEGREE_ARC = S(UTF("角度"));
+		UNIT_DEGREE_ARC = S(UTF("度（角）"));
 		UNIT_MINUTE_ARC = S(UTF("角分"));
 		UNIT_SECOND_ARC = S(UTF("角秒"));
 

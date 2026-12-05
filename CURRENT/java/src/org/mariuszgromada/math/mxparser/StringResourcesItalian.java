@@ -284,7 +284,7 @@ class StringResourcesItalian extends StringResources {
         AT_INDEX = "all'indice";
         WAS_EXPECTING = "Era previsto";
         WAS_EXPECTING_ONE_OF = "Era previsto uno di";
-        UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = "Si è verificata un'eccezione inaspettata. Probabilmente causato da un errore del parser: ti preghiamo di segnalarlo.";
+        UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = "Si è verificata un'eccezione inaspettata, probabilmente causata da un errore del parser. Ti preghiamo di segnalarla.";
         UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = "Si è verificato un errore inaspettato del gestore del token. Probabilmente causato da un errore del parser: ti preghiamo di segnalarlo.";
         // -------------------------------------------------
         EXPRESSION_STRING_IS_EMPTY = "La stringa dell'espressione è vuota.";
@@ -296,7 +296,7 @@ class StringResourcesItalian extends StringResources {
         TOKEN = "Token";
         INDEX = "indice";
         INVALID_TOKEN = "Token non valido.";
-        INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR = "Token non valido. È possibile che manchi l'operatore di moltiplicazione: prova la modalità di moltiplicazione implicita";
+        INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR = "Token non valido. È possibile che manchi l'operatore di moltiplicazione: prova la modalità di moltiplicazione implicita.";
         EXPRESSION_TOKENS = "Token dell'espressione";
         NULL_TOKENS_LIST = "Elenco dei token nullo";
         // -------------------------------------------------
@@ -341,8 +341,8 @@ class StringResourcesItalian extends StringResources {
         // -------------------------------------------------
         DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = "L'operatore di derivazione richiede 2, 3, 4 o 5 parametri di calcolo.";
         ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION = "Era previsto un argomento nella chiamata con operatore di derivazione.";
-        DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Sono stati trovati duplicati di parole chiave nella chiamata con l'operatore di calcolo: controlal i parametri di calcolo.";
-        ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Era previsto un token /un argomento o altro sconosciuto) nella chiamata con l'operatore di calcolo.";
+        DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Sono state trovate parole chiave duplicate nella chiamata all'operatore di calcolo. Controlla i parametri.";
+        ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Era atteso un solo token (un argomento o un elemento sconosciuto) nella chiamata all'operatore di calcolo.";
         NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "L'operatore di derivazione di ordine N richiede 3 o 5 parametri di calcolo.";
         INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "L'operatore di integrale/risoluzione richiede 4 parametri di calcolo.";
         ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = "L'operatore iterato richiede 4 o 5 parametri di calcolo.";
@@ -373,13 +373,13 @@ class StringResourcesItalian extends StringResources {
         KEYWORD = "Parola chiave";
         SYNTAX = "Sintassi";
         NUMBER = "Numero";
-        NUMBER_LITERAL = "Numero letterale";
+        NUMBER_LITERAL = "Letterale numerico";
         TYPE = "Tipo";
         SINCE = "Dal";
         DESCRIPTION = "Descrizione";
         // -------------------------------------------------
         CALC_STEPS_REGISTER_IS_EMPTY = "Il registro dei passaggi di calcolo è vuoto.";
-        CALC_STEPS_REGISTER_FOR = "Registro dei passaggi di calcolo per";
+        CALC_STEPS_REGISTER_FOR = "Registro dei passaggi di calcolo:";
         ARGUMENT = "Argomento";
         FUNCTION = "Funzione";
         EXPRESSION = "Espressione";
@@ -461,12 +461,12 @@ class StringResourcesItalian extends StringResources {
         ASTRONOMICAL_CONSTANT = "Costante astronomica";
         MATHEMATICAL_CONSTANT = "Costante matematica";
         // -------------------------------------------------
-        PROBABILITY_DISTRIBUTION_FUNCTION = "Funzione di distribuzione di probabilità";
+        PROBABILITY_DISTRIBUTION_FUNCTION = "Funzione di densità di probabilità";
         CUMULATIVE_DISTRIBUTION_FUNCTION = "Funzione di distribuzione cumulativa";
         QUANTILE_FUNCTION = "Funzione quantile (funzione di distribuzione cumulativa inversa)";
         // -------------------------------------------------
         STUDENTS_T_DISTRIBUTION = "Distribuzione t di Student";
-        CHI_SQUARED_DISTRIBUTION = "Distribuzione Chi quadrata";
+        CHI_SQUARED_DISTRIBUTION = "Distribuzione chi quadrato";
         SNEDECORS_F_DISTRIBUTION = "Distribuzione F di Snedecor (distribuzione F o rapporto F, nota anche come distribuzione Fisher-Snedecor)";
         UNIFORM_CONTINUOUS_DISTRIBUTION = "Distribuzione continua uniforme";
         UNIFORM_DISCRETE_DISTRIBUTION = "Distribuzione discreta uniforme";
@@ -478,7 +478,7 @@ class StringResourcesItalian extends StringResources {
         // -------------------------------------------------
         SPECIAL_FUNCTION = "Funzione speciale";
         // -------------------------------------------------
-        SEMI_MAJOR_AXIS = "Asse semimaggiore";
+        SEMI_MAJOR_AXIS = "Semiasse maggiore";
         // -------------------------------------------------
         BINARY_RELATION_EQ = "Uguaglianza";
         BINARY_RELATION_NEQ = "Disuguaglianza";
@@ -491,8 +491,8 @@ class StringResourcesItalian extends StringResources {
         BITWISE_OPERATOR_AND = "E bit a bit (AND)";
         BITWISE_OPERATOR_XOR = "O esclusivo bit a bit (XOR)";
         BITWISE_OPERATOR_OR = "O inclusivo bit a bit (OR)";
-        BITWISE_OPERATOR_LEFT_SHIFT = "Scorrimento a sinistra firmato bit a bit";
-        BITWISE_OPERATOR_RIGHT_SHIFT = "Scorrimento a destra firmato bit a bit";
+        BITWISE_OPERATOR_LEFT_SHIFT = "Scorrimento a sinistra con segno bit a bit";
+        BITWISE_OPERATOR_RIGHT_SHIFT = "Scorrimento a destra con segno bit a bit";
         BITWISE_OPERATOR_NAND = "NOT AND bit a bit (NAND)";
         BITWISE_OPERATOR_NOR = "NOT OR bit a bit (NOR)";
         BITWISE_OPERATOR_XNOR = "NOR esclusivo bit a bit (XNOR)";
@@ -500,7 +500,7 @@ class StringResourcesItalian extends StringResources {
         BOOLEAN_OPERATOR_AND = "Congiunzione logica";
         BOOLEAN_OPERATOR_OR = "Disgiunzione logica";
         BOOLEAN_OPERATOR_NEG = "Negazione";
-        BOOLEAN_OPERATOR_NAND = "Colpo di Sheffer";
+        BOOLEAN_OPERATOR_NAND = "Barra di Sheffer";
         BOOLEAN_OPERATOR_NOR = "Non o logico (negazione congiunta)";
         BOOLEAN_OPERATOR_XOR = "O esclusivo";
         BOOLEAN_OPERATOR_IMP = "Implicazione";
@@ -520,7 +520,7 @@ class StringResourcesItalian extends StringResources {
         CALCULUS_OPERATOR_BACKW_DIFF = "Differenza all'indietro";
         CALCULUS_OPERATOR_AVG = "Media";
         CALCULUS_OPERATOR_VAR = "Varianza campionaria corretta";
-        CALCULUS_OPERATOR_STD = "Deviazione standard campionaria corretta";
+        CALCULUS_OPERATOR_STD = "Deviazione standard campionaria (radice quadrata della varianza campionaria corretta)";
         CALCULUS_OPERATOR_MIN = "Valore minimo";
         CALCULUS_OPERATOR_MAX = "Valore massimo";
         CALCULUS_OPERATOR_SOLVE = "Risoluzione di equazioni (ricerca delle radici)";
@@ -638,7 +638,7 @@ class StringResourcesItalian extends StringResources {
         FUNCTION_1_ARG_COTH = "Cotangente iperbolica";
         FUNCTION_1_ARG_SECH = "Secante iperbolica";
         FUNCTION_1_ARG_CSCH = "Cosecante iperbolica";
-        FUNCTION_1_ARG_DEG = "Radianti a gradi";
+        FUNCTION_1_ARG_DEG = "Radianti in gradi";
         FUNCTION_1_ARG_ABS = "Valore assoluto";
         FUNCTION_1_ARG_SGN = "Segno";
         FUNCTION_1_ARG_FLOOR = "Arrotondamento all'intero inferiore";
@@ -661,14 +661,14 @@ class StringResourcesItalian extends StringResources {
         FUNCTION_1_ARG_EXP_INT = "Integrale esponenziale";
         FUNCTION_1_ARG_LOG_INT = "Integrale logaritmico";
         FUNCTION_1_ARG_OFF_LOG_INT = "Integrale logaritmico offset";
-        FUNCTION_1_ARG_GAUSS_ERF = "Errore di Gauss";
-        FUNCTION_1_ARG_GAUSS_ERFC = "Errore Gauss Complementare";
-        FUNCTION_1_ARG_GAUSS_ERF_INV = "Errore Gauss inverso";
-        FUNCTION_1_ARG_GAUSS_ERFC_INV = "Errore Gauss complementare inverso";
+        FUNCTION_1_ARG_GAUSS_ERF = "Funzione degli errori di Gauss";
+        FUNCTION_1_ARG_GAUSS_ERFC = "Funzione degli errori complementare di Gauss";
+        FUNCTION_1_ARG_GAUSS_ERF_INV = "Inversa della funzione degli errori di Gauss";
+        FUNCTION_1_ARG_GAUSS_ERFC_INV = "Inversa della funzione degli errori complementare di Gauss";
         FUNCTION_1_ARG_ULP = "Unità nell'ultimo posto";
         FUNCTION_1_ARG_ISNAN = "Restituisce vero se il valore è Non-un-Numero (NaN), falso altrimenti";
         FUNCTION_1_ARG_NDIG10 = "Numero di cifre in sistema numerico con base 10";
-        FUNCTION_1_ARG_NFACT = "Scomposizione in numeri primi - numero fattori primi distinti";
+        FUNCTION_1_ARG_NFACT = "Scomposizione in fattori primi - numero di fattori primi distinti";
         FUNCTION_1_ARG_ARCSEC = "Secante inversa trigonometrica";
         FUNCTION_1_ARG_ARCCSC = "Cosecante inversa trigonometrica";
         FUNCTION_1_ARG_GAMMA = "Gamma";
@@ -724,8 +724,8 @@ class StringResourcesItalian extends StringResources {
         FUNCTION_VARIADIC_SUM = "Somma";
         FUNCTION_VARIADIC_PROD = "Moltiplicazione";
         FUNCTION_VARIADIC_AVG = "Media / valore medio";
-        FUNCTION_VARIADIC_VAR = "Varianza campionaria corretta per il bias";
-        FUNCTION_VARIADIC_STD = "Deviazione standard campionaria corretta per il bias";
+        FUNCTION_VARIADIC_VAR = "Varianza campionaria corretta";
+        FUNCTION_VARIADIC_STD = "Deviazione standard campionaria (radice quadrata della varianza campionaria corretta)";
         FUNCTION_VARIADIC_RND_LIST = "Numero casuale da un elenco di numeri dato";
         FUNCTION_VARIADIC_COALESCE = "Restituisce il primo valore non-NaN";
         FUNCTION_VARIADIC_OR = "Disgiunzione logica (OR) con un numero variabile di argomenti";
@@ -769,12 +769,12 @@ class StringResourcesItalian extends StringResources {
         // -------------------------------------------------
         DIMENSIONLESS_UNIT_PERC = "Percentuale";
         DIMENSIONLESS_UNIT_PERM = "Per mille";
-        DIMENSIONLESS_UNIT_YOTTA = "Settilione / Yotta";
-        DIMENSIONLESS_UNIT_ZETTA = "Sestilione / Zetta";
-        DIMENSIONLESS_UNIT_EXA = "Quintilione / Exa";
-        DIMENSIONLESS_UNIT_PETA = "Quadrilione / Peta";
-        DIMENSIONLESS_UNIT_TERA = "Trilione / Tera";
-        DIMENSIONLESS_UNIT_GIGA = "Bilione / Giga";
+        DIMENSIONLESS_UNIT_YOTTA = "Quadrilione / Yotta";
+        DIMENSIONLESS_UNIT_ZETTA = "Triliardo / Zetta";
+        DIMENSIONLESS_UNIT_EXA = "Trilione / Exa";
+        DIMENSIONLESS_UNIT_PETA = "Biliardo / Peta";
+        DIMENSIONLESS_UNIT_TERA = "Bilione / Tera";
+        DIMENSIONLESS_UNIT_GIGA = "Miliardo / Giga";
         DIMENSIONLESS_UNIT_MEGA = "Milione / Mega";
         DIMENSIONLESS_UNIT_KILO = "Mille / Kilo";
         DIMENSIONLESS_UNIT_HECTO = "Cento / Hecto";
@@ -784,11 +784,11 @@ class StringResourcesItalian extends StringResources {
         DIMENSIONLESS_UNIT_MILLI = "Millesimo / Milli";
         DIMENSIONLESS_UNIT_MICRO = "Milionesimo / Micro";
         DIMENSIONLESS_UNIT_NANO = "Miliardesimo / Nano";
-        DIMENSIONLESS_UNIT_PICO = "Trilionesimo / Pico";
-        DIMENSIONLESS_UNIT_FEMTO = "Quadrilionesimo / Femto";
-        DIMENSIONLESS_UNIT_ATTO = "Quintilionesimo / Atto";
-        DIMENSIONLESS_UNIT_ZEPTO = "Sestilionesimo / Zepto";
-        DIMENSIONLESS_UNIT_YOCTO = "Settilionesimo / Yocto";
+        DIMENSIONLESS_UNIT_PICO = "Bilionesimo / Pico";
+        DIMENSIONLESS_UNIT_FEMTO = "Biliardesimo / Femto";
+        DIMENSIONLESS_UNIT_ATTO = "Trilionesimo / Atto";
+        DIMENSIONLESS_UNIT_ZEPTO = "Triliardesimo / Zepto";
+        DIMENSIONLESS_UNIT_YOCTO = "Quadrilionesimo / Yocto";
         // -------------------------------------------------
         UNIT_METRE = "Metro";
         UNIT_KILOMETRE = "Chilometro";
@@ -797,12 +797,12 @@ class StringResourcesItalian extends StringResources {
         UNIT_INCH = "Pollice";
         UNIT_YARD = "Iarda";
         UNIT_FEET = "Piede";
-        UNIT_MILE = "Miglia";
-        UNIT_NAUTICAL_MILE = "Miglia nautica";
+        UNIT_MILE = "Miglio";
+        UNIT_NAUTICAL_MILE = "Miglio nautico";
         UNIT_METRE2 = "Metro quadrato";
         UNIT_CENTIMETRE2 = "Centimetro quadrato";
         UNIT_MILLIMETRE2 = "Millimetro quadrato";
-        UNIT_ARE = "Are";
+        UNIT_ARE = "Ara";
         UNIT_HECTARE = "Ettaro";
         UNIT_ACRE = "Acro";
         UNIT_KILOMETRE2 = "Chilometro quadrato";
@@ -820,7 +820,7 @@ class StringResourcesItalian extends StringResources {
         UNIT_HOUR = "Ora";
         UNIT_DAY = "Giorno";
         UNIT_WEEK = "Settimana";
-        UNIT_JULIAN_YEAR = "Anno giuliano = 365.25 giorni";
+        UNIT_JULIAN_YEAR = "Anno giuliano = 365,25 giorni";
         UNIT_KILOGRAM = "Chilogrammo";
         UNIT_GRAM = "Grammo";
         UNIT_MILLIGRAM = "Milligrammo";
@@ -857,8 +857,8 @@ class StringResourcesItalian extends StringResources {
         UNIT_MILE_PER_HOUR = "Miglia all'ora";
         UNIT_KNOT = "Nodo";
         UNIT_METRE_PER_SECOND2 = "Metro al secondo quadrato";
-        UNIT_KILOMETRE_PER_HOUR2 = "Chilometro all'ora quadrato";
-        UNIT_MILE_PER_HOUR2 = "Miglia all'ora quadrato";
+        UNIT_KILOMETRE_PER_HOUR2 = "Chilometro per ora quadrata";
+        UNIT_MILE_PER_HOUR2 = "Miglio per ora quadrata";
         UNIT_RADIAN_ARC = "Radiante";
         UNIT_DEGREE_ARC = "Grado di arco";
         UNIT_MINUTE_ARC = "Minuto d'arco";

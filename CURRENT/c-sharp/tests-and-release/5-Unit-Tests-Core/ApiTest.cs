@@ -17510,10 +17510,12 @@ namespace org.mariuszgromada.math.mxparser.test {
         mXparser.changeLanguageTo("ja");
         StringResources japanese = StringModel.getStringResources();
         String help = mXparser.getHelpAsHtmlTable("atan2");
+        String densityHelp = mXparser.getHelpAsMarkdownTable("key=pNor");
         Constant constant = new Constant("c", 2);
         Expression malformed = new Expression("unknownName+1");
         if (japanese.USER_LANGUAGE.Equals("日本語") && help.Contains("キーワード")
                 && help.Contains("二引数の逆正接") && constant.getErrorMessage().Contains("定数の定義")
+                && densityHelp.Contains("確率密度関数")
                 && japanese.FUNCTION_VARIADIC_CONT_POL.Equals("コンティニュアント多項式")
                 && japanese.FUNCTION_VARIADIC_ARGMIN.Equals("最初に最小値をとる引数の位置（1 始まり）")
                 && japanese.FUNCTION_VARIADIC_ARGMAX.Equals("最初に最大値をとる引数の位置（1 始まり）")
@@ -18240,6 +18242,30 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testApi0651() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "mXparser - original translations preserve mathematical meaning in composed help";
+        TestCommonTools.consolePrintTestApiStart(651, testDescr);
+        mXparser.changeLanguageTo("fr");
+        String booleanHelp = mXparser.getHelpAsMarkdownTable("key=[false]");
+        mXparser.changeLanguageTo("pl");
+        String prefixHelp = mXparser.getHelpAsMarkdownTable("key=[T]");
+        String zettaHelp = mXparser.getHelpAsMarkdownTable("key=[Z]");
+        CalcStepsRegister steps = new CalcStepsRegister();
+        new Expression("2+3").calculate(steps);
+        String stepReport = steps.ToString();
+        mXparser.changeLanguageTo("en");
+        String densityHelp = mXparser.getHelpAsMarkdownTable("key=pNor");
+        bool testResult = booleanHelp.Contains("Booléen Faux représenté par 0")
+                && prefixHelp.Contains("Bilion / Tera") && prefixHelp.Contains("10¹²")
+                && zettaHelp.Contains("Tryliard / Zetta") && zettaHelp.Contains("10²¹")
+                && stepReport.StartsWith("Rejestr kroków obliczeń: Wyrażenie 2+3", StringComparison.Ordinal)
+                && densityHelp.Contains("Probability density function");
+        StringModel.setDefaultStringResources();
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
 
     [TestMethod]
     public void testApi0652() {

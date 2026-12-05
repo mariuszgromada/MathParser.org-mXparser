@@ -284,7 +284,7 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             EXPRESSION_STRING_IS_EMPTY = "La chaîne d'expression est vide.";
             EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS = "L'expression ne contient aucun jeton.";
-            DUPLICATED_KEYWORD = "Des mots-clés dupliqués ont été détecté. Vérifiez les éléments définis par l'utilisateur. Envisagez d'utiliser l'option pour remplacer les tokens intégrés.";
+            DUPLICATED_KEYWORD = "Des mots-clés dupliqués ont été détectés. Vérifiez les éléments définis par l'utilisateur. Envisagez d'utiliser l'option pour remplacer les jetons intégrés.";
             ELEMENT = "Élément";
             ERROR = "Erreur";
             EXCEPTION = "Exception";
@@ -314,7 +314,7 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS = "Nombre incorrect de paramètres de fonction.";
             EXPECTED = "Attendu";
-            PROVIDED = "Fourni";
+            PROVIDED = "fourni";
             USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT = "Nombre incorrect de paramètres dans la fonction définie par l'utilisateur - au moins un argument est attendu.";
             EXPECTED_EVEN_NUMBER_OF_ARGUMENTS = "Un nombre pair d'arguments était attendu.";
             // -------------------------------------------------
@@ -339,7 +339,7 @@ namespace org.mariuszgromada.math.mxparser {
             DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Des mots-clés dupliqués ont été trouvés dans l'invocation de l'opérateur de calcul, vérifiez les paramètres de calcul.";
             ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Un jeton (argument ou inconnu) était attendu dans l'invocation de l'opérateur de calcul.";
             NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "L'opérateur de dérivation d'ordre N attend 3 ou 5 paramètres de calcul.";
-            INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "L'opérateur d'intégrale/solution attend 4 paramètres de calcul.";
+            INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "L’opérateur d’intégration ou de résolution attend 4 paramètres de calcul.";
             ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS = "L'opérateur itéré attend 4 ou 5 paramètres de calcul.";
             FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS = "L'opérateur de différence avant/arrière attend 2 ou 3 paramètres de calcul.";
             FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = "Un argument était attendu dans l'invocation de l'opérateur de différence avant/arrière.";
@@ -374,7 +374,7 @@ namespace org.mariuszgromada.math.mxparser {
             DESCRIPTION = "Description";
             // -------------------------------------------------
             CALC_STEPS_REGISTER_IS_EMPTY = "Le registre des étapes de calcul est vide.";
-            CALC_STEPS_REGISTER_FOR = "Registre des étapes de calcul pour";
+            CALC_STEPS_REGISTER_FOR = "Registre des étapes de calcul :";
             ARGUMENT = "Argument";
             FUNCTION = "Fonction";
             EXPRESSION = "Expression";
@@ -408,7 +408,7 @@ namespace org.mariuszgromada.math.mxparser {
             ALL_HELP_CONTENT = "Tout le contenu d'aide.";
             CAPTION = "Légende";
             // -------------------------------------------------
-            WARNING_BINARY_SERIALIZATION_SECURITY_RISKS = "AVERTISSEMENT DE SÉCURITÉ:" + StringInvariant.NEW_LINE
+            WARNING_BINARY_SERIALIZATION_SECURITY_RISKS = "AVERTISSEMENT DE SÉCURITÉ :" + StringInvariant.NEW_LINE
                     + "La désérialisation des données provenant d'une source non fiable peut introduire des vulnérabilités" + StringInvariant.NEW_LINE
                     + "de sécurité dans votre application. En fonction des paramètres utilisés lors de la désérialisation," + StringInvariant.NEW_LINE
                     + "les données non fiables peuvent être en mesure d'exécuter du code arbitraire ou de provoquer une" + StringInvariant.NEW_LINE
@@ -419,8 +419,8 @@ namespace org.mariuszgromada.math.mxparser {
                     + "nombreuses autres sources. MathParser.org-mXparser n'offre aucun moyen d'authentifier les données" + StringInvariant.NEW_LINE
                     + "ou de les sécuriser contre la falsification. Utilisez une méthode d'authentification des données" + StringInvariant.NEW_LINE
                     + "appropriée avant la désérialisation. Soyez très conscient de ces scénarios d'attaque ; de nombreux" + StringInvariant.NEW_LINE
-                    + "projets et entreprises et utilisateurs de bibliothèques de sérialisation en général ont été mordus" + StringInvariant.NEW_LINE
-                    + "par la désérialisation non fiable des données utilisateur par le passé." + StringInvariant.NEW_LINE
+                    + "projets, entreprises et utilisateurs de bibliothèques de sérialisation ont déjà subi des incidents" + StringInvariant.NEW_LINE
+                    + "liés à la désérialisation de données utilisateur non fiables." + StringInvariant.NEW_LINE
             ;
             // -------------------------------------------------
             BINARY_RELATION = "Relation binaire";
@@ -456,9 +456,9 @@ namespace org.mariuszgromada.math.mxparser {
             ASTRONOMICAL_CONSTANT = "Constante astronomique";
             MATHEMATICAL_CONSTANT = "Constante mathématique";
             // -------------------------------------------------
-            PROBABILITY_DISTRIBUTION_FUNCTION = "Fonction de distribution de probabilité";
-            CUMULATIVE_DISTRIBUTION_FUNCTION = "Fonction de distribution cumulative";
-            QUANTILE_FUNCTION = "Fonction quantile (fonction inverse de distribution cumulative)";
+            PROBABILITY_DISTRIBUTION_FUNCTION = "Densité de probabilité";
+            CUMULATIVE_DISTRIBUTION_FUNCTION = "Fonction de répartition";
+            QUANTILE_FUNCTION = "Fonction quantile (inverse de la fonction de répartition)";
             // -------------------------------------------------
             STUDENTS_T_DISTRIBUTION = "Distribution t de Student";
             CHI_SQUARED_DISTRIBUTION = "Distribution du khi carré";
@@ -490,7 +490,7 @@ namespace org.mariuszgromada.math.mxparser {
             BITWISE_OPERATOR_RIGHT_SHIFT = "Décalage à droite signé bit à bit";
             BITWISE_OPERATOR_NAND = "Non et bit à bit (NAND)";
             BITWISE_OPERATOR_NOR = "Non ou bit à bit (NOR)";
-            BITWISE_OPERATOR_XNOR = "Non exclusif ou bit à bit (XNOR)";
+            BITWISE_OPERATOR_XNOR = "Négation du OU exclusif bit à bit (XNOR)";
             // -------------------------------------------------
             BOOLEAN_OPERATOR_AND = "Conjonction logique";
             BOOLEAN_OPERATOR_OR = "Disjonction logique";
@@ -514,8 +514,8 @@ namespace org.mariuszgromada.math.mxparser {
             CALCULUS_OPERATOR_FORW_DIFF = "Différence avant";
             CALCULUS_OPERATOR_BACKW_DIFF = "Différence arrière";
             CALCULUS_OPERATOR_AVG = "Moyenne";
-            CALCULUS_OPERATOR_VAR = "Variance échantillonnale corrigée";
-            CALCULUS_OPERATOR_STD = "Écart type échantillonnal corrigé";
+            CALCULUS_OPERATOR_VAR = "Variance d'échantillon corrigée";
+            CALCULUS_OPERATOR_STD = "Écart type d'échantillon (racine carrée de la variance corrigée)";
             CALCULUS_OPERATOR_MIN = "Valeur minimale";
             CALCULUS_OPERATOR_MAX = "Valeur maximale";
             CALCULUS_OPERATOR_SOLVE = "Résolution d'équation (recherche de racine)";
@@ -523,7 +523,7 @@ namespace org.mariuszgromada.math.mxparser {
             CONSTANT_VALUE_PI = "Pi, nombre d'Archimède ou de Ludolph";
             CONSTANT_VALUE_EULER = "Nombre de Napier ou d'Euler (base du logarithme naturel)";
             CONSTANT_VALUE_EULER_MASCHERONI = "Constante d'Euler-Mascheroni";
-            CONSTANT_VALUE_GOLDEN_RATIO = "Ratio doré";
+            CONSTANT_VALUE_GOLDEN_RATIO = "Nombre d'or";
             CONSTANT_VALUE_PLASTIC = "Constante plastique";
             CONSTANT_VALUE_EMBREE_TREFETHEN = "Constante d'Embree-Trefethen";
             CONSTANT_VALUE_FEIGENBAUM_DELTA = "Constante delta de Feigenbaum";
@@ -538,14 +538,14 @@ namespace org.mariuszgromada.math.mxparser {
             CONSTANT_VALUE_VISWANATH = "Constante de Viswanath";
             CONSTANT_VALUE_LEGENDRE = "Constante de Legendre";
             CONSTANT_VALUE_RAMANUJAN_SOLDNER = "Constante de Ramanujan-Soldner";
-            CONSTANT_VALUE_ERDOS_BORWEIN = "Constante de Erdos-Borwein";
+            CONSTANT_VALUE_ERDOS_BORWEIN = "Constante d’Erdős-Borwein";
             CONSTANT_VALUE_BERNSTEIN = "Constante de Bernstein";
             CONSTANT_VALUE_GAUSS_KUZMIN_WIRSING = "Constante de Gauss-Kuzmin-Wirsing";
             CONSTANT_VALUE_HAFNER_SARNAK_MCCURLEY = "Constante de Hafner-Sarnak-McCurley";
             CONSTANT_VALUE_GOLOMB_DICKMAN = "Constante de Golomb-Dickman";
             CONSTANT_VALUE_CAHEN = "Constante de Cahen";
             CONSTANT_VALUE_LAPLACE_LIMIT = "Constante de limite de Laplace";
-            CONSTANT_VALUE_ALLADI_GRINSTEAD = "Constante de Alladi-Grinstead";
+            CONSTANT_VALUE_ALLADI_GRINSTEAD = "Constante d’Alladi-Grinstead";
             CONSTANT_VALUE_LENGYEL = "Constante de Lengyel";
             CONSTANT_VALUE_LEVY = "Constante de Levy";
             CONSTANT_VALUE_APERY = "Constante d'Apery";
@@ -607,7 +607,7 @@ namespace org.mariuszgromada.math.mxparser {
             CONSTANT_VALUE_NEPTUNE_MASS = "Masse de Neptune";
             CONSTANT_VALUE_NEPTUNE_SEMI_MAJOR_AXIS = "Distance Neptune-Soleil";
             CONSTANT_VALUE_TRUE = "Booléen Vrai représenté par 1";
-            CONSTANT_VALUE_FALSE = "Booléen Faux représenté par 1";
+            CONSTANT_VALUE_FALSE = "Booléen Faux représenté par 0";
             CONSTANT_VALUE_NPAR = "Constante générée automatiquement pour les fonctions définies par l'utilisateur, renvoie le nombre de paramètres de la fonction donnée";
             CONSTANT_VALUE_NAN = "Non-un-Nombre";
             // -------------------------------------------------
@@ -616,15 +616,15 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_TAN = "Tangente trigonométrique";
             FUNCTION_1_ARG_CTAN = "Cotangente trigonométrique";
             FUNCTION_1_ARG_SEC = "Sécante trigonométrique";
-            FUNCTION_1_ARG_COSEC = "Cosecante trigonométrique";
+            FUNCTION_1_ARG_COSEC = "Cosécante trigonométrique";
             FUNCTION_1_ARG_ASIN = "Sinus inverse trigonométrique";
             FUNCTION_1_ARG_ACOS = "Cosinus inverse trigonométrique";
             FUNCTION_1_ARG_ATAN = "Tangente inverse trigonométrique";
             FUNCTION_1_ARG_ACTAN = "Cotangente inverse trigonométrique";
             FUNCTION_1_ARG_LN = "Logarithme naturel (base e)";
             FUNCTION_1_ARG_LOG2 = "Logarithme binaire (base 2)";
-            FUNCTION_1_ARG_LOG10 = "Logarithme commun (base 10)";
-            FUNCTION_1_ARG_RAD = "Degrés à radians";
+            FUNCTION_1_ARG_LOG10 = "Logarithme décimal (base 10)";
+            FUNCTION_1_ARG_RAD = "Degrés en radians";
             FUNCTION_1_ARG_EXP = "Exponentielle";
             FUNCTION_1_ARG_SQRT = "Racine carrée";
             FUNCTION_1_ARG_SINH = "Sinus hyperbolique";
@@ -632,8 +632,8 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_TANH = "Tangente hyperbolique";
             FUNCTION_1_ARG_COTH = "Cotangente hyperbolique";
             FUNCTION_1_ARG_SECH = "Sécante hyperbolique";
-            FUNCTION_1_ARG_CSCH = "Cosecante hyperbolique";
-            FUNCTION_1_ARG_DEG = "Radians à degrés";
+            FUNCTION_1_ARG_CSCH = "Cosécante hyperbolique";
+            FUNCTION_1_ARG_DEG = "Radians en degrés";
             FUNCTION_1_ARG_ABS = "Valeur absolue";
             FUNCTION_1_ARG_SGN = "Signum";
             FUNCTION_1_ARG_FLOOR = "Plancher";
@@ -644,7 +644,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_ARTANH = "Tangente hyperbolique inverse";
             FUNCTION_1_ARG_ARCOTH = "Cotangente hyperbolique inverse";
             FUNCTION_1_ARG_ARSECH = "Sécante hyperbolique inverse";
-            FUNCTION_1_ARG_ARCSCH = "Cosecante hyperbolique inverse";
+            FUNCTION_1_ARG_ARCSCH = "Cosécante hyperbolique inverse";
             FUNCTION_1_ARG_SA = "Sinc (normalisé)";
             FUNCTION_1_ARG_SINC = "Sinc (non normalisé)";
             FUNCTION_1_ARG_BELL_NUMBER = "Nombre de Bell";
@@ -660,12 +660,12 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_GAUSS_ERFC = "Erreur complémentaire de Gauss";
             FUNCTION_1_ARG_GAUSS_ERF_INV = "Erreur inverse de Gauss";
             FUNCTION_1_ARG_GAUSS_ERFC_INV = "Erreur complémentaire inverse de Gauss";
-            FUNCTION_1_ARG_ULP = "Unité en dernier lieu";
+            FUNCTION_1_ARG_ULP = "Unité du dernier rang (ULP)";
             FUNCTION_1_ARG_ISNAN = "Renvoie vrai si la valeur est Non-un-Nombre (NaN), faux sinon";
             FUNCTION_1_ARG_NDIG10 = "Nombre de chiffres dans un système numérique de base 10";
             FUNCTION_1_ARG_NFACT = "Décomposition en facteurs premiers - nombre de facteurs premiers distincts";
             FUNCTION_1_ARG_ARCSEC = "Sécante trigonométrique inverse";
-            FUNCTION_1_ARG_ARCCSC = "Cosecante trigonométrique inverse";
+            FUNCTION_1_ARG_ARCCSC = "Cosécante trigonométrique inverse";
             FUNCTION_1_ARG_GAMMA = "Gamma";
             FUNCTION_1_ARG_LAMBERT_W0 = "Lambert-W, branche principale 0, également appelée logarithme omega ou produit";
             FUNCTION_1_ARG_LAMBERT_W1 = "Lambert-W, branche -1, également appelée logarithme omega ou produit";
@@ -677,7 +677,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_ATAN2 = "Arc tangente à deux arguments";
             FUNCTION_2_ARG_LOG = "Logarithme";
             FUNCTION_2_ARG_MOD = "Modulo";
-            FUNCTION_2_ARG_BINOM_COEFF = "Coefficient binomial, nombre de combinaisons de k qui peuvent être tirées d'un ensemble de n éléments";
+            FUNCTION_2_ARG_BINOM_COEFF = "Coefficient binomial, nombre de combinaisons de k éléments parmi n";
             FUNCTION_2_ARG_BERNOULLI_NUMBER = "Nombres de Bernoulli";
             FUNCTION_2_ARG_STIRLING1_NUMBER = "Nombres de Stirling de première espèce";
             FUNCTION_2_ARG_STIRLING2_NUMBER = "Nombres de Stirling de deuxième espèce";
@@ -698,7 +698,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_2_ARG_REG_GAMMA_UPPER = "Q Gamma régularisé supérieur";
             FUNCTION_2_ARG_PERMUTATIONS = "Nombre de k-permutations qui peuvent être tirées d'un ensemble de n éléments";
             FUNCTION_2_ARG_BETA = "La Beta, également appelée intégrale d'Euler du premier genre";
-            FUNCTION_2_ARG_LOG_BETA = "Le Log Beta, également appelé l'intégrale logarithmique d'Euler du premier genre";
+            FUNCTION_2_ARG_LOG_BETA = "Logarithme de la fonction bêta (intégrale d'Euler de première espèce)";
             // -------------------------------------------------
             FUNCTION_3_ARG_IF = "Si";
             FUNCTION_3_ARG_CHI = "Fonction caractéristique pour x dans (a,b)";
@@ -720,7 +720,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_VARIADIC_PROD = "Multiplication";
             FUNCTION_VARIADIC_AVG = "Moyenne / valeur moyenne";
             FUNCTION_VARIADIC_VAR = "Variance d'échantillon corrigée";
-            FUNCTION_VARIADIC_STD = "Écart type d'échantillon corrigé";
+            FUNCTION_VARIADIC_STD = "Écart type d'échantillon (racine carrée de la variance corrigée)";
             FUNCTION_VARIADIC_RND_LIST = "Nombre aléatoire à partir d'une liste donnée de nombres";
             FUNCTION_VARIADIC_COALESCE = "Renvoie la première valeur non-NaN";
             FUNCTION_VARIADIC_OR = "Disjonction logique (OU) à nombre variable d’arguments";
@@ -730,7 +730,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_VARIADIC_ARGMAX = "Position du premier maximum (à partir de 1)";
             FUNCTION_VARIADIC_MEDIAN = "La médiane de l'échantillon";
             FUNCTION_VARIADIC_MODE = "Mode - la valeur qui apparaît le plus souvent";
-            FUNCTION_VARIADIC_BASE = "Renvoie le nombre dans la base du système numérique donnée représentée par une liste de chiffres";
+            FUNCTION_VARIADIC_BASE = "Renvoie le nombre représenté par une liste de chiffres dans la base de numération indiquée";
             FUNCTION_VARIADIC_NDIST = "Nombre de valeurs distinctes";
             // -------------------------------------------------
             OPERATOR_PLUS = "Addition";
@@ -746,7 +746,7 @@ namespace org.mariuszgromada.math.mxparser {
             OPERATOR_TETRATION = "Tétration (hyper-4, tour de puissance, tour exponentielle)";
             OPERATOR_SQUARE_ROOT = "Racine carrée";
             OPERATOR_CUBE_ROOT = "Racine cubique";
-            OPERATOR_FOURTH_ROOT = "Quatrième racine";
+            OPERATOR_FOURTH_ROOT = "Racine quatrième";
             // -------------------------------------------------
             PARSER_SYMBOL_LEFT_PARENTHESES = "Parenthèse gauche";
             PARSER_SYMBOL_RIGHT_PARENTHESES = "Parenthèse droite";
@@ -764,26 +764,26 @@ namespace org.mariuszgromada.math.mxparser {
             // -------------------------------------------------
             DIMENSIONLESS_UNIT_PERC = "Pourcentage";
             DIMENSIONLESS_UNIT_PERM = "Pour mille";
-            DIMENSIONLESS_UNIT_YOTTA = "Septillion / Yotta";
-            DIMENSIONLESS_UNIT_ZETTA = "Sextillion / Zetta";
-            DIMENSIONLESS_UNIT_EXA = "Quintillion / Exa";
-            DIMENSIONLESS_UNIT_PETA = "Quadrillion / Peta";
-            DIMENSIONLESS_UNIT_TERA = "Trillion / Tera";
+            DIMENSIONLESS_UNIT_YOTTA = "Quadrillion / Yotta";
+            DIMENSIONLESS_UNIT_ZETTA = "Trilliard / Zetta";
+            DIMENSIONLESS_UNIT_EXA = "Trillion / Exa";
+            DIMENSIONLESS_UNIT_PETA = "Billiard / Péta";
+            DIMENSIONLESS_UNIT_TERA = "Billion / Téra";
             DIMENSIONLESS_UNIT_GIGA = "Milliard / Giga";
-            DIMENSIONLESS_UNIT_MEGA = "Million / Mega";
+            DIMENSIONLESS_UNIT_MEGA = "Million / Méga";
             DIMENSIONLESS_UNIT_KILO = "Mille / Kilo";
             DIMENSIONLESS_UNIT_HECTO = "Cent / Hecto";
-            DIMENSIONLESS_UNIT_DECA = "Dix / Deca";
-            DIMENSIONLESS_UNIT_DECI = "Dixième / Deci";
+            DIMENSIONLESS_UNIT_DECA = "Dix / Déca";
+            DIMENSIONLESS_UNIT_DECI = "Dixième / Déci";
             DIMENSIONLESS_UNIT_CENTI = "Centième / Centi";
             DIMENSIONLESS_UNIT_MILLI = "Millième / Milli";
             DIMENSIONLESS_UNIT_MICRO = "Millionième / Micro";
             DIMENSIONLESS_UNIT_NANO = "Milliardième / Nano";
             DIMENSIONLESS_UNIT_PICO = "Billionième / Pico";
-            DIMENSIONLESS_UNIT_FEMTO = "Quadrillionième / Femto";
-            DIMENSIONLESS_UNIT_ATTO = "Quintillionième / Atto";
-            DIMENSIONLESS_UNIT_ZEPTO = "Sextillionième / Zepto";
-            DIMENSIONLESS_UNIT_YOCTO = "Septillionième / Yocto";
+            DIMENSIONLESS_UNIT_FEMTO = "Billiardième / Femto";
+            DIMENSIONLESS_UNIT_ATTO = "Trillionième / Atto";
+            DIMENSIONLESS_UNIT_ZEPTO = "Trilliardième / Zepto";
+            DIMENSIONLESS_UNIT_YOCTO = "Quadrillionième / Yocto";
             // -------------------------------------------------
             UNIT_METRE = "Mètre";
             UNIT_KILOMETRE = "Kilomètre";
@@ -815,7 +815,7 @@ namespace org.mariuszgromada.math.mxparser {
             UNIT_HOUR = "Heure";
             UNIT_DAY = "Jour";
             UNIT_WEEK = "Semaine";
-            UNIT_JULIAN_YEAR = "Année julienne = 365.25 jours";
+            UNIT_JULIAN_YEAR = "Année julienne = 365,25 jours";
             UNIT_KILOGRAM = "Kilogramme";
             UNIT_GRAM = "Gramme";
             UNIT_MILLIGRAM = "Milligramme";
@@ -842,11 +842,11 @@ namespace org.mariuszgromada.math.mxparser {
             UNIT_ZETTABYTE = "Zettaoctet";
             UNIT_YOTTABYTE = "Yottaoctet";
             UNIT_JOULE = "Joule";
-            UNIT_ELECTRONO_VOLT = "Électronovolt";
-            UNIT_KILO_ELECTRONO_VOLT = "Kiloélectronovolt";
-            UNIT_MEGA_ELECTRONO_VOLT = "Mégaelectronovolt";
-            UNIT_GIGA_ELECTRONO_VOLT = "Gigaelectronovolt";
-            UNIT_TERA_ELECTRONO_VOLT = "Téraelectronovolt";
+            UNIT_ELECTRONO_VOLT = "Électronvolt";
+            UNIT_KILO_ELECTRONO_VOLT = "Kiloélectronvolt";
+            UNIT_MEGA_ELECTRONO_VOLT = "Mégaélectronvolt";
+            UNIT_GIGA_ELECTRONO_VOLT = "Gigaélectronvolt";
+            UNIT_TERA_ELECTRONO_VOLT = "Téraélectronvolt";
             UNIT_METRE_PER_SECOND = "Mètre par seconde";
             UNIT_KILOMETRE_PER_HOUR = "Kilomètre par heure";
             UNIT_MILE_PER_HOUR = "Mile par heure";

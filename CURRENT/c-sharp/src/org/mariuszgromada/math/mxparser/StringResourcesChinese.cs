@@ -293,7 +293,7 @@ namespace org.mariuszgromada.math.mxparser {
 			INVALID_TOKEN = "无效标记。";
 			INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR = "无效标记。可能缺少乘法运算符 - 尝试启用隐含乘法模式。";
 			EXPRESSION_TOKENS = "表达式标记";
-			NULL_TOKENS_LIST = "标记列表为空。";
+			NULL_TOKENS_LIST = "标记列表为 null";
 			// -------------------------------------------------
 			FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS = "用户定义的扩展函数 - 假设无错误。";
 			ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS = "用户定义的扩展参数 - 假设无错误。";
@@ -370,18 +370,18 @@ namespace org.mariuszgromada.math.mxparser {
 			NUMBER = "数字";
 			NUMBER_LITERAL = "数字字面量";
 			TYPE = "类型";
-			SINCE = "自";
+			SINCE = "起始版本";
 			DESCRIPTION = "描述";
 			// -------------------------------------------------
-			CALC_STEPS_REGISTER_IS_EMPTY = "CalcStepsRegister 为空";
-			CALC_STEPS_REGISTER_FOR = "CalcStepsRegister 针对";
+			CALC_STEPS_REGISTER_IS_EMPTY = "计算步骤记录为空";
+			CALC_STEPS_REGISTER_FOR = "计算步骤记录：";
 			ARGUMENT = "参数";
 			FUNCTION = "函数";
 			EXPRESSION = "表达式";
 			RESULT = "结果";
 			COMPUTING_TIME = "计算时间";
 			GROUP_SHORT = "组";
-			NUMBER_SHORT = "号";
+			NUMBER_SHORT = "编号";
 			FIRST = "第一";
 			LAST = "最后";
 			DESCRIPTION_SHORT = "描述";
@@ -427,7 +427,7 @@ namespace org.mariuszgromada.math.mxparser {
 			ITERATED_OPERATOR = "迭代运算符";
 			// -------------------------------------------------
 			RATIO_FRACTION = "比例/分数";
-			METRIC_PREFIX = "度量前缀";
+			METRIC_PREFIX = "国际单位制词头";
 			UNIT_OF_LENGTH = "长度单位";
 			UNIT_OF_AREA = "面积单位";
 			UNIT_OF_VOLUME = "体积单位";
@@ -443,7 +443,7 @@ namespace org.mariuszgromada.math.mxparser {
 			ASTRONOMICAL_CONSTANT = "天文常量";
 			MATHEMATICAL_CONSTANT = "数学常量";
 			// -------------------------------------------------
-			PROBABILITY_DISTRIBUTION_FUNCTION = "概率分布函数";
+			PROBABILITY_DISTRIBUTION_FUNCTION = "概率密度函数";
 			CUMULATIVE_DISTRIBUTION_FUNCTION = "累积分布函数";
 			QUANTILE_FUNCTION = "分位数函数（逆累积分布函数）";
 			// -------------------------------------------------
@@ -473,8 +473,8 @@ namespace org.mariuszgromada.math.mxparser {
 			BITWISE_OPERATOR_AND = "位与（AND）";
 			BITWISE_OPERATOR_XOR = "位异或（XOR）";
 			BITWISE_OPERATOR_OR = "位或（OR）";
-			BITWISE_OPERATOR_LEFT_SHIFT = "位左移";
-			BITWISE_OPERATOR_RIGHT_SHIFT = "位右移";
+			BITWISE_OPERATOR_LEFT_SHIFT = "有符号按位左移";
+			BITWISE_OPERATOR_RIGHT_SHIFT = "有符号按位右移";
 			BITWISE_OPERATOR_NAND = "位非与（NAND）";
 			BITWISE_OPERATOR_NOR = "位非或（NOR）";
 			BITWISE_OPERATOR_XNOR = "位同或（XNOR）";
@@ -497,18 +497,18 @@ namespace org.mariuszgromada.math.mxparser {
 			CALCULUS_OPERATOR_DER = "导数";
 			CALCULUS_OPERATOR_DER_LEFT = "左导数";
 			CALCULUS_OPERATOR_DER_RIGHT = "右导数";
-			CALCULUS_OPERATOR_DERN = "n 次导数";
+			CALCULUS_OPERATOR_DERN = "n 阶导数";
 			CALCULUS_OPERATOR_FORW_DIFF = "前向差分";
 			CALCULUS_OPERATOR_BACKW_DIFF = "后向差分";
 			CALCULUS_OPERATOR_AVG = "平均值";
 			CALCULUS_OPERATOR_VAR = "偏差校正的样本方差";
-			CALCULUS_OPERATOR_STD = "偏差校正的样本标准差";
+			CALCULUS_OPERATOR_STD = "样本标准差（校正样本方差的平方根）";
 			CALCULUS_OPERATOR_MIN = "最小值";
 			CALCULUS_OPERATOR_MAX = "最大值";
 			CALCULUS_OPERATOR_SOLVE = "方程求解（根求解）";
 			// -------------------------------------------------
 			CONSTANT_VALUE_PI = "圆周率 π";
-			CONSTANT_VALUE_EULER = "欧拉常数 e";
+			CONSTANT_VALUE_EULER = "自然常数 e（自然对数的底）";
 			CONSTANT_VALUE_EULER_MASCHERONI = "欧拉-马歇罗尼常数";
 			CONSTANT_VALUE_GOLDEN_RATIO = "黄金比例";
 			CONSTANT_VALUE_PLASTIC = "塑性常数";
@@ -517,8 +517,8 @@ namespace org.mariuszgromada.math.mxparser {
 			CONSTANT_VALUE_FEIGENBAUM_ALPHA = "费根鲍姆 α 常数";
 			CONSTANT_VALUE_TWIN_PRIME = "孪生素数常数";
 			CONSTANT_VALUE_MEISSEL_MERTEENS = "梅塞尔-梅滕斯常数";
-			CONSTANT_VALUE_BRAUN_TWIN_PRIME = "布朗的孪生素数常数";
-			CONSTANT_VALUE_BRAUN_PRIME_QUADR = "布朗的四胞素数常数";
+			CONSTANT_VALUE_BRAUN_TWIN_PRIME = "布伦孪生素数常数";
+			CONSTANT_VALUE_BRAUN_PRIME_QUADR = "布伦素数四元组常数";
 			CONSTANT_VALUE_BRUIJN_NEWMAN = "德布鲁因-纽曼常数";
 			CONSTANT_VALUE_CATALAN = "卡塔兰常数";
 			CONSTANT_VALUE_LANDAU_RAMANUJAN = "朗道-拉马努金常数";
@@ -563,7 +563,7 @@ namespace org.mariuszgromada.math.mxparser {
 			CONSTANT_VALUE_PARSEC = "秒差距";
 			CONSTANT_VALUE_KILOPARSEC = "千秒差距";
 			CONSTANT_VALUE_EARTH_RADIUS_EQUATORIAL = "地球赤道半径";
-			CONSTANT_VALUE_EARTH_RADIUS_POLAR = "地球极地半径";
+			CONSTANT_VALUE_EARTH_RADIUS_POLAR = "地球极半径";
 			CONSTANT_VALUE_EARTH_RADIUS_MEAN = "地球平均半径";
 			CONSTANT_VALUE_EARTH_MASS = "地球质量";
 			CONSTANT_VALUE_EARTH_SEMI_MAJOR_AXIS = "地球-太阳距离";
@@ -649,7 +649,7 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_1_ARG_GAUSS_ERFC_INV = "反高斯余误差函数";
 			FUNCTION_1_ARG_ULP = "末位单元";
 			FUNCTION_1_ARG_ISNAN = "如果值为非数字（NaN）返回 true，否则返回 false";
-			FUNCTION_1_ARG_NDIG10 = "以 10 为底的数码系统中的数字数";
+			FUNCTION_1_ARG_NDIG10 = "十进制中的位数";
 			FUNCTION_1_ARG_NFACT = "质数分解 - 不同质因数的数量";
 			FUNCTION_1_ARG_ARCSEC = "反正割";
 			FUNCTION_1_ARG_ARCCSC = "反余割";
@@ -664,7 +664,7 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_2_ARG_ATAN2 = "双参数反正切函数";
 			FUNCTION_2_ARG_LOG = "对数";
 			FUNCTION_2_ARG_MOD = "取模";
-			FUNCTION_2_ARG_BINOM_COEFF = "二项系数，从 n 元素集合中抽取 k 个组合的数量";
+			FUNCTION_2_ARG_BINOM_COEFF = "二项式系数，从含 n 个元素的集合中选取 k 个元素的组合数";
 			FUNCTION_2_ARG_BERNOULLI_NUMBER = "伯努利数";
 			FUNCTION_2_ARG_STIRLING1_NUMBER = "第一类斯特林数";
 			FUNCTION_2_ARG_STIRLING2_NUMBER = "第二类斯特林数";
@@ -673,17 +673,17 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_2_ARG_KRONECKER_DELTA = "克罗内克 δ 函数";
 			FUNCTION_2_ARG_EULER_POLYNOMIAL = "欧拉多项式";
 			FUNCTION_2_ARG_HARMONIC_NUMBER = "调和数";
-			FUNCTION_2_ARG_ROUND = "四舍五入";
-			FUNCTION_2_ARG_NDIG = "在给定底数的数码系统中表示数字的位数";
+			FUNCTION_2_ARG_ROUND = "舍入到最接近的值，若恰好在中点则向远离 0 的方向舍入（HALF_UP）";
+			FUNCTION_2_ARG_NDIG = "在给定进制下表示该数所需的位数";
 			FUNCTION_2_ARG_DIGIT10 = "位于位置 1 ... n（左 -> 右）或 0 ... -(n-1)（右 -> 左）的数字 - 十进制系统";
-			FUNCTION_2_ARG_FACTVAL = "质数分解 - 位于 1 ... nfact(n) 之间的因子值 - 按因子值升序排列";
-			FUNCTION_2_ARG_FACTEXP = "质数分解 - 位于 1 ... nfact(n) 之间的因子指数/多重性 - 按因子值升序排列";
+			FUNCTION_2_ARG_FACTVAL = "质因数分解 - 第 1 至第 nfact(n) 个质因数的值 - 按质因数值升序排列";
+			FUNCTION_2_ARG_FACTEXP = "质因数分解 - 第 1 至第 nfact(n) 个质因数的指数（重数） - 按质因数值升序排列";
 			FUNCTION_2_ARG_ROOT = "数的 n 次方根";
 			FUNCTION_2_ARG_INC_GAMMA_LOWER = "下不完全伽马函数";
 			FUNCTION_2_ARG_INC_GAMMA_UPPER = "上不完全伽马函数";
-			FUNCTION_2_ARG_REG_GAMMA_LOWER = "下正则化伽马函数";
-			FUNCTION_2_ARG_REG_GAMMA_UPPER = "上正则化伽马函数";
-			FUNCTION_2_ARG_PERMUTATIONS = "从 n 元素集合中抽取 k 个排列的数量";
+			FUNCTION_2_ARG_REG_GAMMA_LOWER = "下正则化不完全伽马函数 P";
+			FUNCTION_2_ARG_REG_GAMMA_UPPER = "上正则化不完全伽马函数 Q";
+			FUNCTION_2_ARG_PERMUTATIONS = "从含 n 个元素的集合中选取 k 个元素的排列数";
 			FUNCTION_2_ARG_BETA = "贝塔函数，也称为第一类欧拉积分";
 			FUNCTION_2_ARG_LOG_BETA = "贝塔函数对数，也称为第一类欧拉积分对数";
 			// -------------------------------------------------
@@ -692,7 +692,7 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_3_ARG_CHI_LR = "x 属于 [a,b] 的特征函数";
 			FUNCTION_3_ARG_CHI_L = "x 属于 [a,b) 的特征函数";
 			FUNCTION_3_ARG_CHI_R = "x 属于 (a,b] 的特征函数";
-			FUNCTION_3_ARG_DIGIT = "位于位置 1 ... n（左 -> 右）或 0 ... -(n-1)（右 -> 左）的数字 - 给定底数的数码系统";
+			FUNCTION_3_ARG_DIGIT = "给定进制下指定位置的数字（从左到右为 1 至 n，从右到左为 0 至 −(n−1)）";
 			FUNCTION_3_ARG_INC_BETA = "不完全贝塔函数，也称为不完全欧拉积分";
 			FUNCTION_3_ARG_REG_BETA = "正则化不完全贝塔函数，也称为正则化不完全欧拉积分";
 			// -------------------------------------------------
@@ -700,14 +700,14 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_VARIADIC_MIN = "最小值";
 			FUNCTION_VARIADIC_MAX = "最大值";
 			FUNCTION_VARIADIC_CONT_FRAC = "连分数";
-			FUNCTION_VARIADIC_CONT_POL = "连多项式";
+			FUNCTION_VARIADIC_CONT_POL = "连分数的分子多项式（continuant）";
 			FUNCTION_VARIADIC_GCD = "最大公约数";
 			FUNCTION_VARIADIC_LCM = "最小公倍数";
 			FUNCTION_VARIADIC_SUM = "求和";
 			FUNCTION_VARIADIC_PROD = "乘积";
 			FUNCTION_VARIADIC_AVG = "均值";
 			FUNCTION_VARIADIC_VAR = "偏差校正的样本方差";
-			FUNCTION_VARIADIC_STD = "偏差校正的样本标准差";
+			FUNCTION_VARIADIC_STD = "样本标准差（校正样本方差的平方根）";
 			FUNCTION_VARIADIC_RND_LIST = "从给定数字列表中返回随机数";
 			FUNCTION_VARIADIC_COALESCE = "返回第一个非 NaN 值";
 			FUNCTION_VARIADIC_OR = "逻辑或（OR） - 可变参数";
@@ -717,7 +717,7 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_VARIADIC_ARGMAX = "第一个最大值的位置（从 1 开始）";
 			FUNCTION_VARIADIC_MEDIAN = "样本中位数";
 			FUNCTION_VARIADIC_MODE = "众数 - 出现次数最多的值";
-			FUNCTION_VARIADIC_BASE = "返回由数位表示的给定数码系统中的数字";
+			FUNCTION_VARIADIC_BASE = "返回由给定进制下的数字列表表示的数";
 			FUNCTION_VARIADIC_NDIST = "不同值的数量";
 			// -------------------------------------------------
 			OPERATOR_PLUS = "加法";
@@ -746,17 +746,17 @@ namespace org.mariuszgromada.math.mxparser {
 			PARSER_SYMBOL_NUMBER_SCI_NOTATION = "科学计数法";
 			PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO = "无前导零";
 			PARSER_SYMBOL_NUMBER_FRACTIONS = "分数";
-			PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS = "其他数码系统";
+			PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS = "其他进制";
 			PARSER_SYMBOL_UNICODE_MATH = " - Unicode 数学符号";
 			// -------------------------------------------------
 			DIMENSIONLESS_UNIT_PERC = "百分比";
 			DIMENSIONLESS_UNIT_PERM = "千分比";
-			DIMENSIONLESS_UNIT_YOTTA = "尧他";
-			DIMENSIONLESS_UNIT_ZETTA = "泽它";
-			DIMENSIONLESS_UNIT_EXA = "艾可";
-			DIMENSIONLESS_UNIT_PETA = "拍它";
-			DIMENSIONLESS_UNIT_TERA = "太它";
-			DIMENSIONLESS_UNIT_GIGA = "吉他";
+			DIMENSIONLESS_UNIT_YOTTA = "10^24 / 尧（Yotta）";
+			DIMENSIONLESS_UNIT_ZETTA = "10^21 / 泽（Zetta）";
+			DIMENSIONLESS_UNIT_EXA = "10^18 / 艾（Exa）";
+			DIMENSIONLESS_UNIT_PETA = "10^15 / 拍（Peta）";
+			DIMENSIONLESS_UNIT_TERA = "10^12 / 太（Tera）";
+			DIMENSIONLESS_UNIT_GIGA = "10^9 / 吉（Giga）";
 			DIMENSIONLESS_UNIT_MEGA = "兆";
 			DIMENSIONLESS_UNIT_KILO = "千";
 			DIMENSIONLESS_UNIT_HECTO = "百";
@@ -766,11 +766,11 @@ namespace org.mariuszgromada.math.mxparser {
 			DIMENSIONLESS_UNIT_MILLI = "千分之一";
 			DIMENSIONLESS_UNIT_MICRO = "百万分之一";
 			DIMENSIONLESS_UNIT_NANO = "十亿分之一";
-			DIMENSIONLESS_UNIT_PICO = "万亿分之一";
-			DIMENSIONLESS_UNIT_FEMTO = "千万亿分之一";
-			DIMENSIONLESS_UNIT_ATTO = "亿亿分之一";
-			DIMENSIONLESS_UNIT_ZEPTO = "万亿亿分之一";
-			DIMENSIONLESS_UNIT_YOCTO = "十万亿亿分之一";
+			DIMENSIONLESS_UNIT_PICO = "10^-12 / 皮（Pico）";
+			DIMENSIONLESS_UNIT_FEMTO = "10^-15 / 飞（Femto）";
+			DIMENSIONLESS_UNIT_ATTO = "10^-18 / 阿（Atto）";
+			DIMENSIONLESS_UNIT_ZEPTO = "10^-21 / 仄（Zepto）";
+			DIMENSIONLESS_UNIT_YOCTO = "10^-24 / 幺（Yocto）";
 			// -------------------------------------------------
 			UNIT_METRE = "米";
 			UNIT_KILOMETRE = "千米";
@@ -842,7 +842,7 @@ namespace org.mariuszgromada.math.mxparser {
 			UNIT_KILOMETRE_PER_HOUR2 = "千米每平方小时";
 			UNIT_MILE_PER_HOUR2 = "英里每平方小时";
 			UNIT_RADIAN_ARC = "弧度";
-			UNIT_DEGREE_ARC = "角度";
+			UNIT_DEGREE_ARC = "度（角）";
 			UNIT_MINUTE_ARC = "角分";
 			UNIT_SECOND_ARC = "角秒";
 		}

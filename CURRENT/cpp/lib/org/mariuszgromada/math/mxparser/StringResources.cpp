@@ -917,7 +917,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED = S(UTF("An unexpected exception was encountered. Probably a parser error - please report it."));
 		DEFAULT_UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED = S(UTF("An unexpected token manager error was encountered. Probably a parser error - please report it."));
 		// -------------------------------------------------
-		DEFAULT_EXPRESSION_STRING_IS_EMPTY = S(UTF("The expression StringPtr is empty."));
+		DEFAULT_EXPRESSION_STRING_IS_EMPTY = S(UTF("The expression string is empty."));
 		DEFAULT_EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS = S(UTF("The expression does not contain any tokens."));
 		DEFAULT_DUPLICATED_KEYWORD = S(UTF("Duplicated keywords were found. Check user-defined items. Consider using option to override built-in tokens."));
 		DEFAULT_ELEMENT = S(UTF("Element"));
@@ -933,7 +933,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS = S(UTF("User-defined function with extended body - no errors by assumption."));
 		DEFAULT_ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS = S(UTF("User-defined argument with extended body - no errors by assumption."));
 		DEFAULT_PROVIDED_EXTENSION_IS_NULL = S(UTF("Provided extension is null."));
-		DEFAULT_PROVIDED_STRING_IS_NULL = S(UTF("Provided StringPtr is null."));
+		DEFAULT_PROVIDED_STRING_IS_NULL = S(UTF("Provided string is null."));
 		DEFAULT_PROVIDED_ELEMENTS_ARE_NULL = S(UTF("Provided elements are null."));
 		DEFAULT_MULTIPLICATION_OPERATOR_MISSING_TRY_IMPLIED_MULTIPLICATION_MODE = S(UTF("Possibly missing multiplication operator - try implied multiplication mode."));
 		// -------------------------------------------------
@@ -971,7 +971,7 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		DEFAULT_DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = S(UTF("A derivative operator expects 2 or 3 or 4 or 5 calculus parameters."));
 		DEFAULT_ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION = S(UTF("An argument was expected in a derivative operator invocation."));
-		DEFAULT_DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("Duplicated keywords were found in the calculus operator invocation, check calculus parameters."));
+		DEFAULT_DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("Duplicated keywords were found in the calculus operator invocation. Check the calculus parameters."));
 		DEFAULT_ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = S(UTF("One token (argument or unknown) was expected in the calculus operator invocation."));
 		DEFAULT_NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = S(UTF("N-th order derivative operator expects 3 or 5 calculus parameters."));
 		DEFAULT_INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = S(UTF("The integral / solve operator expects 4 calculus parameters."));
@@ -980,7 +980,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = S(UTF("An argument was expected in the forward / backward difference operator invocation."));
 		DEFAULT_AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED = S(UTF("At least one argument was expected."));
 		// -------------------------------------------------
-		DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = S(UTF("Error while executing the calculate."));
+		DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = S(UTF("Error during calculation."));
 		DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = S(UTF("Recursion calls counter exceeded maximum calls allowed."));
 		DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = S(UTF("Maximum evaluation depth exceeded."));
 		DEFAULT_EVALUATION_STACK_OVERFLOW = S(UTF("The stack was exhausted during evaluation."));
@@ -1025,7 +1025,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_SERIALIZATION_PERFORMED = S(UTF("Serialization has been performed:"));
 		DEFAULT_DESERIALIZATION_PERFORMED = S(UTF("Deserialization has been performed:"));
 		DEFAULT_NULL_OBJECT_PROVIDED = S(UTF("Null object passed in the parameter."));
-		DEFAULT_NULL_FILE_PATH_PROVIDED = S(UTF("Null file passed in the parameter."));
+		DEFAULT_NULL_FILE_PATH_PROVIDED = S(UTF("File path is null."));
 		DEFAULT_FILE_PATH_ZERO_LENGTH_PROVIDED = S(UTF("The file path does not contain any characters."));
 		DEFAULT_FILE_PATH_IS_NOT_A_FILE = S(UTF("The file path is not a file:"));
 		DEFAULT_FILE_PATH_NOT_EXISTS = S(UTF("The file path does not exist:"));
@@ -1049,9 +1049,9 @@ namespace org::mariuszgromada::math::mxparser {
 			+ UTF("to your application. Depending on the settings used during deserialization,") + StringInvariant::NEW_LINE
 			+ UTF("untrusted data may be able to execute arbitrary code or cause a denial of service") + StringInvariant::NEW_LINE
 			+ UTF("attack. Untrusted data can come from over the network from an untrusted source") + StringInvariant::NEW_LINE
-			+ UTF("(e.g. any network client), or it can be manipulated/tampered by an intermediary while") + StringInvariant::NEW_LINE
+			+ UTF("(e.g. any network client), or it can be manipulated or tampered with by an intermediary while") + StringInvariant::NEW_LINE
 			+ UTF("in transit over an unauthenticated connection, or from local storage where it may") + StringInvariant::NEW_LINE
-			+ UTF("have been compromised/tampered, or from many other sources. MathParser.org-mXparser") + StringInvariant::NEW_LINE
+			+ UTF("have been compromised or tampered with, or from many other sources. MathParser.org-mXparser") + StringInvariant::NEW_LINE
 			+ UTF("does not provide any means to authenticate data or secure it from tampering. Use an") + StringInvariant::NEW_LINE
 			+ UTF("appropriate data authentication method before deserializing. Be very mindful of these") + StringInvariant::NEW_LINE
 			+ UTF("attack scenarios; many projects and companies and users of serialization libraries in") + StringInvariant::NEW_LINE
@@ -1091,7 +1091,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_ASTRONOMICAL_CONSTANT = S(UTF("Astronomical constant"));
 		DEFAULT_MATHEMATICAL_CONSTANT = S(UTF("Mathematical constant"));
 		// -------------------------------------------------
-		DEFAULT_PROBABILITY_DISTRIBUTION_FUNCTION = S( UTF("Probability distribution function"));
+		DEFAULT_PROBABILITY_DISTRIBUTION_FUNCTION = S( UTF("Probability density function"));
 		DEFAULT_CUMULATIVE_DISTRIBUTION_FUNCTION = S( UTF("Cumulative distribution function"));
 		DEFAULT_QUANTILE_FUNCTION = S( UTF("Quantile function (inverse cumulative distribution function)"));
 		// -------------------------------------------------
@@ -1108,14 +1108,14 @@ namespace org::mariuszgromada::math::mxparser {
 		// -------------------------------------------------
 		DEFAULT_SPECIAL_FUNCTION = S(UTF("Special function"));
 		// -------------------------------------------------
-		DEFAULT_SEMI_MAJOR_AXIS = S(UTF("Semi major axis"));
+		DEFAULT_SEMI_MAJOR_AXIS = S(UTF("Semi-major axis"));
 		// -------------------------------------------------
 		DEFAULT_BINARY_RELATION_EQ = S(UTF("Equality"));
 		DEFAULT_BINARY_RELATION_NEQ = S(UTF("Inequation"));
-		DEFAULT_BINARY_RELATION_LT = S(UTF("Lower than"));
+		DEFAULT_BINARY_RELATION_LT = S(UTF("Less than"));
 		DEFAULT_BINARY_RELATION_GT = S(UTF("Greater than"));
-		DEFAULT_BINARY_RELATION_LEQ = S(UTF("Lower or equal"));
-		DEFAULT_BINARY_RELATION_GEQ = S(UTF("Greater or equal"));
+		DEFAULT_BINARY_RELATION_LEQ = S(UTF("Less than or equal to"));
+		DEFAULT_BINARY_RELATION_GEQ = S(UTF("Greater than or equal to"));
 		// -------------------------------------------------
 		DEFAULT_BITWISE_OPERATOR_COMPL = S(UTF("Bitwise unary complement (NOT)"));
 		DEFAULT_BITWISE_OPERATOR_AND = S(UTF("Bitwise and (AND)"));
@@ -1150,13 +1150,13 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_CALCULUS_OPERATOR_BACKW_DIFF = S(UTF("Backward difference"));
 		DEFAULT_CALCULUS_OPERATOR_AVG = S(UTF("Average"));
 		DEFAULT_CALCULUS_OPERATOR_VAR = S(UTF("Bias-corrected sample variance"));
-		DEFAULT_CALCULUS_OPERATOR_STD = S(UTF("Bias-corrected sample standard deviation"));
+		DEFAULT_CALCULUS_OPERATOR_STD = S(UTF("Sample standard deviation (square root of bias-corrected sample variance)"));
 		DEFAULT_CALCULUS_OPERATOR_MIN = S(UTF("Minimum value"));
 		DEFAULT_CALCULUS_OPERATOR_MAX = S(UTF("Maximum value"));
 		DEFAULT_CALCULUS_OPERATOR_SOLVE = S(UTF("Equation solving (root finding)"));
 		// -------------------------------------------------
 		DEFAULT_CONSTANT_VALUE_PI = S(UTF("Pi, Archimedes' or Ludolph's number"));
-		DEFAULT_CONSTANT_VALUE_EULER = S(UTF("Napier's or Euler's number (base of Natural logarithm)"));
+		DEFAULT_CONSTANT_VALUE_EULER = S(UTF("Napier's constant, or Euler's number (base of the natural logarithm)"));
 		DEFAULT_CONSTANT_VALUE_EULER_MASCHERONI = S(UTF("Euler-Mascheroni constant"));
 		DEFAULT_CONSTANT_VALUE_GOLDEN_RATIO = S(UTF("Golden ratio"));
 		DEFAULT_CONSTANT_VALUE_PLASTIC = S(UTF("Plastic constant"));
@@ -1295,7 +1295,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_1_ARG_GAUSS_ERFC = S(UTF("Gauss complementary error"));
 		DEFAULT_FUNCTION_1_ARG_GAUSS_ERF_INV = S(UTF("Inverse Gauss error"));
 		DEFAULT_FUNCTION_1_ARG_GAUSS_ERFC_INV = S(UTF("Inverse Gauss complementary error"));
-		DEFAULT_FUNCTION_1_ARG_ULP = S(UTF("Unit in The Last Place"));
+		DEFAULT_FUNCTION_1_ARG_ULP = S(UTF("Unit in the last place"));
 		DEFAULT_FUNCTION_1_ARG_ISNAN = S(UTF("Returns true if value is a Not-a-Number (NaN), false otherwise"));
 		DEFAULT_FUNCTION_1_ARG_NDIG10 = S(UTF("Number of digits in numeral system with base 10"));
 		DEFAULT_FUNCTION_1_ARG_NFACT = S(UTF("Prime decomposition - number of distinct prime factors"));
@@ -1312,7 +1312,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_2_ARG_ATAN2 = S(UTF("2-argument arctangent"));
 		DEFAULT_FUNCTION_2_ARG_LOG = S(UTF("Logarithm"));
 		DEFAULT_FUNCTION_2_ARG_MOD = S(UTF("Modulo"));
-		DEFAULT_FUNCTION_2_ARG_BINOM_COEFF = S(UTF("Binomial coefficient, number of k-combinations that can be drawn from n-elements set"));
+		DEFAULT_FUNCTION_2_ARG_BINOM_COEFF = S(UTF("Binomial coefficient, the number of k-combinations drawn from an n-element set"));
 		DEFAULT_FUNCTION_2_ARG_BERNOULLI_NUMBER = S(UTF("Bernoulli numbers"));
 		DEFAULT_FUNCTION_2_ARG_STIRLING1_NUMBER = S(UTF("Stirling numbers of the first kind"));
 		DEFAULT_FUNCTION_2_ARG_STIRLING2_NUMBER = S(UTF("Stirling numbers of the second kind"));
@@ -1331,9 +1331,9 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_2_ARG_INC_GAMMA_UPPER = S(UTF("Upper incomplete Gamma"));
 		DEFAULT_FUNCTION_2_ARG_REG_GAMMA_LOWER = S(UTF("Lower regularized P gamma"));
 		DEFAULT_FUNCTION_2_ARG_REG_GAMMA_UPPER = S(UTF("Upper regularized Q Gamma"));
-		DEFAULT_FUNCTION_2_ARG_PERMUTATIONS = S(UTF("Number of k-permutations that can be drawn from n-elements set"));
+		DEFAULT_FUNCTION_2_ARG_PERMUTATIONS = S(UTF("Number of k-permutations drawn from an n-element set"));
 		DEFAULT_FUNCTION_2_ARG_BETA = S(UTF("The Beta, also called the Euler integral of the first kind"));
-		DEFAULT_FUNCTION_2_ARG_LOG_BETA = S(UTF("The Log Beta, also called the Log Euler integral of the first kind"));
+		DEFAULT_FUNCTION_2_ARG_LOG_BETA = S(UTF("Logarithm of the beta function (Euler integral of the first kind)"));
 		// -------------------------------------------------
 		DEFAULT_FUNCTION_3_ARG_IF = S(UTF("If"));
 		DEFAULT_FUNCTION_3_ARG_CHI = S(UTF("Characteristic function for x in (a,b)"));
@@ -1348,14 +1348,14 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_VARIADIC_MIN = S(UTF("Minimum"));
 		DEFAULT_FUNCTION_VARIADIC_MAX = S(UTF("Maximum"));
 		DEFAULT_FUNCTION_VARIADIC_CONT_FRAC = S(UTF("Continued fraction"));
-		DEFAULT_FUNCTION_VARIADIC_CONT_POL = S(UTF("Continued polynomial"));
+		DEFAULT_FUNCTION_VARIADIC_CONT_POL = S(UTF("Continuant (numerator polynomial of a continued fraction)"));
 		DEFAULT_FUNCTION_VARIADIC_GCD = S(UTF("Greatest common divisor"));
 		DEFAULT_FUNCTION_VARIADIC_LCM = S(UTF("Least common multiple"));
 		DEFAULT_FUNCTION_VARIADIC_SUM = S(UTF("Summation"));
 		DEFAULT_FUNCTION_VARIADIC_PROD = S(UTF("Multiplication"));
 		DEFAULT_FUNCTION_VARIADIC_AVG = S(UTF("Mean / average value"));
 		DEFAULT_FUNCTION_VARIADIC_VAR = S(UTF("Bias-corrected sample variance"));
-		DEFAULT_FUNCTION_VARIADIC_STD =S(UTF("Bias-corrected sample standard deviation"));
+		DEFAULT_FUNCTION_VARIADIC_STD =S(UTF("Sample standard deviation (square root of bias-corrected sample variance)"));
 		DEFAULT_FUNCTION_VARIADIC_RND_LIST = S(UTF("Random number from a given list of numbers"));
 		DEFAULT_FUNCTION_VARIADIC_COALESCE = S(UTF("Returns the first non-NaN value"));
 		DEFAULT_FUNCTION_VARIADIC_OR = S(UTF("Logical disjunction (OR) - variadic"));
@@ -1383,8 +1383,8 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_OPERATOR_CUBE_ROOT = S(UTF("Cube root"));
 		DEFAULT_OPERATOR_FOURTH_ROOT = S(UTF("Fourth root"));
 		// -------------------------------------------------
-		DEFAULT_PARSER_SYMBOL_LEFT_PARENTHESES = S(UTF("Left parentheses"));
-		DEFAULT_PARSER_SYMBOL_RIGHT_PARENTHESES = S(UTF("Right parentheses"));
+		DEFAULT_PARSER_SYMBOL_LEFT_PARENTHESES = S(UTF("Left parenthesis"));
+		DEFAULT_PARSER_SYMBOL_RIGHT_PARENTHESES = S(UTF("Right parenthesis"));
 		DEFAULT_PARSER_SYMBOL_COMMA = S(UTF("Comma (function parameters)"));
 		DEFAULT_PARSER_SYMBOL_SEMI = S(UTF("Semicolon (function parameters)"));
 		DEFAULT_PARSER_SYMBOL_BLANK = S(UTF("Blank (whitespace) character"));
@@ -1426,7 +1426,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_UNIT_MILLIMETRE = S(UTF("Millimeter"));
 		DEFAULT_UNIT_INCH = S(UTF("Inch"));
 		DEFAULT_UNIT_YARD = S(UTF("Yard"));
-		DEFAULT_UNIT_FEET = S(UTF("Feet"));
+		DEFAULT_UNIT_FEET = S(UTF("Foot"));
 		DEFAULT_UNIT_MILE = S(UTF("Mile"));
 		DEFAULT_UNIT_NAUTICAL_MILE = S(UTF("Nautical mile"));
 		DEFAULT_UNIT_METRE2 = S(UTF("Square meter"));
@@ -1477,11 +1477,11 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_UNIT_ZETTABYTE = S(UTF("Zettabyte"));
 		DEFAULT_UNIT_YOTTABYTE = S(UTF("Yottabyte"));
 		DEFAULT_UNIT_JOULE = S(UTF("Joule"));
-		DEFAULT_UNIT_ELECTRONO_VOLT = S(UTF("Electronovolt"));
-		DEFAULT_UNIT_KILO_ELECTRONO_VOLT = S(UTF("Kiloelectronovolt"));
-		DEFAULT_UNIT_MEGA_ELECTRONO_VOLT = S(UTF("Megaelectronovolt"));
-		DEFAULT_UNIT_GIGA_ELECTRONO_VOLT = S(UTF("Gigaelectronovolt"));
-		DEFAULT_UNIT_TERA_ELECTRONO_VOLT = S(UTF("Teraelectronovolt"));
+		DEFAULT_UNIT_ELECTRONO_VOLT = S(UTF("Electronvolt"));
+		DEFAULT_UNIT_KILO_ELECTRONO_VOLT = S(UTF("Kiloelectronvolt"));
+		DEFAULT_UNIT_MEGA_ELECTRONO_VOLT = S(UTF("Megaelectronvolt"));
+		DEFAULT_UNIT_GIGA_ELECTRONO_VOLT = S(UTF("Gigaelectronvolt"));
+		DEFAULT_UNIT_TERA_ELECTRONO_VOLT = S(UTF("Teraelectronvolt"));
 		DEFAULT_UNIT_METRE_PER_SECOND = S(UTF("Meter per second"));
 		DEFAULT_UNIT_KILOMETRE_PER_HOUR = S(UTF("Kilometer per hour"));
 		DEFAULT_UNIT_MILE_PER_HOUR = S(UTF("Mile per hour"));

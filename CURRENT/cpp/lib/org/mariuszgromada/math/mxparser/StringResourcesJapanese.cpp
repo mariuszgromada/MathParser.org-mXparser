@@ -446,7 +446,7 @@ namespace org::mariuszgromada::math::mxparser {
 		ASTRONOMICAL_CONSTANT = S(UTF("天文定数"));
 		MATHEMATICAL_CONSTANT = S(UTF("数学定数"));
 		// -------------------------------------------------
-		PROBABILITY_DISTRIBUTION_FUNCTION = S(UTF("確率分布の関数"));
+		PROBABILITY_DISTRIBUTION_FUNCTION = S(UTF("確率密度関数"));
 		CUMULATIVE_DISTRIBUTION_FUNCTION = S(UTF("累積分布関数"));
 		QUANTILE_FUNCTION = S(UTF("分位点関数（累積分布関数の逆関数）"));
 		// -------------------------------------------------

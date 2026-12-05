@@ -561,7 +561,7 @@ namespace org.mariuszgromada.math.mxparser {
         // -------------------------------------------------
         internal const String DEFAULT_DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS = "A derivative operator expects 2 or 3 or 4 or 5 calculus parameters.";
         internal const String DEFAULT_ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION = "An argument was expected in a derivative operator invocation.";
-        internal const String DEFAULT_DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Duplicated keywords were found in the calculus operator invocation, check calculus parameters.";
+        internal const String DEFAULT_DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION = "Duplicated keywords were found in the calculus operator invocation. Check the calculus parameters.";
         internal const String DEFAULT_ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION = "One token (argument or unknown) was expected in the calculus operator invocation.";
         internal const String DEFAULT_NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS = "N-th order derivative operator expects 3 or 5 calculus parameters.";
         internal const String DEFAULT_INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS = "The integral / solve operator expects 4 calculus parameters.";
@@ -570,7 +570,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED = "An argument was expected in the forward / backward difference operator invocation.";
         internal const String DEFAULT_AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED = "At least one argument was expected.";
         // -------------------------------------------------
-        internal const String DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = "Error while executing the calculate.";
+        internal const String DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE = "Error during calculation.";
         internal const String DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED = "Recursion calls counter exceeded maximum calls allowed.";
         internal const String DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED = "Maximum evaluation depth exceeded.";
         internal const String DEFAULT_EVALUATION_STACK_OVERFLOW = "The stack was exhausted during evaluation.";
@@ -615,7 +615,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_SERIALIZATION_PERFORMED = "Serialization has been performed:";
         internal const String DEFAULT_DESERIALIZATION_PERFORMED = "Deserialization has been performed:";
         internal const String DEFAULT_NULL_OBJECT_PROVIDED = "Null object passed in the parameter.";
-        internal const String DEFAULT_NULL_FILE_PATH_PROVIDED = "Null file passed in the parameter.";
+        internal const String DEFAULT_NULL_FILE_PATH_PROVIDED = "File path is null.";
         internal const String DEFAULT_FILE_PATH_ZERO_LENGTH_PROVIDED = "The file path does not contain any characters.";
         internal const String DEFAULT_FILE_PATH_IS_NOT_A_FILE = "The file path is not a file:";
         internal const String DEFAULT_FILE_PATH_NOT_EXISTS = "The file path does not exist:";
@@ -638,9 +638,9 @@ namespace org.mariuszgromada.math.mxparser {
                         + "to your application. Depending on the settings used during deserialization," + StringInvariant.NEW_LINE
                         + "untrusted data may be able to execute arbitrary code or cause a denial of service" + StringInvariant.NEW_LINE
                         + "attack. Untrusted data can come from over the network from an untrusted source" + StringInvariant.NEW_LINE
-                        + "(e.g. any network client), or it can be manipulated/tampered by an intermediary while" + StringInvariant.NEW_LINE
+                        + "(e.g. any network client), or it can be manipulated or tampered with by an intermediary while" + StringInvariant.NEW_LINE
                         + "in transit over an unauthenticated connection, or from local storage where it may" + StringInvariant.NEW_LINE
-                        + "have been compromised/tampered, or from many other sources. MathParser.org-mXparser" + StringInvariant.NEW_LINE
+                        + "have been compromised or tampered with, or from many other sources. MathParser.org-mXparser" + StringInvariant.NEW_LINE
                         + "does not provide any means to authenticate data or secure it from tampering. Use an" + StringInvariant.NEW_LINE
                         + "appropriate data authentication method before deserializing. Be very mindful of these" + StringInvariant.NEW_LINE
                         + "attack scenarios; many projects and companies and users of serialization libraries in" + StringInvariant.NEW_LINE
@@ -680,7 +680,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_ASTRONOMICAL_CONSTANT = "Astronomical constant";
         internal const String DEFAULT_MATHEMATICAL_CONSTANT = "Mathematical constant";
         // -------------------------------------------------
-        internal const String DEFAULT_PROBABILITY_DISTRIBUTION_FUNCTION = "Probability distribution function";
+        internal const String DEFAULT_PROBABILITY_DISTRIBUTION_FUNCTION = "Probability density function";
         internal const String DEFAULT_CUMULATIVE_DISTRIBUTION_FUNCTION = "Cumulative distribution function";
         internal const String DEFAULT_QUANTILE_FUNCTION = "Quantile function (inverse cumulative distribution function)";
         // -------------------------------------------------
@@ -697,14 +697,14 @@ namespace org.mariuszgromada.math.mxparser {
         // -------------------------------------------------
         internal const String DEFAULT_SPECIAL_FUNCTION = "Special function";
         // -------------------------------------------------
-        internal const String DEFAULT_SEMI_MAJOR_AXIS = "Semi major axis";
+        internal const String DEFAULT_SEMI_MAJOR_AXIS = "Semi-major axis";
         // -------------------------------------------------
         internal const String DEFAULT_BINARY_RELATION_EQ = "Equality";
         internal const String DEFAULT_BINARY_RELATION_NEQ = "Inequation";
-        internal const String DEFAULT_BINARY_RELATION_LT = "Lower than";
+        internal const String DEFAULT_BINARY_RELATION_LT = "Less than";
         internal const String DEFAULT_BINARY_RELATION_GT = "Greater than";
-        internal const String DEFAULT_BINARY_RELATION_LEQ = "Lower or equal";
-        internal const String DEFAULT_BINARY_RELATION_GEQ = "Greater or equal";
+        internal const String DEFAULT_BINARY_RELATION_LEQ = "Less than or equal to";
+        internal const String DEFAULT_BINARY_RELATION_GEQ = "Greater than or equal to";
         // -------------------------------------------------
         internal const String DEFAULT_BITWISE_OPERATOR_COMPL = "Bitwise unary complement (NOT)";
         internal const String DEFAULT_BITWISE_OPERATOR_AND = "Bitwise and (AND)";
@@ -739,13 +739,13 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_CALCULUS_OPERATOR_BACKW_DIFF = "Backward difference";
         internal const String DEFAULT_CALCULUS_OPERATOR_AVG = "Average";
         internal const String DEFAULT_CALCULUS_OPERATOR_VAR = "Bias-corrected sample variance";
-        internal const String DEFAULT_CALCULUS_OPERATOR_STD = "Bias-corrected sample standard deviation";
+        internal const String DEFAULT_CALCULUS_OPERATOR_STD = "Sample standard deviation (square root of bias-corrected sample variance)";
         internal const String DEFAULT_CALCULUS_OPERATOR_MIN = "Minimum value";
         internal const String DEFAULT_CALCULUS_OPERATOR_MAX = "Maximum value";
         internal const String DEFAULT_CALCULUS_OPERATOR_SOLVE = "Equation solving (root finding)";
         // -------------------------------------------------
         internal const String DEFAULT_CONSTANT_VALUE_PI = "Pi, Archimedes' or Ludolph's number";
-        internal const String DEFAULT_CONSTANT_VALUE_EULER = "Napier's or Euler's number (base of Natural logarithm)";
+        internal const String DEFAULT_CONSTANT_VALUE_EULER = "Napier's constant, or Euler's number (base of the natural logarithm)";
         internal const String DEFAULT_CONSTANT_VALUE_EULER_MASCHERONI = "Euler-Mascheroni constant";
         internal const String DEFAULT_CONSTANT_VALUE_GOLDEN_RATIO = "Golden ratio";
         internal const String DEFAULT_CONSTANT_VALUE_PLASTIC = "Plastic constant";
@@ -884,7 +884,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_1_ARG_GAUSS_ERFC = "Gauss complementary error";
         internal const String DEFAULT_FUNCTION_1_ARG_GAUSS_ERF_INV = "Inverse Gauss error";
         internal const String DEFAULT_FUNCTION_1_ARG_GAUSS_ERFC_INV = "Inverse Gauss complementary error";
-        internal const String DEFAULT_FUNCTION_1_ARG_ULP = "Unit in The Last Place";
+        internal const String DEFAULT_FUNCTION_1_ARG_ULP = "Unit in the last place";
         internal const String DEFAULT_FUNCTION_1_ARG_ISNAN = "Returns true if value is a Not-a-Number (NaN), false otherwise";
         internal const String DEFAULT_FUNCTION_1_ARG_NDIG10 = "Number of digits in numeral system with base 10";
         internal const String DEFAULT_FUNCTION_1_ARG_NFACT = "Prime decomposition - number of distinct prime factors";
@@ -901,7 +901,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_2_ARG_ATAN2 = "2-argument arctangent";
         internal const String DEFAULT_FUNCTION_2_ARG_LOG = "Logarithm";
         internal const String DEFAULT_FUNCTION_2_ARG_MOD = "Modulo";
-        internal const String DEFAULT_FUNCTION_2_ARG_BINOM_COEFF = "Binomial coefficient, number of k-combinations that can be drawn from n-elements set";
+        internal const String DEFAULT_FUNCTION_2_ARG_BINOM_COEFF = "Binomial coefficient, the number of k-combinations drawn from an n-element set";
         internal const String DEFAULT_FUNCTION_2_ARG_BERNOULLI_NUMBER = "Bernoulli numbers";
         internal const String DEFAULT_FUNCTION_2_ARG_STIRLING1_NUMBER = "Stirling numbers of the first kind";
         internal const String DEFAULT_FUNCTION_2_ARG_STIRLING2_NUMBER = "Stirling numbers of the second kind";
@@ -920,9 +920,9 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_2_ARG_INC_GAMMA_UPPER = "Upper incomplete Gamma";
         internal const String DEFAULT_FUNCTION_2_ARG_REG_GAMMA_LOWER = "Lower regularized P gamma";
         internal const String DEFAULT_FUNCTION_2_ARG_REG_GAMMA_UPPER = "Upper regularized Q Gamma";
-        internal const String DEFAULT_FUNCTION_2_ARG_PERMUTATIONS = "Number of k-permutations that can be drawn from n-elements set";
+        internal const String DEFAULT_FUNCTION_2_ARG_PERMUTATIONS = "Number of k-permutations drawn from an n-element set";
         internal const String DEFAULT_FUNCTION_2_ARG_BETA = "The Beta, also called the Euler integral of the first kind";
-        internal const String DEFAULT_FUNCTION_2_ARG_LOG_BETA = "The Log Beta, also called the Log Euler integral of the first kind";
+        internal const String DEFAULT_FUNCTION_2_ARG_LOG_BETA = "Logarithm of the beta function (Euler integral of the first kind)";
         // -------------------------------------------------
         internal const String DEFAULT_FUNCTION_3_ARG_IF = "If";
         internal const String DEFAULT_FUNCTION_3_ARG_CHI = "Characteristic function for x in (a,b)";
@@ -937,14 +937,14 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_VARIADIC_MIN = "Minimum";
         internal const String DEFAULT_FUNCTION_VARIADIC_MAX = "Maximum";
         internal const String DEFAULT_FUNCTION_VARIADIC_CONT_FRAC = "Continued fraction";
-        internal const String DEFAULT_FUNCTION_VARIADIC_CONT_POL = "Continued polynomial";
+        internal const String DEFAULT_FUNCTION_VARIADIC_CONT_POL = "Continuant (numerator polynomial of a continued fraction)";
         internal const String DEFAULT_FUNCTION_VARIADIC_GCD = "Greatest common divisor";
         internal const String DEFAULT_FUNCTION_VARIADIC_LCM = "Least common multiple";
         internal const String DEFAULT_FUNCTION_VARIADIC_SUM = "Summation";
         internal const String DEFAULT_FUNCTION_VARIADIC_PROD = "Multiplication";
         internal const String DEFAULT_FUNCTION_VARIADIC_AVG = "Mean / average value";
         internal const String DEFAULT_FUNCTION_VARIADIC_VAR = "Bias-corrected sample variance";
-        internal const String DEFAULT_FUNCTION_VARIADIC_STD = "Bias-corrected sample standard deviation";
+        internal const String DEFAULT_FUNCTION_VARIADIC_STD = "Sample standard deviation (square root of bias-corrected sample variance)";
         internal const String DEFAULT_FUNCTION_VARIADIC_RND_LIST = "Random number from a given list of numbers";
         internal const String DEFAULT_FUNCTION_VARIADIC_COALESCE = "Returns the first non-NaN value";
         internal const String DEFAULT_FUNCTION_VARIADIC_OR = "Logical disjunction (OR) - variadic";
@@ -972,8 +972,8 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_OPERATOR_CUBE_ROOT = "Cube root";
         internal const String DEFAULT_OPERATOR_FOURTH_ROOT = "Fourth root";
         // -------------------------------------------------
-        internal const String DEFAULT_PARSER_SYMBOL_LEFT_PARENTHESES = "Left parentheses";
-        internal const String DEFAULT_PARSER_SYMBOL_RIGHT_PARENTHESES = "Right parentheses";
+        internal const String DEFAULT_PARSER_SYMBOL_LEFT_PARENTHESES = "Left parenthesis";
+        internal const String DEFAULT_PARSER_SYMBOL_RIGHT_PARENTHESES = "Right parenthesis";
         internal const String DEFAULT_PARSER_SYMBOL_COMMA = "Comma (function parameters)";
         internal const String DEFAULT_PARSER_SYMBOL_SEMI = "Semicolon (function parameters)";
         internal const String DEFAULT_PARSER_SYMBOL_BLANK = "Blank (whitespace) character";
@@ -1015,7 +1015,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_UNIT_MILLIMETRE = "Millimeter";
         internal const String DEFAULT_UNIT_INCH = "Inch";
         internal const String DEFAULT_UNIT_YARD = "Yard";
-        internal const String DEFAULT_UNIT_FEET = "Feet";
+        internal const String DEFAULT_UNIT_FEET = "Foot";
         internal const String DEFAULT_UNIT_MILE = "Mile";
         internal const String DEFAULT_UNIT_NAUTICAL_MILE = "Nautical mile";
         internal const String DEFAULT_UNIT_METRE2 = "Square meter";
@@ -1066,11 +1066,11 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_UNIT_ZETTABYTE = "Zettabyte";
         internal const String DEFAULT_UNIT_YOTTABYTE = "Yottabyte";
         internal const String DEFAULT_UNIT_JOULE = "Joule";
-        internal const String DEFAULT_UNIT_ELECTRONO_VOLT = "Electronovolt";
-        internal const String DEFAULT_UNIT_KILO_ELECTRONO_VOLT = "Kiloelectronovolt";
-        internal const String DEFAULT_UNIT_MEGA_ELECTRONO_VOLT = "Megaelectronovolt";
-        internal const String DEFAULT_UNIT_GIGA_ELECTRONO_VOLT = "Gigaelectronovolt";
-        internal const String DEFAULT_UNIT_TERA_ELECTRONO_VOLT = "Teraelectronovolt";
+        internal const String DEFAULT_UNIT_ELECTRONO_VOLT = "Electronvolt";
+        internal const String DEFAULT_UNIT_KILO_ELECTRONO_VOLT = "Kiloelectronvolt";
+        internal const String DEFAULT_UNIT_MEGA_ELECTRONO_VOLT = "Megaelectronvolt";
+        internal const String DEFAULT_UNIT_GIGA_ELECTRONO_VOLT = "Gigaelectronvolt";
+        internal const String DEFAULT_UNIT_TERA_ELECTRONO_VOLT = "Teraelectronvolt";
         internal const String DEFAULT_UNIT_METRE_PER_SECOND = "Meter per second";
         internal const String DEFAULT_UNIT_KILOMETRE_PER_HOUR = "Kilometer per hour";
         internal const String DEFAULT_UNIT_MILE_PER_HOUR = "Mile per hour";

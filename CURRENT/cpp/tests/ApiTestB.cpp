@@ -14303,10 +14303,12 @@ TEST_CASE("testApi0609", "[API]") {
     mXparser::changeLanguageTo("ja");
     StringResourcesPtr japanese = StringModel::getStringResources();
     StringPtr help = mXparser::getHelpAsHtmlTable("atan2");
+    StringPtr densityHelp = mXparser::getHelpAsMarkdownTable("key=pNor");
     ConstantPtr constant = new_Constant(UTF("c"), 2);
     ExpressionPtr malformed = new_Expression(UTF("unknownName+1"));
     if (*japanese->USER_LANGUAGE == UTF("日本語") && StringUtils::contains(help, UTF("キーワード"))
             && StringUtils::contains(help, UTF("二引数の逆正接")) && StringUtils::contains(constant->getErrorMessage(), UTF("定数の定義"))
+            && StringUtils::contains(densityHelp, UTF("確率密度関数"))
             && *japanese->FUNCTION_VARIADIC_CONT_POL == UTF("コンティニュアント多項式")
             && *japanese->FUNCTION_VARIADIC_ARGMIN == UTF("最初に最小値をとる引数の位置（1 始まり）")
             && *japanese->FUNCTION_VARIADIC_ARGMAX == UTF("最初に最大値をとる引数の位置（1 始まり）")
@@ -14987,6 +14989,30 @@ TEST_CASE("testApi0650", "[API]") {
             && !malformed->checkSyntax() && StringUtils::contains(malformed->getErrorMessage(), UTF("詞元無效。"))
             && new_Expression(UTF("2+3"))->calculate() == 5.0)
         testResult = true;
+    StringModel::setDefaultStringResources();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0651", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "mXparser - original translations preserve mathematical meaning in composed help";
+    TestCommonTools::consolePrintTestApiStart(651, testDescr);
+    mXparser::changeLanguageTo("fr");
+    StringPtr booleanHelp = mXparser::getHelpAsMarkdownTable("key=[false]");
+    mXparser::changeLanguageTo("pl");
+    StringPtr prefixHelp = mXparser::getHelpAsMarkdownTable("key=[T]");
+    StringPtr zettaHelp = mXparser::getHelpAsMarkdownTable("key=[Z]");
+    CalcStepsRegisterPtr steps = new_CalcStepsRegister();
+    new_Expression(UTF("2+3"))->calculate(steps);
+    StringPtr stepReport = steps->toString();
+    mXparser::changeLanguageTo("en");
+    StringPtr densityHelp = mXparser::getHelpAsMarkdownTable("key=pNor");
+    bool testResult = StringUtils::contains(booleanHelp, UTF("Booléen Faux représenté par 0"))
+            && StringUtils::contains(prefixHelp, UTF("Bilion / Tera")) && StringUtils::contains(prefixHelp, UTF("10¹²"))
+            && StringUtils::contains(zettaHelp, UTF("Tryliard / Zetta")) && StringUtils::contains(zettaHelp, UTF("10²¹"))
+            && StringUtils::startsWith(stepReport, UTF("Rejestr kroków obliczeń: Wyrażenie 2+3"))
+            && StringUtils::contains(densityHelp, UTF("Probability density function"));
     StringModel::setDefaultStringResources();
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CHECK(testResult);
