@@ -1,226 +1,10 @@
-<!--
-@(#)README.md        6.2.0    2026-11-13
-
-MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
-The most up-to-date license is available at the below link:
-- https://mathparser.org/mxparser-license
-
-AUTHOR: Copyright 2010 - 2026 Mariusz Gromada - All rights reserved
-PUBLISHER: INFIMA - https://payhip.com/infima
-
-SOFTWARE means source code and/or binary form and/or documentation.
-PRODUCT: MathParser.org-mXparser SOFTWARE
-LICENSE: DUAL LICENSE AGREEMENT
-
-BY INSTALLING, COPYING, OR OTHERWISE USING THE PRODUCT, YOU AGREE TO BE
-BOUND BY ALL OF THE TERMS AND CONDITIONS OF THE DUAL LICENSE AGREEMENT.
-
-The AUTHOR & PUBLISHER provide the PRODUCT under the DUAL LICENSE AGREEMENT
-model designed to meet the needs of both non-commercial use and commercial
-use.
-
-NON-COMMERCIAL USE means any use or activity where a fee is not charged
-and the purpose is not the sale of a good or service, and the use or
-activity is not intended to produce a profit. Examples of NON-COMMERCIAL USE
-include:
-
-1. Non-commercial open-source software.
-2. Non-commercial mobile applications.
-3. Non-commercial desktop software.
-4. Non-commercial web applications/solutions.
-5. Non-commercial use in research, scholarly and educational context.
-
-The above list is non-exhaustive and illustrative only.
-
-COMMERCIAL USE means any use or activity where a fee is charged or the
-purpose is the sale of a good or service, or the use or activity is
-intended to produce a profit. COMMERCIAL USE examples:
-
-1. OEMs (Original Equipment Manufacturers).
-2. ISVs (Independent Software Vendors).
-3. VARs (Value Added Resellers).
-4. Other distributors that combine and distribute commercially licensed
-   software.
-
-The above list is non-exhaustive and illustrative only.
-
-IN CASE YOU WANT TO USE THE PRODUCT COMMERCIALLY, YOU MUST PURCHASE THE
-APPROPRIATE LICENSE FROM "INFIMA" ONLINE STORE, STORE ADDRESS:
-
-1. https://mathparser.org/order-commercial-license
-2. https://payhip.com/infima
-
-NON-COMMERCIAL LICENSE
-
-Redistribution and use of the PRODUCT in source and/or binary forms,
-with or without modification, are permitted provided that the following
-conditions are met:
-
-1. Redistributions of source code must retain the unmodified content of
-   the entire MathParser.org-mXparser DUAL LICENSE AGREEMENT, including
-   the definition of NON-COMMERCIAL USE, the definition of COMMERCIAL USE,
-   the NON-COMMERCIAL LICENSE conditions, the COMMERCIAL LICENSE conditions,
-   and the following DISCLAIMER.
-2. Redistributions in binary form must reproduce the entire content of
-   MathParser.org-mXparser DUAL LICENSE AGREEMENT in the documentation
-   and/or other materials provided with the distribution, including the
-   definition of NON-COMMERCIAL USE, the definition of COMMERCIAL USE, the
-   NON-COMMERCIAL LICENSE conditions, the COMMERCIAL LICENSE conditions,
-   and the following DISCLAIMER.
-3. Any form of redistribution requires confirmation and signature of
-   the NON-COMMERCIAL USE by successfully calling the method:
-      License.iConfirmNonCommercialUse(...)
-   The method call is used only internally for logging purposes, and
-   there is no connection with other external services, and no data is
-   sent or collected. The lack of a method call (or its successful call)
-   does not affect the operation of the PRODUCT in any way. Please see
-   the API documentation.
-
-COMMERCIAL LICENSE
-
- 1. Before purchasing a commercial license, the AUTHOR & PUBLISHER allow
-    you to download, install, and use up to three copies of the PRODUCT to
-    perform integration tests, confirm the quality of the PRODUCT, and
-    its suitability. The testing period should be limited to fourteen
-    days. Tests should be performed under the test environments conditions
-    and not for profit generation.
- 2. Provided that you purchased a license from "INFIMA" online store
-    (store address: https://mathparser.org/order-commercial-license or
-    https://payhip.com/infima), and you comply with all terms and
-    conditions below, and you have acknowledged and understood the
-    following DISCLAIMER, the AUTHOR & PUBLISHER grant you a nonexclusive
-    license with the following rights:
- 3. The license is granted only to you, the person or entity that made
-    the purchase, identified and confirmed by the data provided during
-    the purchase.
- 4. If you purchased a license in the "ONE-TIME PURCHASE" model, the
-    license is granted only for the PRODUCT version specified in the
-    purchase. The upgrade policy gives you additional rights, described
-    in the dedicated section below.
- 5. If you purchased a license in the "SUBSCRIPTION" model, you may
-    install and use any version of the PRODUCT during the subscription
-    validity period.
- 6. If you purchased a "SINGLE LICENSE" you may install and use the
-    PRODUCT on/from one workstation that is located/accessible at/from
-    any of your premises.
- 7. Additional copies of the PRODUCT may be installed and used on/from
-    more than one workstation, limited to the number of workstations
-    purchased per order.
- 8. If you purchased a "SITE LICENSE", the PRODUCT may be installed
-    and used on/from all workstations located/accessible at/from any
-    of your premises.
- 9. You may incorporate the unmodified PRODUCT into your own products
-    and software.
-10. If you purchased a license with the "SOURCE CODE" option, you may
-    modify the PRODUCT's source code and incorporate the modified source
-    code into your own products and/or software.
-11. Provided that the license validity period has not expired, you may
-    distribute your product and/or software with the incorporated
-    PRODUCT royalty-free.
-12. You may make copies of the PRODUCT for backup and archival purposes.
-13. Any form of redistribution requires confirmation and signature of
-    the COMMERCIAL USE by successfully calling the method:
-       License.iConfirmCommercialUse(...)
-    The method call is used only internally for logging purposes, and
-    there is no connection with other external services, and no data is
-    sent or collected. The lack of a method call (or its successful call)
-    does not affect the operation of the PRODUCT in any way. Please see
-    the API documentation.
-14. The AUTHOR & PUBLISHER reserve all rights not expressly granted to
-    you in this agreement.
-
-ADDITIONAL CLARIFICATION ON WORKSTATION
-
-A workstation is a device, a remote device, or a virtual device, used by
-you, your employees, or other entities to whom you have commissioned
-tasks. For example, the number of workstations may refer to the number
-of software developers, engineers, architects, scientists, and other
-professionals who use the PRODUCT on your behalf. The number of
-workstations is not the number of copies of your end-product that you
-distribute to your end-users.
-
-By purchasing the COMMERCIAL LICENSE, you only pay for the number of
-workstations, while the number of copies/users of your final product
-(delivered to your end-users) is not limited.
-
-Below are some examples to help you select the right license size:
-
-Example 1: Single Workstation License
-Only one developer works on the development of your application. You do
-not use separate environments for testing, meaning you design, create,
-test, and compile your final application on one environment. In this
-case, you need a license for a single workstation.
-
-Example 2: Up to 5 Workstations License
-Two developers are working on the development of your application.
-Additionally, one tester conducts tests in a separate environment.
-You use three workstations in total, so you need a license for up to
-five workstations.
-
-Example 3: Up to 20 Workstations License
-Ten developers are working on the development of your application.
-Additionally, five testers conduct tests in separate environments.
-You use fifteen workstations in total, so you need a license for
-up to twenty workstations.
-
-Example 4: Site License
-Several dozen developers and testers work on the development of your
-application using multiple environments. You have a large,
-multi-disciplinary team involved in creating your solution. As your team
-is growing and you want to avoid licensing limitations, the best choice
-would be a site license.
-
-UPGRADE POLICY
-
-The PRODUCT is versioned according to the following convention:
-
-   [MAJOR].[MINOR].[PATCH]
-
-1. COMMERCIAL LICENSE holders can install and use the updated version
-   for bug fixes free of charge, i.e. if you have purchased a license
-   for the [MAJOR].[MINOR] version (e.g., 5.0), you can freely install
-   all releases specified in the [PATCH] version (e.g., 5.0.2).
-   The license terms remain unchanged after the update.
-2. COMMERCIAL LICENSE holders for the [MAJOR].[MINOR] version (e.g., 5.0)
-   can install and use the updated version [MAJOR].[MINOR + 1] free of
-   charge, i.e., plus one release in the [MINOR] range (e.g., 5.1). The
-   license terms remain unchanged after the update.
-3. COMMERCIAL LICENSE holders who wish to upgrade their version, but are
-   not eligible for the free upgrade, can claim a discount when
-   purchasing the upgrade. For this purpose, please contact us via e-mail.
-
-DISCLAIMER
-
-THIS PRODUCT IS PROVIDED BY THE AUTHOR & PUBLISHER "AS IS" AND ANY EXPRESS
-OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
-WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-DISCLAIMED. IN NO EVENT SHALL AUTHOR OR PUBLISHER OR CONTRIBUTORS BE
-LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS PRODUCT, EVEN IF ADVISED OF
-THE POSSIBILITY OF SUCH DAMAGE.
-
-THE VIEWS AND CONCLUSIONS CONTAINED IN THE PRODUCT AND DOCUMENTATION ARE
-THOSE OF THE AUTHORS AND SHOULD NOT BE INTERPRETED AS REPRESENTING
-OFFICIAL POLICIES, EITHER EXPRESSED OR IMPLIED, OF THE AUTHOR OR PUBLISHER.
-
-CONTACT
-
-- e-mail: info@mathparser.org
-- website: https://mathparser.org
-- source code: https://github.com/mariuszgromada/MathParser.org-mXparser
-- online store: https://mathparser.org/order-commercial-license
-- online store: https://payhip.com/infima
--->
-
 # MathParser.org-mXparser
 
 ![mXparser logo](https://mathparser.org/wp-content/uploads/2024/09/mxparser-logo-250.png)
 
 **A mathematical expression parser and evaluator for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly.**
+
+**Latest release · 6.2.0 Sagitara** · [npm](https://www.npmjs.com/package/@mathparser.org/mxparser/v/6.2.0) · [NuGet](https://www.nuget.org/packages/MathParser.org-mXparser/6.2.0) · [Maven Central](https://central.sonatype.com/artifact/org.mariuszgromada.math/MathParser.org-mXparser/6.2.0)
 
 **More than 8,000,000 downloads.** Easy to integrate, powerful enough for complex mathematical expressions, and designed for both straightforward calculations and highly customizable mathematical models.
 
@@ -243,20 +27,57 @@ CONTACT
 
 ## Quick start
 
-Create an `Expression`, provide mathematical notation as a string, and call `calculate()`:
+Create an `Expression` from a formula string and call `calculate()`.
+
+### Java
 
 ```java
-import org.mariuszgromada.math.mxparser.Expression;
+import org.mariuszgromada.math.mxparser.*;
+// ...
 
-Expression expression = new Expression("2 + 3 * sin(pi / 2)");
-double result = expression.calculate();
+Expression e = new Expression("2 + 3 * sin(pi / 2)");
+double result = e.calculate(); // 5
+```
+
+### C#
+
+```csharp
+using org.mariuszgromada.math.mxparser;
+// ...
+
+Expression e = new Expression("2 + 3 * sin(pi / 2)");
+double result = e.calculate(); // 5
+```
+
+### C++
+
+```cpp
+#include "org/mariuszgromada/math/mxparser.hpp"
+using namespace org::mariuszgromada::math::mxparser;
+// ...
+
+ExpressionPtr e = new_Expression("2 + 3 * sin(pi / 2)");
+mXparser::consolePrintln(e->calculate()); // 5
+```
+
+### JavaScript and TypeScript
+
+```javascript
+import { initMxParser } from '@mathparser.org/mxparser';
+// ...
+
+const mx = await initMxParser();
+const e = new mx.Expression('2 + 3 * sin(pi / 2)');
+mx.mXparser.consolePrintln(e.getExpressionString() + ' = ' + e.calculate()); // 5
+// ...
+e.delete();
 ```
 
 For user-defined arguments, functions, recursion, numerical calculus, and many more examples, see [Examples: mXparser in a nutshell](#examples-mxparser-in-a-nutshell) and the [full tutorial](https://mathparser.org/mxparser-tutorial/).
 
 ## Installation
 
-These examples target 6.2.0. Use the registry commands and the Git tag after the corresponding release artifacts are available.
+The commands below target mXparser 6.2.0.
 
 ### NuGet: Package Manager
 
@@ -298,7 +119,7 @@ implementation 'org.mariuszgromada.math:MathParser.org-mXparser:6.2.0'
 implementation("org.mariuszgromada.math:MathParser.org-mXparser:6.2.0")
 ```
 
-### C++: CMake / FetchContent 
+### C++: CMake / FetchContent
 
 ```cmake
 include(FetchContent)
@@ -312,7 +133,11 @@ FetchContent_MakeAvailable(MathParserOrgMxParser)
 mxparser_link(YourExecutable)
 ```
 
-### JavaScript and TypeScript
+### npm: JavaScript and TypeScript
+
+```bash
+npm install @mathparser.org/mxparser@6.2.0
+```
 
 See the [WebAssembly npm package overview](CURRENT/javascript/README.md).
 
@@ -327,43 +152,32 @@ The [release history](#releases) records compatibility information for earlier r
 
 ## Capabilities
 
-### Mathematical capabilities
-
-- **Basic operators**, i.e.: +, -, *, ^, !
-- **[Boolean logic](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/BooleanAlgebra.html)** operators i.e.: or, and, xor
-- **[Binary relations](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/BinaryRelations.html)** i.e.: =, <, >
-- **[Mathematical functions](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.html)** (large library of 1-arg, 2-arg, 3-arg - functions) i.e.: sin, cos, Stirling numbers, log, inverse functions
-- **[Constants](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/MathConstants.html)** (large library), i.e.: pi, e, golden ratio
-- **Variadic functions**, i.e.: [greatest common divisor](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.html#gcd-int...-)
-- **[Iterated summation and product operators](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/NumberTheory.html#sigmaSummation-org.mariuszgromada.math.mxparser.Expression-org.mariuszgromada.math.mxparser.Argument-double-double-double-)**
-- **[Differentiation and integration](http://mathparser.org/api/org/mariuszgromada/math/mxparser/mathcollection/NumericalAnalysis.html)**
-
-### Customization and expression tooling
-
-- **[user defined constants](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Constant.html)** and arguments, both free - and dependent on other arguments + possibility of use in functions
-- **[user defined functions](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Function.html)** (both free and depended)
-- **[user defined recursive arguments](http://mathparser.org/api/org/mariuszgromada/math/mxparser/RecursiveArgument.html)** + simple (controlled) recursion (1 recursive argument)
-- **[user defined recursive functions / expressions (any)](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Function.html#getRecursiveMode--)** - complex expressions with multiple arguments and configurable recursion limits
-- **[internal syntax checking](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Expression.html#checkSyntax--)**
-- **[internal help](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Expression.html#getHelp--)**
-- other useful functionalities, i.e.: [computing time](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Expression.html#getComputingTime--), expression description.
+- **Formula syntax.** Implied multiplication such as `2pi`, Unicode math, fractions, and number literals in bases 1–36.
+- **Built-in math.** Functions, constants, units, metric prefixes, conditionals, and arithmetic, relational, Boolean, and bitwise operators.
+- **Customization.** User-defined constants and arguments, variadic and recursive functions, extension callbacks, and built-in token overrides.
+- **Numerical methods.** Summation, products, derivatives, integrals, root finding, probability distributions, and random sampling.
+- **Formula exchange.** LaTeX import and export, plus MathJSON for expressions, definitions, and programs.
+- **Evaluation controls.** Angle modes, rounding, per-calculation cancellation, and configurable resource limits.
+- **Diagnostics.** Syntax checking, token inspection, canonical expression forms, and calculation-step tracing.
+- **Help and localization.** Built-in and custom translations, with help export to text, CSV, HTML, Markdown, and JSON.
+- **Reuse and persistence.** Precompiled expressions, thread-safe cloning, and opt-in binary serialization for trusted data.
 
 ## Releases
 
-### v.6.2.0 — Sagitara
+### v.6.2.0 (2026-12-05) — Sagitara
 
 mXparser 6.2.0 is a substantial feature release that brings the native C++17 engine to JavaScript and TypeScript through WebAssembly, with a typed API for Node.js and browsers. It adds LaTeX and MathJSON exchange, per-calculation cancellation, new formula syntax, restored serialization on modern .NET, and 11 new localizations. It also significantly improves performance on key parsing and evaluation paths and strengthens security with configurable resource limits.
 
-#### JavaScript and TypeScript
+#### WebAssembly package
 
-The new ESM package runs the C++17 engine in Node.js and browsers and includes TypeScript declarations and Worker examples. It replaces the former standalone TypeScript port. (#336)
+The ESM package runs the C++17 engine in Node.js and browsers and includes TypeScript declarations. It replaces the former standalone TypeScript port. Runnable Worker examples are available in the repository. [JavaScript examples](CURRENT/javascript/examples) · [#336](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/336)
 
 #### New capabilities
 
-- **LaTeX and MathJSON.** Import supported scalar LaTeX formulas and definitions and export expressions for display. Use MathJSON to exchange expressions, definitions, and programs. (#273, #288)
-- **Per-calculation cancellation.** Use cancellation IDs with the new `…WithCancel` methods to cancel individual calculations or groups independently. (#206)
-- **New expression vocabulary.** `a ?? b` returns the right value when the left value is NaN. `atan2(y, x)` computes the quadrant-aware arctangent in radians or degrees. (#337, #330)
-- **NuGet assemblies and .NET serialization.** The NuGet package includes separate DLLs built for .NET 7, 9, 10, and 11. `SerializationUtils` is available again on .NET 7 and later through the versioned `MXPS` format. Older targets use the legacy format. (#341)
+- **LaTeX and MathJSON.** Import supported scalar LaTeX formulas and definitions and export expressions for display. Use MathJSON to exchange expressions, definitions, and programs. Both APIs provide structured diagnostics. [#273](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/273) · [#288](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/288)
+- **Per-calculation cancellation.** Use cancellation IDs with the new `…WithCancel` methods to cancel individual calculations or groups independently. [#206](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/206)
+- **New expression vocabulary.** `a ?? b` returns the right value when the left value is NaN. `atan2(y, x)` computes the quadrant-aware arctangent in radians or degrees. [#337](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/337) · [#330](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/330)
+- **NuGet assemblies and .NET serialization.** The NuGet package includes separate DLLs built for .NET 7, 9, 10, and 11. `SerializationUtils` is available again on .NET 7 and later through the versioned `MXPS` format. Older targets use the legacy format. [#341](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/341)
 
 #### Localizations
 
@@ -373,7 +187,7 @@ Arabic, Czech, Dutch, Indonesian, Japanese, Korean, Russian, Traditional Chinese
 
 #### Performance, correctness, and testing
 
-- Reduced allocation and processing costs in tokenization, syntax checking, compiled expression evaluation, and canonical rounding. Enabled link-time optimization for supported MSVC Release builds. (#339)
+- Reduced allocation and processing costs in tokenization, syntax checking, compiled expression evaluation, and canonical rounding. Enabled link-time optimization for supported MSVC Release builds. [#339](https://github.com/mariuszgromada/MathParser.org-mXparser/issues/339)
 - Corrected signed powers, calculation-plan invalidation, recovery after callback failures, and edge cases in Gamma functions, probability distributions, numerical root finding, and integer arithmetic.
 - Added on-demand fuzz testing for Java, C#, and C++. Expanded regression coverage, including tests and the tutorial that can run against an installed WebAssembly package.
 
@@ -667,7 +481,11 @@ mXparser.consolePrintln(e.getErrorMessage());
 
 ### Tutorial
 
-The tutorial consists of approximately 180 live examples from approximately 40 sections. Each of the examples can be copied and run on your own environment. In addition, mXparser provides an extensive collection of over 500 built-in math functions, expressions and symbols. Familiarize yourself with the scope and the syntax. Live testing is the best way to learn. Good luck! 
+- [JavaScript and TypeScript tutorial](CURRENT/javascript/TUTORIAL.md)
+- [Runnable JavaScript tutorial](CURRENT/javascript/examples/tutorial.mjs)
+
+The online tutorial covers expression syntax, built-in functions, user-defined arguments and functions, and numerical calculations.
+
 #### [**Using internal help**](https://mathparser.org/mxparser-tutorial/using-internal-help/)
 - Full help content
 - In-line help searching
@@ -902,7 +720,8 @@ The tutorial consists of approximately 180 live examples from approximately 40 s
 - Expression serialization / deserialization from / to String
 - Expression serialization / deserialization from / to File
 - Serialization / Deserialization of complex objects
-**[Explore all tutorial examples](http://mathparser.org/mxparser-tutorial/)
+
+**[Explore all tutorial examples](https://mathparser.org/mxparser-tutorial/)**
 
 ### Math Collection
 mXparser provides a rich collection of built-in math functions, math expressions, and math symbols. Familiarize yourself with the scope and the syntax. Math collection internal help is also available directly from the software – see the tutorial and the API documentation for all the details.
@@ -1086,6 +905,7 @@ The full built-in syntax catalog is included below, with number formats, operato
 |√|Operator|√x|5.0|Square root - Operator - Unicode math symbol|
 |∛|Operator|∛x|5.0|Cube root - Operator - Unicode math symbol|
 |∜|Operator|∜x|5.0|Fourth root - Operator - Unicode math symbol|
+|`??`|Operator|`a ?? b`|6.2|Returns `b` when `a` is NaN and `a` otherwise|
 
 ### Boolean Operators
 |Keyword|Type|Syntax|Since|Description|
@@ -1308,6 +1128,7 @@ The full built-in syntax catalog is included below, with number formats, operato
 |cChi2|Binary function|cChi2(x, k)|5.0|Chi-squared distribution - Cumulative distribution function - Binary function|
 |qChi2|Binary function|qChi2(p, k)|5.0|Chi-squared distribution - Quantile function (inverse cumulative distribution function) - Binary function|
 |rFSned|Binary function|rFSned(d1, d2)|5.1|Random variable - Snedecor's F distribution (F-distribution or F-ratio, also known as Fisher–Snedecor distribution) - Binary function|
+|`atan2`|Binary function|`atan2(y, x)`|6.2|Quadrant-aware arctangent in radians or degrees|
 
 ### 3-args Functions
 |Keyword|Type|Syntax|Since|Description|
@@ -1689,4 +1510,4 @@ The full built-in syntax catalog is included below, with number formats, operato
 **Best regards,**  
 *Mariusz Gromada*
 
-Developer documentation: [project knowledge index](docs/README.md).
+See the [contribution guide](CONTRIBUTING.md) for development and testing.
