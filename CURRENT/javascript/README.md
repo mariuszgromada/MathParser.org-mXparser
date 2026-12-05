@@ -334,6 +334,19 @@ parallelism.
 npm run pack:release -- --emsdk /path/to/emsdk --jobs 8
 ```
 
+After packing, run the JavaScript regression suite on the release archive.
+
+```sh
+npm run test:release
+```
+
+The script selects the archive in `build/packages/` using the name and version
+in `package.json`, installs it offline in a separate consumer, and runs the
+Git-tracked regression harness against that consumer. The report and archive
+checksum are saved in a new directory under `build/release-tests/`. The suite
+can take several minutes. Use `npm run test:release -- --archive /path/to/package.tgz`
+when the archive was built with a custom output directory.
+
 These development checks use the existing `dist/`.
 
 ```sh
