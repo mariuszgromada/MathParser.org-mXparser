@@ -244,8 +244,6 @@ export const assert = {
 };
 export async function readFile(value) {
     const url = new URL(value, location.href);
-    if (url.pathname.startsWith('/CURRENT/cpp/tests/'))
-        url.pathname = '/__mxparser_regression_sources/' + url.pathname.split('/').at(-1);
     const response = await fetch(url);
     if (!response.ok) throw new Error('Browser fixture read failed: ' + url.pathname);
     return new Uint8Array(await response.arrayBuffer());

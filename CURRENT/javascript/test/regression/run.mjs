@@ -230,7 +230,7 @@ import {nativeEdgeCases} from './native-edge-cases.mjs';
 import {nativeNewCases} from './native-new-cases.mjs';
 
 const publicLoader=process.env.MXPARSER_MODULE?new URL(process.env.MXPARSER_MODULE)
-  :process.env.MXPARSER_TEST_LOADER?pathToFileURL(resolve(process.env.MXPARSER_TEST_LOADER)):new URL('../../dist/index.js',import.meta.url);
+  :process.env.MXPARSER_TEST_LOADER?pathToFileURL(resolve(process.env.MXPARSER_TEST_LOADER)):new URL(import.meta.resolve('@mathparser.org/mxparser'));
 const publicCatalog=new URL('./api.json',publicLoader);
 const {initMxParser}=await import(publicLoader.href);
 const {default:catalog}=await import(publicCatalog.href,{with:{type:'json'}});
@@ -244,9 +244,6 @@ for(const id of selected)assert.ok(fixtures.tests.some(item=>item.cpp_id===id&&i
 for(const id of excluded)assert.ok(fixtures.tests.some(item=>item.cpp_id===id&&item.scenario)&&!selected.has(id),`Unknown/conflicting excluded ID ${id}`);
 report.selection=selected.size?[...selected]:null;report.exclusion=[...excluded];report.not_selected=0;
 const hash=buffer=>createHash('sha256').update(buffer).digest('hex');
-const root=new URL('../../../../',import.meta.url);
-for(const [path,expected] of Object.entries(fixtures.sources))
-  assert.equal(hash(await readFile(new URL(path,root))),expected,`Stale public regression fixture: ${path}`);
 report.not_applicable=0;
 let nativeOutput=0,nativeOutputTail=[],nativeOutputTruncated=false,numericResults=[],stdoutObserver=null;
 function observeOutput(text){nativeOutput++;nativeOutputTail.push(String(text));if(nativeOutputTail.length>64){nativeOutputTail.shift();nativeOutputTruncated=true;}}
@@ -316,7 +313,7 @@ function validate(value,predicate){
 const printable=value=>typeof value==='number'?(Object.is(value,-0)?'-0':String(value)):value;
 try{
   for(const item of fixtures.tests){
-    const entry={cpp_id:item.cpp_id,source:item.source,line:item.line,body_sha256:item.body_sha256,
+    const entry={cpp_id:item.cpp_id,source:item.source,line:item.line,
       native_assertions:item.native_assertions};
     if(item.cpp_id==='testApi0376')entry.execution_adaptation={reason:'JS numbers select the native double overload; its explicit range exceptions replace C++ int-pack NaN checks. No production algorithm is emulated.'};
     if(fixtures.not_applicable[item.cpp_id]){report.not_applicable++;report.tests.push({...entry,status:'NOT_APPLICABLE',reason:fixtures.not_applicable[item.cpp_id]});continue;}

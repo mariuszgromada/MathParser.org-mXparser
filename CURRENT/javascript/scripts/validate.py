@@ -395,6 +395,9 @@ def main():
             env=os.environ.copy();env['MXPARSER_MODULE']=(installed/'dist/index.js').as_uri()
             for filename in ['public-runtime.mjs','varargs.mjs','numeric-types.mts','behavior-runtime.mjs','latex-runtime.mjs','extension-serialization.mjs','resilience.mjs','cancellation.mjs']:
                 run('consumer-'+Path(filename).stem,[node,str(PROJECT/'test'/filename)],env=env)
+            shutil.copytree(PROJECT/'test/regression',consumer/'test/regression')
+            regression_env = {**env, 'MXPARSER_TEST_REPORT': str(target/'consumer-regression.json')}
+            run('consumer-regression',[node,'test/regression/run.mjs'],cwd=consumer,env=regression_env)
             run('consumer-basic',[node,str(installed/'examples/basic.mjs')],cwd=consumer)
             run('consumer-isolated-example',[node,str(installed/'examples/untrusted-input.mjs'),'2+2'],cwd=consumer)
             shutil.copy2(PROJECT/'test/public-types.mts',consumer/'public-types.mts')

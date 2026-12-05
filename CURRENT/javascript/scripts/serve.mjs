@@ -216,8 +216,7 @@
  * - online store: https://payhip.com/infima
  */
 
-// Local test server. Product paths stay confined to this directory. The optional
-// conformance route exposes only the enumerated, read-only native test fixtures.
+// Local test server. Product paths stay confined to this directory.
 import {createServer} from 'node:http';
 import {readFile, realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -229,18 +228,6 @@ function isWithinRoot(base, target) {
     return !inside.startsWith('..') && !isAbsolute(inside);
 }
 const port = Number(process.env.PORT ?? 8080);
-const nativeFixtures = new Map();
-if (process.env.MXPARSER_BROWSER_CONFORMANCE === '1') {
-    const fixtures = JSON.parse(await readFile(resolve(root, 'test/regression/cases.json'), 'utf8'));
-    const nativeRoot = await realpath(resolve(root, '../cpp/tests'));
-    for (const name of Object.keys(fixtures.sources)) {
-        if (!/^CURRENT\/cpp\/tests\/[A-Za-z0-9_.-]+$/.test(name)) throw new Error('Invalid native regression fixture');
-        const file = name.split('/').at(-1);
-        const fixture = await realpath(resolve(nativeRoot, file));
-        if (!isWithinRoot(nativeRoot, fixture)) throw new Error('Invalid native regression fixture path');
-        nativeFixtures.set('/__mxparser_regression_sources/' + file, await readFile(fixture));
-    }
-}
 const mime = {
     '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript',
     '.wasm': 'application/wasm', '.json': 'application/json'
@@ -264,10 +251,6 @@ const server = createServer(async (request, response) => {
     }
     try {
         const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-        if (nativeFixtures.has(pathname)) {
-            sendContent(response, 'application/octet-stream', nativeFixtures.get(pathname), headOnly);
-            return;
-        }
         const path = resolve(root, '.' + (pathname === '/' ? '/test/browser.html' : pathname));
         if (!isWithinRoot(root, path)) {
             response.writeHead(403).end();

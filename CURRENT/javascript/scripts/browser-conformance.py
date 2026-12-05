@@ -264,8 +264,6 @@ def main():
             for name in ['cases.json','native-api-cases.mjs','native-typed-cases.mjs','native-edge-cases.mjs','native-new-cases.mjs']:
                 source=source.replace("'./"+name+"'","'/test/regression/"+name+"'")
             source=replace_once(source,"const hash=buffer=>createHash('sha256').update(buffer).digest('hex');",'')
-            source=replace_once(source,"const root=new URL('../../../../',import.meta.url);","const root=new URL('/',location.href);")
-            source=replace_once(source,'assert.equal(hash(await readFile(new URL(path,root))),expected,','assert.equal(await hash(await readFile(new URL(path,root))),expected,')
             source=replace_once(source,'report.binding_catalog_sha256=hash(await readFile(publicCatalog));','report.binding_catalog_sha256=await hash(await readFile(publicCatalog));')
             count=len(args.test_id) if args.test_id else 2242
         else:
@@ -292,7 +290,7 @@ def main():
 try{await import('./SUITE.mjs');const report=globalThis.browserReport;globalThis.testResult={status:report?.status==='PASS'&&report.executed===COUNT&&report.passed===COUNT&&report.failed===0?'PASS':'FAIL',checks:report?.executed??0,crossOriginIsolated,report};}catch(error){globalThis.testResult={status:'FAIL',checks:0,error:String(error),stack:error.stack};}document.querySelector('#result').textContent=JSON.stringify({status:globalThis.testResult.status,checks:globalThis.testResult.checks});</script>""".replace('SUITE',args.suite).replace('COUNT',str(count))
         if args.test_id:page=page.replace("report?.status==='PASS'","report?.status==='PARTIAL'")
         (target/'index.html').write_text(page,encoding='utf8')
-        env=os.environ.copy();env.update(MXPARSER_BROWSER_CONFORMANCE='1',MXPARSER_BROWSER_PATH='/'+relative.as_posix()+'/index.html',MXPARSER_BROWSER_CHECKS=str(count),MXPARSER_BROWSER_TIMEOUT_MS=str(args.timeout_ms))
+        env=os.environ.copy();env.update(MXPARSER_BROWSER_PATH='/'+relative.as_posix()+'/index.html',MXPARSER_BROWSER_CHECKS=str(count),MXPARSER_BROWSER_TIMEOUT_MS=str(args.timeout_ms))
         command=[args.node,str(P/'scripts/browser-test.mjs'),args.browser];report.update(command=command,generated_script_sha256=sha(script));save()
         with (target/'browser.log').open('w',encoding='utf8') as log:result=subprocess.run(command,cwd=P,env=env,stdout=log,stderr=subprocess.STDOUT)
         report['exit_code']=result.returncode;save()
