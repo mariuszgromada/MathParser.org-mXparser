@@ -2112,8 +2112,8 @@ Object.assign(nativeCurrentCases, {
 
     testApi0534(mx, keep, check, require, {assert}) {
         const m = mx.mXparser;
-        const resources = keep(mx.StringModel.getStringResources());
         const recheck = expression => {
+            const resources = keep(mx.StringModel.getStringResources());
             equal(expression.checkSyntax(), true);
             equal(expression.getErrorMessage().includes(resources.ALREADY_CHECKED_NO_ERRORS), false);
             equal(expression.checkSyntax(), true);

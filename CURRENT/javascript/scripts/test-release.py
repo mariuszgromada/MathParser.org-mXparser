@@ -259,13 +259,34 @@ def copy_regression_inputs(consumer):
         shutil.copyfile(PROJECT / path, target)
 
 
+def failed_test_ids(path):
+    report = json.loads(path.read_text(encoding='utf-8'))
+    tests = report.get('tests') if isinstance(report, dict) else None
+    if not isinstance(tests, list) or any(not isinstance(test, dict) for test in tests):
+        raise ValueError(f'Expected a JS/WASM regression report with test results: {path}')
+    ids = [test.get('cpp_id') for test in tests if test.get('status') == 'FAIL']
+    if not ids:
+        raise ValueError(f'No failed JS/WASM tests in {path}')
+    if any(not isinstance(test_id, str) or not test_id for test_id in ids):
+        raise ValueError(f'A failed test is missing its C++ ID in {path}')
+    return ids
+
+
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path,
                         help='Archive to test (default: build/packages/<name>-<version>.tgz)')
     parser.add_argument('--quiet', action='store_true',
                         help='Show periodic progress instead of individual passing cases')
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument('--test-id', metavar='ID', nargs='+', action='extend',
+                           help='Run only the listed C++ case IDs')
+    selection.add_argument('--rerun-failed', metavar='REPORT', type=Path,
+                           help='Run only the failed cases from this regression.json')
     args = parser.parse_args()
+
+    selected = args.test_id or (failed_test_ids(args.rerun_failed) if args.rerun_failed else [])
+    selected = list(dict.fromkeys(selected))
 
     manifest = json.loads((PROJECT / 'package.json').read_text(encoding='utf-8'))
     name, version = manifest['name'], manifest['version']
@@ -312,11 +333,18 @@ def run():
     command = [node, str(runner)]
     if not args.quiet:
         command.append('--verbose')
+    if selected:
+        command.append('--partial')
+        command.extend(f'--test-id={test_id}' for test_id in selected)
     subprocess.run(command, cwd=consumer, env=env, check=True)
 
     result = json.loads(report.read_text(encoding='utf-8'))
-    if result['status'] != 'PASS' or not 0 < result['executed'] == result['passed']:
+    expected_status = 'PARTIAL' if selected and result['not_selected'] else 'PASS'
+    if (result['status'] != expected_status or result['unmapped']
+            or not 0 < result['executed'] == result['passed']):
         raise RuntimeError(f'The regression report does not record a complete pass: {report}')
+    if selected and (result['selection'] != selected or result['executed'] != len(selected)):
+        raise RuntimeError(f'The regression report does not cover the requested case IDs: {report}')
 
 
 if __name__ == '__main__':

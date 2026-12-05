@@ -351,17 +351,47 @@ The report and archive checksum are saved in a new directory under
 `npm run test:release -- --archive /path/to/package.tgz` when the archive was
 built with a custom output directory.
 
-The regression report preserves the C++ scenario IDs
+The final summary reports the full C++ inventory as `cpp_inventory`, the cases
+classified as C++-only for the current WASM profile as `cpp_only`, and the
+mapped JS/WASM tests as `js_mapped`. A failing run prints the failed case IDs
+after the summary. Both `W2_RESULT` and the JSON report include `failed_ids`.
+
+To run a list of case IDs or rerun the failures from an earlier report, use
+one of these commands from `CURRENT/javascript`.
+
+```powershell
+npm.cmd run test:release -- --test-id testExpr0001 testExpr0002
+npm.cmd run test:release -- --rerun-failed "D:\Other checkout\regression.json"
+```
+
+Each command writes a new report. A successful subset reports `PARTIAL` and
+exits with code 0. The final `W2_RESULT` includes `selected_ids` for the
+requested cases. Use `--archive` with either command to test a specific
+tarball.
+
+### Regression parity with C++
+
+Port each new or changed C++ regression scenario that can exercise the public
+JS/WASM API. Use the current C++ test body as the reference. The regression
+report preserves the C++ scenario IDs
 (`testApiNNNN`, `testSynNNNN` and `testExprNNNN`). It records the reason when a
 native scenario uses a platform-specific API or when the public JS binding
-requires an input or assertion to be adapted. To diagnose one case using the
-development build, run `npm run test:regression -- --partial --test-id=testSyn0548`.
+requires an input or assertion to be adapted. Java-only and C#-only scenarios
+belong to their original suites. Binding-specific and TypeScript type checks
+can have their own identities.
 
-When porting a numbered C++ scenario, keep its ID, description, inputs and
-expected result. Select the corresponding settings profile in `cases.json`.
-In the JS test body, use the matching start and end functions from
-`test/regression/test-common-tools.mjs`, keep the public mXparser console calls
-in their original order, and report the result before the final assertion.
+In [the regression fixture](test/regression/cases.json), record the original ID,
+C++ source location and matching settings profile. Keep the description, inputs,
+operation order, expected results, predicates and tolerances. Use the matching
+start and end functions from [TestCommonTools](test/regression/test-common-tools.mjs).
+Keep the public mXparser console calls in their original order and report the
+result before the final assertion.
+
+Record binding adaptations and native-only exclusions for the affected IDs.
+Keep regression inputs tracked in Git so the installed-package run can copy
+them. To diagnose one case with engine output, use
+`npm run test:regression -- --verbose --partial --test-id=testSyn0548`. Then run
+the applicable full regression to validate the port.
 
 These development checks use the existing `dist/`.
 

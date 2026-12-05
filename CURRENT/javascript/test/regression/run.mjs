@@ -244,7 +244,8 @@ const report={scope:'Public JavaScript/WASM regression against native scenarios'
 const selected=new Set(process.argv.filter(value=>value.startsWith('--test-id=')).map(value=>value.slice('--test-id='.length)));
 const excluded=new Set(process.argv.filter(value=>value.startsWith('--exclude-test-id=')).map(value=>value.slice('--exclude-test-id='.length)));
 const verbose=process.argv.includes('--verbose');
-for(const id of selected)assert.ok(fixtures.tests.some(item=>item.cpp_id===id&&item.scenario),`Unknown/unmapped selected ID ${id}`);
+for(const id of selected)assert.ok(!fixtures.not_applicable[id]&&fixtures.tests.some(item=>item.cpp_id===id&&item.scenario),
+  `Unknown, unmapped, or C++-only selected ID ${id}`);
 for(const id of excluded)assert.ok(fixtures.tests.some(item=>item.cpp_id===id&&item.scenario)&&!selected.has(id),`Unknown/conflicting excluded ID ${id}`);
 report.selection=selected.size?[...selected]:null;report.exclusion=[...excluded];report.not_selected=0;
 const hash=buffer=>createHash('sha256').update(buffer).digest('hex');
@@ -456,8 +457,21 @@ try{
   report.mapped_status=report.failed?'FAILED':'PASS';
 }finally{
   report.native_console_messages=nativeOutput;
+  report.failed_ids=report.tests.filter(test=>test.status==='FAIL').map(test=>test.cpp_id);
   if(process.env.MXPARSER_TEST_REPORT)await writeFile(process.env.MXPARSER_TEST_REPORT,JSON.stringify(report,null,2));
 }
-console.log('W2_RESULT',JSON.stringify({status:report.status,discovered:report.discovered,mapped:report.mapped,
-  executed:report.executed,passed:report.passed,failed:report.failed,unmapped:report.unmapped,not_selected:report.not_selected,not_applicable:report.not_applicable}));
+console.log('W2_RESULT',JSON.stringify({
+  status:report.status,
+  cpp_inventory:report.discovered,
+  cpp_only:report.not_applicable,
+  js_mapped:report.mapped,
+  executed:report.executed,
+  passed:report.passed,
+  failed:report.failed,
+  failed_ids:report.failed_ids,
+  unmapped:report.unmapped,
+  not_selected:report.not_selected,
+  ...(report.selection?{selected_ids:report.selection}:{}),
+}));
+if(report.failed_ids.length)console.log('Failed JS/WASM tests:',report.failed_ids.join(', '));
 process.exitCode=report.failed?1:(report.unmapped||report.not_selected)&&!process.argv.includes('--partial')?2:0;

@@ -1659,19 +1659,22 @@ class MathJSONUtils::Implementation final {
             ListPtr<ArgumentPtr> arguments = new_List<ArgumentPtr>();
             for (int i = 0; i < original->argumentsList->size(); i++) {
                 ArgumentPtr argument = original->argumentsList->get(i);
-                arguments->add(typeid(*argument.get()) == typeid(Argument) || typeid(*argument.get()) == typeid(RecursiveArgument)
+                const auto* rawArgument = argument.get();
+                arguments->add(typeid(*rawArgument) == typeid(Argument) || typeid(*rawArgument) == typeid(RecursiveArgument)
                         ? argument : new_Argument(argument->getArgumentName(), 0.0));
             }
             ListPtr<FunctionPtr> functions = new_List<FunctionPtr>();
             for (int i = 0; i < original->functionsList->size(); i++) {
                 FunctionPtr function = original->functionsList->get(i);
-                functions->add(typeid(*function.get()) == typeid(Function) && function->getFunctionBodyType() == Function::BODY_RUNTIME
+                const auto* rawFunction = function.get();
+                functions->add(typeid(*rawFunction) == typeid(Function) && function->getFunctionBodyType() == Function::BODY_RUNTIME
                         ? function : Exchange::newFunction(function->getFunctionName(), S(L"0"), new_List<StringPtr>()));
             }
             ListPtr<ConstantPtr> constants = new_List<ConstantPtr>();
             for (int i = 0; i < original->constantsList->size(); i++) {
                 ConstantPtr constant = original->constantsList->get(i);
-                constants->add(typeid(*constant.get()) == typeid(Constant)
+                const auto* rawConstant = constant.get();
+                constants->add(typeid(*rawConstant) == typeid(Constant)
                         ? constant : new_Constant(constant->getConstantName(), 0.0));
             }
             using DetachedFactory = ExpressionPtr (*)(const StringPtr&, const ListPtr<ArgumentPtr>&,
@@ -2330,7 +2333,8 @@ class MathJSONUtils::Implementation final {
         }
 
         static bool isBaseDefinition(const PrimitiveElementPtr& definition) {
-            const auto& type = typeid(*definition.get());
+            const auto* rawDefinition = definition.get();
+            const auto& type = typeid(*rawDefinition);
             return type == typeid(Argument) || type == typeid(Function) || type == typeid(Constant);
         }
 
@@ -2347,7 +2351,8 @@ class MathJSONUtils::Implementation final {
 
         static void requireDefinition(const PrimitiveElementPtr& definition) {
             if (!definition) throw Codec::error(INVALID_ARGUMENT, nullptr, resources()->MATHJSON_INVALID_ARGUMENT);
-            const auto& type = typeid(*definition.get());
+            const auto* rawDefinition = definition.get();
+            const auto& type = typeid(*rawDefinition);
             if (type == typeid(Argument)) {
                 auto argument = std::static_pointer_cast<Argument>(definition);
                 if (argument->argumentType == Argument::FREE_ARGUMENT && argument->getArgumentBodyType() == Argument::BODY_RUNTIME)
