@@ -260,6 +260,11 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
         log(name);
     }
 
+    function printCaseResult(message) {
+        // The standalone suite captures output to check the conversion API itself.
+        if (testId !== undefined) mx.mXparser.consolePrintln(message);
+    }
+
     if (testId === undefined) mx.License.iConfirmNonCommercialUse('MathJSON binding regression');
     try {
         test('0475/0476: formula round-trip and independent combined results', () => {
@@ -301,7 +306,7 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
                     } else {
                         assert.equal(received, expected);
                     }
-                    mx.mXparser.consolePrintln(source + ' -> ' + wire + ' -> ' + received.toFixed(6));
+                    printCaseResult(source + ' -> ' + wire + ' -> ' + received.toFixed(6));
                 }
             }
             if (testId === undefined || testId === 'testApi0476') {
@@ -321,7 +326,7 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
                     const received = keep(value(math.importExpression(wire))).calculate();
                     assert.ok(Number.isFinite(received));
                     assert.ok(Math.abs(expected - received) <= (expected === 2 / 3 ? 1e-14 : 0));
-                    mx.mXparser.consolePrintln(wire + ' -> ' + received.toFixed(6));
+                    printCaseResult(wire + ' -> ' + received.toFixed(6));
                 }
             }
             const formulas = [
@@ -372,7 +377,26 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
             assert.equal(unknown.getPath(), '/2/dict/badZ');
         });
 
-        test('0478/0485: live bindings, result aliases, and independent handle release', () => {
+        test('0478: caller bindings, local definitions and lazy evaluation', () => {
+            const x = keep(new mx.Argument('x', 0));
+            const guarded = keep(value(math.importExpression('["If",["Equal","x",0],7,["Divide",1,"x"]]', x)));
+            assert.ok(keep(guarded.getArgument('x')).isAliasOf(x));
+            assert.equal(guarded.calculate(), 7);
+            x.setArgumentValue(4);
+            assert.equal(guarded.calculate(), 0.25);
+
+            const open = keep(value(math.importExpression('"openName"')));
+            assert.equal(open.getArgumentsNumber(), 0);
+            open.addArguments(keep(new mx.Argument('openName', 3)));
+            assert.equal(open.calculate(), 3);
+
+            const sum = keep(new mx.Expression('sum(i,1,2,sum(j,1,2,i+j))'));
+            const restored = keep(value(math.importExpression(sum.getExpressionAsMathJSON())));
+            assert.equal(sum.calculate(), 12);
+            assert.equal(restored.calculate(), 12);
+        });
+
+        test('JS aliases: result aliases and independent handle release', () => {
             const argument = keep(new mx.Argument('x', 0));
             const expressionResult = keep(math.importExpression('["If",["Equal","x",0],7,["Divide",1,"x"]]', argument));
             const aliasResult = keep(expressionResult.cloneHandle());
@@ -473,7 +497,7 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
                     const result = keep(math.importExpression(wire));
                     const error = keep(result.getError());
                     const status = error === null ? 'success' : error.getCode() + ' at ' + error.getPath();
-                    mx.mXparser.consolePrintln(wire + ' -> ' + status);
+                    printCaseResult(wire + ' -> ' + status);
                     assert.equal(result.isSuccess(), false);
                     assert.equal(error.getCode(), code);
                     assert.equal(error.getPath(), path);
@@ -614,6 +638,46 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
             assert.equal(success.calculate(), 6);
             x.setArgumentName('renamedX');
             assert.equal(success.checkSyntax(), false);
+        });
+
+        test('0485: declaration round trips, native rounding and diagnostic locations', () => {
+            const view = new DataView(new ArrayBuffer(8));
+            for (const bits of [0n, 0x8000000000000000n, 1n, 0x0010000000000000n, 0x43f0000000000000n]) {
+                view.setBigUint64(0, bits);
+                const argument = keep(new mx.Argument('valuex', view.getFloat64(0)));
+                const exported = math.exportDefinition(argument);
+                const restored = keep(value(math.importDefinition(exported)));
+                view.setFloat64(0, restored.getArgumentValue());
+                assert.equal(view.getBigUint64(0), bits);
+                if (bits === 0x8000000000000000n) assert.ok(exported.includes('{"num":"-0"}'));
+                if (bits === 0x43f0000000000000n) assert.ok(exported.includes('{"num":'));
+            }
+
+            const midpoints = [
+                '1.00000000000000011102230246251565404236316680908203125',
+                '1.00000000000000033306690738754696212708950042724609375',
+            ];
+            for (const midpoint of midpoints) {
+                const wire = '["Declare","valuex",["Dictionary",["Tuple",{"str":"value"},{"num":"' + midpoint + '"}]]]';
+                const result = keep(value(math.importDefinition(wire)));
+                const expression = keep(new mx.Expression(midpoint));
+                const tokens = expression.getCopyOfInitialTokens();
+                tokens.forEach(keep);
+                assert.equal(result.getArgumentValue(), tokens[0].tokenValue);
+            }
+
+            for (const [source, expected] of [['b2.1010', '10'], ['o.17', '15'], ['b1.111', '3']]) {
+                assert.equal(math.exportExpression(keep(new mx.Expression(source))), expected);
+            }
+
+            const options = keep(keep(math.ImportOptions.defaults()).withKilometresAsScalar(true));
+            const projected = keep(math.importExpressionWithOptions('["Quantity",9007199254740993,{"str":"km"}]', options));
+            const diagnostics = projected.getDiagnostics();
+            diagnostics.forEach(keep);
+            assert.equal(projected.isSuccess(), true);
+            assert.equal(diagnostics.length, 1);
+            assert.equal(diagnostics[0].getPath(), '');
+            assert.equal(diagnostics[0].getCode(), 'UNIT_PROJECTED_TO_SCALAR');
         });
 
         test('0486: bounds and structural rejection', () => {

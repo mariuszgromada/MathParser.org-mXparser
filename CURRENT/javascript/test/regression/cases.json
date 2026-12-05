@@ -1,6 +1,6 @@
 {
   "scope": "Public-profile regression adapted from preserved native-source scenarios; no native tests changed",
-  "discovered": 2794,
+  "discovered": 2795,
   "tests": [
     {
       "cpp_id": "testNativeConsolePreconditions",
@@ -74648,6 +74648,14 @@
       "status": "MAPPED_NOT_RUN"
     },
     {
+      "cpp_id": "testSyntaxCheckerAdaptation",
+      "source": "CURRENT/cpp/tests/ApiTestB.cpp",
+      "line": 9282,
+      "native_assertions": 49,
+      "scenario": null,
+      "status": "NOT_APPLICABLE"
+    },
+    {
       "cpp_id": "testApi0455",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
       "line": 9416,
@@ -74980,7 +74988,8 @@
         "settings": "Api",
         "test": "testApi0478",
         "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
-        "expected_assertions": 1
+        "expected_assertions": 1,
+        "adaptation": "Checks shared native argument identity through isAliasOf."
       },
       "status": "MAPPED_NOT_RUN"
     },
@@ -76229,8 +76238,15 @@
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
       "line": 13722,
       "native_assertions": 1,
-      "scenario": null,
-      "status": "NOT_APPLICABLE"
+      "scenario": {
+        "style": "assertions",
+        "settings": "Api",
+        "test": "testApi0573",
+        "implementation": "CURRENT/javascript/test/regression/native-edge-cases.mjs",
+        "expected_assertions": 1,
+        "adaptation": "Uses the WASM virtual filesystem for the same archive writes, truncation, reads and operation status checks."
+      },
+      "status": "MAPPED_NOT_RUN"
     },
     {
       "cpp_id": "testApi0574",
@@ -80908,7 +80924,7 @@
     "testApi0426": "Exercises native cross-thread atomic publication on one cancellation registry. Each WASM module has its own registry.",
     "testApi0431": "Requires globally cancelling multiple native threads in one engine instance. WASM Worker modules have separate global cancellation flags.",
     "testApi0432": "Requires native threads to run the legacy and token calculations side by side in one engine instance. WASM Workers use separate engines.",
-    "testApi0573": "Exercises native filesystem archive overloads and file status. The JS serialization API exposes binary data, not file archive overloads.",
+    "testSyntaxCheckerAdaptation": "Exercises native protected parser state, raw error-handler callbacks and JavaCC token ownership. The public JS/WASM API does not expose these internal operations.",
     "testApi0576": "Exercises the native two-dimensional allocation and C++ dereferenced pointer comparison and removal helpers.",
     "testApi0582": "Tests the native raw UTF-8 byte converter. The JS binding accepts JavaScript strings through its managed boundary.",
     "testApi0589": "Races native release calls on the same cancellation registry. Each WASM module has a separate registry.",

@@ -219,6 +219,7 @@
 import {textContains, textStartsWith, textEndsWith, textReplace, textLower, textTrim} from './text-assertions.mjs';
 import {testNativePointerPreconditions} from './native-pointer-preconditions.mjs';
 import {testCancellation} from './cancellation.mjs';
+import {consolePrintTestApiStart, consolePrintTestApiEnd} from './test-common-tools.mjs';
 // BEGIN generated original Unicode roundtrips
 const nativeUnicodeCases={
 testUnicode0000(mx,keep,check){const input=new Uint8Array([]);const middle=mx.UTF8toUTF16(input);const output=mx.UTF16toUTF8(middle);check(input.length===output.length&&input.every((byte,index)=>byte===output[index]));},
@@ -451,6 +452,44 @@ const filesystemNativeCases={
     &&directoryExecuted===null&&!directoryStatus&&textContains(directoryMsg,r.FILE_PATH_IS_NOT_A_FILE)
     &&wrongExecuted===null&&!wrongStatus&&textContains(wrongMsg,r.FILE_PATH_NOT_EXISTS));
   }finally{mx.SerializationUtils.disableBinarySerialization();}
+ },
+ testApi0573(mx,keep,check){
+  consolePrintTestApiStart(mx,573,'Native file archive keeps operation status consistent');
+  const serialization=mx.SerializationUtils;
+  const directory='/tmp/mxparser-testApi0573-'+Date.now();
+  const archive=directory+'/expression.bin';
+  let saved=false;
+  let testResult=false;
+  mx.FS.mkdir(directory);
+  try{
+   serialization.enableBinarySerializationIamAwareOfSecurityRisks();
+   const expression=keep(new mx.Expression('2+3'));
+   saved=serialization.serializeToFile(expression,archive);
+   const restored=serialization.deserializeFromFile(archive,mx.Expression);
+   if(restored!==null)keep(restored);
+   const loaded=serialization.checkLastOperationWasSuccessful();
+   const rejectedWrite=!serialization.serializeToFile(expression,directory);
+   const failedWrite=!serialization.checkLastOperationWasSuccessful();
+   mx.FS.writeFile(archive,mx.FS.readFile(archive).slice(0,1));
+   const shortRead=serialization.deserializeFromFile(archive,mx.Expression);
+   if(shortRead!==null)keep(shortRead);
+   const failedShortRead=!serialization.checkLastOperationWasSuccessful();
+   mx.FS.writeFile(archive,new Uint8Array());
+   const emptyRead=serialization.deserializeFromFile(archive,mx.Expression);
+   if(emptyRead!==null)keep(emptyRead);
+   const failedRead=!serialization.checkLastOperationWasSuccessful();
+   testResult=saved&&loaded&&restored!==null&&restored.calculate()===5&&rejectedWrite&&failedWrite
+    &&shortRead===null&&failedShortRead&&emptyRead===null&&failedRead;
+  }finally{
+   serialization.disableBinarySerialization();
+   try{
+    if(saved)mx.FS.unlink(archive);
+   }finally{
+    mx.FS.rmdir(directory);
+   }
+  }
+  consolePrintTestApiEnd(mx,testResult);
+  check(testResult);
  }
 };
 Object.assign(nativeEdgeCases,filesystemNativeCases);
