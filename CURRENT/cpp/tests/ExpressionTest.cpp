@@ -248,13 +248,22 @@
 #include <catch2/internal/catch_assertion_handler.hpp>
 #include <catch2/internal/catch_decomposer.hpp>
 #include <catch2/internal/catch_preprocessor_internal_stringify.hpp>
+#include <cmath>
+#include <iomanip>
 #include <iterator>
+#include <sstream>
 
 using namespace org::mariuszgromada::math::mxparser;
 using namespace org::mariuszgromada::math::mxparser::mathcollection;
 using namespace org::mariuszgromada::math::mxparser::parsertokens;
 using namespace org::mariuszgromada::math::mxparser::wrapper;
 
+static void checkRegressionResult(std::ostringstream &failures, const std::string &input,
+                                  double expected, double actual, double tolerance) {
+    if (expected != actual && !(Double::isNaN(expected) && Double::isNaN(actual))
+            && !(std::abs(actual - expected) <= tolerance))
+        failures << input << ": expected " << std::setprecision(17) << expected << ", got " << actual << '\n';
+}
 
 TEST_CASE("testBellNumberInputBounds", "[Expression]") {
 	TestCommonTools::testExprSettingsInit();
@@ -4066,17 +4075,25 @@ TEST_CASE("testExpr0247", "[Expression]") {
 TEST_CASE("testExpr0248", "[Expression]") {
 	TestCommonTools::testExprSettingsInit();
 	bool testResult = false;
-	FunctionPtr fibr = new_Function("fib", "if(n>1, fib(n-1)+fib(n-2), if(n>0,1,0))", "n");
-	string expStr = "sum(i,0,10,Fib(i) - fib(i))";
-	TestCommonTools::consolePrintTestExprStart(248, expStr);
-	ExpressionPtr testExp = new_Expression(expStr);
-	testExp->addDefinitions(fibr);
-	double value = testExp->calculate();
-	double reg = 0;
-	if (MathFunctions::abs(reg - value) < 0.00001)
-		testResult = true;
-	TestCommonTools::consolePrintTestExprEnd(value, reg, testResult, testExp);
-	CHECK(testResult);
+	std::string testDescr = "Built-in and user-defined Fibonacci sequences agree at each index";
+	TestCommonTools::consolePrintTestExprStart(248, testDescr);
+	FunctionPtr fib = new_Function("fib", "if(n>1, fib(n-1)+fib(n-2), if(n>0,1,0))", "n");
+	ArgumentPtr index = new_Argument("i", 0);
+	ExpressionPtr builtin = new_Expression("Fib(i)", index);
+	ExpressionPtr recursive = new_Expression("fib(i)", index, fib);
+	const int expected[] = {0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55};
+	std::ostringstream failures;
+	double value = Double::NaN;
+	for (std::size_t i = 0; i < std::size(expected); i++) {
+		index->setArgumentValue(static_cast<double>(i));
+		checkRegressionResult(failures, "Fib(" + std::to_string(i) + ")", expected[i], builtin->calculate(), 0);
+		value = recursive->calculate();
+		checkRegressionResult(failures, "fib(" + std::to_string(i) + ")", expected[i], value, 0);
+	}
+	testResult = failures.str().empty();
+	TestCommonTools::consolePrintTestExprEnd(value, expected[std::size(expected) - 1], testResult, recursive);
+	INFO(failures.str());
+	REQUIRE(testResult);
 }
 
 TEST_CASE("testExpr0249", "[Expression]") {
@@ -24733,5 +24750,259 @@ TEST_CASE("testExpr1459", "[Expression]") {
     mXparser::setUlpRounding(true);
     testResult &= result == 0.30000000000000004;
     TestCommonTools::consolePrintTestExprEnd(result, 0.30000000000000004, testResult, expression);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1460", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string expStr = "speed*[km/h]>=limit*[m/s]";
+    TestCommonTools::consolePrintTestExprStart(1460, expStr);
+    ArgumentPtr speed = new_Argument("speed", 18);
+    ArgumentPtr limit = new_Argument("limit", 10);
+    ExpressionPtr expression = new_Expression(expStr, speed, limit);
+    const int speeds[] = {18, 36, 72, 35};
+    const int expected[] = {0, 1, 1, 0};
+    std::ostringstream failures;
+    double value = Double::NaN;
+    for (std::size_t i = 0; i < std::size(speeds); i++) {
+        speed->setArgumentValue(speeds[i]);
+        value = expression->calculate();
+        checkRegressionResult(failures, "reused expression at speed=" + std::to_string(speeds[i]),
+                expected[i], value, 0);
+        ExpressionPtr fresh = new_Expression(expStr, speed, limit);
+        checkRegressionResult(failures, "fresh expression at speed=" + std::to_string(speeds[i]),
+                expected[i], fresh->calculate(), 0);
+    }
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, expected[std::size(expected) - 1], testResult, expression);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1461", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string expStr = "solve(2*x-4,x,lo,hi)";
+    TestCommonTools::consolePrintTestExprStart(1461, expStr);
+    ArgumentPtr x = new_Argument("x", 42);
+    ArgumentPtr lo = new_Argument("lo", 0);
+    ArgumentPtr hi = new_Argument("hi", 5);
+    ExpressionPtr expression = new_Expression(expStr, x, lo, hi);
+    const int bounds[][2] = {{0, 5}, {5, 0}, {2, 2}, {3, 3}, {0, 5}};
+    const double expected[] = {2, 2, 2, Double::NaN, 2};
+    std::ostringstream failures;
+    double value = Double::NaN;
+    for (std::size_t i = 0; i < std::size(bounds); i++) {
+        lo->setArgumentValue(bounds[i][0]);
+        hi->setArgumentValue(bounds[i][1]);
+        std::string interval = "(" + std::to_string(bounds[i][0]) + ", " + std::to_string(bounds[i][1]) + ")";
+        value = expression->calculate();
+        checkRegressionResult(failures, "root for " + interval, expected[i], value, 1e-8);
+        checkRegressionResult(failures, "x after solving for " + interval, 42, x->getArgumentValue(), 0);
+    }
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, expected[std::size(expected) - 1], testResult, expression);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1462", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string expStr = "GammaU(-1,x)";
+    TestCommonTools::consolePrintTestExprStart(1462, expStr);
+    ArgumentPtr x = new_Argument("x", 0.5);
+    ExpressionPtr expression = new_Expression(expStr, x);
+    const double inputs[] = {0.5, 2, 4};
+    // Integral of exp(-t) / t^2 from x to infinity, evaluated as exp(-x)/x - E1(x) (DLMF 8.8.2 and 6.6.2).
+    const double expected[] = {0.653287724649, 0.018767130910, 0.000799557312};
+    std::ostringstream failures;
+    double value = Double::NaN;
+    for (std::size_t i = 0; i < std::size(inputs); i++) {
+        x->setArgumentValue(inputs[i]);
+        value = expression->calculate();
+        checkRegressionResult(failures, "x=" + std::to_string(inputs[i]), expected[i], value, 1e-10);
+    }
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, expected[std::size(expected) - 1], testResult, expression);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1463", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string expStr = "BetaInc(0.5,a,b)";
+    TestCommonTools::consolePrintTestExprStart(1463, expStr);
+    ArgumentPtr a = new_Argument("a", 1);
+    ArgumentPtr b = new_Argument("b", 1);
+    ExpressionPtr expression = new_Expression(expStr, a, b);
+    const double shapes[] = {1, 1e-15, 0, 1};
+    const double log2 = std::log(2.0);
+    // At b=1 the integral is 0.5^a/a. The b -> 0+ limit at b=1e-15 is within 1e-15.
+    const double expected[][std::size(shapes)] = {
+            {0.5, log2, Double::NaN, 0.5},
+            {0.125, log2 - 0.5, Double::NaN, 0.125},
+            {1.0 / 24, log2 - 0.625, Double::NaN, 1.0 / 24}
+    };
+    bool almostIntRounding = mXparser::checkIfAlmostIntRounding();
+    bool ulpRounding = mXparser::checkIfUlpRounding();
+    mXparser::disableAlmostIntRounding();
+    mXparser::disableUlpRounding();
+    std::ostringstream failures;
+    double value = Double::NaN;
+    for (std::size_t i = 0; i < std::size(expected); i++) {
+        a->setArgumentValue(static_cast<double>(i + 1));
+        for (std::size_t j = 0; j < std::size(shapes); j++) {
+            b->setArgumentValue(shapes[j]);
+            value = expression->calculate();
+            std::ostringstream input;
+            input << "a=" << i + 1 << ", b=" << shapes[j] << ", phase=" << j + 1;
+            checkRegressionResult(failures, input.str(), expected[i][j], value, 1e-12);
+        }
+    }
+    mXparser::setAlmostIntRounding(almostIntRounding);
+    mXparser::setUlpRounding(ulpRounding);
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, 1.0 / 24, testResult, expression);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1464", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Descending sum and product recover after a zero step";
+    TestCommonTools::consolePrintTestExprStart(1464, testDescr);
+    ArgumentPtr end = new_Argument("end", 1);
+    ArgumentPtr step = new_Argument("step", -2);
+    ExpressionPtr sum = new_Expression("sum(i,5,end,i,step)", end, step);
+    ExpressionPtr product = new_Expression("prod(i,5,end,i,step)", end, step);
+    const int ends[] = {1, 2};
+    const int steps[] = {-2, 0, -2};
+    const int expectedSums[] = {9, 8};
+    bool canonicalRounding = mXparser::checkIfCanonicalRounding();
+    std::ostringstream failures;
+    double productValue = Double::NaN;
+    for (bool canonical : {true, false}) {
+        mXparser::setCanonicalRounding(canonical);
+        for (std::size_t i = 0; i < std::size(ends); i++) {
+            end->setArgumentValue(ends[i]);
+            for (std::size_t j = 0; j < std::size(steps); j++) {
+                step->setArgumentValue(steps[j]);
+                std::ostringstream inputs;
+                inputs << "canonical=" << std::boolalpha << canonical << ", end=" << ends[i]
+                       << ", step=" << steps[j] << ", phase=" << j + 1;
+                double sumValue = sum->calculate();
+                productValue = product->calculate();
+                checkRegressionResult(failures, "sum: " + inputs.str(),
+                        steps[j] == 0 ? Double::NaN : expectedSums[i], sumValue, 0);
+                checkRegressionResult(failures, "prod: " + inputs.str(),
+                        steps[j] == 0 ? Double::NaN : 15, productValue, 0);
+            }
+        }
+    }
+    mXparser::setCanonicalRounding(canonicalRounding);
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(productValue, 15, testResult, product);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1465", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Student t quantiles, cumulative probabilities and domain endpoints";
+    TestCommonTools::consolePrintTestExprStart(1465, testDescr);
+    ArgumentPtr p = new_Argument("p", 0.025);
+    ExpressionPtr quantile = new_Expression("qStud(p,10)", p);
+    ExpressionPtr cumulative = new_Expression("cStud(qStud(p,10),10)", p);
+    const double probabilities[] = {0.025, 0.975, 0, 1, -0.1, 1.1};
+    // NIST Student t critical values for 10 degrees of freedom, with symmetry.
+    const double expectedQuantiles[] = {-2.228, 2.228, Double::NEGATIVE_INFINITY,
+            Double::POSITIVE_INFINITY, Double::NaN, Double::NaN};
+    const double expectedCumulative[] = {0.025, 0.975, 0, 1, Double::NaN, Double::NaN};
+    std::ostringstream failures;
+    double value = Double::NaN;
+    for (std::size_t i = 0; i < std::size(probabilities); i++) {
+        p->setArgumentValue(probabilities[i]);
+        value = quantile->calculate();
+        checkRegressionResult(failures, "qStud at p=" + std::to_string(probabilities[i]),
+                expectedQuantiles[i], value, 0.0005);
+        checkRegressionResult(failures, "cStud(qStud(...)) at p=" + std::to_string(probabilities[i]),
+                expectedCumulative[i], cumulative->calculate(), 1e-8);
+    }
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, Double::NaN, testResult, quantile);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1466", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string expStr = "((qty#5)=0) & (qty>=10) & (qty<25)";
+    TestCommonTools::consolePrintTestExprStart(1466, expStr);
+    ArgumentPtr qty = new_Argument("qty", 10);
+    ExpressionPtr expression = new_Expression(expStr, qty);
+    const int quantities[] = {10, 11, 20, 25, 5, 10};
+    const int expected[] = {1, 0, 1, 0, 0, 1};
+    std::ostringstream failures;
+    double value = Double::NaN;
+    for (std::size_t i = 0; i < std::size(quantities); i++) {
+        qty->setArgumentValue(quantities[i]);
+        value = expression->calculate();
+        checkRegressionResult(failures, "qty=" + std::to_string(quantities[i]) + ", phase=" + std::to_string(i + 1),
+                expected[i], value, 0);
+    }
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, expected[std::size(expected) - 1], testResult, expression);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1467", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "Chi-square and F quantiles recover after invalid inputs";
+    TestCommonTools::consolePrintTestExprStart(1467, testDescr);
+    ArgumentPtr p = new_Argument("p", 0.25);
+    ArgumentPtr k = new_Argument("k", 2);
+    ArgumentPtr d1 = new_Argument("d1", 2);
+    ArgumentPtr d2 = new_Argument("d2", 2);
+    ExpressionPtr chiSquare = new_Expression("qChi2(p,k)", p, k);
+    ExpressionPtr fisher = new_Expression("qFSned(p,d1,d2)", p, d1, d2);
+    const double probabilities[] = {0.25, 0, 1, -0.01, 1.01, 0.75};
+    const double chiSquareAtThreeQuarters = 2 * std::log(4.0);
+    // At two degrees of freedom the inverse CDFs are -2*ln(1-p) and p/(1-p).
+    const double expectedChiSquare[] = {2 * std::log(4.0 / 3), 0, Double::POSITIVE_INFINITY,
+            Double::NaN, Double::NaN, chiSquareAtThreeQuarters};
+    const double expectedFisher[] = {1.0 / 3, 0, Double::POSITIVE_INFINITY, Double::NaN, Double::NaN, 3};
+    std::ostringstream failures;
+    for (std::size_t i = 0; i < std::size(probabilities); i++) {
+        p->setArgumentValue(probabilities[i]);
+        checkRegressionResult(failures, "qChi2 at p=" + std::to_string(probabilities[i]), expectedChiSquare[i],
+                chiSquare->calculate(), 1e-8);
+        checkRegressionResult(failures, "qFSned at p=" + std::to_string(probabilities[i]), expectedFisher[i],
+                fisher->calculate(), 1e-8);
+    }
+    k->setArgumentValue(0);
+    checkRegressionResult(failures, "qChi2 with k=0", Double::NaN, chiSquare->calculate(), 0);
+    k->setArgumentValue(2);
+    checkRegressionResult(failures, "qChi2 with k restored", chiSquareAtThreeQuarters,
+            chiSquare->calculate(), 1e-8);
+    d1->setArgumentValue(0);
+    checkRegressionResult(failures, "qFSned with d1=0", Double::NaN, fisher->calculate(), 0);
+    d1->setArgumentValue(2);
+    checkRegressionResult(failures, "qFSned with d1 restored", 3, fisher->calculate(), 1e-8);
+    d2->setArgumentValue(0);
+    checkRegressionResult(failures, "qFSned with d2=0", Double::NaN, fisher->calculate(), 0);
+    d2->setArgumentValue(2);
+    double value = fisher->calculate();
+    checkRegressionResult(failures, "qFSned with d2 restored", 3, value, 1e-8);
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, 3, testResult, fisher);
+    INFO(failures.str());
     REQUIRE(testResult);
 }

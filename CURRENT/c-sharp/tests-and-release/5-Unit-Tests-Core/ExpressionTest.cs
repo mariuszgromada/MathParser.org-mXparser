@@ -217,6 +217,7 @@
  */
 
 using System;
+using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using org.mariuszgromada.math.mxparser;
 using org.mariuszgromada.math.mxparser.mathcollection;
@@ -4009,17 +4010,24 @@ namespace org.mariuszgromada.math.mxparser.test {
 		public void testExpr0248() {
 			TestCommonTools.testExprSettingsInit();
 			bool testResult = false;
-			Function fibr = new Function("fib","if(n>1, fib(n-1)+fib(n-2), if(n>0,1,0))","n");
-			String expStr = "sum(i,0,10,Fib(i) - fib(i))";
-			TestCommonTools.consolePrintTestExprStart(248, expStr);
-			Expression testExp = new Expression(expStr);
-			testExp.addDefinitions(fibr);
-			double value = testExp.calculate();
-			double reg = 0;
-			if ( MathFunctions.abs(reg - value) < 0.00001 )
-				testResult = true;
-			TestCommonTools.consolePrintTestExprEnd(value, reg, testResult, testExp);
-			Assert.IsTrue(testResult);
+			String testDescr = "Built-in and user-defined Fibonacci sequences agree at each index";
+			TestCommonTools.consolePrintTestExprStart(248, testDescr);
+			Function fib = new Function("fib", "if(n>1, fib(n-1)+fib(n-2), if(n>0,1,0))", "n");
+			Argument index = new Argument("i", 0);
+			Expression builtin = new Expression("Fib(i)", index);
+			Expression recursive = new Expression("fib(i)", index, fib);
+			int[] expected = {0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55};
+			StringBuilder failures = new StringBuilder();
+			double value = Double.NaN;
+			for (int i = 0; i < expected.Length; i++) {
+				index.setArgumentValue(i);
+				checkRegressionResult(failures, "Fib(" + i + ")", expected[i], builtin.calculate(), 0);
+				value = recursive.calculate();
+				checkRegressionResult(failures, "fib(" + i + ")", expected[i], value, 0);
+			}
+			testResult = failures.Length == 0;
+			TestCommonTools.consolePrintTestExprEnd(value, expected[expected.Length - 1], testResult, recursive);
+			Assert.IsTrue(testResult, failures.ToString());
 		}
 		[TestMethod]
 		public void testExpr0249() {
@@ -24330,6 +24338,261 @@ namespace org.mariuszgromada.math.mxparser.test {
             testResult &= result == 0.30000000000000004;
             TestCommonTools.consolePrintTestExprEnd(result, 0.30000000000000004, testResult, expression);
             Assert.IsTrue(testResult);
+        }
+
+        [TestMethod]
+        public void testExpr1460() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String expStr = "speed*[km/h]>=limit*[m/s]";
+            TestCommonTools.consolePrintTestExprStart(1460, expStr);
+            Argument speed = new Argument("speed", 18);
+            Argument limit = new Argument("limit", 10);
+            Expression expression = new Expression(expStr, speed, limit);
+            int[] speeds = {18, 36, 72, 35};
+            int[] expected = {0, 1, 1, 0};
+            StringBuilder failures = new StringBuilder();
+            double value = Double.NaN;
+            for (int i = 0; i < speeds.Length; i++) {
+                speed.setArgumentValue(speeds[i]);
+                value = expression.calculate();
+                checkRegressionResult(failures, "reused expression at speed=" + speeds[i], expected[i], value, 0);
+                Expression fresh = new Expression(expStr, speed, limit);
+                checkRegressionResult(failures, "fresh expression at speed=" + speeds[i],
+                        expected[i], fresh.calculate(), 0);
+            }
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, expected[expected.Length - 1], testResult, expression);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1461() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String expStr = "solve(2*x-4,x,lo,hi)";
+            TestCommonTools.consolePrintTestExprStart(1461, expStr);
+            Argument x = new Argument("x", 42);
+            Argument lo = new Argument("lo", 0);
+            Argument hi = new Argument("hi", 5);
+            Expression expression = new Expression(expStr, x, lo, hi);
+            int[][] bounds = {new int[] {0, 5}, new int[] {5, 0}, new int[] {2, 2}, new int[] {3, 3}, new int[] {0, 5}};
+            double[] expected = {2, 2, 2, Double.NaN, 2};
+            StringBuilder failures = new StringBuilder();
+            double value = Double.NaN;
+            for (int i = 0; i < bounds.Length; i++) {
+                lo.setArgumentValue(bounds[i][0]);
+                hi.setArgumentValue(bounds[i][1]);
+                String interval = "(" + bounds[i][0] + ", " + bounds[i][1] + ")";
+                value = expression.calculate();
+                checkRegressionResult(failures, "root for " + interval, expected[i], value, 1e-8);
+                checkRegressionResult(failures, "x after solving for " + interval, 42, x.getArgumentValue(), 0);
+            }
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, expected[expected.Length - 1], testResult, expression);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1462() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String expStr = "GammaU(-1,x)";
+            TestCommonTools.consolePrintTestExprStart(1462, expStr);
+            Argument x = new Argument("x", 0.5);
+            Expression expression = new Expression(expStr, x);
+            double[] inputs = {0.5, 2, 4};
+            // Integral of exp(-t) / t^2 from x to infinity, evaluated as exp(-x)/x - E1(x) (DLMF 8.8.2 and 6.6.2).
+            double[] expected = {0.653287724649, 0.018767130910, 0.000799557312};
+            StringBuilder failures = new StringBuilder();
+            double value = Double.NaN;
+            for (int i = 0; i < inputs.Length; i++) {
+                x.setArgumentValue(inputs[i]);
+                value = expression.calculate();
+                checkRegressionResult(failures, "x=" + inputs[i], expected[i], value, 1e-10);
+            }
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, expected[expected.Length - 1], testResult, expression);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1463() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String expStr = "BetaInc(0.5,a,b)";
+            TestCommonTools.consolePrintTestExprStart(1463, expStr);
+            Argument a = new Argument("a", 1);
+            Argument b = new Argument("b", 1);
+            Expression expression = new Expression(expStr, a, b);
+            double[] shapes = {1, 1e-15, 0, 1};
+            double log2 = Math.Log(2);
+            // At b=1 the integral is 0.5^a/a. The b -> 0+ limit at b=1e-15 is within 1e-15.
+            double[][] expected = {
+                    new double[] {0.5, log2, Double.NaN, 0.5},
+                    new double[] {0.125, log2 - 0.5, Double.NaN, 0.125},
+                    new double[] {1.0 / 24, log2 - 0.625, Double.NaN, 1.0 / 24}
+            };
+            bool almostIntRounding = mXparser.checkIfAlmostIntRounding();
+            bool ulpRounding = mXparser.checkIfUlpRounding();
+            mXparser.disableAlmostIntRounding();
+            mXparser.disableUlpRounding();
+            StringBuilder failures = new StringBuilder();
+            double value = Double.NaN;
+            for (int i = 0; i < expected.Length; i++) {
+                a.setArgumentValue(i + 1);
+                for (int j = 0; j < shapes.Length; j++) {
+                    b.setArgumentValue(shapes[j]);
+                    value = expression.calculate();
+                    checkRegressionResult(failures, "a=" + (i + 1) + ", b=" + shapes[j] + ", phase=" + (j + 1),
+                            expected[i][j], value, 1e-12);
+                }
+            }
+            mXparser.setAlmostIntRounding(almostIntRounding);
+            mXparser.setUlpRounding(ulpRounding);
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, 1.0 / 24, testResult, expression);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1464() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String testDescr = "Descending sum and product recover after a zero step";
+            TestCommonTools.consolePrintTestExprStart(1464, testDescr);
+            Argument end = new Argument("end", 1);
+            Argument step = new Argument("step", -2);
+            Expression sum = new Expression("sum(i,5,end,i,step)", end, step);
+            Expression product = new Expression("prod(i,5,end,i,step)", end, step);
+            int[] ends = {1, 2};
+            int[] steps = {-2, 0, -2};
+            int[] expectedSums = {9, 8};
+            bool canonicalRounding = mXparser.checkIfCanonicalRounding();
+            StringBuilder failures = new StringBuilder();
+            double productValue = Double.NaN;
+            foreach (bool canonical in new bool[] {true, false}) {
+                mXparser.setCanonicalRounding(canonical);
+                for (int i = 0; i < ends.Length; i++) {
+                    end.setArgumentValue(ends[i]);
+                    for (int j = 0; j < steps.Length; j++) {
+                        step.setArgumentValue(steps[j]);
+                        String inputs = "canonical=" + canonical + ", end=" + ends[i]
+                                + ", step=" + steps[j] + ", phase=" + (j + 1);
+                        double sumValue = sum.calculate();
+                        productValue = product.calculate();
+                        checkRegressionResult(failures, "sum: " + inputs,
+                                steps[j] == 0 ? Double.NaN : expectedSums[i], sumValue, 0);
+                        checkRegressionResult(failures, "prod: " + inputs,
+                                steps[j] == 0 ? Double.NaN : 15, productValue, 0);
+                    }
+                }
+            }
+            mXparser.setCanonicalRounding(canonicalRounding);
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(productValue, 15, testResult, product);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1465() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String testDescr = "Student t quantiles, cumulative probabilities and domain endpoints";
+            TestCommonTools.consolePrintTestExprStart(1465, testDescr);
+            Argument p = new Argument("p", 0.025);
+            Expression quantile = new Expression("qStud(p,10)", p);
+            Expression cumulative = new Expression("cStud(qStud(p,10),10)", p);
+            double[] probabilities = {0.025, 0.975, 0, 1, -0.1, 1.1};
+            // NIST Student t critical values for 10 degrees of freedom, with symmetry.
+            double[] expectedQuantiles = {-2.228, 2.228, Double.NegativeInfinity,
+                    Double.PositiveInfinity, Double.NaN, Double.NaN};
+            double[] expectedCumulative = {0.025, 0.975, 0, 1, Double.NaN, Double.NaN};
+            StringBuilder failures = new StringBuilder();
+            double value = Double.NaN;
+            for (int i = 0; i < probabilities.Length; i++) {
+                p.setArgumentValue(probabilities[i]);
+                value = quantile.calculate();
+                checkRegressionResult(failures, "qStud at p=" + probabilities[i], expectedQuantiles[i], value, 0.0005);
+                checkRegressionResult(failures, "cStud(qStud(...)) at p=" + probabilities[i],
+                        expectedCumulative[i], cumulative.calculate(), 1e-8);
+            }
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, Double.NaN, testResult, quantile);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1466() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String expStr = "((qty#5)=0) & (qty>=10) & (qty<25)";
+            TestCommonTools.consolePrintTestExprStart(1466, expStr);
+            Argument qty = new Argument("qty", 10);
+            Expression expression = new Expression(expStr, qty);
+            int[] quantities = {10, 11, 20, 25, 5, 10};
+            int[] expected = {1, 0, 1, 0, 0, 1};
+            StringBuilder failures = new StringBuilder();
+            double value = Double.NaN;
+            for (int i = 0; i < quantities.Length; i++) {
+                qty.setArgumentValue(quantities[i]);
+                value = expression.calculate();
+                checkRegressionResult(failures, "qty=" + quantities[i] + ", phase=" + (i + 1), expected[i], value, 0);
+            }
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, expected[expected.Length - 1], testResult, expression);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1467() {
+            TestCommonTools.testExprSettingsInit();
+            bool testResult = false;
+            String testDescr = "Chi-square and F quantiles recover after invalid inputs";
+            TestCommonTools.consolePrintTestExprStart(1467, testDescr);
+            Argument p = new Argument("p", 0.25);
+            Argument k = new Argument("k", 2);
+            Argument d1 = new Argument("d1", 2);
+            Argument d2 = new Argument("d2", 2);
+            Expression chiSquare = new Expression("qChi2(p,k)", p, k);
+            Expression fisher = new Expression("qFSned(p,d1,d2)", p, d1, d2);
+            double[] probabilities = {0.25, 0, 1, -0.01, 1.01, 0.75};
+            double chiSquareAtThreeQuarters = 2 * Math.Log(4);
+            // At two degrees of freedom the inverse CDFs are -2*ln(1-p) and p/(1-p).
+            double[] expectedChiSquare = {2 * Math.Log(4.0 / 3), 0, Double.PositiveInfinity,
+                    Double.NaN, Double.NaN, chiSquareAtThreeQuarters};
+            double[] expectedFisher = {1.0 / 3, 0, Double.PositiveInfinity, Double.NaN, Double.NaN, 3};
+            StringBuilder failures = new StringBuilder();
+            for (int i = 0; i < probabilities.Length; i++) {
+                p.setArgumentValue(probabilities[i]);
+                checkRegressionResult(failures, "qChi2 at p=" + probabilities[i], expectedChiSquare[i],
+                        chiSquare.calculate(), 1e-8);
+                checkRegressionResult(failures, "qFSned at p=" + probabilities[i], expectedFisher[i],
+                        fisher.calculate(), 1e-8);
+            }
+            k.setArgumentValue(0);
+            checkRegressionResult(failures, "qChi2 with k=0", Double.NaN, chiSquare.calculate(), 0);
+            k.setArgumentValue(2);
+            checkRegressionResult(failures, "qChi2 with k restored", chiSquareAtThreeQuarters,
+                    chiSquare.calculate(), 1e-8);
+            d1.setArgumentValue(0);
+            checkRegressionResult(failures, "qFSned with d1=0", Double.NaN, fisher.calculate(), 0);
+            d1.setArgumentValue(2);
+            checkRegressionResult(failures, "qFSned with d1 restored", 3, fisher.calculate(), 1e-8);
+            d2.setArgumentValue(0);
+            checkRegressionResult(failures, "qFSned with d2=0", Double.NaN, fisher.calculate(), 0);
+            d2.setArgumentValue(2);
+            double value = fisher.calculate();
+            checkRegressionResult(failures, "qFSned with d2 restored", 3, value, 1e-8);
+            testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(value, 3, testResult, fisher);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        private static void checkRegressionResult(StringBuilder failures, String input,
+                                                  double expected, double actual, double tolerance) {
+            if (!expected.Equals(actual) && !(Math.Abs(actual - expected) <= tolerance))
+                failures.Append(input).Append(": expected ").Append(expected).Append(", got ").Append(actual).Append('\n');
         }
 }
 }
