@@ -5,7 +5,7 @@
 # The most up-to-date license is available at the below link:
 # - https://mathparser.org/mxparser-license
 #
-# AUTHOR: Copyright 2010 - 2024 Mariusz Gromada - All rights reserved
+# AUTHOR: Copyright 2010 - 2026 Mariusz Gromada - All rights reserved
 # PUBLISHER: INFIMA - https://payhip.com/infima
 #
 # SOFTWARE means source code and/or binary form and/or documentation.

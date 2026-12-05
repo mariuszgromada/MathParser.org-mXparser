@@ -5,7 +5,7 @@
  * The most up-to-date license is available at the below link:
  * - https://mathparser.org/mxparser-license
  *
- * AUTHOR: Copyright 2010 - 2024 Mariusz Gromada - All rights reserved
+ * AUTHOR: Copyright 2010 - 2026 Mariusz Gromada - All rights reserved
  * PUBLISHER: INFIMA - https://payhip.com/infima
  *
  * SOFTWARE means source code and/or binary form and/or documentation.
@@ -247,7 +247,7 @@ namespace org::mariuszgromada::math::mxparser {
 			+ UTF("The most up-to-date license is available at the below link:\n")
 			+ UTF("- https://mathparser.org/mxparser-license\n")
 			+ UTF("\n")
-			+ UTF("AUTHOR: Copyright 2010 - 2024 Mariusz Gromada - All rights reserved\n")
+			+ UTF("AUTHOR: Copyright 2010 - 2026 Mariusz Gromada - All rights reserved\n")
 			+ UTF("PUBLISHER: INFIMA - https://payhip.com/infima\n")
 			+ UTF("\n")
 			+ UTF("SOFTWARE means source code and/or binary form and/or documentation.\n")
