@@ -259,8 +259,10 @@ const mx = await initMxParser();
 
 `new mx.Expression(...)` uses the existing C++ factory and its `std::shared_ptr`.
 An expression, argument or function exposed to JavaScript is an Embind handle
-to the native object. Release each handle with `.delete()` when finished.
-Use `try` and `finally` so cleanup also happens if an operation throws.
+to the native object. Call `.delete()` after the last use of that handle.
+A JavaScript block limits where a variable is visible. Calling `.delete()`
+releases the handle immediately. Put the call in a `finally` block when
+cleanup also needs to run after an exception or an early return.
 
 Releasing a handle releases that handle's ownership. A native expression can
 continue owning an argument after the argument's original JavaScript handle
@@ -306,19 +308,15 @@ results from `6` to `12` and then `20`. This graph needs no definition removal.
   const y = new mx.Argument('y=x^2', x);
   const e = new mx.Expression('x+y', x, y);
   const alias = e.getArgument('x');
-  try {
-    x.delete();
-    y.delete();
-    console.log(e.getExpressionString(), e.calculate());
-    alias.setArgumentValue(3);
-    console.log(e.getExpressionString(), e.calculate());
-    alias.setArgumentValue(4);
-    console.log(e.getExpressionString(), e.calculate());
-  } finally {
-    for (const object of [alias, e, y, x]) {
-      if (!object.isDeleted()) object.delete();
-    }
-  }
+  x.delete();
+  y.delete();
+  console.log(e.getExpressionString(), e.calculate());
+  alias.setArgumentValue(3);
+  console.log(e.getExpressionString(), e.calculate());
+  alias.setArgumentValue(4);
+  console.log(e.getExpressionString(), e.calculate());
+  alias.delete();
+  e.delete();
 }
 ```
 
@@ -394,11 +392,8 @@ handle is safe because the native string model retains the selected resource.
 ```javascript
 {
   const english = mx.StringResources.languageEnglish();
-  try {
-    mx.StringModel.setStringResources(english);
-  } finally {
-    english.delete();
-  }
+  mx.StringModel.setStringResources(english);
+  english.delete();
 }
 ```
 
@@ -455,8 +450,8 @@ Construct an expression from its source string, then call `calculate()`.
 ```javascript
 {
   const e = new mx.Expression('2+1');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -469,10 +464,9 @@ calculates `2-1`, returning `1`. The engine invalidates its own compiled state.
 ```javascript
 {
   const e = new mx.Expression('2+1');
-  try {
-    e.setExpressionString('2-1');
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); }
+  e.setExpressionString('2-1');
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -486,8 +480,8 @@ mathematical expression.
 ```javascript
 {
   const e = new mx.Expression('2-(32-4)/(23+4/5)-(2-4)*(4+6-98.2)+4');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -500,8 +494,8 @@ including negative exponents and the engine's rules for chained powers.
 ```javascript
 {
   const e = new mx.Expression('2^3+2^(-3)+2^3^(-4)');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -517,8 +511,8 @@ explicit `+`. Each expression below returns `240.012`.
     new mx.Expression('1.2e2 + 1.2e+2 + 1.2e-2'),
     new mx.Expression('1.2E2 + 1.2E+2 + 1.2E-2')
   ];
-  try { for (const e of expressions) console.log(e.getExpressionString(), e.calculate()); }
-  finally { for (const e of expressions) e.delete(); }
+  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) e.delete();
 }
 ```
 
@@ -531,8 +525,8 @@ calculate `0.02`, `2`, and the engine's value of pi, respectively.
 ```javascript
 {
   const expressions = [new mx.Expression('2%'), new mx.Expression('2% * 100'), new mx.Expression('pi% * 100')];
-  try { for (const e of expressions) console.log(e.getExpressionString(), e.calculate()); }
-  finally { for (const e of expressions) e.delete(); }
+  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) e.delete();
 }
 ```
 
@@ -546,8 +540,8 @@ apply normally.
 ```javascript
 {
   const expressions = [new mx.Expression('00123'), new mx.Expression('-00123'), new mx.Expression('-00000123.123e-10')];
-  try { for (const e of expressions) console.log(e.getExpressionString(), e.calculate()); }
-  finally { for (const e of expressions) e.delete(); }
+  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) e.delete();
 }
 ```
 
@@ -561,8 +555,8 @@ The expression below adds one half and two and one half, returning `3`.
 ```javascript
 {
   const e = new mx.Expression('1_2 + 2_1_2');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -577,8 +571,8 @@ return `2` and `2`.
 ```javascript
 {
   const expressions = [new mx.Expression('6:3'), new mx.Expression('7\\3')];
-  try { for (const e of expressions) console.log(e.getExpressionString(), e.calculate()); }
-  finally { for (const e of expressions) e.delete(); }
+  for (const e of expressions) console.log(e.getExpressionString(), e.calculate());
+  for (const e of expressions) e.delete();
 }
 ```
 
@@ -599,10 +593,9 @@ and its canonical form remain available as separate strings.
 ```javascript
 {
   const e = new mx.Expression('2(3+4)3');
-  try {
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); }
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -615,10 +608,9 @@ form is `2*pi+3*e`. User-defined arguments are introduced in their own chapter.
 ```javascript
 {
   const e = new mx.Expression('2pi+3e');
-  try {
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); }
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -632,10 +624,9 @@ producing `2*pi*(3+4)*2*e`.
 ```javascript
 {
   const e = new mx.Expression('2pi(3+4)2e');
-  try {
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); }
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -649,10 +640,9 @@ three radians. Angle-mode settings are discussed later.
 ```javascript
 {
   const e = new mx.Expression('2pi(3+4)2sin(3)e');
-  try {
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); }
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -667,12 +657,11 @@ split that name into `pi*2`. Check the syntax and read the diagnostic. Write
 ```javascript
 {
   const e = new mx.Expression('2pi2');
-  try {
-    const valid = e.checkSyntax();
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(valid);
-    console.log(e.getErrorMessage());
-  } finally { e.delete(); }
+  const valid = e.checkSyntax();
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(valid);
+  console.log(e.getErrorMessage());
+  e.delete();
 }
 ```
 
@@ -686,12 +675,11 @@ token handles. Release those handles after inspecting their metadata.
 ```javascript
 {
   const e = new mx.Expression('2pi(3+4)2e');
-  try {
-    e.consolePrintCopyOfInitialTokens();
-    const tokens = e.getCopyOfInitialTokens();
-    try { console.log(tokens.map(token => token?.tokenStr)); }
-    finally { for (const token of tokens) token?.delete(); }
-  } finally { e.delete(); }
+  e.consolePrintCopyOfInitialTokens();
+  const tokens = e.getCopyOfInitialTokens();
+  console.log(tokens.map(token => token?.tokenStr));
+  for (const token of tokens) token?.delete();
+  e.delete();
 }
 ```
 
@@ -707,14 +695,13 @@ expression in the module.
 ```javascript
 {
   const e = new mx.Expression('2pi+3e');
-  try {
-    e.disableImpliedMultiplicationMode();
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    e.enableImpliedMultiplicationMode();
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-  } finally { e.delete(); }
+  e.disableImpliedMultiplicationMode();
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  e.enableImpliedMultiplicationMode();
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  e.delete();
 }
 ```
 
@@ -729,8 +716,8 @@ A relation evaluates to a numeric result: `1` means true and `0` means false. Th
 ```javascript
 {
   const e = new mx.Expression("2=3");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -742,8 +729,8 @@ The relation `2<3` evaluates to `1`. These are engine values returned as JavaScr
 ```javascript
 {
   const e = new mx.Expression("2<3");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -755,8 +742,8 @@ Use `|` inside an expression for logical OR. The false equality and true compari
 ```javascript
 {
   const e = new mx.Expression("(2=3) | (2<3)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -768,8 +755,8 @@ Use `&` for logical AND. Both conditions must hold, so this expression evaluates
 ```javascript
 {
   const e = new mx.Expression("(2=3) & (2<3)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -784,8 +771,8 @@ A unary function takes one parameter. The trigonometric functions use radians in
 ```javascript
 {
   const e = new mx.Expression("sin(2)-cos(3)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -797,8 +784,8 @@ Function parameters are separated by commas. The minimum of `3` and `4` is `3`, 
 ```javascript
 {
   const e = new mx.Expression("min(3,4) + max(-2,-1)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -810,8 +797,8 @@ Function parameters are separated by commas. The minimum of `3` and `4` is `3`, 
 ```javascript
 {
   const e = new mx.Expression("C(10,5)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -823,8 +810,8 @@ Function parameters are separated by commas. The minimum of `3` and `4` is `3`, 
 ```javascript
 {
   const e = new mx.Expression("if(2<3, 1, 0)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -836,8 +823,8 @@ A branch can itself contain another conditional expression. Here the outer condi
 ```javascript
 {
   const e = new mx.Expression("if(3<2, 1, if(1=1, 5, 0) )");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -849,8 +836,8 @@ Some built-in functions accept a variable number of parameters. `gcd(4,2,8,20)` 
 ```javascript
 {
   const e = new mx.Expression("gcd(4,2,8,20)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -862,8 +849,8 @@ Some built-in functions accept a variable number of parameters. `gcd(4,2,8,20)` 
 ```javascript
 {
   const e = new mx.Expression("iff( 1>2, 1, 3<2, 2, 5>3, 3, 7 < 3, 4 )");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -875,8 +862,8 @@ Semicolons can make the pairs easier to read. This is the same expression as the
 ```javascript
 {
   const e = new mx.Expression("iff( 1>2, 1; 3<2, 2; 5>3, 3; 7 < 3, 4 )");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -898,16 +885,13 @@ its dependencies and compiled state. The last line reads `x` directly.
   const z = new mx.Argument('z', 3);
   const n = new mx.Argument('n', 4);
   const e = new mx.Expression('n*( sin(x+y)-cos(y/z) )', x, y, z, n);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    x.setArgumentValue(0);
-    z.setArgumentValue(4);
-    console.log(e.getExpressionString(), e.calculate());
-    x.setArgumentValue(5);
-    console.log(x.getArgumentName(), x.getArgumentValue());
-  } finally {
-    e.delete(); n.delete(); z.delete(); y.delete(); x.delete();
-  }
+  console.log(e.getExpressionString(), e.calculate());
+  x.setArgumentValue(0);
+  z.setArgumentValue(4);
+  console.log(e.getExpressionString(), e.calculate());
+  x.setArgumentValue(5);
+  console.log(x.getArgumentName(), x.getArgumentValue());
+  e.delete(); n.delete(); z.delete(); y.delete(); x.delete();
 }
 ```
 
@@ -924,16 +908,17 @@ A dependent argument is not a JavaScript getter that duplicates engine logic.
   const x = new mx.Argument('x');
   const y = new mx.Argument('y = x^2', x);
   let e;
-  try {
-    x.setArgumentValue(1);
-    console.log(y.getArgumentName(), y.getArgumentValue());
-    x.setArgumentValue(2);
-    console.log(y.getArgumentName(), y.getArgumentValue());
-    x.setArgumentValue(3);
-    console.log(y.getArgumentName(), y.getArgumentValue());
-    e = new mx.Expression('x*y', x, y);
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e?.delete(); y.delete(); x.delete(); }
+  x.setArgumentValue(1);
+  console.log(y.getArgumentName(), y.getArgumentValue());
+  x.setArgumentValue(2);
+  console.log(y.getArgumentName(), y.getArgumentValue());
+  x.setArgumentValue(3);
+  console.log(y.getArgumentName(), y.getArgumentValue());
+  e = new mx.Expression('x*y', x, y);
+  console.log(e.getExpressionString(), e.calculate());
+  e?.delete();
+  y.delete();
+  x.delete();
 }
 ```
 
@@ -964,11 +949,11 @@ counter at zero. Callbacks and clone methods must complete synchronously.
   const extension = new PiMultArgExt();
   const pim = new mx.Argument('pim', extension);
   const e = new mx.Expression('pim', pim);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); pim.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log(e.getExpressionString(), e.calculate());
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  pim.delete();
 }
 ```
 
@@ -984,11 +969,11 @@ The diagnostic gives the context needed to correct the expression.
 {
   const x = new mx.Argument('x = 2');
   const e = new mx.Expression('2x+3y+4*a', x);
-  try {
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    console.log(e.getMissingUserDefinedArguments());
-  } finally { e.delete(); x.delete(); }
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  console.log(e.getMissingUserDefinedArguments());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1003,10 +988,9 @@ that every unknown word remains one token.
 ```javascript
 {
   const e = new mx.Expression('3*CasterAttack');
-  try {
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedArguments());
-  } finally { e.delete(); }
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getMissingUserDefinedArguments());
+  e.delete();
 }
 ```
 
@@ -1019,11 +1003,10 @@ expressions retain their own settings.
 ```javascript
 {
   const e = new mx.Expression('3*CasterAttack');
-  try {
-    e.disableImpliedMultiplicationMode();
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedArguments());
-  } finally { e.delete(); }
+  e.disableImpliedMultiplicationMode();
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getMissingUserDefinedArguments());
+  e.delete();
 }
 ```
 
@@ -1106,10 +1089,10 @@ Both forms use the same native calculation machinery.
 {
   const f = new mx.Function('f', 'x^2', 'x');
   const e = new mx.Expression('f(2)', f);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('f(5)', f.calculate(5));
-  } finally { e.delete(); f.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('f(5)', f.calculate(5));
+  e.delete();
+  f.delete();
 }
 ```
 
@@ -1127,10 +1110,10 @@ meaning of later calls.
 {
   const f = new mx.Function('f(x) = x^2');
   const e = new mx.Expression('f(2)', f);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('f(5)', f.calculate(5));
-  } finally { e.delete(); f.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('f(5)', f.calculate(5));
+  e.delete();
+  f.delete();
 }
 ```
 
@@ -1144,10 +1127,10 @@ the corresponding numeric arguments.
 {
   const f = new mx.Function('f(a, b, c) = a+b+c');
   const e = new mx.Expression('f(1,2,3)', f);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('f(1,2,3)', f.calculate(1, 2, 3));
-  } finally { e.delete(); f.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('f(1,2,3)', f.calculate(1, 2, 3));
+  e.delete();
+  f.delete();
 }
 ```
 
@@ -1164,10 +1147,10 @@ you finish using the functions.
 {
   const g = new mx.Function('g(x) = 2*x');
   const f = new mx.Function('f(x) = g(x)^2', g);
-  try {
-    console.log('g(1)', g.calculate(1));
-    console.log('f(1)', f.calculate(1));
-  } finally { f.delete(); g.delete(); }
+  console.log('g(1)', g.calculate(1));
+  console.log('f(1)', f.calculate(1));
+  f.delete();
+  g.delete();
 }
 ```
 
@@ -1208,11 +1191,11 @@ Callbacks run synchronously; promises cannot supply a native numeric result.
   const addition = new Addition();
   const f = new mx.Function('f', addition);
   let e;
-  try {
-    console.log('f(1,2)', f.calculate(1, 2));
-    e = new mx.Expression('f(2,3)', f);
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e?.delete(); f.delete(); }
+  console.log('f(1,2)', f.calculate(1, 2));
+  e = new mx.Expression('f(2,3)', f);
+  console.log(e.getExpressionString(), e.calculate());
+  e?.delete();
+  f.delete();
 }
 ```
 
@@ -1231,12 +1214,11 @@ and argument `x`.
 ```javascript
 {
   const e = new mx.Expression('2sin(pi)+2f(1)g(3,4)+4*x');
-  try {
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    console.log(e.getMissingUserDefinedFunctions());
-    console.log(e.getMissingUserDefinedArguments());
-  } finally { e.delete(); }
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  console.log(e.getMissingUserDefinedFunctions());
+  console.log(e.getMissingUserDefinedArguments());
+  e.delete();
 }
 ```
 
@@ -1250,11 +1232,10 @@ Inspect the canonical form and both name lists before creating definitions.
 ```javascript
 {
   const e = new mx.Expression('3*CasterAttack(4,5)');
-  try {
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedFunctions());
-    console.log(e.getMissingUserDefinedArguments());
-  } finally { e.delete(); }
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getMissingUserDefinedFunctions());
+  console.log(e.getMissingUserDefinedArguments());
+  e.delete();
 }
 ```
 
@@ -1267,12 +1248,11 @@ expressions keep their own mode.
 ```javascript
 {
   const e = new mx.Expression('3*CasterAttack(4,5)');
-  try {
-    e.disableImpliedMultiplicationMode();
-    console.log(e.getExpressionString(), e.getCanonicalExpressionString());
-    console.log(e.getMissingUserDefinedFunctions());
-    console.log(e.getMissingUserDefinedArguments());
-  } finally { e.delete(); }
+  e.disableImpliedMultiplicationMode();
+  console.log(e.getExpressionString(), e.getCanonicalExpressionString());
+  console.log(e.getMissingUserDefinedFunctions());
+  console.log(e.getMissingUserDefinedArguments());
+  e.delete();
 }
 ```
 
@@ -1365,10 +1345,10 @@ every iteration; the example does not rely on JavaScript garbage collection.
   for (let i = 0; i < 100000; i++) {
     const x = new mx.Argument('x');
     const e = new mx.Expression('2sin(x)', x);
-    try {
-      x.setArgumentValue(i);
-      lastResult = e.calculate();
-    } finally { e.delete(); x.delete(); }
+    x.setArgumentValue(i);
+    lastResult = e.calculate();
+    e.delete();
+    x.delete();
   }
   const finished = performance.now();
   console.log('Computing time =', Number(finished - started) / 1000, 's');
@@ -1446,8 +1426,8 @@ fifth parameter changes the increment: `0.5` visits 1, 1.5, …, 10.
 {
   for (const text of ['sum(i, 1, 10, 2*i)', 'sum(i, 1, 10, i, 0.5)']) {
     const e = new mx.Expression(text);
-    try { console.log(e.getExpressionString(), e.calculate()); }
-    finally { e.delete(); }
+    console.log(e.getExpressionString(), e.calculate());
+    e.delete();
   }
 }
 ```
@@ -1465,8 +1445,8 @@ an increment of `0.5`, the values of `2*i` in the second example are 2 through 1
 {
   for (const text of ['prod(i, 1, 5, i)', 'prod(i, 1, 5, 2*i, 0.5)']) {
     const e = new mx.Expression(text);
-    try { console.log(e.getExpressionString(), e.calculate()); }
-    finally { e.delete(); }
+    console.log(e.getExpressionString(), e.calculate());
+    e.delete();
   }
 }
 ```
@@ -1485,17 +1465,18 @@ through `k=n`, so `n=3` includes four terms.
   const x = new mx.Argument('x = 2*pi');
   const n = new mx.Argument('n = 3');
   const e = new mx.Expression('sin(x) - sum(k, 0, n, (-1)^k*(x^(2*k+1))/(2*k+1)! )', x, n);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    n.setArgumentValue(5);
-    console.log(e.getExpressionString(), e.calculate());
-    n.setArgumentValue(10);
-    console.log(e.getExpressionString(), e.calculate());
-    n.setArgumentValue(20);
-    console.log(e.getExpressionString(), e.calculate());
-    x.setArgumentValue(2);
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); n.delete(); x.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  n.setArgumentValue(5);
+  console.log(e.getExpressionString(), e.calculate());
+  n.setArgumentValue(10);
+  console.log(e.getExpressionString(), e.calculate());
+  n.setArgumentValue(20);
+  console.log(e.getExpressionString(), e.calculate());
+  x.setArgumentValue(2);
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  n.delete();
+  x.delete();
 }
 ```
 
@@ -1522,11 +1503,11 @@ increments `d`, then multiplies by 2.
 {
   const d = new mx.Argument('d', 0.1);
   const e = new mx.Expression('2 * sum(x, -1, 1, d*sqrt(1-x^2), d)', d);
-  try {
-    console.log(e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate());
-    d.setArgumentValue(0.01);
-    console.log(e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate());
-  } finally { e.delete(); d.delete(); }
+  console.log(e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate());
+  d.setArgumentValue(0.01);
+  console.log(e.getExpressionString(), 'd =', d.getArgumentValue(), e.calculate());
+  e.delete();
+  d.delete();
 }
 ```
 
@@ -1551,8 +1532,8 @@ of sine is cosine, this subtraction should be close to zero.
 ```javascript
 {
   const e = new mx.Expression('cos(1) - der(sin(x), x, 1)');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1568,8 +1549,9 @@ Omit the third parameter to use the current value of the supplied argument.
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression('cos(x) - der(sin(x), x)', x);
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); x.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1586,10 +1568,10 @@ The absolute-value function has different one-sided derivatives at zero.
 {
   const left = new mx.Expression('der-(abs(x), x, 0)');
   const right = new mx.Expression('der+(abs(x), x, 0)');
-  try {
-    console.log(left.getExpressionString(), left.calculate());
-    console.log(right.getExpressionString(), right.calculate());
-  } finally { right.delete(); left.delete(); }
+  console.log(left.getExpressionString(), left.calculate());
+  console.log(right.getExpressionString(), right.calculate());
+  right.delete();
+  left.delete();
 }
 ```
 
@@ -1606,10 +1588,11 @@ The forms without an explicit point also work with one-sided derivatives.
   const x = new mx.Argument('x = 0');
   const left = new mx.Expression('der-(abs(x), x)', x);
   const right = new mx.Expression('der+(abs(x), x)', x);
-  try {
-    console.log(left.getExpressionString(), left.calculate());
-    console.log(right.getExpressionString(), right.calculate());
-  } finally { right.delete(); left.delete(); x.delete(); }
+  console.log(left.getExpressionString(), left.calculate());
+  console.log(right.getExpressionString(), right.calculate());
+  right.delete();
+  left.delete();
+  x.delete();
 }
 ```
 
@@ -1629,8 +1612,8 @@ approximation error and the numerical differentiation error.
     'cos(3) - der( sum(k,0,10,(-1)^k*(x^(2*k+1))/(2*k+1)!), x, 3)',
   ]) {
     const e = new mx.Expression(text);
-    try { console.log(e.getExpressionString(), e.calculate()); }
-    finally { e.delete(); }
+    console.log(e.getExpressionString(), e.calculate());
+    e.delete();
   }
 }
 ```
@@ -1645,13 +1628,13 @@ Each `calculate()` uses the current value of `x`.
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression('cos(x) - der( sum(k,0,10,(-1)^k*(x^(2*k+1))/(2*k+1)!), x)', x);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    x.setArgumentValue(2);
-    console.log(e.getExpressionString(), e.calculate());
-    x.setArgumentValue(3);
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  x.setArgumentValue(2);
+  console.log(e.getExpressionString(), e.calculate());
+  x.setArgumentValue(3);
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1665,8 +1648,8 @@ a numerical approximation to pi.
 ```javascript
 {
   const e = new mx.Expression('2 * int( sqrt(1-x^2), x, -1, 1 )');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1690,8 +1673,8 @@ The equation `2*x - 4 = 0` has the root 2, inside the given interval.
 ```javascript
 {
   const e = new mx.Expression('solve( 2*x - 4, x, 0, 10 )');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1704,8 +1687,8 @@ the numerical result reflects the native solver's precision and rounding.
 ```javascript
 {
   const e = new mx.Expression('solve( cos(x), x, 0, pi )');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1751,8 +1734,9 @@ parameter value 4, so the solution of `x-y = 0` is 4.
 {
   const y = new mx.Argument('y = 4');
   const e = new mx.Expression('solve( x-y, x, 0, 10 )', y);
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); y.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  y.delete();
 }
 ```
 
@@ -1767,8 +1751,9 @@ numerical calculations; it does not perform symbolic differentiation.
 {
   const x = new mx.Argument('x');
   const e = new mx.Expression('solve( der( sin(x), x ), x, 0, pi )', x);
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); x.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1789,10 +1774,10 @@ condition is true and the third when it is false.
 {
   const first = new mx.Expression('if(2<3, 1, 2)');
   const second = new mx.Expression('if(4<3, 1, 2)');
-  try {
-    console.log(first.getExpressionString(), first.calculate());
-    console.log(second.getExpressionString(), second.calculate());
-  } finally { second.delete(); first.delete(); }
+  console.log(first.getExpressionString(), first.calculate());
+  console.log(second.getExpressionString(), second.calculate());
+  second.delete();
+  first.delete();
 }
 ```
 
@@ -1808,11 +1793,11 @@ With `x=2` this example selects `x+2`; with `x=4` it selects `x-2`.
 {
   const x = new mx.Argument('x = 2');
   const e = new mx.Expression('if(x<3, x+2, x-2)', x);
-  try {
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(4);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(4);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1826,10 +1811,11 @@ The same formula can be the body of a native mXparser function.
   const f = new mx.Function('f(x) = if(x<3, x+2, x-2)');
   const first = new mx.Expression('f(2)', f);
   const second = new mx.Expression('f(4)', f);
-  try {
-    console.log(first.getExpressionString(), first.calculate());
-    console.log(second.getExpressionString(), second.calculate());
-  } finally { second.delete(); first.delete(); f.delete(); }
+  console.log(first.getExpressionString(), first.calculate());
+  console.log(second.getExpressionString(), second.calculate());
+  second.delete();
+  first.delete();
+  f.delete();
 }
 ```
 
@@ -1846,15 +1832,15 @@ of the supplied conditions is true, the result is `NaN`.
 {
   const x = new mx.Argument('x = 0.5');
   const e = new mx.Expression('iff(x<1, 1; x<2, 2; x<3, 3)', x);
-  try {
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(1.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(2.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(3.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(1.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(2.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(3.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1872,17 +1858,17 @@ condition/value pairs to cover additional ranges.
 {
   const x = new mx.Argument('x = 0.5');
   const e = new mx.Expression('iff(x<1, 1; x<2, 2; x<3, 3; x<4, 4; x<5, 5)', x);
-  try {
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(1.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(2.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(3.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(4.5);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(1.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(2.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(3.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(4.5);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -1906,8 +1892,8 @@ They do not require separate `Constant` objects.
 ```javascript
 {
   const e = new mx.Expression('pi+e');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1923,8 +1909,8 @@ unit keywords `[m]` and `[s]` are the native engine's numeric unit factors.
 ```javascript
 {
   const e = new mx.Expression('( [G.] * [Moon-M] / [Moon-R]^2 ) * ( [m] / [s]^2 )');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1941,8 +1927,8 @@ In this English-language tutorial, `constant` finds matching keyword metadata.
 ```javascript
 {
   const e = new mx.Expression();
-  try { console.log(e.getHelp('constant')); }
-  finally { e.delete(); }
+  console.log(e.getHelp('constant'));
+  e.delete();
 }
 ```
 
@@ -1966,8 +1952,8 @@ engine. It does not attach a separate dimension type to the returned number.
 ```javascript
 {
   const e = new mx.Expression('( 95*[cm] + 200*[m] + 1*[km] ) / [km]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1980,8 +1966,8 @@ the numeric result in kilometers.
 ```javascript
 {
   const e = new mx.Expression('( 60*[min] + 2*[h] ) / [h]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -1995,8 +1981,8 @@ The keyword spelling distinguishes bits (`b`) from bytes (`B`).
 ```javascript
 {
   const e = new mx.Expression('8*[Mb] / [MB]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2008,8 +1994,8 @@ Eight megabits correspond to 1 megabyte with these engine unit factors.
 ```javascript
 {
   const e = new mx.Expression('2000*[l] / [m3]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2024,8 +2010,8 @@ unit keyword. The expression below is equivalent to `4*[ft]/[inch]`.
 ```javascript
 {
   const e = new mx.Expression('4[ft]/[inch]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2038,8 +2024,8 @@ being enabled, as it is in the default configuration used here.
 ```javascript
 {
   const e = new mx.Expression('100[m] * 2[km] / [km2]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2074,8 +2060,8 @@ example, `[M]` is the million/mega factor and `[k]` the thousand/kilo factor.
 ```javascript
 {
   const e = new mx.Expression('10*[M] / [k]');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2115,13 +2101,13 @@ not print a fixed-width two's-complement bit pattern.
 {
   const e1 = new mx.Expression("@~ 2");
   const e2 = new mx.Expression("@~ b.10");
-  try {
-    const v1 = e1.calculate();
-    const v2 = e2.calculate();
-    console.log(e1.getExpressionString(), v1);
-    console.log(e2.getExpressionString(), v2);
-    console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
-  } finally { e2.delete(); e1.delete(); }
+  const v1 = e1.calculate();
+  const v2 = e2.calculate();
+  console.log(e1.getExpressionString(), v1);
+  console.log(e2.getExpressionString(), v2);
+  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2134,13 +2120,13 @@ Complementing 2 gives −3, displayed as `-11` in base two.
 {
   const e1 = new mx.Expression("13 @& 10");
   const e2 = new mx.Expression("b.1101 @& b.1010");
-  try {
-    const v1 = e1.calculate();
-    const v2 = e2.calculate();
-    console.log(e1.getExpressionString(), v1);
-    console.log(e2.getExpressionString(), v2);
-    console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
-  } finally { e2.delete(); e1.delete(); }
+  const v1 = e1.calculate();
+  const v2 = e2.calculate();
+  console.log(e1.getExpressionString(), v1);
+  console.log(e2.getExpressionString(), v2);
+  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2153,13 +2139,13 @@ AND keeps the positions set in both operands: 13 AND 10 gives 8 (`1000`).
 {
   const e1 = new mx.Expression("13 @^ 10");
   const e2 = new mx.Expression("b.1101 @^ b.1010");
-  try {
-    const v1 = e1.calculate();
-    const v2 = e2.calculate();
-    console.log(e1.getExpressionString(), v1);
-    console.log(e2.getExpressionString(), v2);
-    console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
-  } finally { e2.delete(); e1.delete(); }
+  const v1 = e1.calculate();
+  const v2 = e2.calculate();
+  console.log(e1.getExpressionString(), v1);
+  console.log(e2.getExpressionString(), v2);
+  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2172,13 +2158,13 @@ Exclusive OR keeps positions set in exactly one operand: the result is 7 (`111`)
 {
   const e1 = new mx.Expression("13 @| 10");
   const e2 = new mx.Expression("b.1101 @| b.1010");
-  try {
-    const v1 = e1.calculate();
-    const v2 = e2.calculate();
-    console.log(e1.getExpressionString(), v1);
-    console.log(e2.getExpressionString(), v2);
-    console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
-  } finally { e2.delete(); e1.delete(); }
+  const v1 = e1.calculate();
+  const v2 = e2.calculate();
+  console.log(e1.getExpressionString(), v1);
+  console.log(e2.getExpressionString(), v2);
+  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2191,13 +2177,13 @@ Inclusive OR keeps positions set in either operand: the result is 15 (`1111`).
 {
   const e1 = new mx.Expression("13 @<< 2");
   const e2 = new mx.Expression("b.1101 @<< b.10");
-  try {
-    const v1 = e1.calculate();
-    const v2 = e2.calculate();
-    console.log(e1.getExpressionString(), v1);
-    console.log(e2.getExpressionString(), v2);
-    console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
-  } finally { e2.delete(); e1.delete(); }
+  const v1 = e1.calculate();
+  const v2 = e2.calculate();
+  console.log(e1.getExpressionString(), v1);
+  console.log(e2.getExpressionString(), v2);
+  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2210,13 +2196,13 @@ Shifting 13 left by two positions gives 52 (`110100`).
 {
   const e1 = new mx.Expression("13 @>> 2");
   const e2 = new mx.Expression("b.1101 @>> b.10");
-  try {
-    const v1 = e1.calculate();
-    const v2 = e2.calculate();
-    console.log(e1.getExpressionString(), v1);
-    console.log(e2.getExpressionString(), v2);
-    console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
-  } finally { e2.delete(); e1.delete(); }
+  const v1 = e1.calculate();
+  const v2 = e2.calculate();
+  console.log(e1.getExpressionString(), v1);
+  console.log(e2.getExpressionString(), v2);
+  console.log(mx.mXparser.convDecimal2OthBase(v2, 2));
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2256,11 +2242,13 @@ and calls the resulting objects.
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(5,2)", f);
   const e3 = new mx.Expression("f(5,2,4)", f);
-  try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e3.getExpressionString(), e3.calculate());
-  } finally { e3.delete(); e2.delete(); e1.delete(); f.delete(); }
+  console.log(e1.getExpressionString(), e1.calculate());
+  console.log(e2.getExpressionString(), e2.calculate());
+  console.log(e3.getExpressionString(), e3.calculate());
+  e3.delete();
+  e2.delete();
+  e1.delete();
+  f.delete();
 }
 ```
 
@@ -2275,11 +2263,13 @@ The three calls return 1, 2 and 3.
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(5,2)", f);
   const e3 = new mx.Expression("f(5,2,4)", f);
-  try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e3.getExpressionString(), e3.calculate());
-  } finally { e3.delete(); e2.delete(); e1.delete(); f.delete(); }
+  console.log(e1.getExpressionString(), e1.calculate());
+  console.log(e2.getExpressionString(), e2.calculate());
+  console.log(e3.getExpressionString(), e3.calculate());
+  e3.delete();
+  e2.delete();
+  e1.delete();
+  f.delete();
 }
 ```
 
@@ -2294,11 +2284,13 @@ With one parameter, the first and last positions refer to the same value, so `f(
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(1,2)", f);
   const e3 = new mx.Expression("f(3,2,4)", f);
-  try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e3.getExpressionString(), e3.calculate());
-  } finally { e3.delete(); e2.delete(); e1.delete(); f.delete(); }
+  console.log(e1.getExpressionString(), e1.calculate());
+  console.log(e2.getExpressionString(), e2.calculate());
+  console.log(e3.getExpressionString(), e3.calculate());
+  e3.delete();
+  e2.delete();
+  e1.delete();
+  f.delete();
 }
 ```
 
@@ -2313,11 +2305,13 @@ With one parameter, the first and last positions refer to the same value, so `f(
   const e1 = new mx.Expression("f(5)", f);
   const e2 = new mx.Expression("f(1,2)", f);
   const e3 = new mx.Expression("f(3,2,4)", f);
-  try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e3.getExpressionString(), e3.calculate());
-  } finally { e3.delete(); e2.delete(); e1.delete(); f.delete(); }
+  console.log(e1.getExpressionString(), e1.calculate());
+  console.log(e2.getExpressionString(), e2.calculate());
+  console.log(e3.getExpressionString(), e3.calculate());
+  e3.delete();
+  e2.delete();
+  e1.delete();
+  f.delete();
 }
 ```
 
@@ -2390,11 +2384,12 @@ of the supplied constants, just as it does for arguments and functions.
   const a = new mx.Constant('a', 5);
   const b = new mx.Constant('b = 10');
   const e = new mx.Expression('a+b', a, b);
-  try {
-    console.log(a.getConstantName(), a.getConstantValue());
-    console.log(b.getConstantName(), b.getConstantValue());
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); b.delete(); a.delete(); }
+  console.log(a.getConstantName(), a.getConstantValue());
+  console.log(b.getConstantName(), b.getConstantValue());
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  b.delete();
+  a.delete();
 }
 ```
 
@@ -2418,10 +2413,10 @@ does not implement a recursive evaluator or a second cache.
   fib.addBaseCase(0, 0);
   fib.addBaseCase(1, 1);
   const e = new mx.Expression('fib(10)', fib);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('fib(11)', fib.getArgumentValue(11));
-  } finally { e.delete(); fib.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('fib(11)', fib.getArgumentValue(11));
+  e.delete();
+  fib.delete();
 }
 ```
 
@@ -2441,10 +2436,10 @@ same as in the first example; it does not change the Fibonacci sequence.
   fib.addBaseCase(0, 0);
   fib.addBaseCase(1, 1);
   const e = new mx.Expression('fib(10)', fib);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('fib(11)', fib.getArgumentValue(11));
-  } finally { e.delete(); fib.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('fib(11)', fib.getArgumentValue(11));
+  e.delete();
+  fib.delete();
 }
 ```
 
@@ -2471,10 +2466,10 @@ they are tested here through the existing native C++ `Function` factory.
 {
   const fib = new mx.Function('fib(n) = if( n>1, fib(n-1)+fib(n-2), if(n>0, 1, 0) )');
   const e = new mx.Expression('fib(10)', fib);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('fib(11)', fib.calculate(11));
-  } finally { e.delete(); fib.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('fib(11)', fib.calculate(11));
+  e.delete();
+  fib.delete();
 }
 ```
 
@@ -2492,10 +2487,10 @@ boundaries. The first expression compares that definition with the built-in
 {
   const Cnk = new mx.Function('Cnk(n,k) = if( k>0, if( k<n, Cnk(n-1,k-1)+Cnk(n-1,k), 1), 1)');
   const e = new mx.Expression('Cnk(10,3) - C(10,3)', Cnk);
-  try {
-    console.log(e.getExpressionString(), e.calculate());
-    console.log('Cnk(10,3)', Cnk.calculate(10, 3));
-  } finally { e.delete(); Cnk.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  console.log('Cnk(10,3)', Cnk.calculate(10, 3));
+  e.delete();
+  Cnk.delete();
 }
 ```
 
@@ -2515,8 +2510,11 @@ compares its result at `n=5`, `x=2` with the closed expression in the article.
   const k = new mx.Argument('k = 5');
   const x = new mx.Argument('x = 2');
   const e = new mx.Expression('T(k,x) - ( (x + sqrt(x^2-1))^k + (x - sqrt(x^2-1))^k)/2', T, k, x);
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); x.delete(); k.delete(); T.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
+  k.delete();
+  T.delete();
 }
 ```
 
@@ -2579,10 +2577,10 @@ const previousPrimesCache = mx.mXparser.primesCache;
 {
   const e1 = new mx.Expression('ispr(5)');
   const e2 = new mx.Expression('ispr(9)');
-  try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-  } finally { e2.delete(); e1.delete(); }
+  console.log(e1.getExpressionString(), e1.calculate());
+  console.log(e2.getExpressionString(), e2.calculate());
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -2644,8 +2642,8 @@ integral used here to estimate the count; it is not the prime-counting function.
 ```javascript
 {
   const e = new mx.Expression('Pi(10000000) / Li(10000000)');
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2898,8 +2896,8 @@ either side of the mean. This finite interval omits tails of the full real line.
 ```javascript
 {
   const e = new mx.Expression("int( x * pNor(x, 2, 4), x, -18, 22)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2916,8 +2914,8 @@ standard deviations of its mean.
 ```javascript
 {
   const e = new mx.Expression("cNor(3,0,1) - cNor(-3,0,1)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -2932,8 +2930,8 @@ not an empirical fit to a population.
 ```javascript
 {
   const e = new mx.Expression("qNor(0.9, 170, 15)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3176,8 +3174,8 @@ built-in-keyword mode.
 ```javascript
 {
   const e = new mx.Expression("√2");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3189,8 +3187,8 @@ The left unary operators nest: `√√16` takes two square roots and gives 2.
 ```javascript
 {
   const e = new mx.Expression("√√16");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3202,8 +3200,8 @@ Parentheses select the operand of the nested roots; the result is again 2.
 ```javascript
 {
   const e = new mx.Expression("√√(8+8)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3215,8 +3213,8 @@ Fourth, cube and square roots contribute 2, 3 and 4 respectively, totaling 9.
 ```javascript
 {
   const e = new mx.Expression("∜16 + ∛27 + √16");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3228,8 +3226,8 @@ The Unicode summation alias evaluates the same native iterated operation as `sum
 ```javascript
 {
   const e = new mx.Expression("∑(i, 1, 5, i^2)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3243,8 +3241,10 @@ Greek letters can name user arguments. Here α is 2π and β is π/2; the expres
   const a = new mx.Argument("α = 2π");
   const b = new mx.Argument("β = π/2");
   const e = new mx.Expression("sin(α) + cos(β)", a, b);
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); b.delete(); a.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  b.delete();
+  a.delete();
 }
 ```
 
@@ -3317,8 +3317,8 @@ a JavaScript number, not a new rational-number object.
 ```javascript
 {
   const e = new mx.Expression("1_2");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3330,8 +3330,8 @@ a JavaScript number, not a new rational-number object.
 ```javascript
 {
   const e = new mx.Expression("-6_5");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3343,8 +3343,8 @@ a JavaScript number, not a new rational-number object.
 ```javascript
 {
   const e = new mx.Expression("2_3_5");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3356,8 +3356,8 @@ a JavaScript number, not a new rational-number object.
 ```javascript
 {
   const e = new mx.Expression("2_12_5");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3369,8 +3369,8 @@ The original expression combines fraction literals with the native arithmetic pr
 ```javascript
 {
   const e = new mx.Expression("1_2-6_5*2_3_5/2_12_5");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3384,11 +3384,10 @@ retroactively make all previous calculations exact rational arithmetic.
 ```javascript
 {
   const e = new mx.Expression('1_2-6_5*2_3_5/2_12_5');
-  try {
-    const resultAsDouble = e.calculate();
-    const resultAsFraction = mx.mXparser.toFractionString(resultAsDouble);
-    console.log(e.getExpressionString(), resultAsFraction);
-  } finally { e.delete(); }
+  const resultAsDouble = e.calculate();
+  const resultAsFraction = mx.mXparser.toFractionString(resultAsDouble);
+  console.log(e.getExpressionString(), resultAsFraction);
+  e.delete();
 }
 ```
 
@@ -3411,8 +3410,8 @@ digits are supplied as numeric parameters.
 ```javascript
 {
   const e = new mx.Expression("b.10101 + B.10101");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3424,8 +3423,8 @@ digits are supplied as numeric parameters.
 ```javascript
 {
   const e = new mx.Expression("o.120 + O.120");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3437,8 +3436,8 @@ digits are supplied as numeric parameters.
 ```javascript
 {
   const e = new mx.Expression("h.2FE + H.2fE");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3450,8 +3449,8 @@ In base 1, the number of 1 digits gives the value. Two three-digit unary literal
 ```javascript
 {
   const e = new mx.Expression("b1.111 + B1.111");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3463,8 +3462,8 @@ The empty unary digit sequence denotes zero in this syntax, so `b1. + 2` gives 2
 ```javascript
 {
   const e = new mx.Expression("b1. + 2");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3476,8 +3475,8 @@ The `bN.`/`BN.` literal notation supports the documented bases 1 through 36, wit
 ```javascript
 {
   const e = new mx.Expression("b1.1 + b2.101 + b3.102 + b8.71 + b10.12340 + b11.12340A + b16.FF + b25.fgh + b36.xYZ");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3489,8 +3488,8 @@ The `bN.`/`BN.` literal notation supports the documented bases 1 through 36, wit
 ```javascript
 {
   const e = new mx.Expression("base(1, 1, 1, 1) + base(2, 1, 0, 1) + base(10, 1, 2, 3, 9) + base(16, 0, 1, 15) + base(50, 1, 2, 3, 49)");
-  try { console.log(e.getExpressionString(), e.calculate()); }
-  finally { e.delete(); }
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
 }
 ```
 
@@ -3516,11 +3515,11 @@ intended mathematical operation inside the engine expression.
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression("if( isNaN( 2 / x ), 1, -1 )", x);
-  try {
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(0);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(0);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -3534,11 +3533,11 @@ result is an actual numeric NaN, not a string containing that word.
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression("if( x >= 1, 1, [NaN] )", x);
-  try {
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(0);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(0);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -3552,11 +3551,11 @@ x to NaN, it proceeds to the final value 3.
 {
   const x = new mx.Argument('x = 1');
   const e = new mx.Expression("coalesce( 2/0 , x , 3)", x);
-  try {
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-    x.setArgumentValue(NaN);
-    console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
-  } finally { e.delete(); x.delete(); }
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  x.setArgumentValue(NaN);
+  console.log('x =', x.getArgumentValue(), e.getExpressionString(), e.calculate());
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -3655,12 +3654,14 @@ a separate dimensional type system that overrides a global degree setting.
   const e2 = new mx.Expression("sin(π[rad])");
   const e3 = new mx.Expression("sin(180)");
   const e4 = new mx.Expression("sin(180[deg])");
-  try {
-    console.log(e1.getExpressionString(), e1.calculate());
-    console.log(e2.getExpressionString(), e2.calculate());
-    console.log(e3.getExpressionString(), e3.calculate());
-    console.log(e4.getExpressionString(), e4.calculate());
-  } finally { e4.delete(); e3.delete(); e2.delete(); e1.delete(); }
+  console.log(e1.getExpressionString(), e1.calculate());
+  console.log(e2.getExpressionString(), e2.calculate());
+  console.log(e3.getExpressionString(), e3.calculate());
+  console.log(e4.getExpressionString(), e4.calculate());
+  e4.delete();
+  e3.delete();
+  e2.delete();
+  e1.delete();
 }
 ```
 
@@ -3696,35 +3697,33 @@ function printCalculationSteps(register, detailed = false) {
     computingTime: register.computingTime
   });
   const records = register.calcStepRecords;
-  try {
-    for (const step of records) {
-      try {
-        const typeText = (Object.keys(mx.StepType).find(name => mx.StepType[name] === step.type) ?? 'Unknown');
-        console.log('step', {
-          numberGroup: step.numberGroup,
-          numberGroupWithin: step.numberGroupWithin,
-          type: step.type,
-          typeText,
-          description: step.description,
-          content: step.content,
-          firstInGroup: step.firstInGroup,
-          lastInGroup: step.lastInGroup
-        });
-        if (detailed) {
-          const indent = '   '.repeat(step.numberGroup - 1);
-          console.log('trace', step.numberGroup + '.' + step.numberGroupWithin + ' ' + indent + typeText + ' ' + step.content);
-        }
-      } finally { step.delete(); }
+  for (const step of records) {
+    const typeText = (Object.keys(mx.StepType).find(name => mx.StepType[name] === step.type) ?? 'Unknown');
+    console.log('step', {
+      numberGroup: step.numberGroup,
+      numberGroupWithin: step.numberGroupWithin,
+      type: step.type,
+      typeText,
+      description: step.description,
+      content: step.content,
+      firstInGroup: step.firstInGroup,
+      lastInGroup: step.lastInGroup
+    });
+    if (detailed) {
+      const indent = '   '.repeat(step.numberGroup - 1);
+      console.log('trace', step.numberGroup + '.' + step.numberGroupWithin + ' ' + indent + typeText + ' ' + step.content);
     }
-  } finally { records.delete(); }
+    step.delete();
+  }
+  records.delete();
 }
 {
   const e = new mx.Expression('2*(3+4)+5');
   const register = new mx.CalcStepsRegister();
-  try {
-    console.log(e.getExpressionString(), e.calculate(register));
-    printCalculationSteps(register);
-  } finally { register.delete(); e.delete(); }
+  console.log(e.getExpressionString(), e.calculate(register));
+  printCalculationSteps(register);
+  register.delete();
+  e.delete();
 }
 ```
 
@@ -3742,10 +3741,10 @@ register identifies its root argument and expression as well as its result.
 {
   const x = new mx.Argument('x', '2*(3+4)+5');
   const register = new mx.CalcStepsRegister();
-  try {
-    console.log(x.getArgumentName(), x.getArgumentValue(register));
-    printCalculationSteps(register);
-  } finally { register.delete(); x.delete(); }
+  console.log(x.getArgumentName(), x.getArgumentValue(register));
+  printCalculationSteps(register);
+  register.delete();
+  x.delete();
 }
 ```
 
@@ -3763,11 +3762,11 @@ The records identify their type through the original enum and type formatter.
 {
   const f = new mx.Function('f(x) = x*(2*(3+4)+5)');
   const register = new mx.CalcStepsRegister();
-  try {
-    f.setArgumentValue(0, 2);
-    console.log(f.getFunctionName(), f.calculate(register));
-    printCalculationSteps(register);
-  } finally { register.delete(); f.delete(); }
+  f.setArgumentValue(0, 2);
+  console.log(f.getFunctionName(), f.calculate(register));
+  printCalculationSteps(register);
+  register.delete();
+  f.delete();
 }
 ```
 
@@ -3836,11 +3835,11 @@ The final mathematical result remains 29.
 {
   const f = new mx.Function('f(x) = x^2');
   const e = new mx.Expression('f(2)+(2+3)^2', f);
-  try {
-    e.setDescription('Example - verbose mode');
-    e.setVerboseMode();
-    console.log(e.getExpressionString(), e.calculate());
-  } finally { e.delete(); f.delete(); }
+  e.setDescription('Example - verbose mode');
+  e.setVerboseMode();
+  console.log(e.getExpressionString(), e.calculate());
+  e.delete();
+  f.delete();
 }
 ```
 
@@ -3861,14 +3860,15 @@ engine while the surrounding expression is rechecked.
   const fib = new mx.Function('fib(n) = if( n>1, fib(n-1)+fib(n-2), if(n > 0, 1, 0) )');
   const e = new mx.Expression('fib(10) + 20/sin(x)', fib);
   let x;
-  try {
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    x = new mx.Argument('x = 2');
-    e.addDefinitions(x);
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-  } finally { e.delete(); x?.delete(); fib.delete(); }
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  x = new mx.Argument('x = 2');
+  e.addDefinitions(x);
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  e.delete();
+  x?.delete();
+  fib.delete();
 }
 ```
 
@@ -3883,11 +3883,10 @@ original sequence, because diagnostic state belongs to the native object.
 ```javascript
 {
   const e = new mx.Expression('fun(1,2)+3');
-  try {
-    console.log(e.checkSyntax());
-    console.log(e.getErrorMessage());
-    console.log(e.checkLexSyntax());
-  } finally { e.delete(); }
+  console.log(e.checkSyntax());
+  console.log(e.getErrorMessage());
+  console.log(e.checkLexSyntax());
+  e.delete();
 }
 ```
 
@@ -3968,11 +3967,9 @@ collection in the previous chapter.
 {
   const e = new mx.Expression('1+2^3-sin(10+cos(20-1))+30');
   const tokens = e.getCopyOfInitialTokens();
-  try { mx.mXparser.consolePrintTokens(tokens); }
-  finally {
-    for (const token of tokens ?? []) token?.delete();
-    e.delete();
-  }
+  mx.mXparser.consolePrintTokens(tokens);
+  for (const token of tokens ?? []) token?.delete();
+  e.delete();
 }
 ```
 
@@ -4034,11 +4031,9 @@ they do not establish that the expression is ready to calculate.
 {
   const e = new mx.Expression('pi+var1-fun1(var1)+fun2(var2)-1pi');
   const tokens = e.getCopyOfInitialTokens();
-  try { mx.mXparser.consolePrintTokens(tokens); }
-  finally {
-    for (const token of tokens ?? []) token?.delete();
-    e.delete();
-  }
+  mx.mXparser.consolePrintTokens(tokens);
+  for (const token of tokens ?? []) token?.delete();
+  e.delete();
 }
 ```
 
@@ -4460,13 +4455,13 @@ its native result.
 {
   const x = new mx.Argument('x');
   const e = new mx.Expression('2sin(x)', x);
-  try {
-    for (let i = 0; i <= 10; i++) {
-      x.setArgumentValue(i / 10.0);
-      console.log({ input: x.getArgumentValue() });
-      console.log(e.getExpressionString(), e.calculate());
-    }
-  } finally { e.delete(); x.delete(); }
+  for (let i = 0; i <= 10; i++) {
+    x.setArgumentValue(i / 10.0);
+    console.log({ input: x.getArgumentValue() });
+    console.log(e.getExpressionString(), e.calculate());
+  }
+  e.delete();
+  x.delete();
 }
 ```
 
@@ -4480,12 +4475,11 @@ The argument sent by JS is the integer loop index. The synchronous native
 ```javascript
 {
   const f = new mx.Function('f(i) = 2sin(i/10)');
-  try {
-    for (let i = 0; i <= 10; i++) {
-      console.log({ input: i });
-      console.log('f(i)', f.calculate(i));
-    }
-  } finally { f.delete(); }
+  for (let i = 0; i <= 10; i++) {
+    console.log({ input: i });
+    console.log('f(i)', f.calculate(i));
+  }
+  f.delete();
 }
 ```
 
@@ -4500,13 +4494,13 @@ not require manually disconnecting this ordinary dependency graph.
 {
   const x = new mx.Argument('x');
   const y = new mx.Argument('y = 2sin(x)', x);
-  try {
-    for (let i = 0; i <= 10; i++) {
-      x.setArgumentValue(i / 10.0);
-      console.log({ input: x.getArgumentValue() });
-      console.log('y', y.getArgumentValue());
-    }
-  } finally { y.delete(); x.delete(); }
+  for (let i = 0; i <= 10; i++) {
+    x.setArgumentValue(i / 10.0);
+    console.log({ input: x.getArgumentValue() });
+    console.log('y', y.getArgumentValue());
+  }
+  y.delete();
+  x.delete();
 }
 ```
 
@@ -4927,11 +4921,10 @@ Verbose output comes from the C++ evaluator. Return the expression to silent mod
 ```javascript
 {
   const e = new mx.Expression('2+3');
-  try {
-    e.setVerboseMode(); requireSetting(e.getVerboseMode());
-    requireSetting(e.calculate() === 5);
-    e.setSilentMode(); requireSetting(!e.getVerboseMode());
-  } finally { e.delete(); }
+  e.setVerboseMode(); requireSetting(e.getVerboseMode());
+  requireSetting(e.calculate() === 5);
+  e.setSilentMode(); requireSetting(!e.getVerboseMode());
+  e.delete();
 }
 ```
 
@@ -5097,11 +5090,10 @@ Installing a generator keeps native shared ownership. Restoring the previous gen
   try {
     mx.mXparser.setRandomGenerator(selected);
     const installed = mx.ProbabilityDistributions.randomGenerator;
-    try {
-      requireSetting(installed.isAliasOf(selected));
-      const value = installed.nextDouble();
-      requireSetting(Number.isFinite(value) && value >= 0 && value < 1);
-    } finally { installed.delete(); }
+    requireSetting(installed.isAliasOf(selected));
+    const value = installed.nextDouble();
+    requireSetting(Number.isFinite(value) && value >= 0 && value < 1);
+    installed.delete();
   } finally {
     mx.ProbabilityDistributions.randomGenerator = previous;
     selected.delete(); previous?.delete();
@@ -5411,12 +5403,13 @@ to 8 while yc stays 4. Deleting the handles after use releases this ordinary gra
   const x = new mx.Argument('x = 2');
   const y = new mx.Argument('y = 2x', x);
   let yc;
-  try {
-    yc = y.cloneForThreadSafe();
-    console.log([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]);
-    x.setArgumentValue(4);
-    console.log([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]);
-  } finally { yc?.delete(); y.delete(); x.delete(); }
+  yc = y.cloneForThreadSafe();
+  console.log([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]);
+  x.setArgumentValue(4);
+  console.log([x.getArgumentValue(), y.getArgumentValue(), yc.getArgumentValue()]);
+  yc?.delete();
+  y.delete();
+  x.delete();
 }
 ```
 
@@ -5431,14 +5424,16 @@ mutation affects the original graph; the second affects only the copied graph.
   const x = new mx.Argument('x = 2');
   const y = new mx.Argument('y = 2x', x);
   let yc, xc;
-  try {
-    yc = y.cloneForThreadSafe(); xc = yc.getArgument('x');
-    console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
-    x.setArgumentValue(4);
-    console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
-    xc.setArgumentValue(5);
-    console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
-  } finally { xc?.delete(); yc?.delete(); y.delete(); x.delete(); }
+  yc = y.cloneForThreadSafe(); xc = yc.getArgument('x');
+  console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
+  x.setArgumentValue(4);
+  console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
+  xc.setArgumentValue(5);
+  console.log([x.getArgumentValue(), y.getArgumentValue(), xc.getArgumentValue(), yc.getArgumentValue()]);
+  xc?.delete();
+  yc?.delete();
+  y.delete();
+  x.delete();
 }
 ```
 
@@ -5458,15 +5453,12 @@ native identity comparison: independently returned handles need not satisfy
   const f = new mx.Function('f(u,v) = u^2 + v^2 + a', a);
   const e = new mx.Expression('f(1,2) + y', f, y);
   let ec, fc, yc, xc, ac1, ac2;
-  try {
-    ec = e.cloneForThreadSafe();
-    console.log([e.calculate(), ec.calculate()]);
-    fc = ec.getFunction('f'); ac1 = fc.getConstant('a');
-    yc = ec.getArgument('y'); xc = yc.getArgument('x'); ac2 = xc.getConstant('a');
-    console.log([ac1.isAliasOf(ac2), a.isAliasOf(ac1), a.isAliasOf(ac2)]);
-  } finally {
-    for (const handle of [ac2, ac1, xc, yc, fc, ec, e, f, y, x, a]) handle?.delete();
-  }
+  ec = e.cloneForThreadSafe();
+  console.log([e.calculate(), ec.calculate()]);
+  fc = ec.getFunction('f'); ac1 = fc.getConstant('a');
+  yc = ec.getArgument('y'); xc = yc.getArgument('x'); ac2 = xc.getConstant('a');
+  console.log([ac1.isAliasOf(ac2), a.isAliasOf(ac1), a.isAliasOf(ac2)]);
+  for (const handle of [ac2, ac1, xc, yc, fc, ec, e, f, y, x, a]) handle?.delete();
 }
 ```
 
@@ -6027,8 +6019,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in French. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-243","chapter":"C2-chapter-048","case":"C2-case-207","nativeLocale":true} -->
 ```javascript
@@ -6038,18 +6030,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("fr");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("fr");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6095,8 +6086,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in German. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-245","chapter":"C2-chapter-049","case":"C2-case-209","nativeLocale":true} -->
 ```javascript
@@ -6106,18 +6097,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("de");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("de");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6163,8 +6153,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in Italian. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-247","chapter":"C2-chapter-050","case":"C2-case-211","nativeLocale":true} -->
 ```javascript
@@ -6174,18 +6164,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("it");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("it");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6231,8 +6220,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in Polish. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-249","chapter":"C2-chapter-051","case":"C2-case-213","nativeLocale":true} -->
 ```javascript
@@ -6242,18 +6231,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("pl");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("pl");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6299,8 +6287,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in Portuguese. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-251","chapter":"C2-chapter-052","case":"C2-case-215","nativeLocale":true} -->
 ```javascript
@@ -6310,18 +6298,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("pt");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("pt");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6367,8 +6354,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in Spanish. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-253","chapter":"C2-chapter-053","case":"C2-case-217","nativeLocale":true} -->
 ```javascript
@@ -6378,18 +6365,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("es");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("es");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6439,8 +6425,8 @@ Disable implied multiplication before constructing the expression. Consequently
 `2pi+3` fails in both languages: the same missing multiplication remains an error.
 The output shows its expression text, NaN result and complete diagnostic first
 in English and then in Chinese. Two additional checks retain decimal and function
-argument syntax. The finally blocks restore the previous resource object and
-global mode, and release the example's handles.
+argument syntax. Each example releases the expression handles after use.
+The `finally` block restores the previous resource object and global mode.
 
 <!-- mx-example {"id":"C2-example-255","chapter":"C2-chapter-054","case":"C2-case-219","nativeLocale":true} -->
 ```javascript
@@ -6450,18 +6436,17 @@ global mode, and release the example's handles.
   try {
     mx.mXparser.disableImpliedMultiplicationMode();
     const e = new mx.Expression('2pi+3');
-    try {
-      mx.mXparser.changeLanguageTo('en');
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      mx.mXparser.changeLanguageTo("zh");
-      console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
-      const decimal = new mx.Expression('1.5+2.5');
-      const parameters = new mx.Expression('max(1,2)');
-      try {
-        if (decimal.calculate() !== 4 || parameters.calculate() !== 2)
-          throw new Error('Language selection changed mathematical syntax');
-      } finally { parameters.delete(); decimal.delete(); }
-    } finally { e.delete(); }
+    mx.mXparser.changeLanguageTo('en');
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    mx.mXparser.changeLanguageTo("zh");
+    console.log([e.getExpressionString(), e.calculate(), e.getErrorMessage()]);
+    const decimal = new mx.Expression('1.5+2.5');
+    const parameters = new mx.Expression('max(1,2)');
+    const mathSyntaxPreserved = decimal.calculate() === 4 && parameters.calculate() === 2;
+    parameters.delete();
+    decimal.delete();
+    e.delete();
+    if (!mathSyntaxPreserved) throw new Error('Language selection changed mathematical syntax');
   } finally {
     mx.StringModel.setStringResources(previousResources);
     previousResources?.delete();
@@ -6523,14 +6508,13 @@ resources. Each example restores the exact prior object and selection mode.
     mx.StringModel.setDefaultEnglishStringResources();
     const resources = mx.StringModel.getStringResources();
     if (resources === null) throw new Error('Expected native text resources');
-    try {
-      mx.StringModel.setStringResources(resources);
-      mx.StringModel.setDefaultStringResources();
-      mx.StringModel.print();
-      mx.StringModel.printDescriptions();
-      resources.print();
-      resources.printInitSrc();
-    } finally { resources.delete(); }
+    mx.StringModel.setStringResources(resources);
+    mx.StringModel.setDefaultStringResources();
+    mx.StringModel.print();
+    mx.StringModel.printDescriptions();
+    resources.print();
+    resources.printInitSrc();
+    resources.delete();
   } finally {
     if (previousSelection) mx.mXparser.enableSelectBestMatchingLanguage();
     else mx.mXparser.disableSelectBestMatchingLanguage();
@@ -6600,10 +6584,9 @@ set; the historical printed field count is not the current API's field count.
     mx.StringModel.setDefaultEnglishStringResources();
     const resources = mx.StringModel.getStringResources();
     if (resources === null) throw new Error('Expected native text resources');
-    try {
-      mx.mXparser.consolePrintln('Printing the list of variables that can be translated:');
-      resources.printInitSrc();
-    } finally { resources.delete(); }
+    mx.mXparser.consolePrintln('Printing the list of variables that can be translated:');
+    resources.printInitSrc();
+    resources.delete();
   } finally {
     if (previousSelection) mx.mXparser.enableSelectBestMatchingLanguage();
     else mx.mXparser.disableSelectBestMatchingLanguage();
@@ -6669,7 +6652,8 @@ making the translated and fallback values visible in one complete report.
     mx.StringModel.setStringResources(custom);
     const current = mx.StringModel.getStringResources();
     if (current === null) throw new Error('Expected installed native text resources');
-    try { current.print(); } finally { current.delete(); }
+    current.print();
+    current.delete();
   } finally {
     if (previousSelection) mx.mXparser.enableSelectBestMatchingLanguage();
     else mx.mXparser.disableSelectBestMatchingLanguage();

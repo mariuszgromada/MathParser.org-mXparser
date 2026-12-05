@@ -51,13 +51,8 @@
   "files": [
     "dist",
     "README.md",
-    "TUTORIAL.md",
     "LICENSE.txt",
-    "docs/API.md",
-    "docs/LIMITS.md",
-    "docs/THIRD_PARTY_LICENSES.md",
-    "examples",
-    "docs/CANCELLATION.md"
+    "docs/THIRD_PARTY_LICENSES.md"
   ],
   "scripts": {
     "build": "python scripts/build.py",

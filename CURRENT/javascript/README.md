@@ -237,8 +237,11 @@ npm install @mathparser.org/mxparser@6.2.0
 
 Until that separate publication, use the locally prepared
 `mathparser.org-mxparser-6.2.0.tgz` archive. `private: true` remains intentional.
-For untrusted expressions, read [limits and isolation](docs/LIMITS.md) before
-calling the synchronous API. A runnable disposable Worker example is included.
+For untrusted expressions, read [limits and isolation](https://github.com/mariuszgromada/MathParser.org-mXparser/blob/master/CURRENT/javascript/docs/LIMITS.md)
+before calling the synchronous API.
+
+Visit the [mXparser project website](https://mathparser.org/) and read the
+[online tutorial](https://mathparser.org/mxparser-tutorial/).
 
 This directory contains the public product only. The complete development port
 is stored only in the external local archive (outside the active checkout); it is not a build dependency.
@@ -416,10 +419,9 @@ test harness without C++ sources. The regression runner resolves the installed
 `@mathparser.org/mxparser` package by default. Use `npm run validate` for
 checkout-level binding and package validation.
 
-The complete [tutorial](TUTORIAL.md) includes all 58 historical chapters and 266
-examples. Its [runnable teaching script](examples/tutorial.mjs) is generated from
-the same code fences that the strict tutorial tests execute. Regenerate it after
-editing the document with `python scripts/tutorial.py --write`.
+In a source checkout, `TUTORIAL.md` holds the code examples used by the tutorial
+tests. After editing it, regenerate the runnable script with
+`python scripts/tutorial.py --write`.
 
 For the full local validation, run `python scripts/validate.py` after building.
 It checks runtime, regression, tutorial, types, npm packing and a separate installed
@@ -435,8 +437,8 @@ SharedArrayBuffer. Set `MXPARSER_ISOLATED=1` to also test an isolated page.
 For an automated Chromium smoke test, use
 `npm run test:browser:headless -- /path/to/chrome-or-edge`.
 Deployments must serve the `.wasm` asset with `application/wasm`.
-See [API notes](docs/API.md) for ownership and platform
-differences. The runnable example is [examples/basic.mjs](examples/basic.mjs).
+Runnable examples are available in the
+[GitHub source repository](https://github.com/mariuszgromada/MathParser.org-mXparser/tree/master/CURRENT/javascript/examples).
 
 ## LaTeX import and export
 
@@ -448,7 +450,7 @@ The C++ engine supplies the export rules.
 `mx.LaTeX.importExpression(text)` converts a mathematical fragment to an mXparser
 expression. Use `importDefinition`, `importArgument`, `importFunction` or
 `importConstant` for declarations such as `f(x)=x^2`. Each import returns a result
-with the native value or a diagnostic. See [LaTeX API and ownership](docs/API.md#latex-import-and-export).
+with the native value or a diagnostic.
 
 ## Project layout
 
@@ -472,7 +474,6 @@ behalf. Third-party notices are in [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PAR
 Use `calculateWithCancel(id)` or `calculateWithCancel(steps, id)` and the six
 `mXparser` domain-control methods. The public surface follows Java/C#, including
 fixed parameter arrays and the inherited no-index RecursiveArgument getter.
-See [cancellation API, lifecycle and WASM delivery limits](docs/CANCELLATION.md).
 Synchronous calls block same-thread timers and Worker message handlers; module
 instances keep independent registries. Reentrant callbacks can signal native
 cancellation.
