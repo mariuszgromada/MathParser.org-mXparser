@@ -276,8 +276,14 @@ try {
     const actual = Object.keys(native).filter(name => /^api_C1_/.test(name));
     eq(actual.sort(), [...expected].sort());
     eq(Object.keys(native).some(name => name.startsWith('__Test')), false);
-    current = 'global syntax options';
+    current = 'WebAssembly build target';
     const settings = mx.mXparser;
+    eq(settings.BUIT_FOR, 'WASM');
+    settings.consolePrintSettings();
+    eq(settings.getConsoleOutput().includes('mXparser::BUIT_FOR = WASM'), true);
+    settings.resetConsoleOutput();
+
+    current = 'global syntax options';
     const syntaxOptionsExpression = keep(new mx.Expression('((1+1))'));
     const leaf = keep(new mx.Argument('cfg0', '1'));
     const middle = keep(new mx.Argument('cfg1', 'cfg0', leaf));

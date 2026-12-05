@@ -247,6 +247,12 @@ namespace org::mariuszgromada::math::mxparser {
 	using namespace org::mariuszgromada::math::mxparser::mathcollection;
 
 	namespace {
+#if defined(__EMSCRIPTEN__)
+		constexpr auto buildTarget = UTF("WASM");
+#else
+		constexpr auto buildTarget = UTF("C++");
+#endif
+
 		std::mutex syntaxOptionsLock;
 		std::recursive_mutex &consoleMutex() {
 			static std::recursive_mutex lock;
@@ -416,7 +422,7 @@ namespace org::mariuszgromada::math::mxparser {
 		/*
 		 * Framework used to compile mXparser
 		 */
-		BUIT_FOR = S(UTF("C++"));
+		BUIT_FOR = S(buildTarget);
 
 		/*
 		 * The terms of MathParser.org-mXparser DUAL LICENSE AGREEMENT.
