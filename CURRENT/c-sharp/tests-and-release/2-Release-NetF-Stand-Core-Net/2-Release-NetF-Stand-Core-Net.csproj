@@ -220,6 +220,8 @@ CONTACT
   <PropertyGroup>
     <TargetFrameworks>net35;net462;net472;net481;netstandard2.1;netcoreapp3.1;net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>MathParser.org-mXparser</AssemblyName>
+    <Title>MathParser.org-mXparser - Mathematical Expression Parser and Formula Evaluator</Title>
+    <AssemblyTitle>$(Title)</AssemblyTitle>
     <RootNamespace>mxparser</RootNamespace>
     <PackageId>MathParser.org-mXparser</PackageId>
     <Version>6.2.0</Version>
@@ -228,14 +230,19 @@ CONTACT
     <Authors>Mariusz Gromada</Authors>
     <Company>Mariusz Gromada - MathParser.org</Company>
     <Product>MathParser.org-mXparser</Product>
-    <Description>mXparser - Math Expressions Parser / Formula Evaluator library for Java, C#, C++, Kotlin, Android, and all .NET platforms, MONO, CLS compliant (Nuget, Maven, CMake)</Description>
+    <Description>mXparser parses and evaluates mathematical expressions for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly. It supports user-defined arguments and functions, units, numerical calculus, and LaTeX and MathJSON exchange.</Description>
     <Copyright>Copyright © 2010 - 2026, Mariusz Gromada - MathParser.org</Copyright>
     <PackageLicenseUrl></PackageLicenseUrl>
     <PackageProjectUrl>https://mathparser.org</PackageProjectUrl>
     <PackageIconUrl></PackageIconUrl>
     <RepositoryUrl>https://github.com/mariuszgromada/MathParser.org-mXparser</RepositoryUrl>
     <RepositoryType>GIT</RepositoryType>
-    <PackageReleaseNotes>6.2.0 development (unreleased). Further changes are planned; release notes are not final.</PackageReleaseNotes>
+    <PackageReleaseNotes>6.2.0 Sagitara is a substantial feature release.
+- JavaScript and TypeScript support through WebAssembly uses the native C++17 engine.
+- LaTeX and MathJSON exchange, per-calculation cancellation, NaN fallback with ??, and atan2.
+- Restored SerializationUtils on .NET 7 and later with the versioned MXPS format. Added .NET targets net7.0, net9.0, net10.0, and net11.0.
+- Added 11 localizations and improved locale matching and diagnostics.
+- Faster parsing and repeated evaluation, stronger resource controls, and nine new global settings.</PackageReleaseNotes>
     <PackageTags>Math Mathematics Mathematical Expression Expressions Parser Formula Evaluator Calculator Units Solve Probability Integration Derivative Calculus Recursion Operator Logic Condition Bitwise Custom</PackageTags>
   </PropertyGroup>
   <PropertyGroup>

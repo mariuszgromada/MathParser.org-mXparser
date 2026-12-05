@@ -221,15 +221,20 @@ CONTACT
   <metadata>
     <id>MathParser.org-mXparser</id>
     <version>6.2.0</version>
-    <title>MathParser.org-mXparser - Math Expressions Parser / Formula Evaluator library for Java, C#, C++, Kotlin, Android, and all .NET platforms, MONO, CLS compliant (Nuget, Maven, CMake)</title>
+    <title>MathParser.org-mXparser - Mathematical Expression Parser and Formula Evaluator</title>
     <authors>Mariusz Gromada</authors>
     <owners>Mariusz Gromada</owners>
     <projectUrl>https://mathparser.org/</projectUrl>
     <iconUrl>https://mathparser.org/wp-content/uploads/2024/09/mxparser-logo-700.png</iconUrl>
 	<icon>images\icon.png</icon>
-    <description>mXparser is a super easy, rich, fast and highly flexible math expression parser library (parser and evaluator of mathematical expressions / formulas provided as plain text / string). Software delivers easy to use API for JAVA, Android and C# .NET/MONO (Common Language Specification compliant: F#, Visual Basic, C++/CLI). *** If you find the software useful donation or purchase is something you might consider: https://mathparser.org/donate/ *** Online store: https://payhip.com/INFIMA *** Scalar Scientific Calculator, Charts and Scripts, Scalar Lite: https://play.google.com/store/apps/details?id=org.mathparser.scalar.lite *** Scalar Pro: https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro *** ScalarMath.org: https://scalarmath.org/ *** MathSpace.pl: https://mathspace.pl/ *** CustomerFirst.tech: https://customerfirst.tech/ ***</description>
-    <summary>mXparser is a super easy, rich, fast and highly flexible math expression parser library (parser and evaluator of mathematical expressions / formulas provided as plain text / string). Software delivers easy to use API for JAVA, Android and C# .NET/MONO (Common Language Specification compliant: F#, Visual Basic, C++/CLI). Expression parser comes with extensive documentation, easy to follow tutorial, "Hello World!" projects for different languages explained with many screenshots, and finally - last, but not least - performance test summary. Formula evaluator is distributed under the DUAL LICENSE model, that is designed to meet the needs of both Non-Commercial Use and Commercial Use.</summary>
-    <releaseNotes>6.2.0 development (unreleased). Further changes are planned; release notes are not final.</releaseNotes>
+    <description>mXparser parses and evaluates mathematical expressions for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly. It supports user-defined arguments and functions, units, numerical calculus, and LaTeX and MathJSON exchange.</description>
+    <summary>Version 6.2.0 (Sagitara) brings the native C++17 engine to JavaScript and TypeScript through WebAssembly. It adds LaTeX and MathJSON exchange, per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</summary>
+    <releaseNotes>6.2.0 Sagitara is a substantial feature release.
+- JavaScript and TypeScript support through WebAssembly uses the native C++17 engine.
+- LaTeX and MathJSON exchange, per-calculation cancellation, NaN fallback with ??, and atan2.
+- Restored SerializationUtils on .NET 7 and later with the versioned MXPS format. Added .NET targets net7.0, net9.0, net10.0, and net11.0.
+- Added 11 localizations and improved locale matching and diagnostics.
+- Faster parsing and repeated evaluation, stronger resource controls, and nine new global settings.</releaseNotes>
     <copyright>Copyright © 2010 - 2026 Mariusz Gromada - MathParser.org</copyright>
     <tags>Math Mathematics Mathematical Expression Expressions Parser Formula Evaluator Calculator Units Solve Probability Integration Derivative Calculus Recursion Operator Logic Condition Bitwise Custom MONO .NET Core Standard PCL Xamarin Android iOS Unary Binary Ternary Quaternary Quinary Senary Septenary Octal Nonary Decimal Undecimal Duodecimal Tridecimal Tetradecimal Pentadecimal Hexadecimal Base_N </tags>
 	<license type="file">LICENSE.txt</license>
