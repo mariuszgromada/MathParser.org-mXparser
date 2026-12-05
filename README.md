@@ -4,7 +4,7 @@
 
 **A mathematical expression parser and evaluator for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly.**
 
-**Latest release · 6.2.0 Sagitara** · [npm](https://www.npmjs.com/package/@mathparser.org/mxparser/v/6.2.0) · [NuGet](https://www.nuget.org/packages/MathParser.org-mXparser/6.2.0) · [Maven Central](https://central.sonatype.com/artifact/org.mariuszgromada.math/MathParser.org-mXparser/6.2.0)
+**Latest release · 6.2.0 Scorpia** · [npm](https://www.npmjs.com/package/@mathparser.org/mxparser/v/6.2.0) · [NuGet](https://www.nuget.org/packages/MathParser.org-mXparser/6.2.0) · [Maven Central](https://central.sonatype.com/artifact/org.mariuszgromada.math/MathParser.org-mXparser/6.2.0)
 
 **More than 8,000,000 downloads.** Easy to integrate, powerful enough for complex mathematical expressions, and designed for both straightforward calculations and highly customizable mathematical models.
 
@@ -164,7 +164,7 @@ The [release history](#releases) records compatibility information for earlier r
 
 ## Releases
 
-### v.6.2.0 (2026-12-05) — Sagitara
+### v.6.2.0 (2026-12-05) — Scorpia
 
 mXparser 6.2.0 is a substantial feature release that brings the native C++17 engine to JavaScript and TypeScript through WebAssembly, with a typed API for Node.js and browsers. It adds LaTeX and MathJSON exchange, per-calculation cancellation, new formula syntax, restored serialization on modern .NET, and 11 new localizations. It also significantly improves performance on key parsing and evaluation paths and strengthens security with configurable resource limits.
 
