@@ -233,111 +233,202 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * 3-args Function - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID = 6;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * 3-args Function - tokens id.
 		 */
+        /// <summary>The token identifier for the if condition keyword.</summary>
         public const int IF_CONDITION_ID				= 1;
+		/// <summary>The token identifier for the "if" keyword.</summary>
 		public const int IF_ID							= 2;
+		/// <summary>The token identifier for the "chi" keyword.</summary>
 		public const int CHI_ID							= 3;
+		/// <summary>The token identifier for the "CHi" keyword.</summary>
 		public const int CHI_LR_ID						= 4;
+		/// <summary>The token identifier for the "Chi" keyword.</summary>
 		public const int CHI_L_ID						= 5;
+		/// <summary>The token identifier for the "cHi" keyword.</summary>
 		public const int CHI_R_ID						= 6;
+		/// <summary>The token identifier for the "pUni" keyword.</summary>
 		public const int PDF_UNIFORM_CONT_ID			= 7;
+		/// <summary>The token identifier for the "cUni" keyword.</summary>
 		public const int CDF_UNIFORM_CONT_ID			= 8;
+		/// <summary>The token identifier for the "qUni" keyword.</summary>
 		public const int QNT_UNIFORM_CONT_ID			= 9;
+		/// <summary>The token identifier for the "pNor" keyword.</summary>
 		public const int PDF_NORMAL_ID					= 10;
+		/// <summary>The token identifier for the "cNor" keyword.</summary>
 		public const int CDF_NORMAL_ID					= 11;
+		/// <summary>The token identifier for the "qNor" keyword.</summary>
 		public const int QNT_NORMAL_ID					= 12;
+		/// <summary>The token identifier for the "dig" keyword.</summary>
 		public const int DIGIT_ID						= 13;
+		/// <summary>The token identifier for the "BetaInc" keyword.</summary>
 		public const int INC_BETA_ID					= 14;
+		/// <summary>The token identifier for the "BetaReg" keyword.</summary>
 		public const int REG_BETA_ID					= 15;
+		/// <summary>The token identifier for the "pFSned" keyword.</summary>
 		public const int PDF_F_SNEDECOR_ID				= 16;
+		/// <summary>The token identifier for the "cFSned" keyword.</summary>
 		public const int CDF_F_SNEDECOR_ID				= 17;
+		/// <summary>The token identifier for the "qFSned" keyword.</summary>
 		public const int QNT_F_SNEDECOR_ID				= 18;
 		/*
 		 * 3-args Function - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "if" keyword.</summary>
 		public const String IF_STR 						= "if";
+		/// <summary>The parser spelling for the "chi" keyword.</summary>
 		public const String CHI_STR						= "chi";
+		/// <summary>The parser spelling for the "CHi" keyword.</summary>
 		public const String CHI_LR_STR					= "CHi";
+		/// <summary>The parser spelling for the "Chi" keyword.</summary>
 		public const String CHI_L_STR					= "Chi";
+		/// <summary>The parser spelling for the "cHi" keyword.</summary>
 		public const String CHI_R_STR					= "cHi";
+		/// <summary>The parser spelling for the "pUni" keyword.</summary>
 		public const String PDF_UNIFORM_CONT_STR		= "pUni";
+		/// <summary>The parser spelling for the "cUni" keyword.</summary>
 		public const String CDF_UNIFORM_CONT_STR		= "cUni";
+		/// <summary>The parser spelling for the "qUni" keyword.</summary>
 		public const String QNT_UNIFORM_CONT_STR		= "qUni";
+		/// <summary>The parser spelling for the "pNor" keyword.</summary>
 		public const String PDF_NORMAL_STR				= "pNor";
+		/// <summary>The parser spelling for the "cNor" keyword.</summary>
 		public const String CDF_NORMAL_STR				= "cNor";
+		/// <summary>The parser spelling for the "qNor" keyword.</summary>
 		public const String QNT_NORMAL_STR				= "qNor";
+		/// <summary>The parser spelling for the "dig" keyword.</summary>
 		public const String DIGIT_STR					= "dig";
+		/// <summary>The parser spelling for the "BetaInc" keyword.</summary>
 		public const String INC_BETA_STR				= "BetaInc";
+		/// <summary>The parser spelling for the "BetaReg" keyword.</summary>
 		public const String REG_BETA_STR				= "BetaReg";
+		/// <summary>The parser spelling for the "BetaI" keyword.</summary>
 		public const String REG_BETA_I_STR				= "BetaI";
+		/// <summary>The parser spelling for the "pFSned" keyword.</summary>
 		public const String PDF_F_SNEDECOR_STR			= "pFSned";
+		/// <summary>The parser spelling for the "cFSned" keyword.</summary>
 		public const String CDF_F_SNEDECOR_STR			= "cFSned";
+		/// <summary>The parser spelling for the "qFSned" keyword.</summary>
 		public const String QNT_F_SNEDECOR_STR			= "qFSned";
 		/*
 		 * 3-args Function - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "if" keyword.</summary>
 		public static readonly String IF_SYN 					= SyntaxStringBuilder.function3Arg(IF_STR, SyntaxStringBuilder.cond, SyntaxStringBuilder.exprIfTrue, SyntaxStringBuilder.exprIfFalse);
+		/// <summary>The usage syntax displayed in help for the "chi" keyword.</summary>
 		public static readonly String CHI_SYN					= SyntaxStringBuilder.function3Arg(CHI_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "CHi" keyword.</summary>
 		public static readonly String CHI_LR_SYN				= SyntaxStringBuilder.function3Arg(CHI_LR_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "Chi" keyword.</summary>
 		public static readonly String CHI_L_SYN					= SyntaxStringBuilder.function3Arg(CHI_L_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "cHi" keyword.</summary>
 		public static readonly String CHI_R_SYN					= SyntaxStringBuilder.function3Arg(CHI_R_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "pUni" keyword.</summary>
 		public static readonly String PDF_UNIFORM_CONT_SYN		= SyntaxStringBuilder.function3Arg(PDF_UNIFORM_CONT_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "cUni" keyword.</summary>
 		public static readonly String CDF_UNIFORM_CONT_SYN		= SyntaxStringBuilder.function3Arg(CDF_UNIFORM_CONT_STR, SyntaxStringBuilder.a, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "qUni" keyword.</summary>
 		public static readonly String QNT_UNIFORM_CONT_SYN		= SyntaxStringBuilder.function3Arg(QNT_UNIFORM_CONT_STR, SyntaxStringBuilder.q, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "pNor" keyword.</summary>
 		public static readonly String PDF_NORMAL_SYN			= SyntaxStringBuilder.function3Arg(PDF_NORMAL_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.mean, SyntaxStringBuilder.stdv);
+		/// <summary>The usage syntax displayed in help for the "cNor" keyword.</summary>
 		public static readonly String CDF_NORMAL_SYN			= SyntaxStringBuilder.function3Arg(CDF_NORMAL_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.mean, SyntaxStringBuilder.stdv);
+		/// <summary>The usage syntax displayed in help for the "qNor" keyword.</summary>
 		public static readonly String QNT_NORMAL_SYN			= SyntaxStringBuilder.function3Arg(QNT_NORMAL_STR, SyntaxStringBuilder.q, SyntaxStringBuilder.mean, SyntaxStringBuilder.stdv);
+		/// <summary>The usage syntax displayed in help for the "dig" keyword.</summary>
 		public static readonly String DIGIT_SYN					= SyntaxStringBuilder.function3Arg(DIGIT_STR, SyntaxStringBuilder.num, SyntaxStringBuilder.pos, SyntaxStringBuilder.basestr);
+		/// <summary>The usage syntax displayed in help for the "BetaInc" keyword.</summary>
 		public static readonly String INC_BETA_SYN				= SyntaxStringBuilder.function3Arg(INC_BETA_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "BetaReg" keyword.</summary>
 		public static readonly String REG_BETA_SYN				= SyntaxStringBuilder.function3Arg(REG_BETA_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "BetaI" keyword.</summary>
 		public static readonly String REG_BETA_I_SYN			= SyntaxStringBuilder.function3Arg(REG_BETA_I_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+		/// <summary>The usage syntax displayed in help for the "pFSned" keyword.</summary>
 		public static readonly String PDF_F_SNEDECOR_SYN		= SyntaxStringBuilder.function3Arg(PDF_F_SNEDECOR_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.d1, SyntaxStringBuilder.d2);
+		/// <summary>The usage syntax displayed in help for the "cFSned" keyword.</summary>
 		public static readonly String CDF_F_SNEDECOR_SYN		= SyntaxStringBuilder.function3Arg(CDF_F_SNEDECOR_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.d1, SyntaxStringBuilder.d2);
+		/// <summary>The usage syntax displayed in help for the "qFSned" keyword.</summary>
 		public static readonly String QNT_F_SNEDECOR_SYN		= SyntaxStringBuilder.function3Arg(QNT_F_SNEDECOR_STR, SyntaxStringBuilder.p, SyntaxStringBuilder.d1, SyntaxStringBuilder.d2);
         /*
 		 * 3-args Function - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "if" keyword.</summary>
         public static String IF_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "chi" keyword.</summary>
         public static String CHI_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "CHi" keyword.</summary>
         public static String CHI_LR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "Chi" keyword.</summary>
         public static String CHI_L_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "cHi" keyword.</summary>
         public static String CHI_R_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "pUni" keyword.</summary>
         public static String PDF_UNIFORM_CONT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "cUni" keyword.</summary>
         public static String CDF_UNIFORM_CONT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "qUni" keyword.</summary>
         public static String QNT_UNIFORM_CONT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "pNor" keyword.</summary>
         public static String PDF_NORMAL_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "cNor" keyword.</summary>
         public static String CDF_NORMAL_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "qNor" keyword.</summary>
         public static String QNT_NORMAL_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "dig" keyword.</summary>
         public static String DIGIT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "BetaInc" keyword.</summary>
         public static String INC_BETA_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "BetaReg" keyword.</summary>
         public static String REG_BETA_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "pFSned" keyword.</summary>
         public static String PDF_F_SNEDECOR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "cFSned" keyword.</summary>
         public static String CDF_F_SNEDECOR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "qFSned" keyword.</summary>
         public static String QNT_F_SNEDECOR_DESC = ParserSymbol.NA;
         /*
 		 * 3-args Function - since.
 		 */
+        /// <summary>The version in which the "if" keyword was introduced.</summary>
         public const String IF_SINCE 					= mXparser.NAMEv10;
+		/// <summary>The version in which the "chi" keyword was introduced.</summary>
 		public const String CHI_SINCE					= mXparser.NAMEv10;
+		/// <summary>The version in which the "CHi" keyword was introduced.</summary>
 		public const String CHI_LR_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "Chi" keyword was introduced.</summary>
 		public const String CHI_L_SINCE					= mXparser.NAMEv10;
+		/// <summary>The version in which the "cHi" keyword was introduced.</summary>
 		public const String CHI_R_SINCE					= mXparser.NAMEv10;
+		/// <summary>The version in which the "pUni" keyword was introduced.</summary>
 		public const String PDF_UNIFORM_CONT_SINCE		= mXparser.NAMEv30;
+		/// <summary>The version in which the "cUni" keyword was introduced.</summary>
 		public const String CDF_UNIFORM_CONT_SINCE		= mXparser.NAMEv30;
+		/// <summary>The version in which the "qUni" keyword was introduced.</summary>
 		public const String QNT_UNIFORM_CONT_SINCE		= mXparser.NAMEv30;
+		/// <summary>The version in which the "pNor" keyword was introduced.</summary>
 		public const String PDF_NORMAL_SINCE			= mXparser.NAMEv30;
+		/// <summary>The version in which the "cNor" keyword was introduced.</summary>
 		public const String CDF_NORMAL_SINCE			= mXparser.NAMEv30;
+		/// <summary>The version in which the "qNor" keyword was introduced.</summary>
 		public const String QNT_NORMAL_SINCE			= mXparser.NAMEv30;
+		/// <summary>The version in which the "dig" keyword was introduced.</summary>
 		public const String DIGIT_SINCE					= mXparser.NAMEv41;
+		/// <summary>The version in which the "BetaInc" keyword was introduced.</summary>
 		public const String INC_BETA_SINCE				= mXparser.NAMEv42;
+		/// <summary>The version in which the "BetaReg" keyword was introduced.</summary>
 		public const String REG_BETA_SINCE				= mXparser.NAMEv42;
+		/// <summary>The version in which the "BetaI" keyword was introduced.</summary>
 		public const String REG_BETA_I_SINCE			= mXparser.NAMEv42;
+		/// <summary>The version in which the "pFSned" keyword was introduced.</summary>
 		public const String PDF_F_SNEDECOR_SINCE		= mXparser.NAMEv51;
+		/// <summary>The version in which the "cFSned" keyword was introduced.</summary>
 		public const String CDF_F_SNEDECOR_SINCE		= mXparser.NAMEv51;
+        /// <summary>The version in which the "qFSned" keyword was introduced.</summary>
         public const String QNT_F_SNEDECOR_SINCE		= mXparser.NAMEv51;
 	}
 }

@@ -315,6 +315,7 @@ public class Argument extends PrimitiveElement implements Serializable {
 	 * known by the parser.
 	 */
 	public static final int TYPE_ID = 101;
+	/** The localized description of an argument. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/**
 	 * Argument with body based on the value or expression string.

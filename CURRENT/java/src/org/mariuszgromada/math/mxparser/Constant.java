@@ -266,6 +266,7 @@ public class Constant extends PrimitiveElement implements Serializable {
 	 * Type identifier for constants
 	 */
 	public static final int TYPE_ID = 104;
+	/** The localized description of a constant. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/**
 	 * Status of the syntax - no syntax error

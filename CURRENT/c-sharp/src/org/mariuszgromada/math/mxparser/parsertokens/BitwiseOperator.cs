@@ -233,67 +233,114 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * BitwiseOperator - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID 				= 11;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * BitwiseOperator - tokens id.
 		 */
+        /// <summary>The token identifier for the "@~" keyword.</summary>
         public const int COMPL_ID				= 1;
+		/// <summary>The token identifier for the "@&amp;" keyword.</summary>
 		public const int AND_ID					= 2;
+		/// <summary>The token identifier for the "@^" keyword.</summary>
 		public const int XOR_ID					= 3;
+		/// <summary>The token identifier for the "@|" keyword.</summary>
 		public const int OR_ID					= 4;
+		/// <summary>The token identifier for the "@&lt;&lt;" keyword.</summary>
 		public const int LEFT_SHIFT_ID			= 5;
+		/// <summary>The token identifier for the "@&gt;&gt;" keyword.</summary>
 		public const int RIGHT_SHIFT_ID			= 6;
+		/// <summary>The token identifier for the "@~&amp;" keyword.</summary>
 		public const int NAND_ID				= 7;
+		/// <summary>The token identifier for the "@~|" keyword.</summary>
 		public const int NOR_ID					= 8;
+		/// <summary>The token identifier for the "@~^" keyword.</summary>
 		public const int XNOR_ID				= 9;
 		/*
 		 * BitwiseOperator - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "@~" keyword.</summary>
 		public const String COMPL_STR			= "@~";
+		/// <summary>The parser spelling for the "@&amp;" keyword.</summary>
 		public const String AND_STR				= "@&";
+		/// <summary>The parser spelling for the "@^" keyword.</summary>
 		public const String XOR_STR				= "@^";
+		/// <summary>The parser spelling for the "@|" keyword.</summary>
 		public const String OR_STR				= "@|";
+		/// <summary>The parser spelling for the "@&lt;&lt;" keyword.</summary>
 		public const String LEFT_SHIFT_STR		= "@<<";
+		/// <summary>The parser spelling for the "@&gt;&gt;" keyword.</summary>
 		public const String RIGHT_SHIFT_STR		= "@>>";
+		/// <summary>The parser spelling for the "@~&amp;" keyword.</summary>
 		public const String NAND_STR			= "@~&";
+		/// <summary>The parser spelling for the "@~|" keyword.</summary>
 		public const String NOR_STR				= "@~|";
+		/// <summary>The parser spelling for the "@~^" keyword.</summary>
 		public const String XNOR_STR			= "@~^";
 		/*
 		 * BitwiseOperator - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "@~" keyword.</summary>
 		public static readonly String COMPL_SYN			= SyntaxStringBuilder.unaryLeftBitwiseOperator(COMPL_STR);
+		/// <summary>The usage syntax displayed in help for the "@&amp;" keyword.</summary>
 		public static readonly String AND_SYN			= SyntaxStringBuilder.binaryBitwiseOperator(AND_STR);
+		/// <summary>The usage syntax displayed in help for the "@^" keyword.</summary>
 		public static readonly String XOR_SYN			= SyntaxStringBuilder.binaryBitwiseOperator(XOR_STR);
+		/// <summary>The usage syntax displayed in help for the "@|" keyword.</summary>
 		public static readonly String OR_SYN			= SyntaxStringBuilder.binaryBitwiseOperator(OR_STR);
+		/// <summary>The usage syntax displayed in help for the "@&lt;&lt;" keyword.</summary>
 		public static readonly String LEFT_SHIFT_SYN	= SyntaxStringBuilder.binaryBitwiseOperator(LEFT_SHIFT_STR);
+		/// <summary>The usage syntax displayed in help for the "@&gt;&gt;" keyword.</summary>
 		public static readonly String RIGHT_SHIFT_SYN	= SyntaxStringBuilder.binaryBitwiseOperator(RIGHT_SHIFT_STR);
+		/// <summary>The usage syntax displayed in help for the "@~&amp;" keyword.</summary>
 		public static readonly String NAND_SYN			= SyntaxStringBuilder.binaryBitwiseOperator(NAND_STR);
+		/// <summary>The usage syntax displayed in help for the "@~|" keyword.</summary>
 		public static readonly String NOR_SYN			= SyntaxStringBuilder.binaryBitwiseOperator(NOR_STR);
+		/// <summary>The usage syntax displayed in help for the "@~^" keyword.</summary>
 		public static readonly String XNOR_SYN			= SyntaxStringBuilder.binaryBitwiseOperator(XNOR_STR);
         /*
 		 * BitwiseOperator - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "@~" keyword.</summary>
         public static String COMPL_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "@&amp;" keyword.</summary>
         public static String AND_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "@^" keyword.</summary>
         public static String XOR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "@|" keyword.</summary>
         public static String OR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "@&lt;&lt;" keyword.</summary>
         public static String LEFT_SHIFT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "@&gt;&gt;" keyword.</summary>
         public static String RIGHT_SHIFT_DESC = ParserSymbol.NA;
+		/// <summary>The localized description displayed in help for the "@~&amp;" keyword.</summary>
 		public static String NAND_DESC = ParserSymbol.NA;
+		/// <summary>The localized description displayed in help for the "@~|" keyword.</summary>
 		public static String NOR_DESC = ParserSymbol.NA;
+		/// <summary>The localized description displayed in help for the "@~^" keyword.</summary>
 		public static String XNOR_DESC = ParserSymbol.NA;
         /*
 		 * BitwiseOperator - tokens since.
 		 */
+        /// <summary>The version in which the "@~" keyword was introduced.</summary>
         public const String COMPL_SINCE			= mXparser.NAMEv40;
+		/// <summary>The version in which the "@&amp;" keyword was introduced.</summary>
 		public const String AND_SINCE			= mXparser.NAMEv40;
+		/// <summary>The version in which the "@^" keyword was introduced.</summary>
 		public const String XOR_SINCE			= mXparser.NAMEv40;
+		/// <summary>The version in which the "@|" keyword was introduced.</summary>
 		public const String OR_SINCE			= mXparser.NAMEv40;
+		/// <summary>The version in which the "@&lt;&lt;" keyword was introduced.</summary>
 		public const String LEFT_SHIFT_SINCE	= mXparser.NAMEv40;
+		/// <summary>The version in which the "@&gt;&gt;" keyword was introduced.</summary>
 		public const String RIGHT_SHIFT_SINCE	= mXparser.NAMEv40;
+		/// <summary>The version in which the "@~&amp;" keyword was introduced.</summary>
 		public const String NAND_SINCE			= mXparser.NAMEv60;
+		/// <summary>The version in which the "@~|" keyword was introduced.</summary>
 		public const String NOR_SINCE			= mXparser.NAMEv60;
+		/// <summary>The version in which the "@~^" keyword was introduced.</summary>
 		public const String XNOR_SINCE			= mXparser.NAMEv60;
 	}
 }

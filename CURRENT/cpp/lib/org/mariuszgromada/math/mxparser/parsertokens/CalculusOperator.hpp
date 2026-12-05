@@ -227,132 +227,245 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		CalculusOperator() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 8;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "sum" keyword. */
 		static constexpr int SUM_ID = 1;
+		/** The token identifier for the "prod" keyword. */
 		static constexpr int PROD_ID = 3;
+		/** The token identifier for the "int" keyword. */
 		static constexpr int INT_ID = 5;
+		/** The token identifier for the "der" keyword. */
 		static constexpr int DER_ID = 6;
+		/** The token identifier for the "der-" keyword. */
 		static constexpr int DER_LEFT_ID = 7;
+		/** The token identifier for the "der+" keyword. */
 		static constexpr int DER_RIGHT_ID = 8;
+		/** The token identifier for the "dern" keyword. */
 		static constexpr int DERN_ID = 9;
+		/** The token identifier for the "diff" keyword. */
 		static constexpr int FORW_DIFF_ID = 10;
+		/** The token identifier for the "difb" keyword. */
 		static constexpr int BACKW_DIFF_ID = 11;
+		/** The token identifier for the "avg" keyword. */
 		static constexpr int AVG_ID = 12;
+		/** The token identifier for the "vari" keyword. */
 		static constexpr int VAR_ID = 13;
+		/** The token identifier for the "stdi" keyword. */
 		static constexpr int STD_ID = 14;
+		/** The token identifier for the "mini" keyword. */
 		static constexpr int MIN_ID = 15;
+		/** The token identifier for the "maxi" keyword. */
 		static constexpr int MAX_ID = 16;
+		/** The token identifier for the "solve" keyword. */
 		static constexpr int SOLVE_ID = 17;
 
 		/*
 		 * CalculusOperator - tokens key words.
 		 */
+		/** The parser spelling for the "sum" keyword. */
 		static StringPtr SUM_STR;
+		/** The parser spelling for the "∑" keyword. */
 		static StringPtr SUM_STR_UNI_1;
+		/** The parser spelling for the "Σ" keyword. */
 		static StringPtr SUM_STR_UNI_2;
+		/** The parser spelling for the "prod" keyword. */
 		static StringPtr PROD_STR;
+		/** The parser spelling for the "∏" keyword. */
 		static StringPtr PROD_STR_UNI_1;
+		/** The parser spelling for the "ℿ" keyword. */
 		static StringPtr PROD_STR_UNI_2;
+		/** The parser spelling for the "Π" keyword. */
 		static StringPtr PROD_STR_UNI_3;
+		/** The parser spelling for the "int" keyword. */
 		static StringPtr INT_STR;
+		/** The parser spelling for the "∫" keyword. */
 		static StringPtr INT_STR_UNI_1;
+		/** The parser spelling for the "der" keyword. */
 		static StringPtr DER_STR;
+		/** The parser spelling for the "∂" keyword. */
 		static StringPtr DER_STR_UNI_1;
+		/** The parser spelling for the "der-" keyword. */
 		static StringPtr DER_LEFT_STR;
+		/** The parser spelling for the "∂-" keyword. */
 		static StringPtr DER_LEFT_STR_UNI_1;
+		/** The parser spelling for the "der+" keyword. */
 		static StringPtr DER_RIGHT_STR;
+		/** The parser spelling for the "∂+" keyword. */
 		static StringPtr DER_RIGHT_STR_UNI_1;
+		/** The parser spelling for the "dern" keyword. */
 		static StringPtr DERN_STR;
+		/** The parser spelling for the "diff" keyword. */
 		static StringPtr FORW_DIFF_STR;
+		/** The parser spelling for the "∆" keyword. */
 		static StringPtr FORW_DIFF_STR_UNI_1;
+		/** The parser spelling for the "Δ" keyword. */
 		static StringPtr FORW_DIFF_STR_UNI_2;
+		/** The parser spelling for the "difb" keyword. */
 		static StringPtr BACKW_DIFF_STR;
+		/** The parser spelling for the "∇" keyword. */
 		static StringPtr BACKW_DIFF_STR_UNI_1;
+		/** The parser spelling for the "avg" keyword. */
 		static StringPtr AVG_STR;
+		/** The parser spelling for the "vari" keyword. */
 		static StringPtr VAR_STR;
+		/** The parser spelling for the "stdi" keyword. */
 		static StringPtr STD_STR;
+		/** The parser spelling for the "mini" keyword. */
 		static StringPtr MIN_STR;
+		/** The parser spelling for the "maxi" keyword. */
 		static StringPtr MAX_STR;
+		/** The parser spelling for the "solve" keyword. */
 		static StringPtr SOLVE_STR;
 		/*
 		 * CalculusOperator - syntax.
 		 */
+		/** The usage syntax displayed in help for the "sum" keyword. */
 		static StringPtr SUM_SYN;
+		/** The usage syntax displayed in help for the "∑" keyword. */
 		static StringPtr SUM_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "Σ" keyword. */
 		static StringPtr SUM_SYN_UNI_2;
+		/** The usage syntax displayed in help for the "prod" keyword. */
 		static StringPtr PROD_SYN;
+		/** The usage syntax displayed in help for the "∏" keyword. */
 		static StringPtr PROD_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "ℿ" keyword. */
 		static StringPtr PROD_SYN_UNI_2;
+		/** The usage syntax displayed in help for the "Π" keyword. */
 		static StringPtr PROD_SYN_UNI_3;
+		/** The usage syntax displayed in help for the "int" keyword. */
 		static StringPtr INT_SYN;
+		/** The usage syntax displayed in help for the "∫" keyword. */
 		static StringPtr INT_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "der" keyword. */
 		static StringPtr DER_SYN;
+		/** The usage syntax displayed in help for the "∂" keyword. */
 		static StringPtr DER_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "der-" keyword. */
 		static StringPtr DER_LEFT_SYN;
+		/** The usage syntax displayed in help for the "∂-" keyword. */
 		static StringPtr DER_LEFT_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "der+" keyword. */
 		static StringPtr DER_RIGHT_SYN;
+		/** The usage syntax displayed in help for the "∂+" keyword. */
 		static StringPtr DER_RIGHT_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "dern" keyword. */
 		static StringPtr DERN_SYN;
+		/** The usage syntax displayed in help for the "diff" keyword. */
 		static StringPtr FORW_DIFF_SYN;
+		/** The usage syntax displayed in help for the "∆" keyword. */
 		static StringPtr FORW_DIFF_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "Δ" keyword. */
 		static StringPtr FORW_DIFF_SYN_UNI_2;
+		/** The usage syntax displayed in help for the "difb" keyword. */
 		static StringPtr BACKW_DIFF_SYN;
+		/** The usage syntax displayed in help for the "∇" keyword. */
 		static StringPtr BACKW_DIFF_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "avg" keyword. */
 		static StringPtr AVG_SYN;
+		/** The usage syntax displayed in help for the "vari" keyword. */
 		static StringPtr VAR_SYN;
+		/** The usage syntax displayed in help for the "stdi" keyword. */
 		static StringPtr STD_SYN;
+		/** The usage syntax displayed in help for the "mini" keyword. */
 		static StringPtr MIN_SYN;
+		/** The usage syntax displayed in help for the "maxi" keyword. */
 		static StringPtr MAX_SYN;
+		/** The usage syntax displayed in help for the "solve" keyword. */
 		static StringPtr SOLVE_SYN;
 		/*
 		 * CalculusOperator - tokens description.
 		 */
+		/** The localized description displayed in help for the "sum" keyword. */
 		static StringPtr SUM_DESC;
+		/** The localized description displayed in help for the "prod" keyword. */
 		static StringPtr PROD_DESC;
+		/** The localized description displayed in help for the "int" keyword. */
 		static StringPtr INT_DESC;
+		/** The localized description displayed in help for the "der" keyword. */
 		static StringPtr DER_DESC;
+		/** The localized description displayed in help for the "der-" keyword. */
 		static StringPtr DER_LEFT_DESC;
+		/** The localized description displayed in help for the "der+" keyword. */
 		static StringPtr DER_RIGHT_DESC;
+		/** The localized description displayed in help for the "dern" keyword. */
 		static StringPtr DERN_DESC;
+		/** The localized description displayed in help for the "diff" keyword. */
 		static StringPtr FORW_DIFF_DESC;
+		/** The localized description displayed in help for the "difb" keyword. */
 		static StringPtr BACKW_DIFF_DESC;
+		/** The localized description displayed in help for the "avg" keyword. */
 		static StringPtr AVG_DESC;
+		/** The localized description displayed in help for the "vari" keyword. */
 		static StringPtr VAR_DESC;
+		/** The localized description displayed in help for the "stdi" keyword. */
 		static StringPtr STD_DESC;
+		/** The localized description displayed in help for the "mini" keyword. */
 		static StringPtr MIN_DESC;
+		/** The localized description displayed in help for the "maxi" keyword. */
 		static StringPtr MAX_DESC;
+		/** The localized description displayed in help for the "solve" keyword. */
 		static StringPtr SOLVE_DESC;
 		/*
 		 * CalculusOperator - since.
 		 */
+		/** The version in which the "sum" keyword was introduced. */
 		static StringPtr SUM_SINCE;
+		/** The version in which the "∑" keyword was introduced. */
 		static StringPtr SUM_SINCE_UNI_1;
+		/** The version in which the "Σ" keyword was introduced. */
 		static StringPtr SUM_SINCE_UNI_2;
+		/** The version in which the "prod" keyword was introduced. */
 		static StringPtr PROD_SINCE;
+		/** The version in which the "∏" keyword was introduced. */
 		static StringPtr PROD_SINCE_UNI_1;
+		/** The version in which the "ℿ" keyword was introduced. */
 		static StringPtr PROD_SINCE_UNI_2;
+		/** The version in which the "Π" keyword was introduced. */
 		static StringPtr PROD_SINCE_UNI_3;
+		/** The version in which the "int" keyword was introduced. */
 		static StringPtr INT_SINCE;
+		/** The version in which the "∫" keyword was introduced. */
 		static StringPtr INT_SINCE_UNI_1;
+		/** The version in which the "der" keyword was introduced. */
 		static StringPtr DER_SINCE;
+		/** The version in which the "∂" keyword was introduced. */
 		static StringPtr DER_SINCE_UNI_1;
+		/** The version in which the "der-" keyword was introduced. */
 		static StringPtr DER_LEFT_SINCE;
+		/** The version in which the "∂-" keyword was introduced. */
 		static StringPtr DER_LEFT_SINCE_UNI_1;
+		/** The version in which the "der+" keyword was introduced. */
 		static StringPtr DER_RIGHT_SINCE;
+		/** The version in which the "∂+" keyword was introduced. */
 		static StringPtr DER_RIGHT_SINCE_UNI_1;
+		/** The version in which the "dern" keyword was introduced. */
 		static StringPtr DERN_SINCE;
+		/** The version in which the "diff" keyword was introduced. */
 		static StringPtr FORW_DIFF_SINCE;
+		/** The version in which the "∆" keyword was introduced. */
 		static StringPtr FORW_DIFF_SINCE_UNI_1;
+		/** The version in which the "Δ" keyword was introduced. */
 		static StringPtr FORW_DIFF_SINCE_UNI_2;
+		/** The version in which the "difb" keyword was introduced. */
 		static StringPtr BACKW_DIFF_SINCE;
+		/** The version in which the "∇" keyword was introduced. */
 		static StringPtr BACKW_DIFF_SINCE_UNI_1;
+		/** The version in which the "avg" keyword was introduced. */
 		static StringPtr AVG_SINCE;
+		/** The version in which the "vari" keyword was introduced. */
 		static StringPtr VAR_SINCE;
+		/** The version in which the "stdi" keyword was introduced. */
 		static StringPtr STD_SINCE;
+		/** The version in which the "mini" keyword was introduced. */
 		static StringPtr MIN_SINCE;
+		/** The version in which the "maxi" keyword was introduced. */
 		static StringPtr MAX_SINCE;
+		/** The version in which the "solve" keyword was introduced. */
 		static StringPtr SOLVE_SINCE;
 
 		STATIC_VARS_INITI_H;

@@ -227,110 +227,201 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		Function3Arg() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 6;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the if condition keyword. */
 		static constexpr int IF_CONDITION_ID = 1;
+		/** The token identifier for the "if" keyword. */
 		static constexpr int IF_ID = 2;
+		/** The token identifier for the "chi" keyword. */
 		static constexpr int CHI_ID = 3;
+		/** The token identifier for the "CHi" keyword. */
 		static constexpr int CHI_LR_ID = 4;
+		/** The token identifier for the "Chi" keyword. */
 		static constexpr int CHI_L_ID = 5;
+		/** The token identifier for the "cHi" keyword. */
 		static constexpr int CHI_R_ID = 6;
+		/** The token identifier for the "pUni" keyword. */
 		static constexpr int PDF_UNIFORM_CONT_ID = 7;
+		/** The token identifier for the "cUni" keyword. */
 		static constexpr int CDF_UNIFORM_CONT_ID = 8;
+		/** The token identifier for the "qUni" keyword. */
 		static constexpr int QNT_UNIFORM_CONT_ID = 9;
+		/** The token identifier for the "pNor" keyword. */
 		static constexpr int PDF_NORMAL_ID = 10;
+		/** The token identifier for the "cNor" keyword. */
 		static constexpr int CDF_NORMAL_ID = 11;
+		/** The token identifier for the "qNor" keyword. */
 		static constexpr int QNT_NORMAL_ID = 12;
+		/** The token identifier for the "dig" keyword. */
 		static constexpr int DIGIT_ID = 13;
+		/** The token identifier for the "BetaInc" keyword. */
 		static constexpr int INC_BETA_ID = 14;
+		/** The token identifier for the "BetaReg" keyword. */
 		static constexpr int REG_BETA_ID = 15;
+		/** The token identifier for the "pFSned" keyword. */
 		static constexpr int PDF_F_SNEDECOR_ID = 16;
+		/** The token identifier for the "cFSned" keyword. */
 		static constexpr int CDF_F_SNEDECOR_ID = 17;
+		/** The token identifier for the "qFSned" keyword. */
 		static constexpr int QNT_F_SNEDECOR_ID = 18;
 
 		/*
 		 * 3-args Function - tokens key words.
 		 */
+		/** The parser spelling for the "if" keyword. */
 		static StringPtr IF_STR;
+		/** The parser spelling for the "chi" keyword. */
 		static StringPtr CHI_STR;
+		/** The parser spelling for the "CHi" keyword. */
 		static StringPtr CHI_LR_STR;
+		/** The parser spelling for the "Chi" keyword. */
 		static StringPtr CHI_L_STR;
+		/** The parser spelling for the "cHi" keyword. */
 		static StringPtr CHI_R_STR;
+		/** The parser spelling for the "pUni" keyword. */
 		static StringPtr PDF_UNIFORM_CONT_STR;
+		/** The parser spelling for the "cUni" keyword. */
 		static StringPtr CDF_UNIFORM_CONT_STR;
+		/** The parser spelling for the "qUni" keyword. */
 		static StringPtr QNT_UNIFORM_CONT_STR;
+		/** The parser spelling for the "pNor" keyword. */
 		static StringPtr PDF_NORMAL_STR;
+		/** The parser spelling for the "cNor" keyword. */
 		static StringPtr CDF_NORMAL_STR;
+		/** The parser spelling for the "qNor" keyword. */
 		static StringPtr QNT_NORMAL_STR;
+		/** The parser spelling for the "dig" keyword. */
 		static StringPtr DIGIT_STR;
+		/** The parser spelling for the "BetaInc" keyword. */
 		static StringPtr INC_BETA_STR;
+		/** The parser spelling for the "BetaReg" keyword. */
 		static StringPtr REG_BETA_STR;
+		/** The parser spelling for the "BetaI" keyword. */
 		static StringPtr REG_BETA_I_STR;
+		/** The parser spelling for the "pFSned" keyword. */
 		static StringPtr PDF_F_SNEDECOR_STR;
+		/** The parser spelling for the "cFSned" keyword. */
 		static StringPtr CDF_F_SNEDECOR_STR;
+		/** The parser spelling for the "qFSned" keyword. */
 		static StringPtr QNT_F_SNEDECOR_STR;
 		/*
 		 * 3-args Function - syntax.
 		 */
+		/** The usage syntax displayed in help for the "if" keyword. */
 		static StringPtr IF_SYN;
+		/** The usage syntax displayed in help for the "chi" keyword. */
 		static StringPtr CHI_SYN;
+		/** The usage syntax displayed in help for the "CHi" keyword. */
 		static StringPtr CHI_LR_SYN;
+		/** The usage syntax displayed in help for the "Chi" keyword. */
 		static StringPtr CHI_L_SYN;
+		/** The usage syntax displayed in help for the "cHi" keyword. */
 		static StringPtr CHI_R_SYN;
+		/** The usage syntax displayed in help for the "pUni" keyword. */
 		static StringPtr PDF_UNIFORM_CONT_SYN;
+		/** The usage syntax displayed in help for the "cUni" keyword. */
 		static StringPtr CDF_UNIFORM_CONT_SYN;
+		/** The usage syntax displayed in help for the "qUni" keyword. */
 		static StringPtr QNT_UNIFORM_CONT_SYN;
+		/** The usage syntax displayed in help for the "pNor" keyword. */
 		static StringPtr PDF_NORMAL_SYN;
+		/** The usage syntax displayed in help for the "cNor" keyword. */
 		static StringPtr CDF_NORMAL_SYN;
+		/** The usage syntax displayed in help for the "qNor" keyword. */
 		static StringPtr QNT_NORMAL_SYN;
+		/** The usage syntax displayed in help for the "dig" keyword. */
 		static StringPtr DIGIT_SYN;
+		/** The usage syntax displayed in help for the "BetaInc" keyword. */
 		static StringPtr INC_BETA_SYN;
+		/** The usage syntax displayed in help for the "BetaReg" keyword. */
 		static StringPtr REG_BETA_SYN;
+		/** The usage syntax displayed in help for the "BetaI" keyword. */
 		static StringPtr REG_BETA_I_SYN;
+		/** The usage syntax displayed in help for the "pFSned" keyword. */
 		static StringPtr PDF_F_SNEDECOR_SYN;
+		/** The usage syntax displayed in help for the "cFSned" keyword. */
 		static StringPtr CDF_F_SNEDECOR_SYN;
+		/** The usage syntax displayed in help for the "qFSned" keyword. */
 		static StringPtr QNT_F_SNEDECOR_SYN;
 		/*
 		 * 3-args Function - tokens description.
 		 */
+		/** The localized description displayed in help for the "if" keyword. */
 		static StringPtr IF_DESC;
+		/** The localized description displayed in help for the "chi" keyword. */
 		static StringPtr CHI_DESC;
+		/** The localized description displayed in help for the "CHi" keyword. */
 		static StringPtr CHI_LR_DESC;
+		/** The localized description displayed in help for the "Chi" keyword. */
 		static StringPtr CHI_L_DESC;
+		/** The localized description displayed in help for the "cHi" keyword. */
 		static StringPtr CHI_R_DESC;
+		/** The localized description displayed in help for the "pUni" keyword. */
 		static StringPtr PDF_UNIFORM_CONT_DESC;
+		/** The localized description displayed in help for the "cUni" keyword. */
 		static StringPtr CDF_UNIFORM_CONT_DESC;
+		/** The localized description displayed in help for the "qUni" keyword. */
 		static StringPtr QNT_UNIFORM_CONT_DESC;
+		/** The localized description displayed in help for the "pNor" keyword. */
 		static StringPtr PDF_NORMAL_DESC;
+		/** The localized description displayed in help for the "cNor" keyword. */
 		static StringPtr CDF_NORMAL_DESC;
+		/** The localized description displayed in help for the "qNor" keyword. */
 		static StringPtr QNT_NORMAL_DESC;
+		/** The localized description displayed in help for the "dig" keyword. */
 		static StringPtr DIGIT_DESC;
+		/** The localized description displayed in help for the "BetaInc" keyword. */
 		static StringPtr INC_BETA_DESC;
+		/** The localized description displayed in help for the "BetaReg" keyword. */
 		static StringPtr REG_BETA_DESC;
+		/** The localized description displayed in help for the "pFSned" keyword. */
 		static StringPtr PDF_F_SNEDECOR_DESC;
+		/** The localized description displayed in help for the "cFSned" keyword. */
 		static StringPtr CDF_F_SNEDECOR_DESC;
+		/** The localized description displayed in help for the "qFSned" keyword. */
 		static StringPtr QNT_F_SNEDECOR_DESC;
 		/*
 		 * 3-args Function - since.
 		 */
+		/** The version in which the "if" keyword was introduced. */
 		static StringPtr IF_SINCE;
+		/** The version in which the "chi" keyword was introduced. */
 		static StringPtr CHI_SINCE;
+		/** The version in which the "CHi" keyword was introduced. */
 		static StringPtr CHI_LR_SINCE;
+		/** The version in which the "Chi" keyword was introduced. */
 		static StringPtr CHI_L_SINCE;
+		/** The version in which the "cHi" keyword was introduced. */
 		static StringPtr CHI_R_SINCE;
+		/** The version in which the "pUni" keyword was introduced. */
 		static StringPtr PDF_UNIFORM_CONT_SINCE;
+		/** The version in which the "cUni" keyword was introduced. */
 		static StringPtr CDF_UNIFORM_CONT_SINCE;
+		/** The version in which the "qUni" keyword was introduced. */
 		static StringPtr QNT_UNIFORM_CONT_SINCE;
+		/** The version in which the "pNor" keyword was introduced. */
 		static StringPtr PDF_NORMAL_SINCE;
+		/** The version in which the "cNor" keyword was introduced. */
 		static StringPtr CDF_NORMAL_SINCE;
+		/** The version in which the "qNor" keyword was introduced. */
 		static StringPtr QNT_NORMAL_SINCE;
+		/** The version in which the "dig" keyword was introduced. */
 		static StringPtr DIGIT_SINCE;
+		/** The version in which the "BetaInc" keyword was introduced. */
 		static StringPtr INC_BETA_SINCE;
+		/** The version in which the "BetaReg" keyword was introduced. */
 		static StringPtr REG_BETA_SINCE;
+		/** The version in which the "BetaI" keyword was introduced. */
 		static StringPtr REG_BETA_I_SINCE;
+		/** The version in which the "pFSned" keyword was introduced. */
 		static StringPtr PDF_F_SNEDECOR_SINCE;
+		/** The version in which the "cFSned" keyword was introduced. */
 		static StringPtr CDF_F_SNEDECOR_SINCE;
+		/** The version in which the "qFSned" keyword was introduced. */
 		static StringPtr QNT_F_SNEDECOR_SINCE;
 
 		STATIC_VARS_INITI_H;

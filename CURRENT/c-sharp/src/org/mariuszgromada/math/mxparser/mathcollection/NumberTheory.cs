@@ -235,6 +235,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 	[CLSCompliant(true)]
 	public sealed class NumberTheory {
 		private const int MAX_UNARY_DIGITS = 1_000_000;
+		/// <summary>Default initial search size for converting a number to a fraction.</summary>
 		public static long DEFAULT_TO_FRACTION_INIT_SEARCH_SIZE = 10000;
 		/// <summary>Initial search size 1 ... n for the toFraction method</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.mathcollection.NumberTheory.toFraction(double)"/>

@@ -269,7 +269,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** Type identifier for recursive arguments. */
 		static constexpr int TYPE_ID_RECURSIVE = 102;
+		/** The localized description of a recursive argument. */
 		static StringPtr TYPE_DESC_RECURSIVE;
 
 		// ***********************************************************

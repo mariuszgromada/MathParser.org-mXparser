@@ -227,136 +227,253 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		FunctionVariadic() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 7;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "iff" keyword. */
 		static constexpr int IFF_ID = 1;
+		/** The token identifier for the "min" keyword. */
 		static constexpr int MIN_ID = 2;
+		/** The token identifier for the "max" keyword. */
 		static constexpr int MAX_ID = 3;
+		/** The token identifier for the "ConFrac" keyword. */
 		static constexpr int CONT_FRAC_ID = 4;
+		/** The token identifier for the "ConPol" keyword. */
 		static constexpr int CONT_POL_ID = 5;
+		/** The token identifier for the "gcd" keyword. */
 		static constexpr int GCD_ID = 6;
+		/** The token identifier for the "lcm" keyword. */
 		static constexpr int LCM_ID = 7;
+		/** The token identifier for the "add" keyword. */
 		static constexpr int SUM_ID = 8;
+		/** The token identifier for the "multi" keyword. */
 		static constexpr int PROD_ID = 9;
+		/** The token identifier for the "mean" keyword. */
 		static constexpr int AVG_ID = 10;
+		/** The token identifier for the "var" keyword. */
 		static constexpr int VAR_ID = 11;
+		/** The token identifier for the "std" keyword. */
 		static constexpr int STD_ID = 12;
+		/** The token identifier for the "rList" keyword. */
 		static constexpr int RND_LIST_ID = 13;
+		/** The token identifier for the "coalesce" keyword. */
 		static constexpr int COALESCE_ID = 14;
+		/** The token identifier for the "or" keyword. */
 		static constexpr int OR_ID = 15;
+		/** The token identifier for the "and" keyword. */
 		static constexpr int AND_ID = 16;
+		/** The token identifier for the "xor" keyword. */
 		static constexpr int XOR_ID = 17;
+		/** The token identifier for the "argmin" keyword. */
 		static constexpr int ARGMIN_ID = 18;
+		/** The token identifier for the "argmax" keyword. */
 		static constexpr int ARGMAX_ID = 19;
+		/** The token identifier for the "med" keyword. */
 		static constexpr int MEDIAN_ID = 20;
+		/** The token identifier for the "mode" keyword. */
 		static constexpr int MODE_ID = 21;
+		/** The token identifier for the "base" keyword. */
 		static constexpr int BASE_ID = 22;
+		/** The token identifier for the "ndist" keyword. */
 		static constexpr int NDIST_ID = 23;
 
 		/*
 		 * FunctionVariadic - tokens key words.
 		 */
+		/** The parser spelling for the "iff" keyword. */
 		static StringPtr IFF_STR;
+		/** The parser spelling for the "min" keyword. */
 		static StringPtr MIN_STR;
+		/** The parser spelling for the "max" keyword. */
 		static StringPtr MAX_STR;
+		/** The parser spelling for the "ConFrac" keyword. */
 		static StringPtr CONT_FRAC_STR;
+		/** The parser spelling for the "ConPol" keyword. */
 		static StringPtr CONT_POL_STR;
+		/** The parser spelling for the "gcd" keyword. */
 		static StringPtr GCD_STR;
+		/** The parser spelling for the "lcm" keyword. */
 		static StringPtr LCM_STR;
+		/** The parser spelling for the "add" keyword. */
 		static StringPtr SUM_STR;
+		/** The parser spelling for the "multi" keyword. */
 		static StringPtr PROD_STR;
+		/** The parser spelling for the "mean" keyword. */
 		static StringPtr AVG_STR;
+		/** The parser spelling for the "var" keyword. */
 		static StringPtr VAR_STR;
+		/** The parser spelling for the "std" keyword. */
 		static StringPtr STD_STR;
+		/** The parser spelling for the "rList" keyword. */
 		static StringPtr RND_LIST_STR;
+		/** The parser spelling for the "coalesce" keyword. */
 		static StringPtr COALESCE_STR;
+		/** The parser spelling for the "or" keyword. */
 		static StringPtr OR_STR;
+		/** The parser spelling for the "and" keyword. */
 		static StringPtr AND_STR;
+		/** The parser spelling for the "xor" keyword. */
 		static StringPtr XOR_STR;
+		/** The parser spelling for the "argmin" keyword. */
 		static StringPtr ARGMIN_STR;
+		/** The parser spelling for the "argmax" keyword. */
 		static StringPtr ARGMAX_STR;
+		/** The parser spelling for the "med" keyword. */
 		static StringPtr MEDIAN_STR;
+		/** The parser spelling for the "mode" keyword. */
 		static StringPtr MODE_STR;
+		/** The parser spelling for the "base" keyword. */
 		static StringPtr BASE_STR;
+		/** The parser spelling for the "ndist" keyword. */
 		static StringPtr NDIST_STR;
 		/*
 		 * FunctionVariadic - syntax.
 		 */
+		/** The usage syntax displayed in help for the "iff" keyword. */
 		static StringPtr IFF_SYN;
+		/** The usage syntax displayed in help for the "min" keyword. */
 		static StringPtr MIN_SYN;
+		/** The usage syntax displayed in help for the "max" keyword. */
 		static StringPtr MAX_SYN;
+		/** The usage syntax displayed in help for the "ConFrac" keyword. */
 		static StringPtr CONT_FRAC_SYN;
+		/** The usage syntax displayed in help for the "ConPol" keyword. */
 		static StringPtr CONT_POL_SYN;
+		/** The usage syntax displayed in help for the "gcd" keyword. */
 		static StringPtr GCD_SYN;
+		/** The usage syntax displayed in help for the "lcm" keyword. */
 		static StringPtr LCM_SYN;
+		/** The usage syntax displayed in help for the "add" keyword. */
 		static StringPtr SUM_SYN;
+		/** The usage syntax displayed in help for the "multi" keyword. */
 		static StringPtr PROD_SYN;
+		/** The usage syntax displayed in help for the "mean" keyword. */
 		static StringPtr AVG_SYN;
+		/** The usage syntax displayed in help for the "var" keyword. */
 		static StringPtr VAR_SYN;
+		/** The usage syntax displayed in help for the "std" keyword. */
 		static StringPtr STD_SYN;
+		/** The usage syntax displayed in help for the "rList" keyword. */
 		static StringPtr RND_LIST_SYN;
+		/** The usage syntax displayed in help for the "coalesce" keyword. */
 		static StringPtr COALESCE_SYN;
+		/** The usage syntax displayed in help for the "or" keyword. */
 		static StringPtr OR_SYN;
+		/** The usage syntax displayed in help for the "and" keyword. */
 		static StringPtr AND_SYN;
+		/** The usage syntax displayed in help for the "xor" keyword. */
 		static StringPtr XOR_SYN;
+		/** The usage syntax displayed in help for the "argmin" keyword. */
 		static StringPtr ARGMIN_SYN;
+		/** The usage syntax displayed in help for the "argmax" keyword. */
 		static StringPtr ARGMAX_SYN;
+		/** The usage syntax displayed in help for the "med" keyword. */
 		static StringPtr MEDIAN_SYN;
+		/** The usage syntax displayed in help for the "mode" keyword. */
 		static StringPtr MODE_SYN;
+		/** The usage syntax displayed in help for the "base" keyword. */
 		static StringPtr BASE_SYN;
+		/** The usage syntax displayed in help for the "ndist" keyword. */
 		static StringPtr NDIST_SYN;
 		/*
 		 * FunctionVariadic - tokens description.
 		 */
+		/** The localized description displayed in help for the "iff" keyword. */
 		static StringPtr IFF_DESC;
+		/** The localized description displayed in help for the "min" keyword. */
 		static StringPtr MIN_DESC;
+		/** The localized description displayed in help for the "max" keyword. */
 		static StringPtr MAX_DESC;
+		/** The localized description displayed in help for the "ConFrac" keyword. */
 		static StringPtr CONT_FRAC_DESC;
+		/** The localized description displayed in help for the "ConPol" keyword. */
 		static StringPtr CONT_POL_DESC;
+		/** The localized description displayed in help for the "gcd" keyword. */
 		static StringPtr GCD_DESC;
+		/** The localized description displayed in help for the "lcm" keyword. */
 		static StringPtr LCM_DESC;
+		/** The localized description displayed in help for the "add" keyword. */
 		static StringPtr SUM_DESC;
+		/** The localized description displayed in help for the "multi" keyword. */
 		static StringPtr PROD_DESC;
+		/** The localized description displayed in help for the "mean" keyword. */
 		static StringPtr AVG_DESC;
+		/** The localized description displayed in help for the "var" keyword. */
 		static StringPtr VAR_DESC;
+		/** The localized description displayed in help for the "std" keyword. */
 		static StringPtr STD_DESC;
+		/** The localized description displayed in help for the "rList" keyword. */
 		static StringPtr RND_LIST_DESC;
+		/** The localized description displayed in help for the "coalesce" keyword. */
 		static StringPtr COALESCE_DESC;
+		/** The localized description displayed in help for the "or" keyword. */
 		static StringPtr OR_DESC;
+		/** The localized description displayed in help for the "and" keyword. */
 		static StringPtr AND_DESC;
+		/** The localized description displayed in help for the "xor" keyword. */
 		static StringPtr XOR_DESC;
+		/** The localized description displayed in help for the "argmin" keyword. */
 		static StringPtr ARGMIN_DESC;
+		/** The localized description displayed in help for the "argmax" keyword. */
 		static StringPtr ARGMAX_DESC;
+		/** The localized description displayed in help for the "med" keyword. */
 		static StringPtr MEDIAN_DESC;
+		/** The localized description displayed in help for the "mode" keyword. */
 		static StringPtr MODE_DESC;
+		/** The localized description displayed in help for the "base" keyword. */
 		static StringPtr BASE_DESC;
+		/** The localized description displayed in help for the "ndist" keyword. */
 		static StringPtr NDIST_DESC;
 		/*
 		 * FunctionVariadic - since.
 		 */
+		/** The version in which the "iff" keyword was introduced. */
 		static StringPtr IFF_SINCE;
+		/** The version in which the "min" keyword was introduced. */
 		static StringPtr MIN_SINCE;
+		/** The version in which the "max" keyword was introduced. */
 		static StringPtr MAX_SINCE;
+		/** The version in which the "ConFrac" keyword was introduced. */
 		static StringPtr CONT_FRAC_SINCE;
+		/** The version in which the "ConPol" keyword was introduced. */
 		static StringPtr CONT_POL_SINCE;
+		/** The version in which the "gcd" keyword was introduced. */
 		static StringPtr GCD_SINCE;
+		/** The version in which the "lcm" keyword was introduced. */
 		static StringPtr LCM_SINCE;
+		/** The version in which the "add" keyword was introduced. */
 		static StringPtr SUM_SINCE;
+		/** The version in which the "multi" keyword was introduced. */
 		static StringPtr PROD_SINCE;
+		/** The version in which the "mean" keyword was introduced. */
 		static StringPtr AVG_SINCE;
+		/** The version in which the "var" keyword was introduced. */
 		static StringPtr VAR_SINCE;
+		/** The version in which the "std" keyword was introduced. */
 		static StringPtr STD_SINCE;
+		/** The version in which the "rList" keyword was introduced. */
 		static StringPtr RND_LIST_SINCE;
+		/** The version in which the "coalesce" keyword was introduced. */
 		static StringPtr COALESCE_SINCE;
+		/** The version in which the "or" keyword was introduced. */
 		static StringPtr OR_SINCE;
+		/** The version in which the "and" keyword was introduced. */
 		static StringPtr AND_SINCE;
+		/** The version in which the "xor" keyword was introduced. */
 		static StringPtr XOR_SINCE;
+		/** The version in which the "argmin" keyword was introduced. */
 		static StringPtr ARGMIN_SINCE;
+		/** The version in which the "argmax" keyword was introduced. */
 		static StringPtr ARGMAX_SINCE;
+		/** The version in which the "med" keyword was introduced. */
 		static StringPtr MEDIAN_SINCE;
+		/** The version in which the "mode" keyword was introduced. */
 		static StringPtr MODE_SINCE;
+		/** The version in which the "base" keyword was introduced. */
 		static StringPtr BASE_SINCE;
+		/** The version in which the "ndist" keyword was introduced. */
 		static StringPtr NDIST_SINCE;
 
 		STATIC_VARS_INITI_H;

@@ -297,7 +297,11 @@ namespace org::mariuszgromada::math::mxparser {
         public:
             /** Optional conversions disabled. */
             [[nodiscard]] static OptionsPtr defaults();
-            /** Enables or disables projecting quantities in kilometres to scalar metres. */
+            /**
+             * Enables or disables projecting quantities in kilometres to scalar metres.
+             * \param allowed Whether to allow the projection.
+             * \return The resulting import options.
+             */
             [[nodiscard]] OptionsPtr withKilometresAsScalar(bool allowed) const;
         };
 
@@ -317,8 +321,11 @@ namespace org::mariuszgromada::math::mxparser {
                 : value(std::move(value)), error(std::move(error)), diagnostics(std::move(diagnostics)) {}
 
         public:
+            /** Whether conversion returned a value, which may require additional definitions. */
             [[nodiscard]] bool isSuccess() const { return error == nullptr; }
+            /** The converted value, or a null pointer on failure. */
             [[nodiscard]] T getValue() const { return value; }
+            /** The conversion error, or a null pointer on success. */
             [[nodiscard]] DiagnosticPtr getError() const { return error; }
             /** A fresh list on each call, with warnings in input order. Empty on failure. */
             [[nodiscard]] wrapper::ListPtr<DiagnosticPtr> getDiagnostics() const {
@@ -334,14 +341,20 @@ namespace org::mariuszgromada::math::mxparser {
 
         /** Exports a formula referencing user definitions by name, or a root MathJSON Error. */
         [[nodiscard]] static StringPtr exportExpression(const ExpressionPtr& expression);
+        /** Exports a formula with the value or conversion error in a structured result. */
         [[nodiscard]] static ResultPtr<StringPtr> exportExpressionWithDiagnostics(const ExpressionPtr& expression);
 
         /** Exports a closed Block with the definitions needed by the expression, or a root MathJSON Error. */
         [[nodiscard]] static StringPtr exportProgram(const ExpressionPtr& expression);
+        /** Exports a closed Block with the value or conversion error in a structured result. */
         [[nodiscard]] static ResultPtr<StringPtr> exportProgramWithDiagnostics(const ExpressionPtr& expression);
 
         /** Imports a formula or closed Block using the default options. */
         [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const StringPtr& json);
+        /**
+         * Imports a formula or closed Block using the default options and caller-supplied definitions.
+         * New expression bodies use explicit multiplication, Unicode keywords and no automatic source repair.
+         */
         [[nodiscard]] static ResultPtr<ExpressionPtr> importExpression(const StringPtr& json,
                 const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
 
@@ -358,6 +371,7 @@ namespace org::mariuszgromada::math::mxparser {
         /** Imports a formula or closed Block with explicitly enabled conversion options. */
         [[nodiscard]] static ResultPtr<ExpressionPtr> importExpressionWithOptions(const StringPtr& json,
                 const ImportOptionsPtr& options);
+        /** Imports a formula or closed Block with explicit options and caller-supplied definitions. */
         [[nodiscard]] static ResultPtr<ExpressionPtr> importExpressionWithOptions(const StringPtr& json,
                 const ImportOptionsPtr& options, const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
 
@@ -370,6 +384,7 @@ namespace org::mariuszgromada::math::mxparser {
 
         /** Imports one Declare or DefineFunction. */
         [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const StringPtr& json);
+        /** Imports one Declare or DefineFunction with caller-supplied definitions. */
         [[nodiscard]] static ResultPtr<PrimitiveElementPtr> importDefinition(const StringPtr& json,
                 const wrapper::ListPtr<PrimitiveElementPtr>& definitions);
 
@@ -382,6 +397,7 @@ namespace org::mariuszgromada::math::mxparser {
 
         /** Exports a supported scalar or function declaration, or a root MathJSON Error. */
         [[nodiscard]] static StringPtr exportDefinition(const PrimitiveElementPtr& definition);
+        /** Exports a declaration with the value or conversion error in a structured result. */
         [[nodiscard]] static ResultPtr<StringPtr> exportDefinitionWithDiagnostics(const PrimitiveElementPtr& definition);
 
     private:

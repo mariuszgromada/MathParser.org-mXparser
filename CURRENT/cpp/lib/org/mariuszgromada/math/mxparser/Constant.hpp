@@ -540,7 +540,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** Type identifier for constants. */
 		static constexpr int TYPE_ID = 104;
+		/** The localized description of a constant. */
 		static StringPtr TYPE_DESC;
 
 		// ***********************************************************
@@ -562,6 +564,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \deprecated Planned to be removed, use {link #SYNTAX_ERROR} instead
 		 */
 		// @Deprecated
+		/** Status of the syntax - syntax error. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 
 		// ***********************************************************

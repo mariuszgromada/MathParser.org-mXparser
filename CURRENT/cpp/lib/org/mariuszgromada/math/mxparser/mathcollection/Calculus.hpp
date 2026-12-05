@@ -233,7 +233,9 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * \brief Derivative type specification
 		 */
 		static constexpr int LEFT_DERIVATIVE = 1;
+		/** Selects a right-hand numerical derivative. */
 		static constexpr int RIGHT_DERIVATIVE = 2;
+		/** Selects the general numerical derivative. */
 		static constexpr int GENERAL_DERIVATIVE = 3;
 
 		/**

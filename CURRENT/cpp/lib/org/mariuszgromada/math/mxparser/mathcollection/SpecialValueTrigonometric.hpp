@@ -247,143 +247,263 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 */
 		static constexpr double EPSILON = 10 * BinaryRelations::DEFAULT_COMPARISON_EPSILON;
 		/* 0 DEGREES ------- */
+		/** The stored sine value at 0 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_0 = 0.0;
+		/** The stored cosine value at 0 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_0 = 1.0;
+		/** The stored tangent value at 0 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_0 = 0.0;
+		/** The stored cotangent value at 0 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_0 = Double::NaN;
+		/** The stored secant value at 0 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_0 = 1.0;
+		/** The stored cosecant value at 0 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_0 = Double::NaN;
 		/* 30 DEGREES ------- */
+		/** The stored sine value at 30 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_30 = 0.5;
+		/** The stored cosine value at 30 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_30 = MathConstants::SQRT3BY2;
+		/** The stored tangent value at 30 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_30 = MathConstants::SQRT3BY3;
+		/** The stored cotangent value at 30 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_30 = MathConstants::SQRT3;
+		/** The stored secant value at 30 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_30 = MathConstants::D2BYSQRT3;
+		/** The stored cosecant value at 30 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_30 = 2.0;
 		/* 45 DEGREES ------- */
+		/** The stored sine value at 45 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_45 = MathConstants::SQRT2BY2;
+		/** The stored cosine value at 45 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_45 = MathConstants::SQRT2BY2;
+		/** The stored tangent value at 45 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_45 = 1.0;
+		/** The stored cotangent value at 45 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_45 = 1.0;
+		/** The stored secant value at 45 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_45 = MathConstants::SQRT2;
+		/** The stored cosecant value at 45 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_45 = MathConstants::SQRT2;
 		/* 60 DEGREES ------- */
+		/** The stored sine value at 60 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_60 = MathConstants::SQRT3BY2;
+		/** The stored cosine value at 60 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_60 = 0.5;
+		/** The stored tangent value at 60 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_60 = MathConstants::SQRT3;
+		/** The stored cotangent value at 60 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_60 = MathConstants::SQRT3BY3;
+		/** The stored secant value at 60 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_60 = 2.0;
+		/** The stored cosecant value at 60 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_60 = MathConstants::D2BYSQRT3;
 		/* 90 DEGREES ------- */
+		/** The stored sine value at 90 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_90 = 1.0;
+		/** The stored cosine value at 90 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_90 = 0.0;
+		/** The stored tangent value at 90 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_90 = Double::NaN;
+		/** The stored cotangent value at 90 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_90 = 0;
+		/** The stored secant value at 90 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_90 = Double::NaN;
+		/** The stored cosecant value at 90 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_90 = 1.0;
 		/* 120 DEGREES ------- */
+		/** The stored sine value at 120 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_120 = SIN_60;
+		/** The stored cosine value at 120 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_120 = -COS_60;
+		/** The stored tangent value at 120 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_120 = -TAN_60;
+		/** The stored cotangent value at 120 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_120 = -CTAN_60;
+		/** The stored secant value at 120 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_120 = -SEC_60;
+		/** The stored cosecant value at 120 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_120 = CSC_60;
 		/* 135 DEGREES ------- */
+		/** The stored sine value at 135 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_135 = SIN_45;
+		/** The stored cosine value at 135 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_135 = -COS_45;
+		/** The stored tangent value at 135 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_135 = -TAN_45;
+		/** The stored cotangent value at 135 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_135 = -CTAN_45;
+		/** The stored secant value at 135 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_135 = -SEC_45;
+		/** The stored cosecant value at 135 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_135 = CSC_45;
 		/* 150 DEGREES ------- */
+		/** The stored sine value at 150 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_150 = SIN_30;
+		/** The stored cosine value at 150 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_150 = -COS_30;
+		/** The stored tangent value at 150 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_150 = -TAN_30;
+		/** The stored cotangent value at 150 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_150 = -CTAN_30;
+		/** The stored secant value at 150 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_150 = -SEC_30;
+		/** The stored cosecant value at 150 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_150 = CSC_30;
 		/* 180 DEGREES ------- */
+		/** The stored sine value at 180 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_180 = SIN_0;
+		/** The stored cosine value at 180 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_180 = -COS_0;
+		/** The stored tangent value at 180 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_180 = TAN_0;
+		/** The stored cotangent value at 180 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_180 = CTAN_0;
+		/** The stored secant value at 180 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_180 = -SEC_0;
+		/** The stored cosecant value at 180 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_180 = CSC_0;
 		/* 210 DEGREES ------- */
+		/** The stored sine value at 210 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_210 = -SIN_30;
+		/** The stored cosine value at 210 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_210 = -COS_30;
+		/** The stored tangent value at 210 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_210 = TAN_30;
+		/** The stored cotangent value at 210 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_210 = CTAN_30;
+		/** The stored secant value at 210 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_210 = -SEC_30;
+		/** The stored cosecant value at 210 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_210 = -CSC_30;
 		/* 225 DEGREES ------- */
+		/** The stored sine value at 225 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_225 = -SIN_45;
+		/** The stored cosine value at 225 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_225 = -COS_45;
+		/** The stored tangent value at 225 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_225 = TAN_45;
+		/** The stored cotangent value at 225 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_225 = CTAN_45;
+		/** The stored secant value at 225 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_225 = -SEC_45;
+		/** The stored cosecant value at 225 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_225 = -CSC_45;
 		/* 240 DEGREES ------- */
+		/** The stored sine value at 240 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_240 = -SIN_60;
+		/** The stored cosine value at 240 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_240 = -COS_60;
+		/** The stored tangent value at 240 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_240 = TAN_60;
+		/** The stored cotangent value at 240 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_240 = CTAN_60;
+		/** The stored secant value at 240 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_240 = -SEC_60;
+		/** The stored cosecant value at 240 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_240 = -CSC_60;
 		/* 270 DEGREES ------- */
+		/** The stored sine value at 270 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_270 = -SIN_90;
+		/** The stored cosine value at 270 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_270 = COS_90;
+		/** The stored tangent value at 270 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_270 = TAN_90;
+		/** The stored cotangent value at 270 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_270 = CTAN_90;
+		/** The stored secant value at 270 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_270 = SEC_90;
+		/** The stored cosecant value at 270 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_270 = -CSC_90;
 		/* 300 DEGREES ------- */
+		/** The stored sine value at 300 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_300 = -SIN_60;
+		/** The stored cosine value at 300 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_300 = COS_60;
+		/** The stored tangent value at 300 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_300 = -TAN_60;
+		/** The stored cotangent value at 300 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_300 = -CTAN_60;
+		/** The stored secant value at 300 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_300 = SEC_60;
+		/** The stored cosecant value at 300 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_300 = -CSC_60;
 		/* 315 DEGREES ------- */
+		/** The stored sine value at 315 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_315 = -SIN_45;
+		/** The stored cosine value at 315 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_315 = COS_45;
+		/** The stored tangent value at 315 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_315 = -TAN_45;
+		/** The stored cotangent value at 315 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_315 = -CTAN_45;
+		/** The stored secant value at 315 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_315 = SEC_45;
+		/** The stored cosecant value at 315 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_315 = -CSC_45;
 		/* 330 DEGREES ------- */
+		/** The stored sine value at 330 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_330 = -SIN_30;
+		/** The stored cosine value at 330 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_330 = COS_30;
+		/** The stored tangent value at 330 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_330 = -TAN_30;
+		/** The stored cotangent value at 330 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_330 = -CTAN_30;
+		/** The stored secant value at 330 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_330 = SEC_30;
+		/** The stored cosecant value at 330 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_330 = -CSC_30;
 		/* 360 DEGREES ------- */
+		/** The stored sine value at 360 degrees. Undefined values are represented by NaN. */
 		static constexpr double SIN_360 = SIN_0;
+		/** The stored cosine value at 360 degrees. Undefined values are represented by NaN. */
 		static constexpr double COS_360 = COS_0;
+		/** The stored tangent value at 360 degrees. Undefined values are represented by NaN. */
 		static constexpr double TAN_360 = TAN_0;
+		/** The stored cotangent value at 360 degrees. Undefined values are represented by NaN. */
 		static constexpr double CTAN_360 = CTAN_0;
+		/** The stored secant value at 360 degrees. Undefined values are represented by NaN. */
 		static constexpr double SEC_360 = SEC_0;
+		/** The stored cosecant value at 360 degrees. Undefined values are represented by NaN. */
 		static constexpr double CSC_360 = CSC_0;
 
+		/** Angle factor in Pi radians. */
 		double factor;
+		/** Angle in radians. */
 		double xrad;
+		/** Angle in degrees. */
 		double xdeg;
+		/** Angle in radians - the start of the interval where the function value is given. */
 		double xradFrom;
+		/** Angle in radians - the end of the interval where the function value is given. */
 		double xradTo;
+		/** The sine function value. */
 		double sin;
+		/** The cosine function value. */
 		double cos;
+		/** The tangent function value. */
 		double tan;
+		/** The cotangent function value. */
 		double ctan;
+		/** The secant function value. */
 		double sec;
+		/** The cosecant function value. */
 		double csc;
 
+		/** List of special values for all main trigonometric functions. */
 		static SpecialValueTrigonometricPtr valuesListTrig[81];
+		/** List of special values of inverse sine function. */
 		static ListPtr<SpecialValuePtr> valuesListAsin;
+		/** List of special values of inverse cosine function. */
 		static ListPtr<SpecialValuePtr> valuesListAcos;
+		/** List of special values of inverse tangent function. */
 		static ListPtr<SpecialValuePtr> valuesListAtan;
+		/** List of special values of inverse cotangent function. */
 		static ListPtr<SpecialValuePtr> valuesListActan;
+		/** List of special values of inverse secant function. */
 		static ListPtr<SpecialValuePtr> valuesListAsec;
+		/** List of special values of inverse cosecant function. */
 		static ListPtr<SpecialValuePtr> valuesListAcsc;
 
 		/**

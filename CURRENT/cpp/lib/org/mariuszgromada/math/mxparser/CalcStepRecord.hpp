@@ -227,21 +227,41 @@ namespace org::mariuszgromada::math::mxparser {
 
 	class API_VISIBLE CalcStepRecord {
 	public:
+		/** Creates an empty calculation step record. */
 		CalcStepRecord();
 
+		/** Identifies the kind of calculation recorded in a step. */
 		enum class StepType {
+			/** Identifies a step taken while calculating an expression. */
 			Expression,
+			/** Identifies a step taken while calculating an argument. */
 			Argument,
+			/** Identifies a step taken while calculating a function. */
 			Function,
+			/** Identifies a step whose calculation type is unspecified. */
 			Unknown
 		};
 
+		/**
+		 * If an expression makes a reference to a dependent argument or a user function then the calculation
+		 * process will be done based on the calculation tree, where each group will be a marker of a particular
+		 * (different) leaf of this tree.
+		 */
 		int numberGroup;
+		/**
+		 * Marker of a step in a process of calculation of a given expression pointed by a particular leaf in a
+		 * calculation tree.
+		 */
 		int numberGroupWithin;
+		/** Calculation step type. */
 		StepType type;
+		/** Calculation step description - can be ana argument name, function name and or an expression string. */
 		StringPtr description = nullptr;
+		/** Calculation step content - so what is really happening in this step. */
 		StringPtr content = nullptr;
+		/** True if this is a first step in a given group. */
 		bool firstInGroup;
+		/** True if this is a last step in a given group. */
 		bool lastInGroup;
 
 		static StringPtr stepTypeToString(StepType recordType);

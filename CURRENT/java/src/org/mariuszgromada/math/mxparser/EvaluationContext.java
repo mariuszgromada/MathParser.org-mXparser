@@ -251,7 +251,10 @@ public final class EvaluationContext {
 	private EvaluationContext() {
 	}
 
-	/** Internal bridge for numerical methods in the mathcollection package. */
+	/**
+	 * Obtains the thread's context for internal numerical operations.
+	 * @return the current thread's context, creating one if needed
+	 */
 	public static EvaluationContext current() {
 		WeakReference<EvaluationContext> reference = threadContext.get();
 		EvaluationContext context = reference == null ? null : reference.get();
@@ -262,7 +265,12 @@ public final class EvaluationContext {
 		return context;
 	}
 
-	/** Evaluates a sample inside the active numerical operation. */
+	/**
+	 * Evaluates a sample inside the active numerical operation.
+	 * @param expression the expression to evaluate at the current sample point
+	 * @param cancelId the cancellation ID, or zero to use global cancellation
+	 * @return the calculated sample value
+	 */
 	public double calculateSample(Expression expression, int cancelId) {
 		if (expression.getClass() != Expression.class) return expression.calculateWithCancel(cancelId);
 		return expression.calculateCoreWithCancel(null, cancelId, false, this);
@@ -304,7 +312,10 @@ public final class EvaluationContext {
 		if (stopReason != null) throw STOP;
 	}
 
-	/** Internal accounting for work performed before or between expression evaluations. */
+	/**
+	 * Charges work performed before or between expression evaluations, stopping the operation if it exceeds the allowance.
+	 * @param work the nonnegative number of work units to charge
+	 */
 	public void consumeWork(long work) {
 		if (!tryConsumeNumericalWork(work)) {
 			if (stopReason == null) stopReason = StopReason.WORK;
@@ -312,7 +323,11 @@ public final class EvaluationContext {
 		}
 	}
 
-	/** Internal accounting used by a loop that maintains its own standalone allowance when needed. */
+	/**
+	 * Charges work to the current allowance. An exhausted allowance stops nested evaluation.
+	 * @param work the number of work units to charge
+	 * @return whether the nonnegative charge was accepted
+	 */
 	public boolean tryConsumeNumericalWork(long work) {
 		if (work < 0) return false;
 		if (expressionWork == 0) return true;
@@ -327,7 +342,11 @@ public final class EvaluationContext {
 		return true;
 	}
 
-	/** Internal allowance for the next block when a loop can finish early. */
+	/**
+	 * Reserves the allowance for the next block when a loop can finish early.
+	 * @param preferred the preferred positive block size in work units
+	 * @return the number of work units reserved, or zero when no work remains and the operation can return
+	 */
 	public int reserveNumericalWorkBlock(int preferred) {
 		if (expressionWork == 0) return preferred;
 		if (remainingWork <= 0) return tryConsumeNumericalWork(1) ? 1 : 0;
@@ -336,12 +355,19 @@ public final class EvaluationContext {
 		return block;
 	}
 
-	/** Internal access once before a variable-length numerical loop. */
+	/**
+	 * Obtains a work allowance before a variable-length numerical loop.
+	 * @return the active context, or a new context with a standalone work allowance
+	 */
 	public static EvaluationContext numericalWork() {
 		return numericalWork(true);
 	}
 
-	/** Internal access for numerical APIs whose standalone result has no failure value. */
+	/**
+	 * Obtains a work allowance for a numerical API that may lack a standalone failure value.
+	 * @param allowStandalone whether a standalone allowance may be created
+	 * @return the active context, a new context if permitted, or {@code null} if neither applies
+	 */
 	public static EvaluationContext numericalWork(boolean allowStandalone) {
 		EvaluationContext context = activeContext();
 		if (context != null || !allowStandalone) return context;
@@ -350,7 +376,11 @@ public final class EvaluationContext {
 		return context;
 	}
 
-	/** Internal upper bound for a loop that counts buffered values before allocation. */
+	/**
+	 * Bounds the size of a buffer before allocation using the work remaining.
+	 * @param size the requested number of values to buffer
+	 * @return the requested size limited by the remaining allowance, without charging work
+	 */
 	public int limitWorkSize(int size) {
 		checkStopped();
 		if (expressionWork == 0 || remainingWork >= size) return size;
@@ -399,7 +429,10 @@ public final class EvaluationContext {
 				+ reason + StringInvariant.SPACE + resources.RECURSION_CALLS_COUNTER_EXCEEDED);
 	}
 
-	/** Internal bridge for numerical methods in the mathcollection package. */
+	/**
+	 * Checks whether a call participates in an active numerical evaluation.
+	 * @return whether the current thread is evaluating outside a host callback entry
+	 */
 	public static boolean hasActiveOperation() {
 		EvaluationContext context = activeContext();
 		return context != null && !context.isHostEntry();
@@ -411,7 +444,11 @@ public final class EvaluationContext {
 		return context != null && context.active ? context : null;
 	}
 
-	/** Internal accounting for numerical functions that can also be called without an expression. */
+	/**
+	 * Charges work to an active evaluation or checks it against the configured standalone limit.
+	 * @param work the nonnegative number of work units required
+	 * @return whether the work fits within the applicable allowance
+	 */
 	public static boolean consumeNumericalWork(long work) {
 		EvaluationContext context = activeContext();
 		if (context != null) return context.tryConsumeNumericalWork(work);
@@ -419,7 +456,12 @@ public final class EvaluationContext {
 		return limit == 0 || work <= limit;
 	}
 
-	/** Internal bridge for numerical methods in the mathcollection package. */
+	/**
+	 * Runs a scalar numerical calculation in the thread's evaluation context.
+	 * @param expression the expression to receive stop diagnostics, or {@code null}
+	 * @param calculation the calculation to run
+	 * @return the result, or NaN if the operation was stopped at this entry point
+	 */
 	public static double calculateNumerical(Expression expression, DoubleSupplier calculation) {
 		EvaluationContext context = current();
 		boolean owner = context.beginOperation();
@@ -441,7 +483,12 @@ public final class EvaluationContext {
 		}
 	}
 
-	/** Internal bridge for numerical methods in the mathcollection package. */
+	/**
+	 * Runs an array-valued numerical calculation in the thread's evaluation context.
+	 * @param expression the expression to receive stop diagnostics, or {@code null}
+	 * @param calculation the calculation to run
+	 * @return the calculated values, or {@code null} if the operation was stopped at this entry point
+	 */
 	public static double[] calculateNumericalValues(Expression expression, Supplier<double[]> calculation) {
 		EvaluationContext context = current();
 		boolean owner = context.beginOperation();

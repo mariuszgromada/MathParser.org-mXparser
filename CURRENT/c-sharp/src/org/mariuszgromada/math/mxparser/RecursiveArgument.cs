@@ -274,6 +274,7 @@ namespace org.mariuszgromada.math.mxparser {
 #endif
 		/// <summary>Type identifier for recursive arguments.</summary>
 		public const int TYPE_ID_RECURSIVE = 102;
+		/// <summary>The localized description of a recursive argument.</summary>
 		public static String TYPE_DESC_RECURSIVE = ParserSymbol.NA;
         /// <summary>Base values</summary>
         private List<Double> baseValues = new List<Double>();

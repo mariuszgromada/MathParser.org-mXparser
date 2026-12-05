@@ -240,12 +240,19 @@ import java.io.Serializable;
 public class KeyWord implements Serializable {
 	private static final int serialClassID = 91;
 	private static final long serialVersionUID = SerializationUtils.getSerialVersionUID(serialClassID);
+	/** Display value used when a keyword definition is unavailable. */
 	public static final int NO_DEFINITION = ConstantValue.NaN;
+	/** The spelling of the keyword. */
 	public String wordString;
+	/** The identifier of the keyword within its token type. */
 	public int	wordId;
+	/** The identifier of the keyword token type. */
 	public int wordTypeId;
+	/** The description displayed for the keyword in help output. */
 	public String description;
+	/** The syntax displayed for the keyword in help output. */
 	public String syntax;
+	/** The version in which this keyword spelling was introduced. */
 	public String since;
 	/**
 	 * Creates an empty keyword with no assigned token or token type.

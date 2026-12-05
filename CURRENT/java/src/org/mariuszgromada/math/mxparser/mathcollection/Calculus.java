@@ -242,7 +242,9 @@ public final class Calculus {
 	 * Derivative type specification
 	 */
 	public static final int LEFT_DERIVATIVE = 1;
+	/** Selects a right-hand numerical derivative. */
 	public static final int RIGHT_DERIVATIVE = 2;
+	/** Selects the general numerical derivative. */
 	public static final int GENERAL_DERIVATIVE = 3;
 	/**
 	 * Trapezoid numerical integration

@@ -237,156 +237,284 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		ParserSymbol() = delete;
 
+		/** Placeholder used when a parser metadata value is unavailable. */
 		static StringPtr NA;
+		/** The empty string used by parser metadata. */
 		static StringPtr EMPTY;
 
 		/*
 		 * ParserSymbol - reg exp patterns.
 		 */
+		/** Regular-expression pattern for a decimal digit. */
 		static StringPtr DIGIT;
+		/** Regular-expression pattern for an accepted digit in base 1. */
 		static StringPtr DIGIT_B1;
+		/** Regular-expression pattern for an accepted digit in base 2. */
 		static StringPtr DIGIT_B2;
+		/** Regular-expression pattern for an accepted digit in base 3. */
 		static StringPtr DIGIT_B3;
+		/** Regular-expression pattern for an accepted digit in base 4. */
 		static StringPtr DIGIT_B4;
+		/** Regular-expression pattern for an accepted digit in base 5. */
 		static StringPtr DIGIT_B5;
+		/** Regular-expression pattern for an accepted digit in base 6. */
 		static StringPtr DIGIT_B6;
+		/** Regular-expression pattern for an accepted digit in base 7. */
 		static StringPtr DIGIT_B7;
+		/** Regular-expression pattern for an accepted digit in base 8. */
 		static StringPtr DIGIT_B8;
+		/** Regular-expression pattern for an accepted digit in base 9. */
 		static StringPtr DIGIT_B9;
+		/** Regular-expression pattern for an accepted digit in base 10. */
 		static StringPtr DIGIT_B10;
+		/** Regular-expression pattern for an accepted digit in base 11. */
 		static StringPtr DIGIT_B11;
+		/** Regular-expression pattern for an accepted digit in base 12. */
 		static StringPtr DIGIT_B12;
+		/** Regular-expression pattern for an accepted digit in base 13. */
 		static StringPtr DIGIT_B13;
+		/** Regular-expression pattern for an accepted digit in base 14. */
 		static StringPtr DIGIT_B14;
+		/** Regular-expression pattern for an accepted digit in base 15. */
 		static StringPtr DIGIT_B15;
+		/** Regular-expression pattern for an accepted digit in base 16. */
 		static StringPtr DIGIT_B16;
+		/** Regular-expression pattern for an accepted digit in base 17. */
 		static StringPtr DIGIT_B17;
+		/** Regular-expression pattern for an accepted digit in base 18. */
 		static StringPtr DIGIT_B18;
+		/** Regular-expression pattern for an accepted digit in base 19. */
 		static StringPtr DIGIT_B19;
+		/** Regular-expression pattern for an accepted digit in base 20. */
 		static StringPtr DIGIT_B20;
+		/** Regular-expression pattern for an accepted digit in base 21. */
 		static StringPtr DIGIT_B21;
+		/** Regular-expression pattern for an accepted digit in base 22. */
 		static StringPtr DIGIT_B22;
+		/** Regular-expression pattern for an accepted digit in base 23. */
 		static StringPtr DIGIT_B23;
+		/** Regular-expression pattern for an accepted digit in base 24. */
 		static StringPtr DIGIT_B24;
+		/** Regular-expression pattern for an accepted digit in base 25. */
 		static StringPtr DIGIT_B25;
+		/** Regular-expression pattern for an accepted digit in base 26. */
 		static StringPtr DIGIT_B26;
+		/** Regular-expression pattern for an accepted digit in base 27. */
 		static StringPtr DIGIT_B27;
+		/** Regular-expression pattern for an accepted digit in base 28. */
 		static StringPtr DIGIT_B28;
+		/** Regular-expression pattern for an accepted digit in base 29. */
 		static StringPtr DIGIT_B29;
+		/** Regular-expression pattern for an accepted digit in base 30. */
 		static StringPtr DIGIT_B30;
+		/** Regular-expression pattern for an accepted digit in base 31. */
 		static StringPtr DIGIT_B31;
+		/** Regular-expression pattern for an accepted digit in base 32. */
 		static StringPtr DIGIT_B32;
+		/** Regular-expression pattern for an accepted digit in base 33. */
 		static StringPtr DIGIT_B33;
+		/** Regular-expression pattern for an accepted digit in base 34. */
 		static StringPtr DIGIT_B34;
+		/** Regular-expression pattern for an accepted digit in base 35. */
 		static StringPtr DIGIT_B35;
+		/** Regular-expression pattern for an accepted digit in base 36. */
 		static StringPtr DIGIT_B36;
+		/** Regular-expression pattern for one or more decimal digits. */
 		static StringPtr INTEGER;
+		/** Regular-expression pattern for an unsigned decimal fraction. */
 		static StringPtr DEC_FRACT;
+		/** Regular-expression pattern for an unsigned decimal fraction or integer. */
 		static StringPtr DEC_FRACT_OR_INT;
+		/** Regular-expression pattern for the decimal notation. */
 		static StringPtr DECIMAL_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 1. */
 		static StringPtr BASE1_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 2. */
 		static StringPtr BASE2_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 3. */
 		static StringPtr BASE3_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 4. */
 		static StringPtr BASE4_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 5. */
 		static StringPtr BASE5_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 6. */
 		static StringPtr BASE6_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 7. */
 		static StringPtr BASE7_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 8. */
 		static StringPtr BASE8_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 9. */
 		static StringPtr BASE9_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 10. */
 		static StringPtr BASE10_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 11. */
 		static StringPtr BASE11_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 12. */
 		static StringPtr BASE12_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 13. */
 		static StringPtr BASE13_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 14. */
 		static StringPtr BASE14_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 15. */
 		static StringPtr BASE15_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 16. */
 		static StringPtr BASE16_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 17. */
 		static StringPtr BASE17_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 18. */
 		static StringPtr BASE18_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 19. */
 		static StringPtr BASE19_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 20. */
 		static StringPtr BASE20_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 21. */
 		static StringPtr BASE21_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 22. */
 		static StringPtr BASE22_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 23. */
 		static StringPtr BASE23_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 24. */
 		static StringPtr BASE24_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 25. */
 		static StringPtr BASE25_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 26. */
 		static StringPtr BASE26_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 27. */
 		static StringPtr BASE27_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 28. */
 		static StringPtr BASE28_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 29. */
 		static StringPtr BASE29_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 30. */
 		static StringPtr BASE30_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 31. */
 		static StringPtr BASE31_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 32. */
 		static StringPtr BASE32_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 33. */
 		static StringPtr BASE33_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 34. */
 		static StringPtr BASE34_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 35. */
 		static StringPtr BASE35_REG_EXP;
+		/** Regular-expression pattern for a numeric literal in base 36. */
 		static StringPtr BASE36_REG_EXP;
+		/** Regular-expression pattern for the base other notation. */
 		static StringPtr BASE_OTHER_REG_EXP;
 
+		/** Regular-expression pattern for the unicode name notation. */
 		static StringPtr UNICODE_NAME_REG_EXP;
 
+		/** Regular-expression pattern for a simple or mixed fraction written with underscores. */
 		static StringPtr FRACTION;
+		/** Regular-expression pattern for an identifier without surrounding whitespace. */
 		static StringPtr nameOnlyTokenRegExp;
+		/** Regular-expression pattern for a bracketed unit identifier without surrounding whitespace. */
 		static StringPtr unitOnlyTokenRegExp;
+		/** Regular-expression pattern for an identifier or bracketed unit identifier. */
 		static StringPtr nameOnlyTokenOptBracketsRegExp;
+		/** Regular-expression pattern for an identifier with optional whitespace around it. */
 		static StringPtr nameTokenRegExp;
+		/** Regular-expression pattern for an identifier or bracketed unit identifier with optional whitespace. */
 		static StringPtr nameTokenOptBracketsRegExp;
+		/** Regular-expression pattern for parenthesized comma-separated parameter names. */
 		static StringPtr paramsTokenRegeExp;
+		/** Regular-expression pattern for a named constant or argument definition. */
 		static StringPtr constArgDefStrRegExp;
+		/** Regular-expression pattern for a constant or unit definition. */
 		static StringPtr constUnitgDefStrRegExp;
+		/** Regular-expression pattern for a fixed-arity function definition. */
 		static StringPtr functionDefStrRegExp;
+		/** Regular-expression pattern for a one-parameter function definition. */
 		static StringPtr function1ArgDefStrRegExp;
+		/** Regular-expression pattern for a variadic function definition. */
 		static StringPtr functionVariadicDefStrRegExp;
+		/** Regular-expression pattern for the any number literal notation. */
 		static StringPtr ANY_NUMBER_LITERAL_REG_EXP;
+		/** Regular-expression pattern for the number name impl multi notation. */
 		static StringPtr NUMBER_NAME_IMPL_MULTI_REG_EXP;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 20;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "(" keyword. */
 		static constexpr int LEFT_PARENTHESES_ID = 1;
+		/** The token identifier for the ")" keyword. */
 		static constexpr int RIGHT_PARENTHESES_ID = 2;
+		/** The token identifier for the "," keyword. */
 		static constexpr int COMMA_ID = 3;
+		/** The token identifier for the blank keyword. */
 		static constexpr int BLANK_ID = 4;
+		/** The token identifier for the "_num_" keyword. */
 		static constexpr int NUMBER_ID = 1;
+		/** The token identifier for the number type keyword. */
 		static constexpr int NUMBER_TYPE_ID = 0;
 
 		/*
 		 * ParserSymbol - tokens key words.
 		 */
+		/** The parser spelling for the "(" keyword. */
 		static StringPtr LEFT_PARENTHESES_STR;
+		/** The parser spelling for the ")" keyword. */
 		static StringPtr RIGHT_PARENTHESES_STR;
+		/** The parser spelling for the "," keyword. */
 		static StringPtr COMMA_STR;
+		/** The parser spelling for the ";" keyword. */
 		static StringPtr SEMI_STR;
+		/** The parser spelling for the blank keyword. */
 		static StringPtr BLANK_STR;
+		/** The parser spelling for the "_num_" keyword. */
 		static StringPtr NUMBER_STR;
 		/*
 		 * ParserSymbol - syntax.
 		 */
+		/** The usage syntax displayed in help for the "(" keyword. */
 		static StringPtr LEFT_PARENTHESES_SYN;
+		/** The usage syntax displayed in help for the ")" keyword. */
 		static StringPtr RIGHT_PARENTHESES_SYN;
+		/** The usage syntax displayed in help for the "," keyword. */
 		static StringPtr COMMA_SYN;
+		/** The usage syntax displayed in help for the ";" keyword. */
 		static StringPtr SEMI_SYN;
+		/** The usage syntax displayed in help for the blank keyword. */
 		static StringPtr BLANK_SYN;
+		/** The usage syntax displayed in help for the "_num_" keyword. */
 		static StringPtr NUMBER_SYN;
 
 		/*
 		 * ParserSymbol - tokens description.
 		 */
+		/** The localized description displayed in help for the "(" keyword. */
 		static StringPtr LEFT_PARENTHESES_DESC;
+		/** The localized description displayed in help for the ")" keyword. */
 		static StringPtr RIGHT_PARENTHESES_DESC;
+		/** The localized description displayed in help for the "," keyword. */
 		static StringPtr COMMA_DESC;
+		/** The localized description displayed in help for the ";" keyword. */
 		static StringPtr SEMI_DESC;
+		/** The localized description displayed in help for the blank keyword. */
 		static StringPtr BLANK_DESC;
+		/** The localized description displayed in help for the unicode math keyword. */
 		static StringPtr UNICODE_MATH_DESC;
+		/** The parser spelling for the number literal keyword. */
 		static StringPtr NUMBER_LITERAL_STR;
+		/** The localized description displayed in help for the number literal keyword. */
 		static StringPtr NUMBER_LITERAL_DESC;
 
 		/*
 		 * ParserSymbol - since.
 		 */
+		/** The version in which the "(" keyword was introduced. */
 		static StringPtr LEFT_PARENTHESES_SINCE;
+		/** The version in which the ")" keyword was introduced. */
 		static StringPtr RIGHT_PARENTHESES_SINCE;
+		/** The version in which the "," keyword was introduced. */
 		static StringPtr COMMA_SINCE;
+		/** The version in which the blank keyword was introduced. */
 		static StringPtr BLANK_SINCE;
+		/** The version in which the "_num_" keyword was introduced. */
 		static StringPtr NUMBER_SINCE;
 
 		STATIC_VARS_INITI_H;

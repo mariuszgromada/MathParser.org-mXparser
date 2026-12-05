@@ -227,63 +227,110 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		BitwiseOperator() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 11;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "@~" keyword. */
 		static constexpr int COMPL_ID = 1;
+		/** The token identifier for the "@&amp;" keyword. */
 		static constexpr int AND_ID = 2;
+		/** The token identifier for the "@^" keyword. */
 		static constexpr int XOR_ID = 3;
+		/** The token identifier for the "@|" keyword. */
 		static constexpr int OR_ID = 4;
+		/** The token identifier for the "@&lt;&lt;" keyword. */
 		static constexpr int LEFT_SHIFT_ID = 5;
+		/** The token identifier for the "@&gt;&gt;" keyword. */
 		static constexpr int RIGHT_SHIFT_ID = 6;
+		/** The token identifier for the "@~&amp;" keyword. */
 		static constexpr int NAND_ID = 7;
+		/** The token identifier for the "@~|" keyword. */
 		static constexpr int NOR_ID = 8;
+		/** The token identifier for the "@~^" keyword. */
 		static constexpr int XNOR_ID = 9;
 
+		/** The parser spelling for the "@~" keyword. */
 		static StringPtr COMPL_STR;
+		/** The parser spelling for the "@&amp;" keyword. */
 		static StringPtr AND_STR;
+		/** The parser spelling for the "@^" keyword. */
 		static StringPtr XOR_STR;
+		/** The parser spelling for the "@|" keyword. */
 		static StringPtr OR_STR;
+		/** The parser spelling for the "@&lt;&lt;" keyword. */
 		static StringPtr LEFT_SHIFT_STR;
+		/** The parser spelling for the "@&gt;&gt;" keyword. */
 		static StringPtr RIGHT_SHIFT_STR;
+		/** The parser spelling for the "@~&amp;" keyword. */
 		static StringPtr NAND_STR;
+		/** The parser spelling for the "@~|" keyword. */
 		static StringPtr NOR_STR;
+		/** The parser spelling for the "@~^" keyword. */
 		static StringPtr XNOR_STR;
 		/*
 		 * BitwiseOperator - syntax.
 		 */
+		/** The usage syntax displayed in help for the "@~" keyword. */
 		static StringPtr COMPL_SYN;
+		/** The usage syntax displayed in help for the "@&amp;" keyword. */
 		static StringPtr AND_SYN;
+		/** The usage syntax displayed in help for the "@^" keyword. */
 		static StringPtr XOR_SYN;
+		/** The usage syntax displayed in help for the "@|" keyword. */
 		static StringPtr OR_SYN;
+		/** The usage syntax displayed in help for the "@&lt;&lt;" keyword. */
 		static StringPtr LEFT_SHIFT_SYN;
+		/** The usage syntax displayed in help for the "@&gt;&gt;" keyword. */
 		static StringPtr RIGHT_SHIFT_SYN;
+		/** The usage syntax displayed in help for the "@~&amp;" keyword. */
 		static StringPtr NAND_SYN;
+		/** The usage syntax displayed in help for the "@~|" keyword. */
 		static StringPtr NOR_SYN;
+		/** The usage syntax displayed in help for the "@~^" keyword. */
 		static StringPtr XNOR_SYN;
 		/*
 		 * BitwiseOperator - tokens description.
 		 */
+		/** The localized description displayed in help for the "@~" keyword. */
 		static StringPtr COMPL_DESC;
+		/** The localized description displayed in help for the "@&amp;" keyword. */
 		static StringPtr AND_DESC;
+		/** The localized description displayed in help for the "@^" keyword. */
 		static StringPtr XOR_DESC;
+		/** The localized description displayed in help for the "@|" keyword. */
 		static StringPtr OR_DESC;
+		/** The localized description displayed in help for the "@&lt;&lt;" keyword. */
 		static StringPtr LEFT_SHIFT_DESC;
+		/** The localized description displayed in help for the "@&gt;&gt;" keyword. */
 		static StringPtr RIGHT_SHIFT_DESC;
+		/** The localized description displayed in help for the "@~&amp;" keyword. */
 		static StringPtr NAND_DESC;
+		/** The localized description displayed in help for the "@~|" keyword. */
 		static StringPtr NOR_DESC;
+		/** The localized description displayed in help for the "@~^" keyword. */
 		static StringPtr XNOR_DESC;
 		/*
 		 * BitwiseOperator - tokens since.
 		 */
+		/** The version in which the "@~" keyword was introduced. */
 		static StringPtr COMPL_SINCE;
+		/** The version in which the "@&amp;" keyword was introduced. */
 		static StringPtr AND_SINCE;
+		/** The version in which the "@^" keyword was introduced. */
 		static StringPtr XOR_SINCE;
+		/** The version in which the "@|" keyword was introduced. */
 		static StringPtr OR_SINCE;
+		/** The version in which the "@&lt;&lt;" keyword was introduced. */
 		static StringPtr LEFT_SHIFT_SINCE;
+		/** The version in which the "@&gt;&gt;" keyword was introduced. */
 		static StringPtr RIGHT_SHIFT_SINCE;
+		/** The version in which the "@~&amp;" keyword was introduced. */
 		static StringPtr NAND_SINCE;
+		/** The version in which the "@~|" keyword was introduced. */
 		static StringPtr NOR_SINCE;
+		/** The version in which the "@~^" keyword was introduced. */
 		static StringPtr XNOR_SINCE;
 
 		STATIC_VARS_INITI_H;

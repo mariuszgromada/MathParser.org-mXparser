@@ -232,7 +232,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 	public sealed class Calculus {
 		/// <summary>Derivative type specification</summary>
 		public const int LEFT_DERIVATIVE = 1;
+		/// <summary>Selects a right-hand numerical derivative.</summary>
 		public const int RIGHT_DERIVATIVE = 2;
+		/// <summary>Selects the general numerical derivative.</summary>
 		public const int GENERAL_DERIVATIVE = 3;
 		/// <summary>Trapezoid numerical integration</summary>
 		/// <param name="f">the expression</param>

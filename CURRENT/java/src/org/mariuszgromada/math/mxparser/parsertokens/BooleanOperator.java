@@ -237,156 +237,292 @@ public final class BooleanOperator {
 	/*
 	 * BooleanOperator - token type id.
 	 */
+	/** The identifier of this token family. */
 	public static final int TYPE_ID 				= 2;
+	/** The localized name of this token family. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/*
 	 * BooleanOperator - tokens id.
 	 */
+	/** The token identifier for the "&amp;" keyword. */
 	public static final int AND_ID					= 1;
+	/** The token identifier for the nand keyword. */
 	public static final int NAND_ID					= 2;
+	/** The token identifier for the "|" keyword. */
 	public static final int OR_ID					= 3;
+	/** The token identifier for the nor keyword. */
 	public static final int NOR_ID					= 4;
+	/** The token identifier for the "(+)" keyword. */
 	public static final int XOR_ID					= 5;
+	/** The token identifier for the "--&gt;" keyword. */
 	public static final int IMP_ID					= 6;
+	/** The token identifier for the "&lt;--" keyword. */
 	public static final int CIMP_ID					= 7;
+	/** The token identifier for the "-/&gt;" keyword. */
 	public static final int NIMP_ID					= 8;
+	/** The token identifier for the "&lt;/-" keyword. */
 	public static final int CNIMP_ID				= 9;
+	/** The token identifier for the "&lt;-&gt;" keyword. */
 	public static final int EQV_ID					= 10;
+	/** The token identifier for the "~" keyword. */
 	public static final int NEG_ID					= 11;
 	/*
 	 * BooleanOperator - tokens key words.
 	 */
+	/** The parser spelling for the "~" keyword. */
 	public static final String NEG_STR				= "~";
+	/** The parser spelling for the "¬" keyword. */
 	public static final String NEG_STR_UNI_1		= "¬";
+	/** The parser spelling for the "&amp;" keyword. */
 	public static final String AND_STR				= "&";
+	/** The parser spelling for the "∧" keyword. */
 	public static final String AND_STR_UNI_1		= "∧";
+	/** The parser spelling for the "&amp;&amp;" keyword. */
 	public static final String AND1_STR				= "&&";
+	/** The parser spelling for the "/\" keyword. */
 	public static final String AND2_STR				= "/\\";
+	/** The parser spelling for the nand keyword. */
 	public static final String NAND_STR				= NEG_STR + AND_STR;
+	/** The parser spelling for the nand1 keyword. */
 	public static final String NAND1_STR			= NEG_STR + AND1_STR;
+	/** The parser spelling for the nand2 keyword. */
 	public static final String NAND2_STR			= NEG_STR + AND2_STR;
+	/** The parser spelling for the nand keyword alias uni 1. */
 	public static final String NAND_STR_UNI_1		= NEG_STR + AND_STR_UNI_1;
+	/** The parser spelling for the nand keyword alias uni 2. */
 	public static final String NAND_STR_UNI_2		= NEG_STR_UNI_1 + AND_STR;
+	/** The parser spelling for the nand keyword alias uni 3. */
 	public static final String NAND_STR_UNI_3		= NEG_STR_UNI_1 + AND1_STR;
+	/** The parser spelling for the nand keyword alias uni 4. */
 	public static final String NAND_STR_UNI_4		= NEG_STR_UNI_1 + AND2_STR;
+	/** The parser spelling for the nand keyword alias uni 5. */
 	public static final String NAND_STR_UNI_5		= NEG_STR_UNI_1 + AND_STR_UNI_1;
+	/** The parser spelling for the "⊼" keyword. */
 	public static final String NAND_STR_UNI_6		= "⊼";
+	/** The parser spelling for the "|" keyword. */
 	public static final String OR_STR				= "|";
+	/** The parser spelling for the "∨" keyword. */
 	public static final String OR_STR_UNI_1			= "∨";
+	/** The parser spelling for the "||" keyword. */
 	public static final String OR1_STR				= "||";
+	/** The parser spelling for the "\/" keyword. */
 	public static final String OR2_STR				= "\\/";
+	/** The parser spelling for the nor keyword. */
 	public static final String NOR_STR				= NEG_STR + OR_STR;
+	/** The parser spelling for the nor1 keyword. */
 	public static final String NOR1_STR				= NEG_STR + OR1_STR;
+	/** The parser spelling for the nor2 keyword. */
 	public static final String NOR2_STR				= NEG_STR + OR2_STR;
+	/** The parser spelling for the nor keyword alias uni 1. */
 	public static final String NOR_STR_UNI_1		= NEG_STR + OR_STR_UNI_1;
+	/** The parser spelling for the nor keyword alias uni 2. */
 	public static final String NOR_STR_UNI_2		= NEG_STR_UNI_1 + OR_STR;
+	/** The parser spelling for the nor keyword alias uni 3. */
 	public static final String NOR_STR_UNI_3		= NEG_STR_UNI_1 + OR1_STR;
+	/** The parser spelling for the nor keyword alias uni 4. */
 	public static final String NOR_STR_UNI_4		= NEG_STR_UNI_1 + OR2_STR;
+	/** The parser spelling for the nor keyword alias uni 5. */
 	public static final String NOR_STR_UNI_5		= NEG_STR_UNI_1 + OR_STR_UNI_1;
+	/** The parser spelling for the "⊽" keyword. */
 	public static final String NOR_STR_UNI_6		= "⊽";
+	/** The parser spelling for the "(+)" keyword. */
 	public static final String XOR_STR				= "(+)";
+	/** The parser spelling for the "⊻" keyword. */
 	public static final String XOR_STR_UNI_1		= "⊻";
+	/** The parser spelling for the "--&gt;" keyword. */
 	public static final String IMP_STR				= "-->";
+	/** The parser spelling for the "⇒" keyword. */
 	public static final String IMP_STR_UNI_1		= "⇒";
+	/** The parser spelling for the "&lt;--" keyword. */
 	public static final String CIMP_STR				= "<--";
+	/** The parser spelling for the "⇐" keyword. */
 	public static final String CIMP_STR_UNI_1		= "⇐";
+	/** The parser spelling for the "-/&gt;" keyword. */
 	public static final String NIMP_STR				= "-/>";
+	/** The parser spelling for the "⇏" keyword. */
 	public static final String NIMP_STR_UNI_1		= "⇏";
+	/** The parser spelling for the "&lt;/-" keyword. */
 	public static final String CNIMP_STR			= "</-";
+	/** The parser spelling for the "⇍" keyword. */
 	public static final String CNIMP_STR_UNI_1		= "⇍";
+	/** The parser spelling for the "&lt;-&gt;" keyword. */
 	public static final String EQV_STR				= "<->";
+	/** The parser spelling for the "⇔" keyword. */
 	public static final String EQV_STR_UNI_1		= "⇔";
 	/*
 	 * BooleanOperator - syntax.
 	 */
+	/** The usage syntax displayed in help for the "~" keyword. */
 	public static final String NEG_SYN				= SyntaxStringBuilder.unaryLeftBooleanOperator(NEG_STR);
+	/** The usage syntax displayed in help for the "¬" keyword. */
 	public static final String NEG_SYN_UNI_1		= SyntaxStringBuilder.unaryLeftBooleanOperator(NEG_STR_UNI_1);
+	/** The usage syntax displayed in help for the "&amp;" keyword. */
 	public static final String AND_SYN				= SyntaxStringBuilder.binaryBooleanOperator(AND_STR);
+	/** The usage syntax displayed in help for the "&amp;&amp;" keyword. */
 	public static final String AND1_SYN				= SyntaxStringBuilder.binaryBooleanOperator(AND1_STR);
+	/** The usage syntax displayed in help for the "/\" keyword. */
 	public static final String AND2_SYN				= SyntaxStringBuilder.binaryBooleanOperator(AND2_STR);
+	/** The usage syntax displayed in help for the "∧" keyword. */
 	public static final String AND_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(AND_STR_UNI_1);
+	/** The usage syntax displayed in help for the nand keyword. */
 	public static final String NAND_SYN				= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR);
+	/** The usage syntax displayed in help for the nand1 keyword. */
 	public static final String NAND1_SYN			= SyntaxStringBuilder.binaryBooleanOperator(NAND1_STR);
+	/** The usage syntax displayed in help for the nand2 keyword. */
 	public static final String NAND2_SYN			= SyntaxStringBuilder.binaryBooleanOperator(NAND2_STR);
+	/** The usage syntax displayed in help for the nand keyword alias uni 1. */
 	public static final String NAND_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR_UNI_1);
+	/** The usage syntax displayed in help for the nand keyword alias uni 2. */
 	public static final String NAND_SYN_UNI_2		= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR_UNI_2);
+	/** The usage syntax displayed in help for the nand keyword alias uni 3. */
 	public static final String NAND_SYN_UNI_3		= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR_UNI_3);
+	/** The usage syntax displayed in help for the nand keyword alias uni 4. */
 	public static final String NAND_SYN_UNI_4		= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR_UNI_4);
+	/** The usage syntax displayed in help for the nand keyword alias uni 5. */
 	public static final String NAND_SYN_UNI_5		= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR_UNI_5);
+	/** The usage syntax displayed in help for the "⊼" keyword. */
 	public static final String NAND_SYN_UNI_6		= SyntaxStringBuilder.binaryBooleanOperator(NAND_STR_UNI_6);
+	/** The usage syntax displayed in help for the "|" keyword. */
 	public static final String OR_SYN				= SyntaxStringBuilder.binaryBooleanOperator(OR_STR);
+	/** The usage syntax displayed in help for the "||" keyword. */
 	public static final String OR1_SYN				= SyntaxStringBuilder.binaryBooleanOperator(OR1_STR);
+	/** The usage syntax displayed in help for the "\/" keyword. */
 	public static final String OR2_SYN				= SyntaxStringBuilder.binaryBooleanOperator(OR2_STR);
+	/** The usage syntax displayed in help for the "∨" keyword. */
 	public static final String OR_SYN_UNI_1			= SyntaxStringBuilder.binaryBooleanOperator(OR_STR_UNI_1);
+	/** The usage syntax displayed in help for the nor keyword. */
 	public static final String NOR_SYN				= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR);
+	/** The usage syntax displayed in help for the nor1 keyword. */
 	public static final String NOR1_SYN				= SyntaxStringBuilder.binaryBooleanOperator(NOR1_STR);
+	/** The usage syntax displayed in help for the nor2 keyword. */
 	public static final String NOR2_SYN				= SyntaxStringBuilder.binaryBooleanOperator(NOR2_STR);
+	/** The usage syntax displayed in help for the nor keyword alias uni 1. */
 	public static final String NOR_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR_UNI_1);
+	/** The usage syntax displayed in help for the nor keyword alias uni 2. */
 	public static final String NOR_SYN_UNI_2		= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR_UNI_2);
+	/** The usage syntax displayed in help for the nor keyword alias uni 3. */
 	public static final String NOR_SYN_UNI_3		= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR_UNI_3);
+	/** The usage syntax displayed in help for the nor keyword alias uni 4. */
 	public static final String NOR_SYN_UNI_4		= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR_UNI_4);
+	/** The usage syntax displayed in help for the nor keyword alias uni 5. */
 	public static final String NOR_SYN_UNI_5		= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR_UNI_5);
+	/** The usage syntax displayed in help for the "⊽" keyword. */
 	public static final String NOR_SYN_UNI_6		= SyntaxStringBuilder.binaryBooleanOperator(NOR_STR_UNI_6);
+	/** The usage syntax displayed in help for the "(+)" keyword. */
 	public static final String XOR_SYN				= SyntaxStringBuilder.binaryBooleanOperator(XOR_STR);
+	/** The usage syntax displayed in help for the "⊻" keyword. */
 	public static final String XOR_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(XOR_STR_UNI_1);
+	/** The usage syntax displayed in help for the "--&gt;" keyword. */
 	public static final String IMP_SYN				= SyntaxStringBuilder.binaryBooleanOperator(IMP_STR);
+	/** The usage syntax displayed in help for the "⇒" keyword. */
 	public static final String IMP_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(IMP_STR_UNI_1);
+	/** The usage syntax displayed in help for the "&lt;--" keyword. */
 	public static final String CIMP_SYN				= SyntaxStringBuilder.binaryBooleanOperator(CIMP_STR);
+	/** The usage syntax displayed in help for the "⇐" keyword. */
 	public static final String CIMP_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(CIMP_STR_UNI_1);
+	/** The usage syntax displayed in help for the "-/&gt;" keyword. */
 	public static final String NIMP_SYN				= SyntaxStringBuilder.binaryBooleanOperator(NIMP_STR);
+	/** The usage syntax displayed in help for the "⇏" keyword. */
 	public static final String NIMP_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(NIMP_STR_UNI_1);
+	/** The usage syntax displayed in help for the "&lt;/-" keyword. */
 	public static final String CNIMP_SYN			= SyntaxStringBuilder.binaryBooleanOperator(CNIMP_STR);
+	/** The usage syntax displayed in help for the "⇍" keyword. */
 	public static final String CNIMP_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(CNIMP_STR_UNI_1);
+	/** The usage syntax displayed in help for the "&lt;-&gt;" keyword. */
 	public static final String EQV_SYN				= SyntaxStringBuilder.binaryBooleanOperator(EQV_STR);
+	/** The usage syntax displayed in help for the "⇔" keyword. */
 	public static final String EQV_SYN_UNI_1		= SyntaxStringBuilder.binaryBooleanOperator(EQV_STR_UNI_1);
 	/*
 	 * BooleanOperator - tokens description.
 	 */
+	/** The localized description displayed in help for the "&amp;" keyword. */
 	public static String AND_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "|" keyword. */
 	public static String OR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "~" keyword. */
 	public static String NEG_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the nand keyword. */
 	public static String NAND_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the nor keyword. */
 	public static String NOR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "(+)" keyword. */
 	public static String XOR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "--&gt;" keyword. */
 	public static String IMP_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&lt;--" keyword. */
 	public static String CIMP_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "-/&gt;" keyword. */
 	public static String NIMP_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&lt;/-" keyword. */
 	public static String CNIMP_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&lt;-&gt;" keyword. */
 	public static String EQV_DESC = ParserSymbol.NA;
 
 	/*
 	 * BooleanOperator - since.
 	 */
+	/** The version in which the "&amp;" keyword was introduced. */
 	public static final String AND_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "∧" keyword was introduced. */
 	public static final String AND_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "|" keyword was introduced. */
 	public static final String OR_SINCE				= mXparser.NAMEv10;
+	/** The version in which the "∨" keyword was introduced. */
 	public static final String OR_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "~" keyword was introduced. */
 	public static final String NEG_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "¬" keyword was introduced. */
 	public static final String NEG_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the nand keyword was introduced. */
 	public static final String NAND_SINCE			= mXparser.NAMEv10;
+	/** The version in which the nand keyword alias uni 1 was introduced. */
 	public static final String NAND_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the nand keyword alias uni 2 was introduced. */
 	public static final String NAND_SINCE_UNI_2		= mXparser.NAMEv50;
+	/** The version in which the nand keyword alias uni 3 was introduced. */
 	public static final String NAND_SINCE_UNI_3		= mXparser.NAMEv50;
+	/** The version in which the nand keyword alias uni 4 was introduced. */
 	public static final String NAND_SINCE_UNI_4		= mXparser.NAMEv50;
+	/** The version in which the nand keyword alias uni 5 was introduced. */
 	public static final String NAND_SINCE_UNI_5		= mXparser.NAMEv50;
+	/** The version in which the "⊼" keyword was introduced. */
 	public static final String NAND_SINCE_UNI_6		= mXparser.NAMEv50;
+	/** The version in which the nor keyword was introduced. */
 	public static final String NOR_SINCE			= mXparser.NAMEv10;
+	/** The version in which the nor keyword alias uni 1 was introduced. */
 	public static final String NOR_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the nor keyword alias uni 2 was introduced. */
 	public static final String NOR_SINCE_UNI_2		= mXparser.NAMEv50;
+	/** The version in which the nor keyword alias uni 3 was introduced. */
 	public static final String NOR_SINCE_UNI_3		= mXparser.NAMEv50;
+	/** The version in which the nor keyword alias uni 4 was introduced. */
 	public static final String NOR_SINCE_UNI_4		= mXparser.NAMEv50;
+	/** The version in which the nor keyword alias uni 5 was introduced. */
 	public static final String NOR_SINCE_UNI_5		= mXparser.NAMEv50;
+	/** The version in which the "⊽" keyword was introduced. */
 	public static final String NOR_SINCE_UNI_6		= mXparser.NAMEv50;
+	/** The version in which the "(+)" keyword was introduced. */
 	public static final String XOR_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "⊻" keyword was introduced. */
 	public static final String XOR_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "--&gt;" keyword was introduced. */
 	public static final String IMP_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "⇒" keyword was introduced. */
 	public static final String IMP_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "&lt;--" keyword was introduced. */
 	public static final String CIMP_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "⇐" keyword was introduced. */
 	public static final String CIMP_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "-/&gt;" keyword was introduced. */
 	public static final String NIMP_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "⇏" keyword was introduced. */
 	public static final String NIMP_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "&lt;/-" keyword was introduced. */
 	public static final String CNIMP_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "⇍" keyword was introduced. */
 	public static final String CNIMP_SINCE_UNI_1	= mXparser.NAMEv50;
+	/** The version in which the "&lt;-&gt;" keyword was introduced. */
 	public static final String EQV_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "⇔" keyword was introduced. */
 	public static final String EQV_SINCE_UNI_1		= mXparser.NAMEv50;
 }

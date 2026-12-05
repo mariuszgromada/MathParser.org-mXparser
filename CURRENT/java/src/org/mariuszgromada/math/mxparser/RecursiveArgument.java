@@ -276,6 +276,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 	 * Type identifier for recursive arguments.
 	 */
 	public static final int TYPE_ID_RECURSIVE = 102;
+	/** The localized description of a recursive argument. */
 	public static String TYPE_DESC_RECURSIVE = ParserSymbol.NA;
 	/**
 	 * Base values

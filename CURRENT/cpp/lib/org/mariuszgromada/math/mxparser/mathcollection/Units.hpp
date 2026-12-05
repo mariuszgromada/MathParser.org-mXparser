@@ -504,6 +504,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 * Units of Amount
 		 * ===========================================
 		 */
+		/** The base unit for amount of substance. */
 		static constexpr double MOLE = 1.0;
 
 		/* ===========================================

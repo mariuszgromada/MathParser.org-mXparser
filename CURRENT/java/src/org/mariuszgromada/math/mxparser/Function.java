@@ -290,6 +290,7 @@ public class Function extends PrimitiveElement implements Serializable {
 	 * Function type id identifier
 	 */
 	public static final int TYPE_ID = 103;
+	/** The localized description of a function. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/**
 	 * Function with body based on the expression string.

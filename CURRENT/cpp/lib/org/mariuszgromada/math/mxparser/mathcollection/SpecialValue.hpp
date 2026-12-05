@@ -250,10 +250,15 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 */
 		static constexpr double EPSILON = 10 * BinaryRelations::DEFAULT_COMPARISON_EPSILON;
 
+		/** The x value from f(x). */
 		double x;
+		/** The start of the interval where the function value is considered to be by fv and fvdeg. */
 		double xFrom;
+		/** The end of the interval where the function value is considered to be by fv and fvdeg. */
 		double xTo;
+		/** The function value in main unit. */
 		double fv;
+		/** The function value in degrees for inverse trigonometric functions. */
 		double fvdeg;
 	};
 

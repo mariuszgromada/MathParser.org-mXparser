@@ -434,6 +434,11 @@ namespace org::mariuszgromada::math::mxparser {
 			iAmFullyConstructed = true;
 		}
 
+		/**
+		 * \brief Creates an expression from a mutable UTF-8 string and optional definitions.
+		 * \param expressionString The expression text.
+		 * \param elements Optional arguments, constants and functions used by the expression.
+		 */
 		template<typename... PrimitiveElements>
 		explicit Expression(char *expressionString, PrimitiveElements &&... elements)
 			: Expression(static_cast<const char *>(expressionString), FORWARD_PRIMITIVE(elements)...) { }
@@ -1250,7 +1255,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** Expression type id. */
 		static constexpr int TYPE_ID = 100;
+		/** The localized description of an expression. */
 		static StringPtr TYPE_DESC;
 
 		// ***********************************************************
@@ -1269,6 +1276,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \deprecated Planned to be removed, use {SYNTAX_ERROR} instead
 		 */
 		// @Deprecated
+		/** Status of the syntax - syntax error or syntax status unknown. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 
 		// ***********************************************************

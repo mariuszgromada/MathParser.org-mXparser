@@ -254,10 +254,15 @@ public final class mXparser {
 	 * mXparser version
 	 */
 	public static final int VERSION_MAJOR = 6;
+	/** The minor version number of this build. */
 	public static final int VERSION_MINOR = 2;
+	/** The patch version number of this build. */
 	public static final int VERSION_PATCH = 0;
+	/** The version of this build, in major.minor.patch form. */
 	public static final String VERSION = VERSION_MAJOR + "." + VERSION_MINOR + "." + VERSION_PATCH;
+	/** The code name of this release. */
 	public static final String VERSION_CODE_NAME = "Sagitara";
+	/** The version of this build followed by its release code name. */
 	public static final String VERSION_NAME = VERSION + " " + VERSION_CODE_NAME;
 	/**
 	 * Framework used to compile mXparser
@@ -298,6 +303,7 @@ public final class mXparser {
 	 * Prime numbers cache
 	 */
 	public volatile static PrimesCache primesCache;
+	/** Status value for a prime cache that has not been initialized. */
 	public static final int PRIMES_CACHE_NOT_INITIALIZED = -1;
 	/**
 	 * Threads number settings
@@ -1012,7 +1018,7 @@ public final class mXparser {
 		MAX_EVALUATION_DEPTH = maxAllowedEvaluationDepth;
 	}
 	/**
-	 * Restores the default maximum evaluation depth.
+	 * Restores the default maximum evaluation depth (256).
 	 *
 	 * @since 6.2.0
 	 */
@@ -1042,7 +1048,7 @@ public final class mXparser {
 		MAX_EVALUATION_WORK = maxAllowedEvaluationWork;
 	}
 	/**
-	 * Restores the default maximum amount of evaluation work.
+	 * Restores the default evaluation allowance (600,000,000 work units).
 	 *
 	 * @since 6.2.0
 	 */
@@ -2624,20 +2630,35 @@ public final class mXparser {
 	/*
 	 * mXparser version names
 	 */
+	/** The version string used for keywords introduced in 1.0. */
 	public static final String NAMEv10 = "1.0";
+	/** The version string used for keywords introduced in 2.0. */
 	public static final String NAMEv20 = "2.0";
+	/** The version string used for keywords introduced in 2.3. */
 	public static final String NAMEv23 = "2.3";
+	/** The version string used for keywords introduced in 2.4. */
 	public static final String NAMEv24 = "2.4";
+	/** The version string used for keywords introduced in 3.0. */
 	public static final String NAMEv30 = "3.0";
+	/** The version string used for keywords introduced in 4.0. */
 	public static final String NAMEv40 = "4.0";
+	/** The version string used for keywords introduced in 4.1. */
 	public static final String NAMEv41 = "4.1";
+	/** The version string used for keywords introduced in 4.2. */
 	public static final String NAMEv42 = "4.2";
+	/** The version string used for keywords introduced in 4.3. */
 	public static final String NAMEv43 = "4.3";
+	/** The version string used for keywords introduced in 4.4. */
 	public static final String NAMEv44 = "4.4";
+	/** The version string used for keywords introduced in 5.0. */
 	public static final String NAMEv50 = "5.0";
+	/** The version string used for keywords introduced in 5.1. */
 	public static final String NAMEv51 = "5.1";
+	/** The version string used for keywords introduced in 5.2. */
 	public static final String NAMEv52 = "5.2";
+	/** The version string used for keywords introduced in 6.0. */
 	public static final String NAMEv60 = "6.0";
+	/** The version string used for keywords introduced in 6.1. */
 	public static final String NAMEv61 = "6.1";
 	/** @since 6.2.0 */
 	public static final String NAMEv62 = "6.2";

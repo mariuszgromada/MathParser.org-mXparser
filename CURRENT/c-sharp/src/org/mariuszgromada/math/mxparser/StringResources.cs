@@ -1298,8 +1298,11 @@ namespace org.mariuszgromada.math.mxparser {
         public String ERROR_WHILE_EXECUTING_THE_CALCULATE = DEFAULT_ERROR_WHILE_EXECUTING_THE_CALCULATE;
         /// <summary>Default String = "Recursion calls counter exceeded maximum calls allowed."</summary>
         public String RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
+        /// <summary>Diagnostic text for exceeding the evaluation depth limit.</summary>
         public String EVALUATION_DEPTH_LIMIT_EXCEEDED = DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED;
+        /// <summary>Diagnostic text for exhausting the evaluation stack.</summary>
         public String EVALUATION_STACK_OVERFLOW = DEFAULT_EVALUATION_STACK_OVERFLOW;
+        /// <summary>Diagnostic text for exceeding the evaluation work limit.</summary>
         public String EVALUATION_WORK_LIMIT_EXCEEDED = DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED;
         internal String DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
         /// <summary>Default String = "Recursion calls counter"</summary>

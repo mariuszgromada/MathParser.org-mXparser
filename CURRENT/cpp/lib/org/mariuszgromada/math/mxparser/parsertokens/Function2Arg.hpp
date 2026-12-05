@@ -227,42 +227,78 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		Function2Arg() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 5;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "log" keyword. */
 		static constexpr int LOG_ID = 1;
+		/** The token identifier for the "mod" keyword. */
 		static constexpr int MOD_ID = 2;
+		/** The token identifier for the "C" keyword. */
 		static constexpr int BINOM_COEFF_ID = 3;
+		/** The token identifier for the "Bern" keyword. */
 		static constexpr int BERNOULLI_NUMBER_ID = 4;
+		/** The token identifier for the "Stirl1" keyword. */
 		static constexpr int STIRLING1_NUMBER_ID = 5;
+		/** The token identifier for the "Stirl2" keyword. */
 		static constexpr int STIRLING2_NUMBER_ID = 6;
+		/** The token identifier for the "Worp" keyword. */
 		static constexpr int WORPITZKY_NUMBER_ID = 7;
+		/** The token identifier for the "Euler" keyword. */
 		static constexpr int EULER_NUMBER_ID = 8;
+		/** The token identifier for the "KDelta" keyword. */
 		static constexpr int KRONECKER_DELTA_ID = 9;
+		/** The token identifier for the "EulerPol" keyword. */
 		static constexpr int EULER_POLYNOMIAL_ID = 10;
+		/** The token identifier for the "Harm" keyword. */
 		static constexpr int HARMONIC_NUMBER_ID = 11;
+		/** The token identifier for the "rUni" keyword. */
 		static constexpr int RND_UNIFORM_CONT_ID = 12;
+		/** The token identifier for the "rUnid" keyword. */
 		static constexpr int RND_UNIFORM_DISCR_ID = 13;
+		/** The token identifier for the "round" keyword. */
 		static constexpr int ROUND_ID = 14;
+		/** The token identifier for the "rNor" keyword. */
 		static constexpr int RND_NORMAL_ID = 15;
+		/** The token identifier for the "ndig" keyword. */
 		static constexpr int NDIG_ID = 16;
+		/** The token identifier for the "dig10" keyword. */
 		static constexpr int DIGIT10_ID = 17;
+		/** The token identifier for the "factval" keyword. */
 		static constexpr int FACTVAL_ID = 18;
+		/** The token identifier for the "factexp" keyword. */
 		static constexpr int FACTEXP_ID = 19;
+		/** The token identifier for the "root" keyword. */
 		static constexpr int ROOT_ID = 20;
+		/** The token identifier for the "GammaL" keyword. */
 		static constexpr int INC_GAMMA_LOWER_ID = 21;
+		/** The token identifier for the "GammaU" keyword. */
 		static constexpr int INC_GAMMA_UPPER_ID = 22;
+		/** The token identifier for the "GammaRegL" keyword. */
 		static constexpr int REG_GAMMA_LOWER_ID = 23;
+		/** The token identifier for the "GammaRegU" keyword. */
 		static constexpr int REG_GAMMA_UPPER_ID = 24;
+		/** The token identifier for the "nPk" keyword. */
 		static constexpr int PERMUTATIONS_ID = 25;
+		/** The token identifier for the "Beta" keyword. */
 		static constexpr int BETA_ID = 26;
+		/** The token identifier for the "logBeta" keyword. */
 		static constexpr int LOG_BETA_ID = 27;
+		/** The token identifier for the "pStud" keyword. */
 		static constexpr int PDF_STUDENT_T_ID = 28;
+		/** The token identifier for the "cStud" keyword. */
 		static constexpr int CDF_STUDENT_T_ID = 29;
+		/** The token identifier for the "qStud" keyword. */
 		static constexpr int QNT_STUDENT_T_ID = 30;
+		/** The token identifier for the "pChi2" keyword. */
 		static constexpr int PDF_CHI2_ID = 31;
+		/** The token identifier for the "cChi2" keyword. */
 		static constexpr int CDF_CHI2_ID = 32;
+		/** The token identifier for the "qChi2" keyword. */
 		static constexpr int QNT_CHI2_ID = 33;
+		/** The token identifier for the "rFSned" keyword. */
 		static constexpr int RND_F_SNEDECOR_ID = 34;
 		/** \since 6.2.0 */
 		static constexpr int ATAN2_ID = 35;
@@ -270,163 +306,306 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		/*
 		 * BinaryFunction - tokens key words.
 		 */
+		/** The parser spelling for the "log" keyword. */
 		static StringPtr LOG_STR;
+		/** The parser spelling for the "mod" keyword. */
 		static StringPtr MOD_STR;
+		/** The parser spelling for the "C" keyword. */
 		static StringPtr BINOM_COEFF_STR;
+		/** The parser spelling for the "nCk" keyword. */
 		static StringPtr BINOM_COEFF_NCK_STR;
+		/** The parser spelling for the "Bern" keyword. */
 		static StringPtr BERNOULLI_NUMBER_STR;
+		/** The parser spelling for the "Stirl1" keyword. */
 		static StringPtr STIRLING1_NUMBER_STR;
+		/** The parser spelling for the "Stirl2" keyword. */
 		static StringPtr STIRLING2_NUMBER_STR;
+		/** The parser spelling for the "Worp" keyword. */
 		static StringPtr WORPITZKY_NUMBER_STR;
+		/** The parser spelling for the "Euler" keyword. */
 		static StringPtr EULER_NUMBER_STR;
+		/** The parser spelling for the "KDelta" keyword. */
 		static StringPtr KRONECKER_DELTA_STR;
+		/** The parser spelling for the "EulerPol" keyword. */
 		static StringPtr EULER_POLYNOMIAL_STR;
+		/** The parser spelling for the "Harm" keyword. */
 		static StringPtr HARMONIC_NUMBER_STR;
+		/** The parser spelling for the "rUni" keyword. */
 		static StringPtr RND_UNIFORM_CONT_STR;
+		/** The parser spelling for the "rUnid" keyword. */
 		static StringPtr RND_UNIFORM_DISCR_STR;
+		/** The parser spelling for the "round" keyword. */
 		static StringPtr ROUND_STR;
+		/** The parser spelling for the "rNor" keyword. */
 		static StringPtr RND_NORMAL_STR;
+		/** The parser spelling for the "ndig" keyword. */
 		static StringPtr NDIG_STR;
+		/** The parser spelling for the "dig10" keyword. */
 		static StringPtr DIGIT10_STR;
+		/** The parser spelling for the "factval" keyword. */
 		static StringPtr FACTVAL_STR;
+		/** The parser spelling for the "factexp" keyword. */
 		static StringPtr FACTEXP_STR;
+		/** The parser spelling for the "root" keyword. */
 		static StringPtr ROOT_STR;
+		/** The parser spelling for the "GammaL" keyword. */
 		static StringPtr INC_GAMMA_LOWER_STR;
+		/** The parser spelling for the "GammaU" keyword. */
 		static StringPtr INC_GAMMA_UPPER_STR;
+		/** The parser spelling for the "GammaRegL" keyword. */
 		static StringPtr REG_GAMMA_LOWER_STR;
+		/** The parser spelling for the "GammaRegU" keyword. */
 		static StringPtr REG_GAMMA_UPPER_STR;
+		/** The parser spelling for the "GammaP" keyword. */
 		static StringPtr REG_GAMMA_LOWER_P_STR;
+		/** The parser spelling for the "GammaQ" keyword. */
 		static StringPtr REG_GAMMA_UPPER_Q_STR;
+		/** The parser spelling for the "nPk" keyword. */
 		static StringPtr PERMUTATIONS_STR;
+		/** The parser spelling for the "Beta" keyword. */
 		static StringPtr BETA_STR;
+		/** The parser spelling for the "logBeta" keyword. */
 		static StringPtr LOG_BETA_STR;
+		/** The parser spelling for the "pStud" keyword. */
 		static StringPtr PDF_STUDENT_T_STR;
+		/** The parser spelling for the "cStud" keyword. */
 		static StringPtr CDF_STUDENT_T_STR;
+		/** The parser spelling for the "qStud" keyword. */
 		static StringPtr QNT_STUDENT_T_STR;
+		/** The parser spelling for the "pChi2" keyword. */
 		static StringPtr PDF_CHI2_STR;
+		/** The parser spelling for the "cChi2" keyword. */
 		static StringPtr CDF_CHI2_STR;
+		/** The parser spelling for the "qChi2" keyword. */
 		static StringPtr QNT_CHI2_STR;
+		/** The parser spelling for the "rFSned" keyword. */
 		static StringPtr RND_F_SNEDECOR_STR;
 		/** \since 6.2.0 */
 		static StringPtr ATAN2_STR;
 		/*
 		 * BinaryFunction - syntax.
 		 */
+		/** The usage syntax displayed in help for the "log" keyword. */
 		static StringPtr LOG_SYN;
+		/** The usage syntax displayed in help for the "mod" keyword. */
 		static StringPtr MOD_SYN;
+		/** The usage syntax displayed in help for the "C" keyword. */
 		static StringPtr BINOM_COEFF_SYN;
+		/** The usage syntax displayed in help for the "Bern" keyword. */
 		static StringPtr BERNOULLI_NUMBER_SYN;
+		/** The usage syntax displayed in help for the "Stirl1" keyword. */
 		static StringPtr STIRLING1_NUMBER_SYN;
+		/** The usage syntax displayed in help for the "Stirl2" keyword. */
 		static StringPtr STIRLING2_NUMBER_SYN;
+		/** The usage syntax displayed in help for the "Worp" keyword. */
 		static StringPtr WORPITZKY_NUMBER_SYN;
+		/** The usage syntax displayed in help for the "Euler" keyword. */
 		static StringPtr EULER_NUMBER_SYN;
+		/** The usage syntax displayed in help for the "KDelta" keyword. */
 		static StringPtr KRONECKER_DELTA_SYN;
+		/** The usage syntax displayed in help for the "EulerPol" keyword. */
 		static StringPtr EULER_POLYNOMIAL_SYN;
+		/** The usage syntax displayed in help for the "Harm" keyword. */
 		static StringPtr HARMONIC_NUMBER_SYN;
+		/** The usage syntax displayed in help for the "rUni" keyword. */
 		static StringPtr RND_UNIFORM_CONT_SYN;
+		/** The usage syntax displayed in help for the "rUnid" keyword. */
 		static StringPtr RND_UNIFORM_DISCR_SYN;
+		/** The usage syntax displayed in help for the "round" keyword. */
 		static StringPtr ROUND_SYN;
+		/** The usage syntax displayed in help for the "rNor" keyword. */
 		static StringPtr RND_NORMAL_SYN;
+		/** The usage syntax displayed in help for the "ndig" keyword. */
 		static StringPtr NDIG_SYN;
+		/** The usage syntax displayed in help for the "dig10" keyword. */
 		static StringPtr DIGIT10_SYN;
+		/** The usage syntax displayed in help for the "factval" keyword. */
 		static StringPtr FACTVAL_SYN;
+		/** The usage syntax displayed in help for the "factexp" keyword. */
 		static StringPtr FACTEXP_SYN;
+		/** The usage syntax displayed in help for the "root" keyword. */
 		static StringPtr ROOT_SYN;
+		/** The usage syntax displayed in help for the "GammaL" keyword. */
 		static StringPtr INC_GAMMA_LOWER_SYN;
+		/** The usage syntax displayed in help for the "GammaU" keyword. */
 		static StringPtr INC_GAMMA_UPPER_SYN;
+		/** The usage syntax displayed in help for the "GammaRegL" keyword. */
 		static StringPtr REG_GAMMA_LOWER_SYN;
+		/** The usage syntax displayed in help for the "GammaRegU" keyword. */
 		static StringPtr REG_GAMMA_UPPER_SYN;
+		/** The usage syntax displayed in help for the "GammaP" keyword. */
 		static StringPtr REG_GAMMA_LOWER_P_SYN;
+		/** The usage syntax displayed in help for the "GammaQ" keyword. */
 		static StringPtr REG_GAMMA_UPPER_Q_SYN;
+		/** The usage syntax displayed in help for the "nCk" keyword. */
 		static StringPtr BINOM_COEFF_NCK_SYN;
+		/** The usage syntax displayed in help for the "nPk" keyword. */
 		static StringPtr PERMUTATIONS_SYN;
+		/** The usage syntax displayed in help for the "Beta" keyword. */
 		static StringPtr BETA_SYN;
+		/** The usage syntax displayed in help for the "logBeta" keyword. */
 		static StringPtr LOG_BETA_SYN;
+		/** The usage syntax displayed in help for the "pStud" keyword. */
 		static StringPtr PDF_STUDENT_T_SYN;
+		/** The usage syntax displayed in help for the "cStud" keyword. */
 		static StringPtr CDF_STUDENT_T_SYN;
+		/** The usage syntax displayed in help for the "qStud" keyword. */
 		static StringPtr QNT_STUDENT_T_SYN;
+		/** The usage syntax displayed in help for the "pChi2" keyword. */
 		static StringPtr PDF_CHI2_SYN;
+		/** The usage syntax displayed in help for the "cChi2" keyword. */
 		static StringPtr CDF_CHI2_SYN;
+		/** The usage syntax displayed in help for the "qChi2" keyword. */
 		static StringPtr QNT_CHI2_SYN;
+		/** The usage syntax displayed in help for the "rFSned" keyword. */
 		static StringPtr RND_F_SNEDECOR_SYN;
 		/** \since 6.2.0 */
 		static StringPtr ATAN2_SYN;
 		/*
 		 * BinaryFunction - tokens description.
 		 */
+		/** The localized description displayed in help for the "log" keyword. */
 		static StringPtr LOG_DESC;
+		/** The localized description displayed in help for the "mod" keyword. */
 		static StringPtr MOD_DESC;
+		/** The localized description displayed in help for the "C" keyword. */
 		static StringPtr BINOM_COEFF_DESC;
+		/** The localized description displayed in help for the "Bern" keyword. */
 		static StringPtr BERNOULLI_NUMBER_DESC;
+		/** The localized description displayed in help for the "Stirl1" keyword. */
 		static StringPtr STIRLING1_NUMBER_DESC;
+		/** The localized description displayed in help for the "Stirl2" keyword. */
 		static StringPtr STIRLING2_NUMBER_DESC;
+		/** The localized description displayed in help for the "Worp" keyword. */
 		static StringPtr WORPITZKY_NUMBER_DESC;
+		/** The localized description displayed in help for the "Euler" keyword. */
 		static StringPtr EULER_NUMBER_DESC;
+		/** The localized description displayed in help for the "KDelta" keyword. */
 		static StringPtr KRONECKER_DELTA_DESC;
+		/** The localized description displayed in help for the "EulerPol" keyword. */
 		static StringPtr EULER_POLYNOMIAL_DESC;
+		/** The localized description displayed in help for the "Harm" keyword. */
 		static StringPtr HARMONIC_NUMBER_DESC;
+		/** The localized description displayed in help for the "rUni" keyword. */
 		static StringPtr RND_UNIFORM_CONT_DESC;
+		/** The localized description displayed in help for the "rUnid" keyword. */
 		static StringPtr RND_UNIFORM_DISCR_DESC;
+		/** The localized description displayed in help for the "round" keyword. */
 		static StringPtr ROUND_DESC;
+		/** The localized description displayed in help for the "rNor" keyword. */
 		static StringPtr RND_NORMAL_DESC;
+		/** The localized description displayed in help for the "ndig" keyword. */
 		static StringPtr NDIG_DESC;
+		/** The localized description displayed in help for the "dig10" keyword. */
 		static StringPtr DIGIT10_DESC;
+		/** The localized description displayed in help for the "factval" keyword. */
 		static StringPtr FACTVAL_DESC;
+		/** The localized description displayed in help for the "factexp" keyword. */
 		static StringPtr FACTEXP_DESC;
+		/** The localized description displayed in help for the "root" keyword. */
 		static StringPtr ROOT_DESC;
+		/** The localized description displayed in help for the "GammaL" keyword. */
 		static StringPtr INC_GAMMA_LOWER_DESC;
+		/** The localized description displayed in help for the "GammaU" keyword. */
 		static StringPtr INC_GAMMA_UPPER_DESC;
+		/** The localized description displayed in help for the "GammaRegL" keyword. */
 		static StringPtr REG_GAMMA_LOWER_DESC;
+		/** The localized description displayed in help for the "GammaRegU" keyword. */
 		static StringPtr REG_GAMMA_UPPER_DESC;
+		/** The localized description displayed in help for the "nPk" keyword. */
 		static StringPtr PERMUTATIONS_DESC;
+		/** The localized description displayed in help for the "Beta" keyword. */
 		static StringPtr BETA_DESC;
+		/** The localized description displayed in help for the "logBeta" keyword. */
 		static StringPtr LOG_BETA_DESC;
+		/** The localized description displayed in help for the "pStud" keyword. */
 		static StringPtr PDF_STUDENT_T_DESC;
+		/** The localized description displayed in help for the "cStud" keyword. */
 		static StringPtr CDF_STUDENT_T_DESC;
+		/** The localized description displayed in help for the "qStud" keyword. */
 		static StringPtr QNT_STUDENT_T_DESC;
+		/** The localized description displayed in help for the "pChi2" keyword. */
 		static StringPtr PDF_CHI2_DESC;
+		/** The localized description displayed in help for the "cChi2" keyword. */
 		static StringPtr CDF_CHI2_DESC;
+		/** The localized description displayed in help for the "qChi2" keyword. */
 		static StringPtr QNT_CHI2_DESC;
+		/** The localized description displayed in help for the "rFSned" keyword. */
 		static StringPtr RND_F_SNEDECOR_DESC;
 		/** \since 6.2.0 */
 		static StringPtr ATAN2_DESC;
 		/*
 		 * BinaryFunction - since.
 		 */
+		/** The version in which the "log" keyword was introduced. */
 		static StringPtr LOG_SINCE;
+		/** The version in which the "mod" keyword was introduced. */
 		static StringPtr MOD_SINCE;
+		/** The version in which the "C" keyword was introduced. */
 		static StringPtr BINOM_COEFF_SINCE;
+		/** The version in which the "nCk" keyword was introduced. */
 		static StringPtr BINOM_COEFF_NCK_SINCE;
+		/** The version in which the "Bern" keyword was introduced. */
 		static StringPtr BERNOULLI_NUMBER_SINCE;
+		/** The version in which the "Stirl1" keyword was introduced. */
 		static StringPtr STIRLING1_NUMBER_SINCE;
+		/** The version in which the "Stirl2" keyword was introduced. */
 		static StringPtr STIRLING2_NUMBER_SINCE;
+		/** The version in which the "Worp" keyword was introduced. */
 		static StringPtr WORPITZKY_NUMBER_SINCE;
+		/** The version in which the "Euler" keyword was introduced. */
 		static StringPtr EULER_NUMBER_SINCE;
+		/** The version in which the "KDelta" keyword was introduced. */
 		static StringPtr KRONECKER_DELTA_SINCE;
+		/** The version in which the "EulerPol" keyword was introduced. */
 		static StringPtr EULER_POLYNOMIAL_SINCE;
+		/** The version in which the "Harm" keyword was introduced. */
 		static StringPtr HARMONIC_NUMBER_SINCE;
+		/** The version in which the "rUni" keyword was introduced. */
 		static StringPtr RND_UNIFORM_CONT_SINCE;
+		/** The version in which the "rUnid" keyword was introduced. */
 		static StringPtr RND_UNIFORM_DISCR_SINCE;
+		/** The version in which the "round" keyword was introduced. */
 		static StringPtr ROUND_SINCE;
+		/** The version in which the "rNor" keyword was introduced. */
 		static StringPtr RND_NORMAL_SINCE;
+		/** The version in which the "ndig" keyword was introduced. */
 		static StringPtr NDIG_SINCE;
+		/** The version in which the "dig10" keyword was introduced. */
 		static StringPtr DIGIT10_SINCE;
+		/** The version in which the "factval" keyword was introduced. */
 		static StringPtr FACTVAL_SINCE;
+		/** The version in which the "factexp" keyword was introduced. */
 		static StringPtr FACTEXP_SINCE;
+		/** The version in which the "root" keyword was introduced. */
 		static StringPtr ROOT_SINCE;
+		/** The version in which the "GammaL" keyword was introduced. */
 		static StringPtr INC_GAMMA_LOWER_SINCE;
+		/** The version in which the "GammaU" keyword was introduced. */
 		static StringPtr INC_GAMMA_UPPER_SINCE;
+		/** The version in which the "GammaRegL" keyword was introduced. */
 		static StringPtr REG_GAMMA_LOWER_SINCE;
+		/** The version in which the "GammaRegU" keyword was introduced. */
 		static StringPtr REG_GAMMA_UPPER_SINCE;
+		/** The version in which the "nPk" keyword was introduced. */
 		static StringPtr PERMUTATIONS_SINCE;
+		/** The version in which the "Beta" keyword was introduced. */
 		static StringPtr BETA_SINCE;
+		/** The version in which the "logBeta" keyword was introduced. */
 		static StringPtr LOG_BETA_SINCE;
+		/** The version in which the "pStud" keyword was introduced. */
 		static StringPtr PDF_STUDENT_T_SINCE;
+		/** The version in which the "cStud" keyword was introduced. */
 		static StringPtr CDF_STUDENT_T_SINCE;
+		/** The version in which the "qStud" keyword was introduced. */
 		static StringPtr QNT_STUDENT_T_SINCE;
+		/** The version in which the "pChi2" keyword was introduced. */
 		static StringPtr PDF_CHI2_SINCE;
+		/** The version in which the "cChi2" keyword was introduced. */
 		static StringPtr CDF_CHI2_SINCE;
+		/** The version in which the "qChi2" keyword was introduced. */
 		static StringPtr QNT_CHI2_SINCE;
+		/** The version in which the "rFSned" keyword was introduced. */
 		static StringPtr RND_F_SNEDECOR_SINCE;
 		/** \since 6.2.0 */
 		static StringPtr ATAN2_SINCE;

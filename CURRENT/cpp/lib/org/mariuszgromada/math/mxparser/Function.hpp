@@ -1002,6 +1002,11 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/**
+		 * \brief Calculates the function with the supplied parameters.
+		 * \param parameters Numeric values or user-defined elements forwarded to the calculation.
+		 * \return The calculated value, or NaN if the calculation fails.
+		 */
 		template<typename... DoubleOrPrimitiveElements>
 		double calculate(DoubleOrPrimitiveElements &&... parameters) {
 			if constexpr (sizeof...(parameters) == 0) {
@@ -1680,7 +1685,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** Function type id identifier. */
 		static constexpr int TYPE_ID = 103;
+		/** The localized description of a function. */
 		static StringPtr TYPE_DESC;
 
 		// ***********************************************************
@@ -1698,6 +1705,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::Function::SYNTAX_ERROR instead
 		 */
 		// @Deprecated
+		/** Status of the syntax - syntax error or syntax status unknown. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 		/**
 		 * \brief When function was not found

@@ -233,133 +233,246 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * CalculusOperator - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID					= 8;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * CalculusOperator - tokens id.
 		 */
+        /// <summary>The token identifier for the "sum" keyword.</summary>
         public const int SUM_ID						= 1;
+		/// <summary>The token identifier for the "prod" keyword.</summary>
 		public const int PROD_ID					= 3;
+		/// <summary>The token identifier for the "int" keyword.</summary>
 		public const int INT_ID						= 5;
+		/// <summary>The token identifier for the "der" keyword.</summary>
 		public const int DER_ID						= 6;
+		/// <summary>The token identifier for the "der-" keyword.</summary>
 		public const int DER_LEFT_ID				= 7;
+		/// <summary>The token identifier for the "der+" keyword.</summary>
 		public const int DER_RIGHT_ID				= 8;
+		/// <summary>The token identifier for the "dern" keyword.</summary>
 		public const int DERN_ID					= 9;
+		/// <summary>The token identifier for the "diff" keyword.</summary>
 		public const int FORW_DIFF_ID				= 10;
+		/// <summary>The token identifier for the "difb" keyword.</summary>
 		public const int BACKW_DIFF_ID				= 11;
+		/// <summary>The token identifier for the "avg" keyword.</summary>
 		public const int AVG_ID						= 12;
+		/// <summary>The token identifier for the "vari" keyword.</summary>
 		public const int VAR_ID						= 13;
+		/// <summary>The token identifier for the "stdi" keyword.</summary>
 		public const int STD_ID						= 14;
+		/// <summary>The token identifier for the "mini" keyword.</summary>
 		public const int MIN_ID						= 15;
+		/// <summary>The token identifier for the "maxi" keyword.</summary>
 		public const int MAX_ID						= 16;
+		/// <summary>The token identifier for the "solve" keyword.</summary>
 		public const int SOLVE_ID					= 17;
 		/*
 		 * CalculusOperator - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "sum" keyword.</summary>
 		public const String SUM_STR					= "sum";
+		/// <summary>The parser spelling for the "∑" keyword.</summary>
 		public const String SUM_STR_UNI_1			= "∑";
+		/// <summary>The parser spelling for the "Σ" keyword.</summary>
 		public const String SUM_STR_UNI_2			= "Σ";
+		/// <summary>The parser spelling for the "prod" keyword.</summary>
 		public const String PROD_STR				= "prod";
+		/// <summary>The parser spelling for the "∏" keyword.</summary>
 		public const String PROD_STR_UNI_1			= "∏";
+		/// <summary>The parser spelling for the "ℿ" keyword.</summary>
 		public const String PROD_STR_UNI_2			= "ℿ";
+		/// <summary>The parser spelling for the "Π" keyword.</summary>
 		public const String PROD_STR_UNI_3			= "Π";
+		/// <summary>The parser spelling for the "int" keyword.</summary>
 		public const String INT_STR					= "int";
+		/// <summary>The parser spelling for the "∫" keyword.</summary>
 		public const String INT_STR_UNI_1			= "∫";
+		/// <summary>The parser spelling for the "der" keyword.</summary>
 		public const String DER_STR					= "der";
+		/// <summary>The parser spelling for the "∂" keyword.</summary>
 		public const String DER_STR_UNI_1			= "∂";
+		/// <summary>The parser spelling for the "der-" keyword.</summary>
 		public const String DER_LEFT_STR			= "der-";
+		/// <summary>The parser spelling for the "∂-" keyword.</summary>
 		public const String DER_LEFT_STR_UNI_1		= "∂-";
+		/// <summary>The parser spelling for the "der+" keyword.</summary>
 		public const String DER_RIGHT_STR			= "der+";
+		/// <summary>The parser spelling for the "∂+" keyword.</summary>
 		public const String DER_RIGHT_STR_UNI_1		= "∂+";
+		/// <summary>The parser spelling for the "dern" keyword.</summary>
 		public const String DERN_STR				= "dern";
+		/// <summary>The parser spelling for the "diff" keyword.</summary>
 		public const String FORW_DIFF_STR			= "diff";
+		/// <summary>The parser spelling for the "∆" keyword.</summary>
 		public const String FORW_DIFF_STR_UNI_1		= "∆";
+		/// <summary>The parser spelling for the "Δ" keyword.</summary>
 		public const String FORW_DIFF_STR_UNI_2		= "Δ";
+		/// <summary>The parser spelling for the "difb" keyword.</summary>
 		public const String BACKW_DIFF_STR			= "difb";
+		/// <summary>The parser spelling for the "∇" keyword.</summary>
 		public const String BACKW_DIFF_STR_UNI_1	= "∇";
+		/// <summary>The parser spelling for the "avg" keyword.</summary>
 		public const String AVG_STR					= "avg";
+		/// <summary>The parser spelling for the "vari" keyword.</summary>
 		public const String VAR_STR					= "vari";
+		/// <summary>The parser spelling for the "stdi" keyword.</summary>
 		public const String STD_STR					= "stdi";
+		/// <summary>The parser spelling for the "mini" keyword.</summary>
 		public const String MIN_STR					= "mini";
+		/// <summary>The parser spelling for the "maxi" keyword.</summary>
 		public const String MAX_STR					= "maxi";
+		/// <summary>The parser spelling for the "solve" keyword.</summary>
 		public const String SOLVE_STR				= "solve";
 		/*
 		 * CalculusOperator - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "sum" keyword.</summary>
 		public static readonly String SUM_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(SUM_STR);
+		/// <summary>The usage syntax displayed in help for the "∑" keyword.</summary>
 		public static readonly String SUM_SYN_UNI_1			= SyntaxStringBuilder.calculusIFromToExprOptBy(SUM_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "Σ" keyword.</summary>
 		public static readonly String SUM_SYN_UNI_2			= SyntaxStringBuilder.calculusIFromToExprOptBy(SUM_STR_UNI_2);
+		/// <summary>The usage syntax displayed in help for the "prod" keyword.</summary>
 		public static readonly String PROD_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(PROD_STR);
+		/// <summary>The usage syntax displayed in help for the "∏" keyword.</summary>
 		public static readonly String PROD_SYN_UNI_1		= SyntaxStringBuilder.calculusIFromToExprOptBy(PROD_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "ℿ" keyword.</summary>
 		public static readonly String PROD_SYN_UNI_2		= SyntaxStringBuilder.calculusIFromToExprOptBy(PROD_STR_UNI_2);
+		/// <summary>The usage syntax displayed in help for the "Π" keyword.</summary>
 		public static readonly String PROD_SYN_UNI_3		= SyntaxStringBuilder.calculusIFromToExprOptBy(PROD_STR_UNI_3);
+		/// <summary>The usage syntax displayed in help for the "int" keyword.</summary>
 		public static readonly String INT_SYN				= SyntaxStringBuilder.calculusExprArgFromTo(INT_STR);
+		/// <summary>The usage syntax displayed in help for the "∫" keyword.</summary>
 		public static readonly String INT_SYN_UNI_1			= SyntaxStringBuilder.calculusExprArgFromTo(INT_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "der" keyword.</summary>
 		public static readonly String DER_SYN				= SyntaxStringBuilder.calculusExprArgOptPoint(DER_STR);
+		/// <summary>The usage syntax displayed in help for the "∂" keyword.</summary>
 		public static readonly String DER_SYN_UNI_1			= SyntaxStringBuilder.calculusExprArgOptPoint(DER_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "der-" keyword.</summary>
 		public static readonly String DER_LEFT_SYN			= SyntaxStringBuilder.calculusExprArgOptPoint(DER_LEFT_STR);
+		/// <summary>The usage syntax displayed in help for the "∂-" keyword.</summary>
 		public static readonly String DER_LEFT_SYN_UNI_1	= SyntaxStringBuilder.calculusExprArgOptPoint(DER_LEFT_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "der+" keyword.</summary>
 		public static readonly String DER_RIGHT_SYN			= SyntaxStringBuilder.calculusExprArgOptPoint(DER_RIGHT_STR);
+		/// <summary>The usage syntax displayed in help for the "∂+" keyword.</summary>
 		public static readonly String DER_RIGHT_SYN_UNI_1	= SyntaxStringBuilder.calculusExprArgOptPoint(DER_RIGHT_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "dern" keyword.</summary>
 		public static readonly String DERN_SYN				= SyntaxStringBuilder.exprNArg(DERN_STR);
+		/// <summary>The usage syntax displayed in help for the "diff" keyword.</summary>
 		public static readonly String FORW_DIFF_SYN			= SyntaxStringBuilder.calculusExprArgOptDelta(FORW_DIFF_STR);
+		/// <summary>The usage syntax displayed in help for the "∆" keyword.</summary>
 		public static readonly String FORW_DIFF_SYN_UNI_1	= SyntaxStringBuilder.calculusExprArgOptDelta(FORW_DIFF_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "Δ" keyword.</summary>
 		public static readonly String FORW_DIFF_SYN_UNI_2	= SyntaxStringBuilder.calculusExprArgOptDelta(FORW_DIFF_STR_UNI_2);
+		/// <summary>The usage syntax displayed in help for the "difb" keyword.</summary>
 		public static readonly String BACKW_DIFF_SYN		= SyntaxStringBuilder.calculusExprArgOptDelta(BACKW_DIFF_STR);
+		/// <summary>The usage syntax displayed in help for the "∇" keyword.</summary>
 		public static readonly String BACKW_DIFF_SYN_UNI_1	= SyntaxStringBuilder.calculusExprArgOptDelta(BACKW_DIFF_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "avg" keyword.</summary>
 		public static readonly String AVG_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(AVG_STR);
+		/// <summary>The usage syntax displayed in help for the "vari" keyword.</summary>
 		public static readonly String VAR_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(VAR_STR);
+		/// <summary>The usage syntax displayed in help for the "stdi" keyword.</summary>
 		public static readonly String STD_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(STD_STR);
+		/// <summary>The usage syntax displayed in help for the "mini" keyword.</summary>
 		public static readonly String MIN_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(MIN_STR);
+		/// <summary>The usage syntax displayed in help for the "maxi" keyword.</summary>
 		public static readonly String MAX_SYN				= SyntaxStringBuilder.calculusIFromToExprOptBy(MAX_STR);
+		/// <summary>The usage syntax displayed in help for the "solve" keyword.</summary>
 		public static readonly String SOLVE_SYN				= SyntaxStringBuilder.calculusExprArgFromTo(SOLVE_STR);
         /*
 		 * CalculusOperator - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "sum" keyword.</summary>
         public static String SUM_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "prod" keyword.</summary>
         public static String PROD_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "int" keyword.</summary>
         public static String INT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "der" keyword.</summary>
         public static String DER_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "der-" keyword.</summary>
         public static String DER_LEFT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "der+" keyword.</summary>
         public static String DER_RIGHT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "dern" keyword.</summary>
         public static String DERN_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "diff" keyword.</summary>
         public static String FORW_DIFF_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "difb" keyword.</summary>
         public static String BACKW_DIFF_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "avg" keyword.</summary>
         public static String AVG_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "vari" keyword.</summary>
         public static String VAR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "stdi" keyword.</summary>
         public static String STD_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "mini" keyword.</summary>
         public static String MIN_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "maxi" keyword.</summary>
         public static String MAX_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "solve" keyword.</summary>
         public static String SOLVE_DESC = ParserSymbol.NA;
         /*
 		 * CalculusOperator - since.
 		 */
+        /// <summary>The version in which the "sum" keyword was introduced.</summary>
         public const String SUM_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "∑" keyword was introduced.</summary>
 		public const String SUM_SINCE_UNI_1			= mXparser.NAMEv50;
+		/// <summary>The version in which the "Σ" keyword was introduced.</summary>
 		public const String SUM_SINCE_UNI_2			= mXparser.NAMEv50;
+		/// <summary>The version in which the "prod" keyword was introduced.</summary>
 		public const String PROD_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "∏" keyword was introduced.</summary>
 		public const String PROD_SINCE_UNI_1		= mXparser.NAMEv50;
+		/// <summary>The version in which the "ℿ" keyword was introduced.</summary>
 		public const String PROD_SINCE_UNI_2		= mXparser.NAMEv50;
+		/// <summary>The version in which the "Π" keyword was introduced.</summary>
 		public const String PROD_SINCE_UNI_3		= mXparser.NAMEv50;
+		/// <summary>The version in which the "int" keyword was introduced.</summary>
 		public const String INT_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "∫" keyword was introduced.</summary>
 		public const String INT_SINCE_UNI_1			= mXparser.NAMEv50;
+		/// <summary>The version in which the "der" keyword was introduced.</summary>
 		public const String DER_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "∂" keyword was introduced.</summary>
 		public const String DER_SINCE_UNI_1			= mXparser.NAMEv50;
+		/// <summary>The version in which the "der-" keyword was introduced.</summary>
 		public const String DER_LEFT_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "∂-" keyword was introduced.</summary>
 		public const String DER_LEFT_SINCE_UNI_1	= mXparser.NAMEv50;
+		/// <summary>The version in which the "der+" keyword was introduced.</summary>
 		public const String DER_RIGHT_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "∂+" keyword was introduced.</summary>
 		public const String DER_RIGHT_SINCE_UNI_1	= mXparser.NAMEv50;
+		/// <summary>The version in which the "dern" keyword was introduced.</summary>
 		public const String DERN_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "diff" keyword was introduced.</summary>
 		public const String FORW_DIFF_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "∆" keyword was introduced.</summary>
 		public const String FORW_DIFF_SINCE_UNI_1	= mXparser.NAMEv50;
+		/// <summary>The version in which the "Δ" keyword was introduced.</summary>
 		public const String FORW_DIFF_SINCE_UNI_2	= mXparser.NAMEv50;
+		/// <summary>The version in which the "difb" keyword was introduced.</summary>
 		public const String BACKW_DIFF_SINCE		= mXparser.NAMEv10;
+		/// <summary>The version in which the "∇" keyword was introduced.</summary>
 		public const String BACKW_DIFF_SINCE_UNI_1	= mXparser.NAMEv50;
+		/// <summary>The version in which the "avg" keyword was introduced.</summary>
 		public const String AVG_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "vari" keyword was introduced.</summary>
 		public const String VAR_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "stdi" keyword was introduced.</summary>
 		public const String STD_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "mini" keyword was introduced.</summary>
 		public const String MIN_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "maxi" keyword was introduced.</summary>
 		public const String MAX_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "solve" keyword was introduced.</summary>
 		public const String SOLVE_SINCE				= mXparser.NAMEv40;
 	}
 }

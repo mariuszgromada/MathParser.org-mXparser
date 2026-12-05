@@ -412,14 +412,20 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** The major version number of this build. */
 		static constexpr int VERSION_MAJOR = MXPARSER_BUILD_PROJECT_VERSION_MAJOR;
+		/** The minor version number of this build. */
 		static constexpr int VERSION_MINOR = MXPARSER_BUILD_PROJECT_VERSION_MINOR;
+		/** The patch version number of this build. */
 		static constexpr int VERSION_PATCH = MXPARSER_BUILD_PROJECT_VERSION_PATCH;
 
 		// ***********************************************************
 
+		/** The version of this build, in major.minor.patch form. */
 		static StringPtr VERSION;
+		/** The code name of this release. */
 		static StringPtr VERSION_CODE_NAME;
+		/** The version of this build followed by its release code name. */
 		static StringPtr VERSION_NAME;
 
 		// ***********************************************************
@@ -452,6 +458,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \brief Prime numbers cache
 		 */
 		static PrimesCachePtr primesCache;
+		/** Status value for a prime cache that has not been initialized. */
 		static constexpr int PRIMES_CACHE_NOT_INITIALIZED = -1;
 		/**
 		 * \brief Initialization of prime numbers cache.
@@ -847,7 +854,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \since 6.2.0
 		 */
 		static void setMaxAllowedEvaluationDepth(int maxAllowedEvaluationDepth);
-		/** \brief Restores the default maximum evaluation depth. \since 6.2.0 */
+		/** \brief Restores the default maximum evaluation depth (256). \since 6.2.0 */
 		static void setDefaultMaxAllowedEvaluationDepth();
 		/** \brief Returns the maximum number of simultaneously active expression evaluations. \since 6.2.0 */
 		static int getMaxAllowedEvaluationDepth();
@@ -859,7 +866,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \since 6.2.0
 		 */
 		static void setMaxAllowedEvaluationWork(int maxAllowedEvaluationWork);
-		/** \brief Restores the default maximum amount of evaluation work. \since 6.2.0 */
+		/** \brief Restores the default evaluation allowance (600,000,000 work units). \since 6.2.0 */
 		static void setDefaultMaxAllowedEvaluationWork();
 		/** \brief Returns the work limit for one operation, or zero if disabled. \since 6.2.0 */
 		static int getMaxAllowedEvaluationWork();
@@ -910,7 +917,7 @@ namespace org::mariuszgromada::math::mxparser {
 		static void setShortSyntaxBufferSize(int shortSyntaxBufferSize);
 		/** \brief Restores the default short syntax buffer size (256). \since 6.2.0 */
 		static void setDefaultShortSyntaxBufferSize();
-		/** \brief Returns the size of the reusable short expression syntax buffer. \since 6.2.0 */
+		/** \brief Returns the size of the reusable short expression syntax buffer, including one slot for EOF. \since 6.2.0 */
 		static int getShortSyntaxBufferSize();
 		/** \brief Sets the maximum number of values in one collected sample array.
 		 * \param maxAllowedFunctionValuesSamples Maximum count, or zero to disable the limit. Negative values have no effect.
@@ -1443,6 +1450,12 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		static double convOthBase2Decimal(int numeralSystemBase, ListPtr<int> &digits) { return convOthBase2Decimal(numeralSystemBase, CONST_LIST_INT(digits)); }
 
+		/**
+		 * \brief Converts digits in the specified numeral system to a decimal value.
+		 * \param numeralSystemBase Numeral system base.
+		 * \param digits Digits in the specified base.
+		 * \return The converted value, or NaN if conversion fails.
+		 */
 		template<typename... Integers>
 		static double convOthBase2Decimal(double numeralSystemBase, Integers &&... digits) {
 			VariadicProcessorDouble vp;
@@ -2409,20 +2422,35 @@ namespace org::mariuszgromada::math::mxparser {
 		/*
 		 * mXparser version names
 		 */
+		/** The version string used for keywords introduced in 1.0. */
 		static StringPtr NAMEv10;
+		/** The version string used for keywords introduced in 2.0. */
 		static StringPtr NAMEv20;
+		/** The version string used for keywords introduced in 2.3. */
 		static StringPtr NAMEv23;
+		/** The version string used for keywords introduced in 2.4. */
 		static StringPtr NAMEv24;
+		/** The version string used for keywords introduced in 3.0. */
 		static StringPtr NAMEv30;
+		/** The version string used for keywords introduced in 4.0. */
 		static StringPtr NAMEv40;
+		/** The version string used for keywords introduced in 4.1. */
 		static StringPtr NAMEv41;
+		/** The version string used for keywords introduced in 4.2. */
 		static StringPtr NAMEv42;
+		/** The version string used for keywords introduced in 4.3. */
 		static StringPtr NAMEv43;
+		/** The version string used for keywords introduced in 4.4. */
 		static StringPtr NAMEv44;
+		/** The version string used for keywords introduced in 5.0. */
 		static StringPtr NAMEv50;
+		/** The version string used for keywords introduced in 5.1. */
 		static StringPtr NAMEv51;
+		/** The version string used for keywords introduced in 5.2. */
 		static StringPtr NAMEv52;
+		/** The version string used for keywords introduced in 6.0. */
 		static StringPtr NAMEv60;
+		/** The version string used for keywords introduced in 6.1. */
 		static StringPtr NAMEv61;
 		/** \since 6.2.0 */
 		static StringPtr NAMEv62;

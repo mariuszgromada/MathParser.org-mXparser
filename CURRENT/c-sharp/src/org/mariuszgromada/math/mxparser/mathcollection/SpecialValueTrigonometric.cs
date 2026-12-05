@@ -234,123 +234,225 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>Epsilon is used to compare the x value with regards to some given small interval</summary>
 		public static readonly double EPSILON = 10 * BinaryRelations.DEFAULT_COMPARISON_EPSILON;
 		/* 0 DEGREES ------- */
+		/// <summary>The stored sine value at 0 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_0 = 0.0;
+		/// <summary>The stored cosine value at 0 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_0 = 1.0;
+		/// <summary>The stored tangent value at 0 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_0 = 0.0;
+		/// <summary>The stored cotangent value at 0 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_0 = Double.NaN;
+		/// <summary>The stored secant value at 0 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_0 = 1.0;
+		/// <summary>The stored cosecant value at 0 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_0 = Double.NaN;
 		/* 30 DEGREES ------- */
+		/// <summary>The stored sine value at 30 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_30 = 0.5;
+		/// <summary>The stored cosine value at 30 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_30 = MathConstants.SQRT3BY2;
+		/// <summary>The stored tangent value at 30 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_30 = MathConstants.SQRT3BY3;
+		/// <summary>The stored cotangent value at 30 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_30 = MathConstants.SQRT3;
+		/// <summary>The stored secant value at 30 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_30 = MathConstants.D2BYSQRT3;
+		/// <summary>The stored cosecant value at 30 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_30 = 2.0;
 		/* 45 DEGREES ------- */
+		/// <summary>The stored sine value at 45 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_45 = MathConstants.SQRT2BY2;
+		/// <summary>The stored cosine value at 45 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_45 = MathConstants.SQRT2BY2;
+		/// <summary>The stored tangent value at 45 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_45 = 1.0;
+		/// <summary>The stored cotangent value at 45 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_45 = 1.0;
+		/// <summary>The stored secant value at 45 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_45 = MathConstants.SQRT2;
+		/// <summary>The stored cosecant value at 45 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_45 = MathConstants.SQRT2;
 		/* 60 DEGREES ------- */
+		/// <summary>The stored sine value at 60 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_60 = MathConstants.SQRT3BY2;
+		/// <summary>The stored cosine value at 60 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_60 = 0.5;
+		/// <summary>The stored tangent value at 60 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_60 = MathConstants.SQRT3;
+		/// <summary>The stored cotangent value at 60 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_60 = MathConstants.SQRT3BY3;
+		/// <summary>The stored secant value at 60 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_60 = 2.0;
+		/// <summary>The stored cosecant value at 60 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_60 = MathConstants.D2BYSQRT3;
 		/* 90 DEGREES ------- */
+		/// <summary>The stored sine value at 90 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_90 = 1.0;
+		/// <summary>The stored cosine value at 90 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_90 = 0.0;
+		/// <summary>The stored tangent value at 90 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_90 = Double.NaN;
+		/// <summary>The stored cotangent value at 90 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_90 = 0;
+		/// <summary>The stored secant value at 90 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_90 = Double.NaN;
+		/// <summary>The stored cosecant value at 90 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_90 = 1.0;
 		/* 120 DEGREES ------- */
+		/// <summary>The stored sine value at 120 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_120 = SIN_60;
+		/// <summary>The stored cosine value at 120 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_120 = -COS_60;
+		/// <summary>The stored tangent value at 120 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_120 = -TAN_60;
+		/// <summary>The stored cotangent value at 120 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_120 = -CTAN_60;
+		/// <summary>The stored secant value at 120 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_120 = -SEC_60;
+		/// <summary>The stored cosecant value at 120 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_120 = CSC_60;
 		/* 135 DEGREES ------- */
+		/// <summary>The stored sine value at 135 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_135 = SIN_45;
+		/// <summary>The stored cosine value at 135 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_135 = -COS_45;
+		/// <summary>The stored tangent value at 135 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_135 = -TAN_45;
+		/// <summary>The stored cotangent value at 135 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_135 = -CTAN_45;
+		/// <summary>The stored secant value at 135 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_135 = -SEC_45;
+		/// <summary>The stored cosecant value at 135 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_135 = CSC_45;
 		/* 150 DEGREES ------- */
+		/// <summary>The stored sine value at 150 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_150 = SIN_30;
+		/// <summary>The stored cosine value at 150 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_150 = -COS_30;
+		/// <summary>The stored tangent value at 150 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_150 = -TAN_30;
+		/// <summary>The stored cotangent value at 150 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_150 = -CTAN_30;
+		/// <summary>The stored secant value at 150 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_150 = -SEC_30;
+		/// <summary>The stored cosecant value at 150 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_150 = CSC_30;
 		/* 180 DEGREES ------- */
+		/// <summary>The stored sine value at 180 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_180 = SIN_0;
+		/// <summary>The stored cosine value at 180 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_180 = -COS_0;
+		/// <summary>The stored tangent value at 180 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_180 = TAN_0;
+		/// <summary>The stored cotangent value at 180 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_180 = CTAN_0;
+		/// <summary>The stored secant value at 180 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_180 = -SEC_0;
+		/// <summary>The stored cosecant value at 180 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_180 = CSC_0;
 		/* 210 DEGREES ------- */
+		/// <summary>The stored sine value at 210 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_210 = -SIN_30;
+		/// <summary>The stored cosine value at 210 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_210 = -COS_30;
+		/// <summary>The stored tangent value at 210 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_210 = TAN_30;
+		/// <summary>The stored cotangent value at 210 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_210 = CTAN_30;
+		/// <summary>The stored secant value at 210 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_210 = -SEC_30;
+		/// <summary>The stored cosecant value at 210 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_210 = -CSC_30;
 		/* 225 DEGREES ------- */
+		/// <summary>The stored sine value at 225 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_225 = -SIN_45;
+		/// <summary>The stored cosine value at 225 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_225 = -COS_45;
+		/// <summary>The stored tangent value at 225 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_225 = TAN_45;
+		/// <summary>The stored cotangent value at 225 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_225 = CTAN_45;
+		/// <summary>The stored secant value at 225 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_225 = -SEC_45;
+		/// <summary>The stored cosecant value at 225 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_225 = -CSC_45;
 		/* 240 DEGREES ------- */
+		/// <summary>The stored sine value at 240 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_240 = -SIN_60;
+		/// <summary>The stored cosine value at 240 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_240 = -COS_60;
+		/// <summary>The stored tangent value at 240 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_240 = TAN_60;
+		/// <summary>The stored cotangent value at 240 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_240 = CTAN_60;
+		/// <summary>The stored secant value at 240 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_240 = -SEC_60;
+		/// <summary>The stored cosecant value at 240 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_240 = -CSC_60;
 		/* 270 DEGREES ------- */
+		/// <summary>The stored sine value at 270 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_270 = -SIN_90;
+		/// <summary>The stored cosine value at 270 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_270 = COS_90;
+		/// <summary>The stored tangent value at 270 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_270 = TAN_90;
+		/// <summary>The stored cotangent value at 270 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_270 = CTAN_90;
+		/// <summary>The stored secant value at 270 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_270 = SEC_90;
+		/// <summary>The stored cosecant value at 270 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_270 = -CSC_90;
 		/* 300 DEGREES ------- */
+		/// <summary>The stored sine value at 300 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_300 = -SIN_60;
+		/// <summary>The stored cosine value at 300 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_300 = COS_60;
+		/// <summary>The stored tangent value at 300 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_300 = -TAN_60;
+		/// <summary>The stored cotangent value at 300 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_300 = -CTAN_60;
+		/// <summary>The stored secant value at 300 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_300 = SEC_60;
+		/// <summary>The stored cosecant value at 300 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_300 = -CSC_60;
 		/* 315 DEGREES ------- */
+		/// <summary>The stored sine value at 315 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_315 = -SIN_45;
+		/// <summary>The stored cosine value at 315 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_315 = COS_45;
+		/// <summary>The stored tangent value at 315 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_315 = -TAN_45;
+		/// <summary>The stored cotangent value at 315 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_315 = -CTAN_45;
+		/// <summary>The stored secant value at 315 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_315 = SEC_45;
+		/// <summary>The stored cosecant value at 315 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_315 = -CSC_45;
 		/* 330 DEGREES ------- */
+		/// <summary>The stored sine value at 330 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_330 = -SIN_30;
+		/// <summary>The stored cosine value at 330 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_330 = COS_30;
+		/// <summary>The stored tangent value at 330 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_330 = -TAN_30;
+		/// <summary>The stored cotangent value at 330 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_330 = -CTAN_30;
+		/// <summary>The stored secant value at 330 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_330 = SEC_30;
+		/// <summary>The stored cosecant value at 330 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_330 = -CSC_30;
 		/* 360 DEGREES ------- */
+		/// <summary>The stored sine value at 360 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SIN_360 = SIN_0;
+		/// <summary>The stored cosine value at 360 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double COS_360 = COS_0;
+		/// <summary>The stored tangent value at 360 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double TAN_360 = TAN_0;
+		/// <summary>The stored cotangent value at 360 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CTAN_360 = CTAN_0;
+		/// <summary>The stored secant value at 360 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double SEC_360 = SEC_0;
+		/// <summary>The stored cosecant value at 360 degrees. Undefined values are represented by NaN.</summary>
 		public static readonly double CSC_360 = CSC_0;
 
 		/// <summary>List of special values for all main trigonometric functions</summary>

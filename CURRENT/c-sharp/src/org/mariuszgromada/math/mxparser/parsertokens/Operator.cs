@@ -233,110 +233,192 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * Operator - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID				= 1;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * Operator - tokens id.
 		 */
+        /// <summary>The token identifier for the "+" keyword.</summary>
         public const int PLUS_ID				= 1;
+		/// <summary>The token identifier for the "-" keyword.</summary>
 		public const int MINUS_ID				= 2;
+		/// <summary>The token identifier for the "*" keyword.</summary>
 		public const int MULTIPLY_ID			= 3;
+		/// <summary>The token identifier for the "/" keyword.</summary>
 		public const int DIVIDE_ID				= 4;
+		/// <summary>The token identifier for the "^" keyword.</summary>
 		public const int POWER_ID				= 5;
+		/// <summary>The token identifier for the "!" keyword.</summary>
 		public const int FACT_ID				= 6;
+		/// <summary>The token identifier for the "#" keyword.</summary>
 		public const int MOD_ID					= 7;
+        /// <summary>The token identifier for the "%" keyword.</summary>
         public const int PERC_ID                = 8;
+		/// <summary>The token identifier for the "^^" keyword.</summary>
 		public const int TETRATION_ID			= 9;
+		/// <summary>The token identifier for the "√" keyword.</summary>
 		public const int SQUARE_ROOT_ID			= 10;
+		/// <summary>The token identifier for the "∛" keyword.</summary>
 		public const int CUBE_ROOT_ID			= 11;
+		/// <summary>The token identifier for the "∜" keyword.</summary>
 		public const int FOURTH_ROOT_ID			= 12;
+		/// <summary>The token identifier for the "\" keyword.</summary>
 		public const int DIVIDE_QUOTIENT_ID 	= 13;
 		/// <summary>Since 6.2.0.</summary>
 		public const int NAN_COALESCE_ID		= 14;
 		/*
 		 * Operator - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "+" keyword.</summary>
 		public const String PLUS_STR 			= "+";
+		/// <summary>The parser spelling for the "-" keyword.</summary>
 		public const String MINUS_STR 			= "-";
+		/// <summary>The parser spelling for the "*" keyword.</summary>
 		public const String MULTIPLY_STR 		= "*";
+		/// <summary>The parser spelling for the "×" keyword.</summary>
 		public const String MULTIPLY_STR_UNI_1	= "×";
+		/// <summary>The parser spelling for the "⨉" keyword.</summary>
 		public const String MULTIPLY_STR_UNI_2	= "⨉";
+		/// <summary>The parser spelling for the "∙" keyword.</summary>
 		public const String MULTIPLY_STR_UNI_3	= "∙";
+		/// <summary>The parser spelling for the "/" keyword.</summary>
 		public const String DIVIDE_STR 			= "/";
+		/// <summary>The parser spelling for the ":" keyword.</summary>
 		public const String DIVIDE_EUROPE_STR 	= ":";
+		/// <summary>The parser spelling for the "÷" keyword.</summary>
 		public const String DIVIDE_STR_UNI_1	= "÷";
+		/// <summary>The parser spelling for the "^" keyword.</summary>
 		public const String POWER_STR 			= "^";
+		/// <summary>The parser spelling for the "!" keyword.</summary>
 		public const String FACT_STR 			= "!";
+		/// <summary>The parser spelling for the "#" keyword.</summary>
 		public const String MOD_STR				= "#";
+        /// <summary>The parser spelling for the "%" keyword.</summary>
         public const String PERC_STR			= "%";
+		/// <summary>The parser spelling for the "^^" keyword.</summary>
 		public const String TETRATION_STR		= "^^";
+		/// <summary>The parser spelling for the "√" keyword.</summary>
 		public const String SQUARE_ROOT_STR		= "√";
+		/// <summary>The parser spelling for the "∛" keyword.</summary>
 		public const String CUBE_ROOT_STR		= "∛";
+		/// <summary>The parser spelling for the "∜" keyword.</summary>
 		public const String FOURTH_ROOT_STR		= "∜";
+		/// <summary>The parser spelling for the "\" keyword.</summary>
 		public const String DIVIDE_QUOTIENT_STR = "\\";
 		/// <summary>Since 6.2.0.</summary>
 		public const String NAN_COALESCE_STR	= "??";
 		/*
 		 * Operator - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "+" keyword.</summary>
 		public static readonly String PLUS_SYN 				= SyntaxStringBuilder.binaryOperator(PLUS_STR);
+		/// <summary>The usage syntax displayed in help for the "-" keyword.</summary>
 		public static readonly String MINUS_SYN 			= SyntaxStringBuilder.binaryOperator(MINUS_STR);
+		/// <summary>The usage syntax displayed in help for the "*" keyword.</summary>
 		public static readonly String MULTIPLY_SYN 			= SyntaxStringBuilder.binaryOperator(MULTIPLY_STR);
+		/// <summary>The usage syntax displayed in help for the "×" keyword.</summary>
 		public static readonly String MULTIPLY_SYN_UNI_1	= SyntaxStringBuilder.binaryOperator(MULTIPLY_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "⨉" keyword.</summary>
 		public static readonly String MULTIPLY_SYN_UNI_2	= SyntaxStringBuilder.binaryOperator(MULTIPLY_STR_UNI_2);
+		/// <summary>The usage syntax displayed in help for the "∙" keyword.</summary>
 		public static readonly String MULTIPLY_SYN_UNI_3	= SyntaxStringBuilder.binaryOperator(MULTIPLY_STR_UNI_3);
+		/// <summary>The usage syntax displayed in help for the "/" keyword.</summary>
 		public static readonly String DIVIDE_SYN 			= SyntaxStringBuilder.binaryOperator(DIVIDE_STR);
+		/// <summary>The usage syntax displayed in help for the ":" keyword.</summary>
 		public static readonly String DIVIDE_EUROPE_SYN 	= SyntaxStringBuilder.binaryOperator(DIVIDE_EUROPE_STR);
+		/// <summary>The usage syntax displayed in help for the "÷" keyword.</summary>
 		public static readonly String DIVIDE_SYN_UNI_1		= SyntaxStringBuilder.binaryOperator(DIVIDE_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "^" keyword.</summary>
 		public static readonly String POWER_SYN 			= SyntaxStringBuilder.binaryOperatorNoSpace(POWER_STR);
+		/// <summary>The usage syntax displayed in help for the "!" keyword.</summary>
 		public static readonly String FACT_SYN 				= SyntaxStringBuilder.unaryRightOperator(FACT_STR);
+		/// <summary>The usage syntax displayed in help for the "#" keyword.</summary>
 		public static readonly String MOD_SYN				= SyntaxStringBuilder.binaryOperator(MOD_STR);
+		/// <summary>The usage syntax displayed in help for the "%" keyword.</summary>
 		public static readonly String PERC_SYN				= SyntaxStringBuilder.unaryRightOperator(PERC_STR);
+		/// <summary>The usage syntax displayed in help for the "^^" keyword.</summary>
 		public static readonly String TETRATION_SYN			= SyntaxStringBuilder.binaryOperatorNoSpace(TETRATION_STR);
+		/// <summary>The usage syntax displayed in help for the "√" keyword.</summary>
 		public static readonly String SQUARE_ROOT_SYN		= SyntaxStringBuilder.unaryLeftOperator(SQUARE_ROOT_STR);
+		/// <summary>The usage syntax displayed in help for the "∛" keyword.</summary>
 		public static readonly String CUBE_ROOT_SYN			= SyntaxStringBuilder.unaryLeftOperator(CUBE_ROOT_STR);
+		/// <summary>The usage syntax displayed in help for the "∜" keyword.</summary>
 		public static readonly String FOURTH_ROOT_SYN		= SyntaxStringBuilder.unaryLeftOperator(FOURTH_ROOT_STR);
+		/// <summary>The usage syntax displayed in help for the "\" keyword.</summary>
 		public static readonly String DIVIDE_QUOTIENT_SYN	= SyntaxStringBuilder.binaryOperator(DIVIDE_QUOTIENT_STR);
 		/// <summary>Since 6.2.0.</summary>
 		public static readonly String NAN_COALESCE_SYN		= SyntaxStringBuilder.binaryOperator(NAN_COALESCE_STR);
         /*
 		 * Operator - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "+" keyword.</summary>
         public static String PLUS_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "-" keyword.</summary>
         public static String MINUS_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "*" keyword.</summary>
         public static String MULTIPLY_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "/" keyword.</summary>
         public static String DIVIDE_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "^" keyword.</summary>
         public static String POWER_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "!" keyword.</summary>
         public static String FACT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "#" keyword.</summary>
         public static String MOD_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "%" keyword.</summary>
         public static String PERC_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "^^" keyword.</summary>
         public static String TETRATION_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "√" keyword.</summary>
         public static String SQUARE_ROOT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "∛" keyword.</summary>
         public static String CUBE_ROOT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "∜" keyword.</summary>
         public static String FOURTH_ROOT_DESC = ParserSymbol.NA;
+		/// <summary>The localized description displayed in help for the "\" keyword.</summary>
 		public static String DIVIDE_QUOTIENT_DESC = ParserSymbol.NA;
 		/// <summary>Since 6.2.0.</summary>
 		public static String NAN_COALESCE_DESC	  = ParserSymbol.NA;
         /*
 		 * Operator - since.
 		 */
+        /// <summary>The version in which the "+" keyword was introduced.</summary>
         public const String PLUS_SINCE 				= mXparser.NAMEv10;
+		/// <summary>The version in which the "-" keyword was introduced.</summary>
 		public const String MINUS_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the "*" keyword was introduced.</summary>
 		public const String MULTIPLY_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the "×" keyword was introduced.</summary>
 		public const String MULTIPLY_SINCE_UNI_1	= mXparser.NAMEv50;
+		/// <summary>The version in which the "⨉" keyword was introduced.</summary>
 		public const String MULTIPLY_SINCE_UNI_2	= mXparser.NAMEv50;
+		/// <summary>The version in which the "∙" keyword was introduced.</summary>
 		public const String MULTIPLY_SINCE_UNI_3	= mXparser.NAMEv50;
+		/// <summary>The version in which the "/" keyword was introduced.</summary>
 		public const String DIVIDE_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the divide keyword alias europe was introduced.</summary>
 		public const String DIVIDE_SINCE_EUROPE		= mXparser.NAMEv60;
+		/// <summary>The version in which the "÷" keyword was introduced.</summary>
 		public const String DIVIDE_SINCE_UNI_1		= mXparser.NAMEv50;
+		/// <summary>The version in which the "^" keyword was introduced.</summary>
 		public const String POWER_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the "!" keyword was introduced.</summary>
 		public const String FACT_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "#" keyword was introduced.</summary>
 		public const String MOD_SINCE				= mXparser.NAMEv10;
+        /// <summary>The version in which the "%" keyword was introduced.</summary>
         public const String PERC_SINCE				= mXparser.NAMEv41;
+		/// <summary>The version in which the "^^" keyword was introduced.</summary>
 		public const String TETRATION_SINCE			= mXparser.NAMEv42;
+		/// <summary>The version in which the "√" keyword was introduced.</summary>
 		public const String SQUARE_ROOT_SINCE		= mXparser.NAMEv50;
+		/// <summary>The version in which the "∛" keyword was introduced.</summary>
 		public const String CUBE_ROOT_SINCE			= mXparser.NAMEv50;
+		/// <summary>The version in which the "∜" keyword was introduced.</summary>
 		public const String FOURTH_ROOT_SINCE		= mXparser.NAMEv50;
+		/// <summary>The version in which the "\" keyword was introduced.</summary>
 		public const String DIVIDE_QUOTIENT_SINCE	= mXparser.NAMEv60;
 		/// <summary>Since 6.2.0.</summary>
 		public const String NAN_COALESCE_SINCE		= mXparser.NAMEv62;

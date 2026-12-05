@@ -1792,17 +1792,29 @@ export interface ArgumentConstructor extends Omit<PrimitiveElementConstructor, '
      */
     new(p0: string | null, p1: string | null, ...p2: DefinitionInput[]): Argument;
 
+    /** Argument type id for the definition of key words known by the parser. */
     readonly "TYPE_ID": number;
+    /** The localized description of an argument. */
     "TYPE_DESC": string | null;
+    /** Type indicator for free argument. */
     readonly "FREE_ARGUMENT": number;
+    /** Type indicator for dependent argument. */
     readonly "DEPENDENT_ARGUMENT": number;
+    /** Type indicator for recursive argument. */
     readonly "RECURSIVE_ARGUMENT": number;
+    /** Argument with body based on the value or expression string. */
     readonly "BODY_RUNTIME": number;
+    /** Argument with body based on the extended code. */
     readonly "BODY_EXTENDED": number;
+    /** Status of the syntax - no syntax error. */
     readonly "NO_SYNTAX_ERRORS": boolean;
+    /** Status of the syntax - syntax error or syntax status unknown. */
     readonly "SYNTAX_ERROR": boolean;
+    /** Status of the syntax - syntax error or syntax status unknown. */
     readonly "SYNTAX_ERROR_OR_STATUS_UNKNOWN": boolean;
+    /** Double.NaN as initial value of the argument. */
     readonly "ARGUMENT_INITIAL_VALUE": number;
+    /** When argument was not found. */
     readonly "NOT_FOUND": number;
 }
 
@@ -3004,10 +3016,15 @@ export interface ExpressionConstructor extends Omit<PrimitiveElementConstructor,
      */
     new(p0: string | null, ...p1: DefinitionInput[]): Expression;
 
+    /** Expression type id. */
     readonly "TYPE_ID": number;
+    /** The localized description of an expression. */
     "TYPE_DESC": string | null;
+    /** Status of the syntax - no syntax error. */
     readonly "NO_SYNTAX_ERRORS": boolean;
+    /** Status of the syntax - syntax error or syntax status unknown. */
     readonly "SYNTAX_ERROR": boolean;
+    /** Status of the syntax - syntax error or syntax status unknown. */
     readonly "SYNTAX_ERROR_OR_STATUS_UNKNOWN": boolean;
 }
 
@@ -3120,11 +3137,17 @@ export interface ConstantConstructor extends Omit<PrimitiveElementConstructor, '
      */
     new(p0: string | null, ...p1: DefinitionInput[]): Constant;
 
+    /** Type identifier for constants. */
     readonly "TYPE_ID": number;
+    /** The localized description of a constant. */
     "TYPE_DESC": string | null;
+    /** When constant could not be found. */
     readonly "NOT_FOUND": number;
+    /** Status of the syntax - no syntax error. */
     readonly "NO_SYNTAX_ERRORS": boolean;
+    /** Status of the syntax - syntax error. */
     readonly "SYNTAX_ERROR": boolean;
+    /** Status of the syntax - syntax error. */
     readonly "SYNTAX_ERROR_OR_STATUS_UNKNOWN": boolean;
 }
 
@@ -3863,13 +3886,21 @@ export interface FunctionConstructor extends Omit<PrimitiveElementConstructor, '
      */
     new(p0: string | null, p1: FunctionExtensionVariadic | NullExtension<"FunctionExtensionVariadic">): Function;
 
+    /** Function type id identifier. */
     readonly "TYPE_ID": number;
+    /** The localized description of a function. */
     "TYPE_DESC": string | null;
+    /** Status of the syntax - no syntax error. */
     readonly "NO_SYNTAX_ERRORS": boolean;
+    /** Status of the syntax - syntax error or syntax status unknown. */
     readonly "SYNTAX_ERROR": boolean;
+    /** Status of the syntax - syntax error or syntax status unknown. */
     readonly "SYNTAX_ERROR_OR_STATUS_UNKNOWN": boolean;
+    /** When function was not found. */
     readonly "NOT_FOUND": number;
+    /** Function with body based on the expression string. */
     readonly "BODY_RUNTIME": number;
+    /** Function with body based on the extended code. */
     readonly "BODY_EXTENDED": number;
 }
 
@@ -4040,7 +4071,9 @@ export interface RecursiveArgumentConstructor extends Omit<ArgumentConstructor, 
      */
     new(p0: string | null, ...p1: DefinitionInput[]): RecursiveArgument;
 
+    /** Type identifier for recursive arguments. */
     readonly "TYPE_ID_RECURSIVE": number;
+    /** The localized description of a recursive argument. */
     "TYPE_DESC_RECURSIVE": string | null;
 }
 
@@ -4064,11 +4097,21 @@ export interface CalcStepsRegister extends NativeHandleBase {
      */
     set calcStepRecords(value: NativeList<CalcStepRecord | null, "CalcStepRecordPtr"> | null | readonly (CalcStepRecord | null)[]);
 
+    /** If a root of the calculation tree is an argument then argument name is provided here. */
     "argumentNameStart": string | null;
+    /** If a root of the calculation tree is a function then function name is provided here. */
     "functionNameStart": string | null;
+    /**
+     * 1. If a root of the calculation tree is an expression then expression string is provided here. 2. If a root
+     * of the calculation tree is an argument then argument expression string is provided here. 3. If a root of the
+     * calculation tree is a function then function expression string is provided here.
+     */
     "expressionStringStart": string | null;
+    /** Final result of calculation. */
     "result": number;
+    /** Duration of calculation process - in seconds. */
     "computingTime": number;
+    /** Information on error or lack of error while performing calculation process. */
     "errorMessage": string | null;
 
     /**
@@ -4101,12 +4144,26 @@ export interface CalcStepRecord extends NativeHandleBase {
      */
     cloneHandle(): CalcStepRecord;
 
+    /**
+     * If an expression makes a reference to a dependent argument or a user function then the calculation process
+     * will be done based on the calculation tree, where each group will be a marker of a particular (different)
+     * leaf of this tree.
+     */
     "numberGroup": number;
+    /**
+     * Marker of a step in a process of calculation of a given expression pointed by a particular leaf in a
+     * calculation tree.
+     */
     "numberGroupWithin": number;
+    /** Calculation step type. */
     "type": number;
+    /** Calculation step description - can be ana argument name, function name and or an expression string. */
     "description": string | null;
+    /** Calculation step content - so what is really happening in this step. */
     "content": string | null;
+    /** True if this is a first step in a given group. */
     "firstInGroup": boolean;
+    /** True if this is a last step in a given group. */
     "lastInGroup": boolean;
 }
 
@@ -4128,573 +4185,1179 @@ export interface StringResources extends NativeHandleBase {
      */
     cloneHandle(): StringResources;
 
+    /** Default text: "English". */
     "USER_LANGUAGE": string | null;
+    /** Default message: Invalid LaTeX conversion argument. */
     "LATEX_INVALID_ARGUMENT": string | null;
+    /** Default message: LaTeX conversion resource limit exceeded. */
     "LATEX_RESOURCE_LIMIT": string | null;
+    /** Default message: Invalid mXparser source for LaTeX export. */
     "LATEX_INVALID_MXPARSER_SOURCE": string | null;
+    /** Default message: Invalid LaTeX syntax. */
     "LATEX_INVALID_SYNTAX": string | null;
+    /** Default message: Unsupported LaTeX notation. */
     "LATEX_UNSUPPORTED_NOTATION": string | null;
+    /** Default message: Ambiguous LaTeX notation. */
     "LATEX_AMBIGUOUS_NOTATION": string | null;
+    /** Default message: Invalid MathJSON conversion argument. */
     "MATHJSON_INVALID_ARGUMENT": string | null;
+    /** Default message: Invalid JSON syntax. */
     "MATHJSON_INVALID_JSON": string | null;
+    /** Default message: Invalid MathJSON structure. */
     "MATHJSON_INVALID_SHAPE": string | null;
+    /** Default message: MathJSON input contains a root Error node. */
     "MATHJSON_INPUT_ERROR_NODE": string | null;
+    /** Default message: Invalid MathJSON name: {0}. */
     "MATHJSON_INVALID_NAME": string | null;
+    /** Default message: Conflicting names in MathJSON conversion. */
     "MATHJSON_NAME_COLLISION": string | null;
+    /** Default message: Missing definition: {0}. */
     "MATHJSON_UNRESOLVED_REFERENCE": string | null;
+    /** External definition required by a MathJSON expression. */
     "MATHJSON_EXTERNAL_DEFINITION": string | null;
+    /** mXparser-specific operation or reference in MathJSON. */
     "MATHJSON_MXPARSER_EXTENSION": string | null;
+    /** Default message: Wrong number of arguments for {0}. */
     "MATHJSON_WRONG_ARGUMENT_COUNT": string | null;
+    /** Default message: Unsupported MathJSON construct. */
     "MATHJSON_UNSUPPORTED_CONSTRUCT": string | null;
+    /** Default message: Unsupported number in MathJSON conversion. */
     "MATHJSON_UNSUPPORTED_NUMBER": string | null;
+    /** Default message: Unsupported definition or binding in MathJSON conversion. */
     "MATHJSON_UNSUPPORTED_DEFINITION": string | null;
+    /** Default message: Built-in spelling is unavailable: {0}. */
     "MATHJSON_BUILTIN_SPELLING_UNAVAILABLE": string | null;
+    /** Default message: Invalid mXparser expression. */
     "MATHJSON_INVALID_MXPARSER_SOURCE": string | null;
+    /** Default message: MathJSON conversion could not preserve the expression. */
     "MATHJSON_EMISSION_MISMATCH": string | null;
+    /** Default message: MathJSON conversion limit exceeded ({0}). */
     "MATHJSON_RESOURCE_LIMIT": string | null;
+    /** Default message: Quantity converted to metres. */
     "MATHJSON_UNIT_PROJECTED_TO_SCALAR": string | null;
+    /** Default text: "Starting syntax check...". */
     "STARTING_SYNTAX_CHECK": string | null;
+    /** Default text: "No errors detected.". */
     "NO_ERRORS_DETECTED": string | null;
+    /** Default text: "No errors detected in argument definition.". */
     "NO_ERRORS_DETECTED_IN_ARGUMENT_DEFINITION": string | null;
+    /** Default text: "No errors detected in recursive argument definition.". */
     "NO_ERRORS_DETECTED_IN_RECURSIVE_ARGUMENT_DEFINITION": string | null;
+    /** Default text: "No errors detected in function definition.". */
     "NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION": string | null;
+    /** Default text: "No errors detected in constant definition.". */
     "NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION": string | null;
+    /** Default text: "A lexical error has been found.". */
     "LEXICAL_ERROR_HAS_BEEN_FOUND": string | null;
+    /** Default text: "Errors have been found.". */
     "ERRORS_HAVE_BEEN_FOUND": string | null;
+    /** Default text: "The syntax has already been checked - no errors detected.". */
     "ALREADY_CHECKED_NO_ERRORS": string | null;
+    /** Default text: "The syntax status is unknown.". */
     "SYNTAX_STATUS_UNKNOWN": string | null;
+    /** Default text: "There is a problem with expression syntax.". */
     "PROBLEM_WITH_EXPRESSION_SYNTAX": string | null;
+    /** Default text: "Encountered". */
     "ENCOUNTERED": string | null;
+    /** Default text: "at index". */
     "AT_INDEX": string | null;
+    /** Default text: "Was expecting". */
     "WAS_EXPECTING": string | null;
+    /** Default text: "Was expecting one of". */
     "WAS_EXPECTING_ONE_OF": string | null;
+    /** Default text: "An unexpected exception was encountered. Probably a parser error - please report it.". */
     "UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED": string | null;
+    /**
+     * Default text: "An unexpected token manager error was encountered. Probably a parser error - please report
+     * it.".
+     */
     "UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED": string | null;
+    /** Default text: "The expression string is empty.". */
     "EXPRESSION_STRING_IS_EMPTY": string | null;
+    /** Default text: "The expression does not contain any tokens.". */
     "EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS": string | null;
+    /**
+     * Default text: "Duplicated keywords were found. Check user-defined items. Consider using option to override
+     * built-in tokens.".
+     */
     "DUPLICATED_KEYWORD": string | null;
+    /** Default text: "Element". */
     "ELEMENT": string | null;
+    /** Default text: "Error". */
     "ERROR": string | null;
+    /** Default text: "Exception". */
     "EXCEPTION": string | null;
+    /** Default text: "Token". */
     "TOKEN": string | null;
+    /** Default text: "index". */
     "INDEX": string | null;
+    /** Default text: "Invalid token.". */
     "INVALID_TOKEN": string | null;
+    /** Default text: "Invalid token. Possibly missing multiplication operator - try implied multiplication mode.". */
     "INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR": string | null;
+    /** Default text: "Expression tokens". */
     "EXPRESSION_TOKENS": string | null;
+    /** Default text: "NULL tokens list". */
     "NULL_TOKENS_LIST": string | null;
+    /** Default text: "User-defined function with extended body - no errors by assumption.". */
     "FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS": string | null;
+    /** Default text: "User-defined argument with extended body - no errors by assumption.". */
     "ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS": string | null;
+    /** Default text: "Provided extension is null.". */
     "PROVIDED_EXTENSION_IS_NULL": string | null;
+    /** Default text: "Provided string is null.". */
     "PROVIDED_STRING_IS_NULL": string | null;
+    /** Default text: "Provided elements are null.". */
     "PROVIDED_ELEMENTS_ARE_NULL": string | null;
+    /** Default text: "Possibly missing multiplication operator - try implied multiplication mode.". */
     "MULTIPLICATION_OPERATOR_MISSING_TRY_IMPLIED_MULTIPLICATION_MODE": string | null;
+    /** Default text: "Starting syntax check of the dependent user-defined argument.". */
     "STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT": string | null;
+    /** Default text: "Starting syntax check of the user-defined recursive argument.". */
     "STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT": string | null;
+    /** Default text: "Starting syntax check of the user-defined function.". */
     "STARTING_SYNTAX_CHECK_USER_DEFINED_FUNCTION": string | null;
+    /** Default text: "Starting syntax check of the variadic user-defined function.". */
     "STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION": string | null;
+    /** Default text: "User-defined argument was expected.". */
     "ARGUMENT_WAS_EXPECTED": string | null;
+    /** Default text: "A recursive user-defined argument requires one parameter.". */
     "RECURSIVE_ARGUMENT_EXPECTING_1_PARAMETER": string | null;
+    /** Default text: "Incorrect number of parameters in user-defined function.". */
     "INCORRECT_NUMBER_OF_PARAMETERS_IN_USER_DEFINED_FUNCTION": string | null;
+    /** Default text: "Incorrect number of function parameters.". */
     "INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS": string | null;
+    /** Default text: "Expected". */
     "EXPECTED": string | null;
+    /** Default text: "provided". */
     "PROVIDED": string | null;
+    /** Default text: "Incorrect number of parameters in user-defined function - at least one argument is expected.". */
     "USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT": string | null;
+    /** Default text: "Even number of arguments was expected.". */
     "EXPECTED_EVEN_NUMBER_OF_ARGUMENTS": string | null;
+    /** Default text: "Invalid function name.". */
     "INVALID_FUNCTION_NAME": string | null;
+    /** Default text: "Invalid argument name.". */
     "INVALID_ARGUMENT_NAME": string | null;
+    /** Default text: "Invalid constant name.". */
     "INVALID_CONSTANT_NAME": string | null;
+    /** Default text: "Invalid function definition.". */
     "INVALID_FUNCTION_DEFINITION": string | null;
+    /** Default text: "Invalid argument definition.". */
     "INVALID_ARGUMENT_DEFINITION": string | null;
+    /** Default text: "Invalid constant definition.". */
     "INVALID_CONSTANT_DEFINITION": string | null;
+    /** Default text: "Pattern does not match.". */
     "PATTERN_DOES_NOT_MATCH": string | null;
+    /** Default text: "Pattern examples". */
     "PATTERN_EXAMPLES": string | null;
+    /** Default text: "Constant value was expected.". */
     "CONSTANT_WAS_EXPECTED": string | null;
+    /** Default text: "User-defined constant was expected.". */
     "USER_CONSTANT_WAS_EXPECTED": string | null;
+    /** Default text: "A unary function expects 1 parameter.". */
     "UNARY_FUNCTION_EXPECTS_1_PARAMETER": string | null;
+    /** Default text: "A binary function expects 2 parameters.". */
     "BINARY_FUNCTION_EXPECTS_2_PARAMETERS": string | null;
+    /** Default text: "A ternary function expects 3 parameters.". */
     "TERNARY_FUNCTION_EXPECTS_3_PARAMETERS": string | null;
+    /** Default text: "A derivative operator expects 2 or 3 or 4 or 5 calculus parameters.". */
     "DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS": string | null;
+    /** Default text: "An argument was expected in a derivative operator invocation.". */
     "ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION": string | null;
+    /**
+     * Default text: "Duplicated keywords were found in the calculus operator invocation, check calculus
+     * parameters.".
+     */
     "DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION": string | null;
+    /** Default text: "One token (argument or unknown) was expected in the calculus operator invocation.". */
     "ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION": string | null;
+    /** Default text: "N-th order derivative operator expects 3 or 5 calculus parameters.". */
     "NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS": string | null;
+    /** Default text: "The integral / solve operator expects 4 calculus parameters.". */
     "INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS": string | null;
+    /** Default text: "The iterated operator expects 4 or 5 calculus parameters.". */
     "ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS": string | null;
+    /** Default text: "The forward / backward difference operator expects 2 or 3 calculus parameters.". */
     "FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS": string | null;
+    /** Default text: "An argument was expected in the forward / backward difference operator invocation.". */
     "FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED": string | null;
+    /** Default text: "At least one argument was expected.". */
     "AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED": string | null;
+    /** Default text: "Error while executing the calculate.". */
     "ERROR_WHILE_EXECUTING_THE_CALCULATE": string | null;
+    /** Default text: "Recursion calls counter exceeded maximum calls allowed.". */
     "RECURSION_CALLS_COUNTER_EXCEEDED": string | null;
+    /** Diagnostic text for exceeding the evaluation depth limit. */
     "EVALUATION_DEPTH_LIMIT_EXCEEDED": string | null;
+    /** Diagnostic text for exceeding the evaluation work limit. */
     "EVALUATION_WORK_LIMIT_EXCEEDED": string | null;
+    /** Diagnostic text for exhausting the evaluation stack. */
     "EVALUATION_STACK_OVERFLOW": string | null;
+    /** Default text: "Recursion calls counter". */
     "RECURSION_CALLS_COUNTER": string | null;
+    /** Default text: "Starting calculation loop.". */
     "STARTING_CALCULATION_LOOP": string | null;
+    /** Default text: "Cancel request encountered - finishing.". */
     "CANCEL_REQUEST_FINISHING": string | null;
+    /**
+     * Default text: "Internal error / strange token level - finishing. Probably a parser error - please report
+     * it.".
+     */
     "INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING": string | null;
+    /**
+     * Default text: "Fatal error, do not know what to do with the encountered token. Probably a parser error -
+     * please report it.".
+     */
     "FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN": string | null;
+    /** Default text: "The maximum error message length has been exceeded.". */
     "MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED": string | null;
+    /** Default text: "Starting...". */
     "STARTING": string | null;
+    /** Default text: "Parsing". */
     "PARSING": string | null;
+    /** Default text: "Fully compiled". */
     "FULLY_COMPILED": string | null;
+    /** Default text: "Calculated value". */
     "CALCULATED_VALUE": string | null;
+    /** Default text: "Exiting.". */
     "EXITING": string | null;
+    /** Default text: "done.". */
     "DONE": string | null;
+    /** Default text: "Keyword". */
     "KEYWORD": string | null;
+    /** Default text: "Syntax". */
     "SYNTAX": string | null;
+    /** Default text: "Number". */
     "NUMBER": string | null;
+    /** Default text: "Number literal". */
     "NUMBER_LITERAL": string | null;
+    /** Default text: "Type". */
     "TYPE": string | null;
+    /** Default text: "Since". */
     "SINCE": string | null;
+    /** Default text: "Description". */
     "DESCRIPTION": string | null;
+    /** Default text: "CalcStepsRegister is empty". */
     "CALC_STEPS_REGISTER_IS_EMPTY": string | null;
+    /** Default text: "CalcStepsRegister for". */
     "CALC_STEPS_REGISTER_FOR": string | null;
+    /** Default text: "Argument". */
     "ARGUMENT": string | null;
+    /** Default text: "Function". */
     "FUNCTION": string | null;
+    /** Default text: "Expression". */
     "EXPRESSION": string | null;
+    /** Default text: "result". */
     "RESULT": string | null;
+    /** Default text: "Computing time". */
     "COMPUTING_TIME": string | null;
+    /** Default text: "gr". */
     "GROUP_SHORT": string | null;
+    /** Default text: "nr". */
     "NUMBER_SHORT": string | null;
+    /** Default text: "first". */
     "FIRST": string | null;
+    /** Default text: "last". */
     "LAST": string | null;
+    /** Default text: "descr". */
     "DESCRIPTION_SHORT": string | null;
+    /** Default text: "step". */
     "STEP": string | null;
+    /** Default text: "Serialization has been performed:". */
     "SERIALIZATION_PERFORMED": string | null;
+    /** Default text: "Deserialization has been performed:". */
     "DESERIALIZATION_PERFORMED": string | null;
+    /** Default text: "Null object passed in the parameter.". */
     "NULL_OBJECT_PROVIDED": string | null;
+    /** Default text: "Null file passed in the parameter.". */
     "NULL_FILE_PATH_PROVIDED": string | null;
+    /** Default text: "The file path does not contain any characters.". */
     "FILE_PATH_ZERO_LENGTH_PROVIDED": string | null;
+    /** Default text: "The file path is not a file:". */
     "FILE_PATH_IS_NOT_A_FILE": string | null;
+    /** Default text: "The file path does not exist:". */
     "FILE_PATH_NOT_EXISTS": string | null;
+    /** Default text: "Null data passed in the parameter.". */
     "NULL_DATA_PROVIDED": string | null;
+    /** Default text: "Binary serialization is enabled. Use it only in a conscious and limited way.". */
     "BINARY_SERIALIZATION_ENABLED": string | null;
+    /** Default text: "Binary serialization is disabled. You can enable it if you are aware of security risks.". */
     "BINARY_SERIALIZATION_DISABLED": string | null;
+    /** Default text: "User defined expression". */
     "USER_DEFINED_EXPRESSION": string | null;
+    /** Default text: "User defined argument". */
     "USER_DEFINED_ARGUMENT": string | null;
+    /** Default text: "User defined constant". */
     "USER_DEFINED_CONSTANT": string | null;
+    /** Default text: "User defined function". */
     "USER_DEFINED_FUNCTION": string | null;
+    /** Default text: "User defined recursive argument". */
     "USER_DEFINED_RECURSIVE_ARGUMENT": string | null;
+    /** Default text: "Help content limited to query". */
     "HELP_CONTENT_LIMITED_TO_QUERY": string | null;
+    /** Default text: "All help content.". */
     "ALL_HELP_CONTENT": string | null;
+    /** Default text: "Caption". */
     "CAPTION": string | null;
+    /**
+     * Default text: "Deserializing data from an untrusted source can introduce security vulnerabilities to your
+     * application.".
+     */
     "WARNING_BINARY_SERIALIZATION_SECURITY_RISKS": string | null;
+    /** Default text: "Binary relation". */
     "BINARY_RELATION": string | null;
+    /** Default text: "Bitwise operator". */
     "BITWISE_OPERATOR": string | null;
+    /** Default text: "Boolean operator". */
     "BOOLEAN_OPERATOR": string | null;
+    /** Default text: "Calculus operator". */
     "CALCULUS_OPERATOR": string | null;
+    /** Default text: "Constant value". */
     "CONSTANT_VALUE": string | null;
+    /** Default text: "Unary function". */
     "FUNCTION_1_ARG": string | null;
+    /** Default text: "Binary function". */
     "FUNCTION_2_ARG": string | null;
+    /** Default text: "Ternary function". */
     "FUNCTION_3_ARG": string | null;
+    /** Default text: "Variadic function". */
     "FUNCTION_VARIADIC": string | null;
+    /** Default text: "Operator". */
     "OPERATOR": string | null;
+    /** Default text: "Parser symbol". */
     "PARSER_SYMBOL": string | null;
+    /** Default text: "Random variable". */
     "RANDOM_VARIABLE": string | null;
+    /** Default text: "Unit". */
     "UNIT": string | null;
+    /** Default text: "Dimensionless unit". */
     "DIMENSIONLESS_UNIT": string | null;
+    /** Default text: "Iterated operator". */
     "ITERATED_OPERATOR": string | null;
+    /** Default text: "Ratio / Fraction". */
     "RATIO_FRACTION": string | null;
+    /** Default text: "Metric prefix". */
     "METRIC_PREFIX": string | null;
+    /** Default text: "Unit of length". */
     "UNIT_OF_LENGTH": string | null;
+    /** Default text: "Unit of area". */
     "UNIT_OF_AREA": string | null;
+    /** Default text: "Unit of volume". */
     "UNIT_OF_VOLUME": string | null;
+    /** Default text: "Unit of time". */
     "UNIT_OF_TIME": string | null;
+    /** Default text: "Unit of mass". */
     "UNIT_OF_MASS": string | null;
+    /** Default text: "Unit of information". */
     "UNIT_OF_INFORMATION": string | null;
+    /** Default text: "Unit of energy". */
     "UNIT_OF_ENERGY": string | null;
+    /** Default text: "Unit of speed". */
     "UNIT_OF_SPEED": string | null;
+    /** Default text: "Unit of acceleration". */
     "UNIT_OF_ACCELERATION": string | null;
+    /** Default text: "Unit of angle". */
     "UNIT_OF_ANGLE": string | null;
+    /** Default text: "Physical constant". */
     "PHYSICAL_CONSTANT": string | null;
+    /** Default text: "Astronomical constant". */
     "ASTRONOMICAL_CONSTANT": string | null;
+    /** Default text: "Mathematical constant". */
     "MATHEMATICAL_CONSTANT": string | null;
+    /** Default text: "Probability distribution function". */
     "PROBABILITY_DISTRIBUTION_FUNCTION": string | null;
+    /** Default text: "Cumulative distribution function". */
     "CUMULATIVE_DISTRIBUTION_FUNCTION": string | null;
+    /** Default text: "Quantile function (inverse cumulative distribution function)". */
     "QUANTILE_FUNCTION": string | null;
+    /** Default text: "Student's t-distribution". */
     "STUDENTS_T_DISTRIBUTION": string | null;
+    /** Default text: "Chi-squared distribution". */
     "CHI_SQUARED_DISTRIBUTION": string | null;
+    /**
+     * Default text: "Snedecor's F distribution (F-distribution or F-ratio, also known as Fisher–Snedecor
+     * distribution)".
+     */
     "SNEDECORS_F_DISTRIBUTION": string | null;
+    /** Default text: "Uniform continuous distribution". */
     "UNIFORM_CONTINUOUS_DISTRIBUTION": string | null;
+    /** Default text: "Uniform discrete distribution". */
     "UNIFORM_DISCRETE_DISTRIBUTION": string | null;
+    /** Default text: "Normal distribution". */
     "NORMAL_DISTRIBUTION": string | null;
+    /** Default text: "Random integer". */
     "RANDOM_INTEGER": string | null;
+    /** Default text: "Random natural number". */
     "RANDOM_NATURAL_NUMBER": string | null;
+    /** Default text: "Random natural number including 0". */
     "RANDOM_NATURAL_NUMBER_INCLUDING_0": string | null;
+    /** Default text: "Special function". */
     "SPECIAL_FUNCTION": string | null;
+    /** Default text: "Semi major axis". */
     "SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Equality". */
     "BINARY_RELATION_EQ": string | null;
+    /** Default text: "Inequation". */
     "BINARY_RELATION_NEQ": string | null;
+    /** Default text: "Lower than". */
     "BINARY_RELATION_LT": string | null;
+    /** Default text: "Greater than". */
     "BINARY_RELATION_GT": string | null;
+    /** Default text: "Lower or equal". */
     "BINARY_RELATION_LEQ": string | null;
+    /** Default text: "Greater or equal". */
     "BINARY_RELATION_GEQ": string | null;
+    /** Default text: "Bitwise unary complement (NOT)". */
     "BITWISE_OPERATOR_COMPL": string | null;
+    /** Default text: "Bitwise and (AND)". */
     "BITWISE_OPERATOR_AND": string | null;
+    /** Default text: "Bitwise exclusive or (XOR)". */
     "BITWISE_OPERATOR_XOR": string | null;
+    /** Default text: "Bitwise inclusive or (OR)". */
     "BITWISE_OPERATOR_OR": string | null;
+    /** Default text: "Bitwise signed left shift". */
     "BITWISE_OPERATOR_LEFT_SHIFT": string | null;
+    /** Default text: "Bitwise signed right shift". */
     "BITWISE_OPERATOR_RIGHT_SHIFT": string | null;
+    /** Default text: "Bitwise not and (NAND)". */
     "BITWISE_OPERATOR_NAND": string | null;
+    /** Default text: "Bitwise not or (NOR)". */
     "BITWISE_OPERATOR_NOR": string | null;
+    /** Default text: "Bitwise exclusive NOR (XNOR)". */
     "BITWISE_OPERATOR_XNOR": string | null;
+    /** Default text: "Logical conjunction". */
     "BOOLEAN_OPERATOR_AND": string | null;
+    /** Default text: "Logical disjunction". */
     "BOOLEAN_OPERATOR_OR": string | null;
+    /** Default text: "Negation". */
     "BOOLEAN_OPERATOR_NEG": string | null;
+    /** Default text: "Sheffer stroke". */
     "BOOLEAN_OPERATOR_NAND": string | null;
+    /** Default text: "Logical not or (joint denial)". */
     "BOOLEAN_OPERATOR_NOR": string | null;
+    /** Default text: "Exclusive or". */
     "BOOLEAN_OPERATOR_XOR": string | null;
+    /** Default text: "Implication". */
     "BOOLEAN_OPERATOR_IMP": string | null;
+    /** Default text: "Converse implication". */
     "BOOLEAN_OPERATOR_CIMP": string | null;
+    /** Default text: "Material nonimplication". */
     "BOOLEAN_OPERATOR_NIMP": string | null;
+    /** Default text: "Converse nonimplication". */
     "BOOLEAN_OPERATOR_CNIMP": string | null;
+    /** Default text: "Logical biconditional". */
     "BOOLEAN_OPERATOR_EQV": string | null;
+    /** Default text: "Summation SIGMA". */
     "CALCULUS_OPERATOR_SUM": string | null;
+    /** Default text: "Product PI". */
     "CALCULUS_OPERATOR_PROD": string | null;
+    /** Default text: "Definite integral". */
     "CALCULUS_OPERATOR_INT": string | null;
+    /** Default text: "Derivative". */
     "CALCULUS_OPERATOR_DER": string | null;
+    /** Default text: "Left derivative". */
     "CALCULUS_OPERATOR_DER_LEFT": string | null;
+    /** Default text: "Right derivative". */
     "CALCULUS_OPERATOR_DER_RIGHT": string | null;
+    /** Default text: "n-th derivative". */
     "CALCULUS_OPERATOR_DERN": string | null;
+    /** Default text: "Forward difference". */
     "CALCULUS_OPERATOR_FORW_DIFF": string | null;
+    /** Default text: "Backward difference". */
     "CALCULUS_OPERATOR_BACKW_DIFF": string | null;
+    /** Default text: "Average". */
     "CALCULUS_OPERATOR_AVG": string | null;
+    /** Default text: "Bias-corrected sample variance". */
     "CALCULUS_OPERATOR_VAR": string | null;
+    /** Default text: "Bias-corrected sample standard deviation". */
     "CALCULUS_OPERATOR_STD": string | null;
+    /** Default text: "Minimum value". */
     "CALCULUS_OPERATOR_MIN": string | null;
+    /** Default text: "Maximum value". */
     "CALCULUS_OPERATOR_MAX": string | null;
+    /** Default text: "Equation solving (root finding)". */
     "CALCULUS_OPERATOR_SOLVE": string | null;
+    /** Default text: "Pi, Archimedes' or Ludolph's number". */
     "CONSTANT_VALUE_PI": string | null;
+    /** Default text: "Napier's or Euler's number (base of Natural logarithm)". */
     "CONSTANT_VALUE_EULER": string | null;
+    /** Default text: "Euler-Mascheroni constant". */
     "CONSTANT_VALUE_EULER_MASCHERONI": string | null;
+    /** Default text: "Golden ratio". */
     "CONSTANT_VALUE_GOLDEN_RATIO": string | null;
+    /** Default text: "Plastic constant". */
     "CONSTANT_VALUE_PLASTIC": string | null;
+    /** Default text: "Embree-Trefethen constant". */
     "CONSTANT_VALUE_EMBREE_TREFETHEN": string | null;
+    /** Default text: "Feigenbaum delta constant". */
     "CONSTANT_VALUE_FEIGENBAUM_DELTA": string | null;
+    /** Default text: "Feigenbaum alpha constant". */
     "CONSTANT_VALUE_FEIGENBAUM_ALPHA": string | null;
+    /** Default text: "Twin prime constant". */
     "CONSTANT_VALUE_TWIN_PRIME": string | null;
+    /** Default text: "Meissel-Mertens constant". */
     "CONSTANT_VALUE_MEISSEL_MERTEENS": string | null;
+    /** Default text: "Brun's constant for twin primes". */
     "CONSTANT_VALUE_BRAUN_TWIN_PRIME": string | null;
+    /** Default text: "Brun's constant for prime quadruplets". */
     "CONSTANT_VALUE_BRAUN_PRIME_QUADR": string | null;
+    /** Default text: "de Bruijn-Newman constant". */
     "CONSTANT_VALUE_BRUIJN_NEWMAN": string | null;
+    /** Default text: "Catalan's constant". */
     "CONSTANT_VALUE_CATALAN": string | null;
+    /** Default text: "Landau-Ramanujan constant". */
     "CONSTANT_VALUE_LANDAU_RAMANUJAN": string | null;
+    /** Default text: "Viswanath's constant". */
     "CONSTANT_VALUE_VISWANATH": string | null;
+    /** Default text: "Legendre's constant". */
     "CONSTANT_VALUE_LEGENDRE": string | null;
+    /** Default text: "Ramanujan-Soldner constant". */
     "CONSTANT_VALUE_RAMANUJAN_SOLDNER": string | null;
+    /** Default text: "Erdos-Borwein constant". */
     "CONSTANT_VALUE_ERDOS_BORWEIN": string | null;
+    /** Default text: "Bernstein's constant". */
     "CONSTANT_VALUE_BERNSTEIN": string | null;
+    /** Default text: "Gauss-Kuzmin-Wirsing constant". */
     "CONSTANT_VALUE_GAUSS_KUZMIN_WIRSING": string | null;
+    /** Default text: "Hafner-Sarnak-McCurley constant". */
     "CONSTANT_VALUE_HAFNER_SARNAK_MCCURLEY": string | null;
+    /** Default text: "Golomb-Dickman constant". */
     "CONSTANT_VALUE_GOLOMB_DICKMAN": string | null;
+    /** Default text: "Cahen's constant". */
     "CONSTANT_VALUE_CAHEN": string | null;
+    /** Default text: "Laplace limit constant". */
     "CONSTANT_VALUE_LAPLACE_LIMIT": string | null;
+    /** Default text: "Alladi-Grinstead constant". */
     "CONSTANT_VALUE_ALLADI_GRINSTEAD": string | null;
+    /** Default text: "Lengyel's constant". */
     "CONSTANT_VALUE_LENGYEL": string | null;
+    /** Default text: "Levy's constant". */
     "CONSTANT_VALUE_LEVY": string | null;
+    /** Default text: "Apery's constant". */
     "CONSTANT_VALUE_APERY": string | null;
+    /** Default text: "Mills' constant". */
     "CONSTANT_VALUE_MILLS": string | null;
+    /** Default text: "Backhouse's constant". */
     "CONSTANT_VALUE_BACKHOUSE": string | null;
+    /** Default text: "Porter's constant". */
     "CONSTANT_VALUE_PORTER": string | null;
+    /** Default text: "Lieb's square ice constant". */
     "CONSTANT_VALUE_LIEB_QUARE_ICE": string | null;
+    /** Default text: "Niven's constant". */
     "CONSTANT_VALUE_NIVEN": string | null;
+    /** Default text: "Sierpinski's constant". */
     "CONSTANT_VALUE_SIERPINSKI": string | null;
+    /** Default text: "Khinchin's constant". */
     "CONSTANT_VALUE_KHINCHIN": string | null;
+    /** Default text: "Fransen-Robinson constant". */
     "CONSTANT_VALUE_FRANSEN_ROBINSON": string | null;
+    /** Default text: "Landau's constant". */
     "CONSTANT_VALUE_LANDAU": string | null;
+    /** Default text: "Parabolic constant". */
     "CONSTANT_VALUE_PARABOLIC": string | null;
+    /** Default text: "Omega constant". */
     "CONSTANT_VALUE_OMEGA": string | null;
+    /** Default text: "MRB constant". */
     "CONSTANT_VALUE_MRB": string | null;
+    /** Default text: "Logarithmic integral at point 2". */
     "CONSTANT_VALUE_LI2": string | null;
+    /** Default text: "Gompertz constant". */
     "CONSTANT_VALUE_GOMPERTZ": string | null;
+    /** Default text: "Light speed in vacuum". */
     "CONSTANT_VALUE_LIGHT_SPEED": string | null;
+    /** Default text: "Gravitational constant". */
     "CONSTANT_VALUE_GRAVITATIONAL_CONSTANT": string | null;
+    /** Default text: "Gravitational acceleration on Earth". */
     "CONSTANT_VALUE_GRAVIT_ACC_EARTH": string | null;
+    /** Default text: "Planck constant". */
     "CONSTANT_VALUE_PLANCK_CONSTANT": string | null;
+    /** Default text: "Reduced Planck constant (Dirac constant)". */
     "CONSTANT_VALUE_PLANCK_CONSTANT_REDUCED": string | null;
+    /** Default text: "Planck length". */
     "CONSTANT_VALUE_PLANCK_LENGTH": string | null;
+    /** Default text: "Planck mass". */
     "CONSTANT_VALUE_PLANCK_MASS": string | null;
+    /** Default text: "Planck time". */
     "CONSTANT_VALUE_PLANCK_TIME": string | null;
+    /** Default text: "Light year". */
     "CONSTANT_VALUE_LIGHT_YEAR": string | null;
+    /** Default text: "Astronomical unit". */
     "CONSTANT_VALUE_ASTRONOMICAL_UNIT": string | null;
+    /** Default text: "Parsec". */
     "CONSTANT_VALUE_PARSEC": string | null;
+    /** Default text: "Kiloparsec". */
     "CONSTANT_VALUE_KILOPARSEC": string | null;
+    /** Default text: "Earth equatorial radius". */
     "CONSTANT_VALUE_EARTH_RADIUS_EQUATORIAL": string | null;
+    /** Default text: "Earth polar radius". */
     "CONSTANT_VALUE_EARTH_RADIUS_POLAR": string | null;
+    /** Default text: "Earth mean radius". */
     "CONSTANT_VALUE_EARTH_RADIUS_MEAN": string | null;
+    /** Default text: "Earth mass". */
     "CONSTANT_VALUE_EARTH_MASS": string | null;
+    /** Default text: "Earth-Sun distance". */
     "CONSTANT_VALUE_EARTH_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Moon mean radius". */
     "CONSTANT_VALUE_MOON_RADIUS_MEAN": string | null;
+    /** Default text: "Moon mass". */
     "CONSTANT_VALUE_MOON_MASS": string | null;
+    /** Default text: "Moon-Earth distance". */
     "CONSTANT_VALUE_MOON_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Solar mean radius". */
     "CONSTANT_VALUE_SOLAR_RADIUS": string | null;
+    /** Default text: "Solar mass". */
     "CONSTANT_VALUE_SOLAR_MASS": string | null;
+    /** Default text: "Mercury mean radius". */
     "CONSTANT_VALUE_MERCURY_RADIUS_MEAN": string | null;
+    /** Default text: "Mercury mass". */
     "CONSTANT_VALUE_MERCURY_MASS": string | null;
+    /** Default text: "Mercury-Sun distance". */
     "CONSTANT_VALUE_MERCURY_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Venus mean radius". */
     "CONSTANT_VALUE_VENUS_RADIUS_MEAN": string | null;
+    /** Default text: "Venus mass". */
     "CONSTANT_VALUE_VENUS_MASS": string | null;
+    /** Default text: "Venus-Sun distance". */
     "CONSTANT_VALUE_VENUS_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Mars mean radius". */
     "CONSTANT_VALUE_MARS_RADIUS_MEAN": string | null;
+    /** Default text: "Mars mass". */
     "CONSTANT_VALUE_MARS_MASS": string | null;
+    /** Default text: "Mars-Sun distance". */
     "CONSTANT_VALUE_MARS_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Jupiter mean radius". */
     "CONSTANT_VALUE_JUPITER_RADIUS_MEAN": string | null;
+    /** Default text: "Jupiter mass". */
     "CONSTANT_VALUE_JUPITER_MASS": string | null;
+    /** Default text: "Jupiter-Sun distance". */
     "CONSTANT_VALUE_JUPITER_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Saturn mean radius". */
     "CONSTANT_VALUE_SATURN_RADIUS_MEAN": string | null;
+    /** Default text: "Saturn mass". */
     "CONSTANT_VALUE_SATURN_MASS": string | null;
+    /** Default text: "Saturn-Sun distance". */
     "CONSTANT_VALUE_SATURN_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Uranus mean radius". */
     "CONSTANT_VALUE_URANUS_RADIUS_MEAN": string | null;
+    /** Default text: "Uranus mass". */
     "CONSTANT_VALUE_URANUS_MASS": string | null;
+    /** Default text: "Uranus-Sun distance". */
     "CONSTANT_VALUE_URANUS_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Neptune mean radius". */
     "CONSTANT_VALUE_NEPTUNE_RADIUS_MEAN": string | null;
+    /** Default text: "Neptune mass". */
     "CONSTANT_VALUE_NEPTUNE_MASS": string | null;
+    /** Default text: "Neptune-Sun distance". */
     "CONSTANT_VALUE_NEPTUNE_SEMI_MAJOR_AXIS": string | null;
+    /** Default text: "Boolean True represented as 1". */
     "CONSTANT_VALUE_TRUE": string | null;
+    /** Default text: "Boolean False represented as 0". */
     "CONSTANT_VALUE_FALSE": string | null;
+    /**
+     * Default text: "Automatically generated constant for user defined functions, returns number of given function
+     * parameters".
+     */
     "CONSTANT_VALUE_NPAR": string | null;
+    /** Default text: "Not-a-Number". */
     "CONSTANT_VALUE_NAN": string | null;
+    /** Default text: "Trigonometric sine". */
     "FUNCTION_1_ARG_SIN": string | null;
+    /** Default text: "Trigonometric cosine". */
     "FUNCTION_1_ARG_COS": string | null;
+    /** Default text: "Trigonometric tangent". */
     "FUNCTION_1_ARG_TAN": string | null;
+    /** Default text: "Trigonometric cotangent". */
     "FUNCTION_1_ARG_CTAN": string | null;
+    /** Default text: "Trigonometric secant". */
     "FUNCTION_1_ARG_SEC": string | null;
+    /** Default text: "Trigonometric cosecant". */
     "FUNCTION_1_ARG_COSEC": string | null;
+    /** Default text: "Inverse trigonometric sine". */
     "FUNCTION_1_ARG_ASIN": string | null;
+    /** Default text: "Inverse trigonometric cosine". */
     "FUNCTION_1_ARG_ACOS": string | null;
+    /** Default text: "Inverse trigonometric tangent". */
     "FUNCTION_1_ARG_ATAN": string | null;
+    /** Default text: "Inverse trigonometric cotangent". */
     "FUNCTION_1_ARG_ACTAN": string | null;
+    /** Default text: "Natural logarithm (base e)". */
     "FUNCTION_1_ARG_LN": string | null;
+    /** Default text: "Binary logarithm (base 2)". */
     "FUNCTION_1_ARG_LOG2": string | null;
+    /** Default text: "Common logarithm (base 10)". */
     "FUNCTION_1_ARG_LOG10": string | null;
+    /** Default text: "Degrees to radians". */
     "FUNCTION_1_ARG_RAD": string | null;
+    /** Default text: "Exponential". */
     "FUNCTION_1_ARG_EXP": string | null;
+    /** Default text: "Squre root". */
     "FUNCTION_1_ARG_SQRT": string | null;
+    /** Default text: "Hyperbolic sine". */
     "FUNCTION_1_ARG_SINH": string | null;
+    /** Default text: "Hyperbolic cosine". */
     "FUNCTION_1_ARG_COSH": string | null;
+    /** Default text: "Hyperbolic tangent". */
     "FUNCTION_1_ARG_TANH": string | null;
+    /** Default text: "Hyperbolic cotangent". */
     "FUNCTION_1_ARG_COTH": string | null;
+    /** Default text: "Hyperbolic secant". */
     "FUNCTION_1_ARG_SECH": string | null;
+    /** Default text: "Hyperbolic cosecant". */
     "FUNCTION_1_ARG_CSCH": string | null;
+    /** Default text: "Radians to degrees". */
     "FUNCTION_1_ARG_DEG": string | null;
+    /** Default text: "Absolut value". */
     "FUNCTION_1_ARG_ABS": string | null;
+    /** Default text: "Signum". */
     "FUNCTION_1_ARG_SGN": string | null;
+    /** Default text: "Floor". */
     "FUNCTION_1_ARG_FLOOR": string | null;
+    /** Default text: "Ceiling". */
     "FUNCTION_1_ARG_CEIL": string | null;
+    /** Default text: "Negation". */
     "FUNCTION_1_ARG_NOT": string | null;
+    /** Default text: "Inverse hyperbolic sine". */
     "FUNCTION_1_ARG_ARSINH": string | null;
+    /** Default text: "Inverse hyperbolic cosine". */
     "FUNCTION_1_ARG_ARCOSH": string | null;
+    /** Default text: "Inverse hyperbolic tangent". */
     "FUNCTION_1_ARG_ARTANH": string | null;
+    /** Default text: "Inverse hyperbolic cotangent". */
     "FUNCTION_1_ARG_ARCOTH": string | null;
+    /** Default text: "Inverse hyperbolic secant". */
     "FUNCTION_1_ARG_ARSECH": string | null;
+    /** Default text: "Inverse hyperbolic cosecant". */
     "FUNCTION_1_ARG_ARCSCH": string | null;
+    /** Default text: "Sinc (normalized)". */
     "FUNCTION_1_ARG_SA": string | null;
+    /** Default text: "Sinc (unnormalized)". */
     "FUNCTION_1_ARG_SINC": string | null;
+    /** Default text: "Bell number". */
     "FUNCTION_1_ARG_BELL_NUMBER": string | null;
+    /** Default text: "Lucas number". */
     "FUNCTION_1_ARG_LUCAS_NUMBER": string | null;
+    /** Default text: "Fibonacci number". */
     "FUNCTION_1_ARG_FIBONACCI_NUMBER": string | null;
+    /** Default text: "Harmonic number". */
     "FUNCTION_1_ARG_HARMONIC_NUMBER": string | null;
+    /** Default text: "Prime number test (is number a prime?)". */
     "FUNCTION_1_ARG_IS_PRIME": string | null;
+    /** Default text: "Prime-counting". */
     "FUNCTION_1_ARG_PRIME_COUNT": string | null;
+    /** Default text: "Exponential integral". */
     "FUNCTION_1_ARG_EXP_INT": string | null;
+    /** Default text: "Logarithmic integral". */
     "FUNCTION_1_ARG_LOG_INT": string | null;
+    /** Default text: "Offset logarithmic integral". */
     "FUNCTION_1_ARG_OFF_LOG_INT": string | null;
+    /** Default text: "Gauss error". */
     "FUNCTION_1_ARG_GAUSS_ERF": string | null;
+    /** Default text: "Gauss complementary error". */
     "FUNCTION_1_ARG_GAUSS_ERFC": string | null;
+    /** Default text: "Inverse Gauss error". */
     "FUNCTION_1_ARG_GAUSS_ERF_INV": string | null;
+    /** Default text: "Inverse Gauss complementary error". */
     "FUNCTION_1_ARG_GAUSS_ERFC_INV": string | null;
+    /** Default text: "Unit in The Last Place". */
     "FUNCTION_1_ARG_ULP": string | null;
+    /** Default text: "Returns true if value is a Not-a-Number (NaN), false otherwise". */
     "FUNCTION_1_ARG_ISNAN": string | null;
+    /** Default text: "Number of digits in numeral system with base 10". */
     "FUNCTION_1_ARG_NDIG10": string | null;
+    /** Default text: "Prime decomposition - number of distinct prime factors". */
     "FUNCTION_1_ARG_NFACT": string | null;
+    /** Default text: "Inverse trigonometric secant". */
     "FUNCTION_1_ARG_ARCSEC": string | null;
+    /** Default text: "Inverse trigonometric cosecant". */
     "FUNCTION_1_ARG_ARCCSC": string | null;
+    /** Default text: "Gamma". */
     "FUNCTION_1_ARG_GAMMA": string | null;
+    /** Default text: "Lambert-W, principal branch 0, also called the omega or product logarithm". */
     "FUNCTION_1_ARG_LAMBERT_W0": string | null;
+    /** Default text: "Lambert-W, branch -1, also called the omega or product logarithm". */
     "FUNCTION_1_ARG_LAMBERT_W1": string | null;
+    /** Default text: "Signum of Gamma". */
     "FUNCTION_1_ARG_SGN_GAMMA": string | null;
+    /** Default text: "Log Gamma". */
     "FUNCTION_1_ARG_LOG_GAMMA": string | null;
+    /** Default text: "Digamma as the logarithmic derivative of the Gamma". */
     "FUNCTION_1_ARG_DI_GAMMA": string | null;
+    /**
+     * Default text: "Automatically generated function for user defined functions, returns function parameter value
+     * at index 'i'".
+     */
     "FUNCTION_1_ARG_PARAM": string | null;
     /** @since 6.2.0 */
     "FUNCTION_2_ARG_ATAN2": string | null;
+    /** Default text: "Logarithm". */
     "FUNCTION_2_ARG_LOG": string | null;
+    /** Default text: "Modulo". */
     "FUNCTION_2_ARG_MOD": string | null;
+    /** Default text: "Binomial coefficient, number of k-combinations that can be drawn from n-elements set". */
     "FUNCTION_2_ARG_BINOM_COEFF": string | null;
+    /** Default text: "Bernoulli numbers". */
     "FUNCTION_2_ARG_BERNOULLI_NUMBER": string | null;
+    /** Default text: "Stirling numbers of the first kind". */
     "FUNCTION_2_ARG_STIRLING1_NUMBER": string | null;
+    /** Default text: "Stirling numbers of the second kind". */
     "FUNCTION_2_ARG_STIRLING2_NUMBER": string | null;
+    /** Default text: "Worpitzky number". */
     "FUNCTION_2_ARG_WORPITZKY_NUMBER": string | null;
+    /** Default text: "Euler number". */
     "FUNCTION_2_ARG_EULER_NUMBER": string | null;
+    /** Default text: "Kronecker delta". */
     "FUNCTION_2_ARG_KRONECKER_DELTA": string | null;
+    /** Default text: "EulerPol". */
     "FUNCTION_2_ARG_EULER_POLYNOMIAL": string | null;
+    /** Default text: "Harmonic number". */
     "FUNCTION_2_ARG_HARMONIC_NUMBER": string | null;
+    /** Default text: "Half-up rounding". */
     "FUNCTION_2_ARG_ROUND": string | null;
+    /** Default text: "Number of digits representing the number in numeral system with given base". */
     "FUNCTION_2_ARG_NDIG": string | null;
+    /**
+     * Default text: "Digit at position 1 ... n (left -> right) or 0 ... -(n-1) (right -> left) - base 10 numeral
+     * system".
+     */
     "FUNCTION_2_ARG_DIGIT10": string | null;
+    /**
+     * Default text: "Prime decomposition - factor value at position between 1 ... nfact(n) - ascending order by
+     * factor value".
+     */
     "FUNCTION_2_ARG_FACTVAL": string | null;
+    /**
+     * Default text: "Prime decomposition - factor exponent / multiplicity at position between 1 ... nfact(n) -
+     * ascending order by factor value".
+     */
     "FUNCTION_2_ARG_FACTEXP": string | null;
+    /** Default text: "N-th order root of a number". */
     "FUNCTION_2_ARG_ROOT": string | null;
+    /** Default text: "Lower incomplete gamma". */
     "FUNCTION_2_ARG_INC_GAMMA_LOWER": string | null;
+    /** Default text: "Upper incomplete Gamma". */
     "FUNCTION_2_ARG_INC_GAMMA_UPPER": string | null;
+    /** Default text: "Lower regularized P gamma". */
     "FUNCTION_2_ARG_REG_GAMMA_LOWER": string | null;
+    /** Default text: "Upper regularized Q Gamma". */
     "FUNCTION_2_ARG_REG_GAMMA_UPPER": string | null;
+    /** Default text: "Number of k-permutations that can be drawn from n-elements set". */
     "FUNCTION_2_ARG_PERMUTATIONS": string | null;
+    /** Default text: "The Beta, also called the Euler integral of the first kind". */
     "FUNCTION_2_ARG_BETA": string | null;
+    /** Default text: "The Log Beta, also called the Log Euler integral of the first kind". */
     "FUNCTION_2_ARG_LOG_BETA": string | null;
+    /** Default text: "If". */
     "FUNCTION_3_ARG_IF": string | null;
+    /** Default text: "Characteristic function for x in (a,b)". */
     "FUNCTION_3_ARG_CHI": string | null;
+    /** Default text: "Characteristic function for x in [a,b]". */
     "FUNCTION_3_ARG_CHI_LR": string | null;
+    /** Default text: "Characteristic function for x in [a,b)". */
     "FUNCTION_3_ARG_CHI_L": string | null;
+    /** Default text: "Characteristic function for x in (a,b]". */
     "FUNCTION_3_ARG_CHI_R": string | null;
+    /**
+     * Default text: "Digit at position 1 ... n (left -> right) or 0 ... -(n-1) (right -> left) - numeral system
+     * with given base".
+     */
     "FUNCTION_3_ARG_DIGIT": string | null;
+    /** Default text: "The incomplete Beta, also called the incomplete Euler integral of the first kind". */
     "FUNCTION_3_ARG_INC_BETA": string | null;
+    /**
+     * Default text: "The regularized incomplete Beta (or regularized beta), also called the regularized incomplete
+     * Euler integral of the first kind".
+     */
     "FUNCTION_3_ARG_REG_BETA": string | null;
+    /** Default text: "If function". */
     "FUNCTION_VARIADIC_IFF": string | null;
+    /** Default text: "Minimum". */
     "FUNCTION_VARIADIC_MIN": string | null;
+    /** Default text: "Maximum". */
     "FUNCTION_VARIADIC_MAX": string | null;
+    /** Default text: "Continued fraction". */
     "FUNCTION_VARIADIC_CONT_FRAC": string | null;
+    /** Default text: "Continued polynomial". */
     "FUNCTION_VARIADIC_CONT_POL": string | null;
+    /** Default text: "Greatest common divisor". */
     "FUNCTION_VARIADIC_GCD": string | null;
+    /** Default text: "Least common multiple". */
     "FUNCTION_VARIADIC_LCM": string | null;
+    /** Default text: "Summation". */
     "FUNCTION_VARIADIC_SUM": string | null;
+    /** Default text: "Multiplication". */
     "FUNCTION_VARIADIC_PROD": string | null;
+    /** Default text: "Mean / average value". */
     "FUNCTION_VARIADIC_AVG": string | null;
+    /** Default text: "Bias-corrected sample variance". */
     "FUNCTION_VARIADIC_VAR": string | null;
+    /** Default text: "Bias-corrected sample standard deviation". */
     "FUNCTION_VARIADIC_STD": string | null;
+    /** Default text: "Random number from a given list of numbers". */
     "FUNCTION_VARIADIC_RND_LIST": string | null;
+    /** Default text: "Returns the first non-NaN value". */
     "FUNCTION_VARIADIC_COALESCE": string | null;
+    /** Default text: "Logical disjunction (OR) - variadic". */
     "FUNCTION_VARIADIC_OR": string | null;
+    /** Default text: "Logical conjunction (AND) - variadic". */
     "FUNCTION_VARIADIC_AND": string | null;
+    /** Default text: "Exclusive or (XOR) - variadic". */
     "FUNCTION_VARIADIC_XOR": string | null;
+    /** Default text: "Arguments / indices of the minima". */
     "FUNCTION_VARIADIC_ARGMIN": string | null;
+    /** Default text: "Arguments / indices of the maxima". */
     "FUNCTION_VARIADIC_ARGMAX": string | null;
+    /** Default text: "The sample median". */
     "FUNCTION_VARIADIC_MEDIAN": string | null;
+    /** Default text: "Mode - the value that appears most often". */
     "FUNCTION_VARIADIC_MODE": string | null;
+    /** Default text: "Returns number in given numeral system base represented by list of digits". */
     "FUNCTION_VARIADIC_BASE": string | null;
+    /** Default text: "Number of distinct values". */
     "FUNCTION_VARIADIC_NDIST": string | null;
+    /** Default text: "Addition". */
     "OPERATOR_PLUS": string | null;
+    /** Default text: "Subtraction". */
     "OPERATOR_MINUS": string | null;
+    /** Default text: "Multiplication". */
     "OPERATOR_MULTIPLY": string | null;
+    /** Default text: "Division". */
     "OPERATOR_DIVIDE": string | null;
+    /** Default text: "Integer division (quotient)". */
     "OPERATOR_DIVIDE_QUOTIENT": string | null;
     /** @since 6.2.0 */
     "OPERATOR_NAN_COALESCE": string | null;
+    /** Default text: "Exponentiation". */
     "OPERATOR_POWER": string | null;
+    /** Default text: "Factorial". */
     "OPERATOR_FACT": string | null;
+    /** Default text: "Modulo". */
     "OPERATOR_MOD": string | null;
+    /** Default text: "Percentage". */
     "OPERATOR_PERC": string | null;
+    /** Default text: "Tetration (hyper-4, power tower, exponential tower)". */
     "OPERATOR_TETRATION": string | null;
+    /** Default text: "Square root". */
     "OPERATOR_SQUARE_ROOT": string | null;
+    /** Default text: "Cube root". */
     "OPERATOR_CUBE_ROOT": string | null;
+    /** Default text: "Fourth root". */
     "OPERATOR_FOURTH_ROOT": string | null;
+    /** Default text: "Left parentheses". */
     "PARSER_SYMBOL_LEFT_PARENTHESES": string | null;
+    /** Default text: "Right parentheses". */
     "PARSER_SYMBOL_RIGHT_PARENTHESES": string | null;
+    /** Default text: "Comma (function parameters)". */
     "PARSER_SYMBOL_COMMA": string | null;
+    /** Default text: "Semicolon (function parameters)". */
     "PARSER_SYMBOL_SEMI": string | null;
+    /** Default text: "Blank (whitespace) character". */
     "PARSER_SYMBOL_BLANK": string | null;
+    /** Default text: "Integer". */
     "PARSER_SYMBOL_NUMBER_INTEGER": string | null;
+    /** Default text: "Decimal". */
     "PARSER_SYMBOL_NUMBER_DECIMAL": string | null;
+    /** Default text: "Leading zero". */
     "PARSER_SYMBOL_NUMBER_LEADING_ZERO": string | null;
+    /** Default text: "Scientific notation". */
     "PARSER_SYMBOL_NUMBER_SCI_NOTATION": string | null;
+    /** Default text: "No leading zero". */
     "PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO": string | null;
+    /** Default text: "Fractions". */
     "PARSER_SYMBOL_NUMBER_FRACTIONS": string | null;
+    /** Default text: "Other numeral systems". */
     "PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS": string | null;
+    /** Default text: " - Unicode math symbol". */
     "PARSER_SYMBOL_UNICODE_MATH": string | null;
+    /** Default text: "Percentage". */
     "DIMENSIONLESS_UNIT_PERC": string | null;
+    /** Default text: "Per mille". */
     "DIMENSIONLESS_UNIT_PERM": string | null;
+    /** Default text: "Septillion / Yotta". */
     "DIMENSIONLESS_UNIT_YOTTA": string | null;
+    /** Default text: "Sextillion / Zetta". */
     "DIMENSIONLESS_UNIT_ZETTA": string | null;
+    /** Default text: "Quintillion / Exa". */
     "DIMENSIONLESS_UNIT_EXA": string | null;
+    /** Default text: "Quadrillion / Peta". */
     "DIMENSIONLESS_UNIT_PETA": string | null;
+    /** Default text: "Trillion / Tera". */
     "DIMENSIONLESS_UNIT_TERA": string | null;
+    /** Default text: "Billion / Giga". */
     "DIMENSIONLESS_UNIT_GIGA": string | null;
+    /** Default text: "Million / Mega". */
     "DIMENSIONLESS_UNIT_MEGA": string | null;
+    /** Default text: "Thousand / Kilo". */
     "DIMENSIONLESS_UNIT_KILO": string | null;
+    /** Default text: "Hundred / Hecto". */
     "DIMENSIONLESS_UNIT_HECTO": string | null;
+    /** Default text: "Ten / Deca". */
     "DIMENSIONLESS_UNIT_DECA": string | null;
+    /** Default text: "Tenth / Deci". */
     "DIMENSIONLESS_UNIT_DECI": string | null;
+    /** Default text: "Hundredth / Centi". */
     "DIMENSIONLESS_UNIT_CENTI": string | null;
+    /** Default text: "Thousandth / Milli". */
     "DIMENSIONLESS_UNIT_MILLI": string | null;
+    /** Default text: "Millionth / Micro". */
     "DIMENSIONLESS_UNIT_MICRO": string | null;
+    /** Default text: "Billionth / Nano". */
     "DIMENSIONLESS_UNIT_NANO": string | null;
+    /** Default text: "Trillionth / Pico". */
     "DIMENSIONLESS_UNIT_PICO": string | null;
+    /** Default text: "Quadrillionth / Femto". */
     "DIMENSIONLESS_UNIT_FEMTO": string | null;
+    /** Default text: "Quintillionth / Atoo". */
     "DIMENSIONLESS_UNIT_ATTO": string | null;
+    /** Default text: "Sextillionth / Zepto". */
     "DIMENSIONLESS_UNIT_ZEPTO": string | null;
+    /** Default text: "Septillionth / Yocto". */
     "DIMENSIONLESS_UNIT_YOCTO": string | null;
+    /** Default text: "Meter". */
     "UNIT_METRE": string | null;
+    /** Default text: "Kilometer". */
     "UNIT_KILOMETRE": string | null;
+    /** Default text: "Centimeter". */
     "UNIT_CENTIMETRE": string | null;
+    /** Default text: "Millimeter". */
     "UNIT_MILLIMETRE": string | null;
+    /** Default text: "Inch". */
     "UNIT_INCH": string | null;
+    /** Default text: "Yard". */
     "UNIT_YARD": string | null;
+    /** Default text: "Feet". */
     "UNIT_FEET": string | null;
+    /** Default text: "Mile". */
     "UNIT_MILE": string | null;
+    /** Default text: "Nautical mile". */
     "UNIT_NAUTICAL_MILE": string | null;
+    /** Default text: "Square meter". */
     "UNIT_METRE2": string | null;
+    /** Default text: "Square centimeter". */
     "UNIT_CENTIMETRE2": string | null;
+    /** Default text: "Square millimeter". */
     "UNIT_MILLIMETRE2": string | null;
+    /** Default text: "Are". */
     "UNIT_ARE": string | null;
+    /** Default text: "Hectare". */
     "UNIT_HECTARE": string | null;
+    /** Default text: "Acre". */
     "UNIT_ACRE": string | null;
+    /** Default text: "Square kilometer". */
     "UNIT_KILOMETRE2": string | null;
+    /** Default text: "Cubic millimeter". */
     "UNIT_MILLIMETRE3": string | null;
+    /** Default text: "Cubic centimeter". */
     "UNIT_CENTIMETRE3": string | null;
+    /** Default text: "Cubic meter". */
     "UNIT_METRE3": string | null;
+    /** Default text: "Cubic kilometer". */
     "UNIT_KILOMETRE3": string | null;
+    /** Default text: "Milliliter". */
     "UNIT_MILLILITRE": string | null;
+    /** Default text: "Liter". */
     "UNIT_LITRE": string | null;
+    /** Default text: "Gallon". */
     "UNIT_GALLON": string | null;
+    /** Default text: "Pint". */
     "UNIT_PINT": string | null;
+    /** Default text: "Second". */
     "UNIT_SECOND": string | null;
+    /** Default text: "Millisecond". */
     "UNIT_MILLISECOND": string | null;
+    /** Default text: "Minute". */
     "UNIT_MINUTE": string | null;
+    /** Default text: "Hour". */
     "UNIT_HOUR": string | null;
+    /** Default text: "Day". */
     "UNIT_DAY": string | null;
+    /** Default text: "Week". */
     "UNIT_WEEK": string | null;
+    /** Default text: "Julian year = 365.25 days". */
     "UNIT_JULIAN_YEAR": string | null;
+    /** Default text: "Kilogram". */
     "UNIT_KILOGRAM": string | null;
+    /** Default text: "Gram". */
     "UNIT_GRAM": string | null;
+    /** Default text: "Milligram". */
     "UNIT_MILLIGRAM": string | null;
+    /** Default text: "Decagram". */
     "UNIT_DECAGRAM": string | null;
+    /** Default text: "Tonne". */
     "UNIT_TONNE": string | null;
+    /** Default text: "Ounce". */
     "UNIT_OUNCE": string | null;
+    /** Default text: "Pound". */
     "UNIT_POUND": string | null;
+    /** Default text: "Bit". */
     "UNIT_BIT": string | null;
+    /** Default text: "Kilobit". */
     "UNIT_KILOBIT": string | null;
+    /** Default text: "Megabit". */
     "UNIT_MEGABIT": string | null;
+    /** Default text: "Gigabit". */
     "UNIT_GIGABIT": string | null;
+    /** Default text: "Terabit". */
     "UNIT_TERABIT": string | null;
+    /** Default text: "Petabit". */
     "UNIT_PETABIT": string | null;
+    /** Default text: "Exabit". */
     "UNIT_EXABIT": string | null;
+    /** Default text: "Zettabit". */
     "UNIT_ZETTABIT": string | null;
+    /** Default text: "Yottabit". */
     "UNIT_YOTTABIT": string | null;
+    /** Default text: "Byte". */
     "UNIT_BYTE": string | null;
+    /** Default text: "Kilobyte". */
     "UNIT_KILOBYTE": string | null;
+    /** Default text: "Megabyte". */
     "UNIT_MEGABYTE": string | null;
+    /** Default text: "Gigabyte". */
     "UNIT_GIGABYTE": string | null;
+    /** Default text: "Terabyte". */
     "UNIT_TERABYTE": string | null;
+    /** Default text: "Petabyte". */
     "UNIT_PETABYTE": string | null;
+    /** Default text: "Exabyte". */
     "UNIT_EXABYTE": string | null;
+    /** Default text: "Zettabyte". */
     "UNIT_ZETTABYTE": string | null;
+    /** Default text: "Yottabyte". */
     "UNIT_YOTTABYTE": string | null;
+    /** Default text: "Joule". */
     "UNIT_JOULE": string | null;
+    /** Default text: "Electronovolt". */
     "UNIT_ELECTRONO_VOLT": string | null;
+    /** Default text: "Kiloelectronovolt". */
     "UNIT_KILO_ELECTRONO_VOLT": string | null;
+    /** Default text: "Megaelectronovolt". */
     "UNIT_MEGA_ELECTRONO_VOLT": string | null;
+    /** Default text: "Gigaelectronovolt". */
     "UNIT_GIGA_ELECTRONO_VOLT": string | null;
+    /** Default text: "Teraelectronovolt". */
     "UNIT_TERA_ELECTRONO_VOLT": string | null;
+    /** Default text: "Meter per second". */
     "UNIT_METRE_PER_SECOND": string | null;
+    /** Default text: "Kilometer per hour". */
     "UNIT_KILOMETRE_PER_HOUR": string | null;
+    /** Default text: "Mile per hour". */
     "UNIT_MILE_PER_HOUR": string | null;
+    /** Default text: "Knot". */
     "UNIT_KNOT": string | null;
+    /** Default text: "Meter per square second". */
     "UNIT_METRE_PER_SECOND2": string | null;
+    /** Default text: "Kilometer per square hour". */
     "UNIT_KILOMETRE_PER_HOUR2": string | null;
+    /** Default text: "Mile per square hour". */
     "UNIT_MILE_PER_HOUR2": string | null;
+    /** Default text: "Radian". */
     "UNIT_RADIAN_ARC": string | null;
+    /** Default text: "Degree of arc". */
     "UNIT_DEGREE_ARC": string | null;
+    /** Default text: "Minute of arc". */
     "UNIT_MINUTE_ARC": string | null;
+    /** Default text: "Second of arc". */
     "UNIT_SECOND_ARC": string | null;
 
     /**
@@ -4968,12 +5631,19 @@ export interface Token extends NativeHandleBase {
      */
     cloneHandle(): Token;
 
+    /** String token. */
     "tokenStr": string | null;
+    /** Key word string (if matched). */
     "keyWord": string | null;
+    /** Token identifier. */
     "tokenId": number;
+    /** Token type. */
     "tokenTypeId": number;
+    /** Token level. */
     "tokenLevel": number;
+    /** Token value if number. */
     "tokenValue": number;
+    /** If token was not matched then looksLike functionality is trying asses the kind of token. */
     "looksLike": string | null;
 
     /**
@@ -5060,6 +5730,7 @@ export interface TokenConstructor {
      */
     new(source: Token): Token;
 
+    /** Indicator that token was not matched. */
     readonly "NOT_MATCHED": number;
 
     /**
@@ -5169,11 +5840,17 @@ export interface KeyWord extends NativeHandleBase {
      */
     cloneHandle(): KeyWord;
 
+    /** The spelling of the keyword. */
     "wordString": string | null;
+    /** The identifier of the keyword within its token type. */
     "wordId": number;
+    /** The identifier of the keyword token type. */
     "wordTypeId": number;
+    /** The description displayed for the keyword in help output. */
     "description": string | null;
+    /** The syntax displayed for the keyword in help output. */
     "syntax": string | null;
+    /** The version in which this keyword spelling was introduced. */
     "since": string | null;
 }
 
@@ -5198,6 +5875,7 @@ export interface KeyWordConstructor {
      */
     new(word: string | null, description: string | null, id: number, syntax: string | null, since: string | null, typeId: number): KeyWord;
 
+    /** Display value used when a keyword definition is unavailable. */
     readonly "NO_DEFINITION": number;
 
     /**
@@ -5277,11 +5955,17 @@ export interface PrimesCacheConstructor {
      */
     new(limit: number): PrimesCache;
 
+    /** Default range of integer to store in cache. */
     readonly "DEFAULT_MAX_NUM_IN_CACHE": number;
+    /** Empty cache status. */
     readonly "CACHE_EMPTY": boolean;
+    /** Cache ready to use. */
     readonly "CACHING_FINISHED": boolean;
+    /** Indicator if given number is a prime. */
     readonly "IS_PRIME": number;
+    /** Indicator if given number is not a prime. */
     readonly "IS_NOT_PRIME": number;
+    /** Indicator that the value is not stored in cache. */
     readonly "NOT_IN_CACHE": number;
 }
 
@@ -5293,10 +5977,15 @@ export interface SpecialValue extends NativeHandleBase {
      */
     cloneHandle(): SpecialValue;
 
+    /** The x value from f(x). */
     "x": number;
+    /** The start of the interval where the function value is considered to be by fv and fvdeg. */
     "xFrom": number;
+    /** The end of the interval where the function value is considered to be by fv and fvdeg. */
     "xTo": number;
+    /** The function value in main unit. */
     "fv": number;
+    /** The function value in degrees for inverse trigonometric functions. */
     "fvdeg": number;
 }
 
@@ -5320,7 +6009,9 @@ export interface SpecialValueConstructor {
      */
     new(x: number, value: number, degrees: number): SpecialValue;
 
+    /** If true, special value / special case will not be recognized. */
     "specialCasesDisabled": boolean;
+    /** Epsilon is used to compare the x value in regard to some given small interval. */
     readonly "EPSILON": number;
 }
 
@@ -5332,16 +6023,27 @@ export interface SpecialValueTrigonometric extends NativeHandleBase {
      */
     cloneHandle(): SpecialValueTrigonometric;
 
+    /** Angle factor in Pi radians. */
     "factor": number;
+    /** Angle in radians. */
     "xrad": number;
+    /** Angle in degrees. */
     "xdeg": number;
+    /** Angle in radians - the start of the interval where the function value is given. */
     "xradFrom": number;
+    /** Angle in radians - the end of the interval where the function value is given. */
     "xradTo": number;
+    /** The sine function value. */
     "sin": number;
+    /** The cosine function value. */
     "cos": number;
+    /** The tangent function value. */
     "tan": number;
+    /** The cotangent function value. */
     "ctan": number;
+    /** The secant function value. */
     "sec": number;
+    /** The cosecant function value. */
     "csc": number;
 }
 
@@ -5361,109 +6063,213 @@ export interface SpecialValueTrigonometricConstructor {
      */
     new(factor: number, sin: number, cos: number, tan: number, ctan: number, sec: number, csc: number): SpecialValueTrigonometric;
 
+    /** Epsilon is used to compare the x value with regards to some given small interval. */
     readonly "EPSILON": number;
+    /** The stored sine value at 0 degrees. Undefined values are represented by NaN. */
     readonly "SIN_0": number;
+    /** The stored cosine value at 0 degrees. Undefined values are represented by NaN. */
     readonly "COS_0": number;
+    /** The stored tangent value at 0 degrees. Undefined values are represented by NaN. */
     readonly "TAN_0": number;
+    /** The stored cotangent value at 0 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_0": number;
+    /** The stored secant value at 0 degrees. Undefined values are represented by NaN. */
     readonly "SEC_0": number;
+    /** The stored cosecant value at 0 degrees. Undefined values are represented by NaN. */
     readonly "CSC_0": number;
+    /** The stored sine value at 30 degrees. Undefined values are represented by NaN. */
     readonly "SIN_30": number;
+    /** The stored cosine value at 30 degrees. Undefined values are represented by NaN. */
     readonly "COS_30": number;
+    /** The stored tangent value at 30 degrees. Undefined values are represented by NaN. */
     readonly "TAN_30": number;
+    /** The stored cotangent value at 30 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_30": number;
+    /** The stored secant value at 30 degrees. Undefined values are represented by NaN. */
     readonly "SEC_30": number;
+    /** The stored cosecant value at 30 degrees. Undefined values are represented by NaN. */
     readonly "CSC_30": number;
+    /** The stored sine value at 45 degrees. Undefined values are represented by NaN. */
     readonly "SIN_45": number;
+    /** The stored cosine value at 45 degrees. Undefined values are represented by NaN. */
     readonly "COS_45": number;
+    /** The stored tangent value at 45 degrees. Undefined values are represented by NaN. */
     readonly "TAN_45": number;
+    /** The stored cotangent value at 45 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_45": number;
+    /** The stored secant value at 45 degrees. Undefined values are represented by NaN. */
     readonly "SEC_45": number;
+    /** The stored cosecant value at 45 degrees. Undefined values are represented by NaN. */
     readonly "CSC_45": number;
+    /** The stored sine value at 60 degrees. Undefined values are represented by NaN. */
     readonly "SIN_60": number;
+    /** The stored cosine value at 60 degrees. Undefined values are represented by NaN. */
     readonly "COS_60": number;
+    /** The stored tangent value at 60 degrees. Undefined values are represented by NaN. */
     readonly "TAN_60": number;
+    /** The stored cotangent value at 60 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_60": number;
+    /** The stored secant value at 60 degrees. Undefined values are represented by NaN. */
     readonly "SEC_60": number;
+    /** The stored cosecant value at 60 degrees. Undefined values are represented by NaN. */
     readonly "CSC_60": number;
+    /** The stored sine value at 90 degrees. Undefined values are represented by NaN. */
     readonly "SIN_90": number;
+    /** The stored cosine value at 90 degrees. Undefined values are represented by NaN. */
     readonly "COS_90": number;
+    /** The stored tangent value at 90 degrees. Undefined values are represented by NaN. */
     readonly "TAN_90": number;
+    /** The stored cotangent value at 90 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_90": number;
+    /** The stored secant value at 90 degrees. Undefined values are represented by NaN. */
     readonly "SEC_90": number;
+    /** The stored cosecant value at 90 degrees. Undefined values are represented by NaN. */
     readonly "CSC_90": number;
+    /** The stored sine value at 120 degrees. Undefined values are represented by NaN. */
     readonly "SIN_120": number;
+    /** The stored cosine value at 120 degrees. Undefined values are represented by NaN. */
     readonly "COS_120": number;
+    /** The stored tangent value at 120 degrees. Undefined values are represented by NaN. */
     readonly "TAN_120": number;
+    /** The stored cotangent value at 120 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_120": number;
+    /** The stored secant value at 120 degrees. Undefined values are represented by NaN. */
     readonly "SEC_120": number;
+    /** The stored cosecant value at 120 degrees. Undefined values are represented by NaN. */
     readonly "CSC_120": number;
+    /** The stored sine value at 135 degrees. Undefined values are represented by NaN. */
     readonly "SIN_135": number;
+    /** The stored cosine value at 135 degrees. Undefined values are represented by NaN. */
     readonly "COS_135": number;
+    /** The stored tangent value at 135 degrees. Undefined values are represented by NaN. */
     readonly "TAN_135": number;
+    /** The stored cotangent value at 135 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_135": number;
+    /** The stored secant value at 135 degrees. Undefined values are represented by NaN. */
     readonly "SEC_135": number;
+    /** The stored cosecant value at 135 degrees. Undefined values are represented by NaN. */
     readonly "CSC_135": number;
+    /** The stored sine value at 150 degrees. Undefined values are represented by NaN. */
     readonly "SIN_150": number;
+    /** The stored cosine value at 150 degrees. Undefined values are represented by NaN. */
     readonly "COS_150": number;
+    /** The stored tangent value at 150 degrees. Undefined values are represented by NaN. */
     readonly "TAN_150": number;
+    /** The stored cotangent value at 150 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_150": number;
+    /** The stored secant value at 150 degrees. Undefined values are represented by NaN. */
     readonly "SEC_150": number;
+    /** The stored cosecant value at 150 degrees. Undefined values are represented by NaN. */
     readonly "CSC_150": number;
+    /** The stored sine value at 180 degrees. Undefined values are represented by NaN. */
     readonly "SIN_180": number;
+    /** The stored cosine value at 180 degrees. Undefined values are represented by NaN. */
     readonly "COS_180": number;
+    /** The stored tangent value at 180 degrees. Undefined values are represented by NaN. */
     readonly "TAN_180": number;
+    /** The stored cotangent value at 180 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_180": number;
+    /** The stored secant value at 180 degrees. Undefined values are represented by NaN. */
     readonly "SEC_180": number;
+    /** The stored cosecant value at 180 degrees. Undefined values are represented by NaN. */
     readonly "CSC_180": number;
+    /** The stored sine value at 210 degrees. Undefined values are represented by NaN. */
     readonly "SIN_210": number;
+    /** The stored cosine value at 210 degrees. Undefined values are represented by NaN. */
     readonly "COS_210": number;
+    /** The stored tangent value at 210 degrees. Undefined values are represented by NaN. */
     readonly "TAN_210": number;
+    /** The stored cotangent value at 210 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_210": number;
+    /** The stored secant value at 210 degrees. Undefined values are represented by NaN. */
     readonly "SEC_210": number;
+    /** The stored cosecant value at 210 degrees. Undefined values are represented by NaN. */
     readonly "CSC_210": number;
+    /** The stored sine value at 225 degrees. Undefined values are represented by NaN. */
     readonly "SIN_225": number;
+    /** The stored cosine value at 225 degrees. Undefined values are represented by NaN. */
     readonly "COS_225": number;
+    /** The stored tangent value at 225 degrees. Undefined values are represented by NaN. */
     readonly "TAN_225": number;
+    /** The stored cotangent value at 225 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_225": number;
+    /** The stored secant value at 225 degrees. Undefined values are represented by NaN. */
     readonly "SEC_225": number;
+    /** The stored cosecant value at 225 degrees. Undefined values are represented by NaN. */
     readonly "CSC_225": number;
+    /** The stored sine value at 240 degrees. Undefined values are represented by NaN. */
     readonly "SIN_240": number;
+    /** The stored cosine value at 240 degrees. Undefined values are represented by NaN. */
     readonly "COS_240": number;
+    /** The stored tangent value at 240 degrees. Undefined values are represented by NaN. */
     readonly "TAN_240": number;
+    /** The stored cotangent value at 240 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_240": number;
+    /** The stored secant value at 240 degrees. Undefined values are represented by NaN. */
     readonly "SEC_240": number;
+    /** The stored cosecant value at 240 degrees. Undefined values are represented by NaN. */
     readonly "CSC_240": number;
+    /** The stored sine value at 270 degrees. Undefined values are represented by NaN. */
     readonly "SIN_270": number;
+    /** The stored cosine value at 270 degrees. Undefined values are represented by NaN. */
     readonly "COS_270": number;
+    /** The stored tangent value at 270 degrees. Undefined values are represented by NaN. */
     readonly "TAN_270": number;
+    /** The stored cotangent value at 270 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_270": number;
+    /** The stored secant value at 270 degrees. Undefined values are represented by NaN. */
     readonly "SEC_270": number;
+    /** The stored cosecant value at 270 degrees. Undefined values are represented by NaN. */
     readonly "CSC_270": number;
+    /** The stored sine value at 300 degrees. Undefined values are represented by NaN. */
     readonly "SIN_300": number;
+    /** The stored cosine value at 300 degrees. Undefined values are represented by NaN. */
     readonly "COS_300": number;
+    /** The stored tangent value at 300 degrees. Undefined values are represented by NaN. */
     readonly "TAN_300": number;
+    /** The stored cotangent value at 300 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_300": number;
+    /** The stored secant value at 300 degrees. Undefined values are represented by NaN. */
     readonly "SEC_300": number;
+    /** The stored cosecant value at 300 degrees. Undefined values are represented by NaN. */
     readonly "CSC_300": number;
+    /** The stored sine value at 315 degrees. Undefined values are represented by NaN. */
     readonly "SIN_315": number;
+    /** The stored cosine value at 315 degrees. Undefined values are represented by NaN. */
     readonly "COS_315": number;
+    /** The stored tangent value at 315 degrees. Undefined values are represented by NaN. */
     readonly "TAN_315": number;
+    /** The stored cotangent value at 315 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_315": number;
+    /** The stored secant value at 315 degrees. Undefined values are represented by NaN. */
     readonly "SEC_315": number;
+    /** The stored cosecant value at 315 degrees. Undefined values are represented by NaN. */
     readonly "CSC_315": number;
+    /** The stored sine value at 330 degrees. Undefined values are represented by NaN. */
     readonly "SIN_330": number;
+    /** The stored cosine value at 330 degrees. Undefined values are represented by NaN. */
     readonly "COS_330": number;
+    /** The stored tangent value at 330 degrees. Undefined values are represented by NaN. */
     readonly "TAN_330": number;
+    /** The stored cotangent value at 330 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_330": number;
+    /** The stored secant value at 330 degrees. Undefined values are represented by NaN. */
     readonly "SEC_330": number;
+    /** The stored cosecant value at 330 degrees. Undefined values are represented by NaN. */
     readonly "CSC_330": number;
+    /** The stored sine value at 360 degrees. Undefined values are represented by NaN. */
     readonly "SIN_360": number;
+    /** The stored cosine value at 360 degrees. Undefined values are represented by NaN. */
     readonly "COS_360": number;
+    /** The stored tangent value at 360 degrees. Undefined values are represented by NaN. */
     readonly "TAN_360": number;
+    /** The stored cotangent value at 360 degrees. Undefined values are represented by NaN. */
     readonly "CTAN_360": number;
+    /** The stored secant value at 360 degrees. Undefined values are represented by NaN. */
     readonly "SEC_360": number;
+    /** The stored cosecant value at 360 degrees. Undefined values are represented by NaN. */
     readonly "CSC_360": number;
+    /** List of special values for all main trigonometric functions. */
     readonly "valuesListTrig": NativeFixedArray<SpecialValueTrigonometric | null>;
 
     /**
@@ -6440,13 +7246,18 @@ export interface LicenseConstructor {
      */
     "consolePrintLicense"(): void;
 
+    /** The terms of MathParser.org-mXparser DUAL LICENSE AGREEMENT. */
     readonly "MATHPARSERORG_MXPARSER_DUAL_LICENSE_AGREEMENT": string | null;
 }
 
 export interface CalcStepRecord_StepTypeStatics {
+    /** Identifies a step taken while calculating an expression. */
     readonly "Expression": number;
+    /** Identifies a step taken while calculating an argument. */
     readonly "Argument": number;
+    /** Identifies a step taken while calculating a function. */
     readonly "Function": number;
+    /** Identifies a step whose calculation type is unspecified. */
     readonly "Unknown": number;
 }
 
@@ -7255,12 +8066,19 @@ export interface mXparserStatics {
      */
     "releaseCancellationTokenId"(cancelId: number): void;
 
+    /** The major version number of this build. */
     readonly "VERSION_MAJOR": number;
+    /** The minor version number of this build. */
     readonly "VERSION_MINOR": number;
+    /** The patch version number of this build. */
     readonly "VERSION_PATCH": number;
+    /** The version of this build, in major.minor.patch form. */
     readonly "VERSION": string | null;
+    /** The code name of this release. */
     readonly "VERSION_CODE_NAME": string | null;
+    /** The version of this build followed by its release code name. */
     readonly "VERSION_NAME": string | null;
+    /** The platform or runtime target used to build this library. */
     readonly "BUIT_FOR": string | null;
 
     /**
@@ -7276,7 +8094,9 @@ export interface mXparserStatics {
      */
     "warmUpBeforeConcurrentUse"(): boolean;
 
+    /** Prime numbers cache. */
     "primesCache": PrimesCache | null;
+    /** Status value for a prime cache that has not been initialized. */
     readonly "PRIMES_CACHE_NOT_INITIALIZED": number;
 
     /**
@@ -7613,49 +8433,102 @@ export interface mXparserStatics {
      * @returns Max allowed recursion calls
      */
     "getMaxAllowedRecursionDepth"(): number;
-    /** Sets the limit for active expression evaluations in one calculation. Positive values only. */
+    /**
+     * Sets the maximum number of simultaneously active expression evaluations in one operation.
+     * The calculation captures this setting at entry. Choose a limit suitable for the executing stack.
+     * @param maxAllowedEvaluationDepth Positive maximum depth. Other values have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedEvaluationDepth"(maxAllowedEvaluationDepth: number): void;
     /** Restores the evaluation depth limit to 256. */
     "setDefaultMaxAllowedEvaluationDepth"(): void;
+    /** Returns the maximum number of simultaneously active expression evaluations. */
     "getMaxAllowedEvaluationDepth"(): number;
-    /** Sets the maximum number of samples for buffered numerical evaluations. Zero disables the library limit. Negative values are ignored. */
+    /**
+     * Sets the maximum number of values in one collected sample array.
+     * @param maxAllowedFunctionValuesSamples Maximum sample count, or zero to disable the limit. Negative values have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedFunctionValuesSamples"(maxAllowedFunctionValuesSamples: number): void;
-    /** Restores the default limit of 1000000. */
+    /** Restores the default maximum sample count of 1,000,000. */
     "setDefaultMaxAllowedFunctionValuesSamples"(): void;
+    /** Returns the current sample count limit, or zero if disabled. */
     "getMaxAllowedFunctionValuesSamples"(): number;
-    /** Sets the maximum number of values stored automatically for a recursive argument. Zero disables the library limit. Negative values are ignored. */
+    /**
+     * Sets the maximum list size for automatic memoization in a recursive argument.
+     * Existing positions can be reused, and explicit base cases can still grow the list.
+     * @param maxAllowedAutomaticBaseValues Maximum automatic list size, or zero to disable the limit. Negative values have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedAutomaticBaseValues"(maxAllowedAutomaticBaseValues: number): void;
-    /** Restores the default limit of 65536. */
+    /** Restores the default automatic memoization limit of 65,536. */
     "setDefaultMaxAllowedAutomaticBaseValues"(): void;
+    /** Returns the current automatic memoization limit, or zero if disabled. */
     "getMaxAllowedAutomaticBaseValues"(): number;
-    /** Sets the maximum diagnostic message length. Zero disables the library limit. Negative values are ignored. */
+    /**
+     * Sets the maximum length of newly built expression diagnostic messages.
+     * @param maxAllowedErrorMessageLength Maximum length, or zero to disable the limit. Negative values have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedErrorMessageLength"(maxAllowedErrorMessageLength: number): void;
-    /** Restores the default limit of 10000. */
+    /** Restores the default diagnostic message length limit of 10,000. */
     "setDefaultMaxAllowedErrorMessageLength"(): void;
+    /** Returns the current diagnostic message length limit, or zero if disabled. */
     "getMaxAllowedErrorMessageLength"(): number;
-    /** Sets the shared work limit for each evaluation. Use 0 to disable this limit. */
+    /**
+     * Sets the work units available to an evaluation operation and its nested calculations.
+     * Work units account for evaluation steps and numerical work. The setting is captured at entry.
+     * @param maxAllowedEvaluationWork Maximum work units, or zero to disable the limit. Negative values have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedEvaluationWork"(maxAllowedEvaluationWork: number): void;
+    /** Restores the default allowance of 600,000,000 work units. */
     "setDefaultMaxAllowedEvaluationWork"(): void;
+    /** Returns the maximum work units per evaluation operation, or zero if disabled. */
     "getMaxAllowedEvaluationWork"(): number;
-    /** Sets the expression syntax nesting limit to a depth from 1 to 256. */
+    /**
+     * Sets the maximum nesting depth checked before validating expression syntax.
+     * Opening parentheses inside bracketed unit names count toward this limit.
+     * @param maxAllowedSyntaxNestingDepth Depth from 1 to 256, inclusive. Values outside this range have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedSyntaxNestingDepth"(maxAllowedSyntaxNestingDepth: number): void;
     /** Restores the expression syntax nesting limit to 256. */
     "setDefaultMaxAllowedSyntaxNestingDepth"(): void;
+    /** Returns the maximum nesting depth used for expression syntax validation. */
     "getMaxAllowedSyntaxNestingDepth"(): number;
-    /** Sets the recursive user definition syntax limit to a depth from 1 to 256. */
+    /**
+     * Sets the maximum depth of recursive syntax validation of user definitions.
+     * Already validated definitions can be reused without descending into them.
+     * @param maxAllowedSyntaxDependencyDepth Depth from 1 to 256, inclusive. Values outside this range have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedSyntaxDependencyDepth"(maxAllowedSyntaxDependencyDepth: number): void;
     /** Restores the syntax dependency limit to 256. */
     "setDefaultMaxAllowedSyntaxDependencyDepth"(): void;
+    /** Returns the maximum depth of recursive syntax validation of user definitions. */
     "getMaxAllowedSyntaxDependencyDepth"(): number;
-    /** Bounds recursive invalidation batches and active clone depth from 1 to 128. Cloning past the limit throws. */
+    /**
+     * Bounds consecutive recursive calls when invalidating related expressions or cloning definition graphs.
+     * Invalidation resumes after releasing the stack. Thread-safe cloning throws if more fresh clone nodes would be active at once.
+     * @param maxAllowedDefinitionRecursionDepth Depth from 1 to 128, inclusive. Values outside this range have no effect.
+     * @since 6.2.0
+     */
     "setMaxAllowedDefinitionRecursionDepth"(maxAllowedDefinitionRecursionDepth: number): void;
     /** Restores the definition recursion limit to 128. */
     "setDefaultMaxAllowedDefinitionRecursionDepth"(): void;
+    /** Returns the maximum recursive definition traversal depth. */
     "getMaxAllowedDefinitionRecursionDepth"(): number;
-    /** Sets the reusable short expression syntax buffer size, including EOF, from 1 to 4096. */
+    /**
+     * Sets the size of the reusable buffer for short expressions during syntax validation.
+     * This setting affects buffer selection.
+     * @param shortSyntaxBufferSize Size from 1 to 4096, inclusive, including one slot for EOF. Values outside this range have no effect.
+     * @since 6.2.0
+     */
     "setShortSyntaxBufferSize"(shortSyntaxBufferSize: number): void;
     /** Restores the short expression syntax buffer size to 256. */
     "setDefaultShortSyntaxBufferSize"(): void;
+    /** Returns the size of the reusable short expression syntax buffer, including one slot for EOF. */
     "getShortSyntaxBufferSize"(): number;
 
     /**
@@ -8752,6 +9625,7 @@ export interface mXparserStatics {
      */
     "consolePrintln"(p0: Array<Token | null> | NativeList<Token | null, "TokenPtr"> | NullNativeList<"TokenPtr"> | null): void;
 
+    /** The terms of MathParser.org-mXparser DUAL LICENSE AGREEMENT. */
     readonly "LICENSE": string | null;
 
     /**
@@ -8797,64 +9671,115 @@ export interface mXparserStatics {
      */
     "isCurrentCalculationCancelled"(): boolean;
 
+    /** The version string used for keywords introduced in 1.0. */
     readonly "NAMEv10": string | null;
+    /** The version string used for keywords introduced in 2.0. */
     readonly "NAMEv20": string | null;
+    /** The version string used for keywords introduced in 2.3. */
     readonly "NAMEv23": string | null;
+    /** The version string used for keywords introduced in 2.4. */
     readonly "NAMEv24": string | null;
+    /** The version string used for keywords introduced in 3.0. */
     readonly "NAMEv30": string | null;
+    /** The version string used for keywords introduced in 4.0. */
     readonly "NAMEv40": string | null;
+    /** The version string used for keywords introduced in 4.1. */
     readonly "NAMEv41": string | null;
+    /** The version string used for keywords introduced in 4.2. */
     readonly "NAMEv42": string | null;
+    /** The version string used for keywords introduced in 4.3. */
     readonly "NAMEv43": string | null;
+    /** The version string used for keywords introduced in 4.4. */
     readonly "NAMEv44": string | null;
+    /** The version string used for keywords introduced in 5.0. */
     readonly "NAMEv50": string | null;
+    /** The version string used for keywords introduced in 5.1. */
     readonly "NAMEv51": string | null;
+    /** The version string used for keywords introduced in 5.2. */
     readonly "NAMEv52": string | null;
+    /** The version string used for keywords introduced in 6.0. */
     readonly "NAMEv60": string | null;
+    /** The version string used for keywords introduced in 6.1. */
     readonly "NAMEv61": string | null;
     /** @since 6.2.0 */
     readonly "NAMEv62": string | null;
 }
 
 export interface mathcollection_AstronomicalConstantsStatics {
+    /** Light year. */
     readonly "LIGHT_YEAR": number;
+    /** Astronomical unit. */
     readonly "ASTRONOMICAL_UNIT": number;
+    /** Parsec. */
     readonly "PARSEC": number;
+    /** Kiloparsec. */
     readonly "KILOPARSEC": number;
+    /** Earth equatorial radius. */
     readonly "EARTH_RADIUS_EQUATORIAL": number;
+    /** Earth polar radius. */
     readonly "EARTH_RADIUS_POLAR": number;
+    /** Earth mean radius. */
     readonly "EARTH_RADIUS_MEAN": number;
+    /** Earth mass. */
     readonly "EARTH_MASS": number;
+    /** Earth semi-major axis. */
     readonly "EARTH_SEMI_MAJOR_AXIS": number;
+    /** Moon mean radius. */
     readonly "MOON_RADIUS_MEAN": number;
+    /** Moon mass. */
     readonly "MOON_MASS": number;
+    /** Moon semi-major axis. */
     readonly "MOON_SEMI_MAJOR_AXIS": number;
+    /** Solar radius. */
     readonly "SOLAR_RADIUS": number;
+    /** Solar mass. */
     readonly "SOLAR_MASS": number;
+    /** Mercury radius. */
     readonly "MERCURY_RADIUS_MEAN": number;
+    /** Mercury mass. */
     readonly "MERCURY_MASS": number;
+    /** Mercury semi-major axis. */
     readonly "MERCURY_SEMI_MAJOR_AXIS": number;
+    /** Venus radius. */
     readonly "VENUS_RADIUS_MEAN": number;
+    /** Venus mass. */
     readonly "VENUS_MASS": number;
+    /** Venus semi-major axis. */
     readonly "VENUS_SEMI_MAJOR_AXIS": number;
+    /** Mars radius. */
     readonly "MARS_RADIUS_MEAN": number;
+    /** Mars mass. */
     readonly "MARS_MASS": number;
+    /** Mars semi-major axis. */
     readonly "MARS_SEMI_MAJOR_AXIS": number;
+    /** Jupiter radius. */
     readonly "JUPITER_RADIUS_MEAN": number;
+    /** Jupiter mass. */
     readonly "JUPITER_MASS": number;
+    /** Jupiter semi-major axis. */
     readonly "JUPITER_SEMI_MAJOR_AXIS": number;
+    /** Saturn radius. */
     readonly "SATURN_RADIUS_MEAN": number;
+    /** Saturn mass. */
     readonly "SATURN_MASS": number;
+    /** Saturn semi-major axis. */
     readonly "SATURN_SEMI_MAJOR_AXIS": number;
+    /** Uranus radius. */
     readonly "URANUS_RADIUS_MEAN": number;
+    /** Uranus mass. */
     readonly "URANUS_MASS": number;
+    /** Uranus semi-major axis. */
     readonly "URANUS_SEMI_MAJOR_AXIS": number;
+    /** Neptune radius. */
     readonly "NEPTUNE_RADIUS_MEAN": number;
+    /** Neptune mass. */
     readonly "NEPTUNE_MASS": number;
+    /** Neptune semi-major axis. */
     readonly "NEPTUNE_SEMI_MAJOR_AXIS": number;
 }
 
 export interface mathcollection_BinaryRelationsStatics {
+    /** Default epsilon for comparison. */
     readonly "DEFAULT_COMPARISON_EPSILON": number;
 
     /**
@@ -9054,11 +9979,17 @@ export interface mathcollection_BooleanAlgebraStatics {
      */
     "xorVariadicWithCancel"(values: ReadonlyArray<number> | Float64Array, cancelId: number): number;
 
+    /** False as integer. */
     readonly "FALSE": number;
+    /** True as integer. */
     readonly "TRUE": number;
+    /** Null as integer. */
     readonly "NULL": number;
+    /** False as double. */
     readonly "F": number;
+    /** True as double. */
     readonly "T": number;
+    /** Null as double. */
     readonly "N": number;
 
     /**
@@ -9187,17 +10118,29 @@ export interface mathcollection_BooleanAlgebraStatics {
      */
     "xorVariadic"(p0: Array<number> | Float64Array): number;
 
+    /** AND truth table. */
     readonly "AND_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** NAND truth table. */
     readonly "NAND_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** OR truth table. */
     readonly "OR_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** NOR truth table. */
     readonly "NOR_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** XOR truth table. */
     readonly "XOR_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** XNOR truth table. */
     readonly "XNOR_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** IMP truth table. */
     readonly "IMP_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** CIMP truth table. */
     readonly "CIMP_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** EQV truth table. */
     readonly "EQV_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** NIMP truth table. */
     readonly "NIMP_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** CNIMP truth table. */
     readonly "CNIMP_TRUTH_TABLE": ReadonlyArray<ReadonlyArray<number>>;
+    /** NOT truth table. */
     readonly "NOT_TRUTH_TABLE": ReadonlyArray<number>;
 }
 
@@ -9408,8 +10351,11 @@ export interface mathcollection_CalculusStatics {
      */
     "solveBrentWithCancel"(f: Expression | null, x: Argument | null, a: number, b: number, eps: number, maxSteps: number, cancelId: number): number;
 
+    /** Derivative type specification. */
     readonly "LEFT_DERIVATIVE": number;
+    /** Selects a right-hand numerical derivative. */
     readonly "RIGHT_DERIVATIVE": number;
+    /** Selects the general numerical derivative. */
     readonly "GENERAL_DERIVATIVE": number;
 
     /**
@@ -9583,65 +10529,125 @@ export interface mathcollection_EvaluateStatics {
 }
 
 export interface mathcollection_MathConstantsStatics {
+    /** Pi, Archimedes' constant or Ludolph's number. */
     readonly "PI": number;
+    /** Pi/2. */
     readonly "PIBY2": number;
+    /** 1/Pi. */
     readonly "PIINV": number;
+    /** Napier's constant, or Euler's number, base of Natural logarithm. */
     readonly "E": number;
+    /** Euler-Mascheroni constant. */
     readonly "EULER_MASCHERONI": number;
+    /** Golden ratio. */
     readonly "GOLDEN_RATIO": number;
+    /** Plastic constant. */
     readonly "PLASTIC": number;
+    /** Embree-Trefethen constant. */
     readonly "EMBREE_TREFETHEN": number;
+    /** Feigenbaum constant. */
     readonly "FEIGENBAUM_DELTA": number;
+    /** Feigenbaum constant. */
     readonly "FEIGENBAUM_ALFA": number;
+    /** Feigenbaum constant. */
     readonly "TWIN_PRIME": number;
+    /** Meissel-Mertens constant. */
     readonly "MEISSEL_MERTEENS": number;
+    /** Brun's constant for twin primes. */
     readonly "BRAUN_TWIN_PRIME": number;
+    /** Brun's constant for prime quadruplets. */
     readonly "BRAUN_PRIME_QUADR": number;
+    /** de Bruijn-Newman constant. */
     readonly "BRUIJN_NEWMAN": number;
+    /** Catalan's constant. */
     readonly "CATALAN": number;
+    /** Landau-Ramanujan constant. */
     readonly "LANDAU_RAMANUJAN": number;
+    /** Viswanath's constant. */
     readonly "VISWANATH": number;
+    /** Legendre's constant. */
     readonly "LEGENDRE": number;
+    /** Ramanujan-Soldner constant. */
     readonly "RAMANUJAN_SOLDNER": number;
+    /** Erdos-Borwein constant. */
     readonly "ERDOS_BORWEIN": number;
+    /** Bernstein's constant. */
     readonly "BERNSTEIN": number;
+    /** Gauss-Kuzmin-Wirsing constant. */
     readonly "GAUSS_KUZMIN_WIRSING": number;
+    /** Hafner-Sarnak-McCurley constant. */
     readonly "HAFNER_SARNAK_MCCURLEY": number;
+    /** Golomb-Dickman constant. */
     readonly "GOLOMB_DICKMAN": number;
+    /** Cahen's constant. */
     readonly "CAHEN": number;
+    /** Laplace limit. */
     readonly "LAPLACE_LIMIT": number;
+    /** Alladi-Grinstead constant. */
     readonly "ALLADI_GRINSTEAD": number;
+    /** Lengyel's constant. */
     readonly "LENGYEL": number;
+    /** Levy's constant. */
     readonly "LEVY": number;
+    /** Apery's constant. */
     readonly "APERY": number;
+    /** Mills' constant. */
     readonly "MILLS": number;
+    /** Backhouse's constant. */
     readonly "BACKHOUSE": number;
+    /** Porter's constant. */
     readonly "PORTER": number;
+    /** Porter's constant. */
     readonly "LIEB_QUARE_ICE": number;
+    /** Niven's constant. */
     readonly "NIVEN": number;
+    /** Sierpiński's constant. */
     readonly "SIERPINSKI": number;
+    /** Khinchin's constant. */
     readonly "KHINCHIN": number;
+    /** Fransén-Robinson constant. */
     readonly "FRANSEN_ROBINSON": number;
+    /** Landau's constant. */
     readonly "LANDAU": number;
+    /** Parabolic constant. */
     readonly "PARABOLIC": number;
+    /** Omega constant. */
     readonly "OMEGA": number;
+    /** MRB constant. */
     readonly "MRB": number;
+    /** A069284 - Logarithmic integral function li(2). */
     readonly "LI2": number;
+    /** Gompertz Constant OEIS A073003. */
     readonly "GOMPERTZ": number;
+    /** Square root of 2. */
     readonly "SQRT2": number;
+    /** Square root of pi. */
     readonly "SQRTPi": number;
+    /** Square root of 2*pi. */
     readonly "SQRT2Pi": number;
+    /** Natural logarithm of pi. */
     readonly "LNPI": number;
+    /** Tetration left convergence limit. */
     readonly "EXP_MINUS_E": number;
+    /** Tetration right convergence limit. */
     readonly "EXP_1_OVER_E": number;
+    /** 1 over e. */
     readonly "EXP_MINUS_1": number;
+    /** Natural logarithm of sqrt(2). */
     readonly "LN_SQRT2": number;
+    /** SQRT2BY2. */
     readonly "SQRT2BY2": number;
+    /** SQRT3. */
     readonly "SQRT3": number;
+    /** SQRT3BY2. */
     readonly "SQRT3BY2": number;
+    /** D2BYSQRT3. */
     readonly "D2BYSQRT3": number;
+    /** SQRT3BY3. */
     readonly "SQRT3BY3": number;
+    /** SQRT5. */
     readonly "SQRT5": number;
+    /** Not-a-Number. */
     readonly "NOT_A_NUMBER": number;
 
     /**
@@ -12973,6 +13979,7 @@ export interface mathcollection_NumberTheoryStatics {
      */
     "toFractionWithCancel"(value: number, cancelId: number): Array<number> | null;
 
+    /** Default initial search size for converting a number to a fraction. */
     readonly "DEFAULT_TO_FRACTION_INIT_SEARCH_SIZE": bigint;
 
     /**
@@ -13616,25 +14623,45 @@ export interface mathcollection_NumberTheoryStatics {
 }
 
 export interface mathcollection_PhysicalConstantsStatics {
+    /** Light speed. */
     readonly "LIGHT_SPEED": number;
+    /** Gravitational constant. */
     readonly "GRAVITATIONAL_CONSTANT": number;
+    /** Gravitational acceleration - Earth (normal). */
     readonly "GRAVIT_ACC_EARTH": number;
+    /** Planck constant. */
     readonly "PLANCK_CONSTANT": number;
+    /** Reduced Planck constant. */
     readonly "PLANCK_CONSTANT_REDUCED": number;
+    /** Planck length. */
     readonly "PLANCK_LENGTH": number;
+    /** Planck mass. */
     readonly "PLANCK_MASS": number;
+    /** Planck time. */
     readonly "PLANCK_TIME": number;
+    /** Avagadro's constant. */
     readonly "N_A": number;
+    /** Gas constant. */
     readonly "R": number;
+    /** Boltzmann constant. */
     readonly "BOLTZMANN_CONSTANT": number;
+    /** Neutron rest mass. */
     readonly "NEUTRON_REST_MASS": number;
+    /** Neutron equivalent rest mass. */
     readonly "NEUTRON_EQUIVALENT_REST_MASS": number;
+    /** Proton rest mass. */
     readonly "PROTON_REST_MASS": number;
+    /** Proton equivalent rest mass. */
     readonly "PROTON_EQUIVALENT_REST_MASS": number;
+    /** Elementary charge. */
     readonly "ELEMENTARY_CHARGE": number;
+    /** Electron rest mass. */
     readonly "ELECTRON_REST_MASS": number;
+    /** Electron equivalent rest mass. */
     readonly "ELECTRON_EQUIVALENT_REST_MASS": number;
+    /** Vacuum permittivity. */
     readonly "VACUUM_PERMITTIVITY": number;
+    /** Vacuum permeability. */
     readonly "VACUUM_PERMEABILITY": number;
 }
 
@@ -14058,6 +15085,7 @@ export interface mathcollection_ProbabilityDistributionsStatics {
      */
     "getRandomVariableValueWithCancel"(randomVariableId: number | Int32Value, cancelId: number): number;
 
+    /** Random number generator for simulation. It is not cryptographic. */
     "randomGenerator": IRandom | null;
 
     /**
@@ -15447,106 +16475,207 @@ export interface mathcollection_StatisticsStatics {
 }
 
 export interface mathcollection_UnitsStatics {
+    /** Percentage. */
     readonly "PERC": number;
+    /** Promil, Per mille. */
     readonly "PROMIL": number;
+    /** Yotta. */
     readonly "YOTTA": number;
+    /** Zetta. */
     readonly "ZETTA": number;
+    /** Exa. */
     readonly "EXA": number;
+    /** Peta. */
     readonly "PETA": number;
+    /** Tera. */
     readonly "TERA": number;
+    /** Giga. */
     readonly "GIGA": number;
+    /** Mega. */
     readonly "MEGA": number;
+    /** Kilo. */
     readonly "KILO": number;
+    /** Hecto. */
     readonly "HECTO": number;
+    /** Deca. */
     readonly "DECA": number;
+    /** Deci. */
     readonly "DECI": number;
+    /** Centi. */
     readonly "CENTI": number;
+    /** Milli. */
     readonly "MILLI": number;
+    /** Micro. */
     readonly "MICRO": number;
+    /** Nano. */
     readonly "NANO": number;
+    /** Pico. */
     readonly "PICO": number;
+    /** Femto. */
     readonly "FEMTO": number;
+    /** Atto. */
     readonly "ATTO": number;
+    /** Zepto. */
     readonly "ZEPTO": number;
+    /** Yocto. */
     readonly "YOCTO": number;
+    /** Meter. */
     readonly "METRE": number;
+    /** Kilometer. */
     readonly "KILOMETRE": number;
+    /** Centimeter. */
     readonly "CENTIMETRE": number;
+    /** Millimetre. */
     readonly "MILLIMETRE": number;
+    /** Inch. */
     readonly "INCH": number;
+    /** Yard. */
     readonly "YARD": number;
+    /** Feet. */
     readonly "FEET": number;
+    /** Mile. */
     readonly "MILE": number;
+    /** Nautical mile. */
     readonly "NAUTICAL_MILE": number;
+    /** Square metre. */
     readonly "METRE2": number;
+    /** Square centimetre. */
     readonly "CENTIMETRE2": number;
+    /** Square millimetre. */
     readonly "MILLIMETRE2": number;
+    /** Are. */
     readonly "ARE": number;
+    /** Hectare. */
     readonly "HECTARE": number;
+    /** Square kilometre. */
     readonly "KILOMETRE2": number;
+    /** Acre. */
     readonly "ACRE": number;
+    /** Qubic millimetre. */
     readonly "MILLIMETRE3": number;
+    /** Qubic centimetre. */
     readonly "CENTIMETRE3": number;
+    /** Qubic metre. */
     readonly "METRE3": number;
+    /** Qubic kilometre. */
     readonly "KILOMETRE3": number;
+    /** Millilitre. */
     readonly "MILLILITRE": number;
+    /** Litre. */
     readonly "LITRE": number;
+    /** Gallon. */
     readonly "GALLON": number;
+    /** Pint. */
     readonly "PINT": number;
+    /** Second. */
     readonly "SECOND": number;
+    /** Millisecond. */
     readonly "MILLISECOND": number;
+    /** MINUTE. */
     readonly "MINUTE": number;
+    /** HOUR. */
     readonly "HOUR": number;
+    /** DAY. */
     readonly "DAY": number;
+    /** WEEK. */
     readonly "WEEK": number;
+    /** JULIAN YEAR. */
     readonly "JULIAN_YEAR": number;
+    /** Kilogram. */
     readonly "KILOGRAM": number;
+    /** Gram. */
     readonly "GRAM": number;
+    /** Milligram. */
     readonly "MILLIGRAM": number;
+    /** Decagram. */
     readonly "DECAGRAM": number;
+    /** Tonne. */
     readonly "TONNE": number;
+    /** Ounce. */
     readonly "OUNCE": number;
+    /** Pound. */
     readonly "POUND": number;
+    /** The base unit for amount of substance. */
     readonly "MOLE": number;
+    /** Coulomb. */
     readonly "COULOMB": number;
+    /** Ampere. */
     readonly "AMPERE": number;
+    /** Kelvin. */
     readonly "KELVIN": number;
+    /** Celcius. */
     readonly "CELCIUS": number;
+    /** Farenheight. */
     readonly "FARENHEIGHT": number;
+    /** Bit. */
     readonly "BIT": number;
+    /** Kilobit. */
     readonly "KILOBIT": number;
+    /** Megabit. */
     readonly "MEGABIT": number;
+    /** Gigabit. */
     readonly "GIGABIT": number;
+    /** Terabit. */
     readonly "TERABIT": number;
+    /** Petabit. */
     readonly "PETABIT": number;
+    /** Exabit. */
     readonly "EXABIT": number;
+    /** Zettabit. */
     readonly "ZETTABIT": number;
+    /** Yottabit. */
     readonly "YOTTABIT": number;
+    /** Byte. */
     readonly "BYTE": number;
+    /** Kilobyte. */
     readonly "KILOBYTE": number;
+    /** Megabyte. */
     readonly "MEGABYTE": number;
+    /** Gigabyte. */
     readonly "GIGABYTE": number;
+    /** Terabyte. */
     readonly "TERABYTE": number;
+    /** Petabyte. */
     readonly "PETABYTE": number;
+    /** Exabyte. */
     readonly "EXABYTE": number;
+    /** Zettabyte. */
     readonly "ZETTABYTE": number;
+    /** Yottabyte. */
     readonly "YOTTABYTE": number;
+    /** Jule. */
     readonly "JOULE": number;
+    /** Electrono-Volt. */
     readonly "ELECTRONO_VOLT": number;
+    /** Kilo Electrono-Volt. */
     readonly "KILO_ELECTRONO_VOLT": number;
+    /** Mega Electrono-Volt. */
     readonly "MEGA_ELECTRONO_VOLT": number;
+    /** Giga Electrono-Volt. */
     readonly "GIGA_ELECTRONO_VOLT": number;
+    /** Tera Electrono-Volt. */
     readonly "TERA_ELECTRONO_VOLT": number;
+    /** Metre per second. */
     readonly "METRE_PER_SECOND": number;
+    /** Kilometre per hour. */
     readonly "KILOMETRE_PER_HOUR": number;
+    /** Mile per hour. */
     readonly "MILE_PER_HOUR": number;
+    /** Knot. */
     readonly "KNOT": number;
+    /** Metre per squared second. */
     readonly "METRE_PER_SECOND2": number;
+    /** Kilometre per squared hour. */
     readonly "KILOMETRE_PER_HOUR2": number;
+    /** Mile per squared hour. */
     readonly "MILE_PER_HOUR2": number;
+    /** Radian (angle). */
     readonly "RADIAN_ARC": number;
+    /** Degree (angle). */
     readonly "DEGREE_ARC": number;
+    /** Minute (angle). */
     readonly "MINUTE_ARC": number;
+    /** Second (angle). */
     readonly "SECOND_ARC": number;
 
     /**
@@ -15558,2538 +16687,5015 @@ export interface mathcollection_UnitsStatics {
 }
 
 export interface parsertokens_BinaryRelationStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "=" keyword. */
     readonly "EQ_ID": number;
+    /** The token identifier for the "<>" keyword. */
     readonly "NEQ_ID": number;
+    /** The token identifier for the "<" keyword. */
     readonly "LT_ID": number;
+    /** The token identifier for the ">" keyword. */
     readonly "GT_ID": number;
+    /** The token identifier for the "<=" keyword. */
     readonly "LEQ_ID": number;
+    /** The token identifier for the ">=" keyword. */
     readonly "GEQ_ID": number;
+    /** The parser spelling for the "=" keyword. */
     readonly "EQ_STR": string | null;
+    /** The parser spelling for the "==" keyword. */
     readonly "EQ1_STR": string | null;
+    /** The parser spelling for the "<>" keyword. */
     readonly "NEQ_STR": string | null;
+    /** The parser spelling for the "≠" keyword. */
     readonly "NEQ_STR_UNI_1": string | null;
+    /** The parser spelling for the "~=" keyword. */
     readonly "NEQ1_STR": string | null;
+    /** The parser spelling for the "!=" keyword. */
     readonly "NEQ2_STR": string | null;
+    /** The parser spelling for the "<" keyword. */
     readonly "LT_STR": string | null;
+    /** The parser spelling for the ">" keyword. */
     readonly "GT_STR": string | null;
+    /** The parser spelling for the "<=" keyword. */
     readonly "LEQ_STR": string | null;
+    /** The parser spelling for the "≤" keyword. */
     readonly "LEQ_STR_UNI_1": string | null;
+    /** The parser spelling for the "⋜" keyword. */
     readonly "LEQ_STR_UNI_2": string | null;
+    /** The parser spelling for the ">=" keyword. */
     readonly "GEQ_STR": string | null;
+    /** The parser spelling for the "≥" keyword. */
     readonly "GEQ_STR_UNI_1": string | null;
+    /** The parser spelling for the "⋝" keyword. */
     readonly "GEQ_STR_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "=" keyword. */
     readonly "EQ_SYN": string | null;
+    /** The usage syntax displayed in help for the "==" keyword. */
     readonly "EQ1_SYN": string | null;
+    /** The usage syntax displayed in help for the "<>" keyword. */
     readonly "NEQ_SYN": string | null;
+    /** The usage syntax displayed in help for the "≠" keyword. */
     readonly "NEQ_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "~=" keyword. */
     readonly "NEQ1_SYN": string | null;
+    /** The usage syntax displayed in help for the "!=" keyword. */
     readonly "NEQ2_SYN": string | null;
+    /** The usage syntax displayed in help for the "<" keyword. */
     readonly "LT_SYN": string | null;
+    /** The usage syntax displayed in help for the ">" keyword. */
     readonly "GT_SYN": string | null;
+    /** The usage syntax displayed in help for the "<=" keyword. */
     readonly "LEQ_SYN": string | null;
+    /** The usage syntax displayed in help for the "≤" keyword. */
     readonly "LEQ_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "⋜" keyword. */
     readonly "LEQ_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the ">=" keyword. */
     readonly "GEQ_SYN": string | null;
+    /** The usage syntax displayed in help for the "≥" keyword. */
     readonly "GEQ_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "⋝" keyword. */
     readonly "GEQ_SYN_UNI_2": string | null;
+    /** The localized description displayed in help for the "=" keyword. */
     "EQ_DESC": string | null;
+    /** The localized description displayed in help for the "<>" keyword. */
     "NEQ_DESC": string | null;
+    /** The localized description displayed in help for the "<" keyword. */
     "LT_DESC": string | null;
+    /** The localized description displayed in help for the ">" keyword. */
     "GT_DESC": string | null;
+    /** The localized description displayed in help for the "<=" keyword. */
     "LEQ_DESC": string | null;
+    /** The localized description displayed in help for the ">=" keyword. */
     "GEQ_DESC": string | null;
+    /** The version in which the "=" keyword was introduced. */
     readonly "EQ_SINCE": string | null;
+    /** The version in which the "<>" keyword was introduced. */
     readonly "NEQ_SINCE": string | null;
+    /** The version in which the "≠" keyword was introduced. */
     readonly "NEQ_SINCE_UNI_1": string | null;
+    /** The version in which the "<" keyword was introduced. */
     readonly "LT_SINCE": string | null;
+    /** The version in which the ">" keyword was introduced. */
     readonly "GT_SINCE": string | null;
+    /** The version in which the "<=" keyword was introduced. */
     readonly "LEQ_SINCE": string | null;
+    /** The version in which the "≤" keyword was introduced. */
     readonly "LEQ_SINCE_UNI_1": string | null;
+    /** The version in which the "⋜" keyword was introduced. */
     readonly "LEQ_SINCE_UNI_2": string | null;
+    /** The version in which the ">=" keyword was introduced. */
     readonly "GEQ_SINCE": string | null;
+    /** The version in which the "≥" keyword was introduced. */
     readonly "GEQ_SINCE_UNI_1": string | null;
+    /** The version in which the "⋝" keyword was introduced. */
     readonly "GEQ_SINCE_UNI_2": string | null;
 }
 
 export interface parsertokens_BitwiseOperatorStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "@~" keyword. */
     readonly "COMPL_ID": number;
+    /** The token identifier for the "@&" keyword. */
     readonly "AND_ID": number;
+    /** The token identifier for the "@^" keyword. */
     readonly "XOR_ID": number;
+    /** The token identifier for the "@|" keyword. */
     readonly "OR_ID": number;
+    /** The token identifier for the "@<<" keyword. */
     readonly "LEFT_SHIFT_ID": number;
+    /** The token identifier for the "@>>" keyword. */
     readonly "RIGHT_SHIFT_ID": number;
+    /** The token identifier for the "@~&" keyword. */
     readonly "NAND_ID": number;
+    /** The token identifier for the "@~|" keyword. */
     readonly "NOR_ID": number;
+    /** The token identifier for the "@~^" keyword. */
     readonly "XNOR_ID": number;
+    /** The parser spelling for the "@~" keyword. */
     readonly "COMPL_STR": string | null;
+    /** The parser spelling for the "@&" keyword. */
     readonly "AND_STR": string | null;
+    /** The parser spelling for the "@^" keyword. */
     readonly "XOR_STR": string | null;
+    /** The parser spelling for the "@|" keyword. */
     readonly "OR_STR": string | null;
+    /** The parser spelling for the "@<<" keyword. */
     readonly "LEFT_SHIFT_STR": string | null;
+    /** The parser spelling for the "@>>" keyword. */
     readonly "RIGHT_SHIFT_STR": string | null;
+    /** The parser spelling for the "@~&" keyword. */
     readonly "NAND_STR": string | null;
+    /** The parser spelling for the "@~|" keyword. */
     readonly "NOR_STR": string | null;
+    /** The parser spelling for the "@~^" keyword. */
     readonly "XNOR_STR": string | null;
+    /** The usage syntax displayed in help for the "@~" keyword. */
     readonly "COMPL_SYN": string | null;
+    /** The usage syntax displayed in help for the "@&" keyword. */
     readonly "AND_SYN": string | null;
+    /** The usage syntax displayed in help for the "@^" keyword. */
     readonly "XOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "@|" keyword. */
     readonly "OR_SYN": string | null;
+    /** The usage syntax displayed in help for the "@<<" keyword. */
     readonly "LEFT_SHIFT_SYN": string | null;
+    /** The usage syntax displayed in help for the "@>>" keyword. */
     readonly "RIGHT_SHIFT_SYN": string | null;
+    /** The usage syntax displayed in help for the "@~&" keyword. */
     readonly "NAND_SYN": string | null;
+    /** The usage syntax displayed in help for the "@~|" keyword. */
     readonly "NOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "@~^" keyword. */
     readonly "XNOR_SYN": string | null;
+    /** The localized description displayed in help for the "@~" keyword. */
     "COMPL_DESC": string | null;
+    /** The localized description displayed in help for the "@&" keyword. */
     "AND_DESC": string | null;
+    /** The localized description displayed in help for the "@^" keyword. */
     "XOR_DESC": string | null;
+    /** The localized description displayed in help for the "@|" keyword. */
     "OR_DESC": string | null;
+    /** The localized description displayed in help for the "@<<" keyword. */
     "LEFT_SHIFT_DESC": string | null;
+    /** The localized description displayed in help for the "@>>" keyword. */
     "RIGHT_SHIFT_DESC": string | null;
+    /** The localized description displayed in help for the "@~&" keyword. */
     "NAND_DESC": string | null;
+    /** The localized description displayed in help for the "@~|" keyword. */
     "NOR_DESC": string | null;
+    /** The localized description displayed in help for the "@~^" keyword. */
     "XNOR_DESC": string | null;
+    /** The version in which the "@~" keyword was introduced. */
     readonly "COMPL_SINCE": string | null;
+    /** The version in which the "@&" keyword was introduced. */
     readonly "AND_SINCE": string | null;
+    /** The version in which the "@^" keyword was introduced. */
     readonly "XOR_SINCE": string | null;
+    /** The version in which the "@|" keyword was introduced. */
     readonly "OR_SINCE": string | null;
+    /** The version in which the "@<<" keyword was introduced. */
     readonly "LEFT_SHIFT_SINCE": string | null;
+    /** The version in which the "@>>" keyword was introduced. */
     readonly "RIGHT_SHIFT_SINCE": string | null;
+    /** The version in which the "@~&" keyword was introduced. */
     readonly "NAND_SINCE": string | null;
+    /** The version in which the "@~|" keyword was introduced. */
     readonly "NOR_SINCE": string | null;
+    /** The version in which the "@~^" keyword was introduced. */
     readonly "XNOR_SINCE": string | null;
 }
 
 export interface parsertokens_BooleanOperatorStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "&" keyword. */
     readonly "AND_ID": number;
+    /** The token identifier for the nand keyword. */
     readonly "NAND_ID": number;
+    /** The token identifier for the "|" keyword. */
     readonly "OR_ID": number;
+    /** The token identifier for the nor keyword. */
     readonly "NOR_ID": number;
+    /** The token identifier for the "(+)" keyword. */
     readonly "XOR_ID": number;
+    /** The token identifier for the "-->" keyword. */
     readonly "IMP_ID": number;
+    /** The token identifier for the "<--" keyword. */
     readonly "CIMP_ID": number;
+    /** The token identifier for the "-/>" keyword. */
     readonly "NIMP_ID": number;
+    /** The token identifier for the "</-" keyword. */
     readonly "CNIMP_ID": number;
+    /** The token identifier for the "<->" keyword. */
     readonly "EQV_ID": number;
+    /** The token identifier for the "~" keyword. */
     readonly "NEG_ID": number;
+    /** The parser spelling for the "~" keyword. */
     readonly "NEG_STR": string | null;
+    /** The parser spelling for the "¬" keyword. */
     readonly "NEG_STR_UNI_1": string | null;
+    /** The parser spelling for the "&" keyword. */
     readonly "AND_STR": string | null;
+    /** The parser spelling for the "∧" keyword. */
     readonly "AND_STR_UNI_1": string | null;
+    /** The parser spelling for the "&&" keyword. */
     readonly "AND1_STR": string | null;
+    /** The parser spelling for the "/\" keyword. */
     readonly "AND2_STR": string | null;
+    /** The parser spelling for the nand keyword. */
     readonly "NAND_STR": string | null;
+    /** The parser spelling for the nand1 keyword. */
     readonly "NAND1_STR": string | null;
+    /** The parser spelling for the nand2 keyword. */
     readonly "NAND2_STR": string | null;
+    /** The parser spelling for the nand keyword alias uni 1. */
     readonly "NAND_STR_UNI_1": string | null;
+    /** The parser spelling for the nand keyword alias uni 2. */
     readonly "NAND_STR_UNI_2": string | null;
+    /** The parser spelling for the nand keyword alias uni 3. */
     readonly "NAND_STR_UNI_3": string | null;
+    /** The parser spelling for the nand keyword alias uni 4. */
     readonly "NAND_STR_UNI_4": string | null;
+    /** The parser spelling for the nand keyword alias uni 5. */
     readonly "NAND_STR_UNI_5": string | null;
+    /** The parser spelling for the "⊼" keyword. */
     readonly "NAND_STR_UNI_6": string | null;
+    /** The parser spelling for the "|" keyword. */
     readonly "OR_STR": string | null;
+    /** The parser spelling for the "∨" keyword. */
     readonly "OR_STR_UNI_1": string | null;
+    /** The parser spelling for the "||" keyword. */
     readonly "OR1_STR": string | null;
+    /** The parser spelling for the "\/" keyword. */
     readonly "OR2_STR": string | null;
+    /** The parser spelling for the nor keyword. */
     readonly "NOR_STR": string | null;
+    /** The parser spelling for the nor1 keyword. */
     readonly "NOR1_STR": string | null;
+    /** The parser spelling for the nor2 keyword. */
     readonly "NOR2_STR": string | null;
+    /** The parser spelling for the nor keyword alias uni 1. */
     readonly "NOR_STR_UNI_1": string | null;
+    /** The parser spelling for the nor keyword alias uni 2. */
     readonly "NOR_STR_UNI_2": string | null;
+    /** The parser spelling for the nor keyword alias uni 3. */
     readonly "NOR_STR_UNI_3": string | null;
+    /** The parser spelling for the nor keyword alias uni 4. */
     readonly "NOR_STR_UNI_4": string | null;
+    /** The parser spelling for the nor keyword alias uni 5. */
     readonly "NOR_STR_UNI_5": string | null;
+    /** The parser spelling for the "⊽" keyword. */
     readonly "NOR_STR_UNI_6": string | null;
+    /** The parser spelling for the "(+)" keyword. */
     readonly "XOR_STR": string | null;
+    /** The parser spelling for the "⊻" keyword. */
     readonly "XOR_STR_UNI_1": string | null;
+    /** The parser spelling for the "-->" keyword. */
     readonly "IMP_STR": string | null;
+    /** The parser spelling for the "⇒" keyword. */
     readonly "IMP_STR_UNI_1": string | null;
+    /** The parser spelling for the "<--" keyword. */
     readonly "CIMP_STR": string | null;
+    /** The parser spelling for the "⇐" keyword. */
     readonly "CIMP_STR_UNI_1": string | null;
+    /** The parser spelling for the "-/>" keyword. */
     readonly "NIMP_STR": string | null;
+    /** The parser spelling for the "⇏" keyword. */
     readonly "NIMP_STR_UNI_1": string | null;
+    /** The parser spelling for the "</-" keyword. */
     readonly "CNIMP_STR": string | null;
+    /** The parser spelling for the "⇍" keyword. */
     readonly "CNIMP_STR_UNI_1": string | null;
+    /** The parser spelling for the "<->" keyword. */
     readonly "EQV_STR": string | null;
+    /** The parser spelling for the "⇔" keyword. */
     readonly "EQV_STR_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "~" keyword. */
     readonly "NEG_SYN": string | null;
+    /** The usage syntax displayed in help for the "¬" keyword. */
     readonly "NEG_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "&" keyword. */
     readonly "AND_SYN": string | null;
+    /** The usage syntax displayed in help for the "&&" keyword. */
     readonly "AND1_SYN": string | null;
+    /** The usage syntax displayed in help for the "/\" keyword. */
     readonly "AND2_SYN": string | null;
+    /** The usage syntax displayed in help for the "∧" keyword. */
     readonly "AND_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the nand keyword. */
     readonly "NAND_SYN": string | null;
+    /** The usage syntax displayed in help for the nand1 keyword. */
     readonly "NAND1_SYN": string | null;
+    /** The usage syntax displayed in help for the nand2 keyword. */
     readonly "NAND2_SYN": string | null;
+    /** The usage syntax displayed in help for the nand keyword alias uni 1. */
     readonly "NAND_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the nand keyword alias uni 2. */
     readonly "NAND_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the nand keyword alias uni 3. */
     readonly "NAND_SYN_UNI_3": string | null;
+    /** The usage syntax displayed in help for the nand keyword alias uni 4. */
     readonly "NAND_SYN_UNI_4": string | null;
+    /** The usage syntax displayed in help for the nand keyword alias uni 5. */
     readonly "NAND_SYN_UNI_5": string | null;
+    /** The usage syntax displayed in help for the "⊼" keyword. */
     readonly "NAND_SYN_UNI_6": string | null;
+    /** The usage syntax displayed in help for the "|" keyword. */
     readonly "OR_SYN": string | null;
+    /** The usage syntax displayed in help for the "||" keyword. */
     readonly "OR1_SYN": string | null;
+    /** The usage syntax displayed in help for the "\/" keyword. */
     readonly "OR2_SYN": string | null;
+    /** The usage syntax displayed in help for the "∨" keyword. */
     readonly "OR_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the nor keyword. */
     readonly "NOR_SYN": string | null;
+    /** The usage syntax displayed in help for the nor1 keyword. */
     readonly "NOR1_SYN": string | null;
+    /** The usage syntax displayed in help for the nor2 keyword. */
     readonly "NOR2_SYN": string | null;
+    /** The usage syntax displayed in help for the nor keyword alias uni 1. */
     readonly "NOR_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the nor keyword alias uni 2. */
     readonly "NOR_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the nor keyword alias uni 3. */
     readonly "NOR_SYN_UNI_3": string | null;
+    /** The usage syntax displayed in help for the nor keyword alias uni 4. */
     readonly "NOR_SYN_UNI_4": string | null;
+    /** The usage syntax displayed in help for the nor keyword alias uni 5. */
     readonly "NOR_SYN_UNI_5": string | null;
+    /** The usage syntax displayed in help for the "⊽" keyword. */
     readonly "NOR_SYN_UNI_6": string | null;
+    /** The usage syntax displayed in help for the "(+)" keyword. */
     readonly "XOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "⊻" keyword. */
     readonly "XOR_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "-->" keyword. */
     readonly "IMP_SYN": string | null;
+    /** The usage syntax displayed in help for the "⇒" keyword. */
     readonly "IMP_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "<--" keyword. */
     readonly "CIMP_SYN": string | null;
+    /** The usage syntax displayed in help for the "⇐" keyword. */
     readonly "CIMP_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "-/>" keyword. */
     readonly "NIMP_SYN": string | null;
+    /** The usage syntax displayed in help for the "⇏" keyword. */
     readonly "NIMP_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "</-" keyword. */
     readonly "CNIMP_SYN": string | null;
+    /** The usage syntax displayed in help for the "⇍" keyword. */
     readonly "CNIMP_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "<->" keyword. */
     readonly "EQV_SYN": string | null;
+    /** The usage syntax displayed in help for the "⇔" keyword. */
     readonly "EQV_SYN_UNI_1": string | null;
+    /** The localized description displayed in help for the "&" keyword. */
     "AND_DESC": string | null;
+    /** The localized description displayed in help for the "|" keyword. */
     "OR_DESC": string | null;
+    /** The localized description displayed in help for the "~" keyword. */
     "NEG_DESC": string | null;
+    /** The localized description displayed in help for the nand keyword. */
     "NAND_DESC": string | null;
+    /** The localized description displayed in help for the nor keyword. */
     "NOR_DESC": string | null;
+    /** The localized description displayed in help for the "(+)" keyword. */
     "XOR_DESC": string | null;
+    /** The localized description displayed in help for the "-->" keyword. */
     "IMP_DESC": string | null;
+    /** The localized description displayed in help for the "<--" keyword. */
     "CIMP_DESC": string | null;
+    /** The localized description displayed in help for the "-/>" keyword. */
     "NIMP_DESC": string | null;
+    /** The localized description displayed in help for the "</-" keyword. */
     "CNIMP_DESC": string | null;
+    /** The localized description displayed in help for the "<->" keyword. */
     "EQV_DESC": string | null;
+    /** The version in which the "&" keyword was introduced. */
     readonly "AND_SINCE": string | null;
+    /** The version in which the "∧" keyword was introduced. */
     readonly "AND_SINCE_UNI_1": string | null;
+    /** The version in which the "|" keyword was introduced. */
     readonly "OR_SINCE": string | null;
+    /** The version in which the "∨" keyword was introduced. */
     readonly "OR_SINCE_UNI_1": string | null;
+    /** The version in which the "~" keyword was introduced. */
     readonly "NEG_SINCE": string | null;
+    /** The version in which the "¬" keyword was introduced. */
     readonly "NEG_SINCE_UNI_1": string | null;
+    /** The version in which the nand keyword was introduced. */
     readonly "NAND_SINCE": string | null;
+    /** The version in which the nand keyword alias uni 1 was introduced. */
     readonly "NAND_SINCE_UNI_1": string | null;
+    /** The version in which the nand keyword alias uni 2 was introduced. */
     readonly "NAND_SINCE_UNI_2": string | null;
+    /** The version in which the nand keyword alias uni 3 was introduced. */
     readonly "NAND_SINCE_UNI_3": string | null;
+    /** The version in which the nand keyword alias uni 4 was introduced. */
     readonly "NAND_SINCE_UNI_4": string | null;
+    /** The version in which the nand keyword alias uni 5 was introduced. */
     readonly "NAND_SINCE_UNI_5": string | null;
+    /** The version in which the "⊼" keyword was introduced. */
     readonly "NAND_SINCE_UNI_6": string | null;
+    /** The version in which the nor keyword was introduced. */
     readonly "NOR_SINCE": string | null;
+    /** The version in which the nor keyword alias uni 1 was introduced. */
     readonly "NOR_SINCE_UNI_1": string | null;
+    /** The version in which the nor keyword alias uni 2 was introduced. */
     readonly "NOR_SINCE_UNI_2": string | null;
+    /** The version in which the nor keyword alias uni 3 was introduced. */
     readonly "NOR_SINCE_UNI_3": string | null;
+    /** The version in which the nor keyword alias uni 4 was introduced. */
     readonly "NOR_SINCE_UNI_4": string | null;
+    /** The version in which the nor keyword alias uni 5 was introduced. */
     readonly "NOR_SINCE_UNI_5": string | null;
+    /** The version in which the "⊽" keyword was introduced. */
     readonly "NOR_SINCE_UNI_6": string | null;
+    /** The version in which the "(+)" keyword was introduced. */
     readonly "XOR_SINCE": string | null;
+    /** The version in which the "⊻" keyword was introduced. */
     readonly "XOR_SINCE_UNI_1": string | null;
+    /** The version in which the "-->" keyword was introduced. */
     readonly "IMP_SINCE": string | null;
+    /** The version in which the "⇒" keyword was introduced. */
     readonly "IMP_SINCE_UNI_1": string | null;
+    /** The version in which the "<--" keyword was introduced. */
     readonly "CIMP_SINCE": string | null;
+    /** The version in which the "⇐" keyword was introduced. */
     readonly "CIMP_SINCE_UNI_1": string | null;
+    /** The version in which the "-/>" keyword was introduced. */
     readonly "NIMP_SINCE": string | null;
+    /** The version in which the "⇏" keyword was introduced. */
     readonly "NIMP_SINCE_UNI_1": string | null;
+    /** The version in which the "</-" keyword was introduced. */
     readonly "CNIMP_SINCE": string | null;
+    /** The version in which the "⇍" keyword was introduced. */
     readonly "CNIMP_SINCE_UNI_1": string | null;
+    /** The version in which the "<->" keyword was introduced. */
     readonly "EQV_SINCE": string | null;
+    /** The version in which the "⇔" keyword was introduced. */
     readonly "EQV_SINCE_UNI_1": string | null;
 }
 
 export interface parsertokens_CalculusOperatorStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "sum" keyword. */
     readonly "SUM_ID": number;
+    /** The token identifier for the "prod" keyword. */
     readonly "PROD_ID": number;
+    /** The token identifier for the "int" keyword. */
     readonly "INT_ID": number;
+    /** The token identifier for the "der" keyword. */
     readonly "DER_ID": number;
+    /** The token identifier for the "der-" keyword. */
     readonly "DER_LEFT_ID": number;
+    /** The token identifier for the "der+" keyword. */
     readonly "DER_RIGHT_ID": number;
+    /** The token identifier for the "dern" keyword. */
     readonly "DERN_ID": number;
+    /** The token identifier for the "diff" keyword. */
     readonly "FORW_DIFF_ID": number;
+    /** The token identifier for the "difb" keyword. */
     readonly "BACKW_DIFF_ID": number;
+    /** The token identifier for the "avg" keyword. */
     readonly "AVG_ID": number;
+    /** The token identifier for the "vari" keyword. */
     readonly "VAR_ID": number;
+    /** The token identifier for the "stdi" keyword. */
     readonly "STD_ID": number;
+    /** The token identifier for the "mini" keyword. */
     readonly "MIN_ID": number;
+    /** The token identifier for the "maxi" keyword. */
     readonly "MAX_ID": number;
+    /** The token identifier for the "solve" keyword. */
     readonly "SOLVE_ID": number;
+    /** The parser spelling for the "sum" keyword. */
     readonly "SUM_STR": string | null;
+    /** The parser spelling for the "∑" keyword. */
     readonly "SUM_STR_UNI_1": string | null;
+    /** The parser spelling for the "Σ" keyword. */
     readonly "SUM_STR_UNI_2": string | null;
+    /** The parser spelling for the "prod" keyword. */
     readonly "PROD_STR": string | null;
+    /** The parser spelling for the "∏" keyword. */
     readonly "PROD_STR_UNI_1": string | null;
+    /** The parser spelling for the "ℿ" keyword. */
     readonly "PROD_STR_UNI_2": string | null;
+    /** The parser spelling for the "Π" keyword. */
     readonly "PROD_STR_UNI_3": string | null;
+    /** The parser spelling for the "int" keyword. */
     readonly "INT_STR": string | null;
+    /** The parser spelling for the "∫" keyword. */
     readonly "INT_STR_UNI_1": string | null;
+    /** The parser spelling for the "der" keyword. */
     readonly "DER_STR": string | null;
+    /** The parser spelling for the "∂" keyword. */
     readonly "DER_STR_UNI_1": string | null;
+    /** The parser spelling for the "der-" keyword. */
     readonly "DER_LEFT_STR": string | null;
+    /** The parser spelling for the "∂-" keyword. */
     readonly "DER_LEFT_STR_UNI_1": string | null;
+    /** The parser spelling for the "der+" keyword. */
     readonly "DER_RIGHT_STR": string | null;
+    /** The parser spelling for the "∂+" keyword. */
     readonly "DER_RIGHT_STR_UNI_1": string | null;
+    /** The parser spelling for the "dern" keyword. */
     readonly "DERN_STR": string | null;
+    /** The parser spelling for the "diff" keyword. */
     readonly "FORW_DIFF_STR": string | null;
+    /** The parser spelling for the "∆" keyword. */
     readonly "FORW_DIFF_STR_UNI_1": string | null;
+    /** The parser spelling for the "Δ" keyword. */
     readonly "FORW_DIFF_STR_UNI_2": string | null;
+    /** The parser spelling for the "difb" keyword. */
     readonly "BACKW_DIFF_STR": string | null;
+    /** The parser spelling for the "∇" keyword. */
     readonly "BACKW_DIFF_STR_UNI_1": string | null;
+    /** The parser spelling for the "avg" keyword. */
     readonly "AVG_STR": string | null;
+    /** The parser spelling for the "vari" keyword. */
     readonly "VAR_STR": string | null;
+    /** The parser spelling for the "stdi" keyword. */
     readonly "STD_STR": string | null;
+    /** The parser spelling for the "mini" keyword. */
     readonly "MIN_STR": string | null;
+    /** The parser spelling for the "maxi" keyword. */
     readonly "MAX_STR": string | null;
+    /** The parser spelling for the "solve" keyword. */
     readonly "SOLVE_STR": string | null;
+    /** The usage syntax displayed in help for the "sum" keyword. */
     readonly "SUM_SYN": string | null;
+    /** The usage syntax displayed in help for the "∑" keyword. */
     readonly "SUM_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "Σ" keyword. */
     readonly "SUM_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "prod" keyword. */
     readonly "PROD_SYN": string | null;
+    /** The usage syntax displayed in help for the "∏" keyword. */
     readonly "PROD_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "ℿ" keyword. */
     readonly "PROD_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "Π" keyword. */
     readonly "PROD_SYN_UNI_3": string | null;
+    /** The usage syntax displayed in help for the "int" keyword. */
     readonly "INT_SYN": string | null;
+    /** The usage syntax displayed in help for the "∫" keyword. */
     readonly "INT_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "der" keyword. */
     readonly "DER_SYN": string | null;
+    /** The usage syntax displayed in help for the "∂" keyword. */
     readonly "DER_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "der-" keyword. */
     readonly "DER_LEFT_SYN": string | null;
+    /** The usage syntax displayed in help for the "∂-" keyword. */
     readonly "DER_LEFT_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "der+" keyword. */
     readonly "DER_RIGHT_SYN": string | null;
+    /** The usage syntax displayed in help for the "∂+" keyword. */
     readonly "DER_RIGHT_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "dern" keyword. */
     readonly "DERN_SYN": string | null;
+    /** The usage syntax displayed in help for the "diff" keyword. */
     readonly "FORW_DIFF_SYN": string | null;
+    /** The usage syntax displayed in help for the "∆" keyword. */
     readonly "FORW_DIFF_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "Δ" keyword. */
     readonly "FORW_DIFF_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "difb" keyword. */
     readonly "BACKW_DIFF_SYN": string | null;
+    /** The usage syntax displayed in help for the "∇" keyword. */
     readonly "BACKW_DIFF_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "avg" keyword. */
     readonly "AVG_SYN": string | null;
+    /** The usage syntax displayed in help for the "vari" keyword. */
     readonly "VAR_SYN": string | null;
+    /** The usage syntax displayed in help for the "stdi" keyword. */
     readonly "STD_SYN": string | null;
+    /** The usage syntax displayed in help for the "mini" keyword. */
     readonly "MIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "maxi" keyword. */
     readonly "MAX_SYN": string | null;
+    /** The usage syntax displayed in help for the "solve" keyword. */
     readonly "SOLVE_SYN": string | null;
+    /** The localized description displayed in help for the "sum" keyword. */
     "SUM_DESC": string | null;
+    /** The localized description displayed in help for the "prod" keyword. */
     "PROD_DESC": string | null;
+    /** The localized description displayed in help for the "int" keyword. */
     "INT_DESC": string | null;
+    /** The localized description displayed in help for the "der" keyword. */
     "DER_DESC": string | null;
+    /** The localized description displayed in help for the "der-" keyword. */
     "DER_LEFT_DESC": string | null;
+    /** The localized description displayed in help for the "der+" keyword. */
     "DER_RIGHT_DESC": string | null;
+    /** The localized description displayed in help for the "dern" keyword. */
     "DERN_DESC": string | null;
+    /** The localized description displayed in help for the "diff" keyword. */
     "FORW_DIFF_DESC": string | null;
+    /** The localized description displayed in help for the "difb" keyword. */
     "BACKW_DIFF_DESC": string | null;
+    /** The localized description displayed in help for the "avg" keyword. */
     "AVG_DESC": string | null;
+    /** The localized description displayed in help for the "vari" keyword. */
     "VAR_DESC": string | null;
+    /** The localized description displayed in help for the "stdi" keyword. */
     "STD_DESC": string | null;
+    /** The localized description displayed in help for the "mini" keyword. */
     "MIN_DESC": string | null;
+    /** The localized description displayed in help for the "maxi" keyword. */
     "MAX_DESC": string | null;
+    /** The localized description displayed in help for the "solve" keyword. */
     "SOLVE_DESC": string | null;
+    /** The version in which the "sum" keyword was introduced. */
     readonly "SUM_SINCE": string | null;
+    /** The version in which the "∑" keyword was introduced. */
     readonly "SUM_SINCE_UNI_1": string | null;
+    /** The version in which the "Σ" keyword was introduced. */
     readonly "SUM_SINCE_UNI_2": string | null;
+    /** The version in which the "prod" keyword was introduced. */
     readonly "PROD_SINCE": string | null;
+    /** The version in which the "∏" keyword was introduced. */
     readonly "PROD_SINCE_UNI_1": string | null;
+    /** The version in which the "ℿ" keyword was introduced. */
     readonly "PROD_SINCE_UNI_2": string | null;
+    /** The version in which the "Π" keyword was introduced. */
     readonly "PROD_SINCE_UNI_3": string | null;
+    /** The version in which the "int" keyword was introduced. */
     readonly "INT_SINCE": string | null;
+    /** The version in which the "∫" keyword was introduced. */
     readonly "INT_SINCE_UNI_1": string | null;
+    /** The version in which the "der" keyword was introduced. */
     readonly "DER_SINCE": string | null;
+    /** The version in which the "∂" keyword was introduced. */
     readonly "DER_SINCE_UNI_1": string | null;
+    /** The version in which the "der-" keyword was introduced. */
     readonly "DER_LEFT_SINCE": string | null;
+    /** The version in which the "∂-" keyword was introduced. */
     readonly "DER_LEFT_SINCE_UNI_1": string | null;
+    /** The version in which the "der+" keyword was introduced. */
     readonly "DER_RIGHT_SINCE": string | null;
+    /** The version in which the "∂+" keyword was introduced. */
     readonly "DER_RIGHT_SINCE_UNI_1": string | null;
+    /** The version in which the "dern" keyword was introduced. */
     readonly "DERN_SINCE": string | null;
+    /** The version in which the "diff" keyword was introduced. */
     readonly "FORW_DIFF_SINCE": string | null;
+    /** The version in which the "∆" keyword was introduced. */
     readonly "FORW_DIFF_SINCE_UNI_1": string | null;
+    /** The version in which the "Δ" keyword was introduced. */
     readonly "FORW_DIFF_SINCE_UNI_2": string | null;
+    /** The version in which the "difb" keyword was introduced. */
     readonly "BACKW_DIFF_SINCE": string | null;
+    /** The version in which the "∇" keyword was introduced. */
     readonly "BACKW_DIFF_SINCE_UNI_1": string | null;
+    /** The version in which the "avg" keyword was introduced. */
     readonly "AVG_SINCE": string | null;
+    /** The version in which the "vari" keyword was introduced. */
     readonly "VAR_SINCE": string | null;
+    /** The version in which the "stdi" keyword was introduced. */
     readonly "STD_SINCE": string | null;
+    /** The version in which the "mini" keyword was introduced. */
     readonly "MIN_SINCE": string | null;
+    /** The version in which the "maxi" keyword was introduced. */
     readonly "MAX_SINCE": string | null;
+    /** The version in which the "solve" keyword was introduced. */
     readonly "SOLVE_SINCE": string | null;
 }
 
 export interface parsertokens_ConstantValueStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "pi" keyword. */
     readonly "PI_ID": number;
+    /** The token identifier for the "e" keyword. */
     readonly "EULER_ID": number;
+    /** The token identifier for the "[gam]" keyword. */
     readonly "EULER_MASCHERONI_ID": number;
+    /** The token identifier for the "[phi]" keyword. */
     readonly "GOLDEN_RATIO_ID": number;
+    /** The token identifier for the "[PN]" keyword. */
     readonly "PLASTIC_ID": number;
+    /** The token identifier for the "[B*]" keyword. */
     readonly "EMBREE_TREFETHEN_ID": number;
+    /** The token identifier for the "[F'd]" keyword. */
     readonly "FEIGENBAUM_DELTA_ID": number;
+    /** The token identifier for the "[F'a]" keyword. */
     readonly "FEIGENBAUM_ALPHA_ID": number;
+    /** The token identifier for the "[C2]" keyword. */
     readonly "TWIN_PRIME_ID": number;
+    /** The token identifier for the "[M1]" keyword. */
     readonly "MEISSEL_MERTEENS_ID": number;
+    /** The token identifier for the "[B2]" keyword. */
     readonly "BRAUN_TWIN_PRIME_ID": number;
+    /** The token identifier for the "[B4]" keyword. */
     readonly "BRAUN_PRIME_QUADR_ID": number;
+    /** The token identifier for the "[BN'L]" keyword. */
     readonly "BRUIJN_NEWMAN_ID": number;
+    /** The token identifier for the "[Kat]" keyword. */
     readonly "CATALAN_ID": number;
+    /** The token identifier for the "[K*]" keyword. */
     readonly "LANDAU_RAMANUJAN_ID": number;
+    /** The token identifier for the "[K.]" keyword. */
     readonly "VISWANATH_ID": number;
+    /** The token identifier for the "[B'L]" keyword. */
     readonly "LEGENDRE_ID": number;
+    /** The token identifier for the "[RS'm]" keyword. */
     readonly "RAMANUJAN_SOLDNER_ID": number;
+    /** The token identifier for the "[EB'e]" keyword. */
     readonly "ERDOS_BORWEIN_ID": number;
+    /** The token identifier for the "[Bern]" keyword. */
     readonly "BERNSTEIN_ID": number;
+    /** The token identifier for the "[GKW'l]" keyword. */
     readonly "GAUSS_KUZMIN_WIRSING_ID": number;
+    /** The token identifier for the "[HSM's]" keyword. */
     readonly "HAFNER_SARNAK_MCCURLEY_ID": number;
+    /** The token identifier for the "[lm]" keyword. */
     readonly "GOLOMB_DICKMAN_ID": number;
+    /** The token identifier for the "[Cah]" keyword. */
     readonly "CAHEN_ID": number;
+    /** The token identifier for the "[Ll]" keyword. */
     readonly "LAPLACE_LIMIT_ID": number;
+    /** The token identifier for the "[AG]" keyword. */
     readonly "ALLADI_GRINSTEAD_ID": number;
+    /** The token identifier for the "[L*]" keyword. */
     readonly "LENGYEL_ID": number;
+    /** The token identifier for the "[L.]" keyword. */
     readonly "LEVY_ID": number;
+    /** The token identifier for the "[Dz3]" keyword. */
     readonly "APERY_ID": number;
+    /** The token identifier for the "[A3n]" keyword. */
     readonly "MILLS_ID": number;
+    /** The token identifier for the "[Bh]" keyword. */
     readonly "BACKHOUSE_ID": number;
+    /** The token identifier for the "[Pt]" keyword. */
     readonly "PORTER_ID": number;
+    /** The token identifier for the "[L2]" keyword. */
     readonly "LIEB_QUARE_ICE_ID": number;
+    /** The token identifier for the "[Nv]" keyword. */
     readonly "NIVEN_ID": number;
+    /** The token identifier for the "[Ks]" keyword. */
     readonly "SIERPINSKI_ID": number;
+    /** The token identifier for the "[Kh]" keyword. */
     readonly "KHINCHIN_ID": number;
+    /** The token identifier for the "[FR]" keyword. */
     readonly "FRANSEN_ROBINSON_ID": number;
+    /** The token identifier for the "[La]" keyword. */
     readonly "LANDAU_ID": number;
+    /** The token identifier for the "[P2]" keyword. */
     readonly "PARABOLIC_ID": number;
+    /** The token identifier for the "[Om]" keyword. */
     readonly "OMEGA_ID": number;
+    /** The token identifier for the "[MRB]" keyword. */
     readonly "MRB_ID": number;
+    /** The token identifier for the "[li2]" keyword. */
     readonly "LI2_ID": number;
+    /** The token identifier for the "[EG]" keyword. */
     readonly "GOMPERTZ_ID": number;
+    /** The token identifier for the "[c]" keyword. */
     readonly "LIGHT_SPEED_ID": number;
+    /** The token identifier for the "[G.]" keyword. */
     readonly "GRAVITATIONAL_CONSTANT_ID": number;
+    /** The token identifier for the "[g]" keyword. */
     readonly "GRAVIT_ACC_EARTH_ID": number;
+    /** The token identifier for the "[hP]" keyword. */
     readonly "PLANCK_CONSTANT_ID": number;
+    /** The token identifier for the "[h-]" keyword. */
     readonly "PLANCK_CONSTANT_REDUCED_ID": number;
+    /** The token identifier for the "[lP]" keyword. */
     readonly "PLANCK_LENGTH_ID": number;
+    /** The token identifier for the "[mP]" keyword. */
     readonly "PLANCK_MASS_ID": number;
+    /** The token identifier for the "[tP]" keyword. */
     readonly "PLANCK_TIME_ID": number;
+    /** The token identifier for the "[ly]" keyword. */
     readonly "LIGHT_YEAR_ID": number;
+    /** The token identifier for the "[au]" keyword. */
     readonly "ASTRONOMICAL_UNIT_ID": number;
+    /** The token identifier for the "[pc]" keyword. */
     readonly "PARSEC_ID": number;
+    /** The token identifier for the "[kpc]" keyword. */
     readonly "KILOPARSEC_ID": number;
+    /** The token identifier for the "[Earth-R-eq]" keyword. */
     readonly "EARTH_RADIUS_EQUATORIAL_ID": number;
+    /** The token identifier for the "[Earth-R-po]" keyword. */
     readonly "EARTH_RADIUS_POLAR_ID": number;
+    /** The token identifier for the "[Earth-R]" keyword. */
     readonly "EARTH_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Earth-M]" keyword. */
     readonly "EARTH_MASS_ID": number;
+    /** The token identifier for the "[Earth-D]" keyword. */
     readonly "EARTH_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Moon-R]" keyword. */
     readonly "MOON_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Moon-M]" keyword. */
     readonly "MOON_MASS_ID": number;
+    /** The token identifier for the "[Moon-D]" keyword. */
     readonly "MONN_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Solar-R]" keyword. */
     readonly "SOLAR_RADIUS_ID": number;
+    /** The token identifier for the "[Solar-M]" keyword. */
     readonly "SOLAR_MASS_ID": number;
+    /** The token identifier for the "[Mercury-R]" keyword. */
     readonly "MERCURY_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Mercury-M]" keyword. */
     readonly "MERCURY_MASS_ID": number;
+    /** The token identifier for the "[Mercury-D]" keyword. */
     readonly "MERCURY_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Venus-R]" keyword. */
     readonly "VENUS_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Venus-M]" keyword. */
     readonly "VENUS_MASS_ID": number;
+    /** The token identifier for the "[Venus-D]" keyword. */
     readonly "VENUS_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Mars-R]" keyword. */
     readonly "MARS_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Mars-M]" keyword. */
     readonly "MARS_MASS_ID": number;
+    /** The token identifier for the "[Mars-D]" keyword. */
     readonly "MARS_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Jupiter-R]" keyword. */
     readonly "JUPITER_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Jupiter-M]" keyword. */
     readonly "JUPITER_MASS_ID": number;
+    /** The token identifier for the "[Jupiter-D]" keyword. */
     readonly "JUPITER_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Saturn-R]" keyword. */
     readonly "SATURN_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Saturn-M]" keyword. */
     readonly "SATURN_MASS_ID": number;
+    /** The token identifier for the "[Saturn-D]" keyword. */
     readonly "SATURN_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Uranus-R]" keyword. */
     readonly "URANUS_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Uranus-M]" keyword. */
     readonly "URANUS_MASS_ID": number;
+    /** The token identifier for the "[Uranus-D]" keyword. */
     readonly "URANUS_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[Neptune-R]" keyword. */
     readonly "NEPTUNE_RADIUS_MEAN_ID": number;
+    /** The token identifier for the "[Neptune-M]" keyword. */
     readonly "NEPTUNE_MASS_ID": number;
+    /** The token identifier for the "[Neptune-D]" keyword. */
     readonly "NEPTUNE_SEMI_MAJOR_AXIS_ID": number;
+    /** The token identifier for the "[true]" keyword. */
     readonly "TRUE_ID": number;
+    /** The token identifier for the "[false]" keyword. */
     readonly "FALSE_ID": number;
+    /** The token identifier for the "[npar]" keyword. */
     readonly "NPAR_ID": number;
+    /** The token identifier for the "[NaN]" keyword. */
     readonly "NAN_ID": number;
+    /** The token identifier for the not-a-number constant. */
     readonly "NaN": number;
+    /** The parser spelling for the "pi" keyword. */
     readonly "PI_STR": string | null;
+    /** The parser spelling for the "π" keyword. */
     readonly "PI_STR_UNI_1": string | null;
+    /** The parser spelling for the "ℼ" keyword. */
     readonly "PI_STR_UNI_2": string | null;
+    /** The parser spelling for the "e" keyword. */
     readonly "EULER_STR": string | null;
+    /** The parser spelling for the "ℯ" keyword. */
     readonly "EULER_STR_UNI_1": string | null;
+    /** The parser spelling for the "ⅇ" keyword. */
     readonly "EULER_STR_UNI_2": string | null;
+    /** The parser spelling for the "[gam]" keyword. */
     readonly "EULER_MASCHERONI_STR": string | null;
+    /** The parser spelling for the "[phi]" keyword. */
     readonly "GOLDEN_RATIO_STR": string | null;
+    /** The parser spelling for the "[PN]" keyword. */
     readonly "PLASTIC_STR": string | null;
+    /** The parser spelling for the "[B*]" keyword. */
     readonly "EMBREE_TREFETHEN_STR": string | null;
+    /** The parser spelling for the "[F'd]" keyword. */
     readonly "FEIGENBAUM_DELTA_STR": string | null;
+    /** The parser spelling for the "[F'a]" keyword. */
     readonly "FEIGENBAUM_ALPHA_STR": string | null;
+    /** The parser spelling for the "[C2]" keyword. */
     readonly "TWIN_PRIME_STR": string | null;
+    /** The parser spelling for the "[M1]" keyword. */
     readonly "MEISSEL_MERTEENS_STR": string | null;
+    /** The parser spelling for the "[B2]" keyword. */
     readonly "BRAUN_TWIN_PRIME_STR": string | null;
+    /** The parser spelling for the "[B4]" keyword. */
     readonly "BRAUN_PRIME_QUADR_STR": string | null;
+    /** The parser spelling for the "[BN'L]" keyword. */
     readonly "BRUIJN_NEWMAN_STR": string | null;
+    /** The parser spelling for the "[Kat]" keyword. */
     readonly "CATALAN_STR": string | null;
+    /** The parser spelling for the "[K*]" keyword. */
     readonly "LANDAU_RAMANUJAN_STR": string | null;
+    /** The parser spelling for the "[K.]" keyword. */
     readonly "VISWANATH_STR": string | null;
+    /** The parser spelling for the "[B'L]" keyword. */
     readonly "LEGENDRE_STR": string | null;
+    /** The parser spelling for the "[RS'm]" keyword. */
     readonly "RAMANUJAN_SOLDNER_STR": string | null;
+    /** The parser spelling for the "[EB'e]" keyword. */
     readonly "ERDOS_BORWEIN_STR": string | null;
+    /** The parser spelling for the "[Bern]" keyword. */
     readonly "BERNSTEIN_STR": string | null;
+    /** The parser spelling for the "[GKW'l]" keyword. */
     readonly "GAUSS_KUZMIN_WIRSING_STR": string | null;
+    /** The parser spelling for the "[HSM's]" keyword. */
     readonly "HAFNER_SARNAK_MCCURLEY_STR": string | null;
+    /** The parser spelling for the "[lm]" keyword. */
     readonly "GOLOMB_DICKMAN_STR": string | null;
+    /** The parser spelling for the "[Cah]" keyword. */
     readonly "CAHEN_STR": string | null;
+    /** The parser spelling for the "[Ll]" keyword. */
     readonly "LAPLACE_LIMIT_STR": string | null;
+    /** The parser spelling for the "[AG]" keyword. */
     readonly "ALLADI_GRINSTEAD_STR": string | null;
+    /** The parser spelling for the "[L*]" keyword. */
     readonly "LENGYEL_STR": string | null;
+    /** The parser spelling for the "[L.]" keyword. */
     readonly "LEVY_STR": string | null;
+    /** The parser spelling for the "[Dz3]" keyword. */
     readonly "APERY_STR": string | null;
+    /** The parser spelling for the "[A3n]" keyword. */
     readonly "MILLS_STR": string | null;
+    /** The parser spelling for the "[Bh]" keyword. */
     readonly "BACKHOUSE_STR": string | null;
+    /** The parser spelling for the "[Pt]" keyword. */
     readonly "PORTER_STR": string | null;
+    /** The parser spelling for the "[L2]" keyword. */
     readonly "LIEB_QUARE_ICE_STR": string | null;
+    /** The parser spelling for the "[Nv]" keyword. */
     readonly "NIVEN_STR": string | null;
+    /** The parser spelling for the "[Ks]" keyword. */
     readonly "SIERPINSKI_STR": string | null;
+    /** The parser spelling for the "[Kh]" keyword. */
     readonly "KHINCHIN_STR": string | null;
+    /** The parser spelling for the "[FR]" keyword. */
     readonly "FRANSEN_ROBINSON_STR": string | null;
+    /** The parser spelling for the "[La]" keyword. */
     readonly "LANDAU_STR": string | null;
+    /** The parser spelling for the "[P2]" keyword. */
     readonly "PARABOLIC_STR": string | null;
+    /** The parser spelling for the "[Om]" keyword. */
     readonly "OMEGA_STR": string | null;
+    /** The parser spelling for the "[MRB]" keyword. */
     readonly "MRB_STR": string | null;
+    /** The parser spelling for the "[li2]" keyword. */
     readonly "LI2_STR": string | null;
+    /** The parser spelling for the "[EG]" keyword. */
     readonly "GOMPERTZ_STR": string | null;
+    /** The parser spelling for the "[c]" keyword. */
     readonly "LIGHT_SPEED_STR": string | null;
+    /** The parser spelling for the "[G.]" keyword. */
     readonly "GRAVITATIONAL_CONSTANT_STR": string | null;
+    /** The parser spelling for the "[g]" keyword. */
     readonly "GRAVIT_ACC_EARTH_STR": string | null;
+    /** The parser spelling for the "[hP]" keyword. */
     readonly "PLANCK_CONSTANT_STR": string | null;
+    /** The parser spelling for the "[h-]" keyword. */
     readonly "PLANCK_CONSTANT_REDUCED_STR": string | null;
+    /** The parser spelling for the "[lP]" keyword. */
     readonly "PLANCK_LENGTH_STR": string | null;
+    /** The parser spelling for the "[mP]" keyword. */
     readonly "PLANCK_MASS_STR": string | null;
+    /** The parser spelling for the "[tP]" keyword. */
     readonly "PLANCK_TIME_STR": string | null;
+    /** The parser spelling for the "[ly]" keyword. */
     readonly "LIGHT_YEAR_STR": string | null;
+    /** The parser spelling for the "[au]" keyword. */
     readonly "ASTRONOMICAL_UNIT_STR": string | null;
+    /** The parser spelling for the "[pc]" keyword. */
     readonly "PARSEC_STR": string | null;
+    /** The parser spelling for the "[kpc]" keyword. */
     readonly "KILOPARSEC_STR": string | null;
+    /** The parser spelling for the "[Earth-R-eq]" keyword. */
     readonly "EARTH_RADIUS_EQUATORIAL_STR": string | null;
+    /** The parser spelling for the "[Earth-R-po]" keyword. */
     readonly "EARTH_RADIUS_POLAR_STR": string | null;
+    /** The parser spelling for the "[Earth-R]" keyword. */
     readonly "EARTH_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Earth-M]" keyword. */
     readonly "EARTH_MASS_STR": string | null;
+    /** The parser spelling for the "[Earth-D]" keyword. */
     readonly "EARTH_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Moon-R]" keyword. */
     readonly "MOON_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Moon-M]" keyword. */
     readonly "MOON_MASS_STR": string | null;
+    /** The parser spelling for the "[Moon-D]" keyword. */
     readonly "MONN_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Solar-R]" keyword. */
     readonly "SOLAR_RADIUS_STR": string | null;
+    /** The parser spelling for the "[Solar-M]" keyword. */
     readonly "SOLAR_MASS_STR": string | null;
+    /** The parser spelling for the "[Mercury-R]" keyword. */
     readonly "MERCURY_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Mercury-M]" keyword. */
     readonly "MERCURY_MASS_STR": string | null;
+    /** The parser spelling for the "[Mercury-D]" keyword. */
     readonly "MERCURY_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Venus-R]" keyword. */
     readonly "VENUS_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Venus-M]" keyword. */
     readonly "VENUS_MASS_STR": string | null;
+    /** The parser spelling for the "[Venus-D]" keyword. */
     readonly "VENUS_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Mars-R]" keyword. */
     readonly "MARS_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Mars-M]" keyword. */
     readonly "MARS_MASS_STR": string | null;
+    /** The parser spelling for the "[Mars-D]" keyword. */
     readonly "MARS_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Jupiter-R]" keyword. */
     readonly "JUPITER_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Jupiter-M]" keyword. */
     readonly "JUPITER_MASS_STR": string | null;
+    /** The parser spelling for the "[Jupiter-D]" keyword. */
     readonly "JUPITER_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Saturn-R]" keyword. */
     readonly "SATURN_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Saturn-M]" keyword. */
     readonly "SATURN_MASS_STR": string | null;
+    /** The parser spelling for the "[Saturn-D]" keyword. */
     readonly "SATURN_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Uranus-R]" keyword. */
     readonly "URANUS_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Uranus-M]" keyword. */
     readonly "URANUS_MASS_STR": string | null;
+    /** The parser spelling for the "[Uranus-D]" keyword. */
     readonly "URANUS_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[Neptune-R]" keyword. */
     readonly "NEPTUNE_RADIUS_MEAN_STR": string | null;
+    /** The parser spelling for the "[Neptune-M]" keyword. */
     readonly "NEPTUNE_MASS_STR": string | null;
+    /** The parser spelling for the "[Neptune-D]" keyword. */
     readonly "NEPTUNE_SEMI_MAJOR_AXIS_STR": string | null;
+    /** The parser spelling for the "[true]" keyword. */
     readonly "TRUE_STR": string | null;
+    /** The parser spelling for the "[false]" keyword. */
     readonly "FALSE_STR": string | null;
+    /** The parser spelling for the "[npar]" keyword. */
     readonly "NPAR_STR": string | null;
+    /** The parser spelling for the "[NaN]" keyword. */
     readonly "NAN_STR": string | null;
+    /** The usage syntax displayed in help for the "pi" keyword. */
     readonly "PI_SYN": string | null;
+    /** The usage syntax displayed in help for the "π" keyword. */
     readonly "PI_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "ℼ" keyword. */
     readonly "PI_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "e" keyword. */
     readonly "EULER_SYN": string | null;
+    /** The usage syntax displayed in help for the "ℯ" keyword. */
     readonly "EULER_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "ⅇ" keyword. */
     readonly "EULER_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "[gam]" keyword. */
     readonly "EULER_MASCHERONI_SYN": string | null;
+    /** The usage syntax displayed in help for the "[phi]" keyword. */
     readonly "GOLDEN_RATIO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[PN]" keyword. */
     readonly "PLASTIC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[B*]" keyword. */
     readonly "EMBREE_TREFETHEN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[F'd]" keyword. */
     readonly "FEIGENBAUM_DELTA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[F'a]" keyword. */
     readonly "FEIGENBAUM_ALPHA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[C2]" keyword. */
     readonly "TWIN_PRIME_SYN": string | null;
+    /** The usage syntax displayed in help for the "[M1]" keyword. */
     readonly "MEISSEL_MERTEENS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[B2]" keyword. */
     readonly "BRAUN_TWIN_PRIME_SYN": string | null;
+    /** The usage syntax displayed in help for the "[B4]" keyword. */
     readonly "BRAUN_PRIME_QUADR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[BN'L]" keyword. */
     readonly "BRUIJN_NEWMAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Kat]" keyword. */
     readonly "CATALAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[K*]" keyword. */
     readonly "LANDAU_RAMANUJAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[K.]" keyword. */
     readonly "VISWANATH_SYN": string | null;
+    /** The usage syntax displayed in help for the "[B'L]" keyword. */
     readonly "LEGENDRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[RS'm]" keyword. */
     readonly "RAMANUJAN_SOLDNER_SYN": string | null;
+    /** The usage syntax displayed in help for the "[EB'e]" keyword. */
     readonly "ERDOS_BORWEIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Bern]" keyword. */
     readonly "BERNSTEIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[GKW'l]" keyword. */
     readonly "GAUSS_KUZMIN_WIRSING_SYN": string | null;
+    /** The usage syntax displayed in help for the "[HSM's]" keyword. */
     readonly "HAFNER_SARNAK_MCCURLEY_SYN": string | null;
+    /** The usage syntax displayed in help for the "[lm]" keyword. */
     readonly "GOLOMB_DICKMAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Cah]" keyword. */
     readonly "CAHEN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Ll]" keyword. */
     readonly "LAPLACE_LIMIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[AG]" keyword. */
     readonly "ALLADI_GRINSTEAD_SYN": string | null;
+    /** The usage syntax displayed in help for the "[L*]" keyword. */
     readonly "LENGYEL_SYN": string | null;
+    /** The usage syntax displayed in help for the "[L.]" keyword. */
     readonly "LEVY_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Dz3]" keyword. */
     readonly "APERY_SYN": string | null;
+    /** The usage syntax displayed in help for the "[A3n]" keyword. */
     readonly "MILLS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Bh]" keyword. */
     readonly "BACKHOUSE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Pt]" keyword. */
     readonly "PORTER_SYN": string | null;
+    /** The usage syntax displayed in help for the "[L2]" keyword. */
     readonly "LIEB_QUARE_ICE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nv]" keyword. */
     readonly "NIVEN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Ks]" keyword. */
     readonly "SIERPINSKI_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Kh]" keyword. */
     readonly "KHINCHIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[FR]" keyword. */
     readonly "FRANSEN_ROBINSON_SYN": string | null;
+    /** The usage syntax displayed in help for the "[La]" keyword. */
     readonly "LANDAU_SYN": string | null;
+    /** The usage syntax displayed in help for the "[P2]" keyword. */
     readonly "PARABOLIC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Om]" keyword. */
     readonly "OMEGA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[MRB]" keyword. */
     readonly "MRB_SYN": string | null;
+    /** The usage syntax displayed in help for the "[li2]" keyword. */
     readonly "LI2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[EG]" keyword. */
     readonly "GOMPERTZ_SYN": string | null;
+    /** The usage syntax displayed in help for the "[c]" keyword. */
     readonly "LIGHT_SPEED_SYN": string | null;
+    /** The usage syntax displayed in help for the "[G.]" keyword. */
     readonly "GRAVITATIONAL_CONSTANT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[g]" keyword. */
     readonly "GRAVIT_ACC_EARTH_SYN": string | null;
+    /** The usage syntax displayed in help for the "[hP]" keyword. */
     readonly "PLANCK_CONSTANT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[h-]" keyword. */
     readonly "PLANCK_CONSTANT_REDUCED_SYN": string | null;
+    /** The usage syntax displayed in help for the "[lP]" keyword. */
     readonly "PLANCK_LENGTH_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mP]" keyword. */
     readonly "PLANCK_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[tP]" keyword. */
     readonly "PLANCK_TIME_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ly]" keyword. */
     readonly "LIGHT_YEAR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[au]" keyword. */
     readonly "ASTRONOMICAL_UNIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[pc]" keyword. */
     readonly "PARSEC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[kpc]" keyword. */
     readonly "KILOPARSEC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Earth-R-eq]" keyword. */
     readonly "EARTH_RADIUS_EQUATORIAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Earth-R-po]" keyword. */
     readonly "EARTH_RADIUS_POLAR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Earth-R]" keyword. */
     readonly "EARTH_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Earth-M]" keyword. */
     readonly "EARTH_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Earth-D]" keyword. */
     readonly "EARTH_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Moon-R]" keyword. */
     readonly "MOON_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Moon-M]" keyword. */
     readonly "MOON_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Moon-D]" keyword. */
     readonly "MONN_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Solar-R]" keyword. */
     readonly "SOLAR_RADIUS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Solar-M]" keyword. */
     readonly "SOLAR_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mercury-R]" keyword. */
     readonly "MERCURY_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mercury-M]" keyword. */
     readonly "MERCURY_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mercury-D]" keyword. */
     readonly "MERCURY_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Venus-R]" keyword. */
     readonly "VENUS_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Venus-M]" keyword. */
     readonly "VENUS_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Venus-D]" keyword. */
     readonly "VENUS_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mars-R]" keyword. */
     readonly "MARS_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mars-M]" keyword. */
     readonly "MARS_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mars-D]" keyword. */
     readonly "MARS_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Jupiter-R]" keyword. */
     readonly "JUPITER_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Jupiter-M]" keyword. */
     readonly "JUPITER_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Jupiter-D]" keyword. */
     readonly "JUPITER_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Saturn-R]" keyword. */
     readonly "SATURN_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Saturn-M]" keyword. */
     readonly "SATURN_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Saturn-D]" keyword. */
     readonly "SATURN_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Uranus-R]" keyword. */
     readonly "URANUS_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Uranus-M]" keyword. */
     readonly "URANUS_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Uranus-D]" keyword. */
     readonly "URANUS_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Neptune-R]" keyword. */
     readonly "NEPTUNE_RADIUS_MEAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Neptune-M]" keyword. */
     readonly "NEPTUNE_MASS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Neptune-D]" keyword. */
     readonly "NEPTUNE_SEMI_MAJOR_AXIS_SYN": string | null;
+    /** The usage syntax displayed in help for the "[true]" keyword. */
     readonly "TRUE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[false]" keyword. */
     readonly "FALSE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[npar]" keyword. */
     readonly "NPAR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[NaN]" keyword. */
     readonly "NAN_SYN": string | null;
+    /** The localized description displayed in help for the "pi" keyword. */
     "PI_DESC": string | null;
+    /** The localized description displayed in help for the "e" keyword. */
     "EULER_DESC": string | null;
+    /** The localized description displayed in help for the "[gam]" keyword. */
     "EULER_MASCHERONI_DESC": string | null;
+    /** The localized description displayed in help for the "[phi]" keyword. */
     "GOLDEN_RATIO_DESC": string | null;
+    /** The localized description displayed in help for the "[PN]" keyword. */
     "PLASTIC_DESC": string | null;
+    /** The localized description displayed in help for the "[B*]" keyword. */
     "EMBREE_TREFETHEN_DESC": string | null;
+    /** The localized description displayed in help for the "[F'd]" keyword. */
     "FEIGENBAUM_DELTA_DESC": string | null;
+    /** The localized description displayed in help for the "[F'a]" keyword. */
     "FEIGENBAUM_ALPHA_DESC": string | null;
+    /** The localized description displayed in help for the "[C2]" keyword. */
     "TWIN_PRIME_DESC": string | null;
+    /** The localized description displayed in help for the "[M1]" keyword. */
     "MEISSEL_MERTEENS_DESC": string | null;
+    /** The localized description displayed in help for the "[B2]" keyword. */
     "BRAUN_TWIN_PRIME_DESC": string | null;
+    /** The localized description displayed in help for the "[B4]" keyword. */
     "BRAUN_PRIME_QUADR_DESC": string | null;
+    /** The localized description displayed in help for the "[BN'L]" keyword. */
     "BRUIJN_NEWMAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Kat]" keyword. */
     "CATALAN_DESC": string | null;
+    /** The localized description displayed in help for the "[K*]" keyword. */
     "LANDAU_RAMANUJAN_DESC": string | null;
+    /** The localized description displayed in help for the "[K.]" keyword. */
     "VISWANATH_DESC": string | null;
+    /** The localized description displayed in help for the "[B'L]" keyword. */
     "LEGENDRE_DESC": string | null;
+    /** The localized description displayed in help for the "[RS'm]" keyword. */
     "RAMANUJAN_SOLDNER_DESC": string | null;
+    /** The localized description displayed in help for the "[EB'e]" keyword. */
     "ERDOS_BORWEIN_DESC": string | null;
+    /** The localized description displayed in help for the "[Bern]" keyword. */
     "BERNSTEIN_DESC": string | null;
+    /** The localized description displayed in help for the "[GKW'l]" keyword. */
     "GAUSS_KUZMIN_WIRSING_DESC": string | null;
+    /** The localized description displayed in help for the "[HSM's]" keyword. */
     "HAFNER_SARNAK_MCCURLEY_DESC": string | null;
+    /** The localized description displayed in help for the "[lm]" keyword. */
     "GOLOMB_DICKMAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Cah]" keyword. */
     "CAHEN_DESC": string | null;
+    /** The localized description displayed in help for the "[Ll]" keyword. */
     "LAPLACE_LIMIT_DESC": string | null;
+    /** The localized description displayed in help for the "[AG]" keyword. */
     "ALLADI_GRINSTEAD_DESC": string | null;
+    /** The localized description displayed in help for the "[L*]" keyword. */
     "LENGYEL_DESC": string | null;
+    /** The localized description displayed in help for the "[L.]" keyword. */
     "LEVY_DESC": string | null;
+    /** The localized description displayed in help for the "[Dz3]" keyword. */
     "APERY_DESC": string | null;
+    /** The localized description displayed in help for the "[A3n]" keyword. */
     "MILLS_DESC": string | null;
+    /** The localized description displayed in help for the "[Bh]" keyword. */
     "BACKHOUSE_DESC": string | null;
+    /** The localized description displayed in help for the "[Pt]" keyword. */
     "PORTER_DESC": string | null;
+    /** The localized description displayed in help for the "[L2]" keyword. */
     "LIEB_QUARE_ICE_DESC": string | null;
+    /** The localized description displayed in help for the "[Nv]" keyword. */
     "NIVEN_DESC": string | null;
+    /** The localized description displayed in help for the "[Ks]" keyword. */
     "SIERPINSKI_DESC": string | null;
+    /** The localized description displayed in help for the "[Kh]" keyword. */
     "KHINCHIN_DESC": string | null;
+    /** The localized description displayed in help for the "[FR]" keyword. */
     "FRANSEN_ROBINSON_DESC": string | null;
+    /** The localized description displayed in help for the "[La]" keyword. */
     "LANDAU_DESC": string | null;
+    /** The localized description displayed in help for the "[P2]" keyword. */
     "PARABOLIC_DESC": string | null;
+    /** The localized description displayed in help for the "[Om]" keyword. */
     "OMEGA_DESC": string | null;
+    /** The localized description displayed in help for the "[MRB]" keyword. */
     "MRB_DESC": string | null;
+    /** The localized description displayed in help for the "[li2]" keyword. */
     "LI2_DESC": string | null;
+    /** The localized description displayed in help for the "[EG]" keyword. */
     "GOMPERTZ_DESC": string | null;
+    /** The localized description displayed in help for the "[c]" keyword. */
     "LIGHT_SPEED_DESC": string | null;
+    /** The localized description displayed in help for the "[G.]" keyword. */
     "GRAVITATIONAL_CONSTANT_DESC": string | null;
+    /** The localized description displayed in help for the "[g]" keyword. */
     "GRAVIT_ACC_EARTH_DESC": string | null;
+    /** The localized description displayed in help for the "[hP]" keyword. */
     "PLANCK_CONSTANT_DESC": string | null;
+    /** The localized description displayed in help for the "[h-]" keyword. */
     "PLANCK_CONSTANT_REDUCED_DESC": string | null;
+    /** The localized description displayed in help for the "[lP]" keyword. */
     "PLANCK_LENGTH_DESC": string | null;
+    /** The localized description displayed in help for the "[mP]" keyword. */
     "PLANCK_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[tP]" keyword. */
     "PLANCK_TIME_DESC": string | null;
+    /** The localized description displayed in help for the "[ly]" keyword. */
     "LIGHT_YEAR_DESC": string | null;
+    /** The localized description displayed in help for the "[au]" keyword. */
     "ASTRONOMICAL_UNIT_DESC": string | null;
+    /** The localized description displayed in help for the "[pc]" keyword. */
     "PARSEC_DESC": string | null;
+    /** The localized description displayed in help for the "[kpc]" keyword. */
     "KILOPARSEC_DESC": string | null;
+    /** The localized description displayed in help for the "[Earth-R-eq]" keyword. */
     "EARTH_RADIUS_EQUATORIAL_DESC": string | null;
+    /** The localized description displayed in help for the "[Earth-R-po]" keyword. */
     "EARTH_RADIUS_POLAR_DESC": string | null;
+    /** The localized description displayed in help for the "[Earth-R]" keyword. */
     "EARTH_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Earth-M]" keyword. */
     "EARTH_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Earth-D]" keyword. */
     "EARTH_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Moon-R]" keyword. */
     "MOON_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Moon-M]" keyword. */
     "MOON_MASS_DESC": string | null;
+    /** The localized description displayed in help for the moon semi major axis keyword. */
     "MOON_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Solar-R]" keyword. */
     "SOLAR_RADIUS_DESC": string | null;
+    /** The localized description displayed in help for the "[Solar-M]" keyword. */
     "SOLAR_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Mercury-R]" keyword. */
     "MERCURY_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Mercury-M]" keyword. */
     "MERCURY_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Mercury-D]" keyword. */
     "MERCURY_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Venus-R]" keyword. */
     "VENUS_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Venus-M]" keyword. */
     "VENUS_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Venus-D]" keyword. */
     "VENUS_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Mars-R]" keyword. */
     "MARS_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Mars-M]" keyword. */
     "MARS_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Mars-D]" keyword. */
     "MARS_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Jupiter-R]" keyword. */
     "JUPITER_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Jupiter-M]" keyword. */
     "JUPITER_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Jupiter-D]" keyword. */
     "JUPITER_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Saturn-R]" keyword. */
     "SATURN_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Saturn-M]" keyword. */
     "SATURN_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Saturn-D]" keyword. */
     "SATURN_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Uranus-R]" keyword. */
     "URANUS_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Uranus-M]" keyword. */
     "URANUS_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Uranus-D]" keyword. */
     "URANUS_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[Neptune-R]" keyword. */
     "NEPTUNE_RADIUS_MEAN_DESC": string | null;
+    /** The localized description displayed in help for the "[Neptune-M]" keyword. */
     "NEPTUNE_MASS_DESC": string | null;
+    /** The localized description displayed in help for the "[Neptune-D]" keyword. */
     "NEPTUNE_SEMI_MAJOR_AXIS_DESC": string | null;
+    /** The localized description displayed in help for the "[true]" keyword. */
     "TRUE_DESC": string | null;
+    /** The localized description displayed in help for the "[false]" keyword. */
     "FALSE_DESC": string | null;
+    /** The localized description displayed in help for the "[npar]" keyword. */
     "NPAR_DESC": string | null;
+    /** The localized description displayed in help for the "[NaN]" keyword. */
     "NAN_DESC": string | null;
+    /** The version in which the "pi" keyword was introduced. */
     readonly "PI_SINCE": string | null;
+    /** The version in which the "π" keyword was introduced. */
     readonly "PI_SINCE_UNI_1": string | null;
+    /** The version in which the "ℼ" keyword was introduced. */
     readonly "PI_SINCE_UNI_2": string | null;
+    /** The version in which the "e" keyword was introduced. */
     readonly "EULER_SINCE": string | null;
+    /** The version in which the "ℯ" keyword was introduced. */
     readonly "EULER_SINCE_UNI_1": string | null;
+    /** The version in which the "ⅇ" keyword was introduced. */
     readonly "EULER_SINCE_UNI_2": string | null;
+    /** The version in which the "[gam]" keyword was introduced. */
     readonly "EULER_MASCHERONI_SINCE": string | null;
+    /** The version in which the "[phi]" keyword was introduced. */
     readonly "GOLDEN_RATIO_SINCE": string | null;
+    /** The version in which the "[PN]" keyword was introduced. */
     readonly "PLASTIC_SINCE": string | null;
+    /** The version in which the "[B*]" keyword was introduced. */
     readonly "EMBREE_TREFETHEN_SINCE": string | null;
+    /** The version in which the "[F'd]" keyword was introduced. */
     readonly "FEIGENBAUM_DELTA_SINCE": string | null;
+    /** The version in which the "[F'a]" keyword was introduced. */
     readonly "FEIGENBAUM_ALPHA_SINCE": string | null;
+    /** The version in which the "[C2]" keyword was introduced. */
     readonly "TWIN_PRIME_SINCE": string | null;
+    /** The version in which the "[M1]" keyword was introduced. */
     readonly "MEISSEL_MERTEENS_SINCE": string | null;
+    /** The version in which the "[B2]" keyword was introduced. */
     readonly "BRAUN_TWIN_PRIME_SINCE": string | null;
+    /** The version in which the "[B4]" keyword was introduced. */
     readonly "BRAUN_PRIME_QUADR_SINCE": string | null;
+    /** The version in which the "[BN'L]" keyword was introduced. */
     readonly "BRUIJN_NEWMAN_SINCE": string | null;
+    /** The version in which the "[Kat]" keyword was introduced. */
     readonly "CATALAN_SINCE": string | null;
+    /** The version in which the "[K*]" keyword was introduced. */
     readonly "LANDAU_RAMANUJAN_SINCE": string | null;
+    /** The version in which the "[K.]" keyword was introduced. */
     readonly "VISWANATH_SINCE": string | null;
+    /** The version in which the "[B'L]" keyword was introduced. */
     readonly "LEGENDRE_SINCE": string | null;
+    /** The version in which the "[RS'm]" keyword was introduced. */
     readonly "RAMANUJAN_SOLDNER_SINCE": string | null;
+    /** The version in which the "[EB'e]" keyword was introduced. */
     readonly "ERDOS_BORWEIN_SINCE": string | null;
+    /** The version in which the "[Bern]" keyword was introduced. */
     readonly "BERNSTEIN_SINCE": string | null;
+    /** The version in which the "[GKW'l]" keyword was introduced. */
     readonly "GAUSS_KUZMIN_WIRSING_SINCE": string | null;
+    /** The version in which the "[HSM's]" keyword was introduced. */
     readonly "HAFNER_SARNAK_MCCURLEY_SINCE": string | null;
+    /** The version in which the "[lm]" keyword was introduced. */
     readonly "GOLOMB_DICKMAN_SINCE": string | null;
+    /** The version in which the "[Cah]" keyword was introduced. */
     readonly "CAHEN_SINCE": string | null;
+    /** The version in which the "[Ll]" keyword was introduced. */
     readonly "LAPLACE_LIMIT_SINCE": string | null;
+    /** The version in which the "[AG]" keyword was introduced. */
     readonly "ALLADI_GRINSTEAD_SINCE": string | null;
+    /** The version in which the "[L*]" keyword was introduced. */
     readonly "LENGYEL_SINCE": string | null;
+    /** The version in which the "[L.]" keyword was introduced. */
     readonly "LEVY_SINCE": string | null;
+    /** The version in which the "[Dz3]" keyword was introduced. */
     readonly "APERY_SINCE": string | null;
+    /** The version in which the "[A3n]" keyword was introduced. */
     readonly "MILLS_SINCE": string | null;
+    /** The version in which the "[Bh]" keyword was introduced. */
     readonly "BACKHOUSE_SINCE": string | null;
+    /** The version in which the "[Pt]" keyword was introduced. */
     readonly "PORTER_SINCE": string | null;
+    /** The version in which the "[L2]" keyword was introduced. */
     readonly "LIEB_QUARE_ICE_SINCE": string | null;
+    /** The version in which the "[Nv]" keyword was introduced. */
     readonly "NIVEN_SINCE": string | null;
+    /** The version in which the "[Ks]" keyword was introduced. */
     readonly "SIERPINSKI_SINCE": string | null;
+    /** The version in which the "[Kh]" keyword was introduced. */
     readonly "KHINCHIN_SINCE": string | null;
+    /** The version in which the "[FR]" keyword was introduced. */
     readonly "FRANSEN_ROBINSON_SINCE": string | null;
+    /** The version in which the "[La]" keyword was introduced. */
     readonly "LANDAU_SINCE": string | null;
+    /** The version in which the "[P2]" keyword was introduced. */
     readonly "PARABOLIC_SINCE": string | null;
+    /** The version in which the "[Om]" keyword was introduced. */
     readonly "OMEGA_SINCE": string | null;
+    /** The version in which the "[MRB]" keyword was introduced. */
     readonly "MRB_SINCE": string | null;
+    /** The version in which the "[li2]" keyword was introduced. */
     readonly "LI2_SINCE": string | null;
+    /** The version in which the "[EG]" keyword was introduced. */
     readonly "GOMPERTZ_SINCE": string | null;
+    /** The version in which the "[c]" keyword was introduced. */
     readonly "LIGHT_SPEED_SINCE": string | null;
+    /** The version in which the "[G.]" keyword was introduced. */
     readonly "GRAVITATIONAL_CONSTANT_SINCE": string | null;
+    /** The version in which the "[g]" keyword was introduced. */
     readonly "GRAVIT_ACC_EARTH_SINCE": string | null;
+    /** The version in which the "[hP]" keyword was introduced. */
     readonly "PLANCK_CONSTANT_SINCE": string | null;
+    /** The version in which the "[h-]" keyword was introduced. */
     readonly "PLANCK_CONSTANT_REDUCED_SINCE": string | null;
+    /** The version in which the "[lP]" keyword was introduced. */
     readonly "PLANCK_LENGTH_SINCE": string | null;
+    /** The version in which the "[mP]" keyword was introduced. */
     readonly "PLANCK_MASS_SINCE": string | null;
+    /** The version in which the "[tP]" keyword was introduced. */
     readonly "PLANCK_TIME_SINCE": string | null;
+    /** The version in which the "[ly]" keyword was introduced. */
     readonly "LIGHT_YEAR_SINCE": string | null;
+    /** The version in which the "[au]" keyword was introduced. */
     readonly "ASTRONOMICAL_UNIT_SINCE": string | null;
+    /** The version in which the "[pc]" keyword was introduced. */
     readonly "PARSEC_SINCE": string | null;
+    /** The version in which the "[kpc]" keyword was introduced. */
     readonly "KILOPARSEC_SINCE": string | null;
+    /** The version in which the "[Earth-R-eq]" keyword was introduced. */
     readonly "EARTH_RADIUS_EQUATORIAL_SINCE": string | null;
+    /** The version in which the "[Earth-R-po]" keyword was introduced. */
     readonly "EARTH_RADIUS_POLAR_SINCE": string | null;
+    /** The version in which the "[Earth-R]" keyword was introduced. */
     readonly "EARTH_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Earth-M]" keyword was introduced. */
     readonly "EARTH_MASS_SINCE": string | null;
+    /** The version in which the "[Earth-D]" keyword was introduced. */
     readonly "EARTH_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Moon-R]" keyword was introduced. */
     readonly "MOON_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Moon-M]" keyword was introduced. */
     readonly "MOON_MASS_SINCE": string | null;
+    /** The version in which the "[Moon-D]" keyword was introduced. */
     readonly "MONN_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Solar-R]" keyword was introduced. */
     readonly "SOLAR_RADIUS_SINCE": string | null;
+    /** The version in which the "[Solar-M]" keyword was introduced. */
     readonly "SOLAR_MASS_SINCE": string | null;
+    /** The version in which the "[Mercury-R]" keyword was introduced. */
     readonly "MERCURY_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Mercury-M]" keyword was introduced. */
     readonly "MERCURY_MASS_SINCE": string | null;
+    /** The version in which the "[Mercury-D]" keyword was introduced. */
     readonly "MERCURY_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Venus-R]" keyword was introduced. */
     readonly "VENUS_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Venus-M]" keyword was introduced. */
     readonly "VENUS_MASS_SINCE": string | null;
+    /** The version in which the "[Venus-D]" keyword was introduced. */
     readonly "VENUS_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Mars-R]" keyword was introduced. */
     readonly "MARS_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Mars-M]" keyword was introduced. */
     readonly "MARS_MASS_SINCE": string | null;
+    /** The version in which the "[Mars-D]" keyword was introduced. */
     readonly "MARS_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Jupiter-R]" keyword was introduced. */
     readonly "JUPITER_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Jupiter-M]" keyword was introduced. */
     readonly "JUPITER_MASS_SINCE": string | null;
+    /** The version in which the "[Jupiter-D]" keyword was introduced. */
     readonly "JUPITER_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Saturn-R]" keyword was introduced. */
     readonly "SATURN_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Saturn-M]" keyword was introduced. */
     readonly "SATURN_MASS_SINCE": string | null;
+    /** The version in which the "[Saturn-D]" keyword was introduced. */
     readonly "SATURN_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Uranus-R]" keyword was introduced. */
     readonly "URANUS_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Uranus-M]" keyword was introduced. */
     readonly "URANUS_MASS_SINCE": string | null;
+    /** The version in which the "[Uranus-D]" keyword was introduced. */
     readonly "URANUS_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[Neptune-R]" keyword was introduced. */
     readonly "NEPTUNE_RADIUS_MEAN_SINCE": string | null;
+    /** The version in which the "[Neptune-M]" keyword was introduced. */
     readonly "NEPTUNE_MASS_SINCE": string | null;
+    /** The version in which the "[Neptune-D]" keyword was introduced. */
     readonly "NEPTUNE_SEMI_MAJOR_AXIS_SINCE": string | null;
+    /** The version in which the "[true]" keyword was introduced. */
     readonly "TRUE_SINCE": string | null;
+    /** The version in which the "[false]" keyword was introduced. */
     readonly "FALSE_SINCE": string | null;
+    /** The version in which the "[npar]" keyword was introduced. */
     readonly "NPAR_SINCE": string | null;
+    /** The version in which the "[NaN]" keyword was introduced. */
     readonly "NAN_SINCE": string | null;
 }
 
 export interface parsertokens_Function1ArgStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "sin" keyword. */
     readonly "SIN_ID": number;
+    /** The token identifier for the "cos" keyword. */
     readonly "COS_ID": number;
+    /** The token identifier for the "tan" keyword. */
     readonly "TAN_ID": number;
+    /** The token identifier for the "ctan" keyword. */
     readonly "CTAN_ID": number;
+    /** The token identifier for the "sec" keyword. */
     readonly "SEC_ID": number;
+    /** The token identifier for the "cosec" keyword. */
     readonly "COSEC_ID": number;
+    /** The token identifier for the "asin" keyword. */
     readonly "ASIN_ID": number;
+    /** The token identifier for the "acos" keyword. */
     readonly "ACOS_ID": number;
+    /** The token identifier for the "atan" keyword. */
     readonly "ATAN_ID": number;
+    /** The token identifier for the "actan" keyword. */
     readonly "ACTAN_ID": number;
+    /** The token identifier for the "ln" keyword. */
     readonly "LN_ID": number;
+    /** The token identifier for the "log2" keyword. */
     readonly "LOG2_ID": number;
+    /** The token identifier for the "log10" keyword. */
     readonly "LOG10_ID": number;
+    /** The token identifier for the "rad" keyword. */
     readonly "RAD_ID": number;
+    /** The token identifier for the "exp" keyword. */
     readonly "EXP_ID": number;
+    /** The token identifier for the "sqrt" keyword. */
     readonly "SQRT_ID": number;
+    /** The token identifier for the "sinh" keyword. */
     readonly "SINH_ID": number;
+    /** The token identifier for the "cosh" keyword. */
     readonly "COSH_ID": number;
+    /** The token identifier for the "tanh" keyword. */
     readonly "TANH_ID": number;
+    /** The token identifier for the "coth" keyword. */
     readonly "COTH_ID": number;
+    /** The token identifier for the "sech" keyword. */
     readonly "SECH_ID": number;
+    /** The token identifier for the "csch" keyword. */
     readonly "CSCH_ID": number;
+    /** The token identifier for the "deg" keyword. */
     readonly "DEG_ID": number;
+    /** The token identifier for the "abs" keyword. */
     readonly "ABS_ID": number;
+    /** The token identifier for the "sgn" keyword. */
     readonly "SGN_ID": number;
+    /** The token identifier for the "floor" keyword. */
     readonly "FLOOR_ID": number;
+    /** The token identifier for the "ceil" keyword. */
     readonly "CEIL_ID": number;
+    /** The token identifier for the "not" keyword. */
     readonly "NOT_ID": number;
+    /** The token identifier for the "arsinh" keyword. */
     readonly "ARSINH_ID": number;
+    /** The token identifier for the "arcosh" keyword. */
     readonly "ARCOSH_ID": number;
+    /** The token identifier for the artanh keyword. */
     readonly "ARTANH_ID": number;
+    /** The token identifier for the "arcoth" keyword. */
     readonly "ARCOTH_ID": number;
+    /** The token identifier for the "arsech" keyword. */
     readonly "ARSECH_ID": number;
+    /** The token identifier for the "arcsch" keyword. */
     readonly "ARCSCH_ID": number;
+    /** The token identifier for the "sinc" keyword. */
     readonly "SA_ID": number;
+    /** The token identifier for the "Sinc" keyword. */
     readonly "SINC_ID": number;
+    /** The token identifier for the "Bell" keyword. */
     readonly "BELL_NUMBER_ID": number;
+    /** The token identifier for the "Luc" keyword. */
     readonly "LUCAS_NUMBER_ID": number;
+    /** The token identifier for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_ID": number;
+    /** The token identifier for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_ID": number;
+    /** The token identifier for the "ispr" keyword. */
     readonly "IS_PRIME_ID": number;
+    /** The token identifier for the "Pi" keyword. */
     readonly "PRIME_COUNT_ID": number;
+    /** The token identifier for the "Ei" keyword. */
     readonly "EXP_INT_ID": number;
+    /** The token identifier for the "li" keyword. */
     readonly "LOG_INT_ID": number;
+    /** The token identifier for the "Li" keyword. */
     readonly "OFF_LOG_INT_ID": number;
+    /** The token identifier for the "erf" keyword. */
     readonly "GAUSS_ERF_ID": number;
+    /** The token identifier for the "erfc" keyword. */
     readonly "GAUSS_ERFC_ID": number;
+    /** The token identifier for the "erfInv" keyword. */
     readonly "GAUSS_ERF_INV_ID": number;
+    /** The token identifier for the "erfcInv" keyword. */
     readonly "GAUSS_ERFC_INV_ID": number;
+    /** The token identifier for the "ulp" keyword. */
     readonly "ULP_ID": number;
+    /** The token identifier for the "isNaN" keyword. */
     readonly "ISNAN_ID": number;
+    /** The token identifier for the "ndig10" keyword. */
     readonly "NDIG10_ID": number;
+    /** The token identifier for the "nfact" keyword. */
     readonly "NFACT_ID": number;
+    /** The token identifier for the "arcsec" keyword. */
     readonly "ARCSEC_ID": number;
+    /** The token identifier for the "arccsc" keyword. */
     readonly "ARCCSC_ID": number;
+    /** The token identifier for the "Gamma" keyword. */
     readonly "GAMMA_ID": number;
+    /** The token identifier for the "LambW0" keyword. */
     readonly "LAMBERT_W0_ID": number;
+    /** The token identifier for the "LambW1" keyword. */
     readonly "LAMBERT_W1_ID": number;
+    /** The token identifier for the "sgnGamma" keyword. */
     readonly "SGN_GAMMA_ID": number;
+    /** The token identifier for the "logGamma" keyword. */
     readonly "LOG_GAMMA_ID": number;
+    /** The token identifier for the "diGamma" keyword. */
     readonly "DI_GAMMA_ID": number;
+    /** The token identifier for the "par" keyword. */
     readonly "PARAM_ID": number;
+    /** The token identifier for the "rStud" keyword. */
     readonly "RND_STUDENT_T_ID": number;
+    /** The token identifier for the "rChi2" keyword. */
     readonly "RND_CHI2_ID": number;
+    /** The parser spelling for the "sin" keyword. */
     readonly "SIN_STR": string | null;
+    /** The parser spelling for the "cos" keyword. */
     readonly "COS_STR": string | null;
+    /** The parser spelling for the "tan" keyword. */
     readonly "TAN_STR": string | null;
+    /** The parser spelling for the "tg" keyword. */
     readonly "TG_STR": string | null;
+    /** The parser spelling for the "ctan" keyword. */
     readonly "CTAN_STR": string | null;
+    /** The parser spelling for the "ctg" keyword. */
     readonly "CTG_STR": string | null;
+    /** The parser spelling for the "cot" keyword. */
     readonly "COT_STR": string | null;
+    /** The parser spelling for the "sec" keyword. */
     readonly "SEC_STR": string | null;
+    /** The parser spelling for the "cosec" keyword. */
     readonly "COSEC_STR": string | null;
+    /** The parser spelling for the "csc" keyword. */
     readonly "CSC_STR": string | null;
+    /** The parser spelling for the "asin" keyword. */
     readonly "ASIN_STR": string | null;
+    /** The parser spelling for the "arsin" keyword. */
     readonly "ARSIN_STR": string | null;
+    /** The parser spelling for the "arcsin" keyword. */
     readonly "ARCSIN_STR": string | null;
+    /** The parser spelling for the "acos" keyword. */
     readonly "ACOS_STR": string | null;
+    /** The parser spelling for the "arcos" keyword. */
     readonly "ARCOS_STR": string | null;
+    /** The parser spelling for the "arccos" keyword. */
     readonly "ARCCOS_STR": string | null;
+    /** The parser spelling for the "atan" keyword. */
     readonly "ATAN_STR": string | null;
+    /** The parser spelling for the "arctan" keyword. */
     readonly "ARCTAN_STR": string | null;
+    /** The parser spelling for the "atg" keyword. */
     readonly "ATG_STR": string | null;
+    /** The parser spelling for the "arctg" keyword. */
     readonly "ARCTG_STR": string | null;
+    /** The parser spelling for the "actan" keyword. */
     readonly "ACTAN_STR": string | null;
+    /** The parser spelling for the "arcctan" keyword. */
     readonly "ARCCTAN_STR": string | null;
+    /** The parser spelling for the "actg" keyword. */
     readonly "ACTG_STR": string | null;
+    /** The parser spelling for the "arcctg" keyword. */
     readonly "ARCCTG_STR": string | null;
+    /** The parser spelling for the "acot" keyword. */
     readonly "ACOT_STR": string | null;
+    /** The parser spelling for the "arccot" keyword. */
     readonly "ARCCOT_STR": string | null;
+    /** The parser spelling for the "ln" keyword. */
     readonly "LN_STR": string | null;
+    /** The parser spelling for the "log2" keyword. */
     readonly "LOG2_STR": string | null;
+    /** The parser spelling for the "log10" keyword. */
     readonly "LOG10_STR": string | null;
+    /** The parser spelling for the "lg" keyword. */
     readonly "LOG10_STR_LG": string | null;
+    /** The parser spelling for the "rad" keyword. */
     readonly "RAD_STR": string | null;
+    /** The parser spelling for the "exp" keyword. */
     readonly "EXP_STR": string | null;
+    /** The parser spelling for the "sqrt" keyword. */
     readonly "SQRT_STR": string | null;
+    /** The parser spelling for the "sinh" keyword. */
     readonly "SINH_STR": string | null;
+    /** The parser spelling for the "cosh" keyword. */
     readonly "COSH_STR": string | null;
+    /** The parser spelling for the "tanh" keyword. */
     readonly "TANH_STR": string | null;
+    /** The parser spelling for the "tgh" keyword. */
     readonly "TGH_STR": string | null;
+    /** The parser spelling for the "ctanh" keyword. */
     readonly "CTANH_STR": string | null;
+    /** The parser spelling for the "coth" keyword. */
     readonly "COTH_STR": string | null;
+    /** The parser spelling for the "ctgh" keyword. */
     readonly "CTGH_STR": string | null;
+    /** The parser spelling for the "sech" keyword. */
     readonly "SECH_STR": string | null;
+    /** The parser spelling for the "csch" keyword. */
     readonly "CSCH_STR": string | null;
+    /** The parser spelling for the "cosech" keyword. */
     readonly "COSECH_STR": string | null;
+    /** The parser spelling for the "deg" keyword. */
     readonly "DEG_STR": string | null;
+    /** The parser spelling for the "abs" keyword. */
     readonly "ABS_STR": string | null;
+    /** The parser spelling for the "sgn" keyword. */
     readonly "SGN_STR": string | null;
+    /** The parser spelling for the "floor" keyword. */
     readonly "FLOOR_STR": string | null;
+    /** The parser spelling for the "ceil" keyword. */
     readonly "CEIL_STR": string | null;
+    /** The parser spelling for the "not" keyword. */
     readonly "NOT_STR": string | null;
+    /** The parser spelling for the "asinh" keyword. */
     readonly "ASINH_STR": string | null;
+    /** The parser spelling for the "arsinh" keyword. */
     readonly "ARSINH_STR": string | null;
+    /** The parser spelling for the "arcsinh" keyword. */
     readonly "ARCSINH_STR": string | null;
+    /** The parser spelling for the "acosh" keyword. */
     readonly "ACOSH_STR": string | null;
+    /** The parser spelling for the "arcosh" keyword. */
     readonly "ARCOSH_STR": string | null;
+    /** The parser spelling for the "arccosh" keyword. */
     readonly "ARCCOSH_STR": string | null;
+    /** The parser spelling for the "atanh" keyword. */
     readonly "ATANH_STR": string | null;
+    /** The parser spelling for the "arctanh" keyword. */
     readonly "ARCTANH_STR": string | null;
+    /** The parser spelling for the "atgh" keyword. */
     readonly "ATGH_STR": string | null;
+    /** The parser spelling for the "arctgh" keyword. */
     readonly "ARCTGH_STR": string | null;
+    /** The parser spelling for the "actanh" keyword. */
     readonly "ACTANH_STR": string | null;
+    /** The parser spelling for the "arcctanh" keyword. */
     readonly "ARCCTANH_STR": string | null;
+    /** The parser spelling for the "acoth" keyword. */
     readonly "ACOTH_STR": string | null;
+    /** The parser spelling for the "arcoth" keyword. */
     readonly "ARCOTH_STR": string | null;
+    /** The parser spelling for the "arccoth" keyword. */
     readonly "ARCCOTH_STR": string | null;
+    /** The parser spelling for the "actgh" keyword. */
     readonly "ACTGH_STR": string | null;
+    /** The parser spelling for the "arcctgh" keyword. */
     readonly "ARCCTGH_STR": string | null;
+    /** The parser spelling for the "asech" keyword. */
     readonly "ASECH_STR": string | null;
+    /** The parser spelling for the "arsech" keyword. */
     readonly "ARSECH_STR": string | null;
+    /** The parser spelling for the "arcsech" keyword. */
     readonly "ARCSECH_STR": string | null;
+    /** The parser spelling for the "acsch" keyword. */
     readonly "ACSCH_STR": string | null;
+    /** The parser spelling for the "arcsch" keyword. */
     readonly "ARCSCH_STR": string | null;
+    /** The parser spelling for the "arccsch" keyword. */
     readonly "ARCCSCH_STR": string | null;
+    /** The parser spelling for the "acosech" keyword. */
     readonly "ACOSECH_STR": string | null;
+    /** The parser spelling for the "arcosech" keyword. */
     readonly "ARCOSECH_STR": string | null;
+    /** The parser spelling for the "arccosech" keyword. */
     readonly "ARCCOSECH_STR": string | null;
+    /** The parser spelling for the "sinc" keyword. */
     readonly "SA_STR": string | null;
+    /** The parser spelling for the "Sa" keyword. */
     readonly "SA1_STR": string | null;
+    /** The parser spelling for the "Sinc" keyword. */
     readonly "SINC_STR": string | null;
+    /** The parser spelling for the "Bell" keyword. */
     readonly "BELL_NUMBER_STR": string | null;
+    /** The parser spelling for the "Luc" keyword. */
     readonly "LUCAS_NUMBER_STR": string | null;
+    /** The parser spelling for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_STR": string | null;
+    /** The parser spelling for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_STR": string | null;
+    /** The parser spelling for the "ispr" keyword. */
     readonly "IS_PRIME_STR": string | null;
+    /** The parser spelling for the "Pi" keyword. */
     readonly "PRIME_COUNT_STR": string | null;
+    /** The parser spelling for the "Ei" keyword. */
     readonly "EXP_INT_STR": string | null;
+    /** The parser spelling for the "li" keyword. */
     readonly "LOG_INT_STR": string | null;
+    /** The parser spelling for the "Li" keyword. */
     readonly "OFF_LOG_INT_STR": string | null;
+    /** The parser spelling for the "erf" keyword. */
     readonly "GAUSS_ERF_STR": string | null;
+    /** The parser spelling for the "erfc" keyword. */
     readonly "GAUSS_ERFC_STR": string | null;
+    /** The parser spelling for the "erfInv" keyword. */
     readonly "GAUSS_ERF_INV_STR": string | null;
+    /** The parser spelling for the "erfcInv" keyword. */
     readonly "GAUSS_ERFC_INV_STR": string | null;
+    /** The parser spelling for the "ulp" keyword. */
     readonly "ULP_STR": string | null;
+    /** The parser spelling for the "isNaN" keyword. */
     readonly "ISNAN_STR": string | null;
+    /** The parser spelling for the "ndig10" keyword. */
     readonly "NDIG10_STR": string | null;
+    /** The parser spelling for the "nfact" keyword. */
     readonly "NFACT_STR": string | null;
+    /** The parser spelling for the "arcsec" keyword. */
     readonly "ARCSEC_STR": string | null;
+    /** The parser spelling for the "arccsc" keyword. */
     readonly "ARCCSC_STR": string | null;
+    /** The parser spelling for the "Gamma" keyword. */
     readonly "GAMMA_STR": string | null;
+    /** The parser spelling for the "LambW0" keyword. */
     readonly "LAMBERT_W0_STR": string | null;
+    /** The parser spelling for the "LambW1" keyword. */
     readonly "LAMBERT_W1_STR": string | null;
+    /** The parser spelling for the "sgnGamma" keyword. */
     readonly "SGN_GAMMA_STR": string | null;
+    /** The parser spelling for the "logGamma" keyword. */
     readonly "LOG_GAMMA_STR": string | null;
+    /** The parser spelling for the "diGamma" keyword. */
     readonly "DI_GAMMA_STR": string | null;
+    /** The parser spelling for the "par" keyword. */
     readonly "PARAM_STR": string | null;
+    /** The parser spelling for the "rStud" keyword. */
     readonly "RND_STUDENT_T_STR": string | null;
+    /** The parser spelling for the "rChi2" keyword. */
     readonly "RND_CHI2_STR": string | null;
+    /** The usage syntax displayed in help for the "sin" keyword. */
     readonly "SIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "cos" keyword. */
     readonly "COS_SYN": string | null;
+    /** The usage syntax displayed in help for the "tan" keyword. */
     readonly "TAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "tg" keyword. */
     readonly "TG_SYN": string | null;
+    /** The usage syntax displayed in help for the "ctan" keyword. */
     readonly "CTAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "ctg" keyword. */
     readonly "CTG_SYN": string | null;
+    /** The usage syntax displayed in help for the "cot" keyword. */
     readonly "COT_SYN": string | null;
+    /** The usage syntax displayed in help for the "sec" keyword. */
     readonly "SEC_SYN": string | null;
+    /** The usage syntax displayed in help for the "cosec" keyword. */
     readonly "COSEC_SYN": string | null;
+    /** The usage syntax displayed in help for the "csc" keyword. */
     readonly "CSC_SYN": string | null;
+    /** The usage syntax displayed in help for the "asin" keyword. */
     readonly "ASIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "arsin" keyword. */
     readonly "ARSIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcsin" keyword. */
     readonly "ARCSIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "acos" keyword. */
     readonly "ACOS_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcos" keyword. */
     readonly "ARCOS_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccos" keyword. */
     readonly "ARCCOS_SYN": string | null;
+    /** The usage syntax displayed in help for the "atan" keyword. */
     readonly "ATAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "arctan" keyword. */
     readonly "ARCTAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "atg" keyword. */
     readonly "ATG_SYN": string | null;
+    /** The usage syntax displayed in help for the "arctg" keyword. */
     readonly "ARCTG_SYN": string | null;
+    /** The usage syntax displayed in help for the "actan" keyword. */
     readonly "ACTAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcctan" keyword. */
     readonly "ARCCTAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "actg" keyword. */
     readonly "ACTG_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcctg" keyword. */
     readonly "ARCCTG_SYN": string | null;
+    /** The usage syntax displayed in help for the "acot" keyword. */
     readonly "ACOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccot" keyword. */
     readonly "ARCCOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "ln" keyword. */
     readonly "LN_SYN": string | null;
+    /** The usage syntax displayed in help for the "log2" keyword. */
     readonly "LOG2_SYN": string | null;
+    /** The usage syntax displayed in help for the "log10" keyword. */
     readonly "LOG10_SYN": string | null;
+    /** The usage syntax displayed in help for the "lg" keyword. */
     readonly "LOG10_SYN_LG": string | null;
+    /** The usage syntax displayed in help for the "rad" keyword. */
     readonly "RAD_SYN": string | null;
+    /** The usage syntax displayed in help for the "exp" keyword. */
     readonly "EXP_SYN": string | null;
+    /** The usage syntax displayed in help for the "sqrt" keyword. */
     readonly "SQRT_SYN": string | null;
+    /** The usage syntax displayed in help for the "sinh" keyword. */
     readonly "SINH_SYN": string | null;
+    /** The usage syntax displayed in help for the "cosh" keyword. */
     readonly "COSH_SYN": string | null;
+    /** The usage syntax displayed in help for the "tanh" keyword. */
     readonly "TANH_SYN": string | null;
+    /** The usage syntax displayed in help for the "tgh" keyword. */
     readonly "TGH_SYN": string | null;
+    /** The usage syntax displayed in help for the "ctanh" keyword. */
     readonly "CTANH_SYN": string | null;
+    /** The usage syntax displayed in help for the "coth" keyword. */
     readonly "COTH_SYN": string | null;
+    /** The usage syntax displayed in help for the "ctgh" keyword. */
     readonly "CTGH_SYN": string | null;
+    /** The usage syntax displayed in help for the "sech" keyword. */
     readonly "SECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "csch" keyword. */
     readonly "CSCH_SYN": string | null;
+    /** The usage syntax displayed in help for the "cosech" keyword. */
     readonly "COSECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "deg" keyword. */
     readonly "DEG_SYN": string | null;
+    /** The usage syntax displayed in help for the "abs" keyword. */
     readonly "ABS_SYN": string | null;
+    /** The usage syntax displayed in help for the "sgn" keyword. */
     readonly "SGN_SYN": string | null;
+    /** The usage syntax displayed in help for the "floor" keyword. */
     readonly "FLOOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "ceil" keyword. */
     readonly "CEIL_SYN": string | null;
+    /** The usage syntax displayed in help for the "not" keyword. */
     readonly "NOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "asinh" keyword. */
     readonly "ASINH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arsinh" keyword. */
     readonly "ARSINH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcsinh" keyword. */
     readonly "ARCSINH_SYN": string | null;
+    /** The usage syntax displayed in help for the "acosh" keyword. */
     readonly "ACOSH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcosh" keyword. */
     readonly "ARCOSH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccosh" keyword. */
     readonly "ARCCOSH_SYN": string | null;
+    /** The usage syntax displayed in help for the "atanh" keyword. */
     readonly "ATANH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arctanh" keyword. */
     readonly "ARCTANH_SYN": string | null;
+    /** The usage syntax displayed in help for the "atgh" keyword. */
     readonly "ATGH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arctgh" keyword. */
     readonly "ARCTGH_SYN": string | null;
+    /** The usage syntax displayed in help for the "actanh" keyword. */
     readonly "ACTANH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcctanh" keyword. */
     readonly "ARCCTANH_SYN": string | null;
+    /** The usage syntax displayed in help for the "acoth" keyword. */
     readonly "ACOTH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcoth" keyword. */
     readonly "ARCOTH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccoth" keyword. */
     readonly "ARCCOTH_SYN": string | null;
+    /** The usage syntax displayed in help for the "actgh" keyword. */
     readonly "ACTGH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcctgh" keyword. */
     readonly "ARCCTGH_SYN": string | null;
+    /** The usage syntax displayed in help for the "asech" keyword. */
     readonly "ASECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arsech" keyword. */
     readonly "ARSECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcsech" keyword. */
     readonly "ARCSECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "acsch" keyword. */
     readonly "ACSCH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcsch" keyword. */
     readonly "ARCSCH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccsch" keyword. */
     readonly "ARCCSCH_SYN": string | null;
+    /** The usage syntax displayed in help for the "acosech" keyword. */
     readonly "ACOSECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcosech" keyword. */
     readonly "ARCOSECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccosech" keyword. */
     readonly "ARCCOSECH_SYN": string | null;
+    /** The usage syntax displayed in help for the "sinc" keyword. */
     readonly "SA_SYN": string | null;
+    /** The usage syntax displayed in help for the "Sa" keyword. */
     readonly "SA1_SYN": string | null;
+    /** The usage syntax displayed in help for the "Sinc" keyword. */
     readonly "SINC_SYN": string | null;
+    /** The usage syntax displayed in help for the "Bell" keyword. */
     readonly "BELL_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Luc" keyword. */
     readonly "LUCAS_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "ispr" keyword. */
     readonly "IS_PRIME_SYN": string | null;
+    /** The usage syntax displayed in help for the "Pi" keyword. */
     readonly "PRIME_COUNT_SYN": string | null;
+    /** The usage syntax displayed in help for the "Ei" keyword. */
     readonly "EXP_INT_SYN": string | null;
+    /** The usage syntax displayed in help for the "li" keyword. */
     readonly "LOG_INT_SYN": string | null;
+    /** The usage syntax displayed in help for the "Li" keyword. */
     readonly "OFF_LOG_INT_SYN": string | null;
+    /** The usage syntax displayed in help for the "erf" keyword. */
     readonly "GAUSS_ERF_SYN": string | null;
+    /** The usage syntax displayed in help for the "erfc" keyword. */
     readonly "GAUSS_ERFC_SYN": string | null;
+    /** The usage syntax displayed in help for the "erfInv" keyword. */
     readonly "GAUSS_ERF_INV_SYN": string | null;
+    /** The usage syntax displayed in help for the "erfcInv" keyword. */
     readonly "GAUSS_ERFC_INV_SYN": string | null;
+    /** The usage syntax displayed in help for the "ulp" keyword. */
     readonly "ULP_SYN": string | null;
+    /** The usage syntax displayed in help for the "isNaN" keyword. */
     readonly "ISNAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "ndig10" keyword. */
     readonly "NDIG10_SYN": string | null;
+    /** The usage syntax displayed in help for the "nfact" keyword. */
     readonly "NFACT_SYN": string | null;
+    /** The usage syntax displayed in help for the "arcsec" keyword. */
     readonly "ARCSEC_SYN": string | null;
+    /** The usage syntax displayed in help for the "arccsc" keyword. */
     readonly "ARCCSC_SYN": string | null;
+    /** The usage syntax displayed in help for the "Gamma" keyword. */
     readonly "GAMMA_SYN": string | null;
+    /** The usage syntax displayed in help for the "LambW0" keyword. */
     readonly "LAMBERT_W0_SYN": string | null;
+    /** The usage syntax displayed in help for the "LambW1" keyword. */
     readonly "LAMBERT_W1_SYN": string | null;
+    /** The usage syntax displayed in help for the "sgnGamma" keyword. */
     readonly "SGN_GAMMA_SYN": string | null;
+    /** The usage syntax displayed in help for the "logGamma" keyword. */
     readonly "LOG_GAMMA_SYN": string | null;
+    /** The usage syntax displayed in help for the "diGamma" keyword. */
     readonly "DI_GAMMA_SYN": string | null;
+    /** The usage syntax displayed in help for the "par" keyword. */
     readonly "PARAM_SYN": string | null;
+    /** The usage syntax displayed in help for the "rStud" keyword. */
     readonly "RND_STUDENT_T_SYN": string | null;
+    /** The usage syntax displayed in help for the "rChi2" keyword. */
     readonly "RND_CHI2_SYN": string | null;
+    /** The localized description displayed in help for the "sin" keyword. */
     "SIN_DESC": string | null;
+    /** The localized description displayed in help for the "cos" keyword. */
     "COS_DESC": string | null;
+    /** The localized description displayed in help for the "tan" keyword. */
     "TAN_DESC": string | null;
+    /** The localized description displayed in help for the "ctan" keyword. */
     "CTAN_DESC": string | null;
+    /** The localized description displayed in help for the "sec" keyword. */
     "SEC_DESC": string | null;
+    /** The localized description displayed in help for the "cosec" keyword. */
     "COSEC_DESC": string | null;
+    /** The localized description displayed in help for the "asin" keyword. */
     "ASIN_DESC": string | null;
+    /** The localized description displayed in help for the "acos" keyword. */
     "ACOS_DESC": string | null;
+    /** The localized description displayed in help for the "atan" keyword. */
     "ATAN_DESC": string | null;
+    /** The localized description displayed in help for the "actan" keyword. */
     "ACTAN_DESC": string | null;
+    /** The localized description displayed in help for the "ln" keyword. */
     "LN_DESC": string | null;
+    /** The localized description displayed in help for the "log2" keyword. */
     "LOG2_DESC": string | null;
+    /** The localized description displayed in help for the "log10" keyword. */
     "LOG10_DESC": string | null;
+    /** The localized description displayed in help for the "rad" keyword. */
     "RAD_DESC": string | null;
+    /** The localized description displayed in help for the "exp" keyword. */
     "EXP_DESC": string | null;
+    /** The localized description displayed in help for the "sqrt" keyword. */
     "SQRT_DESC": string | null;
+    /** The localized description displayed in help for the "sinh" keyword. */
     "SINH_DESC": string | null;
+    /** The localized description displayed in help for the "cosh" keyword. */
     "COSH_DESC": string | null;
+    /** The localized description displayed in help for the "tanh" keyword. */
     "TANH_DESC": string | null;
+    /** The localized description displayed in help for the "coth" keyword. */
     "COTH_DESC": string | null;
+    /** The localized description displayed in help for the "sech" keyword. */
     "SECH_DESC": string | null;
+    /** The localized description displayed in help for the "csch" keyword. */
     "CSCH_DESC": string | null;
+    /** The localized description displayed in help for the "deg" keyword. */
     "DEG_DESC": string | null;
+    /** The localized description displayed in help for the "abs" keyword. */
     "ABS_DESC": string | null;
+    /** The localized description displayed in help for the "sgn" keyword. */
     "SGN_DESC": string | null;
+    /** The localized description displayed in help for the "floor" keyword. */
     "FLOOR_DESC": string | null;
+    /** The localized description displayed in help for the "ceil" keyword. */
     "CEIL_DESC": string | null;
+    /** The localized description displayed in help for the "not" keyword. */
     "NOT_DESC": string | null;
+    /** The localized description displayed in help for the "arsinh" keyword. */
     "ARSINH_DESC": string | null;
+    /** The localized description displayed in help for the "arcosh" keyword. */
     "ARCOSH_DESC": string | null;
+    /** The localized description displayed in help for the artanh keyword. */
     "ARTANH_DESC": string | null;
+    /** The localized description displayed in help for the "arcoth" keyword. */
     "ARCOTH_DESC": string | null;
+    /** The localized description displayed in help for the "arsech" keyword. */
     "ARSECH_DESC": string | null;
+    /** The localized description displayed in help for the "arcsch" keyword. */
     "ARCSCH_DESC": string | null;
+    /** The localized description displayed in help for the "sinc" keyword. */
     "SA_DESC": string | null;
+    /** The localized description displayed in help for the "Sinc" keyword. */
     "SINC_DESC": string | null;
+    /** The localized description displayed in help for the "Bell" keyword. */
     "BELL_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Luc" keyword. */
     "LUCAS_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Fib" keyword. */
     "FIBONACCI_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "harm" keyword. */
     "HARMONIC_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "ispr" keyword. */
     "IS_PRIME_DESC": string | null;
+    /** The localized description displayed in help for the "Pi" keyword. */
     "PRIME_COUNT_DESC": string | null;
+    /** The localized description displayed in help for the "Ei" keyword. */
     "EXP_INT_DESC": string | null;
+    /** The localized description displayed in help for the "li" keyword. */
     "LOG_INT_DESC": string | null;
+    /** The localized description displayed in help for the "Li" keyword. */
     "OFF_LOG_INT_DESC": string | null;
+    /** The localized description displayed in help for the "erf" keyword. */
     "GAUSS_ERF_DESC": string | null;
+    /** The localized description displayed in help for the "erfc" keyword. */
     "GAUSS_ERFC_DESC": string | null;
+    /** The localized description displayed in help for the "erfInv" keyword. */
     "GAUSS_ERF_INV_DESC": string | null;
+    /** The localized description displayed in help for the "erfcInv" keyword. */
     "GAUSS_ERFC_INV_DESC": string | null;
+    /** The localized description displayed in help for the "ulp" keyword. */
     "ULP_DESC": string | null;
+    /** The localized description displayed in help for the "isNaN" keyword. */
     "ISNAN_DESC": string | null;
+    /** The localized description displayed in help for the "ndig10" keyword. */
     "NDIG10_DESC": string | null;
+    /** The localized description displayed in help for the "nfact" keyword. */
     "NFACT_DESC": string | null;
+    /** The localized description displayed in help for the "arcsec" keyword. */
     "ARCSEC_DESC": string | null;
+    /** The localized description displayed in help for the "arccsc" keyword. */
     "ARCCSC_DESC": string | null;
+    /** The localized description displayed in help for the "Gamma" keyword. */
     "GAMMA_DESC": string | null;
+    /** The localized description displayed in help for the "LambW0" keyword. */
     "LAMBERT_W0_DESC": string | null;
+    /** The localized description displayed in help for the "LambW1" keyword. */
     "LAMBERT_W1_DESC": string | null;
+    /** The localized description displayed in help for the "sgnGamma" keyword. */
     "SGN_GAMMA_DESC": string | null;
+    /** The localized description displayed in help for the "logGamma" keyword. */
     "LOG_GAMMA_DESC": string | null;
+    /** The localized description displayed in help for the "diGamma" keyword. */
     "DI_GAMMA_DESC": string | null;
+    /** The localized description displayed in help for the "par" keyword. */
     "PARAM_DESC": string | null;
+    /** The localized description displayed in help for the "rStud" keyword. */
     "RND_STUDENT_T_DESC": string | null;
+    /** The localized description displayed in help for the "rChi2" keyword. */
     "RND_CHI2_DESC": string | null;
+    /** The version in which the "sin" keyword was introduced. */
     readonly "SIN_SINCE": string | null;
+    /** The version in which the "cos" keyword was introduced. */
     readonly "COS_SINCE": string | null;
+    /** The version in which the "tan" keyword was introduced. */
     readonly "TAN_SINCE": string | null;
+    /** The version in which the "ctan" keyword was introduced. */
     readonly "CTAN_SINCE": string | null;
+    /** The version in which the "sec" keyword was introduced. */
     readonly "SEC_SINCE": string | null;
+    /** The version in which the "cosec" keyword was introduced. */
     readonly "COSEC_SINCE": string | null;
+    /** The version in which the "asin" keyword was introduced. */
     readonly "ASIN_SINCE": string | null;
+    /** The version in which the "acos" keyword was introduced. */
     readonly "ACOS_SINCE": string | null;
+    /** The version in which the "atan" keyword was introduced. */
     readonly "ATAN_SINCE": string | null;
+    /** The version in which the "actan" keyword was introduced. */
     readonly "ACTAN_SINCE": string | null;
+    /** The version in which the "ln" keyword was introduced. */
     readonly "LN_SINCE": string | null;
+    /** The version in which the "log2" keyword was introduced. */
     readonly "LOG2_SINCE": string | null;
+    /** The version in which the "log10" keyword was introduced. */
     readonly "LOG10_SINCE": string | null;
+    /** The version in which the "lg" keyword was introduced. */
     readonly "LOG10_SINCE_LG": string | null;
+    /** The version in which the "rad" keyword was introduced. */
     readonly "RAD_SINCE": string | null;
+    /** The version in which the "exp" keyword was introduced. */
     readonly "EXP_SINCE": string | null;
+    /** The version in which the "sqrt" keyword was introduced. */
     readonly "SQRT_SINCE": string | null;
+    /** The version in which the "sinh" keyword was introduced. */
     readonly "SINH_SINCE": string | null;
+    /** The version in which the "cosh" keyword was introduced. */
     readonly "COSH_SINCE": string | null;
+    /** The version in which the "tanh" keyword was introduced. */
     readonly "TANH_SINCE": string | null;
+    /** The version in which the "coth" keyword was introduced. */
     readonly "COTH_SINCE": string | null;
+    /** The version in which the "sech" keyword was introduced. */
     readonly "SECH_SINCE": string | null;
+    /** The version in which the "csch" keyword was introduced. */
     readonly "CSCH_SINCE": string | null;
+    /** The version in which the "deg" keyword was introduced. */
     readonly "DEG_SINCE": string | null;
+    /** The version in which the "abs" keyword was introduced. */
     readonly "ABS_SINCE": string | null;
+    /** The version in which the "sgn" keyword was introduced. */
     readonly "SGN_SINCE": string | null;
+    /** The version in which the "floor" keyword was introduced. */
     readonly "FLOOR_SINCE": string | null;
+    /** The version in which the "ceil" keyword was introduced. */
     readonly "CEIL_SINCE": string | null;
+    /** The version in which the "not" keyword was introduced. */
     readonly "NOT_SINCE": string | null;
+    /** The version in which the "arsinh" keyword was introduced. */
     readonly "ARSINH_SINCE": string | null;
+    /** The version in which the "arcosh" keyword was introduced. */
     readonly "ARCOSH_SINCE": string | null;
+    /** The version in which the artanh keyword was introduced. */
     readonly "ARTANH_SINCE": string | null;
+    /** The version in which the "arcoth" keyword was introduced. */
     readonly "ARCOTH_SINCE": string | null;
+    /** The version in which the "arsech" keyword was introduced. */
     readonly "ARSECH_SINCE": string | null;
+    /** The version in which the "arcsch" keyword was introduced. */
     readonly "ARCSCH_SINCE": string | null;
+    /** The version in which the "sinc" keyword was introduced. */
     readonly "SA_SINCE": string | null;
+    /** The version in which the "Sinc" keyword was introduced. */
     readonly "SINC_SINCE": string | null;
+    /** The version in which the "Bell" keyword was introduced. */
     readonly "BELL_NUMBER_SINCE": string | null;
+    /** The version in which the "Luc" keyword was introduced. */
     readonly "LUCAS_NUMBER_SINCE": string | null;
+    /** The version in which the "Fib" keyword was introduced. */
     readonly "FIBONACCI_NUMBER_SINCE": string | null;
+    /** The version in which the "harm" keyword was introduced. */
     readonly "HARMONIC_NUMBER_SINCE": string | null;
+    /** The version in which the "ispr" keyword was introduced. */
     readonly "IS_PRIME_SINCE": string | null;
+    /** The version in which the "Pi" keyword was introduced. */
     readonly "PRIME_COUNT_SINCE": string | null;
+    /** The version in which the "Ei" keyword was introduced. */
     readonly "EXP_INT_SINCE": string | null;
+    /** The version in which the "li" keyword was introduced. */
     readonly "LOG_INT_SINCE": string | null;
+    /** The version in which the "Li" keyword was introduced. */
     readonly "OFF_LOG_INT_SINCE": string | null;
+    /** The version in which the "erf" keyword was introduced. */
     readonly "GAUSS_ERF_SINCE": string | null;
+    /** The version in which the "erfc" keyword was introduced. */
     readonly "GAUSS_ERFC_SINCE": string | null;
+    /** The version in which the "erfInv" keyword was introduced. */
     readonly "GAUSS_ERF_INV_SINCE": string | null;
+    /** The version in which the "erfcInv" keyword was introduced. */
     readonly "GAUSS_ERFC_INV_SINCE": string | null;
+    /** The version in which the "ulp" keyword was introduced. */
     readonly "ULP_SINCE": string | null;
+    /** The version in which the "isNaN" keyword was introduced. */
     readonly "ISNAN_SINCE": string | null;
+    /** The version in which the "ndig10" keyword was introduced. */
     readonly "NDIG10_SINCE": string | null;
+    /** The version in which the "nfact" keyword was introduced. */
     readonly "NFACT_SINCE": string | null;
+    /** The version in which the "arcsec" keyword was introduced. */
     readonly "ARCSEC_SINCE": string | null;
+    /** The version in which the "arccsc" keyword was introduced. */
     readonly "ARCCSC_SINCE": string | null;
+    /** The version in which the "Gamma" keyword was introduced. */
     readonly "GAMMA_SINCE": string | null;
+    /** The version in which the "LambW0" keyword was introduced. */
     readonly "LAMBERT_W0_SINCE": string | null;
+    /** The version in which the "LambW1" keyword was introduced. */
     readonly "LAMBERT_W1_SINCE": string | null;
+    /** The version in which the "sgnGamma" keyword was introduced. */
     readonly "SGN_GAMMA_SINCE": string | null;
+    /** The version in which the "logGamma" keyword was introduced. */
     readonly "LOG_GAMMA_SINCE": string | null;
+    /** The version in which the "diGamma" keyword was introduced. */
     readonly "DI_GAMMA_SINCE": string | null;
+    /** The version in which the "par" keyword was introduced. */
     readonly "PARAM_SINCE": string | null;
+    /** The version in which the "rStud" keyword was introduced. */
     readonly "RND_STUDENT_T_SINCE": string | null;
+    /** The version in which the "rChi2" keyword was introduced. */
     readonly "RND_CHI2_SINCE": string | null;
 }
 
 export interface parsertokens_Function2ArgStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "log" keyword. */
     readonly "LOG_ID": number;
+    /** The token identifier for the "mod" keyword. */
     readonly "MOD_ID": number;
+    /** The token identifier for the "C" keyword. */
     readonly "BINOM_COEFF_ID": number;
+    /** The token identifier for the "Bern" keyword. */
     readonly "BERNOULLI_NUMBER_ID": number;
+    /** The token identifier for the "Stirl1" keyword. */
     readonly "STIRLING1_NUMBER_ID": number;
+    /** The token identifier for the "Stirl2" keyword. */
     readonly "STIRLING2_NUMBER_ID": number;
+    /** The token identifier for the "Worp" keyword. */
     readonly "WORPITZKY_NUMBER_ID": number;
+    /** The token identifier for the "Euler" keyword. */
     readonly "EULER_NUMBER_ID": number;
+    /** The token identifier for the "KDelta" keyword. */
     readonly "KRONECKER_DELTA_ID": number;
+    /** The token identifier for the "EulerPol" keyword. */
     readonly "EULER_POLYNOMIAL_ID": number;
+    /** The token identifier for the "Harm" keyword. */
     readonly "HARMONIC_NUMBER_ID": number;
+    /** The token identifier for the "rUni" keyword. */
     readonly "RND_UNIFORM_CONT_ID": number;
+    /** The token identifier for the "rUnid" keyword. */
     readonly "RND_UNIFORM_DISCR_ID": number;
+    /** The token identifier for the "round" keyword. */
     readonly "ROUND_ID": number;
+    /** The token identifier for the "rNor" keyword. */
     readonly "RND_NORMAL_ID": number;
+    /** The token identifier for the "ndig" keyword. */
     readonly "NDIG_ID": number;
+    /** The token identifier for the "dig10" keyword. */
     readonly "DIGIT10_ID": number;
+    /** The token identifier for the "factval" keyword. */
     readonly "FACTVAL_ID": number;
+    /** The token identifier for the "factexp" keyword. */
     readonly "FACTEXP_ID": number;
+    /** The token identifier for the "root" keyword. */
     readonly "ROOT_ID": number;
+    /** The token identifier for the "GammaL" keyword. */
     readonly "INC_GAMMA_LOWER_ID": number;
+    /** The token identifier for the "GammaU" keyword. */
     readonly "INC_GAMMA_UPPER_ID": number;
+    /** The token identifier for the "GammaRegL" keyword. */
     readonly "REG_GAMMA_LOWER_ID": number;
+    /** The token identifier for the "GammaRegU" keyword. */
     readonly "REG_GAMMA_UPPER_ID": number;
+    /** The token identifier for the "nPk" keyword. */
     readonly "PERMUTATIONS_ID": number;
+    /** The token identifier for the "Beta" keyword. */
     readonly "BETA_ID": number;
+    /** The token identifier for the "logBeta" keyword. */
     readonly "LOG_BETA_ID": number;
+    /** The token identifier for the "pStud" keyword. */
     readonly "PDF_STUDENT_T_ID": number;
+    /** The token identifier for the "cStud" keyword. */
     readonly "CDF_STUDENT_T_ID": number;
+    /** The token identifier for the "qStud" keyword. */
     readonly "QNT_STUDENT_T_ID": number;
+    /** The token identifier for the "pChi2" keyword. */
     readonly "PDF_CHI2_ID": number;
+    /** The token identifier for the "cChi2" keyword. */
     readonly "CDF_CHI2_ID": number;
+    /** The token identifier for the "qChi2" keyword. */
     readonly "QNT_CHI2_ID": number;
+    /** The token identifier for the "rFSned" keyword. */
     readonly "RND_F_SNEDECOR_ID": number;
     /** @since 6.2.0 */
     readonly "ATAN2_ID": number;
+    /** The parser spelling for the "log" keyword. */
     readonly "LOG_STR": string | null;
+    /** The parser spelling for the "mod" keyword. */
     readonly "MOD_STR": string | null;
+    /** The parser spelling for the "C" keyword. */
     readonly "BINOM_COEFF_STR": string | null;
+    /** The parser spelling for the "nCk" keyword. */
     readonly "BINOM_COEFF_NCK_STR": string | null;
+    /** The parser spelling for the "Bern" keyword. */
     readonly "BERNOULLI_NUMBER_STR": string | null;
+    /** The parser spelling for the "Stirl1" keyword. */
     readonly "STIRLING1_NUMBER_STR": string | null;
+    /** The parser spelling for the "Stirl2" keyword. */
     readonly "STIRLING2_NUMBER_STR": string | null;
+    /** The parser spelling for the "Worp" keyword. */
     readonly "WORPITZKY_NUMBER_STR": string | null;
+    /** The parser spelling for the "Euler" keyword. */
     readonly "EULER_NUMBER_STR": string | null;
+    /** The parser spelling for the "KDelta" keyword. */
     readonly "KRONECKER_DELTA_STR": string | null;
+    /** The parser spelling for the "EulerPol" keyword. */
     readonly "EULER_POLYNOMIAL_STR": string | null;
+    /** The parser spelling for the "Harm" keyword. */
     readonly "HARMONIC_NUMBER_STR": string | null;
+    /** The parser spelling for the "rUni" keyword. */
     readonly "RND_UNIFORM_CONT_STR": string | null;
+    /** The parser spelling for the "rUnid" keyword. */
     readonly "RND_UNIFORM_DISCR_STR": string | null;
+    /** The parser spelling for the "round" keyword. */
     readonly "ROUND_STR": string | null;
+    /** The parser spelling for the "rNor" keyword. */
     readonly "RND_NORMAL_STR": string | null;
+    /** The parser spelling for the "ndig" keyword. */
     readonly "NDIG_STR": string | null;
+    /** The parser spelling for the "dig10" keyword. */
     readonly "DIGIT10_STR": string | null;
+    /** The parser spelling for the "factval" keyword. */
     readonly "FACTVAL_STR": string | null;
+    /** The parser spelling for the "factexp" keyword. */
     readonly "FACTEXP_STR": string | null;
+    /** The parser spelling for the "root" keyword. */
     readonly "ROOT_STR": string | null;
+    /** The parser spelling for the "GammaL" keyword. */
     readonly "INC_GAMMA_LOWER_STR": string | null;
+    /** The parser spelling for the "GammaU" keyword. */
     readonly "INC_GAMMA_UPPER_STR": string | null;
+    /** The parser spelling for the "GammaRegL" keyword. */
     readonly "REG_GAMMA_LOWER_STR": string | null;
+    /** The parser spelling for the "GammaRegU" keyword. */
     readonly "REG_GAMMA_UPPER_STR": string | null;
+    /** The parser spelling for the "GammaP" keyword. */
     readonly "REG_GAMMA_LOWER_P_STR": string | null;
+    /** The parser spelling for the "GammaQ" keyword. */
     readonly "REG_GAMMA_UPPER_Q_STR": string | null;
+    /** The parser spelling for the "nPk" keyword. */
     readonly "PERMUTATIONS_STR": string | null;
+    /** The parser spelling for the "Beta" keyword. */
     readonly "BETA_STR": string | null;
+    /** The parser spelling for the "logBeta" keyword. */
     readonly "LOG_BETA_STR": string | null;
+    /** The parser spelling for the "pStud" keyword. */
     readonly "PDF_STUDENT_T_STR": string | null;
+    /** The parser spelling for the "cStud" keyword. */
     readonly "CDF_STUDENT_T_STR": string | null;
+    /** The parser spelling for the "qStud" keyword. */
     readonly "QNT_STUDENT_T_STR": string | null;
+    /** The parser spelling for the "pChi2" keyword. */
     readonly "PDF_CHI2_STR": string | null;
+    /** The parser spelling for the "cChi2" keyword. */
     readonly "CDF_CHI2_STR": string | null;
+    /** The parser spelling for the "qChi2" keyword. */
     readonly "QNT_CHI2_STR": string | null;
+    /** The parser spelling for the "rFSned" keyword. */
     readonly "RND_F_SNEDECOR_STR": string | null;
     /** @since 6.2.0 */
     readonly "ATAN2_STR": string | null;
+    /** The usage syntax displayed in help for the "log" keyword. */
     readonly "LOG_SYN": string | null;
+    /** The usage syntax displayed in help for the "mod" keyword. */
     readonly "MOD_SYN": string | null;
+    /** The usage syntax displayed in help for the "C" keyword. */
     readonly "BINOM_COEFF_SYN": string | null;
+    /** The usage syntax displayed in help for the "Bern" keyword. */
     readonly "BERNOULLI_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Stirl1" keyword. */
     readonly "STIRLING1_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Stirl2" keyword. */
     readonly "STIRLING2_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Worp" keyword. */
     readonly "WORPITZKY_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Euler" keyword. */
     readonly "EULER_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "KDelta" keyword. */
     readonly "KRONECKER_DELTA_SYN": string | null;
+    /** The usage syntax displayed in help for the "EulerPol" keyword. */
     readonly "EULER_POLYNOMIAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "Harm" keyword. */
     readonly "HARMONIC_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "rUni" keyword. */
     readonly "RND_UNIFORM_CONT_SYN": string | null;
+    /** The usage syntax displayed in help for the "rUnid" keyword. */
     readonly "RND_UNIFORM_DISCR_SYN": string | null;
+    /** The usage syntax displayed in help for the "round" keyword. */
     readonly "ROUND_SYN": string | null;
+    /** The usage syntax displayed in help for the "rNor" keyword. */
     readonly "RND_NORMAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "ndig" keyword. */
     readonly "NDIG_SYN": string | null;
+    /** The usage syntax displayed in help for the "dig10" keyword. */
     readonly "DIGIT10_SYN": string | null;
+    /** The usage syntax displayed in help for the "factval" keyword. */
     readonly "FACTVAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "factexp" keyword. */
     readonly "FACTEXP_SYN": string | null;
+    /** The usage syntax displayed in help for the "root" keyword. */
     readonly "ROOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "GammaL" keyword. */
     readonly "INC_GAMMA_LOWER_SYN": string | null;
+    /** The usage syntax displayed in help for the "GammaU" keyword. */
     readonly "INC_GAMMA_UPPER_SYN": string | null;
+    /** The usage syntax displayed in help for the "GammaRegL" keyword. */
     readonly "REG_GAMMA_LOWER_SYN": string | null;
+    /** The usage syntax displayed in help for the "GammaRegU" keyword. */
     readonly "REG_GAMMA_UPPER_SYN": string | null;
+    /** The usage syntax displayed in help for the "GammaP" keyword. */
     readonly "REG_GAMMA_LOWER_P_SYN": string | null;
+    /** The usage syntax displayed in help for the "GammaQ" keyword. */
     readonly "REG_GAMMA_UPPER_Q_SYN": string | null;
+    /** The usage syntax displayed in help for the "nCk" keyword. */
     readonly "BINOM_COEFF_NCK_SYN": string | null;
+    /** The usage syntax displayed in help for the "nPk" keyword. */
     readonly "PERMUTATIONS_SYN": string | null;
+    /** The usage syntax displayed in help for the "Beta" keyword. */
     readonly "BETA_SYN": string | null;
+    /** The usage syntax displayed in help for the "logBeta" keyword. */
     readonly "LOG_BETA_SYN": string | null;
+    /** The usage syntax displayed in help for the "pStud" keyword. */
     readonly "PDF_STUDENT_T_SYN": string | null;
+    /** The usage syntax displayed in help for the "cStud" keyword. */
     readonly "CDF_STUDENT_T_SYN": string | null;
+    /** The usage syntax displayed in help for the "qStud" keyword. */
     readonly "QNT_STUDENT_T_SYN": string | null;
+    /** The usage syntax displayed in help for the "pChi2" keyword. */
     readonly "PDF_CHI2_SYN": string | null;
+    /** The usage syntax displayed in help for the "cChi2" keyword. */
     readonly "CDF_CHI2_SYN": string | null;
+    /** The usage syntax displayed in help for the "qChi2" keyword. */
     readonly "QNT_CHI2_SYN": string | null;
+    /** The usage syntax displayed in help for the "rFSned" keyword. */
     readonly "RND_F_SNEDECOR_SYN": string | null;
     /** @since 6.2.0 */
     readonly "ATAN2_SYN": string | null;
+    /** The localized description displayed in help for the "log" keyword. */
     "LOG_DESC": string | null;
+    /** The localized description displayed in help for the "mod" keyword. */
     "MOD_DESC": string | null;
+    /** The localized description displayed in help for the "C" keyword. */
     "BINOM_COEFF_DESC": string | null;
+    /** The localized description displayed in help for the "Bern" keyword. */
     "BERNOULLI_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Stirl1" keyword. */
     "STIRLING1_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Stirl2" keyword. */
     "STIRLING2_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Worp" keyword. */
     "WORPITZKY_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Euler" keyword. */
     "EULER_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "KDelta" keyword. */
     "KRONECKER_DELTA_DESC": string | null;
+    /** The localized description displayed in help for the "EulerPol" keyword. */
     "EULER_POLYNOMIAL_DESC": string | null;
+    /** The localized description displayed in help for the "Harm" keyword. */
     "HARMONIC_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "rUni" keyword. */
     "RND_UNIFORM_CONT_DESC": string | null;
+    /** The localized description displayed in help for the "rUnid" keyword. */
     "RND_UNIFORM_DISCR_DESC": string | null;
+    /** The localized description displayed in help for the "round" keyword. */
     "ROUND_DESC": string | null;
+    /** The localized description displayed in help for the "rNor" keyword. */
     "RND_NORMAL_DESC": string | null;
+    /** The localized description displayed in help for the "ndig" keyword. */
     "NDIG_DESC": string | null;
+    /** The localized description displayed in help for the "dig10" keyword. */
     "DIGIT10_DESC": string | null;
+    /** The localized description displayed in help for the "factval" keyword. */
     "FACTVAL_DESC": string | null;
+    /** The localized description displayed in help for the "factexp" keyword. */
     "FACTEXP_DESC": string | null;
+    /** The localized description displayed in help for the "root" keyword. */
     "ROOT_DESC": string | null;
+    /** The localized description displayed in help for the "GammaL" keyword. */
     "INC_GAMMA_LOWER_DESC": string | null;
+    /** The localized description displayed in help for the "GammaU" keyword. */
     "INC_GAMMA_UPPER_DESC": string | null;
+    /** The localized description displayed in help for the "GammaRegL" keyword. */
     "REG_GAMMA_LOWER_DESC": string | null;
+    /** The localized description displayed in help for the "GammaRegU" keyword. */
     "REG_GAMMA_UPPER_DESC": string | null;
+    /** The localized description displayed in help for the "nPk" keyword. */
     "PERMUTATIONS_DESC": string | null;
+    /** The localized description displayed in help for the "Beta" keyword. */
     "BETA_DESC": string | null;
+    /** The localized description displayed in help for the "logBeta" keyword. */
     "LOG_BETA_DESC": string | null;
+    /** The localized description displayed in help for the "pStud" keyword. */
     "PDF_STUDENT_T_DESC": string | null;
+    /** The localized description displayed in help for the "cStud" keyword. */
     "CDF_STUDENT_T_DESC": string | null;
+    /** The localized description displayed in help for the "qStud" keyword. */
     "QNT_STUDENT_T_DESC": string | null;
+    /** The localized description displayed in help for the "pChi2" keyword. */
     "PDF_CHI2_DESC": string | null;
+    /** The localized description displayed in help for the "cChi2" keyword. */
     "CDF_CHI2_DESC": string | null;
+    /** The localized description displayed in help for the "qChi2" keyword. */
     "QNT_CHI2_DESC": string | null;
+    /** The localized description displayed in help for the "rFSned" keyword. */
     "RND_F_SNEDECOR_DESC": string | null;
     /** @since 6.2.0 */
     "ATAN2_DESC": string | null;
+    /** The version in which the "log" keyword was introduced. */
     readonly "LOG_SINCE": string | null;
+    /** The version in which the "mod" keyword was introduced. */
     readonly "MOD_SINCE": string | null;
+    /** The version in which the "C" keyword was introduced. */
     readonly "BINOM_COEFF_SINCE": string | null;
+    /** The version in which the "nCk" keyword was introduced. */
     readonly "BINOM_COEFF_NCK_SINCE": string | null;
+    /** The version in which the "Bern" keyword was introduced. */
     readonly "BERNOULLI_NUMBER_SINCE": string | null;
+    /** The version in which the "Stirl1" keyword was introduced. */
     readonly "STIRLING1_NUMBER_SINCE": string | null;
+    /** The version in which the "Stirl2" keyword was introduced. */
     readonly "STIRLING2_NUMBER_SINCE": string | null;
+    /** The version in which the "Worp" keyword was introduced. */
     readonly "WORPITZKY_NUMBER_SINCE": string | null;
+    /** The version in which the "Euler" keyword was introduced. */
     readonly "EULER_NUMBER_SINCE": string | null;
+    /** The version in which the "KDelta" keyword was introduced. */
     readonly "KRONECKER_DELTA_SINCE": string | null;
+    /** The version in which the "EulerPol" keyword was introduced. */
     readonly "EULER_POLYNOMIAL_SINCE": string | null;
+    /** The version in which the "Harm" keyword was introduced. */
     readonly "HARMONIC_NUMBER_SINCE": string | null;
+    /** The version in which the "rUni" keyword was introduced. */
     readonly "RND_UNIFORM_CONT_SINCE": string | null;
+    /** The version in which the "rUnid" keyword was introduced. */
     readonly "RND_UNIFORM_DISCR_SINCE": string | null;
+    /** The version in which the "round" keyword was introduced. */
     readonly "ROUND_SINCE": string | null;
+    /** The version in which the "rNor" keyword was introduced. */
     readonly "RND_NORMAL_SINCE": string | null;
+    /** The version in which the "ndig" keyword was introduced. */
     readonly "NDIG_SINCE": string | null;
+    /** The version in which the "dig10" keyword was introduced. */
     readonly "DIGIT10_SINCE": string | null;
+    /** The version in which the "factval" keyword was introduced. */
     readonly "FACTVAL_SINCE": string | null;
+    /** The version in which the "factexp" keyword was introduced. */
     readonly "FACTEXP_SINCE": string | null;
+    /** The version in which the "root" keyword was introduced. */
     readonly "ROOT_SINCE": string | null;
+    /** The version in which the "GammaL" keyword was introduced. */
     readonly "INC_GAMMA_LOWER_SINCE": string | null;
+    /** The version in which the "GammaU" keyword was introduced. */
     readonly "INC_GAMMA_UPPER_SINCE": string | null;
+    /** The version in which the "GammaRegL" keyword was introduced. */
     readonly "REG_GAMMA_LOWER_SINCE": string | null;
+    /** The version in which the "GammaRegU" keyword was introduced. */
     readonly "REG_GAMMA_UPPER_SINCE": string | null;
+    /** The version in which the "nPk" keyword was introduced. */
     readonly "PERMUTATIONS_SINCE": string | null;
+    /** The version in which the "Beta" keyword was introduced. */
     readonly "BETA_SINCE": string | null;
+    /** The version in which the "logBeta" keyword was introduced. */
     readonly "LOG_BETA_SINCE": string | null;
+    /** The version in which the "pStud" keyword was introduced. */
     readonly "PDF_STUDENT_T_SINCE": string | null;
+    /** The version in which the "cStud" keyword was introduced. */
     readonly "CDF_STUDENT_T_SINCE": string | null;
+    /** The version in which the "qStud" keyword was introduced. */
     readonly "QNT_STUDENT_T_SINCE": string | null;
+    /** The version in which the "pChi2" keyword was introduced. */
     readonly "PDF_CHI2_SINCE": string | null;
+    /** The version in which the "cChi2" keyword was introduced. */
     readonly "CDF_CHI2_SINCE": string | null;
+    /** The version in which the "qChi2" keyword was introduced. */
     readonly "QNT_CHI2_SINCE": string | null;
+    /** The version in which the "rFSned" keyword was introduced. */
     readonly "RND_F_SNEDECOR_SINCE": string | null;
     /** @since 6.2.0 */
     readonly "ATAN2_SINCE": string | null;
 }
 
 export interface parsertokens_Function3ArgStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the if condition keyword. */
     readonly "IF_CONDITION_ID": number;
+    /** The token identifier for the "if" keyword. */
     readonly "IF_ID": number;
+    /** The token identifier for the "chi" keyword. */
     readonly "CHI_ID": number;
+    /** The token identifier for the "CHi" keyword. */
     readonly "CHI_LR_ID": number;
+    /** The token identifier for the "Chi" keyword. */
     readonly "CHI_L_ID": number;
+    /** The token identifier for the "cHi" keyword. */
     readonly "CHI_R_ID": number;
+    /** The token identifier for the "pUni" keyword. */
     readonly "PDF_UNIFORM_CONT_ID": number;
+    /** The token identifier for the "cUni" keyword. */
     readonly "CDF_UNIFORM_CONT_ID": number;
+    /** The token identifier for the "qUni" keyword. */
     readonly "QNT_UNIFORM_CONT_ID": number;
+    /** The token identifier for the "pNor" keyword. */
     readonly "PDF_NORMAL_ID": number;
+    /** The token identifier for the "cNor" keyword. */
     readonly "CDF_NORMAL_ID": number;
+    /** The token identifier for the "qNor" keyword. */
     readonly "QNT_NORMAL_ID": number;
+    /** The token identifier for the "dig" keyword. */
     readonly "DIGIT_ID": number;
+    /** The token identifier for the "BetaInc" keyword. */
     readonly "INC_BETA_ID": number;
+    /** The token identifier for the "BetaReg" keyword. */
     readonly "REG_BETA_ID": number;
+    /** The token identifier for the "pFSned" keyword. */
     readonly "PDF_F_SNEDECOR_ID": number;
+    /** The token identifier for the "cFSned" keyword. */
     readonly "CDF_F_SNEDECOR_ID": number;
+    /** The token identifier for the "qFSned" keyword. */
     readonly "QNT_F_SNEDECOR_ID": number;
+    /** The parser spelling for the "if" keyword. */
     readonly "IF_STR": string | null;
+    /** The parser spelling for the "chi" keyword. */
     readonly "CHI_STR": string | null;
+    /** The parser spelling for the "CHi" keyword. */
     readonly "CHI_LR_STR": string | null;
+    /** The parser spelling for the "Chi" keyword. */
     readonly "CHI_L_STR": string | null;
+    /** The parser spelling for the "cHi" keyword. */
     readonly "CHI_R_STR": string | null;
+    /** The parser spelling for the "pUni" keyword. */
     readonly "PDF_UNIFORM_CONT_STR": string | null;
+    /** The parser spelling for the "cUni" keyword. */
     readonly "CDF_UNIFORM_CONT_STR": string | null;
+    /** The parser spelling for the "qUni" keyword. */
     readonly "QNT_UNIFORM_CONT_STR": string | null;
+    /** The parser spelling for the "pNor" keyword. */
     readonly "PDF_NORMAL_STR": string | null;
+    /** The parser spelling for the "cNor" keyword. */
     readonly "CDF_NORMAL_STR": string | null;
+    /** The parser spelling for the "qNor" keyword. */
     readonly "QNT_NORMAL_STR": string | null;
+    /** The parser spelling for the "dig" keyword. */
     readonly "DIGIT_STR": string | null;
+    /** The parser spelling for the "BetaInc" keyword. */
     readonly "INC_BETA_STR": string | null;
+    /** The parser spelling for the "BetaReg" keyword. */
     readonly "REG_BETA_STR": string | null;
+    /** The parser spelling for the "BetaI" keyword. */
     readonly "REG_BETA_I_STR": string | null;
+    /** The parser spelling for the "pFSned" keyword. */
     readonly "PDF_F_SNEDECOR_STR": string | null;
+    /** The parser spelling for the "cFSned" keyword. */
     readonly "CDF_F_SNEDECOR_STR": string | null;
+    /** The parser spelling for the "qFSned" keyword. */
     readonly "QNT_F_SNEDECOR_STR": string | null;
+    /** The usage syntax displayed in help for the "if" keyword. */
     readonly "IF_SYN": string | null;
+    /** The usage syntax displayed in help for the "chi" keyword. */
     readonly "CHI_SYN": string | null;
+    /** The usage syntax displayed in help for the "CHi" keyword. */
     readonly "CHI_LR_SYN": string | null;
+    /** The usage syntax displayed in help for the "Chi" keyword. */
     readonly "CHI_L_SYN": string | null;
+    /** The usage syntax displayed in help for the "cHi" keyword. */
     readonly "CHI_R_SYN": string | null;
+    /** The usage syntax displayed in help for the "pUni" keyword. */
     readonly "PDF_UNIFORM_CONT_SYN": string | null;
+    /** The usage syntax displayed in help for the "cUni" keyword. */
     readonly "CDF_UNIFORM_CONT_SYN": string | null;
+    /** The usage syntax displayed in help for the "qUni" keyword. */
     readonly "QNT_UNIFORM_CONT_SYN": string | null;
+    /** The usage syntax displayed in help for the "pNor" keyword. */
     readonly "PDF_NORMAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "cNor" keyword. */
     readonly "CDF_NORMAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "qNor" keyword. */
     readonly "QNT_NORMAL_SYN": string | null;
+    /** The usage syntax displayed in help for the "dig" keyword. */
     readonly "DIGIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "BetaInc" keyword. */
     readonly "INC_BETA_SYN": string | null;
+    /** The usage syntax displayed in help for the "BetaReg" keyword. */
     readonly "REG_BETA_SYN": string | null;
+    /** The usage syntax displayed in help for the "BetaI" keyword. */
     readonly "REG_BETA_I_SYN": string | null;
+    /** The usage syntax displayed in help for the "pFSned" keyword. */
     readonly "PDF_F_SNEDECOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "cFSned" keyword. */
     readonly "CDF_F_SNEDECOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "qFSned" keyword. */
     readonly "QNT_F_SNEDECOR_SYN": string | null;
+    /** The localized description displayed in help for the "if" keyword. */
     "IF_DESC": string | null;
+    /** The localized description displayed in help for the "chi" keyword. */
     "CHI_DESC": string | null;
+    /** The localized description displayed in help for the "CHi" keyword. */
     "CHI_LR_DESC": string | null;
+    /** The localized description displayed in help for the "Chi" keyword. */
     "CHI_L_DESC": string | null;
+    /** The localized description displayed in help for the "cHi" keyword. */
     "CHI_R_DESC": string | null;
+    /** The localized description displayed in help for the "pUni" keyword. */
     "PDF_UNIFORM_CONT_DESC": string | null;
+    /** The localized description displayed in help for the "cUni" keyword. */
     "CDF_UNIFORM_CONT_DESC": string | null;
+    /** The localized description displayed in help for the "qUni" keyword. */
     "QNT_UNIFORM_CONT_DESC": string | null;
+    /** The localized description displayed in help for the "pNor" keyword. */
     "PDF_NORMAL_DESC": string | null;
+    /** The localized description displayed in help for the "cNor" keyword. */
     "CDF_NORMAL_DESC": string | null;
+    /** The localized description displayed in help for the "qNor" keyword. */
     "QNT_NORMAL_DESC": string | null;
+    /** The localized description displayed in help for the "dig" keyword. */
     "DIGIT_DESC": string | null;
+    /** The localized description displayed in help for the "BetaInc" keyword. */
     "INC_BETA_DESC": string | null;
+    /** The localized description displayed in help for the "BetaReg" keyword. */
     "REG_BETA_DESC": string | null;
+    /** The localized description displayed in help for the "pFSned" keyword. */
     "PDF_F_SNEDECOR_DESC": string | null;
+    /** The localized description displayed in help for the "cFSned" keyword. */
     "CDF_F_SNEDECOR_DESC": string | null;
+    /** The localized description displayed in help for the "qFSned" keyword. */
     "QNT_F_SNEDECOR_DESC": string | null;
+    /** The version in which the "if" keyword was introduced. */
     readonly "IF_SINCE": string | null;
+    /** The version in which the "chi" keyword was introduced. */
     readonly "CHI_SINCE": string | null;
+    /** The version in which the "CHi" keyword was introduced. */
     readonly "CHI_LR_SINCE": string | null;
+    /** The version in which the "Chi" keyword was introduced. */
     readonly "CHI_L_SINCE": string | null;
+    /** The version in which the "cHi" keyword was introduced. */
     readonly "CHI_R_SINCE": string | null;
+    /** The version in which the "pUni" keyword was introduced. */
     readonly "PDF_UNIFORM_CONT_SINCE": string | null;
+    /** The version in which the "cUni" keyword was introduced. */
     readonly "CDF_UNIFORM_CONT_SINCE": string | null;
+    /** The version in which the "qUni" keyword was introduced. */
     readonly "QNT_UNIFORM_CONT_SINCE": string | null;
+    /** The version in which the "pNor" keyword was introduced. */
     readonly "PDF_NORMAL_SINCE": string | null;
+    /** The version in which the "cNor" keyword was introduced. */
     readonly "CDF_NORMAL_SINCE": string | null;
+    /** The version in which the "qNor" keyword was introduced. */
     readonly "QNT_NORMAL_SINCE": string | null;
+    /** The version in which the "dig" keyword was introduced. */
     readonly "DIGIT_SINCE": string | null;
+    /** The version in which the "BetaInc" keyword was introduced. */
     readonly "INC_BETA_SINCE": string | null;
+    /** The version in which the "BetaReg" keyword was introduced. */
     readonly "REG_BETA_SINCE": string | null;
+    /** The version in which the "BetaI" keyword was introduced. */
     readonly "REG_BETA_I_SINCE": string | null;
+    /** The version in which the "pFSned" keyword was introduced. */
     readonly "PDF_F_SNEDECOR_SINCE": string | null;
+    /** The version in which the "cFSned" keyword was introduced. */
     readonly "CDF_F_SNEDECOR_SINCE": string | null;
+    /** The version in which the "qFSned" keyword was introduced. */
     readonly "QNT_F_SNEDECOR_SINCE": string | null;
 }
 
 export interface parsertokens_FunctionVariadicStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "iff" keyword. */
     readonly "IFF_ID": number;
+    /** The token identifier for the "min" keyword. */
     readonly "MIN_ID": number;
+    /** The token identifier for the "max" keyword. */
     readonly "MAX_ID": number;
+    /** The token identifier for the "ConFrac" keyword. */
     readonly "CONT_FRAC_ID": number;
+    /** The token identifier for the "ConPol" keyword. */
     readonly "CONT_POL_ID": number;
+    /** The token identifier for the "gcd" keyword. */
     readonly "GCD_ID": number;
+    /** The token identifier for the "lcm" keyword. */
     readonly "LCM_ID": number;
+    /** The token identifier for the "add" keyword. */
     readonly "SUM_ID": number;
+    /** The token identifier for the "multi" keyword. */
     readonly "PROD_ID": number;
+    /** The token identifier for the "mean" keyword. */
     readonly "AVG_ID": number;
+    /** The token identifier for the "var" keyword. */
     readonly "VAR_ID": number;
+    /** The token identifier for the "std" keyword. */
     readonly "STD_ID": number;
+    /** The token identifier for the "rList" keyword. */
     readonly "RND_LIST_ID": number;
+    /** The token identifier for the "coalesce" keyword. */
     readonly "COALESCE_ID": number;
+    /** The token identifier for the "or" keyword. */
     readonly "OR_ID": number;
+    /** The token identifier for the "and" keyword. */
     readonly "AND_ID": number;
+    /** The token identifier for the "xor" keyword. */
     readonly "XOR_ID": number;
+    /** The token identifier for the "argmin" keyword. */
     readonly "ARGMIN_ID": number;
+    /** The token identifier for the "argmax" keyword. */
     readonly "ARGMAX_ID": number;
+    /** The token identifier for the "med" keyword. */
     readonly "MEDIAN_ID": number;
+    /** The token identifier for the "mode" keyword. */
     readonly "MODE_ID": number;
+    /** The token identifier for the "base" keyword. */
     readonly "BASE_ID": number;
+    /** The token identifier for the "ndist" keyword. */
     readonly "NDIST_ID": number;
+    /** The parser spelling for the "iff" keyword. */
     readonly "IFF_STR": string | null;
+    /** The parser spelling for the "min" keyword. */
     readonly "MIN_STR": string | null;
+    /** The parser spelling for the "max" keyword. */
     readonly "MAX_STR": string | null;
+    /** The parser spelling for the "ConFrac" keyword. */
     readonly "CONT_FRAC_STR": string | null;
+    /** The parser spelling for the "ConPol" keyword. */
     readonly "CONT_POL_STR": string | null;
+    /** The parser spelling for the "gcd" keyword. */
     readonly "GCD_STR": string | null;
+    /** The parser spelling for the "lcm" keyword. */
     readonly "LCM_STR": string | null;
+    /** The parser spelling for the "add" keyword. */
     readonly "SUM_STR": string | null;
+    /** The parser spelling for the "multi" keyword. */
     readonly "PROD_STR": string | null;
+    /** The parser spelling for the "mean" keyword. */
     readonly "AVG_STR": string | null;
+    /** The parser spelling for the "var" keyword. */
     readonly "VAR_STR": string | null;
+    /** The parser spelling for the "std" keyword. */
     readonly "STD_STR": string | null;
+    /** The parser spelling for the "rList" keyword. */
     readonly "RND_LIST_STR": string | null;
+    /** The parser spelling for the "coalesce" keyword. */
     readonly "COALESCE_STR": string | null;
+    /** The parser spelling for the "or" keyword. */
     readonly "OR_STR": string | null;
+    /** The parser spelling for the "and" keyword. */
     readonly "AND_STR": string | null;
+    /** The parser spelling for the "xor" keyword. */
     readonly "XOR_STR": string | null;
+    /** The parser spelling for the "argmin" keyword. */
     readonly "ARGMIN_STR": string | null;
+    /** The parser spelling for the "argmax" keyword. */
     readonly "ARGMAX_STR": string | null;
+    /** The parser spelling for the "med" keyword. */
     readonly "MEDIAN_STR": string | null;
+    /** The parser spelling for the "mode" keyword. */
     readonly "MODE_STR": string | null;
+    /** The parser spelling for the "base" keyword. */
     readonly "BASE_STR": string | null;
+    /** The parser spelling for the "ndist" keyword. */
     readonly "NDIST_STR": string | null;
+    /** The usage syntax displayed in help for the "iff" keyword. */
     readonly "IFF_SYN": string | null;
+    /** The usage syntax displayed in help for the "min" keyword. */
     readonly "MIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "max" keyword. */
     readonly "MAX_SYN": string | null;
+    /** The usage syntax displayed in help for the "ConFrac" keyword. */
     readonly "CONT_FRAC_SYN": string | null;
+    /** The usage syntax displayed in help for the "ConPol" keyword. */
     readonly "CONT_POL_SYN": string | null;
+    /** The usage syntax displayed in help for the "gcd" keyword. */
     readonly "GCD_SYN": string | null;
+    /** The usage syntax displayed in help for the "lcm" keyword. */
     readonly "LCM_SYN": string | null;
+    /** The usage syntax displayed in help for the "add" keyword. */
     readonly "SUM_SYN": string | null;
+    /** The usage syntax displayed in help for the "multi" keyword. */
     readonly "PROD_SYN": string | null;
+    /** The usage syntax displayed in help for the "mean" keyword. */
     readonly "AVG_SYN": string | null;
+    /** The usage syntax displayed in help for the "var" keyword. */
     readonly "VAR_SYN": string | null;
+    /** The usage syntax displayed in help for the "std" keyword. */
     readonly "STD_SYN": string | null;
+    /** The usage syntax displayed in help for the "rList" keyword. */
     readonly "RND_LIST_SYN": string | null;
+    /** The usage syntax displayed in help for the "coalesce" keyword. */
     readonly "COALESCE_SYN": string | null;
+    /** The usage syntax displayed in help for the "or" keyword. */
     readonly "OR_SYN": string | null;
+    /** The usage syntax displayed in help for the "and" keyword. */
     readonly "AND_SYN": string | null;
+    /** The usage syntax displayed in help for the "xor" keyword. */
     readonly "XOR_SYN": string | null;
+    /** The usage syntax displayed in help for the "argmin" keyword. */
     readonly "ARGMIN_SYN": string | null;
+    /** The usage syntax displayed in help for the "argmax" keyword. */
     readonly "ARGMAX_SYN": string | null;
+    /** The usage syntax displayed in help for the "med" keyword. */
     readonly "MEDIAN_SYN": string | null;
+    /** The usage syntax displayed in help for the "mode" keyword. */
     readonly "MODE_SYN": string | null;
+    /** The usage syntax displayed in help for the "base" keyword. */
     readonly "BASE_SYN": string | null;
+    /** The usage syntax displayed in help for the "ndist" keyword. */
     readonly "NDIST_SYN": string | null;
+    /** The localized description displayed in help for the "iff" keyword. */
     "IFF_DESC": string | null;
+    /** The localized description displayed in help for the "min" keyword. */
     "MIN_DESC": string | null;
+    /** The localized description displayed in help for the "max" keyword. */
     "MAX_DESC": string | null;
+    /** The localized description displayed in help for the "ConFrac" keyword. */
     "CONT_FRAC_DESC": string | null;
+    /** The localized description displayed in help for the "ConPol" keyword. */
     "CONT_POL_DESC": string | null;
+    /** The localized description displayed in help for the "gcd" keyword. */
     "GCD_DESC": string | null;
+    /** The localized description displayed in help for the "lcm" keyword. */
     "LCM_DESC": string | null;
+    /** The localized description displayed in help for the "add" keyword. */
     "SUM_DESC": string | null;
+    /** The localized description displayed in help for the "multi" keyword. */
     "PROD_DESC": string | null;
+    /** The localized description displayed in help for the "mean" keyword. */
     "AVG_DESC": string | null;
+    /** The localized description displayed in help for the "var" keyword. */
     "VAR_DESC": string | null;
+    /** The localized description displayed in help for the "std" keyword. */
     "STD_DESC": string | null;
+    /** The localized description displayed in help for the "rList" keyword. */
     "RND_LIST_DESC": string | null;
+    /** The localized description displayed in help for the "coalesce" keyword. */
     "COALESCE_DESC": string | null;
+    /** The localized description displayed in help for the "or" keyword. */
     "OR_DESC": string | null;
+    /** The localized description displayed in help for the "and" keyword. */
     "AND_DESC": string | null;
+    /** The localized description displayed in help for the "xor" keyword. */
     "XOR_DESC": string | null;
+    /** The localized description displayed in help for the "argmin" keyword. */
     "ARGMIN_DESC": string | null;
+    /** The localized description displayed in help for the "argmax" keyword. */
     "ARGMAX_DESC": string | null;
+    /** The localized description displayed in help for the "med" keyword. */
     "MEDIAN_DESC": string | null;
+    /** The localized description displayed in help for the "mode" keyword. */
     "MODE_DESC": string | null;
+    /** The localized description displayed in help for the "base" keyword. */
     "BASE_DESC": string | null;
+    /** The localized description displayed in help for the "ndist" keyword. */
     "NDIST_DESC": string | null;
+    /** The version in which the "iff" keyword was introduced. */
     readonly "IFF_SINCE": string | null;
+    /** The version in which the "min" keyword was introduced. */
     readonly "MIN_SINCE": string | null;
+    /** The version in which the "max" keyword was introduced. */
     readonly "MAX_SINCE": string | null;
+    /** The version in which the "ConFrac" keyword was introduced. */
     readonly "CONT_FRAC_SINCE": string | null;
+    /** The version in which the "ConPol" keyword was introduced. */
     readonly "CONT_POL_SINCE": string | null;
+    /** The version in which the "gcd" keyword was introduced. */
     readonly "GCD_SINCE": string | null;
+    /** The version in which the "lcm" keyword was introduced. */
     readonly "LCM_SINCE": string | null;
+    /** The version in which the "add" keyword was introduced. */
     readonly "SUM_SINCE": string | null;
+    /** The version in which the "multi" keyword was introduced. */
     readonly "PROD_SINCE": string | null;
+    /** The version in which the "mean" keyword was introduced. */
     readonly "AVG_SINCE": string | null;
+    /** The version in which the "var" keyword was introduced. */
     readonly "VAR_SINCE": string | null;
+    /** The version in which the "std" keyword was introduced. */
     readonly "STD_SINCE": string | null;
+    /** The version in which the "rList" keyword was introduced. */
     readonly "RND_LIST_SINCE": string | null;
+    /** The version in which the "coalesce" keyword was introduced. */
     readonly "COALESCE_SINCE": string | null;
+    /** The version in which the "or" keyword was introduced. */
     readonly "OR_SINCE": string | null;
+    /** The version in which the "and" keyword was introduced. */
     readonly "AND_SINCE": string | null;
+    /** The version in which the "xor" keyword was introduced. */
     readonly "XOR_SINCE": string | null;
+    /** The version in which the "argmin" keyword was introduced. */
     readonly "ARGMIN_SINCE": string | null;
+    /** The version in which the "argmax" keyword was introduced. */
     readonly "ARGMAX_SINCE": string | null;
+    /** The version in which the "med" keyword was introduced. */
     readonly "MEDIAN_SINCE": string | null;
+    /** The version in which the "mode" keyword was introduced. */
     readonly "MODE_SINCE": string | null;
+    /** The version in which the "base" keyword was introduced. */
     readonly "BASE_SINCE": string | null;
+    /** The version in which the "ndist" keyword was introduced. */
     readonly "NDIST_SINCE": string | null;
 }
 
 export interface parsertokens_OperatorStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "+" keyword. */
     readonly "PLUS_ID": number;
+    /** The token identifier for the "-" keyword. */
     readonly "MINUS_ID": number;
+    /** The token identifier for the "*" keyword. */
     readonly "MULTIPLY_ID": number;
+    /** The token identifier for the "/" keyword. */
     readonly "DIVIDE_ID": number;
+    /** The token identifier for the "^" keyword. */
     readonly "POWER_ID": number;
+    /** The token identifier for the "!" keyword. */
     readonly "FACT_ID": number;
+    /** The token identifier for the "#" keyword. */
     readonly "MOD_ID": number;
+    /** The token identifier for the "%" keyword. */
     readonly "PERC_ID": number;
+    /** The token identifier for the "^^" keyword. */
     readonly "TETRATION_ID": number;
+    /** The token identifier for the "√" keyword. */
     readonly "SQUARE_ROOT_ID": number;
+    /** The token identifier for the "∛" keyword. */
     readonly "CUBE_ROOT_ID": number;
+    /** The token identifier for the "∜" keyword. */
     readonly "FOURTH_ROOT_ID": number;
+    /** The token identifier for the "\" keyword. */
     readonly "DIVIDE_QUOTIENT_ID": number;
     /** @since 6.2.0 */
     readonly "NAN_COALESCE_ID": number;
+    /** The parser spelling for the "+" keyword. */
     readonly "PLUS_STR": string | null;
+    /** The parser spelling for the "-" keyword. */
     readonly "MINUS_STR": string | null;
+    /** The parser spelling for the "*" keyword. */
     readonly "MULTIPLY_STR": string | null;
+    /** The parser spelling for the "×" keyword. */
     readonly "MULTIPLY_STR_UNI_1": string | null;
+    /** The parser spelling for the "⨉" keyword. */
     readonly "MULTIPLY_STR_UNI_2": string | null;
+    /** The parser spelling for the "∙" keyword. */
     readonly "MULTIPLY_STR_UNI_3": string | null;
+    /** The parser spelling for the "/" keyword. */
     readonly "DIVIDE_STR": string | null;
+    /** The parser spelling for the ":" keyword. */
     readonly "DIVIDE_EUROPE_STR": string | null;
+    /** The parser spelling for the "÷" keyword. */
     readonly "DIVIDE_STR_UNI_1": string | null;
+    /** The parser spelling for the "^" keyword. */
     readonly "POWER_STR": string | null;
+    /** The parser spelling for the "!" keyword. */
     readonly "FACT_STR": string | null;
+    /** The parser spelling for the "#" keyword. */
     readonly "MOD_STR": string | null;
+    /** The parser spelling for the "%" keyword. */
     readonly "PERC_STR": string | null;
+    /** The parser spelling for the "^^" keyword. */
     readonly "TETRATION_STR": string | null;
+    /** The parser spelling for the "√" keyword. */
     readonly "SQUARE_ROOT_STR": string | null;
+    /** The parser spelling for the "∛" keyword. */
     readonly "CUBE_ROOT_STR": string | null;
+    /** The parser spelling for the "∜" keyword. */
     readonly "FOURTH_ROOT_STR": string | null;
+    /** The parser spelling for the "\" keyword. */
     readonly "DIVIDE_QUOTIENT_STR": string | null;
     /** @since 6.2.0 */
     readonly "NAN_COALESCE_STR": string | null;
+    /** The usage syntax displayed in help for the "+" keyword. */
     readonly "PLUS_SYN": string | null;
+    /** The usage syntax displayed in help for the "-" keyword. */
     readonly "MINUS_SYN": string | null;
+    /** The usage syntax displayed in help for the "*" keyword. */
     readonly "MULTIPLY_SYN": string | null;
+    /** The usage syntax displayed in help for the "×" keyword. */
     readonly "MULTIPLY_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "⨉" keyword. */
     readonly "MULTIPLY_SYN_UNI_2": string | null;
+    /** The usage syntax displayed in help for the "∙" keyword. */
     readonly "MULTIPLY_SYN_UNI_3": string | null;
+    /** The usage syntax displayed in help for the "/" keyword. */
     readonly "DIVIDE_SYN": string | null;
+    /** The usage syntax displayed in help for the ":" keyword. */
     readonly "DIVIDE_EUROPE_SYN": string | null;
+    /** The usage syntax displayed in help for the "÷" keyword. */
     readonly "DIVIDE_SYN_UNI_1": string | null;
+    /** The usage syntax displayed in help for the "^" keyword. */
     readonly "POWER_SYN": string | null;
+    /** The usage syntax displayed in help for the "!" keyword. */
     readonly "FACT_SYN": string | null;
+    /** The usage syntax displayed in help for the "#" keyword. */
     readonly "MOD_SYN": string | null;
+    /** The usage syntax displayed in help for the "%" keyword. */
     readonly "PERC_SYN": string | null;
+    /** The usage syntax displayed in help for the "^^" keyword. */
     readonly "TETRATION_SYN": string | null;
+    /** The usage syntax displayed in help for the "√" keyword. */
     readonly "SQUARE_ROOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "∛" keyword. */
     readonly "CUBE_ROOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "∜" keyword. */
     readonly "FOURTH_ROOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "\" keyword. */
     readonly "DIVIDE_QUOTIENT_SYN": string | null;
     /** @since 6.2.0 */
     readonly "NAN_COALESCE_SYN": string | null;
+    /** The localized description displayed in help for the "+" keyword. */
     "PLUS_DESC": string | null;
+    /** The localized description displayed in help for the "-" keyword. */
     "MINUS_DESC": string | null;
+    /** The localized description displayed in help for the "*" keyword. */
     "MULTIPLY_DESC": string | null;
+    /** The localized description displayed in help for the "/" keyword. */
     "DIVIDE_DESC": string | null;
+    /** The localized description displayed in help for the "^" keyword. */
     "POWER_DESC": string | null;
+    /** The localized description displayed in help for the "!" keyword. */
     "FACT_DESC": string | null;
+    /** The localized description displayed in help for the "#" keyword. */
     "MOD_DESC": string | null;
+    /** The localized description displayed in help for the "%" keyword. */
     "PERC_DESC": string | null;
+    /** The localized description displayed in help for the "^^" keyword. */
     "TETRATION_DESC": string | null;
+    /** The localized description displayed in help for the "√" keyword. */
     "SQUARE_ROOT_DESC": string | null;
+    /** The localized description displayed in help for the "∛" keyword. */
     "CUBE_ROOT_DESC": string | null;
+    /** The localized description displayed in help for the "∜" keyword. */
     "FOURTH_ROOT_DESC": string | null;
+    /** The localized description displayed in help for the "\" keyword. */
     "DIVIDE_QUOTIENT_DESC": string | null;
     /** @since 6.2.0 */
     "NAN_COALESCE_DESC": string | null;
+    /** The version in which the "+" keyword was introduced. */
     readonly "PLUS_SINCE": string | null;
+    /** The version in which the "-" keyword was introduced. */
     readonly "MINUS_SINCE": string | null;
+    /** The version in which the "*" keyword was introduced. */
     readonly "MULTIPLY_SINCE": string | null;
+    /** The version in which the "×" keyword was introduced. */
     readonly "MULTIPLY_SINCE_UNI_1": string | null;
+    /** The version in which the "⨉" keyword was introduced. */
     readonly "MULTIPLY_SINCE_UNI_2": string | null;
+    /** The version in which the "∙" keyword was introduced. */
     readonly "MULTIPLY_SINCE_UNI_3": string | null;
+    /** The version in which the "/" keyword was introduced. */
     readonly "DIVIDE_SINCE": string | null;
+    /** The version in which the divide keyword alias europe was introduced. */
     readonly "DIVIDE_SINCE_EUROPE": string | null;
+    /** The version in which the "÷" keyword was introduced. */
     readonly "DIVIDE_SINCE_UNI_1": string | null;
+    /** The version in which the "^" keyword was introduced. */
     readonly "POWER_SINCE": string | null;
+    /** The version in which the "!" keyword was introduced. */
     readonly "FACT_SINCE": string | null;
+    /** The version in which the "#" keyword was introduced. */
     readonly "MOD_SINCE": string | null;
+    /** The version in which the "%" keyword was introduced. */
     readonly "PERC_SINCE": string | null;
+    /** The version in which the "^^" keyword was introduced. */
     readonly "TETRATION_SINCE": string | null;
+    /** The version in which the "√" keyword was introduced. */
     readonly "SQUARE_ROOT_SINCE": string | null;
+    /** The version in which the "∛" keyword was introduced. */
     readonly "CUBE_ROOT_SINCE": string | null;
+    /** The version in which the "∜" keyword was introduced. */
     readonly "FOURTH_ROOT_SINCE": string | null;
+    /** The version in which the "\" keyword was introduced. */
     readonly "DIVIDE_QUOTIENT_SINCE": string | null;
     /** @since 6.2.0 */
     readonly "NAN_COALESCE_SINCE": string | null;
 }
 
 export interface parsertokens_ParserSymbolStatics {
+    /** Placeholder used when a parser metadata value is unavailable. */
     readonly "NA": string | null;
+    /** The empty string used by parser metadata. */
     readonly "EMPTY": string | null;
+    /** Regular-expression pattern for a decimal digit. */
     readonly "DIGIT": string | null;
+    /** Regular-expression pattern for an accepted digit in base 1. */
     readonly "DIGIT_B1": string | null;
+    /** Regular-expression pattern for an accepted digit in base 2. */
     readonly "DIGIT_B2": string | null;
+    /** Regular-expression pattern for an accepted digit in base 3. */
     readonly "DIGIT_B3": string | null;
+    /** Regular-expression pattern for an accepted digit in base 4. */
     readonly "DIGIT_B4": string | null;
+    /** Regular-expression pattern for an accepted digit in base 5. */
     readonly "DIGIT_B5": string | null;
+    /** Regular-expression pattern for an accepted digit in base 6. */
     readonly "DIGIT_B6": string | null;
+    /** Regular-expression pattern for an accepted digit in base 7. */
     readonly "DIGIT_B7": string | null;
+    /** Regular-expression pattern for an accepted digit in base 8. */
     readonly "DIGIT_B8": string | null;
+    /** Regular-expression pattern for an accepted digit in base 9. */
     readonly "DIGIT_B9": string | null;
+    /** Regular-expression pattern for an accepted digit in base 10. */
     readonly "DIGIT_B10": string | null;
+    /** Regular-expression pattern for an accepted digit in base 11. */
     readonly "DIGIT_B11": string | null;
+    /** Regular-expression pattern for an accepted digit in base 12. */
     readonly "DIGIT_B12": string | null;
+    /** Regular-expression pattern for an accepted digit in base 13. */
     readonly "DIGIT_B13": string | null;
+    /** Regular-expression pattern for an accepted digit in base 14. */
     readonly "DIGIT_B14": string | null;
+    /** Regular-expression pattern for an accepted digit in base 15. */
     readonly "DIGIT_B15": string | null;
+    /** Regular-expression pattern for an accepted digit in base 16. */
     readonly "DIGIT_B16": string | null;
+    /** Regular-expression pattern for an accepted digit in base 17. */
     readonly "DIGIT_B17": string | null;
+    /** Regular-expression pattern for an accepted digit in base 18. */
     readonly "DIGIT_B18": string | null;
+    /** Regular-expression pattern for an accepted digit in base 19. */
     readonly "DIGIT_B19": string | null;
+    /** Regular-expression pattern for an accepted digit in base 20. */
     readonly "DIGIT_B20": string | null;
+    /** Regular-expression pattern for an accepted digit in base 21. */
     readonly "DIGIT_B21": string | null;
+    /** Regular-expression pattern for an accepted digit in base 22. */
     readonly "DIGIT_B22": string | null;
+    /** Regular-expression pattern for an accepted digit in base 23. */
     readonly "DIGIT_B23": string | null;
+    /** Regular-expression pattern for an accepted digit in base 24. */
     readonly "DIGIT_B24": string | null;
+    /** Regular-expression pattern for an accepted digit in base 25. */
     readonly "DIGIT_B25": string | null;
+    /** Regular-expression pattern for an accepted digit in base 26. */
     readonly "DIGIT_B26": string | null;
+    /** Regular-expression pattern for an accepted digit in base 27. */
     readonly "DIGIT_B27": string | null;
+    /** Regular-expression pattern for an accepted digit in base 28. */
     readonly "DIGIT_B28": string | null;
+    /** Regular-expression pattern for an accepted digit in base 29. */
     readonly "DIGIT_B29": string | null;
+    /** Regular-expression pattern for an accepted digit in base 30. */
     readonly "DIGIT_B30": string | null;
+    /** Regular-expression pattern for an accepted digit in base 31. */
     readonly "DIGIT_B31": string | null;
+    /** Regular-expression pattern for an accepted digit in base 32. */
     readonly "DIGIT_B32": string | null;
+    /** Regular-expression pattern for an accepted digit in base 33. */
     readonly "DIGIT_B33": string | null;
+    /** Regular-expression pattern for an accepted digit in base 34. */
     readonly "DIGIT_B34": string | null;
+    /** Regular-expression pattern for an accepted digit in base 35. */
     readonly "DIGIT_B35": string | null;
+    /** Regular-expression pattern for an accepted digit in base 36. */
     readonly "DIGIT_B36": string | null;
+    /** Regular-expression pattern for one or more decimal digits. */
     readonly "INTEGER": string | null;
+    /** Regular-expression pattern for an unsigned decimal fraction. */
     readonly "DEC_FRACT": string | null;
+    /** Regular-expression pattern for an unsigned decimal fraction or integer. */
     readonly "DEC_FRACT_OR_INT": string | null;
+    /** Regular-expression pattern for the decimal notation. */
     readonly "DECIMAL_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 1. */
     readonly "BASE1_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 2. */
     readonly "BASE2_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 3. */
     readonly "BASE3_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 4. */
     readonly "BASE4_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 5. */
     readonly "BASE5_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 6. */
     readonly "BASE6_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 7. */
     readonly "BASE7_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 8. */
     readonly "BASE8_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 9. */
     readonly "BASE9_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 10. */
     readonly "BASE10_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 11. */
     readonly "BASE11_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 12. */
     readonly "BASE12_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 13. */
     readonly "BASE13_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 14. */
     readonly "BASE14_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 15. */
     readonly "BASE15_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 16. */
     readonly "BASE16_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 17. */
     readonly "BASE17_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 18. */
     readonly "BASE18_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 19. */
     readonly "BASE19_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 20. */
     readonly "BASE20_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 21. */
     readonly "BASE21_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 22. */
     readonly "BASE22_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 23. */
     readonly "BASE23_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 24. */
     readonly "BASE24_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 25. */
     readonly "BASE25_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 26. */
     readonly "BASE26_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 27. */
     readonly "BASE27_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 28. */
     readonly "BASE28_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 29. */
     readonly "BASE29_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 30. */
     readonly "BASE30_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 31. */
     readonly "BASE31_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 32. */
     readonly "BASE32_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 33. */
     readonly "BASE33_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 34. */
     readonly "BASE34_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 35. */
     readonly "BASE35_REG_EXP": string | null;
+    /** Regular-expression pattern for a numeric literal in base 36. */
     readonly "BASE36_REG_EXP": string | null;
+    /** Regular-expression pattern for the base other notation. */
     readonly "BASE_OTHER_REG_EXP": string | null;
+    /** Regular-expression pattern for the unicode name notation. */
     readonly "UNICODE_NAME_REG_EXP": string | null;
+    /** Regular-expression pattern for a simple or mixed fraction written with underscores. */
     readonly "FRACTION": string | null;
+    /** Regular-expression pattern for an identifier without surrounding whitespace. */
     readonly "nameOnlyTokenRegExp": string | null;
+    /** Regular-expression pattern for a bracketed unit identifier without surrounding whitespace. */
     readonly "unitOnlyTokenRegExp": string | null;
+    /** Regular-expression pattern for an identifier or bracketed unit identifier. */
     readonly "nameOnlyTokenOptBracketsRegExp": string | null;
+    /** Regular-expression pattern for an identifier with optional whitespace around it. */
     readonly "nameTokenRegExp": string | null;
+    /** Regular-expression pattern for an identifier or bracketed unit identifier with optional whitespace. */
     readonly "nameTokenOptBracketsRegExp": string | null;
+    /** Regular-expression pattern for parenthesized comma-separated parameter names. */
     readonly "paramsTokenRegeExp": string | null;
+    /** Regular-expression pattern for a named constant or argument definition. */
     readonly "constArgDefStrRegExp": string | null;
+    /** Regular-expression pattern for a constant or unit definition. */
     readonly "constUnitgDefStrRegExp": string | null;
+    /** Regular-expression pattern for a fixed-arity function definition. */
     readonly "functionDefStrRegExp": string | null;
+    /** Regular-expression pattern for a one-parameter function definition. */
     readonly "function1ArgDefStrRegExp": string | null;
+    /** Regular-expression pattern for a variadic function definition. */
     readonly "functionVariadicDefStrRegExp": string | null;
+    /** Regular-expression pattern for the any number literal notation. */
     readonly "ANY_NUMBER_LITERAL_REG_EXP": string | null;
+    /** Regular-expression pattern for the number name impl multi notation. */
     readonly "NUMBER_NAME_IMPL_MULTI_REG_EXP": string | null;
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "(" keyword. */
     readonly "LEFT_PARENTHESES_ID": number;
+    /** The token identifier for the ")" keyword. */
     readonly "RIGHT_PARENTHESES_ID": number;
+    /** The token identifier for the "," keyword. */
     readonly "COMMA_ID": number;
+    /** The token identifier for the blank keyword. */
     readonly "BLANK_ID": number;
+    /** The token identifier for the "_num_" keyword. */
     readonly "NUMBER_ID": number;
+    /** The token identifier for the number type keyword. */
     readonly "NUMBER_TYPE_ID": number;
+    /** The parser spelling for the "(" keyword. */
     readonly "LEFT_PARENTHESES_STR": string | null;
+    /** The parser spelling for the ")" keyword. */
     readonly "RIGHT_PARENTHESES_STR": string | null;
+    /** The parser spelling for the "," keyword. */
     readonly "COMMA_STR": string | null;
+    /** The parser spelling for the ";" keyword. */
     readonly "SEMI_STR": string | null;
+    /** The parser spelling for the blank keyword. */
     readonly "BLANK_STR": string | null;
+    /** The parser spelling for the "_num_" keyword. */
     readonly "NUMBER_STR": string | null;
+    /** The usage syntax displayed in help for the "(" keyword. */
     readonly "LEFT_PARENTHESES_SYN": string | null;
+    /** The usage syntax displayed in help for the ")" keyword. */
     readonly "RIGHT_PARENTHESES_SYN": string | null;
+    /** The usage syntax displayed in help for the "," keyword. */
     readonly "COMMA_SYN": string | null;
+    /** The usage syntax displayed in help for the ";" keyword. */
     readonly "SEMI_SYN": string | null;
+    /** The usage syntax displayed in help for the blank keyword. */
     readonly "BLANK_SYN": string | null;
+    /** The usage syntax displayed in help for the "_num_" keyword. */
     readonly "NUMBER_SYN": string | null;
+    /** The localized description displayed in help for the "(" keyword. */
     "LEFT_PARENTHESES_DESC": string | null;
+    /** The localized description displayed in help for the ")" keyword. */
     "RIGHT_PARENTHESES_DESC": string | null;
+    /** The localized description displayed in help for the "," keyword. */
     "COMMA_DESC": string | null;
+    /** The localized description displayed in help for the ";" keyword. */
     "SEMI_DESC": string | null;
+    /** The localized description displayed in help for the blank keyword. */
     "BLANK_DESC": string | null;
+    /** The localized description displayed in help for the unicode math keyword. */
     "UNICODE_MATH_DESC": string | null;
+    /** The parser spelling for the number literal keyword. */
     "NUMBER_LITERAL_STR": string | null;
+    /** The localized description displayed in help for the number literal keyword. */
     "NUMBER_LITERAL_DESC": string | null;
+    /** The version in which the "(" keyword was introduced. */
     readonly "LEFT_PARENTHESES_SINCE": string | null;
+    /** The version in which the ")" keyword was introduced. */
     readonly "RIGHT_PARENTHESES_SINCE": string | null;
+    /** The version in which the "," keyword was introduced. */
     readonly "COMMA_SINCE": string | null;
+    /** The version in which the blank keyword was introduced. */
     readonly "BLANK_SINCE": string | null;
+    /** The version in which the "_num_" keyword was introduced. */
     readonly "NUMBER_SINCE": string | null;
 }
 
 export interface parsertokens_RandomVariableStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "[Uni]" keyword. */
     readonly "UNIFORM_ID": number;
+    /** The token identifier for the "[Int]" keyword. */
     readonly "INT_ID": number;
+    /** The token identifier for the "[Int1]" keyword. */
     readonly "INT1_ID": number;
+    /** The token identifier for the "[Int2]" keyword. */
     readonly "INT2_ID": number;
+    /** The token identifier for the "[Int3]" keyword. */
     readonly "INT3_ID": number;
+    /** The token identifier for the "[Int4]" keyword. */
     readonly "INT4_ID": number;
+    /** The token identifier for the "[Int5]" keyword. */
     readonly "INT5_ID": number;
+    /** The token identifier for the "[Int6]" keyword. */
     readonly "INT6_ID": number;
+    /** The token identifier for the "[Int7]" keyword. */
     readonly "INT7_ID": number;
+    /** The token identifier for the "[Int8]" keyword. */
     readonly "INT8_ID": number;
+    /** The token identifier for the "[Int9]" keyword. */
     readonly "INT9_ID": number;
+    /** The token identifier for the "[nat]" keyword. */
     readonly "NAT0_ID": number;
+    /** The token identifier for the "[nat1]" keyword. */
     readonly "NAT0_1_ID": number;
+    /** The token identifier for the "[nat2]" keyword. */
     readonly "NAT0_2_ID": number;
+    /** The token identifier for the "[nat3]" keyword. */
     readonly "NAT0_3_ID": number;
+    /** The token identifier for the "[nat4]" keyword. */
     readonly "NAT0_4_ID": number;
+    /** The token identifier for the "[nat5]" keyword. */
     readonly "NAT0_5_ID": number;
+    /** The token identifier for the "[nat6]" keyword. */
     readonly "NAT0_6_ID": number;
+    /** The token identifier for the "[nat7]" keyword. */
     readonly "NAT0_7_ID": number;
+    /** The token identifier for the "[nat8]" keyword. */
     readonly "NAT0_8_ID": number;
+    /** The token identifier for the "[nat9]" keyword. */
     readonly "NAT0_9_ID": number;
+    /** The token identifier for the "[Nat]" keyword. */
     readonly "NAT1_ID": number;
+    /** The token identifier for the "[Nat1]" keyword. */
     readonly "NAT1_1_ID": number;
+    /** The token identifier for the "[Nat2]" keyword. */
     readonly "NAT1_2_ID": number;
+    /** The token identifier for the "[Nat3]" keyword. */
     readonly "NAT1_3_ID": number;
+    /** The token identifier for the "[Nat4]" keyword. */
     readonly "NAT1_4_ID": number;
+    /** The token identifier for the "[Nat5]" keyword. */
     readonly "NAT1_5_ID": number;
+    /** The token identifier for the "[Nat6]" keyword. */
     readonly "NAT1_6_ID": number;
+    /** The token identifier for the "[Nat7]" keyword. */
     readonly "NAT1_7_ID": number;
+    /** The token identifier for the "[Nat8]" keyword. */
     readonly "NAT1_8_ID": number;
+    /** The token identifier for the "[Nat9]" keyword. */
     readonly "NAT1_9_ID": number;
+    /** The token identifier for the "[Nor]" keyword. */
     readonly "NOR_ID": number;
+    /** The parser spelling for the "[Uni]" keyword. */
     readonly "UNIFORM_STR": string | null;
+    /** The parser spelling for the "[Int]" keyword. */
     readonly "INT_STR": string | null;
+    /** The parser spelling for the "[Int1]" keyword. */
     readonly "INT1_STR": string | null;
+    /** The parser spelling for the "[Int2]" keyword. */
     readonly "INT2_STR": string | null;
+    /** The parser spelling for the "[Int3]" keyword. */
     readonly "INT3_STR": string | null;
+    /** The parser spelling for the "[Int4]" keyword. */
     readonly "INT4_STR": string | null;
+    /** The parser spelling for the "[Int5]" keyword. */
     readonly "INT5_STR": string | null;
+    /** The parser spelling for the "[Int6]" keyword. */
     readonly "INT6_STR": string | null;
+    /** The parser spelling for the "[Int7]" keyword. */
     readonly "INT7_STR": string | null;
+    /** The parser spelling for the "[Int8]" keyword. */
     readonly "INT8_STR": string | null;
+    /** The parser spelling for the "[Int9]" keyword. */
     readonly "INT9_STR": string | null;
+    /** The parser spelling for the "[nat]" keyword. */
     readonly "NAT0_STR": string | null;
+    /** The parser spelling for the "[nat1]" keyword. */
     readonly "NAT0_1_STR": string | null;
+    /** The parser spelling for the "[nat2]" keyword. */
     readonly "NAT0_2_STR": string | null;
+    /** The parser spelling for the "[nat3]" keyword. */
     readonly "NAT0_3_STR": string | null;
+    /** The parser spelling for the "[nat4]" keyword. */
     readonly "NAT0_4_STR": string | null;
+    /** The parser spelling for the "[nat5]" keyword. */
     readonly "NAT0_5_STR": string | null;
+    /** The parser spelling for the "[nat6]" keyword. */
     readonly "NAT0_6_STR": string | null;
+    /** The parser spelling for the "[nat7]" keyword. */
     readonly "NAT0_7_STR": string | null;
+    /** The parser spelling for the "[nat8]" keyword. */
     readonly "NAT0_8_STR": string | null;
+    /** The parser spelling for the "[nat9]" keyword. */
     readonly "NAT0_9_STR": string | null;
+    /** The parser spelling for the "[Nat]" keyword. */
     readonly "NAT1_STR": string | null;
+    /** The parser spelling for the "[Nat1]" keyword. */
     readonly "NAT1_1_STR": string | null;
+    /** The parser spelling for the "[Nat2]" keyword. */
     readonly "NAT1_2_STR": string | null;
+    /** The parser spelling for the "[Nat3]" keyword. */
     readonly "NAT1_3_STR": string | null;
+    /** The parser spelling for the "[Nat4]" keyword. */
     readonly "NAT1_4_STR": string | null;
+    /** The parser spelling for the "[Nat5]" keyword. */
     readonly "NAT1_5_STR": string | null;
+    /** The parser spelling for the "[Nat6]" keyword. */
     readonly "NAT1_6_STR": string | null;
+    /** The parser spelling for the "[Nat7]" keyword. */
     readonly "NAT1_7_STR": string | null;
+    /** The parser spelling for the "[Nat8]" keyword. */
     readonly "NAT1_8_STR": string | null;
+    /** The parser spelling for the "[Nat9]" keyword. */
     readonly "NAT1_9_STR": string | null;
+    /** The parser spelling for the "[Nor]" keyword. */
     readonly "NOR_STR": string | null;
+    /** The usage syntax displayed in help for the "[Uni]" keyword. */
     readonly "UNIFORM_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int]" keyword. */
     readonly "INT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int1]" keyword. */
     readonly "INT1_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int2]" keyword. */
     readonly "INT2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int3]" keyword. */
     readonly "INT3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int4]" keyword. */
     readonly "INT4_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int5]" keyword. */
     readonly "INT5_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int6]" keyword. */
     readonly "INT6_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int7]" keyword. */
     readonly "INT7_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int8]" keyword. */
     readonly "INT8_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Int9]" keyword. */
     readonly "INT9_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat]" keyword. */
     readonly "NAT0_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat1]" keyword. */
     readonly "NAT0_1_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat2]" keyword. */
     readonly "NAT0_2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat3]" keyword. */
     readonly "NAT0_3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat4]" keyword. */
     readonly "NAT0_4_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat5]" keyword. */
     readonly "NAT0_5_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat6]" keyword. */
     readonly "NAT0_6_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat7]" keyword. */
     readonly "NAT0_7_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat8]" keyword. */
     readonly "NAT0_8_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nat9]" keyword. */
     readonly "NAT0_9_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat]" keyword. */
     readonly "NAT1_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat1]" keyword. */
     readonly "NAT1_1_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat2]" keyword. */
     readonly "NAT1_2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat3]" keyword. */
     readonly "NAT1_3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat4]" keyword. */
     readonly "NAT1_4_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat5]" keyword. */
     readonly "NAT1_5_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat6]" keyword. */
     readonly "NAT1_6_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat7]" keyword. */
     readonly "NAT1_7_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat8]" keyword. */
     readonly "NAT1_8_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nat9]" keyword. */
     readonly "NAT1_9_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Nor]" keyword. */
     readonly "NOR_SYN": string | null;
+    /** The localized description displayed in help for the "[Uni]" keyword. */
     "UNIFORM_DESC": string | null;
+    /** The localized description displayed in help for the "[Int]" keyword. */
     "INT_DESC": string | null;
+    /** The localized description displayed in help for the "[Int1]" keyword. */
     "INT1_DESC": string | null;
+    /** The localized description displayed in help for the "[Int2]" keyword. */
     "INT2_DESC": string | null;
+    /** The localized description displayed in help for the "[Int3]" keyword. */
     "INT3_DESC": string | null;
+    /** The localized description displayed in help for the "[Int4]" keyword. */
     "INT4_DESC": string | null;
+    /** The localized description displayed in help for the "[Int5]" keyword. */
     "INT5_DESC": string | null;
+    /** The localized description displayed in help for the "[Int6]" keyword. */
     "INT6_DESC": string | null;
+    /** The localized description displayed in help for the "[Int7]" keyword. */
     "INT7_DESC": string | null;
+    /** The localized description displayed in help for the "[Int8]" keyword. */
     "INT8_DESC": string | null;
+    /** The localized description displayed in help for the "[Int9]" keyword. */
     "INT9_DESC": string | null;
+    /** The localized description displayed in help for the "[nat]" keyword. */
     "NAT0_DESC": string | null;
+    /** The localized description displayed in help for the "[nat1]" keyword. */
     "NAT0_1_DESC": string | null;
+    /** The localized description displayed in help for the "[nat2]" keyword. */
     "NAT0_2_DESC": string | null;
+    /** The localized description displayed in help for the "[nat3]" keyword. */
     "NAT0_3_DESC": string | null;
+    /** The localized description displayed in help for the "[nat4]" keyword. */
     "NAT0_4_DESC": string | null;
+    /** The localized description displayed in help for the "[nat5]" keyword. */
     "NAT0_5_DESC": string | null;
+    /** The localized description displayed in help for the "[nat6]" keyword. */
     "NAT0_6_DESC": string | null;
+    /** The localized description displayed in help for the "[nat7]" keyword. */
     "NAT0_7_DESC": string | null;
+    /** The localized description displayed in help for the "[nat8]" keyword. */
     "NAT0_8_DESC": string | null;
+    /** The localized description displayed in help for the "[nat9]" keyword. */
     "NAT0_9_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat]" keyword. */
     "NAT1_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat1]" keyword. */
     "NAT1_1_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat2]" keyword. */
     "NAT1_2_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat3]" keyword. */
     "NAT1_3_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat4]" keyword. */
     "NAT1_4_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat5]" keyword. */
     "NAT1_5_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat6]" keyword. */
     "NAT1_6_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat7]" keyword. */
     "NAT1_7_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat8]" keyword. */
     "NAT1_8_DESC": string | null;
+    /** The localized description displayed in help for the "[Nat9]" keyword. */
     "NAT1_9_DESC": string | null;
+    /** The localized description displayed in help for the "[Nor]" keyword. */
     "NOR_DESC": string | null;
+    /** The version in which the "[Uni]" keyword was introduced. */
     readonly "UNIFORM_SINCE": string | null;
+    /** The version in which the "[Int]" keyword was introduced. */
     readonly "INT_SINCE": string | null;
+    /** The version in which the "[Int1]" keyword was introduced. */
     readonly "INT1_SINCE": string | null;
+    /** The version in which the "[Int2]" keyword was introduced. */
     readonly "INT2_SINCE": string | null;
+    /** The version in which the "[Int3]" keyword was introduced. */
     readonly "INT3_SINCE": string | null;
+    /** The version in which the "[Int4]" keyword was introduced. */
     readonly "INT4_SINCE": string | null;
+    /** The version in which the "[Int5]" keyword was introduced. */
     readonly "INT5_SINCE": string | null;
+    /** The version in which the "[Int6]" keyword was introduced. */
     readonly "INT6_SINCE": string | null;
+    /** The version in which the "[Int7]" keyword was introduced. */
     readonly "INT7_SINCE": string | null;
+    /** The version in which the "[Int8]" keyword was introduced. */
     readonly "INT8_SINCE": string | null;
+    /** The version in which the "[Int9]" keyword was introduced. */
     readonly "INT9_SINCE": string | null;
+    /** The version in which the "[nat]" keyword was introduced. */
     readonly "NAT0_SINCE": string | null;
+    /** The version in which the "[nat1]" keyword was introduced. */
     readonly "NAT0_1_SINCE": string | null;
+    /** The version in which the "[nat2]" keyword was introduced. */
     readonly "NAT0_2_SINCE": string | null;
+    /** The version in which the "[nat3]" keyword was introduced. */
     readonly "NAT0_3_SINCE": string | null;
+    /** The version in which the "[nat4]" keyword was introduced. */
     readonly "NAT0_4_SINCE": string | null;
+    /** The version in which the "[nat5]" keyword was introduced. */
     readonly "NAT0_5_SINCE": string | null;
+    /** The version in which the "[nat6]" keyword was introduced. */
     readonly "NAT0_6_SINCE": string | null;
+    /** The version in which the "[nat7]" keyword was introduced. */
     readonly "NAT0_7_SINCE": string | null;
+    /** The version in which the "[nat8]" keyword was introduced. */
     readonly "NAT0_8_SINCE": string | null;
+    /** The version in which the "[nat9]" keyword was introduced. */
     readonly "NAT0_9_SINCE": string | null;
+    /** The version in which the "[Nat]" keyword was introduced. */
     readonly "NAT1_SINCE": string | null;
+    /** The version in which the "[Nat1]" keyword was introduced. */
     readonly "NAT1_1_SINCE": string | null;
+    /** The version in which the "[Nat2]" keyword was introduced. */
     readonly "NAT1_2_SINCE": string | null;
+    /** The version in which the "[Nat3]" keyword was introduced. */
     readonly "NAT1_3_SINCE": string | null;
+    /** The version in which the "[Nat4]" keyword was introduced. */
     readonly "NAT1_4_SINCE": string | null;
+    /** The version in which the "[Nat5]" keyword was introduced. */
     readonly "NAT1_5_SINCE": string | null;
+    /** The version in which the "[Nat6]" keyword was introduced. */
     readonly "NAT1_6_SINCE": string | null;
+    /** The version in which the "[Nat7]" keyword was introduced. */
     readonly "NAT1_7_SINCE": string | null;
+    /** The version in which the "[Nat8]" keyword was introduced. */
     readonly "NAT1_8_SINCE": string | null;
+    /** The version in which the "[Nat9]" keyword was introduced. */
     readonly "NAT1_9_SINCE": string | null;
+    /** The version in which the "[Nor]" keyword was introduced. */
     readonly "NOR_SINCE": string | null;
 }
 
 export interface parsertokens_UnitStatics {
+    /** The identifier of this token family. */
     readonly "TYPE_ID": number;
+    /** The localized name of this token family. */
     "TYPE_DESC": string | null;
+    /** The token identifier for the "[%]" keyword. */
     readonly "PERC_ID": number;
+    /** The token identifier for the "[%%]" keyword. */
     readonly "PERM_ID": number;
+    /** The token identifier for the "[Y]" keyword. */
     readonly "YOTTA_ID": number;
+    /** The token identifier for the "[Z]" keyword. */
     readonly "ZETTA_ID": number;
+    /** The token identifier for the "[E]" keyword. */
     readonly "EXA_ID": number;
+    /** The token identifier for the "[P]" keyword. */
     readonly "PETA_ID": number;
+    /** The token identifier for the "[T]" keyword. */
     readonly "TERA_ID": number;
+    /** The token identifier for the "[G]" keyword. */
     readonly "GIGA_ID": number;
+    /** The token identifier for the "[M]" keyword. */
     readonly "MEGA_ID": number;
+    /** The token identifier for the "[k]" keyword. */
     readonly "KILO_ID": number;
+    /** The token identifier for the "[hecto]" keyword. */
     readonly "HECTO_ID": number;
+    /** The token identifier for the "[deca]" keyword. */
     readonly "DECA_ID": number;
+    /** The token identifier for the "[deci]" keyword. */
     readonly "DECI_ID": number;
+    /** The token identifier for the "[centi]" keyword. */
     readonly "CENTI_ID": number;
+    /** The token identifier for the "[milli]" keyword. */
     readonly "MILLI_ID": number;
+    /** The token identifier for the "[mic]" keyword. */
     readonly "MICRO_ID": number;
+    /** The token identifier for the "[n]" keyword. */
     readonly "NANO_ID": number;
+    /** The token identifier for the "[p]" keyword. */
     readonly "PICO_ID": number;
+    /** The token identifier for the "[f]" keyword. */
     readonly "FEMTO_ID": number;
+    /** The token identifier for the "[a]" keyword. */
     readonly "ATTO_ID": number;
+    /** The token identifier for the "[z]" keyword. */
     readonly "ZEPTO_ID": number;
+    /** The token identifier for the "[y]" keyword. */
     readonly "YOCTO_ID": number;
+    /** The token identifier for the "[m]" keyword. */
     readonly "METRE_ID": number;
+    /** The token identifier for the "[km]" keyword. */
     readonly "KILOMETRE_ID": number;
+    /** The token identifier for the "[cm]" keyword. */
     readonly "CENTIMETRE_ID": number;
+    /** The token identifier for the "[mm]" keyword. */
     readonly "MILLIMETRE_ID": number;
+    /** The token identifier for the "[inch]" keyword. */
     readonly "INCH_ID": number;
+    /** The token identifier for the "[yd]" keyword. */
     readonly "YARD_ID": number;
+    /** The token identifier for the "[ft]" keyword. */
     readonly "FEET_ID": number;
+    /** The token identifier for the "[mile]" keyword. */
     readonly "MILE_ID": number;
+    /** The token identifier for the "[nmi]" keyword. */
     readonly "NAUTICAL_MILE_ID": number;
+    /** The token identifier for the "[m2]" keyword. */
     readonly "METRE2_ID": number;
+    /** The token identifier for the "[cm2]" keyword. */
     readonly "CENTIMETRE2_ID": number;
+    /** The token identifier for the "[mm2]" keyword. */
     readonly "MILLIMETRE2_ID": number;
+    /** The token identifier for the "[are]" keyword. */
     readonly "ARE_ID": number;
+    /** The token identifier for the "[ha]" keyword. */
     readonly "HECTARE_ID": number;
+    /** The token identifier for the "[acre]" keyword. */
     readonly "ACRE_ID": number;
+    /** The token identifier for the "[km2]" keyword. */
     readonly "KILOMETRE2_ID": number;
+    /** The token identifier for the "[mm3]" keyword. */
     readonly "MILLIMETRE3_ID": number;
+    /** The token identifier for the "[cm3]" keyword. */
     readonly "CENTIMETRE3_ID": number;
+    /** The token identifier for the "[m3]" keyword. */
     readonly "METRE3_ID": number;
+    /** The token identifier for the "[km3]" keyword. */
     readonly "KILOMETRE3_ID": number;
+    /** The token identifier for the "[ml]" keyword. */
     readonly "MILLILITRE_ID": number;
+    /** The token identifier for the "[l]" keyword. */
     readonly "LITRE_ID": number;
+    /** The token identifier for the "[gall]" keyword. */
     readonly "GALLON_ID": number;
+    /** The token identifier for the "[pint]" keyword. */
     readonly "PINT_ID": number;
+    /** The token identifier for the "[s]" keyword. */
     readonly "SECOND_ID": number;
+    /** The token identifier for the "[ms]" keyword. */
     readonly "MILLISECOND_ID": number;
+    /** The token identifier for the "[min]" keyword. */
     readonly "MINUTE_ID": number;
+    /** The token identifier for the "[h]" keyword. */
     readonly "HOUR_ID": number;
+    /** The token identifier for the "[day]" keyword. */
     readonly "DAY_ID": number;
+    /** The token identifier for the "[week]" keyword. */
     readonly "WEEK_ID": number;
+    /** The token identifier for the "[yearj]" keyword. */
     readonly "JULIAN_YEAR_ID": number;
+    /** The token identifier for the "[kg]" keyword. */
     readonly "KILOGRAM_ID": number;
+    /** The token identifier for the "[gr]" keyword. */
     readonly "GRAM_ID": number;
+    /** The token identifier for the "[mg]" keyword. */
     readonly "MILLIGRAM_ID": number;
+    /** The token identifier for the "[dag]" keyword. */
     readonly "DECAGRAM_ID": number;
+    /** The token identifier for the "[t]" keyword. */
     readonly "TONNE_ID": number;
+    /** The token identifier for the "[oz]" keyword. */
     readonly "OUNCE_ID": number;
+    /** The token identifier for the "[lb]" keyword. */
     readonly "POUND_ID": number;
+    /** The token identifier for the "[b]" keyword. */
     readonly "BIT_ID": number;
+    /** The token identifier for the "[kb]" keyword. */
     readonly "KILOBIT_ID": number;
+    /** The token identifier for the "[Mb]" keyword. */
     readonly "MEGABIT_ID": number;
+    /** The token identifier for the "[Gb]" keyword. */
     readonly "GIGABIT_ID": number;
+    /** The token identifier for the "[Tb]" keyword. */
     readonly "TERABIT_ID": number;
+    /** The token identifier for the "[Pb]" keyword. */
     readonly "PETABIT_ID": number;
+    /** The token identifier for the "[Eb]" keyword. */
     readonly "EXABIT_ID": number;
+    /** The token identifier for the "[Zb]" keyword. */
     readonly "ZETTABIT_ID": number;
+    /** The token identifier for the "[Yb]" keyword. */
     readonly "YOTTABIT_ID": number;
+    /** The token identifier for the "[B]" keyword. */
     readonly "BYTE_ID": number;
+    /** The token identifier for the "[kB]" keyword. */
     readonly "KILOBYTE_ID": number;
+    /** The token identifier for the "[MB]" keyword. */
     readonly "MEGABYTE_ID": number;
+    /** The token identifier for the "[GB]" keyword. */
     readonly "GIGABYTE_ID": number;
+    /** The token identifier for the "[TB]" keyword. */
     readonly "TERABYTE_ID": number;
+    /** The token identifier for the "[PB]" keyword. */
     readonly "PETABYTE_ID": number;
+    /** The token identifier for the "[EB]" keyword. */
     readonly "EXABYTE_ID": number;
+    /** The token identifier for the "[ZB]" keyword. */
     readonly "ZETTABYTE_ID": number;
+    /** The token identifier for the "[YB]" keyword. */
     readonly "YOTTABYTE_ID": number;
+    /** The token identifier for the "[J]" keyword. */
     readonly "JOULE_ID": number;
+    /** The token identifier for the "[eV]" keyword. */
     readonly "ELECTRONO_VOLT_ID": number;
+    /** The token identifier for the "[keV]" keyword. */
     readonly "KILO_ELECTRONO_VOLT_ID": number;
+    /** The token identifier for the "[MeV]" keyword. */
     readonly "MEGA_ELECTRONO_VOLT_ID": number;
+    /** The token identifier for the "[GeV]" keyword. */
     readonly "GIGA_ELECTRONO_VOLT_ID": number;
+    /** The token identifier for the "[TeV]" keyword. */
     readonly "TERA_ELECTRONO_VOLT_ID": number;
+    /** The token identifier for the "[m/s]" keyword. */
     readonly "METRE_PER_SECOND_ID": number;
+    /** The token identifier for the "[km/h]" keyword. */
     readonly "KILOMETRE_PER_HOUR_ID": number;
+    /** The token identifier for the "[mi/h]" keyword. */
     readonly "MILE_PER_HOUR_ID": number;
+    /** The token identifier for the "[knot]" keyword. */
     readonly "KNOT_ID": number;
+    /** The token identifier for the "[m/s2]" keyword. */
     readonly "METRE_PER_SECOND2_ID": number;
+    /** The token identifier for the "[km/h2]" keyword. */
     readonly "KILOMETRE_PER_HOUR2_ID": number;
+    /** The token identifier for the "[mi/h2]" keyword. */
     readonly "MILE_PER_HOUR2_ID": number;
+    /** The token identifier for the "[rad]" keyword. */
     readonly "RADIAN_ARC_ID": number;
+    /** The token identifier for the "[deg]" keyword. */
     readonly "DEGREE_ARC_ID": number;
+    /** The token identifier for the "[']" keyword. */
     readonly "MINUTE_ARC_ID": number;
+    /** The token identifier for the "['']" keyword. */
     readonly "SECOND_ARC_ID": number;
+    /** The parser spelling for the "[%]" keyword. */
     readonly "PERC_STR": string | null;
+    /** The parser spelling for the "[%%]" keyword. */
     readonly "PERM_STR": string | null;
+    /** The parser spelling for the "[Y]" keyword. */
     readonly "YOTTA_STR": string | null;
+    /** The parser spelling for the "[sept]" keyword. */
     readonly "YOTTA_SEPT_STR": string | null;
+    /** The parser spelling for the "[Z]" keyword. */
     readonly "ZETTA_STR": string | null;
+    /** The parser spelling for the "[sext]" keyword. */
     readonly "ZETTA_SEXT_STR": string | null;
+    /** The parser spelling for the "[E]" keyword. */
     readonly "EXA_STR": string | null;
+    /** The parser spelling for the "[quint]" keyword. */
     readonly "EXA_QUINT_STR": string | null;
+    /** The parser spelling for the "[P]" keyword. */
     readonly "PETA_STR": string | null;
+    /** The parser spelling for the "[quad]" keyword. */
     readonly "PETA_QUAD_STR": string | null;
+    /** The parser spelling for the "[T]" keyword. */
     readonly "TERA_STR": string | null;
+    /** The parser spelling for the "[tril]" keyword. */
     readonly "TERA_TRIL_STR": string | null;
+    /** The parser spelling for the "[G]" keyword. */
     readonly "GIGA_STR": string | null;
+    /** The parser spelling for the "[bil]" keyword. */
     readonly "GIGA_BIL_STR": string | null;
+    /** The parser spelling for the "[M]" keyword. */
     readonly "MEGA_STR": string | null;
+    /** The parser spelling for the "[mil]" keyword. */
     readonly "MEGA_MIL_STR": string | null;
+    /** The parser spelling for the "[k]" keyword. */
     readonly "KILO_STR": string | null;
+    /** The parser spelling for the "[th]" keyword. */
     readonly "KILO_TH_STR": string | null;
+    /** The parser spelling for the "[hecto]" keyword. */
     readonly "HECTO_STR": string | null;
+    /** The parser spelling for the "[hund]" keyword. */
     readonly "HECTO_HUND_STR": string | null;
+    /** The parser spelling for the "[deca]" keyword. */
     readonly "DECA_STR": string | null;
+    /** The parser spelling for the "[ten]" keyword. */
     readonly "DECA_TEN_STR": string | null;
+    /** The parser spelling for the "[deci]" keyword. */
     readonly "DECI_STR": string | null;
+    /** The parser spelling for the "[centi]" keyword. */
     readonly "CENTI_STR": string | null;
+    /** The parser spelling for the "[milli]" keyword. */
     readonly "MILLI_STR": string | null;
+    /** The parser spelling for the "[mic]" keyword. */
     readonly "MICRO_STR": string | null;
+    /** The parser spelling for the "[n]" keyword. */
     readonly "NANO_STR": string | null;
+    /** The parser spelling for the "[p]" keyword. */
     readonly "PICO_STR": string | null;
+    /** The parser spelling for the "[f]" keyword. */
     readonly "FEMTO_STR": string | null;
+    /** The parser spelling for the "[a]" keyword. */
     readonly "ATTO_STR": string | null;
+    /** The parser spelling for the "[z]" keyword. */
     readonly "ZEPTO_STR": string | null;
+    /** The parser spelling for the "[y]" keyword. */
     readonly "YOCTO_STR": string | null;
+    /** The parser spelling for the "[m]" keyword. */
     readonly "METRE_STR": string | null;
+    /** The parser spelling for the "[km]" keyword. */
     readonly "KILOMETRE_STR": string | null;
+    /** The parser spelling for the "[cm]" keyword. */
     readonly "CENTIMETRE_STR": string | null;
+    /** The parser spelling for the "[mm]" keyword. */
     readonly "MILLIMETRE_STR": string | null;
+    /** The parser spelling for the "[inch]" keyword. */
     readonly "INCH_STR": string | null;
+    /** The parser spelling for the "[yd]" keyword. */
     readonly "YARD_STR": string | null;
+    /** The parser spelling for the "[ft]" keyword. */
     readonly "FEET_STR": string | null;
+    /** The parser spelling for the "[mile]" keyword. */
     readonly "MILE_STR": string | null;
+    /** The parser spelling for the "[nmi]" keyword. */
     readonly "NAUTICAL_MILE_STR": string | null;
+    /** The parser spelling for the "[m2]" keyword. */
     readonly "METRE2_STR": string | null;
+    /** The parser spelling for the "[cm2]" keyword. */
     readonly "CENTIMETRE2_STR": string | null;
+    /** The parser spelling for the "[mm2]" keyword. */
     readonly "MILLIMETRE2_STR": string | null;
+    /** The parser spelling for the "[are]" keyword. */
     readonly "ARE_STR": string | null;
+    /** The parser spelling for the "[ha]" keyword. */
     readonly "HECTARE_STR": string | null;
+    /** The parser spelling for the "[acre]" keyword. */
     readonly "ACRE_STR": string | null;
+    /** The parser spelling for the "[km2]" keyword. */
     readonly "KILOMETRE2_STR": string | null;
+    /** The parser spelling for the "[mm3]" keyword. */
     readonly "MILLIMETRE3_STR": string | null;
+    /** The parser spelling for the "[cm3]" keyword. */
     readonly "CENTIMETRE3_STR": string | null;
+    /** The parser spelling for the "[m3]" keyword. */
     readonly "METRE3_STR": string | null;
+    /** The parser spelling for the "[km3]" keyword. */
     readonly "KILOMETRE3_STR": string | null;
+    /** The parser spelling for the "[ml]" keyword. */
     readonly "MILLILITRE_STR": string | null;
+    /** The parser spelling for the "[l]" keyword. */
     readonly "LITRE_STR": string | null;
+    /** The parser spelling for the "[gall]" keyword. */
     readonly "GALLON_STR": string | null;
+    /** The parser spelling for the "[pint]" keyword. */
     readonly "PINT_STR": string | null;
+    /** The parser spelling for the "[s]" keyword. */
     readonly "SECOND_STR": string | null;
+    /** The parser spelling for the "[ms]" keyword. */
     readonly "MILLISECOND_STR": string | null;
+    /** The parser spelling for the "[min]" keyword. */
     readonly "MINUTE_STR": string | null;
+    /** The parser spelling for the "[h]" keyword. */
     readonly "HOUR_STR": string | null;
+    /** The parser spelling for the "[day]" keyword. */
     readonly "DAY_STR": string | null;
+    /** The parser spelling for the "[week]" keyword. */
     readonly "WEEK_STR": string | null;
+    /** The parser spelling for the "[yearj]" keyword. */
     readonly "JULIAN_YEAR_STR": string | null;
+    /** The parser spelling for the "[kg]" keyword. */
     readonly "KILOGRAM_STR": string | null;
+    /** The parser spelling for the "[gr]" keyword. */
     readonly "GRAM_STR": string | null;
+    /** The parser spelling for the "[mg]" keyword. */
     readonly "MILLIGRAM_STR": string | null;
+    /** The parser spelling for the "[dag]" keyword. */
     readonly "DECAGRAM_STR": string | null;
+    /** The parser spelling for the "[t]" keyword. */
     readonly "TONNE_STR": string | null;
+    /** The parser spelling for the "[oz]" keyword. */
     readonly "OUNCE_STR": string | null;
+    /** The parser spelling for the "[lb]" keyword. */
     readonly "POUND_STR": string | null;
+    /** The parser spelling for the "[b]" keyword. */
     readonly "BIT_STR": string | null;
+    /** The parser spelling for the "[kb]" keyword. */
     readonly "KILOBIT_STR": string | null;
+    /** The parser spelling for the "[Mb]" keyword. */
     readonly "MEGABIT_STR": string | null;
+    /** The parser spelling for the "[Gb]" keyword. */
     readonly "GIGABIT_STR": string | null;
+    /** The parser spelling for the "[Tb]" keyword. */
     readonly "TERABIT_STR": string | null;
+    /** The parser spelling for the "[Pb]" keyword. */
     readonly "PETABIT_STR": string | null;
+    /** The parser spelling for the "[Eb]" keyword. */
     readonly "EXABIT_STR": string | null;
+    /** The parser spelling for the "[Zb]" keyword. */
     readonly "ZETTABIT_STR": string | null;
+    /** The parser spelling for the "[Yb]" keyword. */
     readonly "YOTTABIT_STR": string | null;
+    /** The parser spelling for the "[B]" keyword. */
     readonly "BYTE_STR": string | null;
+    /** The parser spelling for the "[kB]" keyword. */
     readonly "KILOBYTE_STR": string | null;
+    /** The parser spelling for the "[MB]" keyword. */
     readonly "MEGABYTE_STR": string | null;
+    /** The parser spelling for the "[GB]" keyword. */
     readonly "GIGABYTE_STR": string | null;
+    /** The parser spelling for the "[TB]" keyword. */
     readonly "TERABYTE_STR": string | null;
+    /** The parser spelling for the "[PB]" keyword. */
     readonly "PETABYTE_STR": string | null;
+    /** The parser spelling for the "[EB]" keyword. */
     readonly "EXABYTE_STR": string | null;
+    /** The parser spelling for the "[ZB]" keyword. */
     readonly "ZETTABYTE_STR": string | null;
+    /** The parser spelling for the "[YB]" keyword. */
     readonly "YOTTABYTE_STR": string | null;
+    /** The parser spelling for the "[J]" keyword. */
     readonly "JOULE_STR": string | null;
+    /** The parser spelling for the "[eV]" keyword. */
     readonly "ELECTRONO_VOLT_STR": string | null;
+    /** The parser spelling for the "[keV]" keyword. */
     readonly "KILO_ELECTRONO_VOLT_STR": string | null;
+    /** The parser spelling for the "[MeV]" keyword. */
     readonly "MEGA_ELECTRONO_VOLT_STR": string | null;
+    /** The parser spelling for the "[GeV]" keyword. */
     readonly "GIGA_ELECTRONO_VOLT_STR": string | null;
+    /** The parser spelling for the "[TeV]" keyword. */
     readonly "TERA_ELECTRONO_VOLT_STR": string | null;
+    /** The parser spelling for the "[m/s]" keyword. */
     readonly "METRE_PER_SECOND_STR": string | null;
+    /** The parser spelling for the "[km/h]" keyword. */
     readonly "KILOMETRE_PER_HOUR_STR": string | null;
+    /** The parser spelling for the "[mi/h]" keyword. */
     readonly "MILE_PER_HOUR_STR": string | null;
+    /** The parser spelling for the "[knot]" keyword. */
     readonly "KNOT_STR": string | null;
+    /** The parser spelling for the "[m/s2]" keyword. */
     readonly "METRE_PER_SECOND2_STR": string | null;
+    /** The parser spelling for the "[km/h2]" keyword. */
     readonly "KILOMETRE_PER_HOUR2_STR": string | null;
+    /** The parser spelling for the "[mi/h2]" keyword. */
     readonly "MILE_PER_HOUR2_STR": string | null;
+    /** The parser spelling for the "[rad]" keyword. */
     readonly "RADIAN_ARC_STR": string | null;
+    /** The parser spelling for the "[deg]" keyword. */
     readonly "DEGREE_ARC_STR": string | null;
+    /** The parser spelling for the "[']" keyword. */
     readonly "MINUTE_ARC_STR": string | null;
+    /** The parser spelling for the "['']" keyword. */
     readonly "SECOND_ARC_STR": string | null;
+    /** The usage syntax displayed in help for the "[%]" keyword. */
     readonly "PERC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[%%]" keyword. */
     readonly "PERM_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Y]" keyword. */
     readonly "YOTTA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[sept]" keyword. */
     readonly "YOTTA_SEPT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Z]" keyword. */
     readonly "ZETTA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[sext]" keyword. */
     readonly "ZETTA_SEXT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[E]" keyword. */
     readonly "EXA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[quint]" keyword. */
     readonly "EXA_QUINT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[P]" keyword. */
     readonly "PETA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[quad]" keyword. */
     readonly "PETA_QUAD_SYN": string | null;
+    /** The usage syntax displayed in help for the "[T]" keyword. */
     readonly "TERA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[tril]" keyword. */
     readonly "TERA_TRIL_SYN": string | null;
+    /** The usage syntax displayed in help for the "[G]" keyword. */
     readonly "GIGA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[bil]" keyword. */
     readonly "GIGA_BIL_SYN": string | null;
+    /** The usage syntax displayed in help for the "[M]" keyword. */
     readonly "MEGA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mil]" keyword. */
     readonly "MEGA_MIL_SYN": string | null;
+    /** The usage syntax displayed in help for the "[k]" keyword. */
     readonly "KILO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[th]" keyword. */
     readonly "KILO_TH_SYN": string | null;
+    /** The usage syntax displayed in help for the "[hecto]" keyword. */
     readonly "HECTO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[hund]" keyword. */
     readonly "HECTO_HUND_SYN": string | null;
+    /** The usage syntax displayed in help for the "[deca]" keyword. */
     readonly "DECA_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ten]" keyword. */
     readonly "DECA_TEN_SYN": string | null;
+    /** The usage syntax displayed in help for the "[deci]" keyword. */
     readonly "DECI_SYN": string | null;
+    /** The usage syntax displayed in help for the "[centi]" keyword. */
     readonly "CENTI_SYN": string | null;
+    /** The usage syntax displayed in help for the "[milli]" keyword. */
     readonly "MILLI_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mic]" keyword. */
     readonly "MICRO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[n]" keyword. */
     readonly "NANO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[p]" keyword. */
     readonly "PICO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[f]" keyword. */
     readonly "FEMTO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[a]" keyword. */
     readonly "ATTO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[z]" keyword. */
     readonly "ZEPTO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[y]" keyword. */
     readonly "YOCTO_SYN": string | null;
+    /** The usage syntax displayed in help for the "[m]" keyword. */
     readonly "METRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[km]" keyword. */
     readonly "KILOMETRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[cm]" keyword. */
     readonly "CENTIMETRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mm]" keyword. */
     readonly "MILLIMETRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[inch]" keyword. */
     readonly "INCH_SYN": string | null;
+    /** The usage syntax displayed in help for the "[yd]" keyword. */
     readonly "YARD_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ft]" keyword. */
     readonly "FEET_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mile]" keyword. */
     readonly "MILE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[nmi]" keyword. */
     readonly "NAUTICAL_MILE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[m2]" keyword. */
     readonly "METRE2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[cm2]" keyword. */
     readonly "CENTIMETRE2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mm2]" keyword. */
     readonly "MILLIMETRE2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[are]" keyword. */
     readonly "ARE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ha]" keyword. */
     readonly "HECTARE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[acre]" keyword. */
     readonly "ACRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[km2]" keyword. */
     readonly "KILOMETRE2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mm3]" keyword. */
     readonly "MILLIMETRE3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[cm3]" keyword. */
     readonly "CENTIMETRE3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[m3]" keyword. */
     readonly "METRE3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[km3]" keyword. */
     readonly "KILOMETRE3_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ml]" keyword. */
     readonly "MILLILITRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[l]" keyword. */
     readonly "LITRE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[gall]" keyword. */
     readonly "GALLON_SYN": string | null;
+    /** The usage syntax displayed in help for the "[pint]" keyword. */
     readonly "PINT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[s]" keyword. */
     readonly "SECOND_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ms]" keyword. */
     readonly "MILLISECOND_SYN": string | null;
+    /** The usage syntax displayed in help for the "[min]" keyword. */
     readonly "MINUTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[h]" keyword. */
     readonly "HOUR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[day]" keyword. */
     readonly "DAY_SYN": string | null;
+    /** The usage syntax displayed in help for the "[week]" keyword. */
     readonly "WEEK_SYN": string | null;
+    /** The usage syntax displayed in help for the "[yearj]" keyword. */
     readonly "JULIAN_YEAR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[kg]" keyword. */
     readonly "KILOGRAM_SYN": string | null;
+    /** The usage syntax displayed in help for the "[gr]" keyword. */
     readonly "GRAM_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mg]" keyword. */
     readonly "MILLIGRAM_SYN": string | null;
+    /** The usage syntax displayed in help for the "[dag]" keyword. */
     readonly "DECAGRAM_SYN": string | null;
+    /** The usage syntax displayed in help for the "[t]" keyword. */
     readonly "TONNE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[oz]" keyword. */
     readonly "OUNCE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[lb]" keyword. */
     readonly "POUND_SYN": string | null;
+    /** The usage syntax displayed in help for the "[b]" keyword. */
     readonly "BIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[kb]" keyword. */
     readonly "KILOBIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Mb]" keyword. */
     readonly "MEGABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Gb]" keyword. */
     readonly "GIGABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Tb]" keyword. */
     readonly "TERABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Pb]" keyword. */
     readonly "PETABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Eb]" keyword. */
     readonly "EXABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Zb]" keyword. */
     readonly "ZETTABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[Yb]" keyword. */
     readonly "YOTTABIT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[B]" keyword. */
     readonly "BYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[kB]" keyword. */
     readonly "KILOBYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[MB]" keyword. */
     readonly "MEGABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[GB]" keyword. */
     readonly "GIGABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[TB]" keyword. */
     readonly "TERABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[PB]" keyword. */
     readonly "PETABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[EB]" keyword. */
     readonly "EXABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[ZB]" keyword. */
     readonly "ZETTABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[YB]" keyword. */
     readonly "YOTTABYTE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[J]" keyword. */
     readonly "JOULE_SYN": string | null;
+    /** The usage syntax displayed in help for the "[eV]" keyword. */
     readonly "ELECTRONO_VOLT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[keV]" keyword. */
     readonly "KILO_ELECTRONO_VOLT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[MeV]" keyword. */
     readonly "MEGA_ELECTRONO_VOLT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[GeV]" keyword. */
     readonly "GIGA_ELECTRONO_VOLT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[TeV]" keyword. */
     readonly "TERA_ELECTRONO_VOLT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[m/s]" keyword. */
     readonly "METRE_PER_SECOND_SYN": string | null;
+    /** The usage syntax displayed in help for the "[km/h]" keyword. */
     readonly "KILOMETRE_PER_HOUR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mi/h]" keyword. */
     readonly "MILE_PER_HOUR_SYN": string | null;
+    /** The usage syntax displayed in help for the "[knot]" keyword. */
     readonly "KNOT_SYN": string | null;
+    /** The usage syntax displayed in help for the "[m/s2]" keyword. */
     readonly "METRE_PER_SECOND2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[km/h2]" keyword. */
     readonly "KILOMETRE_PER_HOUR2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[mi/h2]" keyword. */
     readonly "MILE_PER_HOUR2_SYN": string | null;
+    /** The usage syntax displayed in help for the "[rad]" keyword. */
     readonly "RADIAN_ARC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[deg]" keyword. */
     readonly "DEGREE_ARC_SYN": string | null;
+    /** The usage syntax displayed in help for the "[']" keyword. */
     readonly "MINUTE_ARC_SYN": string | null;
+    /** The usage syntax displayed in help for the "['']" keyword. */
     readonly "SECOND_ARC_SYN": string | null;
+    /** The localized description displayed in help for the "[%]" keyword. */
     "PERC_DESC": string | null;
+    /** The localized description displayed in help for the "[%%]" keyword. */
     "PERM_DESC": string | null;
+    /** The localized description displayed in help for the "[Y]" keyword. */
     "YOTTA_DESC": string | null;
+    /** The localized description displayed in help for the "[Z]" keyword. */
     "ZETTA_DESC": string | null;
+    /** The localized description displayed in help for the "[E]" keyword. */
     "EXA_DESC": string | null;
+    /** The localized description displayed in help for the "[P]" keyword. */
     "PETA_DESC": string | null;
+    /** The localized description displayed in help for the "[T]" keyword. */
     "TERA_DESC": string | null;
+    /** The localized description displayed in help for the "[G]" keyword. */
     "GIGA_DESC": string | null;
+    /** The localized description displayed in help for the "[M]" keyword. */
     "MEGA_DESC": string | null;
+    /** The localized description displayed in help for the "[k]" keyword. */
     "KILO_DESC": string | null;
+    /** The localized description displayed in help for the "[hecto]" keyword. */
     "HECTO_DESC": string | null;
+    /** The localized description displayed in help for the "[deca]" keyword. */
     "DECA_DESC": string | null;
+    /** The localized description displayed in help for the "[deci]" keyword. */
     "DECI_DESC": string | null;
+    /** The localized description displayed in help for the "[centi]" keyword. */
     "CENTI_DESC": string | null;
+    /** The localized description displayed in help for the "[milli]" keyword. */
     "MILLI_DESC": string | null;
+    /** The localized description displayed in help for the "[mic]" keyword. */
     "MICRO_DESC": string | null;
+    /** The localized description displayed in help for the "[n]" keyword. */
     "NANO_DESC": string | null;
+    /** The localized description displayed in help for the "[p]" keyword. */
     "PICO_DESC": string | null;
+    /** The localized description displayed in help for the "[f]" keyword. */
     "FEMTO_DESC": string | null;
+    /** The localized description displayed in help for the "[a]" keyword. */
     "ATTO_DESC": string | null;
+    /** The localized description displayed in help for the "[z]" keyword. */
     "ZEPTO_DESC": string | null;
+    /** The localized description displayed in help for the "[y]" keyword. */
     "YOCTO_DESC": string | null;
+    /** The localized description displayed in help for the "[m]" keyword. */
     "METRE_DESC": string | null;
+    /** The localized description displayed in help for the "[km]" keyword. */
     "KILOMETRE_DESC": string | null;
+    /** The localized description displayed in help for the "[cm]" keyword. */
     "CENTIMETRE_DESC": string | null;
+    /** The localized description displayed in help for the "[mm]" keyword. */
     "MILLIMETRE_DESC": string | null;
+    /** The localized description displayed in help for the "[inch]" keyword. */
     "INCH_DESC": string | null;
+    /** The localized description displayed in help for the "[yd]" keyword. */
     "YARD_DESC": string | null;
+    /** The localized description displayed in help for the "[ft]" keyword. */
     "FEET_DESC": string | null;
+    /** The localized description displayed in help for the "[mile]" keyword. */
     "MILE_DESC": string | null;
+    /** The localized description displayed in help for the "[nmi]" keyword. */
     "NAUTICAL_MILE_DESC": string | null;
+    /** The localized description displayed in help for the "[m2]" keyword. */
     "METRE2_DESC": string | null;
+    /** The localized description displayed in help for the "[cm2]" keyword. */
     "CENTIMETRE2_DESC": string | null;
+    /** The localized description displayed in help for the "[mm2]" keyword. */
     "MILLIMETRE2_DESC": string | null;
+    /** The localized description displayed in help for the "[are]" keyword. */
     "ARE_DESC": string | null;
+    /** The localized description displayed in help for the "[ha]" keyword. */
     "HECTARE_DESC": string | null;
+    /** The localized description displayed in help for the "[acre]" keyword. */
     "ACRE_DESC": string | null;
+    /** The localized description displayed in help for the "[km2]" keyword. */
     "KILOMETRE2_DESC": string | null;
+    /** The localized description displayed in help for the "[mm3]" keyword. */
     "MILLIMETRE3_DESC": string | null;
+    /** The localized description displayed in help for the "[cm3]" keyword. */
     "CENTIMETRE3_DESC": string | null;
+    /** The localized description displayed in help for the "[m3]" keyword. */
     "METRE3_DESC": string | null;
+    /** The localized description displayed in help for the "[km3]" keyword. */
     "KILOMETRE3_DESC": string | null;
+    /** The localized description displayed in help for the "[ml]" keyword. */
     "MILLILITRE_DESC": string | null;
+    /** The localized description displayed in help for the "[l]" keyword. */
     "LITRE_DESC": string | null;
+    /** The localized description displayed in help for the "[gall]" keyword. */
     "GALLON_DESC": string | null;
+    /** The localized description displayed in help for the "[pint]" keyword. */
     "PINT_DESC": string | null;
+    /** The localized description displayed in help for the "[s]" keyword. */
     "SECOND_DESC": string | null;
+    /** The localized description displayed in help for the "[ms]" keyword. */
     "MILLISECOND_DESC": string | null;
+    /** The localized description displayed in help for the "[min]" keyword. */
     "MINUTE_DESC": string | null;
+    /** The localized description displayed in help for the "[h]" keyword. */
     "HOUR_DESC": string | null;
+    /** The localized description displayed in help for the "[day]" keyword. */
     "DAY_DESC": string | null;
+    /** The localized description displayed in help for the "[week]" keyword. */
     "WEEK_DESC": string | null;
+    /** The localized description displayed in help for the "[yearj]" keyword. */
     "JULIAN_YEAR_DESC": string | null;
+    /** The localized description displayed in help for the "[kg]" keyword. */
     "KILOGRAM_DESC": string | null;
+    /** The localized description displayed in help for the "[gr]" keyword. */
     "GRAM_DESC": string | null;
+    /** The localized description displayed in help for the "[mg]" keyword. */
     "MILLIGRAM_DESC": string | null;
+    /** The localized description displayed in help for the "[dag]" keyword. */
     "DECAGRAM_DESC": string | null;
+    /** The localized description displayed in help for the "[t]" keyword. */
     "TONNE_DESC": string | null;
+    /** The localized description displayed in help for the "[oz]" keyword. */
     "OUNCE_DESC": string | null;
+    /** The localized description displayed in help for the "[lb]" keyword. */
     "POUND_DESC": string | null;
+    /** The localized description displayed in help for the "[b]" keyword. */
     "BIT_DESC": string | null;
+    /** The localized description displayed in help for the "[kb]" keyword. */
     "KILOBIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Mb]" keyword. */
     "MEGABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Gb]" keyword. */
     "GIGABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Tb]" keyword. */
     "TERABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Pb]" keyword. */
     "PETABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Eb]" keyword. */
     "EXABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Zb]" keyword. */
     "ZETTABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[Yb]" keyword. */
     "YOTTABIT_DESC": string | null;
+    /** The localized description displayed in help for the "[B]" keyword. */
     "BYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[kB]" keyword. */
     "KILOBYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[MB]" keyword. */
     "MEGABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[GB]" keyword. */
     "GIGABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[TB]" keyword. */
     "TERABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[PB]" keyword. */
     "PETABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[EB]" keyword. */
     "EXABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[ZB]" keyword. */
     "ZETTABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[YB]" keyword. */
     "YOTTABYTE_DESC": string | null;
+    /** The localized description displayed in help for the "[J]" keyword. */
     "JOULE_DESC": string | null;
+    /** The localized description displayed in help for the "[eV]" keyword. */
     "ELECTRONO_VOLT_DESC": string | null;
+    /** The localized description displayed in help for the "[keV]" keyword. */
     "KILO_ELECTRONO_VOLT_DESC": string | null;
+    /** The localized description displayed in help for the "[MeV]" keyword. */
     "MEGA_ELECTRONO_VOLT_DESC": string | null;
+    /** The localized description displayed in help for the "[GeV]" keyword. */
     "GIGA_ELECTRONO_VOLT_DESC": string | null;
+    /** The localized description displayed in help for the "[TeV]" keyword. */
     "TERA_ELECTRONO_VOLT_DESC": string | null;
+    /** The localized description displayed in help for the "[m/s]" keyword. */
     "METRE_PER_SECOND_DESC": string | null;
+    /** The localized description displayed in help for the "[km/h]" keyword. */
     "KILOMETRE_PER_HOUR_DESC": string | null;
+    /** The localized description displayed in help for the "[mi/h]" keyword. */
     "MILE_PER_HOUR_DESC": string | null;
+    /** The localized description displayed in help for the "[knot]" keyword. */
     "KNOT_DESC": string | null;
+    /** The localized description displayed in help for the "[m/s2]" keyword. */
     "METRE_PER_SECOND2_DESC": string | null;
+    /** The localized description displayed in help for the "[km/h2]" keyword. */
     "KILOMETRE_PER_HOUR2_DESC": string | null;
+    /** The localized description displayed in help for the "[mi/h2]" keyword. */
     "MILE_PER_HOUR2_DESC": string | null;
+    /** The localized description displayed in help for the "[rad]" keyword. */
     "RADIAN_ARC_DESC": string | null;
+    /** The localized description displayed in help for the "[deg]" keyword. */
     "DEGREE_ARC_DESC": string | null;
+    /** The localized description displayed in help for the "[']" keyword. */
     "MINUTE_ARC_DESC": string | null;
+    /** The localized description displayed in help for the "['']" keyword. */
     "SECOND_ARC_DESC": string | null;
+    /** The version in which the "[%]" keyword was introduced. */
     readonly "PERC_SINCE": string | null;
+    /** The version in which the "[%%]" keyword was introduced. */
     readonly "PERM_SINCE": string | null;
+    /** The version in which the "[Y]" keyword was introduced. */
     readonly "YOTTA_SINCE": string | null;
+    /** The version in which the "[Z]" keyword was introduced. */
     readonly "ZETTA_SINCE": string | null;
+    /** The version in which the "[E]" keyword was introduced. */
     readonly "EXA_SINCE": string | null;
+    /** The version in which the "[P]" keyword was introduced. */
     readonly "PETA_SINCE": string | null;
+    /** The version in which the "[T]" keyword was introduced. */
     readonly "TERA_SINCE": string | null;
+    /** The version in which the "[G]" keyword was introduced. */
     readonly "GIGA_SINCE": string | null;
+    /** The version in which the "[M]" keyword was introduced. */
     readonly "MEGA_SINCE": string | null;
+    /** The version in which the "[k]" keyword was introduced. */
     readonly "KILO_SINCE": string | null;
+    /** The version in which the "[hecto]" keyword was introduced. */
     readonly "HECTO_SINCE": string | null;
+    /** The version in which the "[deca]" keyword was introduced. */
     readonly "DECA_SINCE": string | null;
+    /** The version in which the "[deci]" keyword was introduced. */
     readonly "DECI_SINCE": string | null;
+    /** The version in which the "[centi]" keyword was introduced. */
     readonly "CENTI_SINCE": string | null;
+    /** The version in which the "[milli]" keyword was introduced. */
     readonly "MILLI_SINCE": string | null;
+    /** The version in which the "[mic]" keyword was introduced. */
     readonly "MICRO_SINCE": string | null;
+    /** The version in which the "[n]" keyword was introduced. */
     readonly "NANO_SINCE": string | null;
+    /** The version in which the "[p]" keyword was introduced. */
     readonly "PICO_SINCE": string | null;
+    /** The version in which the "[f]" keyword was introduced. */
     readonly "FEMTO_SINCE": string | null;
+    /** The version in which the "[a]" keyword was introduced. */
     readonly "ATTO_SINCE": string | null;
+    /** The version in which the "[z]" keyword was introduced. */
     readonly "ZEPTO_SINCE": string | null;
+    /** The version in which the "[y]" keyword was introduced. */
     readonly "YOCTO_SINCE": string | null;
+    /** The version in which the "[m]" keyword was introduced. */
     readonly "METRE_SINCE": string | null;
+    /** The version in which the "[km]" keyword was introduced. */
     readonly "KILOMETRE_SINCE": string | null;
+    /** The version in which the "[cm]" keyword was introduced. */
     readonly "CENTIMETRE_SINCE": string | null;
+    /** The version in which the "[mm]" keyword was introduced. */
     readonly "MILLIMETRE_SINCE": string | null;
+    /** The version in which the "[inch]" keyword was introduced. */
     readonly "INCH_SINCE": string | null;
+    /** The version in which the "[yd]" keyword was introduced. */
     readonly "YARD_SINCE": string | null;
+    /** The version in which the "[ft]" keyword was introduced. */
     readonly "FEET_SINCE": string | null;
+    /** The version in which the "[mile]" keyword was introduced. */
     readonly "MILE_SINCE": string | null;
+    /** The version in which the "[nmi]" keyword was introduced. */
     readonly "NAUTICAL_MILE_SINCE": string | null;
+    /** The version in which the "[m2]" keyword was introduced. */
     readonly "METRE2_SINCE": string | null;
+    /** The version in which the "[cm2]" keyword was introduced. */
     readonly "CENTIMETRE2_SINCE": string | null;
+    /** The version in which the "[mm2]" keyword was introduced. */
     readonly "MILLIMETRE2_SINCE": string | null;
+    /** The version in which the "[are]" keyword was introduced. */
     readonly "ARE_SINCE": string | null;
+    /** The version in which the "[ha]" keyword was introduced. */
     readonly "HECTARE_SINCE": string | null;
+    /** The version in which the "[acre]" keyword was introduced. */
     readonly "ACRE_SINCE": string | null;
+    /** The version in which the "[km2]" keyword was introduced. */
     readonly "KILOMETRE2_SINCE": string | null;
+    /** The version in which the "[mm3]" keyword was introduced. */
     readonly "MILLIMETRE3_SINCE": string | null;
+    /** The version in which the "[cm3]" keyword was introduced. */
     readonly "CENTIMETRE3_SINCE": string | null;
+    /** The version in which the "[m3]" keyword was introduced. */
     readonly "METRE3_SINCE": string | null;
+    /** The version in which the "[km3]" keyword was introduced. */
     readonly "KILOMETRE3_SINCE": string | null;
+    /** The version in which the "[ml]" keyword was introduced. */
     readonly "MILLILITRE_SINCE": string | null;
+    /** The version in which the "[l]" keyword was introduced. */
     readonly "LITRE_SINCE": string | null;
+    /** The version in which the "[gall]" keyword was introduced. */
     readonly "GALLON_SINCE": string | null;
+    /** The version in which the "[pint]" keyword was introduced. */
     readonly "PINT_SINCE": string | null;
+    /** The version in which the "[s]" keyword was introduced. */
     readonly "SECOND_SINCE": string | null;
+    /** The version in which the "[ms]" keyword was introduced. */
     readonly "MILLISECOND_SINCE": string | null;
+    /** The version in which the "[min]" keyword was introduced. */
     readonly "MINUTE_SINCE": string | null;
+    /** The version in which the "[h]" keyword was introduced. */
     readonly "HOUR_SINCE": string | null;
+    /** The version in which the "[day]" keyword was introduced. */
     readonly "DAY_SINCE": string | null;
+    /** The version in which the "[week]" keyword was introduced. */
     readonly "WEEK_SINCE": string | null;
+    /** The version in which the "[yearj]" keyword was introduced. */
     readonly "JULIAN_YEAR_SINCE": string | null;
+    /** The version in which the "[kg]" keyword was introduced. */
     readonly "KILOGRAM_SINCE": string | null;
+    /** The version in which the "[gr]" keyword was introduced. */
     readonly "GRAM_SINCE": string | null;
+    /** The version in which the "[mg]" keyword was introduced. */
     readonly "MILLIGRAM_SINCE": string | null;
+    /** The version in which the "[dag]" keyword was introduced. */
     readonly "DECAGRAM_SINCE": string | null;
+    /** The version in which the "[t]" keyword was introduced. */
     readonly "TONNE_SINCE": string | null;
+    /** The version in which the "[oz]" keyword was introduced. */
     readonly "OUNCE_SINCE": string | null;
+    /** The version in which the "[lb]" keyword was introduced. */
     readonly "POUND_SINCE": string | null;
+    /** The version in which the "[b]" keyword was introduced. */
     readonly "BIT_SINCE": string | null;
+    /** The version in which the "[kb]" keyword was introduced. */
     readonly "KILOBIT_SINCE": string | null;
+    /** The version in which the "[Mb]" keyword was introduced. */
     readonly "MEGABIT_SINCE": string | null;
+    /** The version in which the "[Gb]" keyword was introduced. */
     readonly "GIGABIT_SINCE": string | null;
+    /** The version in which the "[Tb]" keyword was introduced. */
     readonly "TERABIT_SINCE": string | null;
+    /** The version in which the "[Pb]" keyword was introduced. */
     readonly "PETABIT_SINCE": string | null;
+    /** The version in which the "[Eb]" keyword was introduced. */
     readonly "EXABIT_SINCE": string | null;
+    /** The version in which the "[Zb]" keyword was introduced. */
     readonly "ZETTABIT_SINCE": string | null;
+    /** The version in which the "[Yb]" keyword was introduced. */
     readonly "YOTTABIT_SINCE": string | null;
+    /** The version in which the "[B]" keyword was introduced. */
     readonly "BYTE_SINCE": string | null;
+    /** The version in which the "[kB]" keyword was introduced. */
     readonly "KILOBYTE_SINCE": string | null;
+    /** The version in which the "[MB]" keyword was introduced. */
     readonly "MEGABYTE_SINCE": string | null;
+    /** The version in which the "[GB]" keyword was introduced. */
     readonly "GIGABYTE_SINCE": string | null;
+    /** The version in which the "[TB]" keyword was introduced. */
     readonly "TERABYTE_SINCE": string | null;
+    /** The version in which the "[PB]" keyword was introduced. */
     readonly "PETABYTE_SINCE": string | null;
+    /** The version in which the "[EB]" keyword was introduced. */
     readonly "EXABYTE_SINCE": string | null;
+    /** The version in which the "[ZB]" keyword was introduced. */
     readonly "ZETTABYTE_SINCE": string | null;
+    /** The version in which the "[YB]" keyword was introduced. */
     readonly "YOTTABYTE_SINCE": string | null;
+    /** The version in which the "[J]" keyword was introduced. */
     readonly "JOULE_SINCE": string | null;
+    /** The version in which the "[eV]" keyword was introduced. */
     readonly "ELECTRONO_VOLT_SINCE": string | null;
+    /** The version in which the "[keV]" keyword was introduced. */
     readonly "KILO_ELECTRONO_VOLT_SINCE": string | null;
+    /** The version in which the "[MeV]" keyword was introduced. */
     readonly "MEGA_ELECTRONO_VOLT_SINCE": string | null;
+    /** The version in which the "[GeV]" keyword was introduced. */
     readonly "GIGA_ELECTRONO_VOLT_SINCE": string | null;
+    /** The version in which the "[TeV]" keyword was introduced. */
     readonly "TERA_ELECTRONO_VOLT_SINCE": string | null;
+    /** The version in which the "[m/s]" keyword was introduced. */
     readonly "METRE_PER_SECOND_SINCE": string | null;
+    /** The version in which the "[km/h]" keyword was introduced. */
     readonly "KILOMETRE_PER_HOUR_SINCE": string | null;
+    /** The version in which the "[mi/h]" keyword was introduced. */
     readonly "MILE_PER_HOUR_SINCE": string | null;
+    /** The version in which the "[knot]" keyword was introduced. */
     readonly "KNOT_SINCE": string | null;
+    /** The version in which the "[m/s2]" keyword was introduced. */
     readonly "METRE_PER_SECOND2_SINCE": string | null;
+    /** The version in which the "[km/h2]" keyword was introduced. */
     readonly "KILOMETRE_PER_HOUR2_SINCE": string | null;
+    /** The version in which the "[mi/h2]" keyword was introduced. */
     readonly "MILE_PER_HOUR2_SINCE": string | null;
+    /** The version in which the "[rad]" keyword was introduced. */
     readonly "RADIAN_ARC_SINCE": string | null;
+    /** The version in which the "[deg]" keyword was introduced. */
     readonly "DEGREE_ARC_SINCE": string | null;
+    /** The version in which the "[']" keyword was introduced. */
     readonly "MINUTE_ARC_SINCE": string | null;
+    /** The version in which the "['']" keyword was introduced. */
     readonly "SECOND_ARC_SINCE": string | null;
 }
 
@@ -18953,6 +22559,7 @@ export interface VirtualFileSystem {
 
 /** Public MathJSON conversion results and explicit import options. */
 export namespace MathJSON {
+    /** An immutable warning or error produced during MathJSON conversion. */
     interface Diagnostic extends NativeHandle {
         cloneHandle(): Diagnostic;
         /** Stable diagnostic code. */
@@ -18965,52 +22572,75 @@ export namespace MathJSON {
         "getMessage"(): string;
     }
 
+    /** The outcome of a MathJSON conversion. Release this result with delete(). */
     interface Result<T> extends NativeHandle {
         cloneHandle(): Result<T>;
+        /** Whether conversion returned a value, which may require additional definitions. */
         "isSuccess"(): boolean;
         /** The converted value, or null on failure. Release a returned native handle separately. */
         "getValue"(): T | null;
-        /** The fatal diagnostic, or null on success. */
+        /** The fatal diagnostic, or null on success. Release a returned diagnostic separately. */
         "getError"(): Diagnostic | null;
-        /** Frozen snapshot of warnings in input order. Release its diagnostic handles separately. */
+        /** Frozen snapshot of warnings in input order, empty on failure. Release its diagnostic handles separately. */
         "getDiagnostics"(): readonly Diagnostic[];
     }
 
+    /** Immutable options for explicitly enabled MathJSON conversions. */
     interface ImportOptions extends NativeHandle {
         cloneHandle(): ImportOptions;
+        /**
+         * Enables or disables projecting quantities in kilometres to scalar metres.
+         * @param allowed Whether to allow the projection.
+         * @returns The resulting options handle. Release it separately with delete().
+         */
         "withKilometresAsScalar"(allowed: boolean): ImportOptions;
     }
 }
 
 export interface MathJSONStatics {
+    /** Runtime type of a MathJSON diagnostic handle. */
     readonly Diagnostic: { readonly prototype: MathJSON.Diagnostic };
+    /** Factory for the immutable import options. */
     readonly ImportOptions: {
         readonly prototype: MathJSON.ImportOptions;
         /** Optional conversions disabled. */
         "defaults"(): MathJSON.ImportOptions;
     };
+    /** Runtime type of a MathJSON result handle. */
     readonly Result: { readonly prototype: MathJSON.Result<unknown> };
 
-    /** Exports a formula, or a root MathJSON Error. */
+    /** Exports a formula referencing user definitions by name, or a root MathJSON Error. */
     "exportExpression"(expression: Expression | null): string;
+    /** Exports a formula with the value or conversion error in a result handle. */
     "exportExpressionWithDiagnostics"(expression: Expression | null): MathJSON.Result<string>;
     /** Exports a formula and its supported declarations as a closed Block, or a root Error. */
     "exportProgram"(expression: Expression | null): string;
+    /** Exports a closed Block with the value or conversion error in a result handle. */
     "exportProgramWithDiagnostics"(expression: Expression | null): MathJSON.Result<string>;
-    /** Imports a formula or closed Block with lossless defaults. */
+    /**
+     * Imports a formula or closed Block using the default options and optional individual definitions.
+     * New expression bodies use explicit multiplication, Unicode keywords and no automatic source repair.
+     */
     "importExpression"(json: string | null, ...definitions: (PrimitiveElement | null)[]): MathJSON.Result<Expression>;
+    /** Imports a formula or closed Block using the default options and an array of definitions. */
     "importExpression"(json: string | null, definitions: readonly (PrimitiveElement | null)[] | null): MathJSON.Result<Expression>;
+    /** Imports a formula or closed Block with explicit options and optional individual definitions. */
     "importExpressionWithOptions"(json: string | null, options: MathJSON.ImportOptions | null, ...definitions: (PrimitiveElement | null)[]): MathJSON.Result<Expression>;
+    /** Imports a formula or closed Block with explicit options and an array of definitions. */
     "importExpressionWithOptions"(json: string | null, options: MathJSON.ImportOptions | null, definitions: readonly (PrimitiveElement | null)[] | null): MathJSON.Result<Expression>;
     /** Imports a Declare or DefineFunction. */
     "importDefinition"(json: string | null, ...definitions: (PrimitiveElement | null)[]): MathJSON.Result<PrimitiveElement>;
+    /** Imports a Declare or DefineFunction with an array of definitions. */
     "importDefinition"(json: string | null, definitions: readonly (PrimitiveElement | null)[] | null): MathJSON.Result<PrimitiveElement>;
+    /** Exports a supported scalar or function declaration, or a root MathJSON Error. */
     "exportDefinition"(definition: PrimitiveElement | null): string;
+    /** Exports a declaration with the value or conversion error in a result handle. */
     "exportDefinitionWithDiagnostics"(definition: PrimitiveElement | null): MathJSON.Result<string>;
 }
 
 /** Native LaTeX conversion results and diagnostics. */
 export namespace LaTeX {
+    /** An immutable error produced during LaTeX conversion. */
     interface Diagnostic extends NativeHandle {
         cloneHandle(): Diagnostic;
         /** Stable diagnostic code. */
@@ -19025,8 +22655,10 @@ export namespace LaTeX {
         "getTokenIndex"(): number;
     }
 
+    /** The outcome of a LaTeX conversion. Release this result with delete(). */
     interface Result<T> extends NativeHandle {
         cloneHandle(): Result<T>;
+        /** Whether conversion returned a value, which may require additional definitions. */
         "isSuccess"(): boolean;
         /** The converted value, or null on failure. Release returned native handles separately. */
         "getValue"(): T | null;
@@ -19036,7 +22668,9 @@ export namespace LaTeX {
 }
 
 export interface LaTeXStatics {
+    /** Runtime type of a LaTeX result handle. */
     readonly Result: { readonly prototype: LaTeX.Result<unknown> };
+    /** Runtime type of a LaTeX diagnostic handle. */
     readonly Diagnostic: { readonly prototype: LaTeX.Diagnostic };
     /** Exports a fragment without math-mode delimiters. Throws if conversion fails. */
     "exportExpression"(expression: Expression | null): string;
@@ -19044,18 +22678,23 @@ export interface LaTeXStatics {
     "exportExpressionWithDiagnostics"(expression: Expression | null): LaTeX.Result<string>;
     /** Imports a formula. Use checkSyntax() to resolve the names in the resulting expression. */
     "importExpression"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Expression>;
+    /** Imports a formula with an array of definitions. Use checkSyntax() to verify the resulting expression. */
     "importExpression"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Expression>;
     /** Imports an Argument, Function or Constant declaration. */
     "importDefinition"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<PrimitiveElement>;
+    /** Imports an Argument, Function or Constant declaration with an array of definitions. */
     "importDefinition"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<PrimitiveElement>;
     /** Imports an argument declaration. */
     "importArgument"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Argument>;
+    /** Imports an argument declaration with an array of definitions. */
     "importArgument"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Argument>;
     /** Imports a function declaration. */
     "importFunction"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Function>;
+    /** Imports a function declaration with an array of definitions. */
     "importFunction"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Function>;
     /** Imports a constant declaration. */
     "importConstant"(latex: string | null, ...definitions: (PrimitiveElement | null)[]): LaTeX.Result<Constant>;
+    /** Imports a constant declaration with an array of definitions. */
     "importConstant"(latex: string | null, definitions: readonly (PrimitiveElement | null)[] | null): LaTeX.Result<Constant>;
 }
 

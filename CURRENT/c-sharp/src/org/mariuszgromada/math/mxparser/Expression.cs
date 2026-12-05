@@ -271,6 +271,7 @@ namespace org.mariuszgromada.math.mxparser {
 
 		/// <summary>Expression type id</summary>
 		public const int TYPE_ID = 100;
+		/// <summary>The localized description of an expression.</summary>
 		public static String TYPE_DESC = ParserSymbol.NA;
         /// <summary>FOUND / NOT_FOUND
         /// used for matching purposes</summary>

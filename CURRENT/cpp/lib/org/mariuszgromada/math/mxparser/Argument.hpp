@@ -1882,7 +1882,9 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** Argument type id for the definition of key words known by the parser. */
 		static constexpr int TYPE_ID = 101;
+		/** The localized description of an argument. */
 		static StringPtr TYPE_DESC;
 
 		// ***********************************************************
@@ -1929,6 +1931,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \deprecated Planned to be removed, use {SYNTAX_ERROR} instead
 		 */
 		// @Deprecated
+		/** Status of the syntax - syntax error or syntax status unknown. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 
 		// ***********************************************************

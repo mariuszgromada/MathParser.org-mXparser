@@ -236,12 +236,19 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		 * \brief Indicator that token was not matched
 		 */
 		static constexpr int NOT_MATCHED = KeyWord::NO_DEFINITION;
+		/** String token. */
 		StringPtr tokenStr = nullptr;
+		/** Key word string (if matched). */
 		StringPtr keyWord = nullptr;
+		/** Token identifier. */
 		int tokenId;
+		/** Token type. */
 		int tokenTypeId;
+		/** Token level. */
 		int tokenLevel;
+		/** Token value if number. */
 		double tokenValue;
+		/** If token was not matched then looksLike functionality is trying asses the kind of token. */
 		StringPtr looksLike = nullptr;
 
 		/**

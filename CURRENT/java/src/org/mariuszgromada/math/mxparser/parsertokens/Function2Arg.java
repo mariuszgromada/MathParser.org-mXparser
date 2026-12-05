@@ -237,207 +237,386 @@ public final class Function2Arg {
 	/*
 	 * BinaryFunction - token type id.
 	 */
+	/** The identifier of this token family. */
 	public static final int TYPE_ID = 5;
+	/** The localized name of this token family. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/*
 	 * BinaryFunction - tokens id.
 	 */
+	/** The token identifier for the "log" keyword. */
 	public static final int LOG_ID 								= 1;
+	/** The token identifier for the "mod" keyword. */
 	public static final int MOD_ID								= 2;
+	/** The token identifier for the "C" keyword. */
 	public static final int BINOM_COEFF_ID						= 3;
+	/** The token identifier for the "Bern" keyword. */
 	public static final int BERNOULLI_NUMBER_ID					= 4;
+	/** The token identifier for the "Stirl1" keyword. */
 	public static final int STIRLING1_NUMBER_ID					= 5;
+	/** The token identifier for the "Stirl2" keyword. */
 	public static final int STIRLING2_NUMBER_ID					= 6;
+	/** The token identifier for the "Worp" keyword. */
 	public static final int WORPITZKY_NUMBER_ID					= 7;
+	/** The token identifier for the "Euler" keyword. */
 	public static final int EULER_NUMBER_ID						= 8;
+	/** The token identifier for the "KDelta" keyword. */
 	public static final int KRONECKER_DELTA_ID					= 9;
+	/** The token identifier for the "EulerPol" keyword. */
 	public static final int EULER_POLYNOMIAL_ID					= 10;
+	/** The token identifier for the "Harm" keyword. */
 	public static final int HARMONIC_NUMBER_ID					= 11;
+	/** The token identifier for the "rUni" keyword. */
 	public static final int RND_UNIFORM_CONT_ID					= 12;
+	/** The token identifier for the "rUnid" keyword. */
 	public static final int RND_UNIFORM_DISCR_ID				= 13;
+	/** The token identifier for the "round" keyword. */
 	public static final int ROUND_ID							= 14;
+	/** The token identifier for the "rNor" keyword. */
 	public static final int RND_NORMAL_ID						= 15;
+	/** The token identifier for the "ndig" keyword. */
 	public static final int NDIG_ID								= 16;
+	/** The token identifier for the "dig10" keyword. */
 	public static final int DIGIT10_ID							= 17;
+	/** The token identifier for the "factval" keyword. */
 	public static final int FACTVAL_ID							= 18;
+	/** The token identifier for the "factexp" keyword. */
 	public static final int FACTEXP_ID							= 19;
+	/** The token identifier for the "root" keyword. */
 	public static final int ROOT_ID								= 20;
+	/** The token identifier for the "GammaL" keyword. */
 	public static final int INC_GAMMA_LOWER_ID					= 21;
+	/** The token identifier for the "GammaU" keyword. */
 	public static final int INC_GAMMA_UPPER_ID					= 22;
+	/** The token identifier for the "GammaRegL" keyword. */
 	public static final int REG_GAMMA_LOWER_ID					= 23;
+	/** The token identifier for the "GammaRegU" keyword. */
 	public static final int REG_GAMMA_UPPER_ID					= 24;
+	/** The token identifier for the "nPk" keyword. */
 	public static final int PERMUTATIONS_ID						= 25;
+	/** The token identifier for the "Beta" keyword. */
 	public static final int BETA_ID								= 26;
+	/** The token identifier for the "logBeta" keyword. */
 	public static final int LOG_BETA_ID							= 27;
+	/** The token identifier for the "pStud" keyword. */
 	public static final int PDF_STUDENT_T_ID					= 28;
+	/** The token identifier for the "cStud" keyword. */
 	public static final int CDF_STUDENT_T_ID					= 29;
+	/** The token identifier for the "qStud" keyword. */
 	public static final int QNT_STUDENT_T_ID					= 30;
+	/** The token identifier for the "pChi2" keyword. */
 	public static final int PDF_CHI2_ID							= 31;
+	/** The token identifier for the "cChi2" keyword. */
 	public static final int CDF_CHI2_ID							= 32;
+	/** The token identifier for the "qChi2" keyword. */
 	public static final int QNT_CHI2_ID							= 33;
+	/** The token identifier for the "rFSned" keyword. */
 	public static final int RND_F_SNEDECOR_ID					= 34;
 	/** @since 6.2.0 */
 	public static final int ATAN2_ID							= 35;
 	/*
 	 * BinaryFunction - tokens key words.
 	 */
+	/** The parser spelling for the "log" keyword. */
 	public static final String LOG_STR 							= "log";
+	/** The parser spelling for the "mod" keyword. */
 	public static final String MOD_STR 							= "mod";
+	/** The parser spelling for the "C" keyword. */
 	public static final String BINOM_COEFF_STR					= "C";
+	/** The parser spelling for the "nCk" keyword. */
 	public static final String BINOM_COEFF_NCK_STR				= "nCk";
+	/** The parser spelling for the "Bern" keyword. */
 	public static final String BERNOULLI_NUMBER_STR				= "Bern";
+	/** The parser spelling for the "Stirl1" keyword. */
 	public static final String STIRLING1_NUMBER_STR				= "Stirl1";
+	/** The parser spelling for the "Stirl2" keyword. */
 	public static final String STIRLING2_NUMBER_STR				= "Stirl2";
+	/** The parser spelling for the "Worp" keyword. */
 	public static final String WORPITZKY_NUMBER_STR				= "Worp";
+	/** The parser spelling for the "Euler" keyword. */
 	public static final String EULER_NUMBER_STR					= "Euler";
+	/** The parser spelling for the "KDelta" keyword. */
 	public static final String KRONECKER_DELTA_STR				= "KDelta";
+	/** The parser spelling for the "EulerPol" keyword. */
 	public static final String EULER_POLYNOMIAL_STR				= "EulerPol";
+	/** The parser spelling for the "Harm" keyword. */
 	public static final String HARMONIC_NUMBER_STR				= "Harm";
+	/** The parser spelling for the "rUni" keyword. */
 	public static final String RND_UNIFORM_CONT_STR 			= "rUni";
+	/** The parser spelling for the "rUnid" keyword. */
 	public static final String RND_UNIFORM_DISCR_STR  			= "rUnid";
+	/** The parser spelling for the "round" keyword. */
 	public static final String ROUND_STR						= "round";
+	/** The parser spelling for the "rNor" keyword. */
 	public static final String RND_NORMAL_STR					= "rNor";
+	/** The parser spelling for the "ndig" keyword. */
 	public static final String NDIG_STR							= "ndig";
+	/** The parser spelling for the "dig10" keyword. */
 	public static final String DIGIT10_STR						= "dig10";
+	/** The parser spelling for the "factval" keyword. */
 	public static final String FACTVAL_STR						= "factval";
+	/** The parser spelling for the "factexp" keyword. */
 	public static final String FACTEXP_STR						= "factexp";
+	/** The parser spelling for the "root" keyword. */
 	public static final String ROOT_STR							= "root";
+	/** The parser spelling for the "GammaL" keyword. */
 	public static final String INC_GAMMA_LOWER_STR				= "GammaL";
+	/** The parser spelling for the "GammaU" keyword. */
 	public static final String INC_GAMMA_UPPER_STR				= "GammaU";
+	/** The parser spelling for the "GammaRegL" keyword. */
 	public static final String REG_GAMMA_LOWER_STR				= "GammaRegL";
+	/** The parser spelling for the "GammaRegU" keyword. */
 	public static final String REG_GAMMA_UPPER_STR				= "GammaRegU";
+	/** The parser spelling for the "GammaP" keyword. */
 	public static final String REG_GAMMA_LOWER_P_STR			= "GammaP";
+	/** The parser spelling for the "GammaQ" keyword. */
 	public static final String REG_GAMMA_UPPER_Q_STR			= "GammaQ";
+	/** The parser spelling for the "nPk" keyword. */
 	public static final String PERMUTATIONS_STR					= "nPk";
+	/** The parser spelling for the "Beta" keyword. */
 	public static final String BETA_STR							= "Beta";
+	/** The parser spelling for the "logBeta" keyword. */
 	public static final String LOG_BETA_STR						= "logBeta";
+	/** The parser spelling for the "pStud" keyword. */
 	public static final String PDF_STUDENT_T_STR				= "pStud";
+	/** The parser spelling for the "cStud" keyword. */
 	public static final String CDF_STUDENT_T_STR				= "cStud";
+	/** The parser spelling for the "qStud" keyword. */
 	public static final String QNT_STUDENT_T_STR				= "qStud";
+	/** The parser spelling for the "pChi2" keyword. */
 	public static final String PDF_CHI2_STR						= "pChi2";
+	/** The parser spelling for the "cChi2" keyword. */
 	public static final String CDF_CHI2_STR						= "cChi2";
+	/** The parser spelling for the "qChi2" keyword. */
 	public static final String QNT_CHI2_STR						= "qChi2";
+	/** The parser spelling for the "rFSned" keyword. */
 	public static final String RND_F_SNEDECOR_STR				= "rFSned";
 	/** @since 6.2.0 */
 	public static final String ATAN2_STR						= "atan2";
 	/*
 	 * BinaryFunction - syntax.
 	 */
+	/** The usage syntax displayed in help for the "log" keyword. */
 	public static final String LOG_SYN 							= SyntaxStringBuilder.binaryFunction(LOG_STR, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+	/** The usage syntax displayed in help for the "mod" keyword. */
 	public static final String MOD_SYN 							= SyntaxStringBuilder.binaryFunction(MOD_STR, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+	/** The usage syntax displayed in help for the "C" keyword. */
 	public static final String BINOM_COEFF_SYN					= SyntaxStringBuilder.binaryFunction(BINOM_COEFF_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "Bern" keyword. */
 	public static final String BERNOULLI_NUMBER_SYN				= SyntaxStringBuilder.binaryFunction(BERNOULLI_NUMBER_STR, SyntaxStringBuilder.m, SyntaxStringBuilder.n);
+	/** The usage syntax displayed in help for the "Stirl1" keyword. */
 	public static final String STIRLING1_NUMBER_SYN				= SyntaxStringBuilder.binaryFunction(STIRLING1_NUMBER_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "Stirl2" keyword. */
 	public static final String STIRLING2_NUMBER_SYN				= SyntaxStringBuilder.binaryFunction(STIRLING2_NUMBER_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "Worp" keyword. */
 	public static final String WORPITZKY_NUMBER_SYN				= SyntaxStringBuilder.binaryFunction(WORPITZKY_NUMBER_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "Euler" keyword. */
 	public static final String EULER_NUMBER_SYN					= SyntaxStringBuilder.binaryFunction(EULER_NUMBER_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "KDelta" keyword. */
 	public static final String KRONECKER_DELTA_SYN				= SyntaxStringBuilder.binaryFunction(KRONECKER_DELTA_STR, SyntaxStringBuilder.i, SyntaxStringBuilder.j);
+	/** The usage syntax displayed in help for the "EulerPol" keyword. */
 	public static final String EULER_POLYNOMIAL_SYN				= SyntaxStringBuilder.binaryFunction(EULER_POLYNOMIAL_STR, SyntaxStringBuilder.m, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "Harm" keyword. */
 	public static final String HARMONIC_NUMBER_SYN				= SyntaxStringBuilder.binaryFunction(HARMONIC_NUMBER_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.n);
+	/** The usage syntax displayed in help for the "rUni" keyword. */
 	public static final String RND_UNIFORM_CONT_SYN 			= SyntaxStringBuilder.binaryFunction(RND_UNIFORM_CONT_STR, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+	/** The usage syntax displayed in help for the "rUnid" keyword. */
 	public static final String RND_UNIFORM_DISCR_SYN  			= SyntaxStringBuilder.binaryFunction(RND_UNIFORM_DISCR_STR, SyntaxStringBuilder.a, SyntaxStringBuilder.b);
+	/** The usage syntax displayed in help for the "round" keyword. */
 	public static final String ROUND_SYN						= SyntaxStringBuilder.binaryFunction(ROUND_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.n);
+	/** The usage syntax displayed in help for the "rNor" keyword. */
 	public static final String RND_NORMAL_SYN					= SyntaxStringBuilder.binaryFunction(RND_NORMAL_STR, SyntaxStringBuilder.mean, SyntaxStringBuilder.stdv);
+	/** The usage syntax displayed in help for the "ndig" keyword. */
 	public static final String NDIG_SYN							= SyntaxStringBuilder.binaryFunction(NDIG_STR, SyntaxStringBuilder.number, SyntaxStringBuilder.basestr);
+	/** The usage syntax displayed in help for the "dig10" keyword. */
 	public static final String DIGIT10_SYN						= SyntaxStringBuilder.binaryFunction(DIGIT10_STR, SyntaxStringBuilder.num, SyntaxStringBuilder.pos);
+	/** The usage syntax displayed in help for the "factval" keyword. */
 	public static final String FACTVAL_SYN						= SyntaxStringBuilder.binaryFunction(FACTVAL_STR, SyntaxStringBuilder.number, SyntaxStringBuilder.factorid);
+	/** The usage syntax displayed in help for the "factexp" keyword. */
 	public static final String FACTEXP_SYN						= SyntaxStringBuilder.binaryFunction(FACTEXP_STR, SyntaxStringBuilder.number, SyntaxStringBuilder.factorid);
+	/** The usage syntax displayed in help for the "root" keyword. */
 	public static final String ROOT_SYN							= SyntaxStringBuilder.binaryFunction(ROOT_STR, SyntaxStringBuilder.rootorder, SyntaxStringBuilder.number);
+	/** The usage syntax displayed in help for the "GammaL" keyword. */
 	public static final String INC_GAMMA_LOWER_SYN				= SyntaxStringBuilder.binaryFunction(INC_GAMMA_LOWER_STR, SyntaxStringBuilder.s, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "GammaU" keyword. */
 	public static final String INC_GAMMA_UPPER_SYN				= SyntaxStringBuilder.binaryFunction(INC_GAMMA_UPPER_STR, SyntaxStringBuilder.s, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "GammaRegL" keyword. */
 	public static final String REG_GAMMA_LOWER_SYN				= SyntaxStringBuilder.binaryFunction(REG_GAMMA_LOWER_STR, SyntaxStringBuilder.s, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "GammaRegU" keyword. */
 	public static final String REG_GAMMA_UPPER_SYN				= SyntaxStringBuilder.binaryFunction(REG_GAMMA_UPPER_STR, SyntaxStringBuilder.s, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "GammaP" keyword. */
 	public static final String REG_GAMMA_LOWER_P_SYN			= SyntaxStringBuilder.binaryFunction(REG_GAMMA_LOWER_P_STR, SyntaxStringBuilder.s, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "GammaQ" keyword. */
 	public static final String REG_GAMMA_UPPER_Q_SYN			= SyntaxStringBuilder.binaryFunction(REG_GAMMA_UPPER_Q_STR, SyntaxStringBuilder.s, SyntaxStringBuilder.x);
+	/** The usage syntax displayed in help for the "nCk" keyword. */
 	public static final String BINOM_COEFF_NCK_SYN				= SyntaxStringBuilder.binaryFunction(BINOM_COEFF_NCK_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "nPk" keyword. */
 	public static final String PERMUTATIONS_SYN					= SyntaxStringBuilder.binaryFunction(PERMUTATIONS_STR, SyntaxStringBuilder.n, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "Beta" keyword. */
 	public static final String BETA_SYN							= SyntaxStringBuilder.binaryFunction(BETA_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.y);
+	/** The usage syntax displayed in help for the "logBeta" keyword. */
 	public static final String LOG_BETA_SYN						= SyntaxStringBuilder.binaryFunction(LOG_BETA_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.y);
+	/** The usage syntax displayed in help for the "pStud" keyword. */
 	public static final String PDF_STUDENT_T_SYN				= SyntaxStringBuilder.binaryFunction(PDF_STUDENT_T_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.v);
+	/** The usage syntax displayed in help for the "cStud" keyword. */
 	public static final String CDF_STUDENT_T_SYN				= SyntaxStringBuilder.binaryFunction(CDF_STUDENT_T_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.v);
+	/** The usage syntax displayed in help for the "qStud" keyword. */
 	public static final String QNT_STUDENT_T_SYN				= SyntaxStringBuilder.binaryFunction(QNT_STUDENT_T_STR, SyntaxStringBuilder.p, SyntaxStringBuilder.v);
+	/** The usage syntax displayed in help for the "pChi2" keyword. */
 	public static final String PDF_CHI2_SYN						= SyntaxStringBuilder.binaryFunction(PDF_CHI2_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "cChi2" keyword. */
 	public static final String CDF_CHI2_SYN						= SyntaxStringBuilder.binaryFunction(CDF_CHI2_STR, SyntaxStringBuilder.x, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "qChi2" keyword. */
 	public static final String QNT_CHI2_SYN						= SyntaxStringBuilder.binaryFunction(QNT_CHI2_STR, SyntaxStringBuilder.p, SyntaxStringBuilder.k);
+	/** The usage syntax displayed in help for the "rFSned" keyword. */
 	public static final String RND_F_SNEDECOR_SYN				= SyntaxStringBuilder.binaryFunction(RND_F_SNEDECOR_STR, SyntaxStringBuilder.d1, SyntaxStringBuilder.d2);
 	/** @since 6.2.0 */
 	public static final String ATAN2_SYN						= SyntaxStringBuilder.binaryFunction(ATAN2_STR, "y", "x");
 	/*
 	 * BinaryFunction - tokens description.
 	 */
+	/** The localized description displayed in help for the "log" keyword. */
 	public static String LOG_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "mod" keyword. */
 	public static String MOD_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "C" keyword. */
 	public static String BINOM_COEFF_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Bern" keyword. */
 	public static String BERNOULLI_NUMBER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Stirl1" keyword. */
 	public static String STIRLING1_NUMBER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Stirl2" keyword. */
 	public static String STIRLING2_NUMBER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Worp" keyword. */
 	public static String WORPITZKY_NUMBER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Euler" keyword. */
 	public static String EULER_NUMBER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "KDelta" keyword. */
 	public static String KRONECKER_DELTA_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "EulerPol" keyword. */
 	public static String EULER_POLYNOMIAL_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Harm" keyword. */
 	public static String HARMONIC_NUMBER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "rUni" keyword. */
 	public static String RND_UNIFORM_CONT_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "rUnid" keyword. */
 	public static String RND_UNIFORM_DISCR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "round" keyword. */
 	public static String ROUND_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "rNor" keyword. */
 	public static String RND_NORMAL_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "ndig" keyword. */
 	public static String NDIG_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "dig10" keyword. */
 	public static String DIGIT10_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "factval" keyword. */
 	public static String FACTVAL_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "factexp" keyword. */
 	public static String FACTEXP_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "root" keyword. */
 	public static String ROOT_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "GammaL" keyword. */
 	public static String INC_GAMMA_LOWER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "GammaU" keyword. */
 	public static String INC_GAMMA_UPPER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "GammaRegL" keyword. */
 	public static String REG_GAMMA_LOWER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "GammaRegU" keyword. */
 	public static String REG_GAMMA_UPPER_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "nPk" keyword. */
 	public static String PERMUTATIONS_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "Beta" keyword. */
 	public static String BETA_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "logBeta" keyword. */
 	public static String LOG_BETA_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "pStud" keyword. */
 	public static String PDF_STUDENT_T_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "cStud" keyword. */
 	public static String CDF_STUDENT_T_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "qStud" keyword. */
 	public static String QNT_STUDENT_T_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "pChi2" keyword. */
 	public static String PDF_CHI2_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "cChi2" keyword. */
 	public static String CDF_CHI2_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "qChi2" keyword. */
 	public static String QNT_CHI2_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "rFSned" keyword. */
 	public static String RND_F_SNEDECOR_DESC = ParserSymbol.NA;
 	/** @since 6.2.0 */
 	public static String ATAN2_DESC			= ParserSymbol.NA;
 	/*
 	 * BinaryFunction - since.
 	 */
+	/** The version in which the "log" keyword was introduced. */
 	public static final String LOG_SINCE 						= mXparser.NAMEv10;
+	/** The version in which the "mod" keyword was introduced. */
 	public static final String MOD_SINCE						= mXparser.NAMEv10;
+	/** The version in which the "C" keyword was introduced. */
 	public static final String BINOM_COEFF_SINCE				= mXparser.NAMEv10;
+	/** The version in which the "nCk" keyword was introduced. */
 	public static final String BINOM_COEFF_NCK_SINCE			= mXparser.NAMEv42;
+	/** The version in which the "Bern" keyword was introduced. */
 	public static final String BERNOULLI_NUMBER_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "Stirl1" keyword was introduced. */
 	public static final String STIRLING1_NUMBER_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "Stirl2" keyword was introduced. */
 	public static final String STIRLING2_NUMBER_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "Worp" keyword was introduced. */
 	public static final String WORPITZKY_NUMBER_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "Euler" keyword was introduced. */
 	public static final String EULER_NUMBER_SINCE				= mXparser.NAMEv10;
+	/** The version in which the "KDelta" keyword was introduced. */
 	public static final String KRONECKER_DELTA_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "EulerPol" keyword was introduced. */
 	public static final String EULER_POLYNOMIAL_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "Harm" keyword was introduced. */
 	public static final String HARMONIC_NUMBER_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "rUni" keyword was introduced. */
 	public static final String RND_UNIFORM_CONT_SINCE 			= mXparser.NAMEv30;
+	/** The version in which the "rUnid" keyword was introduced. */
 	public static final String RND_UNIFORM_DISCR_SINCE  		= mXparser.NAMEv30;
+	/** The version in which the "round" keyword was introduced. */
 	public static final String ROUND_SINCE						= mXparser.NAMEv30;
+	/** The version in which the "rNor" keyword was introduced. */
 	public static final String RND_NORMAL_SINCE					= mXparser.NAMEv30;
+	/** The version in which the "ndig" keyword was introduced. */
 	public static final String NDIG_SINCE						= mXparser.NAMEv41;
+	/** The version in which the "dig10" keyword was introduced. */
 	public static final String DIGIT10_SINCE					= mXparser.NAMEv41;
+	/** The version in which the "factval" keyword was introduced. */
 	public static final String FACTVAL_SINCE					= mXparser.NAMEv41;
+	/** The version in which the "factexp" keyword was introduced. */
 	public static final String FACTEXP_SINCE					= mXparser.NAMEv41;
+	/** The version in which the "root" keyword was introduced. */
 	public static final String ROOT_SINCE						= mXparser.NAMEv41;
+	/** The version in which the "GammaL" keyword was introduced. */
 	public static final String INC_GAMMA_LOWER_SINCE			= mXparser.NAMEv42;
+	/** The version in which the "GammaU" keyword was introduced. */
 	public static final String INC_GAMMA_UPPER_SINCE			= mXparser.NAMEv42;
+	/** The version in which the "GammaRegL" keyword was introduced. */
 	public static final String REG_GAMMA_LOWER_SINCE			= mXparser.NAMEv42;
+	/** The version in which the "GammaRegU" keyword was introduced. */
 	public static final String REG_GAMMA_UPPER_SINCE			= mXparser.NAMEv42;
+	/** The version in which the "nPk" keyword was introduced. */
 	public static final String PERMUTATIONS_SINCE				= mXparser.NAMEv42;
+	/** The version in which the "Beta" keyword was introduced. */
 	public static final String BETA_SINCE						= mXparser.NAMEv42;
+	/** The version in which the "logBeta" keyword was introduced. */
 	public static final String LOG_BETA_SINCE					= mXparser.NAMEv42;
+	/** The version in which the "pStud" keyword was introduced. */
 	public static final String PDF_STUDENT_T_SINCE				= mXparser.NAMEv50;
+	/** The version in which the "cStud" keyword was introduced. */
 	public static final String CDF_STUDENT_T_SINCE				= mXparser.NAMEv50;
+	/** The version in which the "qStud" keyword was introduced. */
 	public static final String QNT_STUDENT_T_SINCE				= mXparser.NAMEv50;
+	/** The version in which the "pChi2" keyword was introduced. */
 	public static final String PDF_CHI2_SINCE					= mXparser.NAMEv50;
+	/** The version in which the "cChi2" keyword was introduced. */
 	public static final String CDF_CHI2_SINCE					= mXparser.NAMEv50;
+	/** The version in which the "qChi2" keyword was introduced. */
 	public static final String QNT_CHI2_SINCE					= mXparser.NAMEv50;
+	/** The version in which the "rFSned" keyword was introduced. */
 	public static final String RND_F_SNEDECOR_SINCE				= mXparser.NAMEv51;
 	/** @since 6.2.0 */
 	public static final String ATAN2_SINCE						= mXparser.NAMEv62;

@@ -448,553 +448,1141 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
+		/** Default text: "English". */
 		StringPtr USER_LANGUAGE;
+		/** Default text: "Starting syntax check...". */
 		StringPtr STARTING_SYNTAX_CHECK;
+		/** Default text: "No errors detected.". */
 		StringPtr NO_ERRORS_DETECTED;
+		/** Default text: "No errors detected in argument definition.". */
 		StringPtr NO_ERRORS_DETECTED_IN_ARGUMENT_DEFINITION;
+		/** Default text: "No errors detected in recursive argument definition.". */
 		StringPtr NO_ERRORS_DETECTED_IN_RECURSIVE_ARGUMENT_DEFINITION;
+		/** Default text: "No errors detected in function definition.". */
 		StringPtr NO_ERRORS_DETECTED_IN_FUNCTION_DEFINITION;
+		/** Default text: "No errors detected in constant definition.". */
 		StringPtr NO_ERRORS_DETECTED_IN_CONSTANT_DEFINITION;
+		/** Default text: "A lexical error has been found.". */
 		StringPtr LEXICAL_ERROR_HAS_BEEN_FOUND;
+		/** Default text: "Errors have been found.". */
 		StringPtr ERRORS_HAVE_BEEN_FOUND;
+		/** Default text: "The syntax has already been checked - no errors detected.". */
 		StringPtr ALREADY_CHECKED_NO_ERRORS;
+		/** Default text: "The syntax status is unknown.". */
 		StringPtr SYNTAX_STATUS_UNKNOWN;
+		/** Default text: "There is a problem with expression syntax.". */
 		StringPtr PROBLEM_WITH_EXPRESSION_SYNTAX;
+		/** Default text: "Encountered". */
 		StringPtr ENCOUNTERED;
 		StringPtr WHILE_PARSING;
 		StringPtr BUT_GOT;
 		StringPtr LEXICAL_ERROR;
+		/** Default text: "at index". */
 		StringPtr AT_INDEX;
 		StringPtr AFTER;
+		/** Default text: "Was expecting". */
 		StringPtr WAS_EXPECTING;
+		/** Default text: "Was expecting one of". */
 		StringPtr WAS_EXPECTING_ONE_OF;
+		/** Default text: "An unexpected exception was encountered. Probably a parser error - please report it.". */
 		StringPtr UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED;
+		/**
+		 * Default text: "An unexpected token manager error was encountered. Probably a parser error - please report
+		 * it.".
+		 */
 		StringPtr UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED;
+		/** Default text: "The expression string is empty.". */
 		StringPtr EXPRESSION_STRING_IS_EMPTY;
+		/** Default text: "The expression does not contain any tokens.". */
 		StringPtr EXPRESSION_DOES_NOT_CONTAIN_ANY_TOKENS;
+		/**
+		 * Default text: "Duplicated keywords were found. Check user-defined items. Consider using option to
+		 * override built-in tokens.".
+		 */
 		StringPtr DUPLICATED_KEYWORD;
+		/** Default text: "Element". */
 		StringPtr ELEMENT;
+		/** Default text: "Error". */
 		StringPtr ERROR;
+		/** Default text: "Exception". */
 		StringPtr EXCEPTION;
+		/** Default text: "Token". */
 		StringPtr TOKEN;
+		/** Default text: "index". */
 		StringPtr INDEX;
+		/** Default text: "Invalid token.". */
 		StringPtr INVALID_TOKEN;
+		/**
+		 * Default text: "Invalid token. Possibly missing multiplication operator - try implied multiplication
+		 * mode.".
+		 */
 		StringPtr INVALID_TOKEN_POSSIBLY_MISSING_MULTIPLICATION_OPERATOR;
+		/** Default text: "Expression tokens". */
 		StringPtr EXPRESSION_TOKENS;
+		/** Default text: "NULL tokens list". */
 		StringPtr NULL_TOKENS_LIST;
+		/** Default text: "User-defined function with extended body - no errors by assumption.". */
 		StringPtr FUNCTION_WITH_EXTENDED_BODY_NO_ERRORS;
+		/** Default text: "User-defined argument with extended body - no errors by assumption.". */
 		StringPtr ARGUMENT_WITH_EXTENDED_BODY_NO_ERRORS;
+		/** Default text: "Provided extension is null.". */
 		StringPtr PROVIDED_EXTENSION_IS_NULL;
+		/** Default text: "Provided string is null.". */
 		StringPtr PROVIDED_STRING_IS_NULL;
+		/** Default text: "Provided elements are null.". */
 		StringPtr PROVIDED_ELEMENTS_ARE_NULL;
+		/** Default text: "Possibly missing multiplication operator - try implied multiplication mode.". */
 		StringPtr MULTIPLICATION_OPERATOR_MISSING_TRY_IMPLIED_MULTIPLICATION_MODE;
+		/** Default text: "Starting syntax check of the dependent user-defined argument.". */
 		StringPtr STARTING_SYNTAX_CHECK_DEPENDENT_ARGUMENT;
+		/** Default text: "Starting syntax check of the user-defined recursive argument.". */
 		StringPtr STARTING_SYNTAX_CHECK_RECURSIVE_ARGUMENT;
+		/** Default text: "Starting syntax check of the user-defined function.". */
 		StringPtr STARTING_SYNTAX_CHECK_USER_DEFINED_FUNCTION;
+		/** Default text: "Starting syntax check of the variadic user-defined function.". */
 		StringPtr STARTING_SYNTAX_CHECK_VARIADIC_USER_DEFINED_FUNCTION;
+		/** Default text: "User-defined argument was expected.". */
 		StringPtr ARGUMENT_WAS_EXPECTED;
+		/** Default text: "A recursive user-defined argument requires one parameter.". */
 		StringPtr RECURSIVE_ARGUMENT_EXPECTING_1_PARAMETER;
+		/** Default text: "Incorrect number of parameters in user-defined function.". */
 		StringPtr INCORRECT_NUMBER_OF_PARAMETERS_IN_USER_DEFINED_FUNCTION;
+		/** Default text: "Incorrect number of function parameters.". */
 		StringPtr INCORRECT_NUMBER_OF_FUNCTION_PARAMETERS;
+		/** Default text: "Expected". */
 		StringPtr EXPECTED;
+		/** Default text: "provided". */
 		StringPtr PROVIDED;
+		/**
+		 * Default text: "Incorrect number of parameters in user-defined function - at least one argument is
+		 * expected.".
+		 */
 		StringPtr USER_DEFINED_FUNCTION_EXPECTING_AT_LEAST_ONE_ARGUMENT;
+		/** Default text: "Even number of arguments was expected.". */
 		StringPtr EXPECTED_EVEN_NUMBER_OF_ARGUMENTS;
+		/** Default text: "Invalid function name.". */
 		StringPtr INVALID_FUNCTION_NAME;
+		/** Default text: "Invalid argument name.". */
 		StringPtr INVALID_ARGUMENT_NAME;
+		/** Default text: "Invalid constant name.". */
 		StringPtr INVALID_CONSTANT_NAME;
+		/** Default text: "Invalid function definition.". */
 		StringPtr INVALID_FUNCTION_DEFINITION;
+		/** Default text: "Invalid argument definition.". */
 		StringPtr INVALID_ARGUMENT_DEFINITION;
+		/** Default text: "Invalid constant definition.". */
 		StringPtr INVALID_CONSTANT_DEFINITION;
+		/** Default text: "Pattern does not match.". */
 		StringPtr PATTERN_DOES_NOT_MATCH;
+		/** Default text: "Pattern examples". */
 		StringPtr PATTERN_EXAMPLES;
+		/** Default text: "Constant value was expected.". */
 		StringPtr CONSTANT_WAS_EXPECTED;
+		/** Default text: "User-defined constant was expected.". */
 		StringPtr USER_CONSTANT_WAS_EXPECTED;
+		/** Default text: "A unary function expects 1 parameter.". */
 		StringPtr UNARY_FUNCTION_EXPECTS_1_PARAMETER;
+		/** Default text: "A binary function expects 2 parameters.". */
 		StringPtr BINARY_FUNCTION_EXPECTS_2_PARAMETERS;
+		/** Default text: "A ternary function expects 3 parameters.". */
 		StringPtr TERNARY_FUNCTION_EXPECTS_3_PARAMETERS;
+		/** Default text: "A derivative operator expects 2 or 3 or 4 or 5 calculus parameters.". */
 		StringPtr DERIVATIVE_OPERATOR_EXPECTS_2_OR_3_OR_4_OR_5_CALCULUS_PARAMETERS;
+		/** Default text: "An argument was expected in a derivative operator invocation.". */
 		StringPtr ARGUMENT_WAS_EXPECTED_IN_A_DERIVATIVE_OPERATOR_INVOCATION;
+		/**
+		 * Default text: "Duplicated keywords were found in the calculus operator invocation, check calculus
+		 * parameters.".
+		 */
 		StringPtr DUPLICATED_KEYWORDS_WERE_FOUND_IN_THE_CALCULUS_OPERATOR_INVOCATION;
+		/** Default text: "One token (argument or unknown) was expected in the calculus operator invocation.". */
 		StringPtr ONE_TOKEN_WAS_EXPECTED_IN_THE_CALCULUS_OPERATOR_INVOCATION;
+		/** Default text: "N-th order derivative operator expects 3 or 5 calculus parameters.". */
 		StringPtr NTH_ORDER_DERIVATIVE_OPERATOR_EXPECTS_3_OR_5_CALCULUS_PARAMETERS;
+		/** Default text: "The integral / solve operator expects 4 calculus parameters.". */
 		StringPtr INTEGRAL_SOLVE_OPERATOR_EXPECTS_4_CALCULUS_PARAMETERS;
+		/** Default text: "The iterated operator expects 4 or 5 calculus parameters.". */
 		StringPtr ITERATED_OPERATOR_EXPECTS_4_OR_5_CALCULUS_PARAMETERS;
+		/** Default text: "The forward / backward difference operator expects 2 or 3 calculus parameters.". */
 		StringPtr FORWARD_BACKWARD_DIFFERENCE_EXPECTS_2_OR_3_PARAMETERS;
+		/** Default text: "An argument was expected in the forward / backward difference operator invocation.". */
 		StringPtr FORWARD_BACKWARD_DIFFERENCE_ARGUMENT_WAS_EXPECTED;
+		/** Default text: "At least one argument was expected.". */
 		StringPtr AT_LEAST_ONE_ARGUMENT_WAS_EXPECTED;
+		/** Default text: "Error while executing the calculate.". */
 		StringPtr ERROR_WHILE_EXECUTING_THE_CALCULATE;
+		/** Default text: "Recursion calls counter exceeded maximum calls allowed.". */
 		StringPtr RECURSION_CALLS_COUNTER_EXCEEDED;
+		/** Diagnostic text for exceeding the evaluation depth limit. */
 		StringPtr EVALUATION_DEPTH_LIMIT_EXCEEDED;
+		/** Diagnostic text for exhausting the evaluation stack. */
 		StringPtr EVALUATION_STACK_OVERFLOW;
+		/** Diagnostic text for exceeding the evaluation work limit. */
 		StringPtr EVALUATION_WORK_LIMIT_EXCEEDED;
+		/** Default text: "Recursion calls counter". */
 		StringPtr RECURSION_CALLS_COUNTER;
+		/** Default text: "Starting calculation loop.". */
 		StringPtr STARTING_CALCULATION_LOOP;
+		/** Default text: "Cancel request encountered - finishing.". */
 		StringPtr CANCEL_REQUEST_FINISHING;
+		/**
+		 * Default text: "Internal error / strange token level - finishing. Probably a parser error - please report
+		 * it.".
+		 */
 		StringPtr INTERNAL_ERROR_STRANGE_TOKEN_LEVEL_FINISHING;
+		/**
+		 * Default text: "Fatal error, do not know what to do with the encountered token. Probably a parser error -
+		 * please report it.".
+		 */
 		StringPtr FATAL_ERROR_DO_NOT_KNOW_WHAT_TO_DO_WITH_THE_ENCOUNTERED_TOKEN;
+		/** Default text: "The maximum error message length has been exceeded.". */
 		StringPtr MAXIMUM_ERROR_MESSAGE_LENGTH_EXCEEDED;
+		/** Default text: "Starting...". */
 		StringPtr STARTING;
+		/** Default text: "Parsing". */
 		StringPtr PARSING;
+		/** Default text: "Fully compiled". */
 		StringPtr FULLY_COMPILED;
+		/** Default text: "Calculated value". */
 		StringPtr CALCULATED_VALUE;
+		/** Default text: "Exiting.". */
 		StringPtr EXITING;
+		/** Default text: "done.". */
 		StringPtr DONE;
+		/** Default text: "Keyword". */
 		StringPtr KEYWORD;
+		/** Default text: "Syntax". */
 		StringPtr SYNTAX;
+		/** Default text: "Number". */
 		StringPtr NUMBER;
+		/** Default text: "Number literal". */
 		StringPtr NUMBER_LITERAL;
+		/** Default text: "Type". */
 		StringPtr TYPE;
+		/** Default text: "Since". */
 		StringPtr SINCE;
+		/** Default text: "Description". */
 		StringPtr DESCRIPTION;
+		/** Default text: "CalcStepsRegister is empty". */
 		StringPtr CALC_STEPS_REGISTER_IS_EMPTY;
+		/** Default text: "CalcStepsRegister for". */
 		StringPtr CALC_STEPS_REGISTER_FOR;
+		/** Default text: "Argument". */
 		StringPtr ARGUMENT;
+		/** Default text: "Function". */
 		StringPtr FUNCTION;
+		/** Default text: "Expression". */
 		StringPtr EXPRESSION;
+		/** Default text: "result". */
 		StringPtr RESULT;
+		/** Default text: "Computing time". */
 		StringPtr COMPUTING_TIME;
+		/** Default text: "gr". */
 		StringPtr GROUP_SHORT;
+		/** Default text: "nr". */
 		StringPtr NUMBER_SHORT;
+		/** Default text: "first". */
 		StringPtr FIRST;
+		/** Default text: "last". */
 		StringPtr LAST;
+		/** Default text: "descr". */
 		StringPtr DESCRIPTION_SHORT;
+		/** Default text: "step". */
 		StringPtr STEP;
+		/** Default text: "Serialization has been performed:". */
 		StringPtr SERIALIZATION_PERFORMED;
+		/** Default text: "Deserialization has been performed:". */
 		StringPtr DESERIALIZATION_PERFORMED;
+		/** Default text: "Null object passed in the parameter.". */
 		StringPtr NULL_OBJECT_PROVIDED;
+		/** Default text: "Null file passed in the parameter.". */
 		StringPtr NULL_FILE_PATH_PROVIDED;
+		/** Default text: "The file path does not contain any characters.". */
 		StringPtr FILE_PATH_ZERO_LENGTH_PROVIDED;
+		/** Default text: "The file path is not a file:". */
 		StringPtr FILE_PATH_IS_NOT_A_FILE;
+		/** Default text: "The file path does not exist:". */
 		StringPtr FILE_PATH_NOT_EXISTS;
+		/** Default text: "Null data passed in the parameter.". */
 		StringPtr NULL_DATA_PROVIDED;
+		/** Default text: "Binary serialization is enabled. Use it only in a conscious and limited way.". */
 		StringPtr BINARY_SERIALIZATION_ENABLED;
+		/** Default text: "Binary serialization is disabled. You can enable it if you are aware of security risks.". */
 		StringPtr BINARY_SERIALIZATION_DISABLED;
+		/** Default text: "User defined expression". */
 		StringPtr USER_DEFINED_EXPRESSION;
+		/** Default text: "User defined argument". */
 		StringPtr USER_DEFINED_ARGUMENT;
+		/** Default text: "User defined constant". */
 		StringPtr USER_DEFINED_CONSTANT;
+		/** Default text: "User defined function". */
 		StringPtr USER_DEFINED_FUNCTION;
+		/** Default text: "User defined recursive argument". */
 		StringPtr USER_DEFINED_RECURSIVE_ARGUMENT;
+		/** Default text: "Help content limited to query". */
 		StringPtr HELP_CONTENT_LIMITED_TO_QUERY;
+		/** Default text: "All help content.". */
 		StringPtr ALL_HELP_CONTENT;
+		/** Default text: "Caption". */
 		StringPtr CAPTION;
+		/**
+		 * Default text: "Deserializing data from an untrusted source can introduce security vulnerabilities to your
+		 * application.".
+		 */
 		StringPtr WARNING_BINARY_SERIALIZATION_SECURITY_RISKS;
+		/** Default text: "Binary relation". */
 		StringPtr BINARY_RELATION;
+		/** Default text: "Bitwise operator". */
 		StringPtr BITWISE_OPERATOR;
+		/** Default text: "Boolean operator". */
 		StringPtr BOOLEAN_OPERATOR;
+		/** Default text: "Calculus operator". */
 		StringPtr CALCULUS_OPERATOR;
+		/** Default text: "Constant value". */
 		StringPtr CONSTANT_VALUE;
+		/** Default text: "Unary function". */
 		StringPtr FUNCTION_1_ARG;
+		/** Default text: "Binary function". */
 		StringPtr FUNCTION_2_ARG;
+		/** Default text: "Ternary function". */
 		StringPtr FUNCTION_3_ARG;
+		/** Default text: "Variadic function". */
 		StringPtr FUNCTION_VARIADIC;
+		/** Default text: "Operator". */
 		StringPtr OPERATOR;
+		/** Default text: "Parser symbol". */
 		StringPtr PARSER_SYMBOL;
+		/** Default text: "Random variable". */
 		StringPtr RANDOM_VARIABLE;
+		/** Default text: "Unit". */
 		StringPtr UNIT;
+		/** Default text: "Dimensionless unit". */
 		StringPtr DIMENSIONLESS_UNIT;
+		/** Default text: "Iterated operator". */
 		StringPtr ITERATED_OPERATOR;
+		/** Default text: "Ratio / Fraction". */
 		StringPtr RATIO_FRACTION;
+		/** Default text: "Metric prefix". */
 		StringPtr METRIC_PREFIX;
+		/** Default text: "Unit of length". */
 		StringPtr UNIT_OF_LENGTH;
+		/** Default text: "Unit of area". */
 		StringPtr UNIT_OF_AREA;
+		/** Default text: "Unit of volume". */
 		StringPtr UNIT_OF_VOLUME;
+		/** Default text: "Unit of time". */
 		StringPtr UNIT_OF_TIME;
+		/** Default text: "Unit of mass". */
 		StringPtr UNIT_OF_MASS;
+		/** Default text: "Unit of information". */
 		StringPtr UNIT_OF_INFORMATION;
+		/** Default text: "Unit of energy". */
 		StringPtr UNIT_OF_ENERGY;
+		/** Default text: "Unit of speed". */
 		StringPtr UNIT_OF_SPEED;
+		/** Default text: "Unit of acceleration". */
 		StringPtr UNIT_OF_ACCELERATION;
+		/** Default text: "Unit of angle". */
 		StringPtr UNIT_OF_ANGLE;
+		/** Default text: "Physical constant". */
 		StringPtr PHYSICAL_CONSTANT;
+		/** Default text: "Astronomical constant". */
 		StringPtr ASTRONOMICAL_CONSTANT;
+		/** Default text: "Mathematical constant". */
 		StringPtr MATHEMATICAL_CONSTANT;
+		/** Default text: "Probability distribution function". */
 		StringPtr PROBABILITY_DISTRIBUTION_FUNCTION;
+		/** Default text: "Cumulative distribution function". */
 		StringPtr CUMULATIVE_DISTRIBUTION_FUNCTION;
+		/** Default text: "Quantile function (inverse cumulative distribution function)". */
 		StringPtr QUANTILE_FUNCTION;
+		/** Default text: "Student's t-distribution". */
 		StringPtr STUDENTS_T_DISTRIBUTION;
+		/** Default text: "Chi-squared distribution". */
 		StringPtr CHI_SQUARED_DISTRIBUTION;
+		/**
+		 * Default text: "Snedecor's F distribution (F-distribution or F-ratio, also known as Fisher–Snedecor
+		 * distribution)".
+		 */
 		StringPtr SNEDECORS_F_DISTRIBUTION;
+		/** Default text: "Uniform continuous distribution". */
 		StringPtr UNIFORM_CONTINUOUS_DISTRIBUTION;
+		/** Default text: "Uniform discrete distribution". */
 		StringPtr UNIFORM_DISCRETE_DISTRIBUTION;
+		/** Default text: "Normal distribution". */
 		StringPtr NORMAL_DISTRIBUTION;
+		/** Default text: "Random integer". */
 		StringPtr RANDOM_INTEGER;
+		/** Default text: "Random natural number". */
 		StringPtr RANDOM_NATURAL_NUMBER;
+		/** Default text: "Random natural number including 0". */
 		StringPtr RANDOM_NATURAL_NUMBER_INCLUDING_0;
+		/** Default text: "Special function". */
 		StringPtr SPECIAL_FUNCTION;
+		/** Default text: "Semi major axis". */
 		StringPtr SEMI_MAJOR_AXIS;
+		/** Default text: "Equality". */
 		StringPtr BINARY_RELATION_EQ;
+		/** Default text: "Inequation". */
 		StringPtr BINARY_RELATION_NEQ;
+		/** Default text: "Lower than". */
 		StringPtr BINARY_RELATION_LT;
+		/** Default text: "Greater than". */
 		StringPtr BINARY_RELATION_GT;
+		/** Default text: "Lower or equal". */
 		StringPtr BINARY_RELATION_LEQ;
+		/** Default text: "Greater or equal". */
 		StringPtr BINARY_RELATION_GEQ;
+		/** Default text: "Bitwise unary complement (NOT)". */
 		StringPtr BITWISE_OPERATOR_COMPL;
+		/** Default text: "Bitwise and (AND)". */
 		StringPtr BITWISE_OPERATOR_AND;
+		/** Default text: "Bitwise exclusive or (XOR)". */
 		StringPtr BITWISE_OPERATOR_XOR;
+		/** Default text: "Bitwise inclusive or (OR)". */
 		StringPtr BITWISE_OPERATOR_OR;
+		/** Default text: "Bitwise signed left shift". */
 		StringPtr BITWISE_OPERATOR_LEFT_SHIFT;
+		/** Default text: "Bitwise signed right shift". */
 		StringPtr BITWISE_OPERATOR_RIGHT_SHIFT;
+		/** Default text: "Bitwise not and (NAND)". */
 		StringPtr BITWISE_OPERATOR_NAND;
+		/** Default text: "Bitwise not or (NOR)". */
 		StringPtr BITWISE_OPERATOR_NOR;
+		/** Default text: "Bitwise exclusive NOR (XNOR)". */
 		StringPtr BITWISE_OPERATOR_XNOR;
+		/** Default text: "Logical conjunction". */
 		StringPtr BOOLEAN_OPERATOR_AND;
+		/** Default text: "Logical disjunction". */
 		StringPtr BOOLEAN_OPERATOR_OR;
+		/** Default text: "Negation". */
 		StringPtr BOOLEAN_OPERATOR_NEG;
+		/** Default text: "Sheffer stroke". */
 		StringPtr BOOLEAN_OPERATOR_NAND;
+		/** Default text: "Logical not or (joint denial)". */
 		StringPtr BOOLEAN_OPERATOR_NOR;
+		/** Default text: "Exclusive or". */
 		StringPtr BOOLEAN_OPERATOR_XOR;
+		/** Default text: "Implication". */
 		StringPtr BOOLEAN_OPERATOR_IMP;
+		/** Default text: "Converse implication". */
 		StringPtr BOOLEAN_OPERATOR_CIMP;
+		/** Default text: "Material nonimplication". */
 		StringPtr BOOLEAN_OPERATOR_NIMP;
+		/** Default text: "Converse nonimplication". */
 		StringPtr BOOLEAN_OPERATOR_CNIMP;
+		/** Default text: "Logical biconditional". */
 		StringPtr BOOLEAN_OPERATOR_EQV;
+		/** Default text: "Summation SIGMA". */
 		StringPtr CALCULUS_OPERATOR_SUM;
+		/** Default text: "Product PI". */
 		StringPtr CALCULUS_OPERATOR_PROD;
+		/** Default text: "Definite integral". */
 		StringPtr CALCULUS_OPERATOR_INT;
+		/** Default text: "Derivative". */
 		StringPtr CALCULUS_OPERATOR_DER;
+		/** Default text: "Left derivative". */
 		StringPtr CALCULUS_OPERATOR_DER_LEFT;
+		/** Default text: "Right derivative". */
 		StringPtr CALCULUS_OPERATOR_DER_RIGHT;
+		/** Default text: "n-th derivative". */
 		StringPtr CALCULUS_OPERATOR_DERN;
+		/** Default text: "Forward difference". */
 		StringPtr CALCULUS_OPERATOR_FORW_DIFF;
+		/** Default text: "Backward difference". */
 		StringPtr CALCULUS_OPERATOR_BACKW_DIFF;
+		/** Default text: "Average". */
 		StringPtr CALCULUS_OPERATOR_AVG;
+		/** Default text: "Bias-corrected sample variance". */
 		StringPtr CALCULUS_OPERATOR_VAR;
+		/** Default text: "Bias-corrected sample standard deviation". */
 		StringPtr CALCULUS_OPERATOR_STD;
+		/** Default text: "Minimum value". */
 		StringPtr CALCULUS_OPERATOR_MIN;
+		/** Default text: "Maximum value". */
 		StringPtr CALCULUS_OPERATOR_MAX;
+		/** Default text: "Equation solving (root finding)". */
 		StringPtr CALCULUS_OPERATOR_SOLVE;
+		/** Default text: "Pi, Archimedes' or Ludolph's number". */
 		StringPtr CONSTANT_VALUE_PI;
+		/** Default text: "Napier's or Euler's number (base of Natural logarithm)". */
 		StringPtr CONSTANT_VALUE_EULER;
+		/** Default text: "Euler-Mascheroni constant". */
 		StringPtr CONSTANT_VALUE_EULER_MASCHERONI;
+		/** Default text: "Golden ratio". */
 		StringPtr CONSTANT_VALUE_GOLDEN_RATIO;
+		/** Default text: "Plastic constant". */
 		StringPtr CONSTANT_VALUE_PLASTIC;
+		/** Default text: "Embree-Trefethen constant". */
 		StringPtr CONSTANT_VALUE_EMBREE_TREFETHEN;
+		/** Default text: "Feigenbaum delta constant". */
 		StringPtr CONSTANT_VALUE_FEIGENBAUM_DELTA;
+		/** Default text: "Feigenbaum alpha constant". */
 		StringPtr CONSTANT_VALUE_FEIGENBAUM_ALPHA;
+		/** Default text: "Twin prime constant". */
 		StringPtr CONSTANT_VALUE_TWIN_PRIME;
+		/** Default text: "Meissel-Mertens constant". */
 		StringPtr CONSTANT_VALUE_MEISSEL_MERTEENS;
+		/** Default text: "Brun's constant for twin primes". */
 		StringPtr CONSTANT_VALUE_BRAUN_TWIN_PRIME;
+		/** Default text: "Brun's constant for prime quadruplets". */
 		StringPtr CONSTANT_VALUE_BRAUN_PRIME_QUADR;
+		/** Default text: "de Bruijn-Newman constant". */
 		StringPtr CONSTANT_VALUE_BRUIJN_NEWMAN;
+		/** Default text: "Catalan's constant". */
 		StringPtr CONSTANT_VALUE_CATALAN;
+		/** Default text: "Landau-Ramanujan constant". */
 		StringPtr CONSTANT_VALUE_LANDAU_RAMANUJAN;
+		/** Default text: "Viswanath's constant". */
 		StringPtr CONSTANT_VALUE_VISWANATH;
+		/** Default text: "Legendre's constant". */
 		StringPtr CONSTANT_VALUE_LEGENDRE;
+		/** Default text: "Ramanujan-Soldner constant". */
 		StringPtr CONSTANT_VALUE_RAMANUJAN_SOLDNER;
+		/** Default text: "Erdos-Borwein constant". */
 		StringPtr CONSTANT_VALUE_ERDOS_BORWEIN;
+		/** Default text: "Bernstein's constant". */
 		StringPtr CONSTANT_VALUE_BERNSTEIN;
+		/** Default text: "Gauss-Kuzmin-Wirsing constant". */
 		StringPtr CONSTANT_VALUE_GAUSS_KUZMIN_WIRSING;
+		/** Default text: "Hafner-Sarnak-McCurley constant". */
 		StringPtr CONSTANT_VALUE_HAFNER_SARNAK_MCCURLEY;
+		/** Default text: "Golomb-Dickman constant". */
 		StringPtr CONSTANT_VALUE_GOLOMB_DICKMAN;
+		/** Default text: "Cahen's constant". */
 		StringPtr CONSTANT_VALUE_CAHEN;
+		/** Default text: "Laplace limit constant". */
 		StringPtr CONSTANT_VALUE_LAPLACE_LIMIT;
+		/** Default text: "Alladi-Grinstead constant". */
 		StringPtr CONSTANT_VALUE_ALLADI_GRINSTEAD;
+		/** Default text: "Lengyel's constant". */
 		StringPtr CONSTANT_VALUE_LENGYEL;
+		/** Default text: "Levy's constant". */
 		StringPtr CONSTANT_VALUE_LEVY;
+		/** Default text: "Apery's constant". */
 		StringPtr CONSTANT_VALUE_APERY;
+		/** Default text: "Mills' constant". */
 		StringPtr CONSTANT_VALUE_MILLS;
+		/** Default text: "Backhouse's constant". */
 		StringPtr CONSTANT_VALUE_BACKHOUSE;
+		/** Default text: "Porter's constant". */
 		StringPtr CONSTANT_VALUE_PORTER;
+		/** Default text: "Lieb's square ice constant". */
 		StringPtr CONSTANT_VALUE_LIEB_QUARE_ICE;
+		/** Default text: "Niven's constant". */
 		StringPtr CONSTANT_VALUE_NIVEN;
+		/** Default text: "Sierpinski's constant". */
 		StringPtr CONSTANT_VALUE_SIERPINSKI;
+		/** Default text: "Khinchin's constant". */
 		StringPtr CONSTANT_VALUE_KHINCHIN;
+		/** Default text: "Fransen-Robinson constant". */
 		StringPtr CONSTANT_VALUE_FRANSEN_ROBINSON;
+		/** Default text: "Landau's constant". */
 		StringPtr CONSTANT_VALUE_LANDAU;
+		/** Default text: "Parabolic constant". */
 		StringPtr CONSTANT_VALUE_PARABOLIC;
+		/** Default text: "Omega constant". */
 		StringPtr CONSTANT_VALUE_OMEGA;
+		/** Default text: "MRB constant". */
 		StringPtr CONSTANT_VALUE_MRB;
+		/** Default text: "Logarithmic integral at point 2". */
 		StringPtr CONSTANT_VALUE_LI2;
+		/** Default text: "Gompertz constant". */
 		StringPtr CONSTANT_VALUE_GOMPERTZ;
+		/** Default text: "Light speed in vacuum". */
 		StringPtr CONSTANT_VALUE_LIGHT_SPEED;
+		/** Default text: "Gravitational constant". */
 		StringPtr CONSTANT_VALUE_GRAVITATIONAL_CONSTANT;
+		/** Default text: "Gravitational acceleration on Earth". */
 		StringPtr CONSTANT_VALUE_GRAVIT_ACC_EARTH;
+		/** Default text: "Planck constant". */
 		StringPtr CONSTANT_VALUE_PLANCK_CONSTANT;
+		/** Default text: "Reduced Planck constant (Dirac constant)". */
 		StringPtr CONSTANT_VALUE_PLANCK_CONSTANT_REDUCED;
+		/** Default text: "Planck length". */
 		StringPtr CONSTANT_VALUE_PLANCK_LENGTH;
+		/** Default text: "Planck mass". */
 		StringPtr CONSTANT_VALUE_PLANCK_MASS;
+		/** Default text: "Planck time". */
 		StringPtr CONSTANT_VALUE_PLANCK_TIME;
+		/** Default text: "Light year". */
 		StringPtr CONSTANT_VALUE_LIGHT_YEAR;
+		/** Default text: "Astronomical unit". */
 		StringPtr CONSTANT_VALUE_ASTRONOMICAL_UNIT;
+		/** Default text: "Parsec". */
 		StringPtr CONSTANT_VALUE_PARSEC;
+		/** Default text: "Kiloparsec". */
 		StringPtr CONSTANT_VALUE_KILOPARSEC;
+		/** Default text: "Earth equatorial radius". */
 		StringPtr CONSTANT_VALUE_EARTH_RADIUS_EQUATORIAL;
+		/** Default text: "Earth polar radius". */
 		StringPtr CONSTANT_VALUE_EARTH_RADIUS_POLAR;
+		/** Default text: "Earth mean radius". */
 		StringPtr CONSTANT_VALUE_EARTH_RADIUS_MEAN;
+		/** Default text: "Earth mass". */
 		StringPtr CONSTANT_VALUE_EARTH_MASS;
+		/** Default text: "Earth-Sun distance". */
 		StringPtr CONSTANT_VALUE_EARTH_SEMI_MAJOR_AXIS;
+		/** Default text: "Moon mean radius". */
 		StringPtr CONSTANT_VALUE_MOON_RADIUS_MEAN;
+		/** Default text: "Moon mass". */
 		StringPtr CONSTANT_VALUE_MOON_MASS;
+		/** Default text: "Moon-Earth distance". */
 		StringPtr CONSTANT_VALUE_MOON_SEMI_MAJOR_AXIS;
+		/** Default text: "Solar mean radius". */
 		StringPtr CONSTANT_VALUE_SOLAR_RADIUS;
+		/** Default text: "Solar mass". */
 		StringPtr CONSTANT_VALUE_SOLAR_MASS;
+		/** Default text: "Mercury mean radius". */
 		StringPtr CONSTANT_VALUE_MERCURY_RADIUS_MEAN;
+		/** Default text: "Mercury mass". */
 		StringPtr CONSTANT_VALUE_MERCURY_MASS;
+		/** Default text: "Mercury-Sun distance". */
 		StringPtr CONSTANT_VALUE_MERCURY_SEMI_MAJOR_AXIS;
+		/** Default text: "Venus mean radius". */
 		StringPtr CONSTANT_VALUE_VENUS_RADIUS_MEAN;
+		/** Default text: "Venus mass". */
 		StringPtr CONSTANT_VALUE_VENUS_MASS;
+		/** Default text: "Venus-Sun distance". */
 		StringPtr CONSTANT_VALUE_VENUS_SEMI_MAJOR_AXIS;
+		/** Default text: "Mars mean radius". */
 		StringPtr CONSTANT_VALUE_MARS_RADIUS_MEAN;
+		/** Default text: "Mars mass". */
 		StringPtr CONSTANT_VALUE_MARS_MASS;
+		/** Default text: "Mars-Sun distance". */
 		StringPtr CONSTANT_VALUE_MARS_SEMI_MAJOR_AXIS;
+		/** Default text: "Jupiter mean radius". */
 		StringPtr CONSTANT_VALUE_JUPITER_RADIUS_MEAN;
+		/** Default text: "Jupiter mass". */
 		StringPtr CONSTANT_VALUE_JUPITER_MASS;
+		/** Default text: "Jupiter-Sun distance". */
 		StringPtr CONSTANT_VALUE_JUPITER_SEMI_MAJOR_AXIS;
+		/** Default text: "Saturn mean radius". */
 		StringPtr CONSTANT_VALUE_SATURN_RADIUS_MEAN;
+		/** Default text: "Saturn mass". */
 		StringPtr CONSTANT_VALUE_SATURN_MASS;
+		/** Default text: "Saturn-Sun distance". */
 		StringPtr CONSTANT_VALUE_SATURN_SEMI_MAJOR_AXIS;
+		/** Default text: "Uranus mean radius". */
 		StringPtr CONSTANT_VALUE_URANUS_RADIUS_MEAN;
+		/** Default text: "Uranus mass". */
 		StringPtr CONSTANT_VALUE_URANUS_MASS;
+		/** Default text: "Uranus-Sun distance". */
 		StringPtr CONSTANT_VALUE_URANUS_SEMI_MAJOR_AXIS;
+		/** Default text: "Neptune mean radius". */
 		StringPtr CONSTANT_VALUE_NEPTUNE_RADIUS_MEAN;
+		/** Default text: "Neptune mass". */
 		StringPtr CONSTANT_VALUE_NEPTUNE_MASS;
+		/** Default text: "Neptune-Sun distance". */
 		StringPtr CONSTANT_VALUE_NEPTUNE_SEMI_MAJOR_AXIS;
+		/** Default text: "Boolean True represented as 1". */
 		StringPtr CONSTANT_VALUE_TRUE;
+		/** Default text: "Boolean False represented as 0". */
 		StringPtr CONSTANT_VALUE_FALSE;
+		/**
+		 * Default text: "Automatically generated constant for user defined functions, returns number of given
+		 * function parameters".
+		 */
 		StringPtr CONSTANT_VALUE_NPAR;
+		/** Default text: "Not-a-Number". */
 		StringPtr CONSTANT_VALUE_NAN;
+		/** Default text: "Trigonometric sine". */
 		StringPtr FUNCTION_1_ARG_SIN;
+		/** Default text: "Trigonometric cosine". */
 		StringPtr FUNCTION_1_ARG_COS;
+		/** Default text: "Trigonometric tangent". */
 		StringPtr FUNCTION_1_ARG_TAN;
+		/** Default text: "Trigonometric cotangent". */
 		StringPtr FUNCTION_1_ARG_CTAN;
+		/** Default text: "Trigonometric secant". */
 		StringPtr FUNCTION_1_ARG_SEC;
+		/** Default text: "Trigonometric cosecant". */
 		StringPtr FUNCTION_1_ARG_COSEC;
+		/** Default text: "Inverse trigonometric sine". */
 		StringPtr FUNCTION_1_ARG_ASIN;
+		/** Default text: "Inverse trigonometric cosine". */
 		StringPtr FUNCTION_1_ARG_ACOS;
+		/** Default text: "Inverse trigonometric tangent". */
 		StringPtr FUNCTION_1_ARG_ATAN;
+		/** Default text: "Inverse trigonometric cotangent". */
 		StringPtr FUNCTION_1_ARG_ACTAN;
+		/** Default text: "Natural logarithm (base e)". */
 		StringPtr FUNCTION_1_ARG_LN;
+		/** Default text: "Binary logarithm (base 2)". */
 		StringPtr FUNCTION_1_ARG_LOG2;
+		/** Default text: "Common logarithm (base 10)". */
 		StringPtr FUNCTION_1_ARG_LOG10;
+		/** Default text: "Degrees to radians". */
 		StringPtr FUNCTION_1_ARG_RAD;
+		/** Default text: "Exponential". */
 		StringPtr FUNCTION_1_ARG_EXP;
+		/** Default text: "Squre root". */
 		StringPtr FUNCTION_1_ARG_SQRT;
+		/** Default text: "Hyperbolic sine". */
 		StringPtr FUNCTION_1_ARG_SINH;
+		/** Default text: "Hyperbolic cosine". */
 		StringPtr FUNCTION_1_ARG_COSH;
+		/** Default text: "Hyperbolic tangent". */
 		StringPtr FUNCTION_1_ARG_TANH;
+		/** Default text: "Hyperbolic cotangent". */
 		StringPtr FUNCTION_1_ARG_COTH;
+		/** Default text: "Hyperbolic secant". */
 		StringPtr FUNCTION_1_ARG_SECH;
+		/** Default text: "Hyperbolic cosecant". */
 		StringPtr FUNCTION_1_ARG_CSCH;
+		/** Default text: "Radians to degrees". */
 		StringPtr FUNCTION_1_ARG_DEG;
+		/** Default text: "Absolut value". */
 		StringPtr FUNCTION_1_ARG_ABS;
+		/** Default text: "Signum". */
 		StringPtr FUNCTION_1_ARG_SGN;
+		/** Default text: "Floor". */
 		StringPtr FUNCTION_1_ARG_FLOOR;
+		/** Default text: "Ceiling". */
 		StringPtr FUNCTION_1_ARG_CEIL;
+		/** Default text: "Negation". */
 		StringPtr FUNCTION_1_ARG_NOT;
+		/** Default text: "Inverse hyperbolic sine". */
 		StringPtr FUNCTION_1_ARG_ARSINH;
+		/** Default text: "Inverse hyperbolic cosine". */
 		StringPtr FUNCTION_1_ARG_ARCOSH;
+		/** Default text: "Inverse hyperbolic tangent". */
 		StringPtr FUNCTION_1_ARG_ARTANH;
+		/** Default text: "Inverse hyperbolic cotangent". */
 		StringPtr FUNCTION_1_ARG_ARCOTH;
+		/** Default text: "Inverse hyperbolic secant". */
 		StringPtr FUNCTION_1_ARG_ARSECH;
+		/** Default text: "Inverse hyperbolic cosecant". */
 		StringPtr FUNCTION_1_ARG_ARCSCH;
+		/** Default text: "Sinc (normalized)". */
 		StringPtr FUNCTION_1_ARG_SA;
+		/** Default text: "Sinc (unnormalized)". */
 		StringPtr FUNCTION_1_ARG_SINC;
+		/** Default text: "Bell number". */
 		StringPtr FUNCTION_1_ARG_BELL_NUMBER;
+		/** Default text: "Lucas number". */
 		StringPtr FUNCTION_1_ARG_LUCAS_NUMBER;
+		/** Default text: "Fibonacci number". */
 		StringPtr FUNCTION_1_ARG_FIBONACCI_NUMBER;
+		/** Default text: "Harmonic number". */
 		StringPtr FUNCTION_1_ARG_HARMONIC_NUMBER;
+		/** Default text: "Prime number test (is number a prime?)". */
 		StringPtr FUNCTION_1_ARG_IS_PRIME;
+		/** Default text: "Prime-counting". */
 		StringPtr FUNCTION_1_ARG_PRIME_COUNT;
+		/** Default text: "Exponential integral". */
 		StringPtr FUNCTION_1_ARG_EXP_INT;
+		/** Default text: "Logarithmic integral". */
 		StringPtr FUNCTION_1_ARG_LOG_INT;
+		/** Default text: "Offset logarithmic integral". */
 		StringPtr FUNCTION_1_ARG_OFF_LOG_INT;
+		/** Default text: "Gauss error". */
 		StringPtr FUNCTION_1_ARG_GAUSS_ERF;
+		/** Default text: "Gauss complementary error". */
 		StringPtr FUNCTION_1_ARG_GAUSS_ERFC;
+		/** Default text: "Inverse Gauss error". */
 		StringPtr FUNCTION_1_ARG_GAUSS_ERF_INV;
+		/** Default text: "Inverse Gauss complementary error". */
 		StringPtr FUNCTION_1_ARG_GAUSS_ERFC_INV;
+		/** Default text: "Unit in The Last Place". */
 		StringPtr FUNCTION_1_ARG_ULP;
+		/** Default text: "Returns true if value is a Not-a-Number (NaN), false otherwise". */
 		StringPtr FUNCTION_1_ARG_ISNAN;
+		/** Default text: "Number of digits in numeral system with base 10". */
 		StringPtr FUNCTION_1_ARG_NDIG10;
+		/** Default text: "Prime decomposition - number of distinct prime factors". */
 		StringPtr FUNCTION_1_ARG_NFACT;
+		/** Default text: "Inverse trigonometric secant". */
 		StringPtr FUNCTION_1_ARG_ARCSEC;
+		/** Default text: "Inverse trigonometric cosecant". */
 		StringPtr FUNCTION_1_ARG_ARCCSC;
+		/** Default text: "Gamma". */
 		StringPtr FUNCTION_1_ARG_GAMMA;
+		/** Default text: "Lambert-W, principal branch 0, also called the omega or product logarithm". */
 		StringPtr FUNCTION_1_ARG_LAMBERT_W0;
+		/** Default text: "Lambert-W, branch -1, also called the omega or product logarithm". */
 		StringPtr FUNCTION_1_ARG_LAMBERT_W1;
+		/** Default text: "Signum of Gamma". */
 		StringPtr FUNCTION_1_ARG_SGN_GAMMA;
+		/** Default text: "Log Gamma". */
 		StringPtr FUNCTION_1_ARG_LOG_GAMMA;
+		/** Default text: "Digamma as the logarithmic derivative of the Gamma". */
 		StringPtr FUNCTION_1_ARG_DI_GAMMA;
+		/**
+		 * Default text: "Automatically generated function for user defined functions, returns function parameter
+		 * value at index 'i'".
+		 */
 		StringPtr FUNCTION_1_ARG_PARAM;
 		/** \brief Default = "2-argument arctangent". \since 6.2.0 */
 		StringPtr FUNCTION_2_ARG_ATAN2;
+		/** Default text: "Logarithm". */
 		StringPtr FUNCTION_2_ARG_LOG;
+		/** Default text: "Modulo". */
 		StringPtr FUNCTION_2_ARG_MOD;
+		/** Default text: "Binomial coefficient, number of k-combinations that can be drawn from n-elements set". */
 		StringPtr FUNCTION_2_ARG_BINOM_COEFF;
+		/** Default text: "Bernoulli numbers". */
 		StringPtr FUNCTION_2_ARG_BERNOULLI_NUMBER;
+		/** Default text: "Stirling numbers of the first kind". */
 		StringPtr FUNCTION_2_ARG_STIRLING1_NUMBER;
+		/** Default text: "Stirling numbers of the second kind". */
 		StringPtr FUNCTION_2_ARG_STIRLING2_NUMBER;
+		/** Default text: "Worpitzky number". */
 		StringPtr FUNCTION_2_ARG_WORPITZKY_NUMBER;
+		/** Default text: "Euler number". */
 		StringPtr FUNCTION_2_ARG_EULER_NUMBER;
+		/** Default text: "Kronecker delta". */
 		StringPtr FUNCTION_2_ARG_KRONECKER_DELTA;
+		/** Default text: "EulerPol". */
 		StringPtr FUNCTION_2_ARG_EULER_POLYNOMIAL;
+		/** Default text: "Harmonic number". */
 		StringPtr FUNCTION_2_ARG_HARMONIC_NUMBER;
+		/** Default text: "Half-up rounding". */
 		StringPtr FUNCTION_2_ARG_ROUND;
+		/** Default text: "Number of digits representing the number in numeral system with given base". */
 		StringPtr FUNCTION_2_ARG_NDIG;
+		/**
+		 * Default text: "Digit at position 1 ... n (left -&gt; right) or 0 ... -(n-1) (right -&gt; left) - base 10
+		 * numeral system".
+		 */
 		StringPtr FUNCTION_2_ARG_DIGIT10;
+		/**
+		 * Default text: "Prime decomposition - factor value at position between 1 ... nfact(n) - ascending order by
+		 * factor value".
+		 */
 		StringPtr FUNCTION_2_ARG_FACTVAL;
+		/**
+		 * Default text: "Prime decomposition - factor exponent / multiplicity at position between 1 ... nfact(n) -
+		 * ascending order by factor value".
+		 */
 		StringPtr FUNCTION_2_ARG_FACTEXP;
+		/** Default text: "N-th order root of a number". */
 		StringPtr FUNCTION_2_ARG_ROOT;
+		/** Default text: "Lower incomplete gamma". */
 		StringPtr FUNCTION_2_ARG_INC_GAMMA_LOWER;
+		/** Default text: "Upper incomplete Gamma". */
 		StringPtr FUNCTION_2_ARG_INC_GAMMA_UPPER;
+		/** Default text: "Lower regularized P gamma". */
 		StringPtr FUNCTION_2_ARG_REG_GAMMA_LOWER;
+		/** Default text: "Upper regularized Q Gamma". */
 		StringPtr FUNCTION_2_ARG_REG_GAMMA_UPPER;
+		/** Default text: "Number of k-permutations that can be drawn from n-elements set". */
 		StringPtr FUNCTION_2_ARG_PERMUTATIONS;
+		/** Default text: "The Beta, also called the Euler integral of the first kind". */
 		StringPtr FUNCTION_2_ARG_BETA;
+		/** Default text: "The Log Beta, also called the Log Euler integral of the first kind". */
 		StringPtr FUNCTION_2_ARG_LOG_BETA;
+		/** Default text: "If". */
 		StringPtr FUNCTION_3_ARG_IF;
+		/** Default text: "Characteristic function for x in (a,b)". */
 		StringPtr FUNCTION_3_ARG_CHI;
+		/** Default text: "Characteristic function for x in [a,b]". */
 		StringPtr FUNCTION_3_ARG_CHI_LR;
+		/** Default text: "Characteristic function for x in [a,b)". */
 		StringPtr FUNCTION_3_ARG_CHI_L;
+		/** Default text: "Characteristic function for x in (a,b]". */
 		StringPtr FUNCTION_3_ARG_CHI_R;
+		/**
+		 * Default text: "Digit at position 1 ... n (left -&gt; right) or 0 ... -(n-1) (right -&gt; left) - numeral
+		 * system with given base".
+		 */
 		StringPtr FUNCTION_3_ARG_DIGIT;
+		/** Default text: "The incomplete Beta, also called the incomplete Euler integral of the first kind". */
 		StringPtr FUNCTION_3_ARG_INC_BETA;
+		/**
+		 * Default text: "The regularized incomplete Beta (or regularized beta), also called the regularized
+		 * incomplete Euler integral of the first kind".
+		 */
 		StringPtr FUNCTION_3_ARG_REG_BETA;
+		/** Default text: "If function". */
 		StringPtr FUNCTION_VARIADIC_IFF;
+		/** Default text: "Minimum". */
 		StringPtr FUNCTION_VARIADIC_MIN;
+		/** Default text: "Maximum". */
 		StringPtr FUNCTION_VARIADIC_MAX;
+		/** Default text: "Continued fraction". */
 		StringPtr FUNCTION_VARIADIC_CONT_FRAC;
+		/** Default text: "Continued polynomial". */
 		StringPtr FUNCTION_VARIADIC_CONT_POL;
+		/** Default text: "Greatest common divisor". */
 		StringPtr FUNCTION_VARIADIC_GCD;
+		/** Default text: "Least common multiple". */
 		StringPtr FUNCTION_VARIADIC_LCM;
+		/** Default text: "Summation". */
 		StringPtr FUNCTION_VARIADIC_SUM;
+		/** Default text: "Multiplication". */
 		StringPtr FUNCTION_VARIADIC_PROD;
+		/** Default text: "Mean / average value". */
 		StringPtr FUNCTION_VARIADIC_AVG;
+		/** Default text: "Bias-corrected sample variance". */
 		StringPtr FUNCTION_VARIADIC_VAR;
+		/** Default text: "Bias-corrected sample standard deviation". */
 		StringPtr FUNCTION_VARIADIC_STD;
+		/** Default text: "Random number from a given list of numbers". */
 		StringPtr FUNCTION_VARIADIC_RND_LIST;
+		/** Default text: "Returns the first non-NaN value". */
 		StringPtr FUNCTION_VARIADIC_COALESCE;
+		/** Default text: "Logical disjunction (OR) - variadic". */
 		StringPtr FUNCTION_VARIADIC_OR;
+		/** Default text: "Logical conjunction (AND) - variadic". */
 		StringPtr FUNCTION_VARIADIC_AND;
+		/** Default text: "Exclusive or (XOR) - variadic". */
 		StringPtr FUNCTION_VARIADIC_XOR;
+		/** Default text: "Arguments / indices of the minima". */
 		StringPtr FUNCTION_VARIADIC_ARGMIN;
+		/** Default text: "Arguments / indices of the maxima". */
 		StringPtr FUNCTION_VARIADIC_ARGMAX;
+		/** Default text: "The sample median". */
 		StringPtr FUNCTION_VARIADIC_MEDIAN;
+		/** Default text: "Mode - the value that appears most often". */
 		StringPtr FUNCTION_VARIADIC_MODE;
+		/** Default text: "Returns number in given numeral system base represented by list of digits". */
 		StringPtr FUNCTION_VARIADIC_BASE;
+		/** Default text: "Number of distinct values". */
 		StringPtr FUNCTION_VARIADIC_NDIST;
+		/** Default text: "Addition". */
 		StringPtr OPERATOR_PLUS;
+		/** Default text: "Subtraction". */
 		StringPtr OPERATOR_MINUS;
+		/** Default text: "Multiplication". */
 		StringPtr OPERATOR_MULTIPLY;
+		/** Default text: "Division". */
 		StringPtr OPERATOR_DIVIDE;
+		/** Default text: "Integer division (quotient)". */
 		StringPtr OPERATOR_DIVIDE_QUOTIENT;
 		/** \since 6.2.0 */
 		StringPtr OPERATOR_NAN_COALESCE;
+		/** Default text: "Exponentiation". */
 		StringPtr OPERATOR_POWER;
+		/** Default text: "Factorial". */
 		StringPtr OPERATOR_FACT;
+		/** Default text: "Modulo". */
 		StringPtr OPERATOR_MOD;
+		/** Default text: "Percentage". */
 		StringPtr OPERATOR_PERC;
+		/** Default text: "Tetration (hyper-4, power tower, exponential tower)". */
 		StringPtr OPERATOR_TETRATION;
+		/** Default text: "Square root". */
 		StringPtr OPERATOR_SQUARE_ROOT;
+		/** Default text: "Cube root". */
 		StringPtr OPERATOR_CUBE_ROOT;
+		/** Default text: "Fourth root". */
 		StringPtr OPERATOR_FOURTH_ROOT;
+		/** Default text: "Left parentheses". */
 		StringPtr PARSER_SYMBOL_LEFT_PARENTHESES;
+		/** Default text: "Right parentheses". */
 		StringPtr PARSER_SYMBOL_RIGHT_PARENTHESES;
+		/** Default text: "Comma (function parameters)". */
 		StringPtr PARSER_SYMBOL_COMMA;
+		/** Default text: "Semicolon (function parameters)". */
 		StringPtr PARSER_SYMBOL_SEMI;
+		/** Default text: "Blank (whitespace) character". */
 		StringPtr PARSER_SYMBOL_BLANK;
+		/** Default text: "Integer". */
 		StringPtr PARSER_SYMBOL_NUMBER_INTEGER;
+		/** Default text: "Decimal". */
 		StringPtr PARSER_SYMBOL_NUMBER_DECIMAL;
+		/** Default text: "Leading zero". */
 		StringPtr PARSER_SYMBOL_NUMBER_LEADING_ZERO;
+		/** Default text: "Scientific notation". */
 		StringPtr PARSER_SYMBOL_NUMBER_SCI_NOTATION;
+		/** Default text: "No leading zero". */
 		StringPtr PARSER_SYMBOL_NUMBER_NO_LEADING_ZERO;
+		/** Default text: "Fractions". */
 		StringPtr PARSER_SYMBOL_NUMBER_FRACTIONS;
+		/** Default text: "Other numeral systems". */
 		StringPtr PARSER_SYMBOL_NUMBER_OTHER_NUMERAL_SYSTEMS;
+		/** Default text: " - Unicode math symbol". */
 		StringPtr PARSER_SYMBOL_UNICODE_MATH;
+		/** Default text: "Percentage". */
 		StringPtr DIMENSIONLESS_UNIT_PERC;
+		/** Default text: "Per mille". */
 		StringPtr DIMENSIONLESS_UNIT_PERM;
+		/** Default text: "Septillion / Yotta". */
 		StringPtr DIMENSIONLESS_UNIT_YOTTA;
+		/** Default text: "Sextillion / Zetta". */
 		StringPtr DIMENSIONLESS_UNIT_ZETTA;
+		/** Default text: "Quintillion / Exa". */
 		StringPtr DIMENSIONLESS_UNIT_EXA;
+		/** Default text: "Quadrillion / Peta". */
 		StringPtr DIMENSIONLESS_UNIT_PETA;
+		/** Default text: "Trillion / Tera". */
 		StringPtr DIMENSIONLESS_UNIT_TERA;
+		/** Default text: "Billion / Giga". */
 		StringPtr DIMENSIONLESS_UNIT_GIGA;
+		/** Default text: "Million / Mega". */
 		StringPtr DIMENSIONLESS_UNIT_MEGA;
+		/** Default text: "Thousand / Kilo". */
 		StringPtr DIMENSIONLESS_UNIT_KILO;
+		/** Default text: "Hundred / Hecto". */
 		StringPtr DIMENSIONLESS_UNIT_HECTO;
+		/** Default text: "Ten / Deca". */
 		StringPtr DIMENSIONLESS_UNIT_DECA;
+		/** Default text: "Tenth / Deci". */
 		StringPtr DIMENSIONLESS_UNIT_DECI;
+		/** Default text: "Hundredth / Centi". */
 		StringPtr DIMENSIONLESS_UNIT_CENTI;
+		/** Default text: "Thousandth / Milli". */
 		StringPtr DIMENSIONLESS_UNIT_MILLI;
+		/** Default text: "Millionth / Micro". */
 		StringPtr DIMENSIONLESS_UNIT_MICRO;
+		/** Default text: "Billionth / Nano". */
 		StringPtr DIMENSIONLESS_UNIT_NANO;
+		/** Default text: "Trillionth / Pico". */
 		StringPtr DIMENSIONLESS_UNIT_PICO;
+		/** Default text: "Quadrillionth / Femto". */
 		StringPtr DIMENSIONLESS_UNIT_FEMTO;
+		/** Default text: "Quintillionth / Atoo". */
 		StringPtr DIMENSIONLESS_UNIT_ATTO;
+		/** Default text: "Sextillionth / Zepto". */
 		StringPtr DIMENSIONLESS_UNIT_ZEPTO;
+		/** Default text: "Septillionth / Yocto". */
 		StringPtr DIMENSIONLESS_UNIT_YOCTO;
+		/** Default text: "Meter". */
 		StringPtr UNIT_METRE;
+		/** Default text: "Kilometer". */
 		StringPtr UNIT_KILOMETRE;
+		/** Default text: "Centimeter". */
 		StringPtr UNIT_CENTIMETRE;
+		/** Default text: "Millimeter". */
 		StringPtr UNIT_MILLIMETRE;
+		/** Default text: "Inch". */
 		StringPtr UNIT_INCH;
+		/** Default text: "Yard". */
 		StringPtr UNIT_YARD;
+		/** Default text: "Feet". */
 		StringPtr UNIT_FEET;
+		/** Default text: "Mile". */
 		StringPtr UNIT_MILE;
+		/** Default text: "Nautical mile". */
 		StringPtr UNIT_NAUTICAL_MILE;
+		/** Default text: "Square meter". */
 		StringPtr UNIT_METRE2;
+		/** Default text: "Square centimeter". */
 		StringPtr UNIT_CENTIMETRE2;
+		/** Default text: "Square millimeter". */
 		StringPtr UNIT_MILLIMETRE2;
+		/** Default text: "Are". */
 		StringPtr UNIT_ARE;
+		/** Default text: "Hectare". */
 		StringPtr UNIT_HECTARE;
+		/** Default text: "Acre". */
 		StringPtr UNIT_ACRE;
+		/** Default text: "Square kilometer". */
 		StringPtr UNIT_KILOMETRE2;
+		/** Default text: "Cubic millimeter". */
 		StringPtr UNIT_MILLIMETRE3;
+		/** Default text: "Cubic centimeter". */
 		StringPtr UNIT_CENTIMETRE3;
+		/** Default text: "Cubic meter". */
 		StringPtr UNIT_METRE3;
+		/** Default text: "Cubic kilometer". */
 		StringPtr UNIT_KILOMETRE3;
+		/** Default text: "Milliliter". */
 		StringPtr UNIT_MILLILITRE;
+		/** Default text: "Liter". */
 		StringPtr UNIT_LITRE;
+		/** Default text: "Gallon". */
 		StringPtr UNIT_GALLON;
+		/** Default text: "Pint". */
 		StringPtr UNIT_PINT;
+		/** Default text: "Second". */
 		StringPtr UNIT_SECOND;
+		/** Default text: "Millisecond". */
 		StringPtr UNIT_MILLISECOND;
+		/** Default text: "Minute". */
 		StringPtr UNIT_MINUTE;
+		/** Default text: "Hour". */
 		StringPtr UNIT_HOUR;
+		/** Default text: "Day". */
 		StringPtr UNIT_DAY;
+		/** Default text: "Week". */
 		StringPtr UNIT_WEEK;
+		/** Default text: "Julian year = 365.25 days". */
 		StringPtr UNIT_JULIAN_YEAR;
+		/** Default text: "Kilogram". */
 		StringPtr UNIT_KILOGRAM;
+		/** Default text: "Gram". */
 		StringPtr UNIT_GRAM;
+		/** Default text: "Milligram". */
 		StringPtr UNIT_MILLIGRAM;
+		/** Default text: "Decagram". */
 		StringPtr UNIT_DECAGRAM;
+		/** Default text: "Tonne". */
 		StringPtr UNIT_TONNE;
+		/** Default text: "Ounce". */
 		StringPtr UNIT_OUNCE;
+		/** Default text: "Pound". */
 		StringPtr UNIT_POUND;
+		/** Default text: "Bit". */
 		StringPtr UNIT_BIT;
+		/** Default text: "Kilobit". */
 		StringPtr UNIT_KILOBIT;
+		/** Default text: "Megabit". */
 		StringPtr UNIT_MEGABIT;
+		/** Default text: "Gigabit". */
 		StringPtr UNIT_GIGABIT;
+		/** Default text: "Terabit". */
 		StringPtr UNIT_TERABIT;
+		/** Default text: "Petabit". */
 		StringPtr UNIT_PETABIT;
+		/** Default text: "Exabit". */
 		StringPtr UNIT_EXABIT;
+		/** Default text: "Zettabit". */
 		StringPtr UNIT_ZETTABIT;
+		/** Default text: "Yottabit". */
 		StringPtr UNIT_YOTTABIT;
+		/** Default text: "Byte". */
 		StringPtr UNIT_BYTE;
+		/** Default text: "Kilobyte". */
 		StringPtr UNIT_KILOBYTE;
+		/** Default text: "Megabyte". */
 		StringPtr UNIT_MEGABYTE;
+		/** Default text: "Gigabyte". */
 		StringPtr UNIT_GIGABYTE;
+		/** Default text: "Terabyte". */
 		StringPtr UNIT_TERABYTE;
+		/** Default text: "Petabyte". */
 		StringPtr UNIT_PETABYTE;
+		/** Default text: "Exabyte". */
 		StringPtr UNIT_EXABYTE;
+		/** Default text: "Zettabyte". */
 		StringPtr UNIT_ZETTABYTE;
+		/** Default text: "Yottabyte". */
 		StringPtr UNIT_YOTTABYTE;
+		/** Default text: "Joule". */
 		StringPtr UNIT_JOULE;
+		/** Default text: "Electronovolt". */
 		StringPtr UNIT_ELECTRONO_VOLT;
+		/** Default text: "Kiloelectronovolt". */
 		StringPtr UNIT_KILO_ELECTRONO_VOLT;
+		/** Default text: "Megaelectronovolt". */
 		StringPtr UNIT_MEGA_ELECTRONO_VOLT;
+		/** Default text: "Gigaelectronovolt". */
 		StringPtr UNIT_GIGA_ELECTRONO_VOLT;
+		/** Default text: "Teraelectronovolt". */
 		StringPtr UNIT_TERA_ELECTRONO_VOLT;
+		/** Default text: "Meter per second". */
 		StringPtr UNIT_METRE_PER_SECOND;
+		/** Default text: "Kilometer per hour". */
 		StringPtr UNIT_KILOMETRE_PER_HOUR;
+		/** Default text: "Mile per hour". */
 		StringPtr UNIT_MILE_PER_HOUR;
+		/** Default text: "Knot". */
 		StringPtr UNIT_KNOT;
+		/** Default text: "Meter per square second". */
 		StringPtr UNIT_METRE_PER_SECOND2;
+		/** Default text: "Kilometer per square hour". */
 		StringPtr UNIT_KILOMETRE_PER_HOUR2;
+		/** Default text: "Mile per square hour". */
 		StringPtr UNIT_MILE_PER_HOUR2;
+		/** Default text: "Radian". */
 		StringPtr UNIT_RADIAN_ARC;
+		/** Default text: "Degree of arc". */
 		StringPtr UNIT_DEGREE_ARC;
+		/** Default text: "Minute of arc". */
 		StringPtr UNIT_MINUTE_ARC;
+		/** Default text: "Second of arc". */
 		StringPtr UNIT_SECOND_ARC;
 
 		// LaTeX diagnostics
@@ -1006,25 +1594,41 @@ namespace org::mariuszgromada::math::mxparser {
 		/** Default message: Ambiguous LaTeX notation. */ StringPtr LATEX_AMBIGUOUS_NOTATION;
 
 		// MathJSON diagnostics
+		/** Default message: Invalid MathJSON conversion argument. */
 		StringPtr MATHJSON_INVALID_ARGUMENT;
+		/** Default message: Invalid JSON syntax. */
 		StringPtr MATHJSON_INVALID_JSON;
+		/** Default message: Invalid MathJSON structure. */
 		StringPtr MATHJSON_INVALID_SHAPE;
+		/** Default message: MathJSON input contains a root Error node. */
 		StringPtr MATHJSON_INPUT_ERROR_NODE;
+		/** Default message: Invalid MathJSON name: {0}. */
 		StringPtr MATHJSON_INVALID_NAME;
+		/** Default message: Conflicting names in MathJSON conversion. */
 		StringPtr MATHJSON_NAME_COLLISION;
+		/** Default message: Missing definition: {0}. */
 		StringPtr MATHJSON_UNRESOLVED_REFERENCE;
 		/** External definition required by a MathJSON expression. */
 		StringPtr MATHJSON_EXTERNAL_DEFINITION;
 		/** mXparser-specific operation or reference in MathJSON. */
 		StringPtr MATHJSON_MXPARSER_EXTENSION;
+		/** Default message: Wrong number of arguments for {0}. */
 		StringPtr MATHJSON_WRONG_ARGUMENT_COUNT;
+		/** Default message: Unsupported MathJSON construct. */
 		StringPtr MATHJSON_UNSUPPORTED_CONSTRUCT;
+		/** Default message: Unsupported number in MathJSON conversion. */
 		StringPtr MATHJSON_UNSUPPORTED_NUMBER;
+		/** Default message: Unsupported definition or binding in MathJSON conversion. */
 		StringPtr MATHJSON_UNSUPPORTED_DEFINITION;
+		/** Default message: Built-in spelling is unavailable: {0}. */
 		StringPtr MATHJSON_BUILTIN_SPELLING_UNAVAILABLE;
+		/** Default message: Invalid mXparser expression. */
 		StringPtr MATHJSON_INVALID_MXPARSER_SOURCE;
+		/** Default message: MathJSON conversion could not preserve the expression. */
 		StringPtr MATHJSON_EMISSION_MISMATCH;
+		/** Default message: MathJSON conversion limit exceeded ({0}). */
 		StringPtr MATHJSON_RESOURCE_LIMIT;
+		/** Default message: Quantity converted to metres. */
 		StringPtr MATHJSON_UNIT_PROJECTED_TO_SCALAR;
 
 		static StringPtr enLangCode;

@@ -509,6 +509,7 @@ public final class Units {
 	 * Units of Amount
 	 * ===========================================
 	 */
+	/** The base unit for amount of substance. */
 	public static final double MOLE = 1.0;
 
 	/* ===========================================

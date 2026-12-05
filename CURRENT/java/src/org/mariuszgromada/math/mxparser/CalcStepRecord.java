@@ -255,10 +255,14 @@ public class CalcStepRecord implements Serializable {
      * then this step will be marked as type Expression.
      */
     public enum StepType {
-        Expression
-        ,Argument
-        ,Function
-        ,Unknown
+        /** Identifies a step taken while calculating an expression. */
+        Expression,
+        /** Identifies a step taken while calculating an argument. */
+        Argument,
+        /** Identifies a step taken while calculating a function. */
+        Function,
+        /** Identifies a step whose calculation type is unspecified. */
+        Unknown
     }
     /**
      * If an expression makes a reference to a dependent argument or a user function then

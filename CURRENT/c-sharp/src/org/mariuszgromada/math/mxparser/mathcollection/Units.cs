@@ -385,6 +385,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		 * Units of Amount
 		 * ===========================================
 		 */
+		/// <summary>The base unit for amount of substance.</summary>
 		public const double MOLE = 1.0;
 
 		/* ===========================================

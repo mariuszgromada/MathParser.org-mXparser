@@ -233,182 +233,344 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * RandomVariable - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID = 10;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * RandomVariable - tokens id.
 		 */
+        /// <summary>The token identifier for the "[Uni]" keyword.</summary>
         public const int UNIFORM_ID						= 1;
+		/// <summary>The token identifier for the "[Int]" keyword.</summary>
 		public const int INT_ID							= 2;
+		/// <summary>The token identifier for the "[Int1]" keyword.</summary>
 		public const int INT1_ID						= 3;
+		/// <summary>The token identifier for the "[Int2]" keyword.</summary>
 		public const int INT2_ID						= 4;
+		/// <summary>The token identifier for the "[Int3]" keyword.</summary>
 		public const int INT3_ID						= 5;
+		/// <summary>The token identifier for the "[Int4]" keyword.</summary>
 		public const int INT4_ID						= 6;
+		/// <summary>The token identifier for the "[Int5]" keyword.</summary>
 		public const int INT5_ID						= 7;
+		/// <summary>The token identifier for the "[Int6]" keyword.</summary>
 		public const int INT6_ID						= 8;
+		/// <summary>The token identifier for the "[Int7]" keyword.</summary>
 		public const int INT7_ID						= 9;
+		/// <summary>The token identifier for the "[Int8]" keyword.</summary>
 		public const int INT8_ID						= 10;
+		/// <summary>The token identifier for the "[Int9]" keyword.</summary>
 		public const int INT9_ID						= 11;
+		/// <summary>The token identifier for the "[nat]" keyword.</summary>
 		public const int NAT0_ID						= 12;
+		/// <summary>The token identifier for the "[nat1]" keyword.</summary>
 		public const int NAT0_1_ID						= 13;
+		/// <summary>The token identifier for the "[nat2]" keyword.</summary>
 		public const int NAT0_2_ID						= 14;
+		/// <summary>The token identifier for the "[nat3]" keyword.</summary>
 		public const int NAT0_3_ID						= 15;
+		/// <summary>The token identifier for the "[nat4]" keyword.</summary>
 		public const int NAT0_4_ID						= 16;
+		/// <summary>The token identifier for the "[nat5]" keyword.</summary>
 		public const int NAT0_5_ID						= 17;
+		/// <summary>The token identifier for the "[nat6]" keyword.</summary>
 		public const int NAT0_6_ID						= 18;
+		/// <summary>The token identifier for the "[nat7]" keyword.</summary>
 		public const int NAT0_7_ID						= 19;
+		/// <summary>The token identifier for the "[nat8]" keyword.</summary>
 		public const int NAT0_8_ID						= 20;
+		/// <summary>The token identifier for the "[nat9]" keyword.</summary>
 		public const int NAT0_9_ID						= 21;
+		/// <summary>The token identifier for the "[Nat]" keyword.</summary>
 		public const int NAT1_ID						= 22;
+		/// <summary>The token identifier for the "[Nat1]" keyword.</summary>
 		public const int NAT1_1_ID						= 23;
+		/// <summary>The token identifier for the "[Nat2]" keyword.</summary>
 		public const int NAT1_2_ID						= 24;
+		/// <summary>The token identifier for the "[Nat3]" keyword.</summary>
 		public const int NAT1_3_ID						= 25;
+		/// <summary>The token identifier for the "[Nat4]" keyword.</summary>
 		public const int NAT1_4_ID						= 26;
+		/// <summary>The token identifier for the "[Nat5]" keyword.</summary>
 		public const int NAT1_5_ID						= 27;
+		/// <summary>The token identifier for the "[Nat6]" keyword.</summary>
 		public const int NAT1_6_ID						= 28;
+		/// <summary>The token identifier for the "[Nat7]" keyword.</summary>
 		public const int NAT1_7_ID						= 29;
+		/// <summary>The token identifier for the "[Nat8]" keyword.</summary>
 		public const int NAT1_8_ID						= 30;
+		/// <summary>The token identifier for the "[Nat9]" keyword.</summary>
 		public const int NAT1_9_ID						= 31;
+		/// <summary>The token identifier for the "[Nor]" keyword.</summary>
 		public const int NOR_ID							= 32;
 		/*
 		 * BooleanOperator - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "[Uni]" keyword.</summary>
 		public const String UNIFORM_STR 				= "[Uni]";
+		/// <summary>The parser spelling for the "[Int]" keyword.</summary>
 		public const String INT_STR 					= "[Int]";
+		/// <summary>The parser spelling for the "[Int1]" keyword.</summary>
 		public const String INT1_STR 					= "[Int1]";
+		/// <summary>The parser spelling for the "[Int2]" keyword.</summary>
 		public const String INT2_STR 					= "[Int2]";
+		/// <summary>The parser spelling for the "[Int3]" keyword.</summary>
 		public const String INT3_STR 					= "[Int3]";
+		/// <summary>The parser spelling for the "[Int4]" keyword.</summary>
 		public const String INT4_STR 					= "[Int4]";
+		/// <summary>The parser spelling for the "[Int5]" keyword.</summary>
 		public const String INT5_STR 					= "[Int5]";
+		/// <summary>The parser spelling for the "[Int6]" keyword.</summary>
 		public const String INT6_STR 					= "[Int6]";
+		/// <summary>The parser spelling for the "[Int7]" keyword.</summary>
 		public const String INT7_STR 					= "[Int7]";
+		/// <summary>The parser spelling for the "[Int8]" keyword.</summary>
 		public const String INT8_STR 					= "[Int8]";
+		/// <summary>The parser spelling for the "[Int9]" keyword.</summary>
 		public const String INT9_STR 					= "[Int9]";
+		/// <summary>The parser spelling for the "[nat]" keyword.</summary>
 		public const String NAT0_STR 					= "[nat]";
+		/// <summary>The parser spelling for the "[nat1]" keyword.</summary>
 		public const String NAT0_1_STR 					= "[nat1]";
+		/// <summary>The parser spelling for the "[nat2]" keyword.</summary>
 		public const String NAT0_2_STR 					= "[nat2]";
+		/// <summary>The parser spelling for the "[nat3]" keyword.</summary>
 		public const String NAT0_3_STR 					= "[nat3]";
+		/// <summary>The parser spelling for the "[nat4]" keyword.</summary>
 		public const String NAT0_4_STR 					= "[nat4]";
+		/// <summary>The parser spelling for the "[nat5]" keyword.</summary>
 		public const String NAT0_5_STR 					= "[nat5]";
+		/// <summary>The parser spelling for the "[nat6]" keyword.</summary>
 		public const String NAT0_6_STR 					= "[nat6]";
+		/// <summary>The parser spelling for the "[nat7]" keyword.</summary>
 		public const String NAT0_7_STR 					= "[nat7]";
+		/// <summary>The parser spelling for the "[nat8]" keyword.</summary>
 		public const String NAT0_8_STR 					= "[nat8]";
+		/// <summary>The parser spelling for the "[nat9]" keyword.</summary>
 		public const String NAT0_9_STR 					= "[nat9]";
+		/// <summary>The parser spelling for the "[Nat]" keyword.</summary>
 		public const String NAT1_STR 					= "[Nat]";
+		/// <summary>The parser spelling for the "[Nat1]" keyword.</summary>
 		public const String NAT1_1_STR 					= "[Nat1]";
+		/// <summary>The parser spelling for the "[Nat2]" keyword.</summary>
 		public const String NAT1_2_STR 					= "[Nat2]";
+		/// <summary>The parser spelling for the "[Nat3]" keyword.</summary>
 		public const String NAT1_3_STR 					= "[Nat3]";
+		/// <summary>The parser spelling for the "[Nat4]" keyword.</summary>
 		public const String NAT1_4_STR 					= "[Nat4]";
+		/// <summary>The parser spelling for the "[Nat5]" keyword.</summary>
 		public const String NAT1_5_STR 					= "[Nat5]";
+		/// <summary>The parser spelling for the "[Nat6]" keyword.</summary>
 		public const String NAT1_6_STR 					= "[Nat6]";
+		/// <summary>The parser spelling for the "[Nat7]" keyword.</summary>
 		public const String NAT1_7_STR 					= "[Nat7]";
+		/// <summary>The parser spelling for the "[Nat8]" keyword.</summary>
 		public const String NAT1_8_STR 					= "[Nat8]";
+		/// <summary>The parser spelling for the "[Nat9]" keyword.</summary>
 		public const String NAT1_9_STR 					= "[Nat9]";
+		/// <summary>The parser spelling for the "[Nor]" keyword.</summary>
 		public const String NOR_STR						= "[Nor]";
 		/*
 		 * RandomVariable - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "[Uni]" keyword.</summary>
 		public const String UNIFORM_SYN					= UNIFORM_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int]" keyword.</summary>
 		public const String INT_SYN						= INT_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int1]" keyword.</summary>
 		public const String INT1_SYN					= INT1_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int2]" keyword.</summary>
 		public const String INT2_SYN					= INT2_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int3]" keyword.</summary>
 		public const String INT3_SYN					= INT3_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int4]" keyword.</summary>
 		public const String INT4_SYN					= INT4_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int5]" keyword.</summary>
 		public const String INT5_SYN					= INT5_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int6]" keyword.</summary>
 		public const String INT6_SYN					= INT6_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int7]" keyword.</summary>
 		public const String INT7_SYN					= INT7_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int8]" keyword.</summary>
 		public const String INT8_SYN					= INT8_STR;
+		/// <summary>The usage syntax displayed in help for the "[Int9]" keyword.</summary>
 		public const String INT9_SYN					= INT9_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat]" keyword.</summary>
 		public const String NAT0_SYN					= NAT0_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat1]" keyword.</summary>
 		public const String NAT0_1_SYN					= NAT0_1_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat2]" keyword.</summary>
 		public const String NAT0_2_SYN					= NAT0_2_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat3]" keyword.</summary>
 		public const String NAT0_3_SYN					= NAT0_3_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat4]" keyword.</summary>
 		public const String NAT0_4_SYN					= NAT0_4_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat5]" keyword.</summary>
 		public const String NAT0_5_SYN					= NAT0_5_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat6]" keyword.</summary>
 		public const String NAT0_6_SYN					= NAT0_6_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat7]" keyword.</summary>
 		public const String NAT0_7_SYN					= NAT0_7_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat8]" keyword.</summary>
 		public const String NAT0_8_SYN					= NAT0_8_STR;
+		/// <summary>The usage syntax displayed in help for the "[nat9]" keyword.</summary>
 		public const String NAT0_9_SYN					= NAT0_9_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat]" keyword.</summary>
 		public const String NAT1_SYN					= NAT1_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat1]" keyword.</summary>
 		public const String NAT1_1_SYN					= NAT1_1_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat2]" keyword.</summary>
 		public const String NAT1_2_SYN					= NAT1_2_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat3]" keyword.</summary>
 		public const String NAT1_3_SYN					= NAT1_3_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat4]" keyword.</summary>
 		public const String NAT1_4_SYN					= NAT1_4_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat5]" keyword.</summary>
 		public const String NAT1_5_SYN					= NAT1_5_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat6]" keyword.</summary>
 		public const String NAT1_6_SYN					= NAT1_6_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat7]" keyword.</summary>
 		public const String NAT1_7_SYN					= NAT1_7_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat8]" keyword.</summary>
 		public const String NAT1_8_SYN					= NAT1_8_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nat9]" keyword.</summary>
 		public const String NAT1_9_SYN					= NAT1_9_STR;
+		/// <summary>The usage syntax displayed in help for the "[Nor]" keyword.</summary>
 		public const String NOR_SYN						= NOR_STR;
         /*
 		 * RandomVariable - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "[Uni]" keyword.</summary>
         public static String UNIFORM_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int]" keyword.</summary>
         public static String INT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int1]" keyword.</summary>
         public static String INT1_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int2]" keyword.</summary>
         public static String INT2_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int3]" keyword.</summary>
         public static String INT3_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int4]" keyword.</summary>
         public static String INT4_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int5]" keyword.</summary>
         public static String INT5_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int6]" keyword.</summary>
         public static String INT6_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int7]" keyword.</summary>
         public static String INT7_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int8]" keyword.</summary>
         public static String INT8_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Int9]" keyword.</summary>
         public static String INT9_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat]" keyword.</summary>
         public static String NAT0_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat1]" keyword.</summary>
         public static String NAT0_1_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat2]" keyword.</summary>
         public static String NAT0_2_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat3]" keyword.</summary>
         public static String NAT0_3_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat4]" keyword.</summary>
         public static String NAT0_4_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat5]" keyword.</summary>
         public static String NAT0_5_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat6]" keyword.</summary>
         public static String NAT0_6_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat7]" keyword.</summary>
         public static String NAT0_7_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat8]" keyword.</summary>
         public static String NAT0_8_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[nat9]" keyword.</summary>
         public static String NAT0_9_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat]" keyword.</summary>
         public static String NAT1_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat1]" keyword.</summary>
         public static String NAT1_1_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat2]" keyword.</summary>
         public static String NAT1_2_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat3]" keyword.</summary>
         public static String NAT1_3_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat4]" keyword.</summary>
         public static String NAT1_4_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat5]" keyword.</summary>
         public static String NAT1_5_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat6]" keyword.</summary>
         public static String NAT1_6_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat7]" keyword.</summary>
         public static String NAT1_7_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat8]" keyword.</summary>
         public static String NAT1_8_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nat9]" keyword.</summary>
         public static String NAT1_9_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "[Nor]" keyword.</summary>
         public static String NOR_DESC = ParserSymbol.NA;
         /*
 		 * RandomVariable - since.
 		 */
+        /// <summary>The version in which the "[Uni]" keyword was introduced.</summary>
         public const String UNIFORM_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int]" keyword was introduced.</summary>
 		public const String INT_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int1]" keyword was introduced.</summary>
 		public const String INT1_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int2]" keyword was introduced.</summary>
 		public const String INT2_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int3]" keyword was introduced.</summary>
 		public const String INT3_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int4]" keyword was introduced.</summary>
 		public const String INT4_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int5]" keyword was introduced.</summary>
 		public const String INT5_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int6]" keyword was introduced.</summary>
 		public const String INT6_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int7]" keyword was introduced.</summary>
 		public const String INT7_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int8]" keyword was introduced.</summary>
 		public const String INT8_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Int9]" keyword was introduced.</summary>
 		public const String INT9_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat]" keyword was introduced.</summary>
 		public const String NAT0_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat1]" keyword was introduced.</summary>
 		public const String NAT0_1_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat2]" keyword was introduced.</summary>
 		public const String NAT0_2_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat3]" keyword was introduced.</summary>
 		public const String NAT0_3_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat4]" keyword was introduced.</summary>
 		public const String NAT0_4_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat5]" keyword was introduced.</summary>
 		public const String NAT0_5_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat6]" keyword was introduced.</summary>
 		public const String NAT0_6_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat7]" keyword was introduced.</summary>
 		public const String NAT0_7_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat8]" keyword was introduced.</summary>
 		public const String NAT0_8_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[nat9]" keyword was introduced.</summary>
 		public const String NAT0_9_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat]" keyword was introduced.</summary>
 		public const String NAT1_SINCE					= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat1]" keyword was introduced.</summary>
 		public const String NAT1_1_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat2]" keyword was introduced.</summary>
 		public const String NAT1_2_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat3]" keyword was introduced.</summary>
 		public const String NAT1_3_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat4]" keyword was introduced.</summary>
 		public const String NAT1_4_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat5]" keyword was introduced.</summary>
 		public const String NAT1_5_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat6]" keyword was introduced.</summary>
 		public const String NAT1_6_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat7]" keyword was introduced.</summary>
 		public const String NAT1_7_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat8]" keyword was introduced.</summary>
 		public const String NAT1_8_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nat9]" keyword was introduced.</summary>
 		public const String NAT1_9_SINCE				= mXparser.NAMEv30;
+		/// <summary>The version in which the "[Nor]" keyword was introduced.</summary>
 		public const String NOR_SINCE					= mXparser.NAMEv30;
 	}
 }

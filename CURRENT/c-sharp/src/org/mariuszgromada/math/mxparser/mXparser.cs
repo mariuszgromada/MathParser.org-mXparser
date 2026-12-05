@@ -246,10 +246,15 @@ namespace org.mariuszgromada.math.mxparser {
 	public sealed class mXparser {
 		/// <summary>mXparser version</summary>
 		public const int VERSION_MAJOR = 6;
+		/// <summary>The minor version number of this build.</summary>
 		public const int VERSION_MINOR = 2;
+		/// <summary>The patch version number of this build.</summary>
 		public const int VERSION_PATCH = 0;
+		/// <summary>The version of this build, in major.minor.patch form.</summary>
 		public static readonly String VERSION = VERSION_MAJOR + "." + VERSION_MINOR + "." + VERSION_PATCH;
+		/// <summary>The code name of this release.</summary>
 		public const String VERSION_CODE_NAME = "Sagitara";
+		/// <summary>The version of this build followed by its release code name.</summary>
 		public static readonly String VERSION_NAME = VERSION + " " + VERSION_CODE_NAME;
 #if NET48
 		public const String BUIT_FOR = "NET48";
@@ -302,6 +307,7 @@ namespace org.mariuszgromada.math.mxparser {
 #elif NET9_0
 		public const String BUIT_FOR = "NET9_0";
 #elif NET8_0
+		/// <summary>The platform or runtime target used to build this library.</summary>
 		public const String BUIT_FOR = "NET8_0";
 #elif NET7_0
 		public const String BUIT_FOR = "NET7_0";
@@ -381,6 +387,7 @@ namespace org.mariuszgromada.math.mxparser {
 			return Volatile.Read(ref primesCache);
 #endif
 		}
+		/// <summary>Status value for a prime cache that has not been initialized.</summary>
 		public const int PRIMES_CACHE_NOT_INITIALIZED = -1;
 		/// <summary>Threads number settings</summary>
 		private static int THREADS_NUMBER = Environment.ProcessorCount;
@@ -958,7 +965,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if (maxAllowedEvaluationDepth < 1) return;
 			MAX_EVALUATION_DEPTH = maxAllowedEvaluationDepth;
 		}
-		/// <summary>Restores the default maximum evaluation depth.</summary>
+		/// <summary>Restores the default maximum evaluation depth (256).</summary>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static void setDefaultMaxAllowedEvaluationDepth() {
 			MAX_EVALUATION_DEPTH = DEFAULT_MAX_EVALUATION_DEPTH;
@@ -977,7 +984,7 @@ namespace org.mariuszgromada.math.mxparser {
 			if (maxAllowedEvaluationWork < 0) return;
 			MAX_EVALUATION_WORK = maxAllowedEvaluationWork;
 		}
-		/// <summary>Restores the default maximum amount of evaluation work.</summary>
+		/// <summary>Restores the default evaluation allowance (600,000,000 work units).</summary>
 		/// <remarks><para>Since: 6.2.0</para></remarks>
 		public static void setDefaultMaxAllowedEvaluationWork() {
 			MAX_EVALUATION_WORK = DEFAULT_MAX_EVALUATION_WORK;
@@ -2161,20 +2168,35 @@ namespace org.mariuszgromada.math.mxparser {
 		/*
 		 * mXparser version names
 		 */
+		/// <summary>The version string used for keywords introduced in 1.0.</summary>
 		public const String NAMEv10 = "1.0";
+		/// <summary>The version string used for keywords introduced in 2.0.</summary>
 		public const String NAMEv20 = "2.0";
+		/// <summary>The version string used for keywords introduced in 2.3.</summary>
 		public const String NAMEv23 = "2.3";
+		/// <summary>The version string used for keywords introduced in 2.4.</summary>
 		public const String NAMEv24 = "2.4";
+		/// <summary>The version string used for keywords introduced in 3.0.</summary>
 		public const String NAMEv30 = "3.0";
+		/// <summary>The version string used for keywords introduced in 4.0.</summary>
 		public const String NAMEv40 = "4.0";
+		/// <summary>The version string used for keywords introduced in 4.1.</summary>
 		public const String NAMEv41 = "4.1";
+		/// <summary>The version string used for keywords introduced in 4.2.</summary>
 		public const String NAMEv42 = "4.2";
+		/// <summary>The version string used for keywords introduced in 4.3.</summary>
 		public const String NAMEv43 = "4.3";
+		/// <summary>The version string used for keywords introduced in 4.4.</summary>
 		public const String NAMEv44 = "4.4";
+		/// <summary>The version string used for keywords introduced in 5.0.</summary>
 		public const String NAMEv50 = "5.0";
+		/// <summary>The version string used for keywords introduced in 5.1.</summary>
 		public const String NAMEv51 = "5.1";
+		/// <summary>The version string used for keywords introduced in 5.2.</summary>
 		public const String NAMEv52 = "5.2";
+		/// <summary>The version string used for keywords introduced in 6.0.</summary>
 		public const String NAMEv60 = "6.0";
+		/// <summary>The version string used for keywords introduced in 6.1.</summary>
 		public const String NAMEv61 = "6.1";
 		/// <summary>Since 6.2.0.</summary>
 		public const String NAMEv62 = "6.2";

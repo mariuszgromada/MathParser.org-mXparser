@@ -233,73 +233,126 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * BinaryRelation - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID				= 3;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * BinaryRelation - tokens id.
 		 */
+        /// <summary>The token identifier for the "=" keyword.</summary>
         public const int EQ_ID					= 1;
+		/// <summary>The token identifier for the "&lt;&gt;" keyword.</summary>
 		public const int NEQ_ID					= 2;
+		/// <summary>The token identifier for the "&lt;" keyword.</summary>
 		public const int LT_ID					= 3;
+		/// <summary>The token identifier for the "&gt;" keyword.</summary>
 		public const int GT_ID					= 4;
+		/// <summary>The token identifier for the "&lt;=" keyword.</summary>
 		public const int LEQ_ID					= 5;
+		/// <summary>The token identifier for the "&gt;=" keyword.</summary>
 		public const int GEQ_ID					= 6;
 		/*
 		 * BinaryRelation - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "=" keyword.</summary>
 		public const String EQ_STR 				= "=";
+		/// <summary>The parser spelling for the "==" keyword.</summary>
 		public const String EQ1_STR 			= "==";
+		/// <summary>The parser spelling for the "&lt;&gt;" keyword.</summary>
 		public const String NEQ_STR 			= "<>";
+		/// <summary>The parser spelling for the "≠" keyword.</summary>
 		public const String NEQ_STR_UNI_1		= "≠";
+		/// <summary>The parser spelling for the "~=" keyword.</summary>
 		public const String NEQ1_STR 			= "~=";
+		/// <summary>The parser spelling for the "!=" keyword.</summary>
 		public const String NEQ2_STR 			= "!=";
+		/// <summary>The parser spelling for the "&lt;" keyword.</summary>
 		public const String LT_STR 				= "<";
+		/// <summary>The parser spelling for the "&gt;" keyword.</summary>
 		public const String GT_STR 				= ">";
+		/// <summary>The parser spelling for the "&lt;=" keyword.</summary>
 		public const String LEQ_STR 			= "<=";
+		/// <summary>The parser spelling for the "≤" keyword.</summary>
 		public const String LEQ_STR_UNI_1		= "≤";
+		/// <summary>The parser spelling for the "⋜" keyword.</summary>
 		public const String LEQ_STR_UNI_2		= "⋜";
+		/// <summary>The parser spelling for the "&gt;=" keyword.</summary>
 		public const String GEQ_STR 			= ">=";
+		/// <summary>The parser spelling for the "≥" keyword.</summary>
 		public const String GEQ_STR_UNI_1		= "≥";
+		/// <summary>The parser spelling for the "⋝" keyword.</summary>
 		public const String GEQ_STR_UNI_2		= "⋝";
 		/*
 		 * BinaryRelation - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "=" keyword.</summary>
 		public static readonly String EQ_SYN 			= SyntaxStringBuilder.binaryRelation(EQ_STR);
+		/// <summary>The usage syntax displayed in help for the "==" keyword.</summary>
 		public static readonly String EQ1_SYN 			= SyntaxStringBuilder.binaryRelation(EQ1_STR);
+		/// <summary>The usage syntax displayed in help for the "&lt;&gt;" keyword.</summary>
 		public static readonly String NEQ_SYN 			= SyntaxStringBuilder.binaryRelation(NEQ_STR);
+		/// <summary>The usage syntax displayed in help for the "≠" keyword.</summary>
 		public static readonly String NEQ_SYN_UNI_1		= SyntaxStringBuilder.binaryRelation(NEQ_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "~=" keyword.</summary>
 		public static readonly String NEQ1_SYN 			= SyntaxStringBuilder.binaryRelation(NEQ1_STR);
+		/// <summary>The usage syntax displayed in help for the "!=" keyword.</summary>
 		public static readonly String NEQ2_SYN 			= SyntaxStringBuilder.binaryRelation(NEQ2_STR);
+		/// <summary>The usage syntax displayed in help for the "&lt;" keyword.</summary>
 		public static readonly String LT_SYN 			= SyntaxStringBuilder.binaryRelation(LT_STR);
+		/// <summary>The usage syntax displayed in help for the "&gt;" keyword.</summary>
 		public static readonly String GT_SYN 			= SyntaxStringBuilder.binaryRelation(GT_STR);
+		/// <summary>The usage syntax displayed in help for the "&lt;=" keyword.</summary>
 		public static readonly String LEQ_SYN 			= SyntaxStringBuilder.binaryRelation(LEQ_STR);
+		/// <summary>The usage syntax displayed in help for the "≤" keyword.</summary>
 		public static readonly String LEQ_SYN_UNI_1		= SyntaxStringBuilder.binaryRelation(LEQ_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "⋜" keyword.</summary>
 		public static readonly String LEQ_SYN_UNI_2 	= SyntaxStringBuilder.binaryRelation(LEQ_STR_UNI_2);
+		/// <summary>The usage syntax displayed in help for the "&gt;=" keyword.</summary>
 		public static readonly String GEQ_SYN 			= SyntaxStringBuilder.binaryRelation(GEQ_STR);
+		/// <summary>The usage syntax displayed in help for the "≥" keyword.</summary>
 		public static readonly String GEQ_SYN_UNI_1		= SyntaxStringBuilder.binaryRelation(GEQ_STR_UNI_1);
+		/// <summary>The usage syntax displayed in help for the "⋝" keyword.</summary>
 		public static readonly String GEQ_SYN_UNI_2		= SyntaxStringBuilder.binaryRelation(GEQ_STR_UNI_2);
         /*
 		 * BinaryRelation - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "=" keyword.</summary>
         public static String EQ_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "&lt;&gt;" keyword.</summary>
         public static String NEQ_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "&lt;" keyword.</summary>
         public static String LT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "&gt;" keyword.</summary>
         public static String GT_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "&lt;=" keyword.</summary>
         public static String LEQ_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "&gt;=" keyword.</summary>
         public static String GEQ_DESC = ParserSymbol.NA;
         /*
 		 * BinaryRelation - since.
 		 */
+        /// <summary>The version in which the "=" keyword was introduced.</summary>
         public const String EQ_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "&lt;&gt;" keyword was introduced.</summary>
 		public const String NEQ_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "≠" keyword was introduced.</summary>
 		public const String NEQ_SINCE_UNI_1		= mXparser.NAMEv50;
+		/// <summary>The version in which the "&lt;" keyword was introduced.</summary>
 		public const String LT_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the "&gt;" keyword was introduced.</summary>
 		public const String GT_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "&lt;=" keyword was introduced.</summary>
 		public const String LEQ_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the "≤" keyword was introduced.</summary>
 		public const String LEQ_SINCE_UNI_1		= mXparser.NAMEv50;
+		/// <summary>The version in which the "⋜" keyword was introduced.</summary>
 		public const String LEQ_SINCE_UNI_2		= mXparser.NAMEv50;
+		/// <summary>The version in which the "&gt;=" keyword was introduced.</summary>
 		public const String GEQ_SINCE 			= mXparser.NAMEv10;
+		/// <summary>The version in which the "≥" keyword was introduced.</summary>
 		public const String GEQ_SINCE_UNI_1		= mXparser.NAMEv50;
+		/// <summary>The version in which the "⋝" keyword was introduced.</summary>
 		public const String GEQ_SINCE_UNI_2		= mXparser.NAMEv50;
 	}
 }

@@ -237,66 +237,113 @@ public final class BitwiseOperator {
 	/*
 	 * BitwiseOperator - token type id.
 	 */
+	/** The identifier of this token family. */
 	public static final int TYPE_ID 				= 11;
+	/** The localized name of this token family. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/*
 	 * BitwiseOperator - tokens id.
 	 */
+	/** The token identifier for the "@~" keyword. */
 	public static final int COMPL_ID				= 1;
+	/** The token identifier for the "@&amp;" keyword. */
 	public static final int AND_ID					= 2;
+	/** The token identifier for the "@^" keyword. */
 	public static final int XOR_ID					= 3;
+	/** The token identifier for the "@|" keyword. */
 	public static final int OR_ID					= 4;
+	/** The token identifier for the "@&lt;&lt;" keyword. */
 	public static final int LEFT_SHIFT_ID			= 5;
+	/** The token identifier for the "@&gt;&gt;" keyword. */
 	public static final int RIGHT_SHIFT_ID			= 6;
+	/** The token identifier for the "@~&amp;" keyword. */
 	public static final int NAND_ID					= 7;
+	/** The token identifier for the "@~|" keyword. */
 	public static final int NOR_ID					= 8;
+	/** The token identifier for the "@~^" keyword. */
 	public static final int XNOR_ID					= 9;
 	/*
 	 * BitwiseOperator - tokens key words.
 	 */
+	/** The parser spelling for the "@~" keyword. */
 	public static final String COMPL_STR			= "@~";
+	/** The parser spelling for the "@&amp;" keyword. */
 	public static final String AND_STR				= "@&";
+	/** The parser spelling for the "@^" keyword. */
 	public static final String XOR_STR				= "@^";
+	/** The parser spelling for the "@|" keyword. */
 	public static final String OR_STR				= "@|";
+	/** The parser spelling for the "@&lt;&lt;" keyword. */
 	public static final String LEFT_SHIFT_STR		= "@<<";
+	/** The parser spelling for the "@&gt;&gt;" keyword. */
 	public static final String RIGHT_SHIFT_STR		= "@>>";
+	/** The parser spelling for the "@~&amp;" keyword. */
 	public static final String NAND_STR				= "@~&";
+	/** The parser spelling for the "@~|" keyword. */
 	public static final String NOR_STR				= "@~|";
+	/** The parser spelling for the "@~^" keyword. */
 	public static final String XNOR_STR				= "@~^";
 	/*
 	 * BitwiseOperator - syntax.
 	 */
+	/** The usage syntax displayed in help for the "@~" keyword. */
 	public static final String COMPL_SYN			= SyntaxStringBuilder.unaryLeftBitwiseOperator(COMPL_STR);
+	/** The usage syntax displayed in help for the "@&amp;" keyword. */
 	public static final String AND_SYN				= SyntaxStringBuilder.binaryBitwiseOperator(AND_STR);
+	/** The usage syntax displayed in help for the "@^" keyword. */
 	public static final String XOR_SYN				= SyntaxStringBuilder.binaryBitwiseOperator(XOR_STR);
+	/** The usage syntax displayed in help for the "@|" keyword. */
 	public static final String OR_SYN				= SyntaxStringBuilder.binaryBitwiseOperator(OR_STR);
+	/** The usage syntax displayed in help for the "@&lt;&lt;" keyword. */
 	public static final String LEFT_SHIFT_SYN		= SyntaxStringBuilder.binaryBitwiseOperator(LEFT_SHIFT_STR);
+	/** The usage syntax displayed in help for the "@&gt;&gt;" keyword. */
 	public static final String RIGHT_SHIFT_SYN		= SyntaxStringBuilder.binaryBitwiseOperator(RIGHT_SHIFT_STR);
+	/** The usage syntax displayed in help for the "@~&amp;" keyword. */
 	public static final String NAND_SYN				= SyntaxStringBuilder.binaryBitwiseOperator(NAND_STR);
+	/** The usage syntax displayed in help for the "@~|" keyword. */
 	public static final String NOR_SYN				= SyntaxStringBuilder.binaryBitwiseOperator(NOR_STR);
+	/** The usage syntax displayed in help for the "@~^" keyword. */
 	public static final String XNOR_SYN				= SyntaxStringBuilder.binaryBitwiseOperator(XNOR_STR);
 	/*
 	 * BitwiseOperator - tokens description.
 	 */
+	/** The localized description displayed in help for the "@~" keyword. */
 	public static String COMPL_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@&amp;" keyword. */
 	public static String AND_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@^" keyword. */
 	public static String XOR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@|" keyword. */
 	public static String OR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@&lt;&lt;" keyword. */
 	public static String LEFT_SHIFT_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@&gt;&gt;" keyword. */
 	public static String RIGHT_SHIFT_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@~&amp;" keyword. */
 	public static String NAND_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@~|" keyword. */
 	public static String NOR_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "@~^" keyword. */
 	public static String XNOR_DESC = ParserSymbol.NA;
 	/*
 	 * BitwiseOperator - tokens since.
 	 */
+	/** The version in which the "@~" keyword was introduced. */
 	public static final String COMPL_SINCE			= mXparser.NAMEv40;
+	/** The version in which the "@&amp;" keyword was introduced. */
 	public static final String AND_SINCE			= mXparser.NAMEv40;
+	/** The version in which the "@^" keyword was introduced. */
 	public static final String XOR_SINCE			= mXparser.NAMEv40;
+	/** The version in which the "@|" keyword was introduced. */
 	public static final String OR_SINCE				= mXparser.NAMEv40;
+	/** The version in which the "@&lt;&lt;" keyword was introduced. */
 	public static final String LEFT_SHIFT_SINCE		= mXparser.NAMEv40;
+	/** The version in which the "@&gt;&gt;" keyword was introduced. */
 	public static final String RIGHT_SHIFT_SINCE	= mXparser.NAMEv40;
+	/** The version in which the "@~&amp;" keyword was introduced. */
 	public static final String NAND_SINCE			= mXparser.NAMEv60;
+	/** The version in which the "@~|" keyword was introduced. */
 	public static final String NOR_SINCE			= mXparser.NAMEv60;
+	/** The version in which the "@~^" keyword was introduced. */
 	public static final String XNOR_SINCE			= mXparser.NAMEv60;
 }

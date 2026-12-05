@@ -227,181 +227,343 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		RandomVariable() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 10;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "[Uni]" keyword. */
 		static constexpr int UNIFORM_ID = 1;
+		/** The token identifier for the "[Int]" keyword. */
 		static constexpr int INT_ID = 2;
+		/** The token identifier for the "[Int1]" keyword. */
 		static constexpr int INT1_ID = 3;
+		/** The token identifier for the "[Int2]" keyword. */
 		static constexpr int INT2_ID = 4;
+		/** The token identifier for the "[Int3]" keyword. */
 		static constexpr int INT3_ID = 5;
+		/** The token identifier for the "[Int4]" keyword. */
 		static constexpr int INT4_ID = 6;
+		/** The token identifier for the "[Int5]" keyword. */
 		static constexpr int INT5_ID = 7;
+		/** The token identifier for the "[Int6]" keyword. */
 		static constexpr int INT6_ID = 8;
+		/** The token identifier for the "[Int7]" keyword. */
 		static constexpr int INT7_ID = 9;
+		/** The token identifier for the "[Int8]" keyword. */
 		static constexpr int INT8_ID = 10;
+		/** The token identifier for the "[Int9]" keyword. */
 		static constexpr int INT9_ID = 11;
+		/** The token identifier for the "[nat]" keyword. */
 		static constexpr int NAT0_ID = 12;
+		/** The token identifier for the "[nat1]" keyword. */
 		static constexpr int NAT0_1_ID = 13;
+		/** The token identifier for the "[nat2]" keyword. */
 		static constexpr int NAT0_2_ID = 14;
+		/** The token identifier for the "[nat3]" keyword. */
 		static constexpr int NAT0_3_ID = 15;
+		/** The token identifier for the "[nat4]" keyword. */
 		static constexpr int NAT0_4_ID = 16;
+		/** The token identifier for the "[nat5]" keyword. */
 		static constexpr int NAT0_5_ID = 17;
+		/** The token identifier for the "[nat6]" keyword. */
 		static constexpr int NAT0_6_ID = 18;
+		/** The token identifier for the "[nat7]" keyword. */
 		static constexpr int NAT0_7_ID = 19;
+		/** The token identifier for the "[nat8]" keyword. */
 		static constexpr int NAT0_8_ID = 20;
+		/** The token identifier for the "[nat9]" keyword. */
 		static constexpr int NAT0_9_ID = 21;
+		/** The token identifier for the "[Nat]" keyword. */
 		static constexpr int NAT1_ID = 22;
+		/** The token identifier for the "[Nat1]" keyword. */
 		static constexpr int NAT1_1_ID = 23;
+		/** The token identifier for the "[Nat2]" keyword. */
 		static constexpr int NAT1_2_ID = 24;
+		/** The token identifier for the "[Nat3]" keyword. */
 		static constexpr int NAT1_3_ID = 25;
+		/** The token identifier for the "[Nat4]" keyword. */
 		static constexpr int NAT1_4_ID = 26;
+		/** The token identifier for the "[Nat5]" keyword. */
 		static constexpr int NAT1_5_ID = 27;
+		/** The token identifier for the "[Nat6]" keyword. */
 		static constexpr int NAT1_6_ID = 28;
+		/** The token identifier for the "[Nat7]" keyword. */
 		static constexpr int NAT1_7_ID = 29;
+		/** The token identifier for the "[Nat8]" keyword. */
 		static constexpr int NAT1_8_ID = 30;
+		/** The token identifier for the "[Nat9]" keyword. */
 		static constexpr int NAT1_9_ID = 31;
+		/** The token identifier for the "[Nor]" keyword. */
 		static constexpr int NOR_ID = 32;
 
 		/*
 		 * RandomVariable - tokens key words.
 		 */
+		/** The parser spelling for the "[Uni]" keyword. */
 		static StringPtr UNIFORM_STR;
+		/** The parser spelling for the "[Int]" keyword. */
 		static StringPtr INT_STR;
+		/** The parser spelling for the "[Int1]" keyword. */
 		static StringPtr INT1_STR;
+		/** The parser spelling for the "[Int2]" keyword. */
 		static StringPtr INT2_STR;
+		/** The parser spelling for the "[Int3]" keyword. */
 		static StringPtr INT3_STR;
+		/** The parser spelling for the "[Int4]" keyword. */
 		static StringPtr INT4_STR;
+		/** The parser spelling for the "[Int5]" keyword. */
 		static StringPtr INT5_STR;
+		/** The parser spelling for the "[Int6]" keyword. */
 		static StringPtr INT6_STR;
+		/** The parser spelling for the "[Int7]" keyword. */
 		static StringPtr INT7_STR;
+		/** The parser spelling for the "[Int8]" keyword. */
 		static StringPtr INT8_STR;
+		/** The parser spelling for the "[Int9]" keyword. */
 		static StringPtr INT9_STR;
+		/** The parser spelling for the "[nat]" keyword. */
 		static StringPtr NAT0_STR;
+		/** The parser spelling for the "[nat1]" keyword. */
 		static StringPtr NAT0_1_STR;
+		/** The parser spelling for the "[nat2]" keyword. */
 		static StringPtr NAT0_2_STR;
+		/** The parser spelling for the "[nat3]" keyword. */
 		static StringPtr NAT0_3_STR;
+		/** The parser spelling for the "[nat4]" keyword. */
 		static StringPtr NAT0_4_STR;
+		/** The parser spelling for the "[nat5]" keyword. */
 		static StringPtr NAT0_5_STR;
+		/** The parser spelling for the "[nat6]" keyword. */
 		static StringPtr NAT0_6_STR;
+		/** The parser spelling for the "[nat7]" keyword. */
 		static StringPtr NAT0_7_STR;
+		/** The parser spelling for the "[nat8]" keyword. */
 		static StringPtr NAT0_8_STR;
+		/** The parser spelling for the "[nat9]" keyword. */
 		static StringPtr NAT0_9_STR;
+		/** The parser spelling for the "[Nat]" keyword. */
 		static StringPtr NAT1_STR;
+		/** The parser spelling for the "[Nat1]" keyword. */
 		static StringPtr NAT1_1_STR;
+		/** The parser spelling for the "[Nat2]" keyword. */
 		static StringPtr NAT1_2_STR;
+		/** The parser spelling for the "[Nat3]" keyword. */
 		static StringPtr NAT1_3_STR;
+		/** The parser spelling for the "[Nat4]" keyword. */
 		static StringPtr NAT1_4_STR;
+		/** The parser spelling for the "[Nat5]" keyword. */
 		static StringPtr NAT1_5_STR;
+		/** The parser spelling for the "[Nat6]" keyword. */
 		static StringPtr NAT1_6_STR;
+		/** The parser spelling for the "[Nat7]" keyword. */
 		static StringPtr NAT1_7_STR;
+		/** The parser spelling for the "[Nat8]" keyword. */
 		static StringPtr NAT1_8_STR;
+		/** The parser spelling for the "[Nat9]" keyword. */
 		static StringPtr NAT1_9_STR;
+		/** The parser spelling for the "[Nor]" keyword. */
 		static StringPtr NOR_STR;
 		/*
 		 * RandomVariable - syntax.
 		 */
+		/** The usage syntax displayed in help for the "[Uni]" keyword. */
 		static StringPtr UNIFORM_SYN;
+		/** The usage syntax displayed in help for the "[Int]" keyword. */
 		static StringPtr INT_SYN;
+		/** The usage syntax displayed in help for the "[Int1]" keyword. */
 		static StringPtr INT1_SYN;
+		/** The usage syntax displayed in help for the "[Int2]" keyword. */
 		static StringPtr INT2_SYN;
+		/** The usage syntax displayed in help for the "[Int3]" keyword. */
 		static StringPtr INT3_SYN;
+		/** The usage syntax displayed in help for the "[Int4]" keyword. */
 		static StringPtr INT4_SYN;
+		/** The usage syntax displayed in help for the "[Int5]" keyword. */
 		static StringPtr INT5_SYN;
+		/** The usage syntax displayed in help for the "[Int6]" keyword. */
 		static StringPtr INT6_SYN;
+		/** The usage syntax displayed in help for the "[Int7]" keyword. */
 		static StringPtr INT7_SYN;
+		/** The usage syntax displayed in help for the "[Int8]" keyword. */
 		static StringPtr INT8_SYN;
+		/** The usage syntax displayed in help for the "[Int9]" keyword. */
 		static StringPtr INT9_SYN;
+		/** The usage syntax displayed in help for the "[nat]" keyword. */
 		static StringPtr NAT0_SYN;
+		/** The usage syntax displayed in help for the "[nat1]" keyword. */
 		static StringPtr NAT0_1_SYN;
+		/** The usage syntax displayed in help for the "[nat2]" keyword. */
 		static StringPtr NAT0_2_SYN;
+		/** The usage syntax displayed in help for the "[nat3]" keyword. */
 		static StringPtr NAT0_3_SYN;
+		/** The usage syntax displayed in help for the "[nat4]" keyword. */
 		static StringPtr NAT0_4_SYN;
+		/** The usage syntax displayed in help for the "[nat5]" keyword. */
 		static StringPtr NAT0_5_SYN;
+		/** The usage syntax displayed in help for the "[nat6]" keyword. */
 		static StringPtr NAT0_6_SYN;
+		/** The usage syntax displayed in help for the "[nat7]" keyword. */
 		static StringPtr NAT0_7_SYN;
+		/** The usage syntax displayed in help for the "[nat8]" keyword. */
 		static StringPtr NAT0_8_SYN;
+		/** The usage syntax displayed in help for the "[nat9]" keyword. */
 		static StringPtr NAT0_9_SYN;
+		/** The usage syntax displayed in help for the "[Nat]" keyword. */
 		static StringPtr NAT1_SYN;
+		/** The usage syntax displayed in help for the "[Nat1]" keyword. */
 		static StringPtr NAT1_1_SYN;
+		/** The usage syntax displayed in help for the "[Nat2]" keyword. */
 		static StringPtr NAT1_2_SYN;
+		/** The usage syntax displayed in help for the "[Nat3]" keyword. */
 		static StringPtr NAT1_3_SYN;
+		/** The usage syntax displayed in help for the "[Nat4]" keyword. */
 		static StringPtr NAT1_4_SYN;
+		/** The usage syntax displayed in help for the "[Nat5]" keyword. */
 		static StringPtr NAT1_5_SYN;
+		/** The usage syntax displayed in help for the "[Nat6]" keyword. */
 		static StringPtr NAT1_6_SYN;
+		/** The usage syntax displayed in help for the "[Nat7]" keyword. */
 		static StringPtr NAT1_7_SYN;
+		/** The usage syntax displayed in help for the "[Nat8]" keyword. */
 		static StringPtr NAT1_8_SYN;
+		/** The usage syntax displayed in help for the "[Nat9]" keyword. */
 		static StringPtr NAT1_9_SYN;
+		/** The usage syntax displayed in help for the "[Nor]" keyword. */
 		static StringPtr NOR_SYN;
 		/*
 		 * RandomVariable - tokens description.
 		 */
+		/** The localized description displayed in help for the "[Uni]" keyword. */
 		static StringPtr UNIFORM_DESC;
+		/** The localized description displayed in help for the "[Int]" keyword. */
 		static StringPtr INT_DESC;
+		/** The localized description displayed in help for the "[Int1]" keyword. */
 		static StringPtr INT1_DESC;
+		/** The localized description displayed in help for the "[Int2]" keyword. */
 		static StringPtr INT2_DESC;
+		/** The localized description displayed in help for the "[Int3]" keyword. */
 		static StringPtr INT3_DESC;
+		/** The localized description displayed in help for the "[Int4]" keyword. */
 		static StringPtr INT4_DESC;
+		/** The localized description displayed in help for the "[Int5]" keyword. */
 		static StringPtr INT5_DESC;
+		/** The localized description displayed in help for the "[Int6]" keyword. */
 		static StringPtr INT6_DESC;
+		/** The localized description displayed in help for the "[Int7]" keyword. */
 		static StringPtr INT7_DESC;
+		/** The localized description displayed in help for the "[Int8]" keyword. */
 		static StringPtr INT8_DESC;
+		/** The localized description displayed in help for the "[Int9]" keyword. */
 		static StringPtr INT9_DESC;
+		/** The localized description displayed in help for the "[nat]" keyword. */
 		static StringPtr NAT0_DESC;
+		/** The localized description displayed in help for the "[nat1]" keyword. */
 		static StringPtr NAT0_1_DESC;
+		/** The localized description displayed in help for the "[nat2]" keyword. */
 		static StringPtr NAT0_2_DESC;
+		/** The localized description displayed in help for the "[nat3]" keyword. */
 		static StringPtr NAT0_3_DESC;
+		/** The localized description displayed in help for the "[nat4]" keyword. */
 		static StringPtr NAT0_4_DESC;
+		/** The localized description displayed in help for the "[nat5]" keyword. */
 		static StringPtr NAT0_5_DESC;
+		/** The localized description displayed in help for the "[nat6]" keyword. */
 		static StringPtr NAT0_6_DESC;
+		/** The localized description displayed in help for the "[nat7]" keyword. */
 		static StringPtr NAT0_7_DESC;
+		/** The localized description displayed in help for the "[nat8]" keyword. */
 		static StringPtr NAT0_8_DESC;
+		/** The localized description displayed in help for the "[nat9]" keyword. */
 		static StringPtr NAT0_9_DESC;
+		/** The localized description displayed in help for the "[Nat]" keyword. */
 		static StringPtr NAT1_DESC;
+		/** The localized description displayed in help for the "[Nat1]" keyword. */
 		static StringPtr NAT1_1_DESC;
+		/** The localized description displayed in help for the "[Nat2]" keyword. */
 		static StringPtr NAT1_2_DESC;
+		/** The localized description displayed in help for the "[Nat3]" keyword. */
 		static StringPtr NAT1_3_DESC;
+		/** The localized description displayed in help for the "[Nat4]" keyword. */
 		static StringPtr NAT1_4_DESC;
+		/** The localized description displayed in help for the "[Nat5]" keyword. */
 		static StringPtr NAT1_5_DESC;
+		/** The localized description displayed in help for the "[Nat6]" keyword. */
 		static StringPtr NAT1_6_DESC;
+		/** The localized description displayed in help for the "[Nat7]" keyword. */
 		static StringPtr NAT1_7_DESC;
+		/** The localized description displayed in help for the "[Nat8]" keyword. */
 		static StringPtr NAT1_8_DESC;
+		/** The localized description displayed in help for the "[Nat9]" keyword. */
 		static StringPtr NAT1_9_DESC;
+		/** The localized description displayed in help for the "[Nor]" keyword. */
 		static StringPtr NOR_DESC;
 		/*
 		 * RandomVariable - since.
 		 */
+		/** The version in which the "[Uni]" keyword was introduced. */
 		static StringPtr UNIFORM_SINCE;
+		/** The version in which the "[Int]" keyword was introduced. */
 		static StringPtr INT_SINCE;
+		/** The version in which the "[Int1]" keyword was introduced. */
 		static StringPtr INT1_SINCE;
+		/** The version in which the "[Int2]" keyword was introduced. */
 		static StringPtr INT2_SINCE;
+		/** The version in which the "[Int3]" keyword was introduced. */
 		static StringPtr INT3_SINCE;
+		/** The version in which the "[Int4]" keyword was introduced. */
 		static StringPtr INT4_SINCE;
+		/** The version in which the "[Int5]" keyword was introduced. */
 		static StringPtr INT5_SINCE;
+		/** The version in which the "[Int6]" keyword was introduced. */
 		static StringPtr INT6_SINCE;
+		/** The version in which the "[Int7]" keyword was introduced. */
 		static StringPtr INT7_SINCE;
+		/** The version in which the "[Int8]" keyword was introduced. */
 		static StringPtr INT8_SINCE;
+		/** The version in which the "[Int9]" keyword was introduced. */
 		static StringPtr INT9_SINCE;
+		/** The version in which the "[nat]" keyword was introduced. */
 		static StringPtr NAT0_SINCE;
+		/** The version in which the "[nat1]" keyword was introduced. */
 		static StringPtr NAT0_1_SINCE;
+		/** The version in which the "[nat2]" keyword was introduced. */
 		static StringPtr NAT0_2_SINCE;
+		/** The version in which the "[nat3]" keyword was introduced. */
 		static StringPtr NAT0_3_SINCE;
+		/** The version in which the "[nat4]" keyword was introduced. */
 		static StringPtr NAT0_4_SINCE;
+		/** The version in which the "[nat5]" keyword was introduced. */
 		static StringPtr NAT0_5_SINCE;
+		/** The version in which the "[nat6]" keyword was introduced. */
 		static StringPtr NAT0_6_SINCE;
+		/** The version in which the "[nat7]" keyword was introduced. */
 		static StringPtr NAT0_7_SINCE;
+		/** The version in which the "[nat8]" keyword was introduced. */
 		static StringPtr NAT0_8_SINCE;
+		/** The version in which the "[nat9]" keyword was introduced. */
 		static StringPtr NAT0_9_SINCE;
+		/** The version in which the "[Nat]" keyword was introduced. */
 		static StringPtr NAT1_SINCE;
+		/** The version in which the "[Nat1]" keyword was introduced. */
 		static StringPtr NAT1_1_SINCE;
+		/** The version in which the "[Nat2]" keyword was introduced. */
 		static StringPtr NAT1_2_SINCE;
+		/** The version in which the "[Nat3]" keyword was introduced. */
 		static StringPtr NAT1_3_SINCE;
+		/** The version in which the "[Nat4]" keyword was introduced. */
 		static StringPtr NAT1_4_SINCE;
+		/** The version in which the "[Nat5]" keyword was introduced. */
 		static StringPtr NAT1_5_SINCE;
+		/** The version in which the "[Nat6]" keyword was introduced. */
 		static StringPtr NAT1_6_SINCE;
+		/** The version in which the "[Nat7]" keyword was introduced. */
 		static StringPtr NAT1_7_SINCE;
+		/** The version in which the "[Nat8]" keyword was introduced. */
 		static StringPtr NAT1_8_SINCE;
+		/** The version in which the "[Nat9]" keyword was introduced. */
 		static StringPtr NAT1_9_SINCE;
+		/** The version in which the "[Nor]" keyword was introduced. */
 		static StringPtr NOR_SINCE;
 
 		STATIC_VARS_INITI_H;

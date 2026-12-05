@@ -233,137 +233,254 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		/*
 		 * BooleanOperator - token type id.
 		 */
+		/// <summary>The identifier of this token family.</summary>
 		public const int TYPE_ID = 7;
+        /// <summary>The localized name of this token family.</summary>
         public static String TYPE_DESC = ParserSymbol.NA;
         /*
 		 * BooleanOperator - tokens id.
 		 */
+        /// <summary>The token identifier for the "iff" keyword.</summary>
         public const int IFF_ID						= 1;
+		/// <summary>The token identifier for the "min" keyword.</summary>
 		public const int MIN_ID						= 2;
+		/// <summary>The token identifier for the "max" keyword.</summary>
 		public const int MAX_ID						= 3;
+		/// <summary>The token identifier for the "ConFrac" keyword.</summary>
 		public const int CONT_FRAC_ID				= 4;
+		/// <summary>The token identifier for the "ConPol" keyword.</summary>
 		public const int CONT_POL_ID				= 5;
+		/// <summary>The token identifier for the "gcd" keyword.</summary>
 		public const int GCD_ID						= 6;
+		/// <summary>The token identifier for the "lcm" keyword.</summary>
 		public const int LCM_ID						= 7;
+		/// <summary>The token identifier for the "add" keyword.</summary>
 		public const int SUM_ID						= 8;
+		/// <summary>The token identifier for the "multi" keyword.</summary>
 		public const int PROD_ID					= 9;
+		/// <summary>The token identifier for the "mean" keyword.</summary>
 		public const int AVG_ID						= 10;
+		/// <summary>The token identifier for the "var" keyword.</summary>
 		public const int VAR_ID						= 11;
+		/// <summary>The token identifier for the "std" keyword.</summary>
 		public const int STD_ID						= 12;
+		/// <summary>The token identifier for the "rList" keyword.</summary>
 		public const int RND_LIST_ID				= 13;
+		/// <summary>The token identifier for the "coalesce" keyword.</summary>
 		public const int COALESCE_ID				= 14;
+		/// <summary>The token identifier for the "or" keyword.</summary>
 		public const int OR_ID						= 15;
+		/// <summary>The token identifier for the "and" keyword.</summary>
 		public const int AND_ID						= 16;
+		/// <summary>The token identifier for the "xor" keyword.</summary>
 		public const int XOR_ID						= 17;
+		/// <summary>The token identifier for the "argmin" keyword.</summary>
 		public const int ARGMIN_ID					= 18;
+		/// <summary>The token identifier for the "argmax" keyword.</summary>
 		public const int ARGMAX_ID					= 19;
+		/// <summary>The token identifier for the "med" keyword.</summary>
 		public const int MEDIAN_ID					= 20;
+		/// <summary>The token identifier for the "mode" keyword.</summary>
 		public const int MODE_ID					= 21;
+		/// <summary>The token identifier for the "base" keyword.</summary>
 		public const int BASE_ID					= 22;
+		/// <summary>The token identifier for the "ndist" keyword.</summary>
 		public const int NDIST_ID					= 23;
 		/*
 		 * BooleanOperator - tokens key words.
 		 */
+		/// <summary>The parser spelling for the "iff" keyword.</summary>
 		public const String IFF_STR 				= "iff";
+		/// <summary>The parser spelling for the "min" keyword.</summary>
 		public const String MIN_STR					= "min";
+		/// <summary>The parser spelling for the "max" keyword.</summary>
 		public const String MAX_STR					= "max";
+		/// <summary>The parser spelling for the "ConFrac" keyword.</summary>
 		public const String CONT_FRAC_STR			= "ConFrac";
+		/// <summary>The parser spelling for the "ConPol" keyword.</summary>
 		public const String CONT_POL_STR			= "ConPol";
+		/// <summary>The parser spelling for the "gcd" keyword.</summary>
 		public const String GCD_STR					= "gcd";
+		/// <summary>The parser spelling for the "lcm" keyword.</summary>
 		public const String LCM_STR					= "lcm";
+		/// <summary>The parser spelling for the "add" keyword.</summary>
 		public const String SUM_STR					= "add";
+		/// <summary>The parser spelling for the "multi" keyword.</summary>
 		public const String PROD_STR				= "multi";
+		/// <summary>The parser spelling for the "mean" keyword.</summary>
 		public const String AVG_STR					= "mean";
+		/// <summary>The parser spelling for the "var" keyword.</summary>
 		public const String VAR_STR					= "var";
+		/// <summary>The parser spelling for the "std" keyword.</summary>
 		public const String STD_STR					= "std";
+		/// <summary>The parser spelling for the "rList" keyword.</summary>
 		public const String RND_LIST_STR			= "rList";
+		/// <summary>The parser spelling for the "coalesce" keyword.</summary>
 		public const String COALESCE_STR			= "coalesce";
+		/// <summary>The parser spelling for the "or" keyword.</summary>
 		public const String OR_STR					= "or";
+		/// <summary>The parser spelling for the "and" keyword.</summary>
 		public const String AND_STR					= "and";
+		/// <summary>The parser spelling for the "xor" keyword.</summary>
 		public const String XOR_STR					= "xor";
+		/// <summary>The parser spelling for the "argmin" keyword.</summary>
 		public const String ARGMIN_STR				= "argmin";
+		/// <summary>The parser spelling for the "argmax" keyword.</summary>
 		public const String ARGMAX_STR				= "argmax";
+		/// <summary>The parser spelling for the "med" keyword.</summary>
 		public const String MEDIAN_STR				= "med";
+		/// <summary>The parser spelling for the "mode" keyword.</summary>
 		public const String MODE_STR				= "mode";
+		/// <summary>The parser spelling for the "base" keyword.</summary>
 		public const String BASE_STR				= "base";
+		/// <summary>The parser spelling for the "ndist" keyword.</summary>
 		public const String NDIST_STR				= "ndist";
 		/*
 		 * FunctionVariadic - syntax.
 		 */
+		/// <summary>The usage syntax displayed in help for the "iff" keyword.</summary>
 		public static readonly String IFF_SYN 				= SyntaxStringBuilder.functionVariadicCond(IFF_STR);
+		/// <summary>The usage syntax displayed in help for the "min" keyword.</summary>
 		public static readonly String MIN_SYN				= SyntaxStringBuilder.functionVariadicA(MIN_STR);
+		/// <summary>The usage syntax displayed in help for the "max" keyword.</summary>
 		public static readonly String MAX_SYN				= SyntaxStringBuilder.functionVariadicA(MAX_STR);
+		/// <summary>The usage syntax displayed in help for the "ConFrac" keyword.</summary>
 		public static readonly String CONT_FRAC_SYN			= SyntaxStringBuilder.functionVariadicA(CONT_FRAC_STR);
+		/// <summary>The usage syntax displayed in help for the "ConPol" keyword.</summary>
 		public static readonly String CONT_POL_SYN			= SyntaxStringBuilder.functionVariadicA(CONT_POL_STR);
+		/// <summary>The usage syntax displayed in help for the "gcd" keyword.</summary>
 		public static readonly String GCD_SYN				= SyntaxStringBuilder.functionVariadicA(GCD_STR);
+		/// <summary>The usage syntax displayed in help for the "lcm" keyword.</summary>
 		public static readonly String LCM_SYN				= SyntaxStringBuilder.functionVariadicA(LCM_STR);
+		/// <summary>The usage syntax displayed in help for the "add" keyword.</summary>
 		public static readonly String SUM_SYN				= SyntaxStringBuilder.functionVariadicA(SUM_STR);
+		/// <summary>The usage syntax displayed in help for the "multi" keyword.</summary>
 		public static readonly String PROD_SYN				= SyntaxStringBuilder.functionVariadicA(PROD_STR);
+		/// <summary>The usage syntax displayed in help for the "mean" keyword.</summary>
 		public static readonly String AVG_SYN				= SyntaxStringBuilder.functionVariadicA(AVG_STR);
+		/// <summary>The usage syntax displayed in help for the "var" keyword.</summary>
 		public static readonly String VAR_SYN				= SyntaxStringBuilder.functionVariadicA(VAR_STR);
+		/// <summary>The usage syntax displayed in help for the "std" keyword.</summary>
 		public static readonly String STD_SYN				= SyntaxStringBuilder.functionVariadicA(STD_STR);
+		/// <summary>The usage syntax displayed in help for the "rList" keyword.</summary>
 		public static readonly String RND_LIST_SYN			= SyntaxStringBuilder.functionVariadicA(RND_LIST_STR);
+		/// <summary>The usage syntax displayed in help for the "coalesce" keyword.</summary>
 		public static readonly String COALESCE_SYN			= SyntaxStringBuilder.functionVariadicA(COALESCE_STR);
+		/// <summary>The usage syntax displayed in help for the "or" keyword.</summary>
 		public static readonly String OR_SYN				= SyntaxStringBuilder.functionVariadicA(OR_STR);
+		/// <summary>The usage syntax displayed in help for the "and" keyword.</summary>
 		public static readonly String AND_SYN				= SyntaxStringBuilder.functionVariadicA(AND_STR);
+		/// <summary>The usage syntax displayed in help for the "xor" keyword.</summary>
 		public static readonly String XOR_SYN				= SyntaxStringBuilder.functionVariadicA(XOR_STR);
+		/// <summary>The usage syntax displayed in help for the "argmin" keyword.</summary>
 		public static readonly String ARGMIN_SYN			= SyntaxStringBuilder.functionVariadicA(ARGMIN_STR);
+		/// <summary>The usage syntax displayed in help for the "argmax" keyword.</summary>
 		public static readonly String ARGMAX_SYN			= SyntaxStringBuilder.functionVariadicA(ARGMAX_STR);
+		/// <summary>The usage syntax displayed in help for the "med" keyword.</summary>
 		public static readonly String MEDIAN_SYN			= SyntaxStringBuilder.functionVariadicA(MEDIAN_STR);
+		/// <summary>The usage syntax displayed in help for the "mode" keyword.</summary>
 		public static readonly String MODE_SYN				= SyntaxStringBuilder.functionVariadicA(MODE_STR);
+		/// <summary>The usage syntax displayed in help for the "base" keyword.</summary>
 		public static readonly String BASE_SYN				= SyntaxStringBuilder.functionVariadicBD(BASE_STR);
+		/// <summary>The usage syntax displayed in help for the "ndist" keyword.</summary>
 		public static readonly String NDIST_SYN				= SyntaxStringBuilder.functionVariadicV(NDIST_STR);
         /*
 		 * FunctionVariadic - tokens description.
 		 */
+        /// <summary>The localized description displayed in help for the "iff" keyword.</summary>
         public static String IFF_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "min" keyword.</summary>
         public static String MIN_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "max" keyword.</summary>
         public static String MAX_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "ConFrac" keyword.</summary>
         public static String CONT_FRAC_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "ConPol" keyword.</summary>
         public static String CONT_POL_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "gcd" keyword.</summary>
         public static String GCD_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "lcm" keyword.</summary>
         public static String LCM_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "add" keyword.</summary>
         public static String SUM_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "multi" keyword.</summary>
         public static String PROD_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "mean" keyword.</summary>
         public static String AVG_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "var" keyword.</summary>
         public static String VAR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "std" keyword.</summary>
         public static String STD_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "rList" keyword.</summary>
         public static String RND_LIST_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "coalesce" keyword.</summary>
         public static String COALESCE_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "or" keyword.</summary>
         public static String OR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "and" keyword.</summary>
         public static String AND_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "xor" keyword.</summary>
         public static String XOR_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "argmin" keyword.</summary>
         public static String ARGMIN_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "argmax" keyword.</summary>
         public static String ARGMAX_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "med" keyword.</summary>
         public static String MEDIAN_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "mode" keyword.</summary>
         public static String MODE_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "base" keyword.</summary>
         public static String BASE_DESC = ParserSymbol.NA;
+        /// <summary>The localized description displayed in help for the "ndist" keyword.</summary>
         public static String NDIST_DESC = ParserSymbol.NA;
         /*
 		 * FunctionVariadic - since.
 		 */
+        /// <summary>The version in which the "iff" keyword was introduced.</summary>
         public const String IFF_SINCE 				= mXparser.NAMEv10;
+		/// <summary>The version in which the "min" keyword was introduced.</summary>
 		public const String MIN_SINCE 				= mXparser.NAMEv10;
+		/// <summary>The version in which the "max" keyword was introduced.</summary>
 		public const String MAX_SINCE 				= mXparser.NAMEv10;
+		/// <summary>The version in which the "ConFrac" keyword was introduced.</summary>
 		public const String CONT_FRAC_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "ConPol" keyword was introduced.</summary>
 		public const String CONT_POL_SINCE			= mXparser.NAMEv10;
+		/// <summary>The version in which the "gcd" keyword was introduced.</summary>
 		public const String GCD_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "lcm" keyword was introduced.</summary>
 		public const String LCM_SINCE				= mXparser.NAMEv10;
+		/// <summary>The version in which the "add" keyword was introduced.</summary>
 		public const String SUM_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "multi" keyword was introduced.</summary>
 		public const String PROD_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "mean" keyword was introduced.</summary>
 		public const String AVG_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "var" keyword was introduced.</summary>
 		public const String VAR_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "std" keyword was introduced.</summary>
 		public const String STD_SINCE				= mXparser.NAMEv24;
+		/// <summary>The version in which the "rList" keyword was introduced.</summary>
 		public const String RND_LIST_SINCE			= mXparser.NAMEv30;
+		/// <summary>The version in which the "coalesce" keyword was introduced.</summary>
 		public const String COALESCE_SINCE			= mXparser.NAMEv41;
+		/// <summary>The version in which the "or" keyword was introduced.</summary>
 		public const String OR_SINCE				= mXparser.NAMEv41;
+		/// <summary>The version in which the "and" keyword was introduced.</summary>
 		public const String AND_SINCE				= mXparser.NAMEv41;
+		/// <summary>The version in which the "xor" keyword was introduced.</summary>
 		public const String XOR_SINCE				= mXparser.NAMEv41;
+		/// <summary>The version in which the "argmin" keyword was introduced.</summary>
 		public const String ARGMIN_SINCE			= mXparser.NAMEv41;
+		/// <summary>The version in which the "argmax" keyword was introduced.</summary>
 		public const String ARGMAX_SINCE			= mXparser.NAMEv41;
+		/// <summary>The version in which the "med" keyword was introduced.</summary>
 		public const String MEDIAN_SINCE			= mXparser.NAMEv41;
+		/// <summary>The version in which the "mode" keyword was introduced.</summary>
 		public const String MODE_SINCE				= mXparser.NAMEv41;
+		/// <summary>The version in which the "base" keyword was introduced.</summary>
 		public const String BASE_SINCE				= mXparser.NAMEv41;
+		/// <summary>The version in which the "ndist" keyword was introduced.</summary>
 		public const String NDIST_SINCE				= mXparser.NAMEv41;
 	}
 }

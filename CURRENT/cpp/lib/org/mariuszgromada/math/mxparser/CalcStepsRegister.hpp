@@ -238,12 +238,23 @@ namespace org::mariuszgromada::math::mxparser {
 
 		CalcStepsRegister();
 
+		/** List that stores all the calculation steps. */
 		ListPtr<CalcStepRecordPtr> calcStepRecords = nullptr;
+		/** If a root of the calculation tree is an argument then argument name is provided here. */
 		StringPtr argumentNameStart = nullptr;
+		/** If a root of the calculation tree is a function then function name is provided here. */
 		StringPtr functionNameStart = nullptr;
+		/**
+		 * 1. If a root of the calculation tree is an expression then expression string is provided here. 2. If a
+		 * root of the calculation tree is an argument then argument expression string is provided here. 3. If a
+		 * root of the calculation tree is a function then function expression string is provided here.
+		 */
 		StringPtr expressionStringStart = nullptr;
+		/** Final result of calculation. */
 		double result;
+		/** Duration of calculation process - in seconds. */
 		double computingTime;
+		/** Information on error or lack of error while performing calculation process. */
 		StringPtr errorMessage = nullptr;
 
 		/**
@@ -256,7 +267,9 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \return The report, or a localized message if the register is empty.
 		 */
 		[[nodiscard]] StringPtr toString() const;
+		/** Returns a localized text report for the given register. */
 		static StringPtr toString(const CalcStepsRegister &calcStepsRegister);
+		/** Returns a localized text report for the register. The pointer must be non-null. */
 		static StringPtr toString(const CalcStepsRegisterPtr &calcStepsRegister);
 		static inline const CalcStepsRegisterPtr Null = nullptr;
 

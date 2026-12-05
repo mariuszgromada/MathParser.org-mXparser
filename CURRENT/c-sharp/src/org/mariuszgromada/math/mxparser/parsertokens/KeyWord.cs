@@ -230,12 +230,19 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
     ///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
     [CLSCompliant(true), Serializable]
     public class KeyWord {
+		/// <summary>Display value used when a keyword definition is unavailable.</summary>
 		public const int NO_DEFINITION = ConstantValue.NaN;
+		/// <summary>The spelling of the keyword.</summary>
 		public String wordString;
+        /// <summary>The identifier of the keyword within its token type.</summary>
         public int wordId;
+        /// <summary>The identifier of the keyword token type.</summary>
         public int wordTypeId;
+        /// <summary>The description displayed for the keyword in help output.</summary>
         public String description;
+        /// <summary>The syntax displayed for the keyword in help output.</summary>
         public String syntax;
+        /// <summary>The version in which this keyword spelling was introduced.</summary>
         public String since;
         /// <summary>Creates an empty keyword with no assigned token or token type.</summary>
         public KeyWord() {

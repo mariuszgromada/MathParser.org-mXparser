@@ -237,72 +237,125 @@ public final class BinaryRelation {
 	/*
 	 * BinaryRelation - token type id.
 	 */
+	/** The identifier of this token family. */
 	public static final int TYPE_ID 				= 3;
+	/** The localized name of this token family. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/*
 	 * BinaryRelation - tokens id.
 	 */
+	/** The token identifier for the "=" keyword. */
 	public static final int EQ_ID 					= 1;
+	/** The token identifier for the "&lt;&gt;" keyword. */
 	public static final int NEQ_ID 					= 2;
+	/** The token identifier for the "&lt;" keyword. */
 	public static final int LT_ID 					= 3;
+	/** The token identifier for the "&gt;" keyword. */
 	public static final int GT_ID 					= 4;
+	/** The token identifier for the "&lt;=" keyword. */
 	public static final int LEQ_ID 					= 5;
+	/** The token identifier for the "&gt;=" keyword. */
 	public static final int GEQ_ID 					= 6;
 	/*
 	 * BinaryRelation - tokens key words.
 	 */
+	/** The parser spelling for the "=" keyword. */
 	public static final String EQ_STR 				= "=";
+	/** The parser spelling for the "==" keyword. */
 	public static final String EQ1_STR 				= "==";
+	/** The parser spelling for the "&lt;&gt;" keyword. */
 	public static final String NEQ_STR 				= "<>";
+	/** The parser spelling for the "≠" keyword. */
 	public static final String NEQ_STR_UNI_1		= "≠";
+	/** The parser spelling for the "~=" keyword. */
 	public static final String NEQ1_STR 			= "~=";
+	/** The parser spelling for the "!=" keyword. */
 	public static final String NEQ2_STR 			= "!=";
+	/** The parser spelling for the "&lt;" keyword. */
 	public static final String LT_STR 				= "<";
+	/** The parser spelling for the "&gt;" keyword. */
 	public static final String GT_STR 				= ">";
+	/** The parser spelling for the "&lt;=" keyword. */
 	public static final String LEQ_STR 				= "<=";
+	/** The parser spelling for the "≤" keyword. */
 	public static final String LEQ_STR_UNI_1		= "≤";
+	/** The parser spelling for the "⋜" keyword. */
 	public static final String LEQ_STR_UNI_2		= "⋜";
+	/** The parser spelling for the "&gt;=" keyword. */
 	public static final String GEQ_STR 				= ">=";
+	/** The parser spelling for the "≥" keyword. */
 	public static final String GEQ_STR_UNI_1		= "≥";
+	/** The parser spelling for the "⋝" keyword. */
 	public static final String GEQ_STR_UNI_2		= "⋝";
 	/*
 	 * BinaryRelation - syntax.
 	 */
+	/** The usage syntax displayed in help for the "=" keyword. */
 	public static final String EQ_SYN 				= SyntaxStringBuilder.binaryRelation(EQ_STR);
+	/** The usage syntax displayed in help for the "==" keyword. */
 	public static final String EQ1_SYN 				= SyntaxStringBuilder.binaryRelation(EQ1_STR);
+	/** The usage syntax displayed in help for the "&lt;&gt;" keyword. */
 	public static final String NEQ_SYN 				= SyntaxStringBuilder.binaryRelation(NEQ_STR);
+	/** The usage syntax displayed in help for the "≠" keyword. */
 	public static final String NEQ_SYN_UNI_1		= SyntaxStringBuilder.binaryRelation(NEQ_STR_UNI_1);
+	/** The usage syntax displayed in help for the "~=" keyword. */
 	public static final String NEQ1_SYN 			= SyntaxStringBuilder.binaryRelation(NEQ1_STR);
+	/** The usage syntax displayed in help for the "!=" keyword. */
 	public static final String NEQ2_SYN 			= SyntaxStringBuilder.binaryRelation(NEQ2_STR);
+	/** The usage syntax displayed in help for the "&lt;" keyword. */
 	public static final String LT_SYN 				= SyntaxStringBuilder.binaryRelation(LT_STR);
+	/** The usage syntax displayed in help for the "&gt;" keyword. */
 	public static final String GT_SYN 				= SyntaxStringBuilder.binaryRelation(GT_STR);
+	/** The usage syntax displayed in help for the "&lt;=" keyword. */
 	public static final String LEQ_SYN 				= SyntaxStringBuilder.binaryRelation(LEQ_STR);
+	/** The usage syntax displayed in help for the "≤" keyword. */
 	public static final String LEQ_SYN_UNI_1		= SyntaxStringBuilder.binaryRelation(LEQ_STR_UNI_1);
+	/** The usage syntax displayed in help for the "⋜" keyword. */
 	public static final String LEQ_SYN_UNI_2 		= SyntaxStringBuilder.binaryRelation(LEQ_STR_UNI_2);
+	/** The usage syntax displayed in help for the "&gt;=" keyword. */
 	public static final String GEQ_SYN 				= SyntaxStringBuilder.binaryRelation(GEQ_STR);
+	/** The usage syntax displayed in help for the "≥" keyword. */
 	public static final String GEQ_SYN_UNI_1		= SyntaxStringBuilder.binaryRelation(GEQ_STR_UNI_1);
+	/** The usage syntax displayed in help for the "⋝" keyword. */
 	public static final String GEQ_SYN_UNI_2		= SyntaxStringBuilder.binaryRelation(GEQ_STR_UNI_2);
 	/*
 	 * BinaryRelation - tokens description.
 	 */
+	/** The localized description displayed in help for the "=" keyword. */
 	public static String EQ_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&lt;&gt;" keyword. */
 	public static String NEQ_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&lt;" keyword. */
 	public static String LT_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&gt;" keyword. */
 	public static String GT_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&lt;=" keyword. */
 	public static String LEQ_DESC = ParserSymbol.NA;
+	/** The localized description displayed in help for the "&gt;=" keyword. */
 	public static String GEQ_DESC = ParserSymbol.NA;
 	/*
 	 * BinaryRelation - since.
 	 */
+	/** The version in which the "=" keyword was introduced. */
 	public static final String EQ_SINCE				= mXparser.NAMEv10;
+	/** The version in which the "&lt;&gt;" keyword was introduced. */
 	public static final String NEQ_SINCE			= mXparser.NAMEv10;
+	/** The version in which the "≠" keyword was introduced. */
 	public static final String NEQ_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "&lt;" keyword was introduced. */
 	public static final String LT_SINCE 			= mXparser.NAMEv10;
+	/** The version in which the "&gt;" keyword was introduced. */
 	public static final String GT_SINCE				= mXparser.NAMEv10;
+	/** The version in which the "&lt;=" keyword was introduced. */
 	public static final String LEQ_SINCE 			= mXparser.NAMEv10;
+	/** The version in which the "≤" keyword was introduced. */
 	public static final String LEQ_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "⋜" keyword was introduced. */
 	public static final String LEQ_SINCE_UNI_2		= mXparser.NAMEv50;
+	/** The version in which the "&gt;=" keyword was introduced. */
 	public static final String GEQ_SINCE 			= mXparser.NAMEv10;
+	/** The version in which the "≥" keyword was introduced. */
 	public static final String GEQ_SINCE_UNI_1		= mXparser.NAMEv50;
+	/** The version in which the "⋝" keyword was introduced. */
 	public static final String GEQ_SINCE_UNI_2		= mXparser.NAMEv50;
 }

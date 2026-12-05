@@ -1540,8 +1540,11 @@ public class StringResources {
      * Default String = "Recursion calls counter exceeded maximum calls allowed."
      */
     public String RECURSION_CALLS_COUNTER_EXCEEDED = DEFAULT_RECURSION_CALLS_COUNTER_EXCEEDED;
+    /** Diagnostic text for exceeding the evaluation depth limit. */
     public String EVALUATION_DEPTH_LIMIT_EXCEEDED = DEFAULT_EVALUATION_DEPTH_LIMIT_EXCEEDED;
+    /** Diagnostic text for exhausting the evaluation stack. */
     public String EVALUATION_STACK_OVERFLOW = DEFAULT_EVALUATION_STACK_OVERFLOW;
+    /** Diagnostic text for exceeding the evaluation work limit. */
     public String EVALUATION_WORK_LIMIT_EXCEEDED = DEFAULT_EVALUATION_WORK_LIMIT_EXCEEDED;
     String DERIVATIVE_ORDER_LIMIT_EXCEEDED = DEFAULT_DERIVATIVE_ORDER_LIMIT_EXCEEDED;
     /**

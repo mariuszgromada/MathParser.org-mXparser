@@ -227,21 +227,36 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		Operator() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 1;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "+" keyword. */
 		static constexpr int PLUS_ID = 1;
+		/** The token identifier for the "-" keyword. */
 		static constexpr int MINUS_ID = 2;
+		/** The token identifier for the "*" keyword. */
 		static constexpr int MULTIPLY_ID = 3;
+		/** The token identifier for the "/" keyword. */
 		static constexpr int DIVIDE_ID = 4;
+		/** The token identifier for the "^" keyword. */
 		static constexpr int POWER_ID = 5;
+		/** The token identifier for the "!" keyword. */
 		static constexpr int FACT_ID = 6;
+		/** The token identifier for the "#" keyword. */
 		static constexpr int MOD_ID = 7;
+		/** The token identifier for the "%" keyword. */
 		static constexpr int PERC_ID = 8;
+		/** The token identifier for the "^^" keyword. */
 		static constexpr int TETRATION_ID = 9;
+		/** The token identifier for the "√" keyword. */
 		static constexpr int SQUARE_ROOT_ID = 10;
+		/** The token identifier for the "∛" keyword. */
 		static constexpr int CUBE_ROOT_ID = 11;
+		/** The token identifier for the "∜" keyword. */
 		static constexpr int FOURTH_ROOT_ID = 12;
+		/** The token identifier for the "\" keyword. */
 		static constexpr int DIVIDE_QUOTIENT_ID = 13;
 		/** \since 6.2.0 */
 		static constexpr int NAN_COALESCE_ID = 14;
@@ -249,87 +264,154 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		/*
 		 * Operator - tokens key words.
 		 */
+		/** The parser spelling for the "+" keyword. */
 		static StringPtr PLUS_STR;
+		/** The parser spelling for the "-" keyword. */
 		static StringPtr MINUS_STR;
+		/** The parser spelling for the "*" keyword. */
 		static StringPtr MULTIPLY_STR;
+		/** The parser spelling for the "×" keyword. */
 		static StringPtr MULTIPLY_STR_UNI_1;
+		/** The parser spelling for the "⨉" keyword. */
 		static StringPtr MULTIPLY_STR_UNI_2;
+		/** The parser spelling for the "∙" keyword. */
 		static StringPtr MULTIPLY_STR_UNI_3;
+		/** The parser spelling for the "/" keyword. */
 		static StringPtr DIVIDE_STR;
+		/** The parser spelling for the ":" keyword. */
 		static StringPtr DIVIDE_EUROPE_STR;
+		/** The parser spelling for the "÷" keyword. */
 		static StringPtr DIVIDE_STR_UNI_1;
+		/** The parser spelling for the "^" keyword. */
 		static StringPtr POWER_STR;
+		/** The parser spelling for the "!" keyword. */
 		static StringPtr FACT_STR;
+		/** The parser spelling for the "#" keyword. */
 		static StringPtr MOD_STR;
+		/** The parser spelling for the "%" keyword. */
 		static StringPtr PERC_STR;
+		/** The parser spelling for the "^^" keyword. */
 		static StringPtr TETRATION_STR;
+		/** The parser spelling for the "√" keyword. */
 		static StringPtr SQUARE_ROOT_STR;
+		/** The parser spelling for the "∛" keyword. */
 		static StringPtr CUBE_ROOT_STR;
+		/** The parser spelling for the "∜" keyword. */
 		static StringPtr FOURTH_ROOT_STR;
+		/** The parser spelling for the "\" keyword. */
 		static StringPtr DIVIDE_QUOTIENT_STR;
 		/** \since 6.2.0 */
 		static StringPtr NAN_COALESCE_STR;
 		/*
 		 * Operator - syntax.
 		 */
+		/** The usage syntax displayed in help for the "+" keyword. */
 		static StringPtr PLUS_SYN;
+		/** The usage syntax displayed in help for the "-" keyword. */
 		static StringPtr MINUS_SYN;
+		/** The usage syntax displayed in help for the "*" keyword. */
 		static StringPtr MULTIPLY_SYN;
+		/** The usage syntax displayed in help for the "×" keyword. */
 		static StringPtr MULTIPLY_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "⨉" keyword. */
 		static StringPtr MULTIPLY_SYN_UNI_2;
+		/** The usage syntax displayed in help for the "∙" keyword. */
 		static StringPtr MULTIPLY_SYN_UNI_3;
+		/** The usage syntax displayed in help for the "/" keyword. */
 		static StringPtr DIVIDE_SYN;
+		/** The usage syntax displayed in help for the ":" keyword. */
 		static StringPtr DIVIDE_EUROPE_SYN;
+		/** The usage syntax displayed in help for the "÷" keyword. */
 		static StringPtr DIVIDE_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "^" keyword. */
 		static StringPtr POWER_SYN;
+		/** The usage syntax displayed in help for the "!" keyword. */
 		static StringPtr FACT_SYN;
+		/** The usage syntax displayed in help for the "#" keyword. */
 		static StringPtr MOD_SYN;
+		/** The usage syntax displayed in help for the "%" keyword. */
 		static StringPtr PERC_SYN;
+		/** The usage syntax displayed in help for the "^^" keyword. */
 		static StringPtr TETRATION_SYN;
+		/** The usage syntax displayed in help for the "√" keyword. */
 		static StringPtr SQUARE_ROOT_SYN;
+		/** The usage syntax displayed in help for the "∛" keyword. */
 		static StringPtr CUBE_ROOT_SYN;
+		/** The usage syntax displayed in help for the "∜" keyword. */
 		static StringPtr FOURTH_ROOT_SYN;
+		/** The usage syntax displayed in help for the "\" keyword. */
 		static StringPtr DIVIDE_QUOTIENT_SYN;
 		/** \since 6.2.0 */
 		static StringPtr NAN_COALESCE_SYN;
 		/*
 		 * Operator - tokens description.
 		 */
+		/** The localized description displayed in help for the "+" keyword. */
 		static StringPtr PLUS_DESC;
+		/** The localized description displayed in help for the "-" keyword. */
 		static StringPtr MINUS_DESC;
+		/** The localized description displayed in help for the "*" keyword. */
 		static StringPtr MULTIPLY_DESC;
+		/** The localized description displayed in help for the "/" keyword. */
 		static StringPtr DIVIDE_DESC;
+		/** The localized description displayed in help for the "^" keyword. */
 		static StringPtr POWER_DESC;
+		/** The localized description displayed in help for the "!" keyword. */
 		static StringPtr FACT_DESC;
+		/** The localized description displayed in help for the "#" keyword. */
 		static StringPtr MOD_DESC;
+		/** The localized description displayed in help for the "%" keyword. */
 		static StringPtr PERC_DESC;
+		/** The localized description displayed in help for the "^^" keyword. */
 		static StringPtr TETRATION_DESC;
+		/** The localized description displayed in help for the "√" keyword. */
 		static StringPtr SQUARE_ROOT_DESC;
+		/** The localized description displayed in help for the "∛" keyword. */
 		static StringPtr CUBE_ROOT_DESC;
+		/** The localized description displayed in help for the "∜" keyword. */
 		static StringPtr FOURTH_ROOT_DESC;
+		/** The localized description displayed in help for the "\" keyword. */
 		static StringPtr DIVIDE_QUOTIENT_DESC;
 		/** \since 6.2.0 */
 		static StringPtr NAN_COALESCE_DESC;
 		/*
 		 * Operator - since.
 		 */
+		/** The version in which the "+" keyword was introduced. */
 		static StringPtr PLUS_SINCE;
+		/** The version in which the "-" keyword was introduced. */
 		static StringPtr MINUS_SINCE;
+		/** The version in which the "*" keyword was introduced. */
 		static StringPtr MULTIPLY_SINCE;
+		/** The version in which the "×" keyword was introduced. */
 		static StringPtr MULTIPLY_SINCE_UNI_1;
+		/** The version in which the "⨉" keyword was introduced. */
 		static StringPtr MULTIPLY_SINCE_UNI_2;
+		/** The version in which the "∙" keyword was introduced. */
 		static StringPtr MULTIPLY_SINCE_UNI_3;
+		/** The version in which the "/" keyword was introduced. */
 		static StringPtr DIVIDE_SINCE;
+		/** The version in which the divide keyword alias europe was introduced. */
 		static StringPtr DIVIDE_SINCE_EUROPE;
+		/** The version in which the "÷" keyword was introduced. */
 		static StringPtr DIVIDE_SINCE_UNI_1;
+		/** The version in which the "^" keyword was introduced. */
 		static StringPtr POWER_SINCE;
+		/** The version in which the "!" keyword was introduced. */
 		static StringPtr FACT_SINCE;
+		/** The version in which the "#" keyword was introduced. */
 		static StringPtr MOD_SINCE;
+		/** The version in which the "%" keyword was introduced. */
 		static StringPtr PERC_SINCE;
+		/** The version in which the "^^" keyword was introduced. */
 		static StringPtr TETRATION_SINCE;
+		/** The version in which the "√" keyword was introduced. */
 		static StringPtr SQUARE_ROOT_SINCE;
+		/** The version in which the "∛" keyword was introduced. */
 		static StringPtr CUBE_ROOT_SINCE;
+		/** The version in which the "∜" keyword was introduced. */
 		static StringPtr FOURTH_ROOT_SINCE;
+		/** The version in which the "\" keyword was introduced. */
 		static StringPtr DIVIDE_QUOTIENT_SINCE;
 		/** \since 6.2.0 */
 		static StringPtr NAN_COALESCE_SINCE;

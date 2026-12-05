@@ -227,156 +227,292 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		BooleanOperator() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 2;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "&amp;" keyword. */
 		static constexpr int AND_ID = 1;
+		/** The token identifier for the nand keyword. */
 		static constexpr int NAND_ID = 2;
+		/** The token identifier for the "|" keyword. */
 		static constexpr int OR_ID = 3;
+		/** The token identifier for the nor keyword. */
 		static constexpr int NOR_ID = 4;
+		/** The token identifier for the "(+)" keyword. */
 		static constexpr int XOR_ID = 5;
+		/** The token identifier for the "--&gt;" keyword. */
 		static constexpr int IMP_ID = 6;
+		/** The token identifier for the "&lt;--" keyword. */
 		static constexpr int CIMP_ID = 7;
+		/** The token identifier for the "-/&gt;" keyword. */
 		static constexpr int NIMP_ID = 8;
+		/** The token identifier for the "&lt;/-" keyword. */
 		static constexpr int CNIMP_ID = 9;
+		/** The token identifier for the "&lt;-&gt;" keyword. */
 		static constexpr int EQV_ID = 10;
+		/** The token identifier for the "~" keyword. */
 		static constexpr int NEG_ID = 11;
 
 		/*
 		 * BooleanOperator - tokens key words.
 		 */
+		/** The parser spelling for the "~" keyword. */
 		static StringPtr NEG_STR;
+		/** The parser spelling for the "¬" keyword. */
 		static StringPtr NEG_STR_UNI_1;
+		/** The parser spelling for the "&amp;" keyword. */
 		static StringPtr AND_STR;
+		/** The parser spelling for the "∧" keyword. */
 		static StringPtr AND_STR_UNI_1;
+		/** The parser spelling for the "&amp;&amp;" keyword. */
 		static StringPtr AND1_STR;
+		/** The parser spelling for the "/\" keyword. */
 		static StringPtr AND2_STR;
+		/** The parser spelling for the nand keyword. */
 		static StringPtr NAND_STR;
+		/** The parser spelling for the nand1 keyword. */
 		static StringPtr NAND1_STR;
+		/** The parser spelling for the nand2 keyword. */
 		static StringPtr NAND2_STR;
+		/** The parser spelling for the nand keyword alias uni 1. */
 		static StringPtr NAND_STR_UNI_1;
+		/** The parser spelling for the nand keyword alias uni 2. */
 		static StringPtr NAND_STR_UNI_2;
+		/** The parser spelling for the nand keyword alias uni 3. */
 		static StringPtr NAND_STR_UNI_3;
+		/** The parser spelling for the nand keyword alias uni 4. */
 		static StringPtr NAND_STR_UNI_4;
+		/** The parser spelling for the nand keyword alias uni 5. */
 		static StringPtr NAND_STR_UNI_5;
+		/** The parser spelling for the "⊼" keyword. */
 		static StringPtr NAND_STR_UNI_6;
+		/** The parser spelling for the "|" keyword. */
 		static StringPtr OR_STR;
+		/** The parser spelling for the "∨" keyword. */
 		static StringPtr OR_STR_UNI_1;
+		/** The parser spelling for the "||" keyword. */
 		static StringPtr OR1_STR;
+		/** The parser spelling for the "\/" keyword. */
 		static StringPtr OR2_STR;
+		/** The parser spelling for the nor keyword. */
 		static StringPtr NOR_STR;
+		/** The parser spelling for the nor1 keyword. */
 		static StringPtr NOR1_STR;
+		/** The parser spelling for the nor2 keyword. */
 		static StringPtr NOR2_STR;
+		/** The parser spelling for the nor keyword alias uni 1. */
 		static StringPtr NOR_STR_UNI_1;
+		/** The parser spelling for the nor keyword alias uni 2. */
 		static StringPtr NOR_STR_UNI_2;
+		/** The parser spelling for the nor keyword alias uni 3. */
 		static StringPtr NOR_STR_UNI_3;
+		/** The parser spelling for the nor keyword alias uni 4. */
 		static StringPtr NOR_STR_UNI_4;
+		/** The parser spelling for the nor keyword alias uni 5. */
 		static StringPtr NOR_STR_UNI_5;
+		/** The parser spelling for the "⊽" keyword. */
 		static StringPtr NOR_STR_UNI_6;
+		/** The parser spelling for the "(+)" keyword. */
 		static StringPtr XOR_STR;
+		/** The parser spelling for the "⊻" keyword. */
 		static StringPtr XOR_STR_UNI_1;
+		/** The parser spelling for the "--&gt;" keyword. */
 		static StringPtr IMP_STR;
+		/** The parser spelling for the "⇒" keyword. */
 		static StringPtr IMP_STR_UNI_1;
+		/** The parser spelling for the "&lt;--" keyword. */
 		static StringPtr CIMP_STR;
+		/** The parser spelling for the "⇐" keyword. */
 		static StringPtr CIMP_STR_UNI_1;
+		/** The parser spelling for the "-/&gt;" keyword. */
 		static StringPtr NIMP_STR;
+		/** The parser spelling for the "⇏" keyword. */
 		static StringPtr NIMP_STR_UNI_1;
+		/** The parser spelling for the "&lt;/-" keyword. */
 		static StringPtr CNIMP_STR;
+		/** The parser spelling for the "⇍" keyword. */
 		static StringPtr CNIMP_STR_UNI_1;
+		/** The parser spelling for the "&lt;-&gt;" keyword. */
 		static StringPtr EQV_STR;
+		/** The parser spelling for the "⇔" keyword. */
 		static StringPtr EQV_STR_UNI_1;
 		/*
 		 * BooleanOperator - syntax.
 		 */
+		/** The usage syntax displayed in help for the "~" keyword. */
 		static StringPtr NEG_SYN;
+		/** The usage syntax displayed in help for the "¬" keyword. */
 		static StringPtr NEG_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "&amp;" keyword. */
 		static StringPtr AND_SYN;
+		/** The usage syntax displayed in help for the "&amp;&amp;" keyword. */
 		static StringPtr AND1_SYN;
+		/** The usage syntax displayed in help for the "/\" keyword. */
 		static StringPtr AND2_SYN;
+		/** The usage syntax displayed in help for the "∧" keyword. */
 		static StringPtr AND_SYN_UNI_1;
+		/** The usage syntax displayed in help for the nand keyword. */
 		static StringPtr NAND_SYN;
+		/** The usage syntax displayed in help for the nand1 keyword. */
 		static StringPtr NAND1_SYN;
+		/** The usage syntax displayed in help for the nand2 keyword. */
 		static StringPtr NAND2_SYN;
+		/** The usage syntax displayed in help for the nand keyword alias uni 1. */
 		static StringPtr NAND_SYN_UNI_1;
+		/** The usage syntax displayed in help for the nand keyword alias uni 2. */
 		static StringPtr NAND_SYN_UNI_2;
+		/** The usage syntax displayed in help for the nand keyword alias uni 3. */
 		static StringPtr NAND_SYN_UNI_3;
+		/** The usage syntax displayed in help for the nand keyword alias uni 4. */
 		static StringPtr NAND_SYN_UNI_4;
+		/** The usage syntax displayed in help for the nand keyword alias uni 5. */
 		static StringPtr NAND_SYN_UNI_5;
+		/** The usage syntax displayed in help for the "⊼" keyword. */
 		static StringPtr NAND_SYN_UNI_6;
+		/** The usage syntax displayed in help for the "|" keyword. */
 		static StringPtr OR_SYN;
+		/** The usage syntax displayed in help for the "||" keyword. */
 		static StringPtr OR1_SYN;
+		/** The usage syntax displayed in help for the "\/" keyword. */
 		static StringPtr OR2_SYN;
+		/** The usage syntax displayed in help for the "∨" keyword. */
 		static StringPtr OR_SYN_UNI_1;
+		/** The usage syntax displayed in help for the nor keyword. */
 		static StringPtr NOR_SYN;
+		/** The usage syntax displayed in help for the nor1 keyword. */
 		static StringPtr NOR1_SYN;
+		/** The usage syntax displayed in help for the nor2 keyword. */
 		static StringPtr NOR2_SYN;
+		/** The usage syntax displayed in help for the nor keyword alias uni 1. */
 		static StringPtr NOR_SYN_UNI_1;
+		/** The usage syntax displayed in help for the nor keyword alias uni 2. */
 		static StringPtr NOR_SYN_UNI_2;
+		/** The usage syntax displayed in help for the nor keyword alias uni 3. */
 		static StringPtr NOR_SYN_UNI_3;
+		/** The usage syntax displayed in help for the nor keyword alias uni 4. */
 		static StringPtr NOR_SYN_UNI_4;
+		/** The usage syntax displayed in help for the nor keyword alias uni 5. */
 		static StringPtr NOR_SYN_UNI_5;
+		/** The usage syntax displayed in help for the "⊽" keyword. */
 		static StringPtr NOR_SYN_UNI_6;
+		/** The usage syntax displayed in help for the "(+)" keyword. */
 		static StringPtr XOR_SYN;
+		/** The usage syntax displayed in help for the "⊻" keyword. */
 		static StringPtr XOR_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "--&gt;" keyword. */
 		static StringPtr IMP_SYN;
+		/** The usage syntax displayed in help for the "⇒" keyword. */
 		static StringPtr IMP_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "&lt;--" keyword. */
 		static StringPtr CIMP_SYN;
+		/** The usage syntax displayed in help for the "⇐" keyword. */
 		static StringPtr CIMP_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "-/&gt;" keyword. */
 		static StringPtr NIMP_SYN;
+		/** The usage syntax displayed in help for the "⇏" keyword. */
 		static StringPtr NIMP_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "&lt;/-" keyword. */
 		static StringPtr CNIMP_SYN;
+		/** The usage syntax displayed in help for the "⇍" keyword. */
 		static StringPtr CNIMP_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "&lt;-&gt;" keyword. */
 		static StringPtr EQV_SYN;
+		/** The usage syntax displayed in help for the "⇔" keyword. */
 		static StringPtr EQV_SYN_UNI_1;
 		/*
 		 * BooleanOperator - tokens description.
 		 */
+		/** The localized description displayed in help for the "&amp;" keyword. */
 		static StringPtr AND_DESC;
+		/** The localized description displayed in help for the "|" keyword. */
 		static StringPtr OR_DESC;
+		/** The localized description displayed in help for the "~" keyword. */
 		static StringPtr NEG_DESC;
+		/** The localized description displayed in help for the nand keyword. */
 		static StringPtr NAND_DESC;
+		/** The localized description displayed in help for the nor keyword. */
 		static StringPtr NOR_DESC;
+		/** The localized description displayed in help for the "(+)" keyword. */
 		static StringPtr XOR_DESC;
+		/** The localized description displayed in help for the "--&gt;" keyword. */
 		static StringPtr IMP_DESC;
+		/** The localized description displayed in help for the "&lt;--" keyword. */
 		static StringPtr CIMP_DESC;
+		/** The localized description displayed in help for the "-/&gt;" keyword. */
 		static StringPtr NIMP_DESC;
+		/** The localized description displayed in help for the "&lt;/-" keyword. */
 		static StringPtr CNIMP_DESC;
+		/** The localized description displayed in help for the "&lt;-&gt;" keyword. */
 		static StringPtr EQV_DESC;
 
 		/*
 		 * BooleanOperator - since.
 		 */
+		/** The version in which the "&amp;" keyword was introduced. */
 		static StringPtr AND_SINCE;
+		/** The version in which the "∧" keyword was introduced. */
 		static StringPtr AND_SINCE_UNI_1;
+		/** The version in which the "|" keyword was introduced. */
 		static StringPtr OR_SINCE;
+		/** The version in which the "∨" keyword was introduced. */
 		static StringPtr OR_SINCE_UNI_1;
+		/** The version in which the "~" keyword was introduced. */
 		static StringPtr NEG_SINCE;
+		/** The version in which the "¬" keyword was introduced. */
 		static StringPtr NEG_SINCE_UNI_1;
+		/** The version in which the nand keyword was introduced. */
 		static StringPtr NAND_SINCE;
+		/** The version in which the nand keyword alias uni 1 was introduced. */
 		static StringPtr NAND_SINCE_UNI_1;
+		/** The version in which the nand keyword alias uni 2 was introduced. */
 		static StringPtr NAND_SINCE_UNI_2;
+		/** The version in which the nand keyword alias uni 3 was introduced. */
 		static StringPtr NAND_SINCE_UNI_3;
+		/** The version in which the nand keyword alias uni 4 was introduced. */
 		static StringPtr NAND_SINCE_UNI_4;
+		/** The version in which the nand keyword alias uni 5 was introduced. */
 		static StringPtr NAND_SINCE_UNI_5;
+		/** The version in which the "⊼" keyword was introduced. */
 		static StringPtr NAND_SINCE_UNI_6;
+		/** The version in which the nor keyword was introduced. */
 		static StringPtr NOR_SINCE;
+		/** The version in which the nor keyword alias uni 1 was introduced. */
 		static StringPtr NOR_SINCE_UNI_1;
+		/** The version in which the nor keyword alias uni 2 was introduced. */
 		static StringPtr NOR_SINCE_UNI_2;
+		/** The version in which the nor keyword alias uni 3 was introduced. */
 		static StringPtr NOR_SINCE_UNI_3;
+		/** The version in which the nor keyword alias uni 4 was introduced. */
 		static StringPtr NOR_SINCE_UNI_4;
+		/** The version in which the nor keyword alias uni 5 was introduced. */
 		static StringPtr NOR_SINCE_UNI_5;
+		/** The version in which the "⊽" keyword was introduced. */
 		static StringPtr NOR_SINCE_UNI_6;
+		/** The version in which the "(+)" keyword was introduced. */
 		static StringPtr XOR_SINCE;
+		/** The version in which the "⊻" keyword was introduced. */
 		static StringPtr XOR_SINCE_UNI_1;
+		/** The version in which the "--&gt;" keyword was introduced. */
 		static StringPtr IMP_SINCE;
+		/** The version in which the "⇒" keyword was introduced. */
 		static StringPtr IMP_SINCE_UNI_1;
+		/** The version in which the "&lt;--" keyword was introduced. */
 		static StringPtr CIMP_SINCE;
+		/** The version in which the "⇐" keyword was introduced. */
 		static StringPtr CIMP_SINCE_UNI_1;
+		/** The version in which the "-/&gt;" keyword was introduced. */
 		static StringPtr NIMP_SINCE;
+		/** The version in which the "⇏" keyword was introduced. */
 		static StringPtr NIMP_SINCE_UNI_1;
+		/** The version in which the "&lt;/-" keyword was introduced. */
 		static StringPtr CNIMP_SINCE;
+		/** The version in which the "⇍" keyword was introduced. */
 		static StringPtr CNIMP_SINCE_UNI_1;
+		/** The version in which the "&lt;-&gt;" keyword was introduced. */
 		static StringPtr EQV_SINCE;
+		/** The version in which the "⇔" keyword was introduced. */
 		static StringPtr EQV_SINCE_UNI_1;
 
 		STATIC_VARS_INITI_H;

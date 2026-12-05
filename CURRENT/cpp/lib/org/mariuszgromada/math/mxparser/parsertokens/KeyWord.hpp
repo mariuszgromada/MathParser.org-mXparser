@@ -244,12 +244,19 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		KeyWord(const StringPtr &wordString, const StringPtr &description, int wordId, const StringPtr &syntax,
 		        const StringPtr &since, int wordTypeId);
 
+		/** Display value used when a keyword definition is unavailable. */
 		static constexpr int NO_DEFINITION = ConstantValue::NaN;
+		/** The spelling of the keyword. */
 		StringPtr wordString = nullptr;
+		/** The identifier of the keyword within its token type. */
 		int wordId;
+		/** The identifier of the keyword token type. */
 		int wordTypeId;
+		/** The description displayed for the keyword in help output. */
 		StringPtr description = nullptr;
+		/** The syntax displayed for the keyword in help output. */
 		StringPtr syntax = nullptr;
+		/** The version in which this keyword spelling was introduced. */
 		StringPtr since = nullptr;
 
 		/**

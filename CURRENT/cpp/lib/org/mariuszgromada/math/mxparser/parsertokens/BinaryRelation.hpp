@@ -227,72 +227,125 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	public:
 		BinaryRelation() = delete;
 
+		/** The identifier of this token family. */
 		static constexpr int TYPE_ID = 3;
+		/** The localized name of this token family. */
 		static StringPtr TYPE_DESC;
 
+		/** The token identifier for the "=" keyword. */
 		static constexpr int EQ_ID = 1;
+		/** The token identifier for the "&lt;&gt;" keyword. */
 		static constexpr int NEQ_ID = 2;
+		/** The token identifier for the "&lt;" keyword. */
 		static constexpr int LT_ID = 3;
+		/** The token identifier for the "&gt;" keyword. */
 		static constexpr int GT_ID = 4;
+		/** The token identifier for the "&lt;=" keyword. */
 		static constexpr int LEQ_ID = 5;
+		/** The token identifier for the "&gt;=" keyword. */
 		static constexpr int GEQ_ID = 6;
 
 		/*
 		 * BinaryRelation - tokens key words.
 		 */
+		/** The parser spelling for the "=" keyword. */
 		static StringPtr EQ_STR;
+		/** The parser spelling for the "==" keyword. */
 		static StringPtr EQ1_STR;
+		/** The parser spelling for the "&lt;&gt;" keyword. */
 		static StringPtr NEQ_STR;
+		/** The parser spelling for the "≠" keyword. */
 		static StringPtr NEQ_STR_UNI_1;
+		/** The parser spelling for the "~=" keyword. */
 		static StringPtr NEQ1_STR;
+		/** The parser spelling for the "!=" keyword. */
 		static StringPtr NEQ2_STR;
+		/** The parser spelling for the "&lt;" keyword. */
 		static StringPtr LT_STR;
+		/** The parser spelling for the "&gt;" keyword. */
 		static StringPtr GT_STR;
+		/** The parser spelling for the "&lt;=" keyword. */
 		static StringPtr LEQ_STR;
+		/** The parser spelling for the "≤" keyword. */
 		static StringPtr LEQ_STR_UNI_1;
+		/** The parser spelling for the "⋜" keyword. */
 		static StringPtr LEQ_STR_UNI_2;
+		/** The parser spelling for the "&gt;=" keyword. */
 		static StringPtr GEQ_STR;
+		/** The parser spelling for the "≥" keyword. */
 		static StringPtr GEQ_STR_UNI_1;
+		/** The parser spelling for the "⋝" keyword. */
 		static StringPtr GEQ_STR_UNI_2;
 		/*
 		 * BinaryRelation - syntax.
 		 */
+		/** The usage syntax displayed in help for the "=" keyword. */
 		static StringPtr EQ_SYN;
+		/** The usage syntax displayed in help for the "==" keyword. */
 		static StringPtr EQ1_SYN;
+		/** The usage syntax displayed in help for the "&lt;&gt;" keyword. */
 		static StringPtr NEQ_SYN;
+		/** The usage syntax displayed in help for the "≠" keyword. */
 		static StringPtr NEQ_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "~=" keyword. */
 		static StringPtr NEQ1_SYN;
+		/** The usage syntax displayed in help for the "!=" keyword. */
 		static StringPtr NEQ2_SYN;
+		/** The usage syntax displayed in help for the "&lt;" keyword. */
 		static StringPtr LT_SYN;
+		/** The usage syntax displayed in help for the "&gt;" keyword. */
 		static StringPtr GT_SYN;
+		/** The usage syntax displayed in help for the "&lt;=" keyword. */
 		static StringPtr LEQ_SYN;
+		/** The usage syntax displayed in help for the "≤" keyword. */
 		static StringPtr LEQ_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "⋜" keyword. */
 		static StringPtr LEQ_SYN_UNI_2;
+		/** The usage syntax displayed in help for the "&gt;=" keyword. */
 		static StringPtr GEQ_SYN;
+		/** The usage syntax displayed in help for the "≥" keyword. */
 		static StringPtr GEQ_SYN_UNI_1;
+		/** The usage syntax displayed in help for the "⋝" keyword. */
 		static StringPtr GEQ_SYN_UNI_2;
 		/*
 		 * BinaryRelation - tokens description.
 		 */
+		/** The localized description displayed in help for the "=" keyword. */
 		static StringPtr EQ_DESC;
+		/** The localized description displayed in help for the "&lt;&gt;" keyword. */
 		static StringPtr NEQ_DESC;
+		/** The localized description displayed in help for the "&lt;" keyword. */
 		static StringPtr LT_DESC;
+		/** The localized description displayed in help for the "&gt;" keyword. */
 		static StringPtr GT_DESC;
+		/** The localized description displayed in help for the "&lt;=" keyword. */
 		static StringPtr LEQ_DESC;
+		/** The localized description displayed in help for the "&gt;=" keyword. */
 		static StringPtr GEQ_DESC;
 		/*
 		 * BinaryRelation - since.
 		 */
+		/** The version in which the "=" keyword was introduced. */
 		static StringPtr EQ_SINCE;
+		/** The version in which the "&lt;&gt;" keyword was introduced. */
 		static StringPtr NEQ_SINCE;
+		/** The version in which the "≠" keyword was introduced. */
 		static StringPtr NEQ_SINCE_UNI_1;
+		/** The version in which the "&lt;" keyword was introduced. */
 		static StringPtr LT_SINCE;
+		/** The version in which the "&gt;" keyword was introduced. */
 		static StringPtr GT_SINCE;
+		/** The version in which the "&lt;=" keyword was introduced. */
 		static StringPtr LEQ_SINCE;
+		/** The version in which the "≤" keyword was introduced. */
 		static StringPtr LEQ_SINCE_UNI_1;
+		/** The version in which the "⋜" keyword was introduced. */
 		static StringPtr LEQ_SINCE_UNI_2;
+		/** The version in which the "&gt;=" keyword was introduced. */
 		static StringPtr GEQ_SINCE;
+		/** The version in which the "≥" keyword was introduced. */
 		static StringPtr GEQ_SINCE_UNI_1;
+		/** The version in which the "⋝" keyword was introduced. */
 		static StringPtr GEQ_SINCE_UNI_2;
 
 		STATIC_VARS_INITI_H;

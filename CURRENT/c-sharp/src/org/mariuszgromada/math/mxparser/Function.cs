@@ -280,6 +280,7 @@ namespace org.mariuszgromada.math.mxparser {
         public const int NOT_FOUND = Expression.NOT_FOUND;
 		/// <summary>Function type id identifier</summary>
 		public const int TYPE_ID = 103;
+		/// <summary>The localized description of a function.</summary>
 		public static String TYPE_DESC = ParserSymbol.NA;
         /// <summary>Function with body based on the expression string.</summary>
         /// <seealso cref="org.mariuszgromada.math.mxparser.Function.getFunctionBodyType()"/>

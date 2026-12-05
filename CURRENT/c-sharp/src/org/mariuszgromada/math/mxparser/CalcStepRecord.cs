@@ -245,10 +245,14 @@ namespace org.mariuszgromada.math.mxparser {
         /// 3. if a calculation step handles just a part related to a typical expression
         /// then this step will be marked as type Expression.</summary>
         public enum StepType {
-            Expression
-            ,Argument
-            ,Function
-            ,Unknown
+            /// <summary>Identifies a step taken while calculating an expression.</summary>
+            Expression,
+            /// <summary>Identifies a step taken while calculating an argument.</summary>
+            Argument,
+            /// <summary>Identifies a step taken while calculating a function.</summary>
+            Function,
+            /// <summary>Identifies a step whose calculation type is unspecified.</summary>
+            Unknown
         }
         /// <summary>If an expression makes a reference to a dependent argument or a user function then
         /// the calculation process will be done based on the calculation tree, where each group

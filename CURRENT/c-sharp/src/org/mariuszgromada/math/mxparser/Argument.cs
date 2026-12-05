@@ -299,6 +299,7 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Argument type id for the definition of key words
 		/// known by the parser.</summary>
 		public const int TYPE_ID = 101;
+		/// <summary>The localized description of an argument.</summary>
 		public static String TYPE_DESC = ParserSymbol.NA;
 		/// <summary>Argument with body based on the value or expression string.</summary>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Argument.getArgumentBodyType()"/>

@@ -261,6 +261,7 @@ namespace org.mariuszgromada.math.mxparser {
 		public const int NOT_FOUND = Expression.NOT_FOUND;
 		/// <summary>Type identifier for constants</summary>
 		public const int TYPE_ID = 104;
+		/// <summary>The localized description of a constant.</summary>
 		public static String TYPE_DESC = ParserSymbol.NA;
         /// <summary>Status of the syntax - no syntax error</summary>
         public const bool NO_SYNTAX_ERRORS = Expression.NO_SYNTAX_ERRORS;

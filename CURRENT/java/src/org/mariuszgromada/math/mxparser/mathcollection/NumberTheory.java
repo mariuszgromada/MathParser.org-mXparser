@@ -245,6 +245,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.ConstantValue;
  */
 public final class NumberTheory {
 	private static final int MAX_UNARY_DIGITS = 1_000_000;
+	/** Default initial search size for converting a number to a fraction. */
 	public static final long DEFAULT_TO_FRACTION_INIT_SEARCH_SIZE = 10000;
 	/**
 	 * Initial search size 1 ... n for the toFraction method

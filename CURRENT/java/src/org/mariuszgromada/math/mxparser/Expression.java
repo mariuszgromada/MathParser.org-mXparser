@@ -303,6 +303,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * Expression type id
 	 */
 	public static final int TYPE_ID = 100;
+	/** The localized description of an expression. */
 	public static String TYPE_DESC = ParserSymbol.NA;
 	/**
 	 * FOUND / NOT_FOUND

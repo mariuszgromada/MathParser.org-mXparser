@@ -238,6 +238,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 
 		// ***********************************************************
 
+		/** Default initial search size for converting a number to a fraction. */
 		static constexpr Long DEFAULT_TO_FRACTION_INIT_SEARCH_SIZE = 10000;
 		/**
 		 * \brief Sets initial search size for the toFraction method
