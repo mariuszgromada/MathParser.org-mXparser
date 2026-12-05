@@ -1,5 +1,5 @@
 /*
- * @(#)Argument.java        6.2.0    2026-11-13
+ * @(#)EvaluationContext.java        6.2.0    2026-12-01
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:

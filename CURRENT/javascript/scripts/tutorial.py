@@ -1,5 +1,5 @@
 #/*
-# @(#)tutorial.py        6.2.0    2026-11-04
+# @(#)tutorial.py        6.2.0    2026-12-05
 #
 # MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
 # The most up-to-date license is available at the below link:
@@ -253,6 +253,14 @@ def blocks():
 def teaching_source(items):
     source = (PROJECT / 'src/index.js').read_text(encoding='utf8')
     header = source[:source.index('// D1/D2')].replace('@(#)index.js', '@(#)tutorial.mjs')
+    teaching = PROJECT / 'examples/tutorial.mjs'
+    stamp = r'(?m)^( \* @\(#\)tutorial\.mjs +\d+\.\d+\.\d+ +)(\d{4}-\d{2}-\d{2})$'
+    if teaching.is_file():
+        with teaching.open(encoding='utf8') as existing:
+            existing.readline()
+            match = re.search(stamp, existing.readline())
+        if match:
+            header = re.sub(stamp, lambda line: line[1] + match[2], header)
     return header + '// Generated from the complete JavaScript fences in TUTORIAL.md by scripts/tutorial.py.\n\n' + '\n\n'.join(
         '// ' + item['id'] + ' | ' + item['chapter'] + '\n' + item['code'] for item in items) + '\n'
 
