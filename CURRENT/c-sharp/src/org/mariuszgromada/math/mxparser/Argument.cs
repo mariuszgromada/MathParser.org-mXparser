@@ -282,8 +282,6 @@ namespace org.mariuszgromada.math.mxparser {
         /// <summary>Status of the syntax - syntax error or syntax status unknown</summary>
         public const bool SYNTAX_ERROR = Expression.SYNTAX_ERROR;
         /// <summary>Status of the syntax - syntax error or syntax status unknown</summary>
-        /// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.Argument.SYNTAX_ERROR"/> instead</para></remarks>
-        [Obsolete("Planned to be removed, use SYNTAX_ERROR instead")]
         public const bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
         private const bool SYNTAX_STATUS_UNKNOWN = SYNTAX_ERROR;
 		/// <summary>Double.NaN as initial value of the argument.</summary>

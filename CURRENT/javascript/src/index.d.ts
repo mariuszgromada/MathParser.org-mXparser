@@ -3264,7 +3264,6 @@ export interface Function extends PrimitiveElement {
      * @param p0 - Function definition in the form of one String, ie "f(x,y) = sin(x) + cos(x)"
      * @param p1 - Optional elements list (variadic - comma separated) of types: Argument, Constant, Function
      * @see {@link PrimitiveElement}
-     * @deprecated Planned to be removed, use {@link Function.addFunctions}, {@link Function.addDefinitions} instead
      */
     "setFunction"(p0: string | null, ...p1: DefinitionInput[]): void;
 
@@ -6718,7 +6717,6 @@ export interface CharStream extends NativeHandleBase {
     /**
      * Returns the column at the current token end.
      * @returns The token-end column.
-     * @deprecated Use the corresponding end-position accessor.
      * @see {@link CharStream.getEndColumn}
      */
     "getColumn"(): number;
@@ -6726,7 +6724,6 @@ export interface CharStream extends NativeHandleBase {
     /**
      * Returns the line at the current token end.
      * @returns The token-end line.
-     * @deprecated Use the corresponding end-position accessor.
      * @see {@link CharStream.getEndLine}
      */
     "getLine"(): number;
@@ -8160,7 +8157,6 @@ export interface mXparserStatics {
      * @param p2 - the argument value
      * @returns f.calculate()
      * @see {@link Expression}
-     * @deprecated Planned to be removed, use {@link mathcollection_MathFunctionsStatics.getFunctionValue} instead
      */
     "getFunctionValue"(p0: Expression, p1: Argument, p2: number): number;
 
@@ -8173,7 +8169,6 @@ export interface mXparserStatics {
      * @param p3 - 'to' value
      * @param p4 - 'delta' step definition
      * @returns Array of function values
-     * @deprecated Planned to be removed, use {@link mathcollection_MathFunctionsStatics.getFunctionValues} instead
      */
     "getFunctionValues"(p0: Expression | null, p1: Argument | null, p2: number, p3: number, p4: number): Array<number> | null;
 
@@ -8804,7 +8799,6 @@ export interface mXparserStatics {
      * Returns token type description.
      * @param p0 - Token type id
      * @returns String representing token type description.
-     * @deprecated Planned to be removed, use {@link TokenConstructor.getTokenTypeDescription} instead
      */
     "getTokenTypeDescription"(p0: number | Int32Value): string | null;
 
@@ -8812,7 +8806,6 @@ export interface mXparserStatics {
      * Converts integer number to hex string (plain text)
      * @param p0 - Integer number
      * @returns Hex string (i.e. FF23)
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.numberToHexString} instead
      */
     "numberToHexString"(p0: number | Int32Value): string | null;
 
@@ -8820,7 +8813,6 @@ export interface mXparserStatics {
      * Converts long number to hex string (plain text)
      * @param p0 - Long number
      * @returns Hex string (i.e. FF23)
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.numberToHexString} instead
      */
     "numberToHexString"(p0: bigint): string | null;
 
@@ -8828,7 +8820,6 @@ export interface mXparserStatics {
      * Converts (long)double number to hex string (plain text)
      * @param p0 - Double number
      * @returns Hex string (i.e. FF23)
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.numberToHexString} instead
      */
     "numberToHexString"(p0: number): string | null;
 
@@ -8837,7 +8828,6 @@ export interface mXparserStatics {
      * the hex string.
      * @param p0 - Hex string (i.e. 48656C6C6F)
      * @returns ASCII string (i.e. '48656C6C6F' = 'Hello')
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.hexString2AsciiString} instead
      */
     "hexString2AsciiString"(p0: string | null): string | null;
 
@@ -8846,7 +8836,6 @@ export interface mXparserStatics {
      * hex representation of the original number
      * @param p0 - Integer number (i.e. 310939249775 = '48656C6C6F')
      * @returns ASCII string (i.e. '48656C6C6F' = 'Hello')
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.numberToAsciiString} instead
      */
     "numberToAsciiString"(p0: number | Int32Value): string | null;
 
@@ -8855,7 +8844,6 @@ export interface mXparserStatics {
      * hex representation of the original number
      * @param p0 - Long number (i.e. 310939249775 = '48656C6C6F')
      * @returns ASCII string (i.e. '48656C6C6F' = 'Hello')
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.numberToAsciiString} instead
      */
     "numberToAsciiString"(p0: bigint): string | null;
 
@@ -8864,7 +8852,6 @@ export interface mXparserStatics {
      * (byte) from the hex representation of the original number cast to long type.
      * @param p0 - Double number (i.e. 310939249775 = '48656C6C6F')
      * @returns ASCII string (i.e. '48656C6C6F' = 'Hello')
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.numberToAsciiString} instead
      */
     "numberToAsciiString"(p0: number): string | null;
 
@@ -9588,7 +9575,6 @@ export interface mXparserStatics {
      * @param p0 - String
      * @param p1 - Pattern (regexp)
      * @returns True if pattern matches entirely, False otherwise
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.regexMatch} instead
      */
     "regexMatch"(p0: string | null, p1: string | null): boolean;
 
@@ -9597,7 +9583,6 @@ export interface mXparserStatics {
      * @param p0 - String
      * @param p1 - Pattern (regexp)
      * @returns True if pattern matches entirely, False otherwise
-     * @deprecated Planned to be removed, use {@link stringutils_StringUtilsStatics.regexMatch} instead
      */
     "regexMatch"(p0: string, p1: string): boolean;
 

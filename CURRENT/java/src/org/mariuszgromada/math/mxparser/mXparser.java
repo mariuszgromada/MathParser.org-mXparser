@@ -612,10 +612,7 @@ public final class mXparser {
 	 * @return     f.calculate()
 	 *
 	 * @see        Expression
-	 *
-	 * @deprecated Planned to be removed, use {@link MathFunctions#getFunctionValue(Expression, Argument, double)} instead
 	 */
-	@Deprecated
 	public static double getFunctionValue(Expression f, Argument x, double x0) {
 		return MathFunctions.getFunctionValue(f, x, x0);
 	}
@@ -645,10 +642,7 @@ public final class mXparser {
 	 * @param to           'to' value
 	 * @param delta        'delta' step definition
 	 * @return             Array of function values
-	 *
-	 * @deprecated Planned to be removed, use {@link MathFunctions#getFunctionValues(Expression, Argument, double, double, double)} instead
 	 */
-	@Deprecated
 	public static double[] getFunctionValues(Expression f, Argument index, double from, double to, double delta) {
 		return MathFunctions.getFunctionValues(f, index, from, to, delta);
 	}
@@ -1705,10 +1699,7 @@ public final class mXparser {
 	 *
 	 * @param tokenTypeId Token type id
 	 * @return String representing token type description.
-	 *
-	 * @deprecated Planned to be removed, use {@link Token#getTokenTypeDescription(int)} instead
 	 */
-	@Deprecated
 	public static String getTokenTypeDescription(int tokenTypeId) {
 		return Token.getTokenTypeDescription(tokenTypeId);
 	}
@@ -1717,10 +1708,7 @@ public final class mXparser {
 	 *
 	 * @param number   Integer number
 	 * @return         Hex string (i.e. FF23)
-	 * 
-	 * @deprecated Planned to be removed, use {@link StringUtils#numberToHexString(int)} instead
 	 */
-	@Deprecated
 	public static String numberToHexString(int number) {
 		return StringUtils.numberToHexString(number);
 	}
@@ -1729,10 +1717,7 @@ public final class mXparser {
 	 *
 	 * @param number   Long number
 	 * @return         Hex string (i.e. FF23)
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#numberToHexString(long)} instead
 	 */
-	@Deprecated
 	public static String numberToHexString(long number) {
 		return StringUtils.numberToHexString(number);
 	}
@@ -1741,10 +1726,7 @@ public final class mXparser {
 	 *
 	 * @param number   Double number
 	 * @return         Hex string (i.e. FF23)
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#numberToHexString(double)} instead
 	 */
-	@Deprecated
 	public static String numberToHexString(double number) {
 		return StringUtils.numberToHexString(number);
 	}
@@ -1754,10 +1736,7 @@ public final class mXparser {
 	 *
 	 * @param hexString   Hex string (i.e. 48656C6C6F)
 	 * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#hexString2AsciiString(String)} instead
 	 */
-	@Deprecated
 	public static String hexString2AsciiString(String hexString) {
 		return StringUtils.hexString2AsciiString(hexString);
 	}
@@ -1768,10 +1747,7 @@ public final class mXparser {
 	 *
 	 * @param number   Integer number (i.e. 310939249775 = '48656C6C6F')
 	 * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#numberToAsciiString(int)} instead
 	 */
-	@Deprecated
 	public static String numberToAsciiString(int number) {
 		return StringUtils.numberToAsciiString(number);
 	}
@@ -1782,10 +1758,7 @@ public final class mXparser {
 	 *
 	 * @param number   Long number (i.e. 310939249775 = '48656C6C6F')
 	 * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#numberToAsciiString(long)} instead
 	 */
-	@Deprecated
 	public static String numberToAsciiString(long number) {
 		return StringUtils.numberToAsciiString(number);
 	}
@@ -1796,10 +1769,7 @@ public final class mXparser {
 	 *
 	 * @param number   Double number (i.e. 310939249775 = '48656C6C6F')
 	 * @return         ASCII string (i.e. '48656C6C6F' = 'Hello')
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#numberToAsciiString(double)} instead
 	 */
-	@Deprecated
 	public static String numberToAsciiString(double number) {
 		return StringUtils.numberToAsciiString(number);
 	}
@@ -2526,10 +2496,7 @@ public final class mXparser {
 	 * @param pattern     Pattern (regexp)
 	 *
 	 * @return            True if pattern matches entirely, False otherwise
-	 *
-	 * @deprecated Planned to be removed, use {@link StringUtils#regexMatch(String, String)} instead
 	 */
-	@Deprecated
     public static boolean regexMatch(String str, String pattern){
         return StringUtils.regexMatch(str, pattern);
     }

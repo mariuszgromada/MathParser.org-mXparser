@@ -922,7 +922,6 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		// @Deprecated
 		/**
 		 * \brief Constructor for function definition in natural math language,
 		 * for instance providing on string "f(x,y) = sin(x) + cos(x)"
@@ -933,7 +932,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \param elements                      Optional elements list (variadic - comma separated)
 		 *                                      of types: Argument, Constant, Function
 		 * \sa org::mariuszgromada::math::mxparser::PrimitiveElement
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::Function::addFunctions, \ref org::mariuszgromada::math::mxparser::Function::addDefinitions instead
 		 * \tparam PrimitiveElements Types of the forwarded arguments.
 		 */
 		template<typename... PrimitiveElements>
@@ -943,7 +941,6 @@ namespace org::mariuszgromada::math::mxparser {
 			);
 		}
 
-		// @Deprecated
 		/**
 		 * \brief Constructor for function definition in natural math language,
 		 * for instance providing on string "f(x,y) = sin(x) + cos(x)"
@@ -954,7 +951,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \param elements                      Optional elements list (variadic - comma separated)
 		 *                                      of types: Argument, Constant, Function
 		 * \sa org::mariuszgromada::math::mxparser::PrimitiveElement
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::Function::addFunctions, \ref org::mariuszgromada::math::mxparser::Function::addDefinitions instead
 		 * \tparam PrimitiveElements Types of the forwarded arguments.
 		 */
 		template<typename... PrimitiveElements>
@@ -964,7 +960,6 @@ namespace org::mariuszgromada::math::mxparser {
 			);
 		}
 
-		// @Deprecated
 		/**
 		 * \brief Constructor for function definition in natural math language,
 		 * for instance providing on string "f(x,y) = sin(x) + cos(x)"
@@ -975,7 +970,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \param elements                      Optional elements list (variadic - comma separated)
 		 *                                      of types: Argument, Constant, Function
 		 * \sa org::mariuszgromada::math::mxparser::PrimitiveElement
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::Function::addFunctions, \ref org::mariuszgromada::math::mxparser::Function::addDefinitions instead
 		 */
 		void setFunction(const StringPtr &functionDefinitionString, const ListPtr<PrimitiveElementPtr> &elements);
 		/**
@@ -985,7 +979,6 @@ namespace org::mariuszgromada::math::mxparser {
 			setFunction(functionDefinitionString, CONST_LIST_PRIMITIVE_ELEMENT(elements));
 		}
 
-		// @Deprecated
 		/**
 		 * \copydoc org::mariuszgromada::math::mxparser::Function::setFunction(const StringPtr &,const ListPtr< PrimitiveElementPtr > &)
 		 */
@@ -1702,9 +1695,7 @@ namespace org::mariuszgromada::math::mxparser {
 		static constexpr bool SYNTAX_ERROR = Expression::SYNTAX_ERROR;
 		/**
 		 * \brief Status of the syntax - syntax error or syntax status unknown
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::Function::SYNTAX_ERROR instead
 		 */
-		// @Deprecated
 		/** Status of the syntax - syntax error or syntax status unknown. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 		/**

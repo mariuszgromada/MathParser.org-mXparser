@@ -272,8 +272,6 @@ namespace org.mariuszgromada.math.mxparser {
         /// <summary>Status of the syntax - syntax error or syntax status unknown.</summary>
         public const bool SYNTAX_ERROR = Expression.SYNTAX_ERROR;
 		/// <summary>Status of the syntax - syntax error or syntax status unknown</summary>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.Function.SYNTAX_ERROR"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use SYNTAX_ERROR instead")]
 		public const bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
         private const bool SYNTAX_STATUS_UNKNOWN = SYNTAX_ERROR;
         /// <summary>When function was not found</summary>
@@ -549,8 +547,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="elements">Optional elements list (variadic - comma separated)
 		///                                      of types: Argument, Constant, Function</param>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.PrimitiveElement"/>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.Function.addFunctions(Function[])"/>, <see cref="org.mariuszgromada.math.mxparser.Function.addDefinitions(PrimitiveElement[])"/> instead</para></remarks>
-		[Obsolete]
 		public void setFunction(String functionDefinitionString, params PrimitiveElement[] elements) {
 			if (functionDefinitionString == null) return;
 			if (StringUtils.regexMatch(functionDefinitionString, ParserSymbol.functionDefStrRegExp)) {

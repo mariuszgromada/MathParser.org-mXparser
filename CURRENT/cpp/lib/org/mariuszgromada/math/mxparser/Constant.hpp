@@ -561,9 +561,7 @@ namespace org::mariuszgromada::math::mxparser {
 		static constexpr bool SYNTAX_ERROR = Expression::SYNTAX_ERROR;
 		/**
 		 * \brief Status of the syntax - syntax error
-		 * \deprecated Planned to be removed, use {link #SYNTAX_ERROR} instead
 		 */
-		// @Deprecated
 		/** Status of the syntax - syntax error. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 

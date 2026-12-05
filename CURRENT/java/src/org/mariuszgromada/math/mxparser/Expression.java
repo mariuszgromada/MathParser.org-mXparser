@@ -330,10 +330,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	public static final boolean SYNTAX_ERROR = false;
 	/**
 	 * Status of the syntax - syntax error or syntax status unknown
-	 *
-	 * @deprecated Planned to be removed, use {@link #SYNTAX_ERROR} instead
 	 */
-	@Deprecated
 	public static final boolean SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 	private static final boolean SYNTAX_STATUS_UNKNOWN = false;
 	/**

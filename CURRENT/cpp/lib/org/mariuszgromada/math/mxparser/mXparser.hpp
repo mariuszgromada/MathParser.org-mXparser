@@ -516,7 +516,6 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		// @Deprecated
 		/**
 		 * \brief Calculates function f(x0) (given as expression) assigning Argument x = x0;
 		 * \param f                   the expression
@@ -524,7 +523,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \param x0                  the argument value
 		 * \return f.calculate()
 		 * \sa org::mariuszgromada::math::mxparser::Expression
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::mathcollection::MathFunctions::getFunctionValue(const ExpressionPtr &,const ArgumentPtr &,double) instead
 		 */
 		static double getFunctionValue(const ExpressionPtr &f, const ArgumentPtr &x, double x0);
 		/**
@@ -536,7 +534,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \param to           'to' value
 		 * \param delta        'delta' step definition
 		 * \return Array of function values
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::mathcollection::MathFunctions::getFunctionValues(const ExpressionPtr &,const ArgumentPtr &,double,double,double) instead
 		 */
 		static ArrayPtr<double> getFunctionValues(const ExpressionPtr &f, const ArgumentPtr &index, double from, double to, double delta);
 
@@ -548,7 +545,6 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \return numbers array
 		 */
 		static ArrayPtr<double> arrayList2double(const ListPtr<double> &numbers);
-		// @Deprecated
 		/**
 		 * \brief Modifies random generator used by the ProbabilityDistributions class.
 		 * \param randomGenerator      Random generator.
@@ -1309,75 +1305,59 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		// @Deprecated
 		/**
 		 * \brief Returns token type description.
 		 * \param tokenTypeId Token type id
 		 * \return String representing token type description.
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::parsertokens::Token::getTokenTypeDescription(int) instead
 		 */
 		static StringPtr getTokenTypeDescription(int tokenTypeId);
-		// @Deprecated
 		/**
 		 * \brief Converts integer number to hex string (plain text)
 		 * \param number   Integer number
 		 * \return Hex string (i.e. FF23)
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::numberToHexString(int) instead
 		 */
 		static StringPtr numberToHexString(int number);
-		// @Deprecated
 		/**
 		 * \brief Converts long number to hex string (plain text)
 		 * \param number   Long number
 		 * \return Hex string (i.e. FF23)
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::numberToHexString(Long) instead
 		 */
 		static StringPtr numberToHexString(Long number);
-		// @Deprecated
 		/**
 		 * \brief Converts (long)double number to hex string (plain text)
 		 * \param number   Double number
 		 * \return Hex string (i.e. FF23)
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::numberToHexString(double) instead
 		 */
 		static StringPtr numberToHexString(double number);
-		// @Deprecated
 		/**
 		 * \brief Converts hex string into ASCII string, where each letter is
 		 * represented by two hex digits (byte) from the hex string.
 		 * \param hexString   Hex string (i.e. 48656C6C6F)
 		 * \return ASCII string (i.e. '48656C6C6F' = 'Hello')
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::hexString2AsciiString(const StringPtr &) instead
 		 */
 		static StringPtr hexString2AsciiString(const StringPtr &hexString);
-		// @Deprecated
 		/**
 		 * \brief Converts number into ASCII string, where each letter is
 		 * represented by two hex digits (byte) from the hex representation
 		 * of the original number
 		 * \param number   Integer number (i.e. 310939249775 = '48656C6C6F')
 		 * \return ASCII string (i.e. '48656C6C6F' = 'Hello')
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::numberToAsciiString(int) instead
 		 */
 		static StringPtr numberToAsciiString(int number);
-		// @Deprecated
 		/**
 		 * \brief Converts number into ASCII string, where each letter is
 		 * represented by two hex digits (byte) from the hex representation
 		 * of the original number
 		 * \param number   Long number (i.e. 310939249775 = '48656C6C6F')
 		 * \return ASCII string (i.e. '48656C6C6F' = 'Hello')
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::numberToAsciiString(Long) instead
 		 */
 		static StringPtr numberToAsciiString(Long number);
-		// @Deprecated
 		/**
 		 * \brief Converts (long)double number into ASCII string, where each letter is
 		 * represented by two hex digits (byte) from the hex representation
 		 * of the original number cast to long type.
 		 * \param number   Double number (i.e. 310939249775 = '48656C6C6F')
 		 * \return ASCII string (i.e. '48656C6C6F' = 'Hello')
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::numberToAsciiString(double) instead
 		 */
 		static StringPtr numberToAsciiString(double number);
 
@@ -2318,14 +2298,12 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		// @Deprecated
 		/**
 		 * \brief Function used to introduce some compatibility
 		 * between JAVA and C# while regexp matching.
 		 * \param str         String
 		 * \param pattern     Pattern (regexp)
 		 * \return True if pattern matches entirely, False otherwise
-		 * \deprecated Planned to be removed, use \ref org::mariuszgromada::math::mxparser::stringutils::StringUtils::regexMatch(const StringPtr &,const StringPtr &) instead
 		 */
 		static bool regexMatch(const StringPtr &str, const StringPtr &pattern);
 		/**

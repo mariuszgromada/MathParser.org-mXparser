@@ -1270,12 +1270,9 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \brief Status of the syntax - syntax error or syntax status unknown
 		 */
 		static constexpr bool SYNTAX_ERROR = false;
-		// @Deprecated
 		/**
 		 * \brief Status of the syntax - syntax error or syntax status unknown
-		 * \deprecated Planned to be removed, use {SYNTAX_ERROR} instead
 		 */
-		// @Deprecated
 		/** Status of the syntax - syntax error or syntax status unknown. */
 		static constexpr bool SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 

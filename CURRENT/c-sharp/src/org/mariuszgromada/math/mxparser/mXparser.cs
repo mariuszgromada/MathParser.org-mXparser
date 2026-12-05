@@ -646,8 +646,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="x0">the argument value</param>
 		/// <returns>f.calculate()</returns>
 		/// <seealso cref="org.mariuszgromada.math.mxparser.Expression"/>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.mathcollection.MathFunctions.getFunctionValue(Expression,Argument,double)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use MathFunctions.getFunctionValue(Expression, Argument, double)")]
 		public static double dgetFunctionValue(Expression f, Argument x, double x0) {
 			return MathFunctions.getFunctionValue(f, x, x0);
 		}
@@ -671,8 +669,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="to">'to' value</param>
 		/// <param name="delta">'delta' step definition</param>
 		/// <returns>Array of function values</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.mathcollection.MathFunctions.getFunctionValues(Expression,Argument,double,double,double)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use MathFunctions.getFunctionValues(Expression, Argument, double, double, double) instead")]
 		public static double[] dgetFunctionValues(Expression f, Argument index, double from, double to, double delta) {
 			return MathFunctions.getFunctionValues(f, index, from, to, delta);
 		}
@@ -1468,32 +1464,24 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>Returns token type description.</summary>
 		/// <param name="tokenTypeId">Token type id</param>
 		/// <returns>String representing token type description.</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.parsertokens.Token.getTokenTypeDescription(int)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use Token.getTokenTypeDescription(int) instead")]
 		public static String getTokenTypeDescription(int tokenTypeId) {
 			return Token.getTokenTypeDescription(tokenTypeId);
 		}
 		/// <summary>Converts integer number to hex string (plain text)</summary>
 		/// <param name="number">Integer number</param>
 		/// <returns>Hex string (i.e. FF23)</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.numberToHexString(int)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.numberToHexString(int) instead")]
 		public static String numberToHexString(int number) {
 			return StringUtils.numberToHexString(number);
 		}
 		/// <summary>Converts long number to hex string (plain text)</summary>
 		/// <param name="number">Long number</param>
 		/// <returns>Hex string (i.e. FF23)</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.numberToHexString(long)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.numberToHexString(long) instead")]
 		public static String numberToHexString(long number) {
 			return StringUtils.numberToHexString(number);
 		}
 		/// <summary>Converts (long)double number to hex string (plain text)</summary>
 		/// <param name="number">Double number</param>
 		/// <returns>Hex string (i.e. FF23)</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.numberToHexString(double)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.numberToHexString(double) instead")]
 		public static String numberToHexString(double number) {
 			return StringUtils.numberToHexString(number);
 		}
@@ -1501,8 +1489,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// represented by two hex digits (byte) from the hex string.</summary>
 		/// <param name="hexString">Hex string (i.e. 48656C6C6F)</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.hexString2AsciiString(string)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.hexString2AsciiString(String)")]
 		public static String hexString2AsciiString(String hexString) {
 			return StringUtils.hexString2AsciiString(hexString);
 		}
@@ -1511,8 +1497,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// of the original number</summary>
 		/// <param name="number">Integer number (i.e. 310939249775 = '48656C6C6F')</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.numberToAsciiString(int)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.numberToAsciiString(int) instead")]
 		public static String numberToAsciiString(int number) {
 			return StringUtils.numberToAsciiString(number);
 		}
@@ -1521,8 +1505,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// of the original number</summary>
 		/// <param name="number">Long number (i.e. 310939249775 = '48656C6C6F')</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.numberToAsciiString(long)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.numberToAsciiString(long) instead")]
 		public static String numberToAsciiString(long number) {
 			return StringUtils.numberToAsciiString(number);
 		}
@@ -1531,8 +1513,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// of the original number cast to long type.</summary>
 		/// <param name="number">Double number (i.e. 310939249775 = '48656C6C6F')</param>
 		/// <returns>ASCII string (i.e. '48656C6C6F' = 'Hello')</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.numberToAsciiString(double)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.numberToAsciiString(double) instead")]
 		public static String numberToAsciiString(double number) {
 			return StringUtils.numberToAsciiString(number);
 		}
@@ -2096,8 +2076,6 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <param name="str">String</param>
 		/// <param name="pattern">Pattern (regexp)</param>
 		/// <returns>True if pattern matches entirely, False otherwise</returns>
-		/// <remarks><para>Deprecated: Planned to be removed, use <see cref="org.mariuszgromada.math.mxparser.StringUtils.regexMatch(string,string)"/> instead</para></remarks>
-		[Obsolete("Planned to be removed, use StringUtils.regexMatch(String, String) instead")]
 		public static bool regexMatch(String str, String pattern){
 			return StringUtils.regexMatch(str, pattern);
 		}

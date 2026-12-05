@@ -595,7 +595,6 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 	}
 
-	// @Deprecated
 	API_VISIBLE void Function::setFunction(const StringPtr &functionDefinitionString,
 	                           const ListPtr<PrimitiveElementPtr> &elements) {
 		if (functionDefinitionString == nullptr)

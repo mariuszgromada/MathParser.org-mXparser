@@ -276,10 +276,7 @@ public class Function extends PrimitiveElement implements Serializable {
 	public static final boolean SYNTAX_ERROR = Expression.SYNTAX_ERROR;
 	/**
 	 * Status of the syntax - syntax error or syntax status unknown
-	 *
-	 * @deprecated Planned to be removed, use {@link #SYNTAX_ERROR} instead
 	 */
-	@Deprecated
 	public static final boolean SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 	private static final boolean SYNTAX_STATUS_UNKNOWN = SYNTAX_ERROR;
 	/**
@@ -621,11 +618,7 @@ public class Function extends PrimitiveElement implements Serializable {
 	 *                                      of types: Argument, Constant, Function
 	 *
 	 * @see    PrimitiveElement
-	 *
-	 * @deprecated Planned to be removed, use {@link #addFunctions(Function...)}, {@link #addDefinitions(PrimitiveElement...)} instead
-	 *
 	 */
-	@Deprecated
 	public void setFunction(String functionDefinitionString, PrimitiveElement... elements) {
 		if (functionDefinitionString == null) return;
 		if (StringUtils.regexMatch(functionDefinitionString, ParserSymbol.functionDefStrRegExp)) {

@@ -562,7 +562,6 @@ namespace org::mariuszgromada::math::mxparser {
 		if (threadsNumber > 0) THREADS_NUMBER = threadsNumber;
 	}
 
-	// @Deprecated
 	API_VISIBLE double mXparser::getFunctionValue(const ExpressionPtr &f, const ArgumentPtr &x, double x0) {
 		return MathFunctions::getFunctionValue(f, x, x0);
 	}
@@ -577,7 +576,6 @@ namespace org::mariuszgromada::math::mxparser {
 		return newNumbers;
 	}
 
-	// @Deprecated
 	API_VISIBLE ArrayPtr<double> mXparser::getFunctionValues(const ExpressionPtr &f, const ArgumentPtr &index, double from,
 	                                             double to, double delta) {
 		return MathFunctions::getFunctionValues(f, index, from, to, delta);
@@ -1060,42 +1058,34 @@ namespace org::mariuszgromada::math::mxparser {
 		incrementOptionsChangesetNumber();
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::getTokenTypeDescription(int tokenTypeId) {
 		return parsertokens::Token::getTokenTypeDescription(tokenTypeId);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::numberToHexString(int number) {
 		return StringUtils::numberToHexString(number);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::numberToHexString(Long number) {
 		return StringUtils::numberToHexString(number);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::numberToHexString(double number) {
 		return StringUtils::numberToHexString(number);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::hexString2AsciiString(const StringPtr &hexString) {
 		return StringUtils::hexString2AsciiString(hexString);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::numberToAsciiString(int number) {
 		return StringUtils::numberToAsciiString(number);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::numberToAsciiString(Long number) {
 		return StringUtils::numberToAsciiString(number);
 	}
 
-	// @Deprecated
 	API_VISIBLE StringPtr mXparser::numberToAsciiString(double number) {
 		return StringUtils::numberToAsciiString(number);
 	}
@@ -1396,7 +1386,6 @@ namespace org::mariuszgromada::math::mxparser {
 		return HELP_EXPRESSION->getKeyWords(query);
 	}
 
-	// @Deprecated
 	API_VISIBLE bool mXparser::regexMatch(const StringPtr &str, const StringPtr &pattern) {
 		return StringUtils::regexMatch(str, pattern);
 	}

@@ -278,10 +278,7 @@ public class Constant extends PrimitiveElement implements Serializable {
 	public static final boolean SYNTAX_ERROR = Expression.SYNTAX_ERROR;
 	/**
 	 * Status of the syntax - syntax error
-	 *
-	 * @deprecated Planned to be removed, use {@link #SYNTAX_ERROR} instead
 	 */
-	@Deprecated
 	public static final boolean SYNTAX_ERROR_OR_STATUS_UNKNOWN = SYNTAX_ERROR;
 	/**
 	 * Name of the constant
