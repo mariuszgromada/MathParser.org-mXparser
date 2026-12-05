@@ -220,6 +220,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <array>
+#include <iomanip>
+#include <sstream>
 #include "Miscellaneous.hpp"
 #include "org/mariuszgromada/math/mxparser.hpp"
 #include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.hpp"
@@ -13185,6 +13187,208 @@ TEST_CASE("testApi0550", "[API]") {
             && mathJsonError(MathJSON::importExpression("\xC0\xB1"), L"INVALID_ARGUMENT");
     testResult &= mathJsonValue(MathJSON::importExpression(u8"{\"num\":\"5\",\"comment\":\"\u03C0\U0001F600\"}"))->calculate() == 5;
     TestCommonTools::consolePrintTestApiEnd(testResult);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0551", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "An existing price formula follows changes to the function's named definitions";
+    TestCommonTools::consolePrintTestApiStart(551, testDescr);
+    FunctionPtr price = new_Function("price", "subtotal(n)+fee+adjustment", "n");
+    price->defineFunction(S("subtotal"), S("2*n"), "n");
+    price->defineConstant(S("fee"), 3);
+    price->defineArgument(S("adjustment"), 0);
+    // Only n is a call parameter. By default Function counts all its arguments.
+    price->setParametersNumber(1);
+    ExpressionPtr invoice = new_Expression("price(10)", price);
+    std::array<bool, 7> syntax{};
+    std::array<double, 7> values{};
+    syntax[0] = invoice->checkSyntax();
+    values[0] = invoice->calculate();
+    price->removeConstants("fee");
+    syntax[1] = invoice->checkSyntax();
+    values[1] = invoice->calculate();
+    price->defineConstant(S("fee"), 4);
+    syntax[2] = invoice->checkSyntax();
+    values[2] = invoice->calculate();
+    price->removeFunctions("subtotal");
+    syntax[3] = invoice->checkSyntax();
+    values[3] = invoice->calculate();
+    price->defineFunction(S("subtotal"), S("3*n"), "n");
+    syntax[4] = invoice->checkSyntax();
+    values[4] = invoice->calculate();
+    price->removeArguments("adjustment");
+    syntax[5] = invoice->checkSyntax();
+    values[5] = invoice->calculate();
+    price->defineArgument(S("adjustment"), 5);
+    price->setParametersNumber(1);
+    syntax[6] = invoice->checkSyntax();
+    values[6] = invoice->calculate();
+    const std::array<bool, 7> expectedSyntax = {true, false, true, false, true, false, true};
+    const std::array<double, 7> expected = {23, Double::NaN, 24, Double::NaN, 34, Double::NaN, 39};
+    testResult = expectedSyntax == syntax;
+    for (std::size_t i = 0; i < expected.size(); i++)
+        testResult &= expected[i] == values[i] || (Double::isNaN(expected[i]) && Double::isNaN(values[i]));
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(expected, values, expectedSyntax, syntax);
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0552", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "MathJSON escaped names retain their binding after a failed import";
+    TestCommonTools::consolePrintTestApiStart(552, testDescr);
+    ArgumentPtr load = new_Argument("load", 5);
+    auto imported = MathJSON::importExpression(R"(["Add","\u006c\u006Fad",2])", load);
+    ExpressionPtr expression = mathJsonValue(imported);
+    bool sameArgument = expression->getArgument("load") == load;
+    double initial = expression->calculate();
+    load->setArgumentValue(15);
+    double updated = expression->calculate();
+    auto rejected = MathJSON::importExpression(R"(["Add","\uDC00",2])", load);
+    double afterRejection = expression->calculate();
+    load->setArgumentValue(20);
+    double afterChange = expression->calculate();
+    auto error = rejected->getError();
+    testResult = sameArgument && initial == 7 && updated == 17 && afterRejection == 17 && afterChange == 22
+            && mathJsonError(rejected, L"INVALID_JSON") && mathJsonEqual(L"/1", error->getPath());
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(sameArgument, initial, updated, afterRejection, afterChange);
+    INFO((error ? UTF16toUTF8(*error->getCode()) + " at " + UTF16toUTF8(*error->getPath()) : "no diagnostic"));
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0553", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "LaTeX round-trip preserves acceleration units and their SI values";
+    TestCommonTools::consolePrintTestApiStart(553, testDescr);
+    const std::array<const Char*, 3> units = {UTF("[m/s2]"), UTF("[km/h2]"), UTF("[mi/h2]")};
+    double squareHour = 3600.0 * 3600;
+    const double expectedUnits[] = {1, 1000.0 / squareHour, 1609.344 / squareHour};
+    std::ostringstream failures;
+    for (std::size_t i = 0; i < units.size(); i++) {
+        ExpressionPtr source = new_Expression(units[i]);
+        ExpressionPtr restored = latexImport(Text(source->getExpressionAsLaTeX()));
+        double before = source->calculate();
+        double after = restored->calculate();
+        if (!mathJsonEqual(units[i], restored->getExpressionString()) || !(std::abs(before - expectedUnits[i]) <= 1e-12)
+                || !(std::abs(after - expectedUnits[i]) <= 1e-12))
+            failures << UTF16toUTF8(units[i]) << " expected " << std::setprecision(17) << expectedUnits[i] << ", got "
+                     << before << " before export and " << after << " after import as "
+                     << UTF16toUTF8(*restored->getExpressionString()) << '\n';
+    }
+    ExpressionPtr source = new_Expression("9.81*[m/s2]+2*[km/h2]+3*[mi/h2]");
+    ExpressionPtr restored = latexImport(Text(source->getExpressionAsLaTeX()));
+    double expected = 9.81 + (2 * 1000 + 3 * 1609.344) / squareHour;
+    double before = source->calculate();
+    double after = restored->calculate();
+    if (!(std::abs(before - expected) <= 1e-12) || !(std::abs(after - expected) <= 1e-12))
+        failures << "Combined formula expected " << std::setprecision(17) << expected << ", got " << before
+                 << " before export and " << after << " after import";
+    testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+namespace {
+class NonSerializableQuote final : public FunctionExtension {
+    // This application callback has no cereal registration.
+    double quantity = 0;
+
+public:
+    int getParametersNumber() override { return 1; }
+    void setParameterValue(int, double parameterValue) override { quantity = parameterValue; }
+    StringPtr getParameterName(int) override { return S(UTF("quantity")); }
+    double calculate() override { return quantity + 4; }
+    FunctionExtensionPtr clone() override { return std::make_shared<NonSerializableQuote>(); }
+};
+}
+
+TEST_CASE("testApi0554", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "A failed expression snapshot preserves calculation and a portable quote can be restored";
+    TestCommonTools::consolePrintTestApiStart(554, testDescr);
+    FunctionExtensionPtr extension = std::make_shared<NonSerializableQuote>();
+    ExpressionPtr invoice = new_Expression("quote(3)", new_Function("quote", extension));
+    double initial = invoice->calculate();
+    VectorPtr<char> rejected;
+    bool rejectedStatus;
+    StringPtr failureMessage;
+    double live;
+    VectorPtr<char> snapshot;
+    bool saved;
+    ExpressionPtr restored;
+    bool loaded;
+    bool serializationEnabled = SerializationUtils::isBinarySerializationEnabled();
+    SerializationUtils::enableBinarySerializationIamAwareOfSecurityRisks();
+    try {
+        rejected = SerializationUtils::serializeToBytes(invoice);
+        rejectedStatus = SerializationUtils::checkLastOperationWasSuccessful();
+        failureMessage = SerializationUtils::getLastOperationMessage();
+        live = invoice->calculate();
+        ExpressionPtr portable = new_Expression("quote(3)", new_Function("quote(quantity)=quantity+4"));
+        snapshot = SerializationUtils::serializeToBytes(portable);
+        saved = SerializationUtils::checkLastOperationWasSuccessful();
+        restored = snapshot == nullptr ? nullptr : SerializationUtils::deserializeFromBytes<Expression>(snapshot);
+        loaded = snapshot != nullptr && SerializationUtils::checkLastOperationWasSuccessful();
+    } catch (...) {
+        if (!serializationEnabled) SerializationUtils::disableBinarySerialization();
+        throw;
+    }
+    if (!serializationEnabled) SerializationUtils::disableBinarySerialization();
+    double restoredValue = restored == nullptr ? Double::NaN : restored->calculate();
+    testResult = initial == 7 && rejected == nullptr && !rejectedStatus
+            && failureMessage != nullptr && !StringUtils::trim(failureMessage)->empty()
+            && live == 7 && snapshot != nullptr && saved && loaded && restoredValue == 7;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(initial, live, restoredValue, rejectedStatus, saved, loaded);
+    INFO((failureMessage ? UTF16toUTF8(*failureMessage) : "no diagnostic"));
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testApi0555", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    bool testResult = false;
+    std::string testDescr = "A LaTeX volume conversion can be exchanged as a MathJSON scalar formula";
+    TestCommonTools::consolePrintTestApiStart(555, testDescr);
+    ArgumentPtr v = new_Argument("v", 1);
+    ExpressionPtr standard = latexImport(Text(UTF("v\\mathrm{gal}_{\\mathrm{US}}/\\mathrm{pint}_{\\mathrm{US}}")),
+            importDefinitions({v}));
+    ArgumentPtr site = new_Argument("pint_site", 0.001);
+    ExpressionPtr custom = latexImport(Text(UTF("v\\mathrm{gal}_{\\mathrm{US}}/\\mathrm{pint}_{\\mathrm{site}}")),
+            importDefinitions({v, site}));
+    double oneGallonInPints = standard->calculate();
+    double firstCustom = custom->calculate();
+    v->setArgumentValue(2);
+    site->setArgumentValue(0.002);
+    double twoGallonsInPints = standard->calculate();
+    double secondCustom = custom->calculate();
+
+    auto rejected = MathJSON::exportExpressionWithDiagnostics(standard);
+    double afterRejection = standard->calculate();
+    ArgumentPtr scale = new_Argument("scale", 8);
+    ExpressionPtr portable = new_Expression("v*scale", v, scale);
+    auto exported = MathJSON::exportExpressionWithDiagnostics(portable);
+    auto imported = MathJSON::importExpression(mathJsonValue(exported), v, scale);
+    ExpressionPtr restoredFormula = mathJsonValue(imported);
+    double restored = restoredFormula->calculate();
+    v->setArgumentValue(3);
+    double updated = restoredFormula->calculate();
+    // NIST Handbook 44: one U.S. liquid gallon is eight liquid pints, or 3.785411784 litres.
+    const std::array<double, 7> expected = {8, 3.785411784, 16, 3.785411784, 16, 16, 24};
+    const std::array<double, 7> values = {oneGallonInPints, firstCustom, twoGallonsInPints, secondCustom,
+            afterRejection, restored, updated};
+    testResult = mathJsonError(rejected, L"UNSUPPORTED_NODE");
+    for (std::size_t i = 0; i < expected.size(); i++)
+        testResult &= std::abs(values[i] - expected[i]) <= 1e-7;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CAPTURE(expected, values);
+    INFO((rejected->getError() ? UTF16toUTF8(*rejected->getError()->getCode()) : "no diagnostic"));
     REQUIRE(testResult);
 }
 

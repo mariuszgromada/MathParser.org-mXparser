@@ -16567,6 +16567,196 @@ namespace org.mariuszgromada.math.mxparser.test {
     }
 
     [TestMethod]
+    public void testApi0551() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "An existing price formula follows changes to the function's named definitions";
+        TestCommonTools.consolePrintTestApiStart(551, testDescr);
+        Function price = new Function("price", "subtotal(n)+fee+adjustment", "n");
+        price.defineFunction("subtotal", "2*n", "n");
+        price.defineConstant("fee", 3);
+        price.defineArgument("adjustment", 0);
+        // Only n is a call parameter. By default Function counts all its arguments.
+        price.setParametersNumber(1);
+        Expression invoice = new Expression("price(10)", price);
+        bool[] syntax = new bool[7];
+        double[] values = new double[7];
+        syntax[0] = invoice.checkSyntax();
+        values[0] = invoice.calculate();
+        price.removeConstants("fee");
+        syntax[1] = invoice.checkSyntax();
+        values[1] = invoice.calculate();
+        price.defineConstant("fee", 4);
+        syntax[2] = invoice.checkSyntax();
+        values[2] = invoice.calculate();
+        price.removeFunctions("subtotal");
+        syntax[3] = invoice.checkSyntax();
+        values[3] = invoice.calculate();
+        price.defineFunction("subtotal", "3*n", "n");
+        syntax[4] = invoice.checkSyntax();
+        values[4] = invoice.calculate();
+        price.removeArguments("adjustment");
+        syntax[5] = invoice.checkSyntax();
+        values[5] = invoice.calculate();
+        price.defineArgument("adjustment", 5);
+        price.setParametersNumber(1);
+        syntax[6] = invoice.checkSyntax();
+        values[6] = invoice.calculate();
+        bool[] expectedSyntax = {true, false, true, false, true, false, true};
+        double[] expected = {23, Double.NaN, 24, Double.NaN, 34, Double.NaN, 39};
+        testResult = System.Linq.Enumerable.SequenceEqual(expectedSyntax, syntax)
+                && System.Linq.Enumerable.SequenceEqual(expected, values);
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "Expected values [" + String.Join(", ", expected)
+                + "], got [" + String.Join(", ", values) + "]. Expected syntax status ["
+                + String.Join(", ", expectedSyntax) + "], got [" + String.Join(", ", syntax) + "]");
+    }
+
+    [TestMethod]
+    public void testApi0552() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "MathJSON escaped names retain their binding after a failed import";
+        TestCommonTools.consolePrintTestApiStart(552, testDescr);
+        Argument load = new Argument("load", 5);
+        MathJSON.Result<Expression> imported = MathJSON.importExpression("[\"Add\",\"\\u006c\\u006Fad\",2]", load);
+        Assert.IsTrue(imported.isSuccess(), imported.getError()?.getCode());
+        Expression expression = imported.getValue();
+        bool sameArgument = Object.ReferenceEquals(expression.getArgument("load"), load);
+        double initial = expression.calculate();
+        load.setArgumentValue(15);
+        double updated = expression.calculate();
+        MathJSON.Result<Expression> rejected = MathJSON.importExpression("[\"Add\",\"\\uDC00\",2]", load);
+        double afterRejection = expression.calculate();
+        load.setArgumentValue(20);
+        double afterChange = expression.calculate();
+        MathJSON.Diagnostic error = rejected.getError();
+        testResult = sameArgument && initial == 7 && updated == 17 && afterRejection == 17 && afterChange == 22
+                && mathJsonError(rejected, "INVALID_JSON") && "/1".Equals(error.getPath());
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "Expected the same argument, values [7, 17, 17, 22] "
+                + "and INVALID_JSON at /1. Got same argument=" + sameArgument + ", values [" + initial + ", " + updated
+                + ", " + afterRejection + ", " + afterChange + "], diagnostic "
+                + (error == null ? "absent" : error.getCode() + " at " + error.getPath()));
+    }
+
+    [TestMethod]
+    public void testApi0553() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "LaTeX round-trip preserves acceleration units and their SI values";
+        TestCommonTools.consolePrintTestApiStart(553, testDescr);
+        String[] units = {"[m/s2]", "[km/h2]", "[mi/h2]"};
+        double squareHour = 3600.0 * 3600;
+        double[] expectedUnits = {1, 1000.0 / squareHour, 1609.344 / squareHour};
+        StringBuilder failures = new StringBuilder();
+        for (int i = 0; i < units.Length; i++) {
+            Expression source = new Expression(units[i]);
+            Expression restored = latexImport(source.getExpressionAsLaTeX());
+            double before = source.calculate();
+            double after = restored.calculate();
+            if (!units[i].Equals(restored.getExpressionString()) || !(Math.Abs(before - expectedUnits[i]) <= 1e-12)
+                    || !(Math.Abs(after - expectedUnits[i]) <= 1e-12))
+                failures.Append(units[i]).Append(" expected ").Append(expectedUnits[i]).Append(", got ")
+                        .Append(before).Append(" before export and ").Append(after).Append(" after import as ")
+                        .Append(restored.getExpressionString()).Append('\n');
+        }
+        Expression combined = new Expression("9.81*[m/s2]+2*[km/h2]+3*[mi/h2]");
+        Expression restoredCombined = latexImport(combined.getExpressionAsLaTeX());
+        double expected = 9.81 + (2 * 1000 + 3 * 1609.344) / squareHour;
+        double beforeCombined = combined.calculate();
+        double afterCombined = restoredCombined.calculate();
+        if (!(Math.Abs(beforeCombined - expected) <= 1e-12) || !(Math.Abs(afterCombined - expected) <= 1e-12))
+            failures.Append("Combined formula expected ").Append(expected).Append(", got ").Append(beforeCombined)
+                    .Append(" before export and ").Append(afterCombined).Append(" after import");
+        testResult = failures.Length == 0;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, failures.ToString());
+    }
+
+    [TestMethod]
+    public void testApi0554() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "A failed expression snapshot preserves calculation and a portable quote can be restored";
+        TestCommonTools.consolePrintTestApiStart(554, testDescr);
+        Expression invoice = new Expression("quote(3)", new Function("quote", new NonSerializableQuote()));
+        double initial = invoice.calculate();
+        byte[] rejected;
+        bool rejectedStatus;
+        String failureMessage;
+        double live;
+        byte[] snapshot;
+        bool saved;
+        Expression restored;
+        bool loaded;
+        bool serializationEnabled = SerializationUtils.isBinarySerializationEnabled();
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        try {
+            rejected = SerializationUtils.serializeToBytes(invoice);
+            rejectedStatus = SerializationUtils.checkLastOperationWasSuccessful();
+            failureMessage = SerializationUtils.getLastOperationMessage();
+            live = invoice.calculate();
+            Expression portable = new Expression("quote(3)", new Function("quote(quantity)=quantity+4"));
+            snapshot = SerializationUtils.serializeToBytes(portable);
+            saved = SerializationUtils.checkLastOperationWasSuccessful();
+            restored = snapshot == null ? null : SerializationUtils.deserializeFromBytes<Expression>(snapshot);
+            loaded = snapshot != null && SerializationUtils.checkLastOperationWasSuccessful();
+        } finally {
+            if (!serializationEnabled) SerializationUtils.disableBinarySerialization();
+        }
+        double restoredValue = restored == null ? Double.NaN : restored.calculate();
+        testResult = initial == 7 && rejected == null && !rejectedStatus && failureMessage.Trim().Length != 0
+                && live == 7 && snapshot != null && saved && loaded && restoredValue == 7;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "Expected values [7, 7, 7], a rejected snapshot with a diagnostic "
+                + "and successful portable save and load. Got [" + initial + ", " + live + ", " + restoredValue
+                + "], rejected bytes=" + (rejected == null) + ", first status=" + rejectedStatus
+                + ", diagnostic=" + failureMessage + ", save status=" + saved + ", load status=" + loaded);
+    }
+
+    [TestMethod]
+    public void testApi0555() {
+        TestCommonTools.testApiSettingsInit();
+        bool testResult = false;
+        String testDescr = "A LaTeX volume conversion can be exchanged as a MathJSON scalar formula";
+        TestCommonTools.consolePrintTestApiStart(555, testDescr);
+        Argument v = new Argument("v", 1);
+        Expression standard = latexImport("v\\mathrm{gal}_{\\mathrm{US}}/\\mathrm{pint}_{\\mathrm{US}}", v);
+        Argument site = new Argument("pint_site", 0.001);
+        Expression custom = latexImport("v\\mathrm{gal}_{\\mathrm{US}}/\\mathrm{pint}_{\\mathrm{site}}", v, site);
+        double oneGallonInPints = standard.calculate();
+        double firstCustom = custom.calculate();
+        v.setArgumentValue(2);
+        site.setArgumentValue(0.002);
+        double twoGallonsInPints = standard.calculate();
+        double secondCustom = custom.calculate();
+
+        MathJSON.Result<String> rejected = MathJSON.exportExpressionWithDiagnostics(standard);
+        double afterRejection = standard.calculate();
+        Argument scale = new Argument("scale", 8);
+        Expression portable = new Expression("v*scale", v, scale);
+        MathJSON.Result<String> exported = MathJSON.exportExpressionWithDiagnostics(portable);
+        Assert.IsTrue(exported.isSuccess(), exported.getError()?.getCode());
+        MathJSON.Result<Expression> imported = MathJSON.importExpression(exported.getValue(), v, scale);
+        Assert.IsTrue(imported.isSuccess(), imported.getError()?.getCode());
+        double restored = imported.getValue().calculate();
+        v.setArgumentValue(3);
+        double updated = imported.getValue().calculate();
+        // NIST Handbook 44: one U.S. liquid gallon is eight liquid pints, or 3.785411784 litres.
+        double[] expected = {8, 3.785411784, 16, 3.785411784, 16, 16, 24};
+        double[] values = {oneGallonInPints, firstCustom, twoGallonsInPints, secondCustom, afterRejection,
+                restored, updated};
+        testResult = mathJsonError(rejected, "UNSUPPORTED_NODE");
+        for (int i = 0; i < expected.Length; i++)
+            testResult &= Math.Abs(values[i] - expected[i]) <= 1e-7;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult, "Expected [" + String.Join(", ", expected) + "] and UNSUPPORTED_NODE, got ["
+                + String.Join(", ", values) + "] and "
+                + (rejected.getError() == null ? "no diagnostic" : rejected.getError().getCode()));
+    }
+
+    [TestMethod]
     public void testApi0556() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
@@ -16666,23 +16856,6 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult, "Expected [3, 1, 3, 1.5213797068045676, NaN, sqrt(2), 42], got ["
                 + String.Join(", ", new double[]{exact, reversed, scaled, root, exhausted, fromExpression, x.getArgumentValue()}) + "]");
     }
-
-    private static String repeatLaTeX(String text, int count) {
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < count; i++) result.Append(text);
-        return result.ToString();
-    }
-
-    private static void checkLaTeXImportFailure<T>(LaTeX.Result<T> result, int length) where T : PrimitiveElement {
-        Assert.IsNull(result.getValue());
-        LaTeX.Diagnostic error = result.getError();
-        Assert.IsNotNull(error);
-        Assert.IsTrue(error.getMessage().Length != 0);
-        Assert.AreEqual(-1, error.getTokenIndex());
-        Assert.IsTrue(error.getOffset() >= 0 && error.getEndOffset() >= error.getOffset() && error.getEndOffset() <= length);
-    }
-
-
 
     [TestMethod]
     public void testApi0562() {
@@ -17548,6 +17721,37 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [Serializable]
+    private sealed class NonSerializableQuote : FunctionExtension {
+        // The application service has no supported serialization contract.
+        private readonly Object service = new QuoteService();
+        private double quantity;
+
+        public int getParametersNumber() { return 1; }
+        public void setParameterValue(int parameterIndex, double parameterValue) { quantity = parameterValue; }
+        public String getParameterName(int parameterIndex) { return "quantity"; }
+        public double calculate() { return quantity + 4; }
+        public FunctionExtension clone() { return new NonSerializableQuote(); }
+    }
+
+    private sealed class QuoteService { }
+
+    private static String repeatLaTeX(String text, int count) {
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < count; i++) result.Append(text);
+        return result.ToString();
+    }
+
+    private static void checkLaTeXImportFailure<T>(LaTeX.Result<T> result, int length) where T : PrimitiveElement {
+        Assert.IsNull(result.getValue());
+        LaTeX.Diagnostic error = result.getError();
+        Assert.IsNotNull(error);
+        Assert.IsTrue(error.getMessage().Length != 0);
+        Assert.AreEqual(-1, error.getTokenIndex());
+        Assert.IsTrue(error.getOffset() >= 0 && error.getEndOffset() >= error.getOffset() && error.getEndOffset() <= length);
+    }
+
+
     [TestMethod]
     public void testApi0611() {
         TestCommonTools.testApiSettingsInit();
@@ -17614,6 +17818,7 @@ namespace org.mariuszgromada.math.mxparser.test {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }
+
 
     [TestMethod]
     public void testApi0615() {

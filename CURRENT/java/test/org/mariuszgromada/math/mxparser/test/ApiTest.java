@@ -16504,6 +16504,195 @@ public final class ApiTest {
     }
 
     @Test
+    public void testApi0551() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "An existing price formula follows changes to the function's named definitions";
+        TestCommonTools.consolePrintTestApiStart(551, testDescr);
+        Function price = new Function("price", "subtotal(n)+fee+adjustment", "n");
+        price.defineFunction("subtotal", "2*n", "n");
+        price.defineConstant("fee", 3);
+        price.defineArgument("adjustment", 0);
+        // Only n is a call parameter. By default Function counts all its arguments.
+        price.setParametersNumber(1);
+        Expression invoice = new Expression("price(10)", price);
+        boolean[] syntax = new boolean[7];
+        double[] values = new double[7];
+        syntax[0] = invoice.checkSyntax();
+        values[0] = invoice.calculate();
+        price.removeConstants("fee");
+        syntax[1] = invoice.checkSyntax();
+        values[1] = invoice.calculate();
+        price.defineConstant("fee", 4);
+        syntax[2] = invoice.checkSyntax();
+        values[2] = invoice.calculate();
+        price.removeFunctions("subtotal");
+        syntax[3] = invoice.checkSyntax();
+        values[3] = invoice.calculate();
+        price.defineFunction("subtotal", "3*n", "n");
+        syntax[4] = invoice.checkSyntax();
+        values[4] = invoice.calculate();
+        price.removeArguments("adjustment");
+        syntax[5] = invoice.checkSyntax();
+        values[5] = invoice.calculate();
+        price.defineArgument("adjustment", 5);
+        price.setParametersNumber(1);
+        syntax[6] = invoice.checkSyntax();
+        values[6] = invoice.calculate();
+        boolean[] expectedSyntax = {true, false, true, false, true, false, true};
+        double[] expected = {23, Double.NaN, 24, Double.NaN, 34, Double.NaN, 39};
+        testResult = Arrays.equals(expectedSyntax, syntax) && Arrays.equals(expected, values);
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult, () -> "Expected values " + Arrays.toString(expected)
+                + ", got " + Arrays.toString(values) + ". Expected syntax status " + Arrays.toString(expectedSyntax)
+                + ", got " + Arrays.toString(syntax));
+    }
+
+    @Test
+    public void testApi0552() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "MathJSON escaped names retain their binding after a failed import";
+        TestCommonTools.consolePrintTestApiStart(552, testDescr);
+        Argument load = new Argument("load", 5);
+        MathJSON.Result<Expression> imported = MathJSON.importExpression("[\"Add\",\"\\u006c\\u006Fad\",2]", load);
+        Assertions.assertTrue(imported.isSuccess(), () -> imported.getError().getCode());
+        Expression expression = imported.getValue();
+        boolean sameArgument = expression.getArgument("load") == load;
+        double initial = expression.calculate();
+        load.setArgumentValue(15);
+        double updated = expression.calculate();
+        MathJSON.Result<Expression> rejected = MathJSON.importExpression("[\"Add\",\"\\uDC00\",2]", load);
+        double afterRejection = expression.calculate();
+        load.setArgumentValue(20);
+        double afterChange = expression.calculate();
+        MathJSON.Diagnostic error = rejected.getError();
+        testResult = sameArgument && initial == 7 && updated == 17 && afterRejection == 17 && afterChange == 22
+                && mathJsonError(rejected, "INVALID_JSON") && "/1".equals(error.getPath());
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult, () -> "Expected the same argument, values [7, 17, 17, 22] "
+                + "and INVALID_JSON at /1. Got same argument=" + sameArgument + ", values [" + initial + ", " + updated
+                + ", " + afterRejection + ", " + afterChange + "], diagnostic "
+                + (error == null ? "absent" : error.getCode() + " at " + error.getPath()));
+    }
+
+    @Test
+    public void testApi0553() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "LaTeX round-trip preserves acceleration units and their SI values";
+        TestCommonTools.consolePrintTestApiStart(553, testDescr);
+        String[] units = {"[m/s2]", "[km/h2]", "[mi/h2]"};
+        double squareHour = 3600.0 * 3600;
+        double[] expectedUnits = {1, 1000.0 / squareHour, 1609.344 / squareHour};
+        StringBuilder failures = new StringBuilder();
+        for (int i = 0; i < units.length; i++) {
+            Expression source = new Expression(units[i]);
+            Expression restored = latexImport(source.getExpressionAsLaTeX());
+            double before = source.calculate();
+            double after = restored.calculate();
+            if (!units[i].equals(restored.getExpressionString()) || !(Math.abs(before - expectedUnits[i]) <= 1e-12)
+                    || !(Math.abs(after - expectedUnits[i]) <= 1e-12))
+                failures.append(units[i]).append(" expected ").append(expectedUnits[i]).append(", got ")
+                        .append(before).append(" before export and ").append(after).append(" after import as ")
+                        .append(restored.getExpressionString()).append('\n');
+        }
+        Expression source = new Expression("9.81*[m/s2]+2*[km/h2]+3*[mi/h2]");
+        Expression restored = latexImport(source.getExpressionAsLaTeX());
+        double expected = 9.81 + (2 * 1000 + 3 * 1609.344) / squareHour;
+        double before = source.calculate();
+        double after = restored.calculate();
+        if (!(Math.abs(before - expected) <= 1e-12) || !(Math.abs(after - expected) <= 1e-12))
+            failures.append("Combined formula expected ").append(expected).append(", got ").append(before)
+                    .append(" before export and ").append(after).append(" after import");
+        testResult = failures.length() == 0;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult, failures::toString);
+    }
+
+    @Test
+    public void testApi0554() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "A failed expression snapshot preserves calculation and a portable quote can be restored";
+        TestCommonTools.consolePrintTestApiStart(554, testDescr);
+        Expression invoice = new Expression("quote(3)", new Function("quote", new NonSerializableQuote()));
+        double initial = invoice.calculate();
+        byte[] rejected;
+        boolean rejectedStatus;
+        String failureMessage;
+        double live;
+        byte[] snapshot;
+        boolean saved;
+        Expression restored;
+        boolean loaded;
+        boolean serializationEnabled = SerializationUtils.isBinarySerializationEnabled();
+        SerializationUtils.enableBinarySerializationIamAwareOfSecurityRisks();
+        try {
+            rejected = SerializationUtils.serializeToBytes(invoice);
+            rejectedStatus = SerializationUtils.checkLastOperationWasSuccessful();
+            failureMessage = SerializationUtils.getLastOperationMessage();
+            live = invoice.calculate();
+            Expression portable = new Expression("quote(3)", new Function("quote(quantity)=quantity+4"));
+            snapshot = SerializationUtils.serializeToBytes(portable);
+            saved = SerializationUtils.checkLastOperationWasSuccessful();
+            restored = snapshot == null ? null : SerializationUtils.deserializeFromBytes(snapshot);
+            loaded = snapshot != null && SerializationUtils.checkLastOperationWasSuccessful();
+        } finally {
+            if (!serializationEnabled) SerializationUtils.disableBinarySerialization();
+        }
+        double restoredValue = restored == null ? Double.NaN : restored.calculate();
+        testResult = initial == 7 && rejected == null && !rejectedStatus && !failureMessage.trim().isEmpty()
+                && live == 7 && snapshot != null && saved && loaded && restoredValue == 7;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult, () -> "Expected values [7, 7, 7], a rejected snapshot with a diagnostic "
+                + "and successful portable save and load. Got [" + initial + ", " + live + ", " + restoredValue
+                + "], rejected bytes=" + (rejected == null) + ", first status=" + rejectedStatus
+                + ", diagnostic=" + failureMessage + ", save status=" + saved + ", load status=" + loaded);
+    }
+
+    @Test
+    public void testApi0555() {
+        TestCommonTools.testApiSettingsInit();
+        boolean testResult = false;
+        String testDescr = "A LaTeX volume conversion can be exchanged as a MathJSON scalar formula";
+        TestCommonTools.consolePrintTestApiStart(555, testDescr);
+        Argument v = new Argument("v", 1);
+        Expression standard = latexImport("v\\mathrm{gal}_{\\mathrm{US}}/\\mathrm{pint}_{\\mathrm{US}}", v);
+        Argument site = new Argument("pint_site", 0.001);
+        Expression custom = latexImport("v\\mathrm{gal}_{\\mathrm{US}}/\\mathrm{pint}_{\\mathrm{site}}", v, site);
+        double oneGallonInPints = standard.calculate();
+        double firstCustom = custom.calculate();
+        v.setArgumentValue(2);
+        site.setArgumentValue(0.002);
+        double twoGallonsInPints = standard.calculate();
+        double secondCustom = custom.calculate();
+
+        MathJSON.Result<String> rejected = MathJSON.exportExpressionWithDiagnostics(standard);
+        double afterRejection = standard.calculate();
+        Argument scale = new Argument("scale", 8);
+        Expression portable = new Expression("v*scale", v, scale);
+        MathJSON.Result<String> exported = MathJSON.exportExpressionWithDiagnostics(portable);
+        Assertions.assertTrue(exported.isSuccess(), () -> exported.getError().getCode());
+        MathJSON.Result<Expression> imported = MathJSON.importExpression(exported.getValue(), v, scale);
+        Assertions.assertTrue(imported.isSuccess(), () -> imported.getError().getCode());
+        double restored = imported.getValue().calculate();
+        v.setArgumentValue(3);
+        double updated = imported.getValue().calculate();
+        // NIST Handbook 44: one U.S. liquid gallon is eight liquid pints, or 3.785411784 litres.
+        double[] expected = {8, 3.785411784, 16, 3.785411784, 16, 16, 24};
+        double[] values = {oneGallonInPints, firstCustom, twoGallonsInPints, secondCustom, afterRejection,
+                restored, updated};
+        testResult = mathJsonError(rejected, "UNSUPPORTED_NODE");
+        for (int i = 0; i < expected.length; i++)
+            testResult &= Math.abs(values[i] - expected[i]) <= 1e-7;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult, () -> "Expected " + Arrays.toString(expected) + " and UNSUPPORTED_NODE, got "
+                + Arrays.toString(values) + " and "
+                + (rejected.getError() == null ? "no diagnostic" : rejected.getError().getCode()));
+    }
+
+    @Test
     public void testApi0556() {
         TestCommonTools.testApiSettingsInit();
         boolean testResult = false;
@@ -16602,21 +16791,6 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult, () -> "Expected [3, 1, 3, 1.5213797068045676, NaN, sqrt(2), 42], got "
                 + Arrays.toString(new double[]{exact, reversed, scaled, root, exhausted, fromExpression, x.getArgumentValue()}));
-    }
-
-    private static String repeatLaTeX(String text, int count) {
-        StringBuilder result = new StringBuilder();
-        for (int i = 0; i < count; i++) result.append(text);
-        return result.toString();
-    }
-
-    private static void checkLaTeXImportFailure(LaTeX.Result<?> result, int length) {
-        Assertions.assertNull(result.getValue());
-        LaTeX.Diagnostic error = result.getError();
-        Assertions.assertNotNull(error);
-        Assertions.assertFalse(error.getMessage().isEmpty());
-        Assertions.assertEquals(-1, error.getTokenIndex());
-        Assertions.assertTrue(error.getOffset() >= 0 && error.getEndOffset() >= error.getOffset() && error.getEndOffset() <= length);
     }
 
     @Test
@@ -17434,6 +17608,34 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }
+
+    private static final class NonSerializableQuote implements FunctionExtension {
+        private final Object service = new Object();
+        private double quantity;
+
+        public int getParametersNumber() { return 1; }
+        public void setParameterValue(int parameterIndex, double parameterValue) { quantity = parameterValue; }
+        public String getParameterName(int parameterIndex) { return "quantity"; }
+        public double calculate() { return quantity + 4; }
+        public FunctionExtension clone() { return new NonSerializableQuote(); }
+    }
+
+    private static String repeatLaTeX(String text, int count) {
+        StringBuilder result = new StringBuilder();
+        for (int i = 0; i < count; i++) result.append(text);
+        return result.toString();
+    }
+
+    private static void checkLaTeXImportFailure(LaTeX.Result<?> result, int length) {
+        Assertions.assertNull(result.getValue());
+        LaTeX.Diagnostic error = result.getError();
+        Assertions.assertNotNull(error);
+        Assertions.assertFalse(error.getMessage().isEmpty());
+        Assertions.assertEquals(-1, error.getTokenIndex());
+        Assertions.assertTrue(error.getOffset() >= 0 && error.getEndOffset() >= error.getOffset() && error.getEndOffset() <= length);
+    }
+
+
 
     @Test
     public void testApi0611() {
