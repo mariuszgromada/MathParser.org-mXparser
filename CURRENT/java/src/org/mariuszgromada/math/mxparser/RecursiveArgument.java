@@ -286,6 +286,7 @@ public class RecursiveArgument extends Argument implements Serializable {
 	 * To avoid never ending loops
 	 */
 	private int recursiveCounter = -1;
+	/** The outermost requested index, used to bound nested recursive argument calls. */
 	private int startingIndex = 0;
 	private void initRecursiveArgument() {
 		argumentType = RECURSIVE_ARGUMENT;

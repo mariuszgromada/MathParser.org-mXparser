@@ -396,8 +396,11 @@ public class CalcStepsRegister implements Serializable {
         }
         return output.toString();
     }
+    /** Whether the register has captured the root expression or definition of the calculation. */
     boolean isStartSet = false;
+    /** The group number assigned to the current calculation steps. */
     int stepNumberGroup = 0;
+    /** The type assigned to subsequently recorded steps. */
     CalcStepRecord.StepType stepType = CalcStepRecord.StepType.Expression;
     void stepTypeSetExpression() {
         stepType = CalcStepRecord.StepType.Expression;

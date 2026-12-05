@@ -290,6 +290,13 @@ import org.mariuszgromada.math.mxparser.syntaxchecker.TokenMgrError;
 public class Expression extends PrimitiveElement implements Serializable {
 	private static final int serialClassID = 6;
 	private static final long serialVersionUID = SerializationUtils.getSerialVersionUID(serialClassID);
+	/**
+	 * Restores the serialized fields and invalidates the cached syntax validation and compilation plan.
+	 *
+	 * @param stream the stream containing the serialized expression
+	 * @throws IOException if the serialized fields cannot be read
+	 * @throws ClassNotFoundException if a class required to restore the fields cannot be found
+	 */
 	private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException {
 		stream.defaultReadObject();
 		// The cached options version belongs to the process that validated the expression.
@@ -381,6 +388,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 *    - token level - key information regarding sequence (order) of further parsing
 	 */
 	List<Token> initialTokens = null;
+	/** Cached compilation plan and features detected in the initial tokens. */
 	private CompilationDetails initialCompilationDetails = null;
 	/**
 	 * List of string tokens that should not be considered
@@ -409,6 +417,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private transient Token[] reusableTokens;
 	private transient int activeCalculations;
 	private transient boolean tokensFromParent;
+	/** Compilation details used by the current calculation. */
 	private CompilationDetails compilationDetails = null;
 	/**
 	 * List of related expressions, for example when
@@ -471,6 +480,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 *    - SYNTAX_STATUS_UNKNOWN
 	 */
 	private boolean syntaxStatus = SYNTAX_ERROR;
+	/** Whether the compiled evaluation plan is ready to reuse. */
 	private boolean isFullyCompiled = false;
 	/**
 	 * Message after checking the syntax
@@ -480,8 +490,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * Optional message from calculate method
 	 */
 	private String errorMessageCalculate = StringInvariant.EMPTY;
+	/** The error message to restore when the calculation diagnostics are cleared. */
 	private String errorMessageBeforeCalculation;
+	/** The error message last written by a calculation, used to detect later changes to the message. */
 	private String errorMessageAfterCalculation;
+	/** Whether an evaluation operation recorded calculation diagnostics or rejected local recursion. */
 	private boolean hasCalculationState;
 	private transient EvaluationContext calculationStateContext;
 	private transient long calculationStateOperation;
@@ -497,6 +510,8 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * @see #checkSyntax()
 	 */
 	private boolean recursionCallPending = false;
+	/** Sentinel indicating that the evaluation rejected local recursion. */
+	private static final int LOCAL_RECURSION_REJECTED = Integer.MIN_VALUE;
 	/**
 	 * Internal counter to avoid infinite loops while calculating
 	 * expression defined in the way showed by below examples
@@ -511,7 +526,6 @@ public class Expression extends PrimitiveElement implements Serializable {
 	 * f.addDefinitions(g);
 	 * g.addDefinitions(f);
 	 */
-	private static final int LOCAL_RECURSION_REJECTED = Integer.MIN_VALUE;
 	private int recursionCallsCounter = 0;
 	/**
 	 * Internal indicator for tokenization process

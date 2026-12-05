@@ -360,6 +360,7 @@ public class Function extends PrimitiveElement implements Serializable {
 	 * Keeps computing time
 	 */
 	double computingTime = 0;
+	/** Whether this function has been added to the definitions of its own body expression. */
 	private boolean thisAlreadyAdded = false;
 	/*=================================================
 	 *
