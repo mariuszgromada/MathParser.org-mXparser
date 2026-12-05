@@ -220,7 +220,7 @@ CONTACT
 
 ![mXparser logo](https://mathparser.org/wp-content/uploads/2024/09/mxparser-logo-250.png)
 
-**A flexible, feature-rich mathematical expression parser and evaluator for Java, Kotlin, Android, C++ and C#/.NET.**
+**A mathematical expression parser and evaluator for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly.**
 
 **More than 8,000,000 downloads.** Easy to integrate, powerful enough for complex mathematical expressions, and designed for both straightforward calculations and highly customizable mathematical models.
 
@@ -256,22 +256,24 @@ For user-defined arguments, functions, recursion, numerical calculus, and many m
 
 ## Installation
 
+These examples target 6.2.0. Use the registry commands and the Git tag after the corresponding release artifacts are available.
+
 ### NuGet: Package Manager
 
 ```powershell
-Install-Package MathParser.org-mXparser -Version 6.1.2
+Install-Package MathParser.org-mXparser -Version 6.2.0
 ```
 
 ### NuGet: .NET CLI
 
 ```bash
-dotnet add package MathParser.org-mXparser --version 6.1.2
+dotnet add package MathParser.org-mXparser --version 6.2.0
 ```
 
 ### NuGet: PackageReference
 
 ```xml
-<PackageReference Include="MathParser.org-mXparser" Version="6.1.2"/>
+<PackageReference Include="MathParser.org-mXparser" Version="6.2.0"/>
 ```
 
 ### Maven: pom.xml
@@ -280,20 +282,20 @@ dotnet add package MathParser.org-mXparser --version 6.1.2
 <dependency>
     <groupId>org.mariuszgromada.math</groupId>
     <artifactId>MathParser.org-mXparser</artifactId>
-    <version>6.1.2</version>
+    <version>6.2.0</version>
 </dependency>
 ```
 
 ### Gradle: Groovy DSL
 
 ```groovy
-implementation 'org.mariuszgromada.math:MathParser.org-mXparser:6.1.2'
+implementation 'org.mariuszgromada.math:MathParser.org-mXparser:6.2.0'
 ```
 
 ### Gradle: Kotlin DSL
 
 ```kotlin
-implementation("org.mariuszgromada.math:MathParser.org-mXparser:6.1.2")
+implementation("org.mariuszgromada.math:MathParser.org-mXparser:6.2.0")
 ```
 
 ### C++: CMake / FetchContent 
@@ -303,26 +305,25 @@ include(FetchContent)
 FetchContent_Declare(
    MathParserOrgMxParser
    GIT_REPOSITORY https://github.com/mariuszgromada/MathParser.org-mXparser.git
-   GIT_TAG v.6.1.2
+   GIT_TAG v.6.2.0
    SOURCE_SUBDIR CURRENT/cpp/lib
 )
 FetchContent_MakeAvailable(MathParserOrgMxParser)
 mxparser_link(YourExecutable)
 ```
 
+### JavaScript and TypeScript
+
+See the [npm installation and local package instructions](CURRENT/javascript/README.md) for the WebAssembly package.
+
 ## Supported environments
 
-Supported mXparser frameworks
+- **Java and Kotlin:** the Maven JAR targets Java 8 bytecode.
+- **.NET:** .NET Framework 3.5, 4.6.2, 4.7.2, and 4.8.1, .NET Standard 2.1, .NET Core 3.1, and .NET 6 through 11.
+- **C++:** C++17 and CMake 3.22 or later.
+- **JavaScript and TypeScript:** WebAssembly and ESM for browsers and Node.js `>=24.19.0 <25`.
 
-The original compatibility matrix lists:
-
-- Java 6+
-- Android: tested with mXparser compiled using JDK 1.7
-- .NET Framework 2+ / Mono CLS; .NET Core 1+; .NET Standard 1+; .NET PCL
-- Xamarin
-- C++: supported since mXparser v6.1.0
-
-See the [release history](#releases) for newer distributions and supported build targets.
+The [release history](#releases) records compatibility information for earlier releases.
 
 ## Capabilities
 
@@ -342,14 +343,65 @@ See the [release history](#releases) for newer distributions and supported build
 - **[user defined constants](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Constant.html)** and arguments, both free - and dependent on other arguments + possibility of use in functions
 - **[user defined functions](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Function.html)** (both free and depended)
 - **[user defined recursive arguments](http://mathparser.org/api/org/mariuszgromada/math/mxparser/RecursiveArgument.html)** + simple (controlled) recursion (1 recursive argument)
-- **[user defined recursive functions / expressions (any)](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Function.html#getRecursiveMode--)** - complex, many arguments, no limitation 
+- **[user defined recursive functions / expressions (any)](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Function.html#getRecursiveMode--)** - complex expressions with multiple arguments and configurable recursion limits
 - **[internal syntax checking](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Expression.html#checkSyntax--)**
 - **[internal help](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Expression.html#getHelp--)**
 - other useful functionalities, i.e.: [computing time](http://mathparser.org/api/org/mariuszgromada/math/mxparser/Expression.html#getComputingTime--), expression description.
 
 ## Releases
 
-**Current version in this README: 6.1.2 (2026-10-25).** See the release notes below for security, compatibility, and major improvements.
+### v.6.2.0 — Sagitara
+
+mXparser 6.2.0 is a substantial feature release that brings the native C++17 engine to JavaScript and TypeScript through WebAssembly, with a typed API for Node.js and browsers. It adds LaTeX and MathJSON exchange, per-calculation cancellation, new formula syntax, restored serialization on modern .NET, and 11 new localizations. It also significantly improves performance on key parsing and evaluation paths and strengthens security with configurable resource limits.
+
+#### JavaScript and TypeScript
+
+The new ESM package runs the C++17 engine in Node.js and browsers and includes TypeScript declarations and Worker examples. It replaces the former standalone TypeScript port. (#336)
+
+#### New capabilities
+
+- **LaTeX and MathJSON.** Import supported scalar LaTeX formulas and definitions and export expressions for display. Use MathJSON to exchange expressions, definitions, and programs. (#273, #288)
+- **Per-calculation cancellation.** Use cancellation IDs with the new `…WithCancel` methods to cancel individual calculations or groups independently. (#206)
+- **New expression vocabulary.** `a ?? b` returns the right value when the left value is NaN. `atan2(y, x)` computes the quadrant-aware arctangent in radians or degrees. (#337, #330)
+- **.NET serialization and targets.** `SerializationUtils` is available again on .NET 7 and later through the versioned `MXPS` format. Older targets use the legacy format. The NuGet configuration adds dedicated targets for .NET 7, 9, 10, and 11. (#341)
+
+#### Localizations
+
+This release adds 11 localizations for help and diagnostics.
+
+Arabic, Czech, Dutch, Indonesian, Japanese, Korean, Russian, Traditional Chinese, Turkish, Ukrainian, and Vietnamese. Locale matching and mathematical diagnostics were improved across platforms.
+
+#### Performance, correctness, and testing
+
+- Reduced allocation and processing costs in tokenization, syntax checking, compiled expression evaluation, and canonical rounding. Enabled link-time optimization for supported MSVC Release builds. (#339)
+- Corrected signed powers, calculation-plan invalidation, recovery after callback failures, and edge cases in Gamma functions, probability distributions, numerical root finding, and integer arithmetic.
+- Added on-demand fuzz testing for Java, C#, and C++. Expanded regression coverage, including tests and the tutorial that can run against an installed WebAssembly package.
+
+#### Security and robustness
+
+- **Bounded parsing and evaluation.** Added limits for syntax nesting, dependency validation, and active evaluation depth. A shared work budget covers nested calculations and numerical sampling, with early checks for long expressions. Sign normalization runs in linear time, and expression diagnostics are bounded before formatting.
+- **Safer numerical and recursive operations.** Added checks for non-advancing sampling steps, out-of-range indices, oversized caches, and excessive automatic memoization. Deep definition graphs can be invalidated without exhausting the call stack, and cloning has a configurable depth bound.
+- **Safer imports, exports, and archives.** LaTeX and MathJSON conversion enforce input and processing limits and return structured diagnostics. Help exports escape fields according to their output format. Trusted archive deserialization requires explicit opt-in, with improved handling of malformed data and revalidation of restored calculation plans.
+- **WebAssembly failure containment.** The binding validates inputs at the JavaScript/native boundary, enables stack checks, and blocks further calls into a module after a fatal trap. Ahead-of-time Embind bindings avoid dynamic JavaScript code generation. The Worker example demonstrates application-level input limits and deadlines.
+- **Coherent shared configuration.** Built-in token parsing and dependency validation use a consistent snapshot of token settings. Improved concurrent handling of cancellation, console output, prime caches, and random sampling.
+
+#### Nine new global settings
+
+These settings are exposed through `mXparser` in Java, C#, C++, and the WebAssembly binding. Each has a getter and a reset-to-default method.
+
+| Setter | Default | Controls |
+| --- | ---: | --- |
+| `setMaxAllowedEvaluationDepth` | 256 | Active expression evaluations within one operation |
+| `setMaxAllowedEvaluationWork` | 600,000,000 | Work units shared by evaluation and numerical routines |
+| `setMaxAllowedSyntaxNestingDepth` | 256 | Nesting depth checked during syntax validation |
+| `setMaxAllowedSyntaxDependencyDepth` | 256 | Recursive syntax validation of user definitions |
+| `setMaxAllowedDefinitionRecursionDepth` | 128 | Recursive traversal during definition invalidation and cloning |
+| `setMaxAllowedFunctionValuesSamples` | 1,000,000 | Maximum size of one collected sample array |
+| `setMaxAllowedAutomaticBaseValues` | 65,536 | Automatic memoization capacity for recursive arguments |
+| `setMaxAllowedErrorMessageLength` | 10,000 | Length of newly generated expression diagnostics |
+| `setShortSyntaxBufferSize` | 256 | Reusable buffer for checking short expressions |
+
+Work units are an internal measure of processing cost. Applications can set the work budget, sample count, automatic memoization, or diagnostic-length limit to `0` to disable that individual limit. Depth limits require positive values. Long-running formulas may reach one of the new defaults and report a limit diagnostic.
 
 ### v.6.1.2 (2026-10-25): Sagitara: Security and performance maintenance release
 
@@ -1636,3 +1688,5 @@ The full built-in syntax catalog is included below, with number formats, operato
 
 **Best regards,**  
 *Mariusz Gromada*
+
+Developer documentation: [project knowledge index](docs/README.md).

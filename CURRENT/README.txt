@@ -1,26 +1,83 @@
-			mXparser - Math Parser Java Android C# .NET (CLS) Library
-	  A flexible mathematical expressions parser for JAVA and C# .NET (CLS)
+MathParser.org-mXparser
+=======================
+Mathematical expression parser and evaluator for Java, Android, .NET,
+and C++17, with WebAssembly support for JavaScript and TypeScript.
 
-                       *** Donation through PayPal ***
-     *** Did you find the software useful? Please consider donation ***
-                    *** http://mathparser.org/donate/ ***
+Quick start for .NET
+--------------------
+    using org.mariuszgromada.math.mxparser;
 
-                    or purchase the commercial license
-           *** https://mathparser.org/order-commercial-license/ ***
-                     *** https://payhip.com/INFIMA ***
-					
-           *** Scalar Scientific Calculator, Charts & Scripts ***					
-*** https://play.google.com/store/apps/details?id=org.mathparser.scalar.lite ***
-*** https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro ***
-                        *** https://scalarmath.org/ ***
+    var expression = new Expression("2 + 3 * sin(pi / 2)");
+    double result = expression.calculate(); // 5
 
+Documentation and licensing
+---------------------------
+    Website                https://mathparser.org/
+    Tutorial               https://mathparser.org/mxparser-tutorial/
+    API reference          https://mathparser.org/api/
+    License agreement      https://mathparser.org/mxparser-license/
 
-                     *** Customer First, Value Next ***
-                          The Executive Playbook
-                for AI-Driven Omnichannel Personalization
-                        and Customer-Centric Growth
-                     *** https://customerfirst.tech/ ***
+The NuGet package includes the license agreement in LICENSE.txt.
 
+Project support
+---------------
+    Donate through PayPal  https://mathparser.org/donate/
+    Commercial licenses    https://mathparser.org/order-commercial-license/
+                           https://payhip.com/INFIMA
+
+Related projects
+----------------
+    Scalar Scientific Calculator, Charts & Scripts
+    https://play.google.com/store/apps/details?id=org.mathparser.scalar.lite
+    https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro
+    https://scalarmath.org/
+
+    Customer First, Value Next
+    The Executive Playbook for AI-Driven Omnichannel Personalization
+    and Customer-Centric Growth
+    https://customerfirst.tech/
+
+Release history
+---------------
+v.6.2.0 — Sagitara
+
+     mXparser 6.2.0 is a substantial feature release that brings the
+     native C++17 engine to JavaScript and TypeScript through WebAssembly.
+     It adds formula exchange, selective cancellation, new formula syntax,
+     restored serialization on modern .NET, and 11 new localizations.
+     It also significantly improves performance on key parsing and
+     evaluation paths and strengthens security with configurable limits.
+
+     * JavaScript and TypeScript (#336). The ESM package runs in Node.js
+       and browsers and includes TypeScript declarations and Worker
+       examples.
+     * LaTeX and MathJSON (#273, #288). Import supported scalar LaTeX
+       formulas and definitions and export expressions for display.
+       Exchange expressions, definitions, and programs through MathJSON.
+       Both APIs provide structured diagnostics.
+     * Per-calculation cancellation (#206). Cancellation IDs let
+       applications cancel individual calculations or groups independently.
+     * New expression syntax (#337, #330). The operator a ?? b returns b
+       when a is NaN. The function atan2(y, x) computes the quadrant-aware
+       arctangent in radians or degrees.
+     * .NET serialization (#341). SerializationUtils is available again
+       on .NET 7 and later through the versioned MXPS format. Older targets
+       use the legacy format. NuGet adds targets for .NET 7, 9, 10, and 11.
+     * New localizations. Arabic, Czech, Dutch, Indonesian, Japanese,
+       Korean, Russian, Traditional Chinese, Turkish, Ukrainian, and
+       Vietnamese. Locale matching and diagnostics also improved.
+     * Performance and correctness (#339). Reduced the cost of
+       tokenization, syntax checking, compiled expression evaluation,
+       and canonical rounding. Fixed signed powers, recovery after
+       callback failures, and edge cases in numerical functions.
+     * Security and robustness. Bounded parsing and evaluation work,
+       sampling, recursive memoization, and diagnostic generation.
+       Strengthened validation at formula conversion, trusted archive,
+       and WebAssembly boundaries. Nine new global settings control
+       evaluation depth and work, syntax nesting and dependency depth,
+       definition traversal depth, sample-array size, automatic
+       memoization capacity, diagnostic length, and the short-expression
+       syntax buffer.
 
 v.6.1.2 (2026-10-25): Sagitara — Security and performance maintenance release
 
