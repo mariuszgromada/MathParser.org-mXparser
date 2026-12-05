@@ -363,7 +363,7 @@ The new ESM package runs the C++17 engine in Node.js and browsers and includes T
 - **LaTeX and MathJSON.** Import supported scalar LaTeX formulas and definitions and export expressions for display. Use MathJSON to exchange expressions, definitions, and programs. (#273, #288)
 - **Per-calculation cancellation.** Use cancellation IDs with the new `…WithCancel` methods to cancel individual calculations or groups independently. (#206)
 - **New expression vocabulary.** `a ?? b` returns the right value when the left value is NaN. `atan2(y, x)` computes the quadrant-aware arctangent in radians or degrees. (#337, #330)
-- **.NET serialization and targets.** `SerializationUtils` is available again on .NET 7 and later through the versioned `MXPS` format. Older targets use the legacy format. The NuGet configuration adds dedicated targets for .NET 7, 9, 10, and 11. (#341)
+- **NuGet assemblies and .NET serialization.** The NuGet package includes separate DLLs built for .NET 7, 9, 10, and 11. `SerializationUtils` is available again on .NET 7 and later through the versioned `MXPS` format. Older targets use the legacy format. (#341)
 
 #### Localizations
 

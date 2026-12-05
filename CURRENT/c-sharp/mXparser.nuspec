@@ -228,11 +228,11 @@ CONTACT
     <iconUrl>https://mathparser.org/wp-content/uploads/2024/09/mxparser-logo-700.png</iconUrl>
 	<icon>images\icon.png</icon>
     <description>mXparser parses and evaluates mathematical expressions for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly. It supports user-defined arguments and functions, units, numerical calculus, and LaTeX and MathJSON exchange.</description>
-    <summary>Version 6.2.0 (Sagitara) brings the native C++17 engine to JavaScript and TypeScript through WebAssembly. It adds LaTeX and MathJSON exchange, per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</summary>
+    <summary>Version 6.2.0 (Sagitara) brings the native C++17 engine to JavaScript and TypeScript through WebAssembly. It adds LaTeX and MathJSON exchange, per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. The NuGet package includes separate DLLs built for .NET 7, 9, 10, and 11. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</summary>
     <releaseNotes>6.2.0 Sagitara is a substantial feature release.
 - JavaScript and TypeScript support through WebAssembly uses the native C++17 engine.
 - LaTeX and MathJSON exchange, per-calculation cancellation, NaN fallback with ??, and atan2.
-- Restored SerializationUtils on .NET 7 and later with the versioned MXPS format. Added .NET targets net7.0, net9.0, net10.0, and net11.0.
+- NuGet includes separate DLLs built for net7.0, net9.0, net10.0, and net11.0. Restored SerializationUtils on .NET 7 and later with the versioned MXPS format.
 - Added 11 localizations and improved locale matching and diagnostics.
 - Faster parsing and repeated evaluation, stronger resource controls, and nine new global settings.</releaseNotes>
     <copyright>Copyright © 2010 - 2026 Mariusz Gromada - MathParser.org</copyright>

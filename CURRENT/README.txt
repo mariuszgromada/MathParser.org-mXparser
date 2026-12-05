@@ -60,9 +60,10 @@ v.6.2.0 — Sagitara
      * New expression syntax (#337, #330). The operator a ?? b returns b
        when a is NaN. The function atan2(y, x) computes the quadrant-aware
        arctangent in radians or degrees.
-     * .NET serialization (#341). SerializationUtils is available again
-       on .NET 7 and later through the versioned MXPS format. Older targets
-       use the legacy format. NuGet adds targets for .NET 7, 9, 10, and 11.
+     * NuGet assemblies and .NET serialization (#341). The NuGet package
+       includes separate DLLs built for .NET 7, 9, 10, and 11.
+       SerializationUtils is available again on .NET 7 and later through
+       the versioned MXPS format. Older targets use the legacy format.
      * New localizations. Arabic, Czech, Dutch, Indonesian, Japanese,
        Korean, Russian, Traditional Chinese, Turkish, Ukrainian, and
        Vietnamese. Locale matching and diagnostics also improved.
