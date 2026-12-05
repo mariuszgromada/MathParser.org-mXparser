@@ -234,7 +234,7 @@ serialization execute in that engine. JavaScript provides its public interface.
 After the maintainer publishes this package, install it by its registry name:
 
 ```sh
-npm install @mathparser.org/mxparser
+npm install @mathparser.org/mxparser@6.2.0
 ```
 
 Until publication, install the locally prepared review archive instead:
@@ -243,8 +243,8 @@ Until publication, install the locally prepared review archive instead:
 npm install ./mathparser.org-mxparser-6.2.0.tgz
 ```
 
-The archive is currently a local review artifact. Package-building instructions
-belong to the build guide; application code does not need Emscripten.
+See [build instructions](README.md#build) to create the local archive.
+Applications that install the archive use its prebuilt WebAssembly module.
 
 Initialize the module before constructing expressions. Initialization is
 asynchronous; ordinary calculations after initialization are synchronous.

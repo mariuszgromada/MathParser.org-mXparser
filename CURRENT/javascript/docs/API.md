@@ -366,6 +366,46 @@ including fractions, standard function notation, and scalar piecewise expression
 It rejects TeX document commands and matrix environments. Input is limited to
 1,000,000 UTF-16 units, 100,000 nodes and 128 levels of recursive grammar.
 
+## MathJSON interchange
+
+MathJSON imports and exports the supported common mathematical vocabulary. The
+WebAssembly engine performs the conversion and returns ordinary mXparser
+expressions, arguments, constants and functions.
+
+```js
+const result = mx.MathJSON.importExpression('["Add",2,["Power",3,2]]');
+const expression = result.getValue();
+const error = result.getError();
+try {
+    if (expression) {
+        console.log(expression.calculate()); // 11
+        console.log(expression.getExpressionAsMathJSON());
+    } else {
+        console.log(error.getCode(), error.getPath(), error.getMessage());
+    }
+} finally {
+    expression?.delete();
+    error?.delete();
+    result.delete();
+}
+```
+
+`exportExpression` exchanges a formula. `exportProgram` includes the
+supported declarations in a closed `Block`. `importDefinition` and
+`exportDefinition` exchange a single declaration. Pass existing
+definitions as separate arguments or as an array when importing. The imported
+expression retains the original native definitions and sees subsequent changes.
+
+The three simple exports return JSON text, including a root `Error` when
+conversion fails. Their `WithDiagnostics` forms return a `MathJSON.Result`.
+Import uses `Result` and defaults to lossless conversions.
+Use `MathJSON.ImportOptions.defaults().withKilometresAsScalar(true)` to opt in
+to converting kilometres to scalar metres. Warnings are available through
+`getDiagnostics()` in input order.
+Diagnostic messages use the active `StringResources`. Offsets count UTF-16
+code units. Release every returned native handle, including result, options
+and diagnostic handles, using `delete()`.
+
 ## Per-calculation cancellation
 
 [Cancellation](CANCELLATION.md) documents the 148 new canonical public methods,

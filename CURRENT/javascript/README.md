@@ -220,14 +220,19 @@ CONTACT
 
 `@mathparser.org/mxparser` version **6.2.0**.
 
-JavaScript bindings for the public Java/C# API of MathParser.org mXparser,
-running the original C++17 engine in WebAssembly. Only initialization is
-asynchronous; calculations are synchronous.
+JavaScript and TypeScript bindings for MathParser.org-mXparser run the native
+C++17 engine in WebAssembly. Initialization is asynchronous. Calculations are
+synchronous.
+
+Version 6.2.0 (Sagitara) adds LaTeX and MathJSON exchange, per-calculation
+cancellation, the NaN-coalescing operator, atan2, and 11 new localizations.
+It improves parsing and repeated evaluation performance and adds configurable
+resource limits.
 
 The package is ESM-only. After the maintainer publishes it, install it with:
 
 ```sh
-npm install @mathparser.org/mxparser
+npm install @mathparser.org/mxparser@6.2.0
 ```
 
 Until that separate publication, use the locally prepared
@@ -236,7 +241,7 @@ For untrusted expressions, read [limits and isolation](docs/LIMITS.md) before
 calling the synchronous API. A runnable disposable Worker example is included.
 
 This directory contains the public product only. The complete development port
-is preserved separately in `CURRENT/port2javascript`; it is not a build dependency.
+is stored only in the external local archive (outside the active checkout); it is not a build dependency.
 
 ```javascript
 import {initMxParser} from '@mathparser.org/mxparser';
@@ -323,8 +328,11 @@ Build before testing or packing. The tests cover the compiled public API boundar
 managed overloads, native aliases, syntax objects, callbacks, cloning, binary
 serialization and positive/negative TypeScript usage. Registration checks,
 behavior assertions and serialization corruption prefixes are reported separately.
-The regression and tutorial commands use the small, versioned validation fixtures
-in this project; no archived project or local evidence directory is required.
+The regression and tutorial commands use a prebuilt WASM module and the versioned
+validation fixtures in this project. They can run from a copy of the JavaScript
+test harness without C++ sources. The regression runner resolves the installed
+`@mathparser.org/mxparser` package by default. Use `npm run validate` for
+checkout-level binding and package validation.
 
 The complete [tutorial](TUTORIAL.md) includes all 58 historical chapters and 266
 examples. Its [runnable teaching script](examples/tutorial.mjs) is generated from
@@ -377,7 +385,7 @@ separate decision. The original [dual license](LICENSE.txt) applies, including
 its use-confirmation requirements. No use confirmation is made on a consumer's
 behalf. Third-party notices are in [docs/THIRD_PARTY_LICENSES.md](docs/THIRD_PARTY_LICENSES.md).
 
-## Per-calculation cancellation (6.2.0, unreleased)
+## Per-calculation cancellation
 
 Use `calculateWithCancel(id)` or `calculateWithCancel(steps, id)` and the six
 `mXparser` domain-control methods. The public surface follows Java/C#, including
@@ -385,7 +393,7 @@ fixed parameter arrays and the inherited no-index RecursiveArgument getter.
 See [cancellation API, lifecycle and WASM delivery limits](docs/CANCELLATION.md).
 Synchronous calls block same-thread timers and Worker message handlers; module
 instances keep independent registries. Reentrant callbacks can signal native
-cancellation. The source and package metadata target 6.2.0 development; release preparation is deferred.
+cancellation.
 
 Run `npm run test:cancellation` for domain, callback, overload, full-pool and actual
 Worker delivery checks; `npm run test:types` includes positive and negative types.

@@ -1,7 +1,7 @@
 {
   "name": "@mathparser.org/mxparser",
   "version": "6.2.0",
-  "description": "mXparser is a rich, fast and flexible mathematical expression parser and formula evaluator for JavaScript and TypeScript, powered by WebAssembly. It evaluates expressions supplied as plain text and supports custom functions, arguments, constants, units and numerical calculus.",
+  "description": "mXparser is a mathematical expression parser and formula evaluator for JavaScript and TypeScript, powered by the C++17 engine compiled to WebAssembly. It supports custom definitions, numerical calculus, LaTeX and MathJSON exchange, and per-calculation cancellation.",
   "type": "module",
   "private": true,
   "license": "SEE LICENSE IN LICENSE.txt",
@@ -33,7 +33,9 @@
     "webassembly",
     "wasm",
     "javascript",
-    "typescript"
+    "typescript",
+    "latex",
+    "mathjson"
   ],
   "funding": "https://mathparser.org/mxparser-license",
   "engines": {

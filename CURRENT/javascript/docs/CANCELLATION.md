@@ -216,7 +216,7 @@ CONTACT
 - online store: https://payhip.com/infima
 -->
 
-# Per-calculation cancellation (6.2.0, unreleased)
+# Per-calculation cancellation (6.2.0)
 
 JavaScript and TypeScript use the existing C++ cancellation implementation in
 WASM. The new public API follows Java/C#: calculation names end in `WithCancel`
