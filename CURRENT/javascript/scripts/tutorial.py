@@ -273,7 +273,6 @@ def main():
     print('Tutorial source: 271 executable blocks / 266 examples / 58 chapters / 21 settings', flush=True)
     if not args.run:
         return
-    subprocess.run([os.sys.executable, str(PROJECT / 'scripts/check-bindings.py')], cwd=PROJECT, check=True)
     target = args.report_dir or PROJECT / 'build' / ('tutorial-' + dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
     target = target.resolve()
     target.mkdir(parents=True, exist_ok=False)

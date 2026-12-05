@@ -2389,8 +2389,9 @@ it from the constant `pi`. This example retains the original ten-million bound.
 }
 ```
 
-The count is 664579. The elapsed time belongs to this execution and machine;
-the old article's printed duration is not a performance guarantee.
+At this bound, uncached evaluation exceeds the default work limit and returns
+`NaN`. The elapsed time measures this attempt. The next example initializes
+a primes cache for the same bound.
 
 ### Case 3: Initialize a primes cache
 
@@ -2413,8 +2414,8 @@ is original module-global native state, not a JavaScript lookup table.
 }
 ```
 
-The count remains 664579. Releasing the local cache handle does not clear the
-module's cache: the engine still owns its shared reference.
+The cached calculation returns 664579. The engine retains the module's cache
+after the local handle is released.
 
 ### Case 4: Compare the count with the offset logarithmic integral
 
