@@ -318,9 +318,6 @@ and `StringModel.setDefaultEnglishStringResources()` in that instance. UI langua
 does not alter the expression language or numeric grammar.
 
 The package uses ESM. Use the named `initMxParser` import or dynamic `import()`.
-The declared Node range remains >=24.19.0 <25. Other Node majors, Firefox, Safari
-and bundler configurations require their own validation; no support expansion
-is implied by the tests on Node 24, Chrome and Edge.
 
 For functions, prefer an explicit definition such as `f(x,y)=x+y`. The two-string
 constructor `new Function('f', 'x+y')` follows a native overload and can produce a
