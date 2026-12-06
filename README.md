@@ -146,7 +146,7 @@ See the [WebAssembly npm package overview](CURRENT/javascript/README.md).
 - **Java and Kotlin:** the Maven JAR targets Java 8 bytecode.
 - **.NET:** .NET Framework 3.5, 4.6.2, 4.7.2, and 4.8.1, .NET Standard 2.1, .NET Core 3.1, and .NET 6 through 11.
 - **C++:** C++17 and CMake 3.22 or later.
-- **JavaScript and TypeScript:** WebAssembly and ESM for browsers and Node.js `>=24.19.0 <25`.
+- **JavaScript and TypeScript:** WebAssembly and ESM for browsers and Node.js.
 
 The [release history](#releases) records compatibility information for earlier releases.
 
