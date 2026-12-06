@@ -16,6 +16,9 @@ The project's approach to security and quality includes:
 - Proactive identification and elimination of potential security weaknesses.
 - Configurable resource limits, execution safeguards, and defensive mechanisms.
 - Continuous improvements to performance, stability, reliability, and security.
+- Automated static security analysis using GitHub CodeQL.
+- Continuous dependency vulnerability monitoring using GitHub Dependabot.
+- Automated secret scanning to detect accidental exposure of sensitive credentials.
 
 mXparser provides a comprehensive set of security-related features and configuration options, enabling developers to control computational complexity, resource consumption, recursion, expression processing, and execution behavior according to their application-specific requirements.
 
