@@ -15,7 +15,7 @@ and integrals, equation solving, and probability distributions.
 ## 6.2.0 — Sagitara
 
 - **JavaScript and TypeScript.** The C++17 engine runs through WebAssembly in
-  modern browsers and in Node.js 24.19.0 or later within the 24.x line. The ESM
+  modern browsers and in Node.js. The ESM
   package includes TypeScript declarations.
 - **Formula exchange.** LaTeX import and export, plus MathJSON for expressions,
   definitions, and programs.
