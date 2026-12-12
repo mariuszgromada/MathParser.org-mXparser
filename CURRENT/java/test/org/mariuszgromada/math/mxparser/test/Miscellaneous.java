@@ -331,6 +331,24 @@ class PiMultArgExt implements ArgumentExtension {
     }
 }
 
+class CountingArgExt implements ArgumentExtension {
+    private int reads = 0;
+
+    public double getArgumentValue() {
+        return ++reads + 1;
+    }
+
+    public int getReadCount() {
+        return reads;
+    }
+
+    public CountingArgExt clone() {
+        CountingArgExt copy = new CountingArgExt();
+        copy.reads = reads;
+        return copy;
+    }
+}
+
 class LongComputingArgExt implements ArgumentExtension {
     public double getArgumentValue() {
         int j = 0;

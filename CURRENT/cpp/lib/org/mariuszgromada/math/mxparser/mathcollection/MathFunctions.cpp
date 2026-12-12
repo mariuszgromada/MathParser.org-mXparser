@@ -660,6 +660,20 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
 				}
 			result = numerator / denominator;
+			if (!std::isfinite(result) && n >= 0 && n < 0x1.0p63 && n == Math::floor(n)) {
+				Long integerN = CAST_LONG(n);
+				if (k > integerN) return 0;
+				// For nonnegative integers, symmetry and a product of ratios avoid the two overflowing products.
+				Long reducedK = std::min(k, integerN - k);
+				if (!hasNumericalWork(reducedK)) return Double::NaN;
+				double reducedResult = 1;
+				for (Long i = 1; i <= reducedK; i++) {
+					if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+					reducedResult *= (n - CAST_DOUBLE(reducedK) + CAST_DOUBLE(i)) / CAST_DOUBLE(i);
+					if (!std::isfinite(reducedResult)) return result;
+				}
+				result = reducedResult;
+			}
 		}
 		return result;
 	}

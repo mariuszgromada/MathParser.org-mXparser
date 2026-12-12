@@ -920,6 +920,20 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 					}
 				result = numerator / denominator;
+				if ((Double.IsNaN(result) || Double.IsInfinity(result)) && n >= 0 && n < 9223372036854775808.0 && n == Math.Floor(n)) {
+					long integerN = (long)n;
+					if (k > integerN) return 0;
+					// For nonnegative integers, symmetry and a product of ratios avoid the two overflowing products.
+					long reducedK = Math.Min(k, integerN - k);
+					if (!hasNumericalWork(reducedK)) return Double.NaN;
+					double reducedResult = 1;
+					for (long i = 1; i <= reducedK; i++) {
+						if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+						reducedResult *= (n - reducedK + i) / i;
+						if (Double.IsNaN(reducedResult) || Double.IsInfinity(reducedResult)) return result;
+					}
+					result = reducedResult;
+				}
 			}
 			return result;
 		}

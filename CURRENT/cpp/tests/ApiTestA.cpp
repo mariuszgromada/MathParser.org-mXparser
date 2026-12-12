@@ -3171,25 +3171,31 @@ TEST_CASE("testApi0068", "[API]") {
 	TestCommonTools::consolePrintTestApiStart(68, testDescr);
 	testResult = true;
 	for (SpecialValueTrigonometricPtr sv: SpecialValueTrigonometric::valuesListTrig) {
-		if (Math::abs(sv->sin - MathFunctions::sin(sv->xrad)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+		if (!(Math::abs(sv->sin - MathFunctions::sin(sv->xrad)) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON))
 			testResult = false;
-		if (Math::abs(sv->cos - MathFunctions::cos(sv->xrad)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+		if (!(Math::abs(sv->cos - MathFunctions::cos(sv->xrad)) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON))
 			testResult = false;
 		if (!Double::isNaN(sv->tan))
-			if (Math::abs(sv->tan - MathFunctions::tan(sv->xrad)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!(Math::abs(sv->tan - MathFunctions::tan(sv->xrad)) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON))
 				testResult = false;
 		if (!Double::isNaN(sv->ctan))
-			if (Math::abs(sv->ctan - MathFunctions::ctan(sv->xrad)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!(Math::abs(sv->ctan - MathFunctions::ctan(sv->xrad)) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON))
 				testResult = false;
 		if (!Double::isNaN(sv->sec))
-			if (Math::abs(sv->sec - MathFunctions::sec(sv->xrad)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!(Math::abs(sv->sec - MathFunctions::sec(sv->xrad)) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON))
 				testResult = false;
 		if (!Double::isNaN(sv->csc))
-			if (Math::abs(sv->csc - MathFunctions::cosec(sv->xrad)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!(Math::abs(sv->csc - MathFunctions::cosec(sv->xrad)) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON))
 				testResult = false;
 	}
 	TestCommonTools::consolePrintTestApiEnd(testResult);
 	CHECK(testResult);
+}
+
+static bool matchesInverseTrigReference(const SpecialValuePtr &reference, double actual) {
+	// The NaN row records a limiting value; the API call receives the undefined argument.
+	if (Double::isNaN(reference->x)) return Double::isNaN(actual);
+	return Math::abs(reference->fv - actual) <= BinaryRelations::DEFAULT_COMPARISON_EPSILON;
 }
 
 TEST_CASE("testApi0069", "[API]") {
@@ -3200,36 +3206,36 @@ TEST_CASE("testApi0069", "[API]") {
 	testResult = true;
 	for (const SpecialValuePtr &sv: *SpecialValueTrigonometric::valuesListAsin) {
 		if (!Double::isNaN(sv->fv))
-			if (Math::abs(sv->fv - MathFunctions::asin(sv->x)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!matchesInverseTrigReference(sv, MathFunctions::asin(sv->x)))
 				testResult = false;
 	}
 	for (const SpecialValuePtr &sv: *SpecialValueTrigonometric::valuesListAcos) {
 		if (!Double::isNaN(sv->fv))
-			if (Math::abs(sv->fv - MathFunctions::acos(sv->x)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!matchesInverseTrigReference(sv, MathFunctions::acos(sv->x)))
 				testResult = false;
 	}
 	for (const SpecialValuePtr &sv: *SpecialValueTrigonometric::valuesListAtan) {
 		if (!Double::isNaN(sv->fv))
-			if (Math::abs(sv->fv - MathFunctions::atan(sv->x)) > BinaryRelations::DEFAULT_COMPARISON_EPSILON)
+			if (!matchesInverseTrigReference(sv, MathFunctions::atan(sv->x)))
 				testResult = false;
 	}
 	for (const SpecialValuePtr &sv: *SpecialValueTrigonometric::valuesListActan) {
 		if (!Double::isNaN(sv->fv)) {
 			double actan = Double::NaN;
 			actan = MathFunctions::actan(sv->x);
-			if (Math::abs(sv->fv - actan) > BinaryRelations::DEFAULT_COMPARISON_EPSILON) testResult = false;
+			if (!matchesInverseTrigReference(sv, actan)) testResult = false;
 		}
 	}
 	for (const SpecialValuePtr &sv: *SpecialValueTrigonometric::valuesListAsec) {
 		if (!Double::isNaN(sv->fv)) {
 			double asec = MathFunctions::asec(sv->x);
-			if (Math::abs(sv->fv - asec) > BinaryRelations::DEFAULT_COMPARISON_EPSILON) testResult = false;
+			if (!matchesInverseTrigReference(sv, asec)) testResult = false;
 		}
 	}
 	for (const SpecialValuePtr &sv: *SpecialValueTrigonometric::valuesListAcsc) {
 		if (!Double::isNaN(sv->fv)) {
 			double acsc = MathFunctions::acosec(sv->x);
-			if (Math::abs(sv->fv - acsc) > BinaryRelations::DEFAULT_COMPARISON_EPSILON) testResult = false;
+			if (!matchesInverseTrigReference(sv, acsc)) testResult = false;
 		}
 	}
 	TestCommonTools::consolePrintTestApiEnd(testResult);

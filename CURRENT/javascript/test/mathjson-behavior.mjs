@@ -1841,6 +1841,7 @@ export function runMathJSONBehavior(mx, {assert, output = [], testId, log = () =
             const original = keep(new mx.Expression(Array(2800).fill('1').join('+')));
             const wire = value(math.exportExpressionWithDiagnostics(original));
             const imported = keep(value(math.importExpression(wire)));
+            assert.equal(imported.calculate(), 2800);
             assert.equal(value(math.exportExpressionWithDiagnostics(imported)), wire);
         });
 

@@ -1479,6 +1479,7 @@ TEST_CASE("testSyn0086", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1497,6 +1498,7 @@ TEST_CASE("testSyn0087", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1515,6 +1517,7 @@ TEST_CASE("testSyn0088", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1533,6 +1536,7 @@ TEST_CASE("testSyn0089", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1551,6 +1555,7 @@ TEST_CASE("testSyn0090", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1590,6 +1595,7 @@ TEST_CASE("testSyn0092", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1609,6 +1615,7 @@ TEST_CASE("testSyn0093", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1628,6 +1635,7 @@ TEST_CASE("testSyn0094", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1647,6 +1655,7 @@ TEST_CASE("testSyn0095", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1666,6 +1675,7 @@ TEST_CASE("testSyn0096", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1702,6 +1712,7 @@ TEST_CASE("testSyn0098", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1742,6 +1753,7 @@ TEST_CASE("testSyn0100", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1761,6 +1773,7 @@ TEST_CASE("testSyn0101", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1779,6 +1792,7 @@ TEST_CASE("testSyn0102", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1797,6 +1811,7 @@ TEST_CASE("testSyn0103", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1815,6 +1830,7 @@ TEST_CASE("testSyn0104", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1833,6 +1849,7 @@ TEST_CASE("testSyn0105", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1851,6 +1868,7 @@ TEST_CASE("testSyn0106", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1890,6 +1908,7 @@ TEST_CASE("testSyn0108", "[Syntax]") {
 	if (StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }
@@ -1930,6 +1949,7 @@ TEST_CASE("testSyn0110", "[Syntax]") {
 	    StringUtils::contains(msg, stringResources->PATTERN_DOES_NOT_MATCH) && StringUtils::contains(
 		    msg, stringResources->PATTERN_EXAMPLES))
 		testResult = true;
+	testResult &= syn == reg;
 	TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
 	CHECK(testResult);
 }

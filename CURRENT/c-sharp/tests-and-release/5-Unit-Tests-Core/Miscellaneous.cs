@@ -330,6 +330,24 @@ namespace org.mariuszgromada.math.mxparser.test {
 		}
 	}
 
+    internal class CountingArgExt : ArgumentExtension {
+        private int reads = 0;
+
+        public double getArgumentValue() {
+            return ++reads + 1;
+        }
+
+        public int getReadCount() {
+            return reads;
+        }
+
+        public ArgumentExtension clone() {
+            CountingArgExt copy = new CountingArgExt();
+            copy.reads = reads;
+            return copy;
+        }
+    }
+
     internal class LongComputingArgExt : ArgumentExtension {
         public double getArgumentValue() {
             int j = 0;

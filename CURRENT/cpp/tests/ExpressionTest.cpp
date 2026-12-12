@@ -3932,12 +3932,12 @@ TEST_CASE("testExpr0238", "[Expression]") {
 TEST_CASE("testExpr0239", "[Expression]") {
 	TestCommonTools::testExprSettingsInit();
 	bool testResult = false;
-	string expStr = "ConFrac(1,2,3,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)";
+	string expStr = "ConFrac(1,2,3,4,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)";
 	TestCommonTools::consolePrintTestExprStart(239, expStr);
 	ExpressionPtr testExp = new_Expression(expStr);
 	double value = testExp->calculate();
 	double reg = 0;
-	if (MathFunctions::abs(reg - value) < 0.001)
+	if (MathFunctions::abs(reg - value) <= 1e-12)
 		testResult = true;
 	TestCommonTools::consolePrintTestExprEnd(value, reg, testResult, testExp);
 	CHECK(testResult);
@@ -17343,7 +17343,7 @@ TEST_CASE("testExpr1060", "[Expression]") {
 	mXparser::disableUlpRounding();
 	bool tmp = mXparser::checkIfCanonicalRounding();
 	mXparser::disableCanonicalRounding();
-	string expStr = "sum(x, 0.01, 0.99, diGamma(1-x)-diGamma(x) - pi * cot(pi*x), 0.01)";
+	string expStr = "maxi(x,0.01,0.99,abs(diGamma(1-x)-diGamma(x)-pi*cot(pi*x))/max(1,abs(pi*cot(pi*x))),0.01)";
 	TestCommonTools::consolePrintTestExprStart(1060, expStr);
 	ExpressionPtr testExp = new_Expression(expStr);
 	double value = testExp->calculate();
@@ -25003,6 +25003,105 @@ TEST_CASE("testExpr1467", "[Expression]") {
     checkRegressionResult(failures, "qFSned with d2 restored", 3, value, 1e-8);
     testResult = failures.str().empty();
     TestCommonTools::consolePrintTestExprEnd(value, 3, testResult, fisher);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1468", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    std::string testDescr = "Binomial coefficients remain finite when intermediate products overflow";
+    TestCommonTools::consolePrintTestExprStart(1468, testDescr);
+    const std::string cases[] = {"C(171,170)", "C(200,199)", "C(200,200)", "C(200,198)",
+            "C(200,1)", "C(-5,2)", "C(2.5,2)", "C(5,6)",
+            "C(170,171)", "C(171,172)", "C(200,250)"};
+    const double expected[] = {171, 200, 1, 19900, 200, 15, 1.875, 0, 0, 0, 0};
+    std::ostringstream failures;
+    for (std::size_t i = 0; i < std::size(cases); i++)
+        checkRegressionResult(failures, cases[i], expected[i], new_Expression(cases[i])->calculate(), 0);
+
+    // Independent exact integer reference for the nontrivial reduced product.
+    const std::string centralText = "C(400,200)";
+    ExpressionPtr central = new_Expression(centralText);
+    double value = central->calculate();
+    double reference = 1.0295250013541444e119;
+    checkRegressionResult(failures, centralText, reference, value, reference * 1e-14);
+    bool testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, reference, testResult, central);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1469", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    std::string expStr = "(c(1)^2+s(1)^2)^128";
+    TestCommonTools::consolePrintTestExprStart(1469, expStr);
+    ConstantPtr a = new_Constant("a", 0.01);
+    FunctionPtr s = new_Function("s", "if(abs(x)<a,x,2*s(x/2)*c(x/2))", "x");
+    FunctionPtr c = new_Function("c", "if(abs(x)<a,1,c(x/2)^2-s(x/2)^2)", "x");
+    s->addDefinitions(a, c);
+    c->addDefinitions(a, s);
+    ExpressionPtr magnitude = new_Expression(expStr, s, c);
+    ExpressionPtr phase = new_Expression("atan2(s(1),c(1))", s, c);
+
+    // The cutoff gives seven halvings. In exact arithmetic z = (1+i/128)^128.
+    double expectedMagnitude = std::exp(16384 * std::log1p(1.0 / 16384));
+    double expectedPhase = 128 * std::atan(1.0 / 128);
+    double value = magnitude->calculate();
+    std::ostringstream failures;
+    checkRegressionResult(failures, expStr, expectedMagnitude, value, 1e-10);
+    checkRegressionResult(failures, "phase", expectedPhase, phase->calculate(), 1e-12);
+    bool testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, expectedMagnitude, testResult, magnitude);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+namespace {
+class CountingArgExt : public ArgumentExtension {
+    int reads = 0;
+
+public:
+    double getArgumentValue() override {
+        return ++reads + 1;
+    }
+
+    int getReadCount() const {
+        return reads;
+    }
+
+    ArgumentExtensionPtr clone() override {
+        auto copy = std::make_shared<CountingArgExt>();
+        copy->reads = reads;
+        return copy;
+    }
+};
+}
+
+TEST_CASE("testExpr1470", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    std::string testDescr = "Each argument occurrence is evaluated, while a function parameter is bound once";
+    TestCommonTools::consolePrintTestExprStart(1470, testDescr);
+    auto powerCounter = std::make_shared<CountingArgExt>();
+    auto productCounter = std::make_shared<CountingArgExt>();
+    auto callCounter = std::make_shared<CountingArgExt>();
+    const ArgumentExtensionPtr powerExtension = powerCounter;
+    const ArgumentExtensionPtr productExtension = productCounter;
+    const ArgumentExtensionPtr callExtension = callCounter;
+    ExpressionPtr power = new_Expression("X^2", new_Argument("X", powerExtension));
+    ExpressionPtr product = new_Expression("X*X", new_Argument("X", productExtension));
+    ExpressionPtr call = new_Expression("g(X)", new_Argument("X", callExtension), new_Function("g(t)=t*t"));
+    std::ostringstream failures;
+    checkRegressionResult(failures, "X^2", 4, power->calculate(), 0);
+    checkRegressionResult(failures, "X^2 reads", 1, powerCounter->getReadCount(), 0);
+    checkRegressionResult(failures, "X*X", 6, product->calculate(), 0);
+    checkRegressionResult(failures, "X*X reads", 2, productCounter->getReadCount(), 0);
+    checkRegressionResult(failures, "g(X)", 4, call->calculate(), 0);
+    checkRegressionResult(failures, "g(X) reads", 1, callCounter->getReadCount(), 0);
+    double value = product->calculate();
+    checkRegressionResult(failures, "X*X reused", 20, value, 0);
+    checkRegressionResult(failures, "X*X reused reads", 4, productCounter->getReadCount(), 0);
+    bool testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(value, 20, testResult, product);
     INFO(failures.str());
     REQUIRE(testResult);
 }

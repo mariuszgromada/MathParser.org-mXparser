@@ -1460,6 +1460,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1477,6 +1478,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1494,6 +1496,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1511,6 +1514,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1528,6 +1532,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1565,6 +1570,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1582,6 +1588,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1599,6 +1606,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1616,6 +1624,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1633,6 +1642,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1667,6 +1677,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1705,6 +1716,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_DEFINITION) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1722,6 +1734,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_ARGUMENT_NAME) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1739,6 +1752,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1756,6 +1770,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1773,6 +1788,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1790,6 +1806,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1807,6 +1824,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1845,6 +1863,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }
@@ -1883,6 +1902,7 @@ public final class SyntaxTest {
         StringResources stringResources = StringModel.getStringResources();
         if (msg.contains(stringResources.INVALID_CONSTANT_NAME) && msg.contains(stringResources.PATTERN_DOES_NOT_MATCH) && msg.contains(stringResources.PATTERN_EXAMPLES))
             testResult = true;
+        testResult &= syn == reg;
         TestCommonTools.consolePrintTestSynEnd(syn, reg, testResult, e);
         Assertions.assertTrue(testResult);
     }

@@ -15376,6 +15376,7 @@ TEST_CASE("testApi0661", "[API]") {
     auto exported = MathJSON::exportExpressionWithDiagnostics(new_Expression(text));
     auto imported = exported->isSuccess() ? MathJSON::importExpression(exported->getValue()) : nullptr;
     bool testResult = imported != nullptr && imported->isSuccess()
+            && imported->getValue()->calculate() == 2800
             && mathJsonEqual(*exported->getValue(), MathJSON::exportExpressionWithDiagnostics(imported->getValue())->getValue());
 
     TestCommonTools::consolePrintTestApiEnd(testResult);
@@ -15397,6 +15398,76 @@ TEST_CASE("testApi0662", "[API]") {
             *StringModel::getStringResources()->EVALUATION_WORK_LIMIT_EXCEEDED) != String::npos;
     mXparser::setMaxAllowedEvaluationWork(previousWork);
     testResult = testResult && new_Expression(text)->calculate() == 161;
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0664", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Hypergeometric series converges for positive arguments inside the unit disk";
+    TestCommonTools::consolePrintTestApiStart(664, testDescr);
+    bool testResult = true;
+    for (double z : {-0.75, 0.25, 0.5, 0.75}) {
+        // 2F1(1,1;2;z) = -ln(1-z)/z.
+        double expected = -std::log1p(-z) / z;
+        for (int iterations : {60, 160}) {
+            double tolerance = iterations == 60 ? 1e-8 : 1e-12;
+            double actual = SpecialFunctions::hypergeometricF(1, 1, 2, z, iterations, 1e-14);
+            if (!(std::abs(actual - expected) <= tolerance)) {
+                mXparser::consolePrintln("z=" + std::to_string(z) + ", iterations=" + std::to_string(iterations)
+                        + ", expected=" + std::to_string(expected) + ", actual=" + std::to_string(actual));
+                testResult = false;
+            }
+        }
+    }
+    // For b=30.5, 2F1(1,b;2;z) = ((1-z)^(1-b)-1)/((b-1)*z).
+    for (double z : {0.5, 0.6, 0.7}) {
+        double expected = (std::pow(1 - z, -29.5) - 1) / (29.5 * z);
+        double actual = SpecialFunctions::hypergeometricF(1, 30.5, 2, z, 60, 1e-14);
+        if (!(std::abs(actual - expected) <= 1e-10 * std::abs(expected))) {
+            mXparser::consolePrintln("b=30.5, z=" + std::to_string(z) + ", expected=" + std::to_string(expected)
+                    + ", actual=" + std::to_string(actual));
+            testResult = false;
+        }
+    }
+    // At z=3/4, 2F1(1,3/2;2;z) = 2*((1-z)^(-1/2)-1)/z = 8/3.
+    for (int iterations : {60, 160}) {
+        double expected = 8.0 / 3;
+        double tolerance = iterations == 60 ? 1e-8 : 1e-12;
+        double actual = SpecialFunctions::hypergeometricF(1, 1.5, 2, 0.75, iterations, 1e-14);
+        if (!(std::abs(actual - expected) <= tolerance)) {
+            mXparser::consolePrintln("b=1.5, z=0.75, iterations=" + std::to_string(iterations)
+                    + ", expected=" + std::to_string(expected) + ", actual=" + std::to_string(actual));
+            testResult = false;
+        }
+    }
+    // Large b outside the new branch must keep the accuracy of the positive Pfaff terms.
+    double largeBReference = (std::pow(2, 59.5) - 1) / (59.5 / 2);
+    double largeBValue = SpecialFunctions::hypergeometricF(1, 60.5, 2, 0.5, 60, 1e-14);
+    if (!(std::abs(largeBValue - largeBReference) <= 1e-12 * std::abs(largeBReference))) {
+        mXparser::consolePrintln("b=60.5, z=0.5, expected=" + std::to_string(largeBReference)
+                + ", actual=" + std::to_string(largeBValue));
+        testResult = false;
+    }
+    // A short terminating Pfaff series stays accurate near 1 with the same iteration limit.
+    double z = 0.99;
+    double distance = 1 - z;
+    const double expected[] = {1 / distance, (1 - z / 2) / (distance * distance), 1 - 3 * z + 2 * z * z};
+    const double parameters[][2] = {{1, 2}, {1, 3}, {-2, 3}};
+    for (std::size_t i = 0; i < std::size(parameters); i++) {
+        double a = parameters[i][0];
+        double b = parameters[i][1];
+        double actual = SpecialFunctions::hypergeometricF(a, b, 2, z, 60, 1e-14);
+        if (!(std::abs(actual - expected[i]) <= 1e-12 * std::max(1.0, std::abs(expected[i])))) {
+            mXparser::consolePrintln("a=" + std::to_string(a) + ", b=" + std::to_string(b) + ", z=" + std::to_string(z)
+                    + ", expected=" + std::to_string(expected[i]) + ", actual=" + std::to_string(actual));
+            testResult = false;
+        }
+    }
+    mXparser::cancelCurrentCalculation();
+    double cancelled = SpecialFunctions::hypergeometricF(1, 1, 2, 0.75, 60, 1e-14);
+    mXparser::resetCancelCurrentCalculationFlag();
+    testResult &= Double::isNaN(cancelled);
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CHECK(testResult);
 }

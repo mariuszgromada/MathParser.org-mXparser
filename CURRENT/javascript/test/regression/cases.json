@@ -1,6 +1,6 @@
 {
-  "scope": "Public-profile regression adapted from preserved native-source scenarios; no native tests changed",
-  "discovered": 2795,
+  "scope": "Public-profile regression adapted from the corresponding native-source scenarios",
+  "discovered": 2799,
   "tests": [
     {
       "cpp_id": "testNativeConsolePreconditions",
@@ -994,7 +994,7 @@
     {
       "cpp_id": "testApi0069",
       "source": "CURRENT/cpp/tests/ApiTestA.cpp",
-      "line": 3195,
+      "line": 3201,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -17647,7 +17647,7 @@
     {
       "cpp_id": "testExpr0239",
       "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
-      "line": 3922,
+      "line": 3932,
       "native_assertions": 1,
       "scenario": {
         "settings": "Expr",
@@ -17655,7 +17655,7 @@
           {
             "operation": "literal",
             "target": "expStr",
-            "value": "ConFrac(1,2,3,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)"
+            "value": "ConFrac(1,2,3,4,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)"
           },
           {
             "operation": "construct",
@@ -17676,9 +17676,9 @@
             "number": "0"
           },
           "subtraction": "reg - value",
-          "comparison": "<",
+          "comparison": "<=",
           "tolerance": {
-            "number": "0.001"
+            "number": "1e-12"
           }
         },
         "omitted": "Console diagnostics and suite timing only"
@@ -47168,7 +47168,7 @@
     {
       "cpp_id": "testExpr1060",
       "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
-      "line": 17322,
+      "line": 17340,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64465,7 +64465,7 @@
     {
       "cpp_id": "testSyn0086",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1467,
+      "line": 1468,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64479,7 +64479,7 @@
     {
       "cpp_id": "testSyn0087",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1485,
+      "line": 1487,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64493,7 +64493,7 @@
     {
       "cpp_id": "testSyn0088",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1503,
+      "line": 1506,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64507,7 +64507,7 @@
     {
       "cpp_id": "testSyn0089",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1521,
+      "line": 1525,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64521,7 +64521,7 @@
     {
       "cpp_id": "testSyn0090",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1539,
+      "line": 1544,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64549,7 +64549,7 @@
     {
       "cpp_id": "testSyn0092",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1577,
+      "line": 1583,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64563,7 +64563,7 @@
     {
       "cpp_id": "testSyn0093",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1596,
+      "line": 1603,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64577,7 +64577,7 @@
     {
       "cpp_id": "testSyn0094",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1615,
+      "line": 1623,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64591,7 +64591,7 @@
     {
       "cpp_id": "testSyn0095",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1634,
+      "line": 1643,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64605,7 +64605,7 @@
     {
       "cpp_id": "testSyn0096",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1653,
+      "line": 1663,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64633,7 +64633,7 @@
     {
       "cpp_id": "testSyn0098",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1689,
+      "line": 1700,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64661,7 +64661,7 @@
     {
       "cpp_id": "testSyn0100",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1729,
+      "line": 1741,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64675,7 +64675,7 @@
     {
       "cpp_id": "testSyn0101",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1748,
+      "line": 1761,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64689,7 +64689,7 @@
     {
       "cpp_id": "testSyn0102",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1767,
+      "line": 1781,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64703,7 +64703,7 @@
     {
       "cpp_id": "testSyn0103",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1785,
+      "line": 1800,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64717,7 +64717,7 @@
     {
       "cpp_id": "testSyn0104",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1803,
+      "line": 1819,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64731,7 +64731,7 @@
     {
       "cpp_id": "testSyn0105",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1821,
+      "line": 1838,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64745,7 +64745,7 @@
     {
       "cpp_id": "testSyn0106",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1839,
+      "line": 1857,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64773,7 +64773,7 @@
     {
       "cpp_id": "testSyn0108",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1878,
+      "line": 1897,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -64801,7 +64801,7 @@
     {
       "cpp_id": "testSyn0110",
       "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
-      "line": 1917,
+      "line": 1937,
       "native_assertions": 1,
       "scenario": {
         "style": "typed",
@@ -77336,6 +77336,20 @@
       "status": "MAPPED_NOT_RUN"
     },
     {
+      "cpp_id": "testApi0664",
+      "source": "CURRENT/cpp/tests/ApiTestB.cpp",
+      "line": 15405,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Api",
+        "test": "testApi0664",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
       "cpp_id": "testExpr1447",
       "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
       "line": 24365,
@@ -77624,6 +77638,48 @@
         "style": "assertions",
         "settings": "Expr",
         "test": "testExpr1467",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testExpr1468",
+      "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
+      "line": 25010,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Expr",
+        "test": "testExpr1468",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testExpr1469",
+      "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
+      "line": 25034,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Expr",
+        "test": "testExpr1469",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testExpr1470",
+      "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
+      "line": 25080,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Expr",
+        "test": "testExpr1470",
         "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
         "expected_assertions": 1
       },
@@ -81253,7 +81309,7 @@
     "testExpr0236": {"start": ["Expr", 236, "int( CHi(t, 0, x), t, 0, x) - x"], "before": 2, "end": "Expr"},
     "testExpr0237": {"start": ["Expr", 237, "int( Chi(t, 0, x), t, 0, x) - x"], "before": 2, "end": "Expr"},
     "testExpr0238": {"start": ["Expr", 238, "int( cHi(t, 0, x), t, 0, x) - x"], "before": 2, "end": "Expr"},
-    "testExpr0239": {"start": ["Expr", 239, "ConFrac(1,2,3,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)"], "before": 1, "end": "Expr"},
+    "testExpr0239": {"start": ["Expr", 239, "ConFrac(1,2,3,4,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)"], "before": 1, "end": "Expr"},
     "testExpr0240": {"start": ["Expr", 240, "min(1,2,3,4,5,-5,343,3)"], "before": 1, "end": "Expr"},
     "testExpr0241": {"start": ["Expr", 241, "max(1,2,3,4,5,-5,343,3)"], "before": 1, "end": "Expr"},
     "testExpr0242": {"start": ["Expr", 242, "ConPol(x,x,x,x,x,x) - sum(k, 0, 6, C(6-k, k) * x^(6-2*k))"], "before": 2, "end": "Expr"},
@@ -82490,6 +82546,7 @@
     "testApi0660": {"start": ["API", 660, "MathJSON escapes object keys in nested diagnostic paths"], "end": "API"},
     "testApi0661": {"start": ["API", 661, "A long flat MathJSON sum round-trips"], "end": "API"},
     "testApi0662": {"start": ["API", 662, "Long expressions use the work limit before grammar checking"], "end": "API"},
+    "testApi0664": {"start": ["API", 664, "Hypergeometric series converges for positive arguments inside the unit disk"], "end": "API"},
     "testSyn0429": {"start": ["Syn", 429, "(2+3"], "end": "Syn"},
     "testSyn0430": {"start": ["Syn", 430, "2*(3+4))"], "end": "Syn"},
     "testSyn0431": {"start": ["Syn", 431, "sin((pi/2)"], "end": "Syn"},

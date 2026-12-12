@@ -2918,16 +2918,16 @@ namespace org.mariuszgromada.math.mxparser.test {
 			TestCommonTools.consolePrintTestApiStart(68, testDescr);
 			testResult = true;
 			foreach (SpecialValueTrigonometric sv in SpecialValueTrigonometric.valuesListTrig) {
-				if (Math.Abs(sv.sin - MathFunctions.sin(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
-				if (Math.Abs(sv.cos - MathFunctions.cos(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+				if (!(Math.Abs(sv.sin - MathFunctions.sin(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
+				if (!(Math.Abs(sv.cos - MathFunctions.cos(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
 				if (!Double.IsNaN(sv.tan))
-				if (Math.Abs(sv.tan - MathFunctions.tan(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+					if (!(Math.Abs(sv.tan - MathFunctions.tan(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
 				if (!Double.IsNaN(sv.ctan))
-				if (Math.Abs(sv.ctan - MathFunctions.ctan(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+					if (!(Math.Abs(sv.ctan - MathFunctions.ctan(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
 				if (!Double.IsNaN(sv.sec))
-				if (Math.Abs(sv.sec - MathFunctions.sec(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+					if (!(Math.Abs(sv.sec - MathFunctions.sec(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
 				if (!Double.IsNaN(sv.csc))
-				if (Math.Abs(sv.csc - MathFunctions.cosec(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+					if (!(Math.Abs(sv.csc - MathFunctions.cosec(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
 			}
 			TestCommonTools.consolePrintTestApiEnd(testResult);
 			Assert.IsTrue(testResult);
@@ -2940,39 +2940,45 @@ namespace org.mariuszgromada.math.mxparser.test {
 			TestCommonTools.consolePrintTestApiStart(69, testDescr);
 			testResult = true;
 			foreach (SpecialValue sv in SpecialValueTrigonometric.valuesListAsin) {
-			if (!Double.IsNaN(sv.fv))
-			if (Math.Abs(sv.fv - MathFunctions.asin(sv.x)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+				if (!Double.IsNaN(sv.fv))
+					if (!matchesInverseTrigReference(sv, MathFunctions.asin(sv.x))) testResult = false;
 			}
 			foreach (SpecialValue sv in SpecialValueTrigonometric.valuesListAcos) {
-			if (!Double.IsNaN(sv.fv))
-			if (Math.Abs(sv.fv - MathFunctions.acos(sv.x)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+				if (!Double.IsNaN(sv.fv))
+					if (!matchesInverseTrigReference(sv, MathFunctions.acos(sv.x))) testResult = false;
 			}
 			foreach (SpecialValue sv in SpecialValueTrigonometric.valuesListAtan) {
-			if (!Double.IsNaN(sv.fv))
-			if (Math.Abs(sv.fv - MathFunctions.atan(sv.x)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+				if (!Double.IsNaN(sv.fv))
+					if (!matchesInverseTrigReference(sv, MathFunctions.atan(sv.x))) testResult = false;
 			}
 			foreach (SpecialValue sv in SpecialValueTrigonometric.valuesListActan) {
-			if (!Double.IsNaN(sv.fv)) {
-			double actan = Double.NaN;
-			actan = MathFunctions.actan(sv.x);
-			if (Math.Abs(sv.fv - actan) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
-			}
+				if (!Double.IsNaN(sv.fv)) {
+					double actan = Double.NaN;
+					actan = MathFunctions.actan(sv.x);
+					if (!matchesInverseTrigReference(sv, actan)) testResult = false;
+				}
 			}
 			foreach (SpecialValue sv in SpecialValueTrigonometric.valuesListAsec) {
-			if (!Double.IsNaN(sv.fv)) {
-			double asec = MathFunctions.asec(sv.x);
-			if (Math.Abs(sv.fv - asec) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
-			}
+				if (!Double.IsNaN(sv.fv)) {
+					double asec = MathFunctions.asec(sv.x);
+					if (!matchesInverseTrigReference(sv, asec)) testResult = false;
+				}
 			}
 			foreach (SpecialValue sv in SpecialValueTrigonometric.valuesListAcsc) {
-			if (!Double.IsNaN(sv.fv)) {
-			double acsc = MathFunctions.acosec(sv.x);
-			if (Math.Abs(sv.fv - acsc) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
-			}
+				if (!Double.IsNaN(sv.fv)) {
+					double acsc = MathFunctions.acosec(sv.x);
+					if (!matchesInverseTrigReference(sv, acsc)) testResult = false;
+				}
 			}
 			TestCommonTools.consolePrintTestApiEnd(testResult);
 			Assert.IsTrue(testResult);
 		}
+		private static bool matchesInverseTrigReference(SpecialValue reference, double actual) {
+			// Undefined input in the value table represents a limit, not a finite API argument.
+			if (Double.IsNaN(reference.x)) return Double.IsNaN(actual);
+			return Math.Abs(reference.fv - actual) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON;
+		}
+
 		[TestMethod]
 		public void testApi0070() {
 			TestCommonTools.testApiSettingsInit();
@@ -18660,6 +18666,7 @@ namespace org.mariuszgromada.math.mxparser.test {
         MathJSON.Result<String> exported = MathJSON.exportExpressionWithDiagnostics(new Expression(text.ToString()));
         MathJSON.Result<Expression> imported = exported.isSuccess() ? MathJSON.importExpression(exported.getValue()) : null;
         bool testResult = imported != null && imported.isSuccess()
+                && imported.getValue().calculate() == 2800
                 && exported.getValue().Equals(MathJSON.exportExpressionWithDiagnostics(imported.getValue()).getValue());
 
         TestCommonTools.consolePrintTestApiEnd(testResult);
@@ -18685,6 +18692,75 @@ namespace org.mariuszgromada.math.mxparser.test {
             mXparser.setMaxAllowedEvaluationWork(previousWork);
         }
         testResult = testResult && new Expression(text.ToString()).calculate() == 161;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0664() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Hypergeometric series converges for positive arguments inside the unit disk";
+        TestCommonTools.consolePrintTestApiStart(664, testDescr);
+        bool testResult = true;
+        foreach (double z in new double[]{-0.75, 0.25, 0.5, 0.75}) {
+            // 2F1(1,1;2;z) = -ln(1-z)/z.
+            double expected = -Math.Log(1 - z) / z;
+            foreach (int iterations in new int[]{60, 160}) {
+                double tolerance = iterations == 60 ? 1e-8 : 1e-12;
+                double actual = SpecialFunctions.hypergeometricF(1, 1, 2, z, iterations, 1e-14);
+                if (!(Math.Abs(actual - expected) <= tolerance)) {
+                    mXparser.consolePrintln("z=" + z + ", iterations=" + iterations
+                            + ", expected=" + expected + ", actual=" + actual);
+                    testResult = false;
+                }
+            }
+        }
+        // For b=30.5, 2F1(1,b;2;z) = ((1-z)^(1-b)-1)/((b-1)*z).
+        foreach (double z in new double[]{0.5, 0.6, 0.7}) {
+            double expected = (Math.Pow(1 - z, -29.5) - 1) / (29.5 * z);
+            double actual = SpecialFunctions.hypergeometricF(1, 30.5, 2, z, 60, 1e-14);
+            if (!(Math.Abs(actual - expected) <= 1e-10 * Math.Abs(expected))) {
+                mXparser.consolePrintln("b=30.5, z=" + z + ", expected=" + expected + ", actual=" + actual);
+                testResult = false;
+            }
+        }
+        // At z=3/4, 2F1(1,3/2;2;z) = 2*((1-z)^(-1/2)-1)/z = 8/3.
+        foreach (int iterations in new int[]{60, 160}) {
+            double expected = 8.0 / 3;
+            double tolerance = iterations == 60 ? 1e-8 : 1e-12;
+            double actual = SpecialFunctions.hypergeometricF(1, 1.5, 2, 0.75, iterations, 1e-14);
+            if (!(Math.Abs(actual - expected) <= tolerance)) {
+                mXparser.consolePrintln("b=1.5, z=0.75, iterations=" + iterations
+                        + ", expected=" + expected + ", actual=" + actual);
+                testResult = false;
+            }
+        }
+        // Large b outside the new branch must keep the accuracy of the positive Pfaff terms.
+        double largeBReference = (Math.Pow(2, 59.5) - 1) / (59.5 / 2);
+        double largeBValue = SpecialFunctions.hypergeometricF(1, 60.5, 2, 0.5, 60, 1e-14);
+        if (!(Math.Abs(largeBValue - largeBReference) <= 1e-12 * Math.Abs(largeBReference))) {
+            mXparser.consolePrintln("b=60.5, z=0.5, expected=" + largeBReference + ", actual=" + largeBValue);
+            testResult = false;
+        }
+        // A short terminating Pfaff series stays accurate near 1 with the same iteration limit.
+        double nearOne = 0.99;
+        double distance = 1 - nearOne;
+        double[] expectedTerminating = {1 / distance, (1 - nearOne / 2) / (distance * distance), 1 - 3 * nearOne + 2 * nearOne * nearOne};
+        double[][] parameters = {new double[]{1, 2}, new double[]{1, 3}, new double[]{-2, 3}};
+        for (int i = 0; i < parameters.Length; i++) {
+            double a = parameters[i][0];
+            double b = parameters[i][1];
+            double actual = SpecialFunctions.hypergeometricF(a, b, 2, nearOne, 60, 1e-14);
+            if (!(Math.Abs(actual - expectedTerminating[i]) <= 1e-12 * Math.Max(1, Math.Abs(expectedTerminating[i])))) {
+                mXparser.consolePrintln("a=" + a + ", b=" + b + ", z=" + nearOne
+                        + ", expected=" + expectedTerminating[i] + ", actual=" + actual);
+                testResult = false;
+            }
+        }
+        mXparser.cancelCurrentCalculation();
+        double cancelled = SpecialFunctions.hypergeometricF(1, 1, 2, 0.75, 60, 1e-14);
+        mXparser.resetCancelCurrentCalculationFlag();
+        testResult &= Double.IsNaN(cancelled);
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }

@@ -2927,16 +2927,16 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiStart(68, testDescr);
         testResult = true;
         for (SpecialValueTrigonometric sv : SpecialValueTrigonometric.valuesListTrig) {
-            if (Math.abs(sv.sin - MathFunctions.sin(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
-            if (Math.abs(sv.cos - MathFunctions.cos(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+            if (!(Math.abs(sv.sin - MathFunctions.sin(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
+            if (!(Math.abs(sv.cos - MathFunctions.cos(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
             if (!Double.isNaN(sv.tan))
-                if (Math.abs(sv.tan - MathFunctions.tan(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!(Math.abs(sv.tan - MathFunctions.tan(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
             if (!Double.isNaN(sv.ctan))
-                if (Math.abs(sv.ctan - MathFunctions.ctan(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!(Math.abs(sv.ctan - MathFunctions.ctan(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
             if (!Double.isNaN(sv.sec))
-                if (Math.abs(sv.sec - MathFunctions.sec(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!(Math.abs(sv.sec - MathFunctions.sec(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
             if (!Double.isNaN(sv.csc))
-                if (Math.abs(sv.csc - MathFunctions.cosec(sv.xrad)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!(Math.abs(sv.csc - MathFunctions.cosec(sv.xrad)) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON)) testResult = false;
         }
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
@@ -2950,38 +2950,44 @@ public final class ApiTest {
         testResult = true;
         for (SpecialValue sv : SpecialValueTrigonometric.valuesListAsin) {
             if (!Double.isNaN(sv.fv))
-                if (Math.abs(sv.fv - MathFunctions.asin(sv.x)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!matchesInverseTrigReference(sv, MathFunctions.asin(sv.x))) testResult = false;
         }
         for (SpecialValue sv : SpecialValueTrigonometric.valuesListAcos) {
             if (!Double.isNaN(sv.fv))
-                if (Math.abs(sv.fv - MathFunctions.acos(sv.x)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!matchesInverseTrigReference(sv, MathFunctions.acos(sv.x))) testResult = false;
         }
         for (SpecialValue sv : SpecialValueTrigonometric.valuesListAtan) {
             if (!Double.isNaN(sv.fv))
-                if (Math.abs(sv.fv - MathFunctions.atan(sv.x)) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!matchesInverseTrigReference(sv, MathFunctions.atan(sv.x))) testResult = false;
         }
         for (SpecialValue sv : SpecialValueTrigonometric.valuesListActan) {
             if (!Double.isNaN(sv.fv)) {
                 double actan = Double.NaN;
                 actan = MathFunctions.actan(sv.x);
-                if (Math.abs(sv.fv - actan) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!matchesInverseTrigReference(sv, actan)) testResult = false;
             }
         }
         for (SpecialValue sv : SpecialValueTrigonometric.valuesListAsec) {
             if (!Double.isNaN(sv.fv)) {
                 double asec = MathFunctions.asec(sv.x);
-                if (Math.abs(sv.fv - asec) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!matchesInverseTrigReference(sv, asec)) testResult = false;
             }
         }
         for (SpecialValue sv : SpecialValueTrigonometric.valuesListAcsc) {
             if (!Double.isNaN(sv.fv)) {
                 double acsc = MathFunctions.acosec(sv.x);
-                if (Math.abs(sv.fv - acsc) > BinaryRelations.DEFAULT_COMPARISON_EPSILON) testResult = false;
+                if (!matchesInverseTrigReference(sv, acsc)) testResult = false;
             }
         }
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }
+    private static boolean matchesInverseTrigReference(SpecialValue reference, double actual) {
+        // Undefined input in the value table represents a limit, not a finite API argument.
+        if (Double.isNaN(reference.x)) return Double.isNaN(actual);
+        return Math.abs(reference.fv - actual) <= BinaryRelations.DEFAULT_COMPARISON_EPSILON;
+    }
+
     @Test
     public void testApi0070() {
         TestCommonTools.testApiSettingsInit();
@@ -18531,6 +18537,7 @@ public final class ApiTest {
         MathJSON.Result<String> exported = MathJSON.exportExpressionWithDiagnostics(new Expression(text.toString()));
         MathJSON.Result<Expression> imported = exported.isSuccess() ? MathJSON.importExpression(exported.getValue()) : null;
         boolean testResult = imported != null && imported.isSuccess()
+                && imported.getValue().calculate() == 2800
                 && exported.getValue().equals(MathJSON.exportExpressionWithDiagnostics(imported.getValue()).getValue());
 
         TestCommonTools.consolePrintTestApiEnd(testResult);
@@ -18579,6 +18586,75 @@ public final class ApiTest {
             mXparser.setMaxAllowedEvaluationWork(previousWork);
         }
         testResult = testResult && product.calculate() == expected;
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0664() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Hypergeometric series converges for positive arguments inside the unit disk";
+        TestCommonTools.consolePrintTestApiStart(664, testDescr);
+        boolean testResult = true;
+        for (double z : new double[]{-0.75, 0.25, 0.5, 0.75}) {
+            // 2F1(1,1;2;z) = -ln(1-z)/z.
+            double expected = -Math.log1p(-z) / z;
+            for (int iterations : new int[]{60, 160}) {
+                double tolerance = iterations == 60 ? 1e-8 : 1e-12;
+                double actual = SpecialFunctions.hypergeometricF(1, 1, 2, z, iterations, 1e-14);
+                if (!(Math.abs(actual - expected) <= tolerance)) {
+                    mXparser.consolePrintln("z=" + z + ", iterations=" + iterations
+                            + ", expected=" + expected + ", actual=" + actual);
+                    testResult = false;
+                }
+            }
+        }
+        // For b=30.5, 2F1(1,b;2;z) = ((1-z)^(1-b)-1)/((b-1)*z).
+        for (double z : new double[]{0.5, 0.6, 0.7}) {
+            double expected = (Math.pow(1 - z, -29.5) - 1) / (29.5 * z);
+            double actual = SpecialFunctions.hypergeometricF(1, 30.5, 2, z, 60, 1e-14);
+            if (!(Math.abs(actual - expected) <= 1e-10 * Math.abs(expected))) {
+                mXparser.consolePrintln("b=30.5, z=" + z + ", expected=" + expected + ", actual=" + actual);
+                testResult = false;
+            }
+        }
+        // At z=3/4, 2F1(1,3/2;2;z) = 2*((1-z)^(-1/2)-1)/z = 8/3.
+        for (int iterations : new int[]{60, 160}) {
+            double expected = 8.0 / 3;
+            double tolerance = iterations == 60 ? 1e-8 : 1e-12;
+            double actual = SpecialFunctions.hypergeometricF(1, 1.5, 2, 0.75, iterations, 1e-14);
+            if (!(Math.abs(actual - expected) <= tolerance)) {
+                mXparser.consolePrintln("b=1.5, z=0.75, iterations=" + iterations
+                        + ", expected=" + expected + ", actual=" + actual);
+                testResult = false;
+            }
+        }
+        // Large b outside the new branch must keep the accuracy of the positive Pfaff terms.
+        double largeBReference = (Math.pow(2, 59.5) - 1) / (59.5 / 2);
+        double largeBValue = SpecialFunctions.hypergeometricF(1, 60.5, 2, 0.5, 60, 1e-14);
+        if (!(Math.abs(largeBValue - largeBReference) <= 1e-12 * Math.abs(largeBReference))) {
+            mXparser.consolePrintln("b=60.5, z=0.5, expected=" + largeBReference + ", actual=" + largeBValue);
+            testResult = false;
+        }
+        // A short terminating Pfaff series stays accurate near 1 with the same iteration limit.
+        double z = 0.99;
+        double distance = 1 - z;
+        double[] expected = {1 / distance, (1 - z / 2) / (distance * distance), 1 - 3 * z + 2 * z * z};
+        double[][] parameters = {{1, 2}, {1, 3}, {-2, 3}};
+        for (int i = 0; i < parameters.length; i++) {
+            double a = parameters[i][0];
+            double b = parameters[i][1];
+            double actual = SpecialFunctions.hypergeometricF(a, b, 2, z, 60, 1e-14);
+            if (!(Math.abs(actual - expected[i]) <= 1e-12 * Math.max(1, Math.abs(expected[i])))) {
+                mXparser.consolePrintln("a=" + a + ", b=" + b + ", z=" + z
+                        + ", expected=" + expected[i] + ", actual=" + actual);
+                testResult = false;
+            }
+        }
+        mXparser.cancelCurrentCalculation();
+        double cancelled = SpecialFunctions.hypergeometricF(1, 1, 2, 0.75, 60, 1e-14);
+        mXparser.resetCancelCurrentCalculationFlag();
+        testResult &= Double.isNaN(cancelled);
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }

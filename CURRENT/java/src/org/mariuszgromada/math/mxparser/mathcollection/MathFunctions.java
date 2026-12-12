@@ -969,6 +969,20 @@ public final class MathFunctions {
 					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
 				}
 			result = numerator / denominator;
+			if (!Double.isFinite(result) && n >= 0 && n < 0x1.0p63 && n == Math.floor(n)) {
+				long integerN = (long)n;
+				if (k > integerN) return 0;
+				// For nonnegative integers, symmetry and a product of ratios avoid the two overflowing products.
+				long reducedK = Math.min(k, integerN - k);
+				if (!hasNumericalWork(reducedK)) return Double.NaN;
+				double reducedResult = 1;
+				for (long i = 1; i <= reducedK; i++) {
+					if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+					reducedResult *= (n - reducedK + i) / i;
+					if (!Double.isFinite(reducedResult)) return result;
+				}
+				result = reducedResult;
+			}
 		}
 		return result;
 	}

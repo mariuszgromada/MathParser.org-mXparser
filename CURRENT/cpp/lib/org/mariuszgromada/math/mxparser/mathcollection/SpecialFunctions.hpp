@@ -949,7 +949,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		static double seriesEval(double r);
 		static double lambertW0WithCancel(double x, int cancelId);
 		static double lambertW1(double x);
-		static double hypergeometricFDirectWithCancel(double a, double b, double c, double z, double maxIterations, double precision, int cancelId);
+		static double hypergeometricFDirectWithCancel(double a, double b, double c, double z, double maxIterations, double precision, bool useTermRecurrence, int cancelId);
 	};
 } // namespace org::mariuszgromada::math::mxparser::mathcollection
 

@@ -1111,12 +1111,12 @@ let testDescr="Trigonometric functions special values - compared to MathFunction
 consolePrintTestApiStart(mx, 68, testDescr);
 (testResult=true);
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListTrig)){keep(sv);{
-if((Math.abs((sv.sin-mx.MathFunctions.sin(sv.xrad)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
-if((Math.abs((sv.cos-mx.MathFunctions.cos(sv.xrad)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
-if((!Number.isNaN(sv.tan))){if((Math.abs((sv.tan-mx.MathFunctions.tan(sv.xrad)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
-if((!Number.isNaN(sv.ctan))){if((Math.abs((sv.ctan-mx.MathFunctions.ctan(sv.xrad)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
-if((!Number.isNaN(sv.sec))){if((Math.abs((sv.sec-mx.MathFunctions.sec(sv.xrad)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
-if((!Number.isNaN(sv.csc))){if((Math.abs((sv.csc-mx.MathFunctions.cosec(sv.xrad)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if(!(Math.abs((sv.sin-mx.MathFunctions.sin(sv.xrad)))<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
+if(!(Math.abs((sv.cos-mx.MathFunctions.cos(sv.xrad)))<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
+if((!Number.isNaN(sv.tan))){if(!(Math.abs((sv.tan-mx.MathFunctions.tan(sv.xrad)))<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if((!Number.isNaN(sv.ctan))){if(!(Math.abs((sv.ctan-mx.MathFunctions.ctan(sv.xrad)))<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if((!Number.isNaN(sv.sec))){if(!(Math.abs((sv.sec-mx.MathFunctions.sec(sv.xrad)))<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if((!Number.isNaN(sv.csc))){if(!(Math.abs((sv.csc-mx.MathFunctions.cosec(sv.xrad)))<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
 }}
 consolePrintTestApiEnd(mx,testResult);
 check(testResult);
@@ -1127,32 +1127,35 @@ let testResult=false;
 let testDescr="Inverse trigonometric functions special values - compared to MathFunctions";
 consolePrintTestApiStart(mx, 69, testDescr);
 (testResult=true);
+const matchesInverseTrigReference=(reference,actual)=>Number.isNaN(reference.x)
+  ? Number.isNaN(actual)
+  : Math.abs(reference.fv-actual)<=mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON;
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListAsin)){keep(sv);{
-if((!Number.isNaN(sv.fv))){if((Math.abs((sv.fv-mx.MathFunctions.asin(sv.x)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if((!Number.isNaN(sv.fv))){if(!matchesInverseTrigReference(sv,mx.MathFunctions.asin(sv.x))){(testResult=false);}}
 }}
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListAcos)){keep(sv);{
-if((!Number.isNaN(sv.fv))){if((Math.abs((sv.fv-mx.MathFunctions.acos(sv.x)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if((!Number.isNaN(sv.fv))){if(!matchesInverseTrigReference(sv,mx.MathFunctions.acos(sv.x))){(testResult=false);}}
 }}
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListAtan)){keep(sv);{
-if((!Number.isNaN(sv.fv))){if((Math.abs((sv.fv-mx.MathFunctions.atan(sv.x)))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}}
+if((!Number.isNaN(sv.fv))){if(!matchesInverseTrigReference(sv,mx.MathFunctions.atan(sv.x))){(testResult=false);}}
 }}
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListActan)){keep(sv);{
 if((!Number.isNaN(sv.fv))){{
 let actan=NaN;
 (actan=mx.MathFunctions.actan(sv.x));
-if((Math.abs((sv.fv-actan))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
+if(!matchesInverseTrigReference(sv,actan)){(testResult=false);}
 }}
 }}
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListAsec)){keep(sv);{
 if((!Number.isNaN(sv.fv))){{
 let asec=mx.MathFunctions.asec(sv.x);
-if((Math.abs((sv.fv-asec))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
+if(!matchesInverseTrigReference(sv,asec)){(testResult=false);}
 }}
 }}
 for(const sv of keep(mx.SpecialValueTrigonometric.valuesListAcsc)){keep(sv);{
 if((!Number.isNaN(sv.fv))){{
 let acsc=mx.MathFunctions.acosec(sv.x);
-if((Math.abs((sv.fv-acsc))>mx.BinaryRelations.DEFAULT_COMPARISON_EPSILON)){(testResult=false);}
+if(!matchesInverseTrigReference(sv,acsc)){(testResult=false);}
 }}
 }}
 consolePrintTestApiEnd(mx,testResult);
@@ -11002,7 +11005,7 @@ let testResult=false;
 mx.mXparser.disableUlpRounding();
 let tmp=mx.mXparser.checkIfCanonicalRounding();
 mx.mXparser.disableCanonicalRounding();
-let expStr="sum(x, 0.01, 0.99, diGamma(1-x)-diGamma(x) - pi * cot(pi*x), 0.01)";
+let expStr="maxi(x,0.01,0.99,abs(diGamma(1-x)-diGamma(x)-pi*cot(pi*x))/max(1,abs(pi*cot(pi*x))),0.01)";
 consolePrintTestExprStart(mx, 1060, expStr);
 let testExp=keep(new mx.Expression(expStr));
 let value=testExp.calculate();
@@ -13961,6 +13964,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -13976,6 +13980,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -13991,6 +13996,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14006,6 +14012,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14021,6 +14028,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14051,6 +14059,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14066,6 +14075,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14081,6 +14091,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14096,6 +14107,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14111,6 +14123,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14141,6 +14154,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14171,6 +14185,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_DEFINITION)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14186,6 +14201,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_ARGUMENT_NAME)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14201,6 +14217,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14216,6 +14233,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14231,6 +14249,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14246,6 +14265,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14261,6 +14281,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14291,6 +14312,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if((textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH)&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },
@@ -14321,6 +14343,7 @@ let reg=false;
 let syn=e.checkSyntax();
 let stringResources=keep(mx.StringModel.getStringResources());
 if(((textContains(msg,stringResources.INVALID_CONSTANT_NAME)&&textContains(msg,stringResources.PATTERN_DOES_NOT_MATCH))&&textContains(msg,stringResources.PATTERN_EXAMPLES))){(testResult=true);}
+testResult=testResult&&syn===reg;
 consolePrintTestSynEnd(mx,syn, reg, testResult, e);
 check(testResult);
 },

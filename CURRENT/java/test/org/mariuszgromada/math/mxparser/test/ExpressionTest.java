@@ -3871,12 +3871,12 @@ public final class ExpressionTest {
     public void testExpr0239() {
         TestCommonTools.testExprSettingsInit();
         boolean testResult = false;
-        String expStr = "ConFrac(1,2,3,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)";
+        String expStr = "ConFrac(1,2,3,4,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)";
         TestCommonTools.consolePrintTestExprStart(239, expStr);
         Expression testExp = new Expression(expStr);
         double value = testExp.calculate();
         double reg = 0;
-        if ( MathFunctions.abs(reg - value) < 0.001 )
+        if ( MathFunctions.abs(reg - value) <= 1e-12 )
             testResult = true;
         TestCommonTools.consolePrintTestExprEnd(value, reg, testResult, testExp);
         Assertions.assertTrue(testResult);
@@ -17034,7 +17034,7 @@ public final class ExpressionTest {
         mXparser.disableUlpRounding();
         boolean tmp = mXparser.checkIfCanonicalRounding();
         mXparser.disableCanonicalRounding();
-        String expStr = "sum(x, 0.01, 0.99, diGamma(1-x)-diGamma(x) - pi * cot(pi*x), 0.01)";
+        String expStr = "maxi(x,0.01,0.99,abs(diGamma(1-x)-diGamma(x)-pi*cot(pi*x))/max(1,abs(pi*cot(pi*x))),0.01)";
         TestCommonTools.consolePrintTestExprStart(1060, expStr);
         Expression testExp = new Expression(expStr);
         double value = testExp.calculate();
@@ -24549,6 +24549,80 @@ public final class ExpressionTest {
         checkRegressionResult(failures, "qFSned with d2 restored", 3, value, 1e-8);
         testResult = failures.length() == 0;
         TestCommonTools.consolePrintTestExprEnd(value, 3, testResult, fisher);
+        Assertions.assertTrue(testResult, failures::toString);
+    }
+
+    @Test
+    public void testExpr1468() {
+        TestCommonTools.testExprSettingsInit();
+        String testDescr = "Binomial coefficients remain finite when intermediate products overflow";
+        TestCommonTools.consolePrintTestExprStart(1468, testDescr);
+        String[] cases = {"C(171,170)", "C(200,199)", "C(200,200)", "C(200,198)",
+                "C(200,1)", "C(-5,2)", "C(2.5,2)", "C(5,6)",
+                "C(170,171)", "C(171,172)", "C(200,250)"};
+        double[] expected = {171, 200, 1, 19900, 200, 15, 1.875, 0, 0, 0, 0};
+        StringBuilder failures = new StringBuilder();
+        for (int i = 0; i < cases.length; i++)
+            checkRegressionResult(failures, cases[i], expected[i], new Expression(cases[i]).calculate(), 0);
+
+        // Independent exact integer reference for the nontrivial reduced product.
+        Expression central = new Expression("C(400,200)");
+        double value = central.calculate();
+        double reference = 1.0295250013541444e119;
+        checkRegressionResult(failures, central.getExpressionString(), reference, value, reference * 1e-14);
+        boolean testResult = failures.length() == 0;
+        TestCommonTools.consolePrintTestExprEnd(value, reference, testResult, central);
+        Assertions.assertTrue(testResult, failures::toString);
+    }
+
+    @Test
+    public void testExpr1469() {
+        TestCommonTools.testExprSettingsInit();
+        String expStr = "(c(1)^2+s(1)^2)^128";
+        TestCommonTools.consolePrintTestExprStart(1469, expStr);
+        Constant a = new Constant("a", 0.01);
+        Function s = new Function("s", "if(abs(x)<a,x,2*s(x/2)*c(x/2))", "x");
+        Function c = new Function("c", "if(abs(x)<a,1,c(x/2)^2-s(x/2)^2)", "x");
+        s.addDefinitions(a, c);
+        c.addDefinitions(a, s);
+        Expression magnitude = new Expression(expStr, s, c);
+        Expression phase = new Expression("atan2(s(1),c(1))", s, c);
+
+        // The cutoff gives seven halvings. In exact arithmetic z = (1+i/128)^128.
+        double expectedMagnitude = Math.exp(16384 * Math.log1p(1.0 / 16384));
+        double expectedPhase = 128 * Math.atan(1.0 / 128);
+        double value = magnitude.calculate();
+        StringBuilder failures = new StringBuilder();
+        checkRegressionResult(failures, expStr, expectedMagnitude, value, 1e-10);
+        checkRegressionResult(failures, "phase", expectedPhase, phase.calculate(), 1e-12);
+        boolean testResult = failures.length() == 0;
+        TestCommonTools.consolePrintTestExprEnd(value, expectedMagnitude, testResult, magnitude);
+        Assertions.assertTrue(testResult, failures::toString);
+    }
+
+    @Test
+    public void testExpr1470() {
+        TestCommonTools.testExprSettingsInit();
+        String testDescr = "Each argument occurrence is evaluated, while a function parameter is bound once";
+        TestCommonTools.consolePrintTestExprStart(1470, testDescr);
+        CountingArgExt powerCounter = new CountingArgExt();
+        CountingArgExt productCounter = new CountingArgExt();
+        CountingArgExt callCounter = new CountingArgExt();
+        Expression power = new Expression("X^2", new Argument("X", powerCounter));
+        Expression product = new Expression("X*X", new Argument("X", productCounter));
+        Expression call = new Expression("g(X)", new Argument("X", callCounter), new Function("g(t)=t*t"));
+        StringBuilder failures = new StringBuilder();
+        checkRegressionResult(failures, "X^2", 4, power.calculate(), 0);
+        checkRegressionResult(failures, "X^2 reads", 1, powerCounter.getReadCount(), 0);
+        checkRegressionResult(failures, "X*X", 6, product.calculate(), 0);
+        checkRegressionResult(failures, "X*X reads", 2, productCounter.getReadCount(), 0);
+        checkRegressionResult(failures, "g(X)", 4, call.calculate(), 0);
+        checkRegressionResult(failures, "g(X) reads", 1, callCounter.getReadCount(), 0);
+        double value = product.calculate();
+        checkRegressionResult(failures, "X*X reused", 20, value, 0);
+        checkRegressionResult(failures, "X*X reused reads", 4, productCounter.getReadCount(), 0);
+        boolean testResult = failures.length() == 0;
+        TestCommonTools.consolePrintTestExprEnd(value, 20, testResult, product);
         Assertions.assertTrue(testResult, failures::toString);
     }
 

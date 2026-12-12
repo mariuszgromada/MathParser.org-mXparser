@@ -2121,10 +2121,21 @@ public final class SpecialFunctions {
 		if (maxIterations < 1.0) return Double.NaN;
 		if (precision < 0.0) return Double.NaN;
 		double y;
-		if(Math.abs(z) >= 0.5)
-			y = Math.pow(1.0 - z, -a) * hypergeometricFDirectWithCancel(a, c - b, c, z/(z - 1.0), maxIterations, precision, cancelId);
+		// Pfaff takes this interval to the boundary or outside its disk of convergence.
+		// Keep its terminating b=c case and only use the new path for nonnegative series terms.
+		if (z >= 0.5 && z < 1.0 && a > 0 && a <= c && b > 0 && b < c && Double.isFinite(c)) {
+			double transformedA = c - a;
+			double exponent = transformedA - b;
+			// The Euler transform factors out growth near z=1 while retaining nonnegative terms.
+			if (exponent < 0)
+				return Math.pow(1.0 - z, exponent) * hypergeometricFDirectWithCancel(
+						transformedA, c - b, c, z, maxIterations, precision, true, cancelId);
+			return hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, true, cancelId);
+		}
+		if (Math.abs(z) >= 0.5)
+			y = Math.pow(1.0 - z, -a) * hypergeometricFDirectWithCancel(a, c - b, c, z/(z - 1.0), maxIterations, precision, false, cancelId);
 		else
-			y = hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, cancelId);
+			y = hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, false, cancelId);
 		return y;
 	}
 	/**
@@ -2135,9 +2146,11 @@ public final class SpecialFunctions {
 	 * @param z    Argument value
 	 * @param maxIterations   Stop condition
 	 * @param precision   Stop condition
+	 * @param useTermRecurrence  Whether to derive terms from the preceding term
+	 * @param cancelId    Cancellation token identifier
 	 * @return   Returns hypergeometric special function approximation - direct
 	 */
-	private static double hypergeometricFDirectWithCancel(double a, double b, double c, double z, double maxIterations, double precision, int cancelId) {
+	private static double hypergeometricFDirectWithCancel(double a, double b, double c, double z, double maxIterations, double precision, boolean useTermRecurrence, int cancelId) {
 		if (Double.isNaN(a)) return Double.NaN;
 		if (Double.isNaN(b)) return Double.NaN;
 		if (Double.isNaN(c)) return Double.NaN;
@@ -2148,10 +2161,11 @@ public final class SpecialFunctions {
 		if (precision < 0) return Double.NaN;
 		if (maxIterations > 16 && !EvaluationContext.hasActiveOperation())
 			return EvaluationContext.calculateNumerical(null,
-					() -> hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, cancelId));
+					() -> hypergeometricFDirectWithCancel(a, b, c, z, maxIterations, precision, useTermRecurrence, cancelId));
 		EvaluationContext work = maxIterations > 16 ? EvaluationContext.current() : null;
 		double nextWorkCheck = 0;
-		double y, yp, n;
+		double y, n;
+		double yp = 1.0;
 		boolean done;
 		y = 0;
 		done = false;
@@ -2163,7 +2177,13 @@ public final class SpecialFunctions {
 				if (block == 0) return Double.NaN;
 				nextWorkCheck += block;
 			}
-			yp = MathFunctions.factorialRisingWithCancel(a, n, cancelId) * MathFunctions.factorialRisingWithCancel(b, n, cancelId) / MathFunctions.factorialRisingWithCancel(c, n, cancelId) * Math.pow(z, n) / MathFunctions.factorialWithCancel(n, cancelId);
+			if (useTermRecurrence) {
+				if (n > 0) {
+					double previous = n - 1;
+					yp *= (a + previous) / (c + previous) * ((b + previous) / n) * z;
+				}
+			} else
+				yp = MathFunctions.factorialRisingWithCancel(a, n, cancelId) * MathFunctions.factorialRisingWithCancel(b, n, cancelId) / MathFunctions.factorialRisingWithCancel(c, n, cancelId) * Math.pow(z, n) / MathFunctions.factorialWithCancel(n, cancelId);
 			if(Math.abs(yp) < precision)
 				done = true;
 			y = y + yp;

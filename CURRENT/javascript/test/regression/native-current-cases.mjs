@@ -863,6 +863,130 @@ export const nativeCurrentCases = {
         consolePrintTestExprEnd(mx, value, 3, true, fisher);
         check(true);
     },
+    testExpr1468(mx, keep, check) {
+        const description = 'Binomial coefficients remain finite when intermediate products overflow';
+        consolePrintTestExprStart(mx, 1468, description);
+        const cases = ['C(171,170)', 'C(200,199)', 'C(200,200)', 'C(200,198)',
+            'C(200,1)', 'C(-5,2)', 'C(2.5,2)', 'C(5,6)', 'C(170,171)', 'C(171,172)', 'C(200,250)'];
+        const expected = [171, 200, 1, 19900, 200, 15, 1.875, 0, 0, 0, 0];
+        const failures = [];
+        for (let i = 0; i < cases.length; i++) {
+            const expression = keep(new mx.Expression(cases[i]));
+            const result = expression.calculate();
+            if (result !== expected[i]) failures.push(`${cases[i]}: expected ${expected[i]}, got ${result}`);
+        }
+        const central = keep(new mx.Expression('C(400,200)'));
+        const value = central.calculate();
+        const reference = 1.0295250013541444e119;
+        if (!(Math.abs(value - reference) <= reference * 1e-14)) {
+            failures.push(`C(400,200): expected ${reference}, got ${value}`);
+        }
+        consolePrintTestExprEnd(mx, value, reference, failures.length === 0, central);
+        if (failures.length) mx.mXparser.consolePrintln(failures.join('\n'));
+        check(failures.length === 0);
+    },
+
+    testExpr1469(mx, keep, check) {
+        const formula = '(c(1)^2+s(1)^2)^128';
+        consolePrintTestExprStart(mx, 1469, formula);
+        const a = keep(new mx.Constant('a', 0.01));
+        const s = keep(new mx.Function('s', 'if(abs(x)<a,x,2*s(x/2)*c(x/2))', 'x'));
+        const c = keep(new mx.Function('c', 'if(abs(x)<a,1,c(x/2)^2-s(x/2)^2)', 'x'));
+        s.addDefinitions(a, c);
+        c.addDefinitions(a, s);
+        const magnitude = keep(new mx.Expression(formula, s, c));
+        const phase = keep(new mx.Expression('atan2(s(1),c(1))', s, c));
+        const expectedMagnitude = Math.exp(16384 * Math.log1p(1 / 16384));
+        const expectedPhase = 128 * Math.atan(1 / 128);
+        const value = magnitude.calculate();
+        const angle = phase.calculate();
+        const testResult = Math.abs(value - expectedMagnitude) <= 1e-10 && Math.abs(angle - expectedPhase) <= 1e-12;
+        consolePrintTestExprEnd(mx, value, expectedMagnitude, testResult, magnitude);
+        if (!testResult) mx.mXparser.consolePrintln(`phase: expected ${expectedPhase}, got ${angle}`);
+        check(testResult);
+    },
+
+    testExpr1470(mx, keep, check) {
+        const description = 'Each argument occurrence is evaluated, while a function parameter is bound once';
+        consolePrintTestExprStart(mx, 1470, description);
+        class CountingArgExt extends mx.ArgumentExtension {
+            reads = 0;
+            getArgumentValue() { return ++this.reads + 1; }
+            clone() {
+                const copy = new CountingArgExt();
+                copy.reads = this.reads;
+                return copy;
+            }
+        }
+        const powerCounter = new CountingArgExt();
+        const productCounter = new CountingArgExt();
+        const callCounter = new CountingArgExt();
+        const power = keep(new mx.Expression('X^2', keep(new mx.Argument('X', powerCounter))));
+        const product = keep(new mx.Expression('X*X', keep(new mx.Argument('X', productCounter))));
+        const call = keep(new mx.Expression('g(X)', keep(new mx.Argument('X', callCounter)), keep(new mx.Function('g(t)=t*t'))));
+        const observations = [power.calculate(), powerCounter.reads, product.calculate(), productCounter.reads,
+            call.calculate(), callCounter.reads, product.calculate(), productCounter.reads];
+        const expected = [4, 1, 6, 2, 4, 1, 20, 4];
+        const testResult = observations.every((result, index) => result === expected[index]);
+        consolePrintTestExprEnd(mx, observations[6], 20, testResult, product);
+        if (!testResult) mx.mXparser.consolePrintln(`expected ${expected.join(', ')}, got ${observations.join(', ')}`);
+        check(testResult);
+    },
+
+    testApi0664(mx, keep, check) {
+        let testResult = true;
+        for (const z of [-0.75, 0.25, 0.5, 0.75]) {
+            const expected = -Math.log1p(-z) / z;
+            for (const iterations of [60, 160]) {
+                const tolerance = iterations === 60 ? 1e-8 : 1e-12;
+                const actual = mx.SpecialFunctions.hypergeometricF(1, 1, 2, z, iterations, 1e-14);
+                if (!(Math.abs(actual - expected) <= tolerance)) {
+                    mx.mXparser.consolePrintln(`z=${z}, iterations=${iterations}, expected=${expected}, actual=${actual}`);
+                    testResult = false;
+                }
+            }
+        }
+        for (const z of [0.5, 0.6, 0.7]) {
+            const expected = (Math.pow(1 - z, -29.5) - 1) / (29.5 * z);
+            const actual = mx.SpecialFunctions.hypergeometricF(1, 30.5, 2, z, 60, 1e-14);
+            if (!(Math.abs(actual - expected) <= 1e-10 * Math.abs(expected))) {
+                mx.mXparser.consolePrintln(`b=30.5, z=${z}, expected=${expected}, actual=${actual}`);
+                testResult = false;
+            }
+        }
+        for (const iterations of [60, 160]) {
+            const expected = 8 / 3;
+            const tolerance = iterations === 60 ? 1e-8 : 1e-12;
+            const actual = mx.SpecialFunctions.hypergeometricF(1, 1.5, 2, 0.75, iterations, 1e-14);
+            if (!(Math.abs(actual - expected) <= tolerance)) {
+                mx.mXparser.consolePrintln(`b=1.5, z=0.75, iterations=${iterations}, expected=${expected}, actual=${actual}`);
+                testResult = false;
+            }
+        }
+        const largeBReference = (Math.pow(2, 59.5) - 1) / (59.5 / 2);
+        const largeBValue = mx.SpecialFunctions.hypergeometricF(1, 60.5, 2, 0.5, 60, 1e-14);
+        if (!(Math.abs(largeBValue - largeBReference) <= 1e-12 * Math.abs(largeBReference))) {
+            mx.mXparser.consolePrintln(`b=60.5, z=0.5, expected=${largeBReference}, actual=${largeBValue}`);
+            testResult = false;
+        }
+        const z = 0.99;
+        const distance = 1 - z;
+        const expected = [1 / distance, (1 - z / 2) / (distance * distance), 1 - 3 * z + 2 * z * z];
+        const parameters = [[1, 2], [1, 3], [-2, 3]];
+        for (let i = 0; i < parameters.length; i++) {
+            const [a, b] = parameters[i];
+            const actual = mx.SpecialFunctions.hypergeometricF(a, b, 2, z, 60, 1e-14);
+            if (!(Math.abs(actual - expected[i]) <= 1e-12 * Math.max(1, Math.abs(expected[i])))) {
+                mx.mXparser.consolePrintln(`a=${a}, b=${b}, z=${z}, expected=${expected[i]}, actual=${actual}`);
+                testResult = false;
+            }
+        }
+        mx.mXparser.cancelCurrentCalculation();
+        const cancelled = mx.SpecialFunctions.hypergeometricF(1, 1, 2, 0.75, 60, 1e-14);
+        mx.mXparser.resetCancelCurrentCalculationFlag();
+        check(Number.isNaN(cancelled) && testResult);
+    },
+
 };
 
 for (const testId of ['testSyn0421', 'testSyn0422', 'testExpr1447', 'testExpr1448', 'testExpr1449',
