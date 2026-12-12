@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "벨 수";
             FUNCTION_1_ARG_LUCAS_NUMBER = "뤼카 수";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "피보나치 수";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "카탈랑 수";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "조화수";
             FUNCTION_1_ARG_IS_PRIME = "소수 판정";
             FUNCTION_1_ARG_PRIME_COUNT = "소수 개수 세기";

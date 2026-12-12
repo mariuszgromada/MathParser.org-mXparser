@@ -639,6 +639,7 @@ namespace org::mariuszgromada::math::mxparser {
 	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_BELL_NUMBER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER = nullptr;
+	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_IS_PRIME = nullptr;
 	API_VISIBLE StringPtr StringResources::DEFAULT_FUNCTION_1_ARG_PRIME_COUNT = nullptr;
@@ -1285,6 +1286,7 @@ namespace org::mariuszgromada::math::mxparser {
 		DEFAULT_FUNCTION_1_ARG_BELL_NUMBER = S(UTF("Bell number"));
 		DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER = S(UTF("Lucas number"));
 		DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER = S(UTF("Fibonacci number"));
+		DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER = S(UTF("Catalan number"));
 		DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER = S(UTF("Harmonic number"));
 		DEFAULT_FUNCTION_1_ARG_IS_PRIME =S(UTF("Prime number test (is number a prime?)"));
 		DEFAULT_FUNCTION_1_ARG_PRIME_COUNT = S(UTF("Prime-counting"));
@@ -3268,6 +3270,7 @@ namespace org::mariuszgromada::math::mxparser {
 		 * \brief Default = "Fibonacci number"
 		 */
 		FUNCTION_1_ARG_FIBONACCI_NUMBER = DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER;
+		FUNCTION_1_ARG_CATALAN_NUMBER = DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER;
 		/**
 		 * \brief Default = "Harmonic number"
 		 */
@@ -4524,6 +4527,7 @@ namespace org::mariuszgromada::math::mxparser {
 		printCurrentVsDefault(UTF("FUNCTION_1_ARG_BELL_NUMBER"), stringResources.FUNCTION_1_ARG_BELL_NUMBER, DEFAULT_FUNCTION_1_ARG_BELL_NUMBER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("FUNCTION_1_ARG_LUCAS_NUMBER"), stringResources.FUNCTION_1_ARG_LUCAS_NUMBER, DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("FUNCTION_1_ARG_FIBONACCI_NUMBER"), stringResources.FUNCTION_1_ARG_FIBONACCI_NUMBER, DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER, printDefault, printAsSrc);
+		printCurrentVsDefault(UTF("FUNCTION_1_ARG_CATALAN_NUMBER"), stringResources.FUNCTION_1_ARG_CATALAN_NUMBER, DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("FUNCTION_1_ARG_HARMONIC_NUMBER"), stringResources.FUNCTION_1_ARG_HARMONIC_NUMBER, DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("FUNCTION_1_ARG_IS_PRIME"), stringResources.FUNCTION_1_ARG_IS_PRIME, DEFAULT_FUNCTION_1_ARG_IS_PRIME, printDefault, printAsSrc);
 		printCurrentVsDefault(UTF("FUNCTION_1_ARG_PRIME_COUNT"), stringResources.FUNCTION_1_ARG_PRIME_COUNT, DEFAULT_FUNCTION_1_ARG_PRIME_COUNT, printDefault, printAsSrc);

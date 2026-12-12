@@ -640,6 +640,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_BELL_NUMBER = S(UTF("Bell sayısı"));
 		FUNCTION_1_ARG_LUCAS_NUMBER = S(UTF("Lucas sayısı"));
 		FUNCTION_1_ARG_FIBONACCI_NUMBER = S(UTF("Fibonacci sayısı"));
+		FUNCTION_1_ARG_CATALAN_NUMBER = S(UTF("Catalan sayısı"));
 		FUNCTION_1_ARG_HARMONIC_NUMBER = S(UTF("Harmonik sayı"));
 		FUNCTION_1_ARG_IS_PRIME = S(UTF("Asallık testi"));
 		FUNCTION_1_ARG_PRIME_COUNT = S(UTF("Asal sayıları sayma"));

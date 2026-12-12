@@ -3292,6 +3292,10 @@ public class Expression extends PrimitiveElement implements Serializable {
 		double n = getTokenValue(pos+1);
 		f1SetDecreaseRemove(pos, MathFunctions.fibonacciNumberWithCancel(n, activeCancelId) );
 	}
+	private void CATALAN_NUMBER(int pos) {
+		double n = getTokenValue(pos+1);
+		f1SetDecreaseRemove(pos, MathFunctions.catalanNumberWithCancel(n, activeCancelId) );
+	}
 	/**
 	 * Harmonic numbers
 	 *
@@ -6789,6 +6793,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 		case Function1Arg.BELL_NUMBER_ID: BELL_NUMBER(pos); break;
 		case Function1Arg.LUCAS_NUMBER_ID: LUCAS_NUMBER(pos); break;
 		case Function1Arg.FIBONACCI_NUMBER_ID: FIBONACCI_NUMBER(pos); break;
+		case Function1Arg.CATALAN_NUMBER_ID: CATALAN_NUMBER(pos); break;
 		case Function1Arg.HARMONIC_NUMBER_ID: HARMONIC_NUMBER(pos); break;
 		case Function1Arg.IS_PRIME_ID: IS_PRIME(pos); break;
 		case Function1Arg.PRIME_COUNT_ID: PRIME_COUNT(pos); break;

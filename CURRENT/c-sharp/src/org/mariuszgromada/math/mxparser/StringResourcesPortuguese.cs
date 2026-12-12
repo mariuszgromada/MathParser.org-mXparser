@@ -649,6 +649,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "Número de Bell";
             FUNCTION_1_ARG_LUCAS_NUMBER = "Número de Lucas";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "Número de Fibonacci";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "Número de Catalan";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "Número Harmônico";
             FUNCTION_1_ARG_IS_PRIME = "Teste de número primo (o número é primo?)";
             FUNCTION_1_ARG_PRIME_COUNT = "Contagem de primos";

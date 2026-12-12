@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "Bell sayısı";
             FUNCTION_1_ARG_LUCAS_NUMBER = "Lucas sayısı";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "Fibonacci sayısı";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "Catalan sayısı";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "Harmonik sayı";
             FUNCTION_1_ARG_IS_PRIME = "Asallık testi";
             FUNCTION_1_ARG_PRIME_COUNT = "Asal sayıları sayma";

@@ -650,6 +650,7 @@ class StringResourcesUkrainian extends StringResources {
         FUNCTION_1_ARG_BELL_NUMBER = "Число Белла";
         FUNCTION_1_ARG_LUCAS_NUMBER = "Число Люка";
         FUNCTION_1_ARG_FIBONACCI_NUMBER = "Число Фібоначчі";
+        FUNCTION_1_ARG_CATALAN_NUMBER = "Число Каталана";
         FUNCTION_1_ARG_HARMONIC_NUMBER = "Гармонічне число";
         FUNCTION_1_ARG_IS_PRIME = "Перевірка числа на простоту";
         FUNCTION_1_ARG_PRIME_COUNT = "Кількість простих чисел, що не перевищують заданого числа";

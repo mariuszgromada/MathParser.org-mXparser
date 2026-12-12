@@ -11154,8 +11154,8 @@ namespace org.mariuszgromada.math.mxparser.test {
         HashSet<long> actual = new HashSet<long>();
         foreach (KeyWord kw in keywords) actual.Add(latexTokenKey(kw.wordTypeId, kw.wordId));
         // The two additional UDF-context keys are not in the public ordinary-expression vocabulary.
-        Assert.AreEqual(529, keywords.Count);
-        Assert.AreEqual(414, actual.Count);
+        Assert.AreEqual(530, keywords.Count);
+        Assert.AreEqual(415, actual.Count);
         Assert.AreEqual(latexExport("sqrt(x+1)"), latexExport("√(x+1)"));
         Assert.AreEqual("\\sqrt[{3}]{x}", latexExport("root(3,x)"));
         Assert.AreEqual("\\sqrt[3]{x}", latexExport("∛x"));
@@ -11722,8 +11722,8 @@ namespace org.mariuszgromada.math.mxparser.test {
                 rows++;
             }
         }
-        Assert.AreEqual(414, seen.Count);
-        Assert.AreEqual(529 * contexts.Length, rows);
+        Assert.AreEqual(415, seen.Count);
+        Assert.AreEqual(530 * contexts.Length, rows);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
@@ -12260,7 +12260,7 @@ namespace org.mariuszgromada.math.mxparser.test {
     public void testApi0424() {
         TestCommonTools.testApiSettingsInit();
         bool testResult = false;
-        String testDescr = "cancellation: all 142 public calculation entries validate ID before work";
+        String testDescr = "cancellation: all 143 public calculation entries validate ID before work";
         TestCommonTools.consolePrintTestApiStart(424, testDescr);
         Type[] classes = {typeof(Expression),typeof(Argument),typeof(Function),typeof(RecursiveArgument),
             typeof(BooleanAlgebra),typeof(Calculus),typeof(MathFunctions),typeof(NumberTheory),
@@ -12281,7 +12281,7 @@ namespace org.mariuszgromada.math.mxparser.test {
                 Assert.IsTrue(failure.InnerException is ArgumentOutOfRangeException,method.ToString());
             }
         }
-        Assert.AreEqual(142, count);
+        Assert.AreEqual(143, count);
         // Invalid IDs must be rejected before evaluating user callbacks or dependent parameters.
         CancelGateState callback = new CancelGateState();
         Function gate = new Function("gate", new CancelGate(callback));
@@ -18761,6 +18761,58 @@ namespace org.mariuszgromada.math.mxparser.test {
         double cancelled = SpecialFunctions.hypergeometricF(1, 1, 2, 0.75, 60, 1e-14);
         mXparser.resetCancelCurrentCalculationFlag();
         testResult &= Double.IsNaN(cancelled);
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0665() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Hypergeometric Euler exponent retains the small difference in either argument order";
+        TestCommonTools.consolePrintTestApiStart(665, testDescr);
+        double c = 1e16;
+        // The exact value lies in [64 - 1152/c, 64]. Allow finite-series and rounding error.
+        double first = SpecialFunctions.hypergeometricF(3, c - 2, c, 0.75, 220, 1e-14);
+        double second = SpecialFunctions.hypergeometricF(c - 2, 3, c, 0.75, 220, 1e-14);
+        bool testResult = Math.Abs(first - 64) <= 1e-12 && Math.Abs(second - 64) <= 1e-12;
+        mXparser.consolePrintln("Expected approximately 64 in both orders, got " + first + " and " + second);
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assert.IsTrue(testResult);
+    }
+
+    [TestMethod]
+    public void testApi0666() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Prime cache flags across byte and sieve block boundaries";
+        TestCommonTools.consolePrintTestApiStart(666, testDescr);
+
+        bool testResult = true;
+        PrimesCache previousCache = mXparser.primesCache;
+        try {
+            foreach (int limit in new int[]{7, 8, 63, 64, 65553}) {
+                PrimesCache cache = new PrimesCache(limit);
+                testResult &= cache.isInitSuccessful() && cache.getCacheStatus() == PrimesCache.CACHING_FINISHED
+                        && cache.getMaxNumInCache() == limit
+                        && cache.primeTest(-1) == PrimesCache.IS_NOT_PRIME
+                        && cache.primeTest(limit + 1) == PrimesCache.NOT_IN_CACHE;
+                int expectedCount = 0;
+                for (int n = 0; n <= limit; n++) {
+                    bool prime = n >= 2;
+                    for (int divisor = 2; prime && divisor * divisor <= n; divisor++)
+                        prime = n % divisor != 0;
+                    if (prime) expectedCount++;
+                    testResult &= cache.primeTest(n) == (prime ? PrimesCache.IS_PRIME : PrimesCache.IS_NOT_PRIME);
+                }
+                testResult &= cache.getNumberOfPrimes() == expectedCount;
+                if (limit == 65553) {
+                    mXparser.initPrimesCache(cache);
+                    testResult &= NumberTheory.primeTest(65537L) && !NumberTheory.primeTest(4295098369L);
+                }
+            }
+        } finally {
+            mXparser.initPrimesCache(previousCache);
+        }
+
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assert.IsTrue(testResult);
     }

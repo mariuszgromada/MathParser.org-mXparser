@@ -650,6 +650,7 @@ class StringResourcesCzech extends StringResources {
         FUNCTION_1_ARG_BELL_NUMBER = "Bellovo číslo";
         FUNCTION_1_ARG_LUCAS_NUMBER = "Lucasovo číslo";
         FUNCTION_1_ARG_FIBONACCI_NUMBER = "Fibonacciho číslo";
+        FUNCTION_1_ARG_CATALAN_NUMBER = "Catalanovo číslo";
         FUNCTION_1_ARG_HARMONIC_NUMBER = "Harmonické číslo";
         FUNCTION_1_ARG_IS_PRIME = "Test prvočíselnosti";
         FUNCTION_1_ARG_PRIME_COUNT = "Počet prvočísel nepřevyšujících zadané číslo";

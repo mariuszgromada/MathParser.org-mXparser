@@ -10303,3 +10303,20 @@ TEST_CASE("testSyn0632", "[Syntax]") {
     TestCommonTools::consolePrintTestSynEnd(syn, reg, testResult, e);
     CHECK(testResult);
 }
+
+TEST_CASE("testSyn0633", "[Syntax]") {
+    TestCommonTools::testSynSettingsInit();
+    std::string expStr = "Cat(5,6)";
+    TestCommonTools::consolePrintTestSynStart(633, expStr);
+    ExpressionPtr e = new_Expression(expStr);
+    bool syn = e->checkSyntax();
+    bool keywordFound = false;
+    ListPtr<KeyWordPtr> keywords = mXparser::getKeyWords(UTF("key=Cat"));
+    for (const KeyWordPtr &keyword : *keywords) {
+        if (*keyword->wordString == UTF("Cat"))
+            keywordFound = *keyword->syntax == UTF("Cat(n)") && *keyword->since == UTF("6.2");
+    }
+    bool testResult = !syn && keywordFound;
+    TestCommonTools::consolePrintTestSynEnd(syn, false, testResult, e);
+    CHECK(testResult);
+}

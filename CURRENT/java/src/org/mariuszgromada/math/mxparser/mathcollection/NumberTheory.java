@@ -1621,7 +1621,7 @@ public final class NumberTheory {
 					 * is in cache the cache answer will be returned
 					 */
 					if ( n <= cache.maxNumInCache )
-						return cache.isPrime[(int)n] ? 1 : 0;
+						return cache.getPrimeFlag((int)n);
 					else {
 						/*
 						 * If number is bigger than maximum stored in cache
@@ -1639,7 +1639,7 @@ public final class NumberTheory {
 								if (block == 0) return -1;
 								nextWorkCheck += 2L * block;
 							}
-							if (cache.isPrime[(int) i])
+							if (cache.getPrimeFlag((int)i) != 0)
 								if (n % i == 0) return 0;
 							if (mXparser.isCalculationCancelled(cancelId)) return 0;
 						}

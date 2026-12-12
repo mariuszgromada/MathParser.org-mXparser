@@ -23816,6 +23816,22 @@
           "line": 313,
           "language": "csharp"
         }
+      ],
+      "mathcollection::MathFunctions|catalanNumberWithCancel|static": [
+        {
+          "parameters": [
+            {
+              "kind": "number"
+            },
+            {
+              "kind": "int"
+            }
+          ],
+          "variadic": false,
+          "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.java",
+          "line": 1804,
+          "language": "java"
+        }
       ]
     },
     "constructors": {
@@ -26077,7 +26093,7 @@
       "LaTeX::Diagnostic"
     ],
     "cancellation_review": {
-      "canonical_public_methods": 148,
+      "canonical_public_methods": 149,
       "controls": 6,
       "constant": "MAX_CANCELLATION_TOKEN_ID",
       "engine_gate": "3b2d7274743cdc4628976c01201627d01a160e9cc228172cb00df32cb1bca5f8",
@@ -107338,6 +107354,118 @@
         "C1-10224"
       ],
       "export": "api_C1_10224"
+    },
+    {
+      "owner": "StringResources",
+      "name": "FUNCTION_1_ARG_CATALAN_NUMBER",
+      "kind": "field",
+      "static": false,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": false,
+      "native_ids": [
+        "C1-10225"
+      ],
+      "export": "api_C1_10225"
+    },
+    {
+      "owner": "parsertokens::Function1Arg",
+      "name": "CATALAN_NUMBER_ID",
+      "kind": "field",
+      "static": true,
+      "result": {
+        "kind": "int",
+        "native": "int"
+      },
+      "readonly": true,
+      "native_ids": [
+        "C1-10226"
+      ],
+      "export": "api_C1_10226"
+    },
+    {
+      "owner": "parsertokens::Function1Arg",
+      "name": "CATALAN_NUMBER_STR",
+      "kind": "field",
+      "static": true,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": true,
+      "native_ids": [
+        "C1-10227"
+      ],
+      "export": "api_C1_10227"
+    },
+    {
+      "owner": "parsertokens::Function1Arg",
+      "name": "CATALAN_NUMBER_SYN",
+      "kind": "field",
+      "static": true,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": true,
+      "native_ids": [
+        "C1-10228"
+      ],
+      "export": "api_C1_10228"
+    },
+    {
+      "owner": "parsertokens::Function1Arg",
+      "name": "CATALAN_NUMBER_DESC",
+      "kind": "field",
+      "static": true,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": false,
+      "native_ids": [
+        "C1-10229"
+      ],
+      "export": "api_C1_10229"
+    },
+    {
+      "owner": "parsertokens::Function1Arg",
+      "name": "CATALAN_NUMBER_SINCE",
+      "kind": "field",
+      "static": true,
+      "result": {
+        "kind": "string",
+        "nullable": true
+      },
+      "readonly": true,
+      "native_ids": [
+        "C1-10230"
+      ],
+      "export": "api_C1_10230"
+    },
+    {
+      "owner": "mathcollection::MathFunctions",
+      "name": "catalanNumberWithCancel",
+      "kind": "method",
+      "static": true,
+      "parameters": [
+        {
+          "kind": "number"
+        },
+        {
+          "kind": "int",
+          "native": "int"
+        }
+      ],
+      "result": {
+        "kind": "number"
+      },
+      "native_ids": [
+        "C1-10231"
+      ],
+      "export": "api_C1_10231"
     }
   ]
 }

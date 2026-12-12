@@ -415,6 +415,7 @@ internal sealed class LaTeXUtils {
 		register(rules, Function1Arg.TYPE_ID, Function1Arg.BELL_NUMBER_ID, "", "B_{@+1}", Style.TEMPLATE, 1);
 		register(rules, Function1Arg.TYPE_ID, Function1Arg.LUCAS_NUMBER_ID, "", "L_{@+1}", Style.TEMPLATE, 1);
 		register(rules, Function1Arg.TYPE_ID, Function1Arg.FIBONACCI_NUMBER_ID, "", "F_{@+1}", Style.TEMPLATE, 1);
+		register(rules, Function1Arg.TYPE_ID, Function1Arg.CATALAN_NUMBER_ID, "", "C_{@+1}", Style.TEMPLATE, 1);
 		register(rules, Function1Arg.TYPE_ID, Function1Arg.HARMONIC_NUMBER_ID, "", "H_{@+1}", Style.TEMPLATE, 1);
 		register(rules, Function1Arg.TYPE_ID, Function1Arg.IS_PRIME_ID, "", "\\mathbf{1}_{\\mathbb{P}}(@+1)", Style.TEMPLATE, 1);
 		register(rules, Function1Arg.TYPE_ID, Function1Arg.PRIME_COUNT_ID, "", "\\pi(@+1)", Style.TEMPLATE, 1);

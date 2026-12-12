@@ -418,6 +418,8 @@ namespace fuzztest {
             static_cast<double (*)(double)>(&mathcollection::MathFunctions::catalanNumber));
         addApi(table, "mathcollection.MathFunctions#catalanNumber(I)D",
             static_cast<double (*)(int)>(&mathcollection::MathFunctions::catalanNumber));
+        addApi(table, "mathcollection.MathFunctions#catalanNumberWithCancel(DI)D",
+            static_cast<double (*)(double, int)>(&mathcollection::MathFunctions::catalanNumberWithCancel));
         addApi(table, "mathcollection.MathFunctions#ceil(D)D",
             static_cast<double (*)(double)>(&mathcollection::MathFunctions::ceil));
         addApi(table, "mathcollection.MathFunctions#chi(DDD)D",

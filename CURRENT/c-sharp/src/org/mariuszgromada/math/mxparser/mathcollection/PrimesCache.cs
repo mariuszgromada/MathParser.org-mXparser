@@ -234,6 +234,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// <summary>Default range of integer to store in cache</summary>
 		public const int DEFAULT_MAX_NUM_IN_CACHE = 10000000;
 		private const int MAX_NUM_IN_CACHE = 10 * DEFAULT_MAX_NUM_IN_CACHE;
+		// Byte-aligned and larger than sqrt(MAX_NUM_IN_CACHE), so the first block contains all sieving primes.
+		private const int SIEVE_BLOCK_SIZE = 1 << 15;
 		/// <summary>Empty cache status</summary>
 		public const bool CACHE_EMPTY = false;
 		/// <summary>Cache ready to use</summary>
@@ -256,9 +258,8 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		internal double computingTime;
 		/// <summary>Caching process status</summary>
 		internal bool cacheStatus;
-		/// <summary>Integers table to store number and indicate
-		/// whether they are prime or not</summary>
-		internal bool[] isPrime;
+		/// <summary>One flag per bit, with the low bit representing the first number in each byte.</summary>
+		private byte[] primeFlags;
 		/// <summary>Internal flag marking that primes cache initialization was successful;</summary>
 		bool initSuccessful;
 		/// <summary>Eratosthenes Sieve implementation</summary>
@@ -266,36 +267,40 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			if (maxNumInCache > MAX_NUM_IN_CACHE) return;
 			long startTime = mXparser.currentTimeMillis();
 			try {
-				int size = maxNumInCache+1;
-				if (size <= 0) {
-					numberOfPrimes = 0;
-					maxNumInCache = 0;
-					initSuccessful = false;
-					long endTime = mXparser.currentTimeMillis();
-					computingTime = (endTime - startTime)/1000.0;
-					return;
-				}
-				isPrime = new bool[size];
+				if (mXparser.isCurrentCalculationCancelled()) return;
+				int size = maxNumInCache + 1;
+				primeFlags = new byte[(size + 7) >> 3];
+				byte[] blockFlags = new byte[Math.Min(size, SIEVE_BLOCK_SIZE)];
 				numberOfPrimes = 0;
-				/*
-				 * Initially assume all integers are primes
-				 */
-				isPrime[0] = false;
-				isPrime[1] = false;
-				for (int i = 2; i <= maxNumInCache; i++) {
-					isPrime[i] = true;
-					if (mXparser.isCurrentCalculationCancelled()) return;
-				}
-				/*
-				 * Sieve of Eratosthenes - marking non-primes
-				 */
-				for (int i = 2; (long)i * i <= maxNumInCache; i++) {
-					if (mXparser.isCurrentCalculationCancelled()) return;
-					if (isPrime[i])
-						for (long multiple = (long)i * i; multiple <= maxNumInCache; multiple += i) {
-							isPrime[(int)multiple] = false;
+				for (int start = 0; start < size; start += SIEVE_BLOCK_SIZE) {
+					int length = Math.Min(SIEVE_BLOCK_SIZE, size - start);
+					int end = start + length;
+					for (int i = 0; i < length; i++)
+						blockFlags[i] = 1;
+					if (start == 0) {
+						blockFlags[0] = 0;
+						blockFlags[1] = 0;
+					}
+					for (int prime = 2; prime * prime < end; prime++) {
+						if (mXparser.isCurrentCalculationCancelled()) return;
+						if (start == 0 ? blockFlags[prime] == 0 : getPrimeFlag(prime) == 0) continue;
+						int firstMultiple = Math.Max(prime * prime, ((start + prime - 1) / prime) * prime);
+						for (int multiple = firstMultiple - start; multiple < length; multiple += prime) {
+							blockFlags[multiple] = 0;
 							if (mXparser.isCurrentCalculationCancelled()) return;
 						}
+					}
+					for (int offset = 0; offset < length; offset += 8) {
+						if (mXparser.isCurrentCalculationCancelled()) return;
+						int packed = 0;
+						int packedLength = Math.Min(8, length - offset);
+						for (int bit = 0; bit < packedLength; bit++) {
+							int flag = blockFlags[offset + bit];
+							packed |= flag << bit;
+							numberOfPrimes += flag;
+						}
+						primeFlags[(start + offset) >> 3] = (byte) packed;
+					}
 				}
 				initSuccessful = true;
 			} catch (OutOfMemoryException) {
@@ -305,13 +310,9 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 				computingTime = (endTime - startTime)/1000.0;
 			}
 		}
-		/// <summary>Counting found primes</summary>
-		private bool countPrimes() {
-			for (int i = 0; i <= maxNumInCache; i++) {
-				if (isPrime[i]) numberOfPrimes++;
-				if (mXparser.isCurrentCalculationCancelled()) return false;
-			}
-			return true;
+		/// <summary>Tests a valid cache index without checking the cache status again.</summary>
+		internal int getPrimeFlag(int n) {
+			return (primeFlags[n >> 3] >> (n & 7)) & 1;
 		}
 		/// <summary>Default constructor - setting prime cache for a default range if integers</summary>
 		public PrimesCache() {
@@ -321,12 +322,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 			maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
             computingTime = Double.NaN;
             EratosthenesSieve();
-			if (initSuccessful && countPrimes()) {
+			if (initSuccessful) {
 				cacheStatus = CACHING_FINISHED;
 			} else {
-				initSuccessful = false;
 				this.maxNumInCache = 0;
 				numberOfPrimes = 0;
+				primeFlags = null;
 			}
 		}
 		/// <summary>Constructor - setting prime cache for a given range if integers</summary>
@@ -338,12 +339,12 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
             computingTime = Double.NaN;
             maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 			EratosthenesSieve();
-			if (initSuccessful && countPrimes()) {
+			if (initSuccessful) {
 				cacheStatus = CACHING_FINISHED;
 			} else {
-				initSuccessful = false;
 				this.maxNumInCache = 0;
 				numberOfPrimes = 0;
+				primeFlags = null;
 			}
 		}
 		/// <summary>Returns computing time of Eratosthenes Sieve</summary>
@@ -372,10 +373,7 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		public int primeTest(int n) {
 			if (n <= 1) return IS_NOT_PRIME;
 			if ( (n <= maxNumInCache) && (cacheStatus == CACHING_FINISHED) )
-				if (isPrime[n])
-					return IS_PRIME;
-				else
-					return IS_NOT_PRIME;
+				return getPrimeFlag(n);
 			else
 				return NOT_IN_CACHE;
 		}
@@ -385,11 +383,6 @@ namespace org.mariuszgromada.math.mxparser.mathcollection {
 		/// otherwise returns false.</returns>
 		public bool isInitSuccessful() {
 			return initSuccessful;
-		}
-		/// <summary>Gets underlying primes cache boolean table</summary>
-		/// <returns>Underlying primes cache boolean table</returns>
-		bool[] getPrimes() {
-			return isPrime;
 		}
 	}
 }

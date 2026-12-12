@@ -637,6 +637,7 @@ namespace org.mariuszgromada.math.mxparser {
 			FUNCTION_1_ARG_BELL_NUMBER = "贝尔数";
 			FUNCTION_1_ARG_LUCAS_NUMBER = "卢卡斯数";
 			FUNCTION_1_ARG_FIBONACCI_NUMBER = "斐波那契数";
+			FUNCTION_1_ARG_CATALAN_NUMBER = "卡塔兰数";
 			FUNCTION_1_ARG_HARMONIC_NUMBER = "调和数";
 			FUNCTION_1_ARG_IS_PRIME = "质数测试（是否为质数？）";
 			FUNCTION_1_ARG_PRIME_COUNT = "质数计数";

@@ -25105,3 +25105,48 @@ TEST_CASE("testExpr1470", "[Expression]") {
     INFO(failures.str());
     REQUIRE(testResult);
 }
+
+TEST_CASE("testExpr1471", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    std::string expStr = "Cat(n)";
+    TestCommonTools::consolePrintTestExprStart(1471, expStr);
+    ArgumentPtr n = new_Argument("n", 0);
+    ExpressionPtr e = new_Expression(expStr, n);
+    int indices[] = {0, 5, 514, 515, 516, 517, 518, 519, 520, -1};
+    // Rounded once from the corresponding exact Catalan integers.
+    double expected[] = {1, 42, 1.3895244766753199e305, 5.5419406453445896e305,
+                2.2103446055513624e306, 8.8157759750369e306, 3.516118741488706e307,
+                1.4023904365091493e308, Double::NaN, Double::NaN};
+    std::ostringstream failures;
+    double result = Double::NaN;
+    for (size_t i = 0; i < std::size(indices); i++) {
+        n->setArgumentValue(indices[i]);
+        result = e->calculate();
+        // Cat(5) uses the existing rounded division followed by multiplication.
+        checkRegressionResult(failures, "Cat(" + std::to_string(indices[i]) + ")", expected[i], result,
+                i == 1 ? 2e-14 : (i >= 2 && i <= 7 ? expected[i] * 1e-12 : 0));
+    }
+    bool testResult = failures.str().empty() && *new_Expression("Cat(5)")->getExpressionAsLaTeX() == UTF("C_5");
+    TestCommonTools::consolePrintTestExprEnd(result, Double::NaN, testResult, e);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}
+
+TEST_CASE("testExpr1472", "[Expression]") {
+    TestCommonTools::testExprSettingsInit();
+    std::string expStr = "C(1029,514)";
+    TestCommonTools::consolePrintTestExprStart(1472, expStr);
+    double reference = 1.429820686498904e308;
+    ExpressionPtr e = new_Expression(expStr);
+    double result = e->calculate();
+    std::ostringstream failures;
+    checkRegressionResult(failures, expStr, reference, result, reference * 1e-12);
+    checkRegressionResult(failures, "C(1029,515)", reference,
+            new_Expression("C(1029,515)")->calculate(), reference * 1e-12);
+    checkRegressionResult(failures, "C(1030,1029)", 1030,
+            new_Expression("C(1030,1029)")->calculate(), 0);
+    bool testResult = failures.str().empty();
+    TestCommonTools::consolePrintTestExprEnd(result, reference, testResult, e);
+    INFO(failures.str());
+    REQUIRE(testResult);
+}

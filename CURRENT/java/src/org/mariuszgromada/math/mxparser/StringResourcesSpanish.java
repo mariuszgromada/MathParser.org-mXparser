@@ -655,6 +655,7 @@ class StringResourcesSpanish extends StringResources {
         FUNCTION_1_ARG_BELL_NUMBER = "Número de Bell";
         FUNCTION_1_ARG_LUCAS_NUMBER = "Número de Lucas";
         FUNCTION_1_ARG_FIBONACCI_NUMBER = "Número de Fibonacci";
+        FUNCTION_1_ARG_CATALAN_NUMBER = "Número de Catalan";
         FUNCTION_1_ARG_HARMONIC_NUMBER = "Número armónico";
         FUNCTION_1_ARG_IS_PRIME = "Test de número primo (¿es el número primo?)";
         FUNCTION_1_ARG_PRIME_COUNT = "Conteo de primos";

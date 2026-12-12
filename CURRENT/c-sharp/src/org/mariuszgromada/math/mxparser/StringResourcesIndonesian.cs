@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "Bilangan Bell";
             FUNCTION_1_ARG_LUCAS_NUMBER = "Bilangan Lucas";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "Bilangan Fibonacci";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "Bilangan Catalan";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "Bilangan harmonik";
             FUNCTION_1_ARG_IS_PRIME = "Uji apakah suatu bilangan adalah bilangan prima";
             FUNCTION_1_ARG_PRIME_COUNT = "Fungsi pencacah bilangan prima";

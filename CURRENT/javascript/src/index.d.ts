@@ -4938,6 +4938,8 @@ export interface StringResources extends NativeHandleBase {
     "FUNCTION_1_ARG_LUCAS_NUMBER": string | null;
     /** Default text: "Fibonacci number". */
     "FUNCTION_1_ARG_FIBONACCI_NUMBER": string | null;
+    /** Default text: "Catalan number". */
+    "FUNCTION_1_ARG_CATALAN_NUMBER": string | null;
     /** Default text: "Harmonic number". */
     "FUNCTION_1_ARG_HARMONIC_NUMBER": string | null;
     /** Default text: "Prime number test (is number a prime?)". */
@@ -11416,6 +11418,14 @@ export interface mathcollection_MathFunctionsStatics {
      * @see {@link mXparserStatics.releaseCancellationTokenId}
      */
     "fibonacciNumberWithCancel"(n: number, cancelId: number): number;
+
+    /**
+     * Catalan number at the rounded index, with cooperative cancellation.
+     * @throws {TypeError} If cancelId is not a finite integer number.
+     * @throws {RangeError} If cancelId is outside the supported range.
+     * @since 6.2
+     */
+    "catalanNumberWithCancel"(n: number, cancelId: number): number;
 
     /**
      * Lucas numebrs
@@ -18397,6 +18407,8 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_ID": number;
     /** The token identifier for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_ID": number;
+    /** The token identifier for the "Cat" keyword. */
+    readonly "CATALAN_NUMBER_ID": number;
     /** The token identifier for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_ID": number;
     /** The token identifier for the "ispr" keyword. */
@@ -18609,6 +18621,8 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_STR": string | null;
     /** The parser spelling for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_STR": string | null;
+    /** The parser spelling for the "Cat" keyword. */
+    readonly "CATALAN_NUMBER_STR": string | null;
     /** The parser spelling for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_STR": string | null;
     /** The parser spelling for the "ispr" keyword. */
@@ -18821,6 +18835,8 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_SYN": string | null;
     /** The usage syntax displayed in help for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_SYN": string | null;
+    /** The usage syntax displayed in help for the "Cat" keyword. */
+    readonly "CATALAN_NUMBER_SYN": string | null;
     /** The usage syntax displayed in help for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_SYN": string | null;
     /** The usage syntax displayed in help for the "ispr" keyword. */
@@ -18949,6 +18965,8 @@ export interface parsertokens_Function1ArgStatics {
     "LUCAS_NUMBER_DESC": string | null;
     /** The localized description displayed in help for the "Fib" keyword. */
     "FIBONACCI_NUMBER_DESC": string | null;
+    /** The localized description displayed in help for the "Cat" keyword. */
+    "CATALAN_NUMBER_DESC": string | null;
     /** The localized description displayed in help for the "harm" keyword. */
     "HARMONIC_NUMBER_DESC": string | null;
     /** The localized description displayed in help for the "ispr" keyword. */
@@ -19079,6 +19097,8 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_SINCE": string | null;
     /** The version in which the "Fib" keyword was introduced. */
     readonly "FIBONACCI_NUMBER_SINCE": string | null;
+    /** The version in which the "Cat" keyword was introduced. */
+    readonly "CATALAN_NUMBER_SINCE": string | null;
     /** The version in which the "harm" keyword was introduced. */
     readonly "HARMONIC_NUMBER_SINCE": string | null;
     /** The version in which the "ispr" keyword was introduced. */

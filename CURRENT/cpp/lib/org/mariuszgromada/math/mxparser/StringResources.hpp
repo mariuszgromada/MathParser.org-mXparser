@@ -1657,6 +1657,9 @@ namespace org::mariuszgromada::math::mxparser {
 		 */
 		void printInitSrc() const;
 
+		/** Localized name of the Catalan number. */
+		StringPtr FUNCTION_1_ARG_CATALAN_NUMBER;
+
 	private:
 		static StringPtr newLine;
 		static StringPtr endLine;
@@ -2050,6 +2053,7 @@ namespace org::mariuszgromada::math::mxparser {
 		static StringPtr DEFAULT_FUNCTION_1_ARG_BELL_NUMBER;
 		static StringPtr DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER;
 		static StringPtr DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER;
+		static StringPtr DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER;
 		static StringPtr DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER;
 		static StringPtr DEFAULT_FUNCTION_1_ARG_IS_PRIME;
 		static StringPtr DEFAULT_FUNCTION_1_ARG_PRIME_COUNT;

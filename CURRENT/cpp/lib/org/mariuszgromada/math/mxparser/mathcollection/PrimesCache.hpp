@@ -223,6 +223,7 @@
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
 #include "org/mariuszgromada/math/mxparser/mathcollection/NumberTheory.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Array.hpp"
+#include <cstdint>
 #include <mutex>
 
 namespace org::mariuszgromada::math::mxparser::mathcollection {
@@ -305,16 +306,21 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		[[nodiscard]] bool isInitSuccessful() const;
 
 	private:
+		// Byte-aligned and larger than sqrt(MAX_NUM_IN_CACHE), so the first block contains all sieving primes.
+		static constexpr int SIEVE_BLOCK_SIZE = 1 << 15;
 		int maxNumInCache;
 		int numberOfPrimes;
 		double computingTime;
 		bool cacheStatus;
-		ArrayPtr<bool> isPrime = nullptr;
+		/** One flag per bit, with the low bit representing the first number in each byte. */
+		ArrayPtr<std::uint8_t> primeFlags = nullptr;
 		bool initSuccessful;
 
 		void EratosthenesSieve();
-		bool countPrimes();
-		ArrayPtr<bool> getPrimes();
+		/** Tests a valid cache index without checking the cache status again. */
+		int getPrimeFlag(int n) const {
+			return ((*primeFlags)(n >> 3) >> (n & 7)) & 1;
+		}
 	};
 
 	/**

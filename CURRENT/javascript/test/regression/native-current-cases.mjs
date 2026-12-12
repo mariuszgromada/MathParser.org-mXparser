@@ -987,6 +987,102 @@ export const nativeCurrentCases = {
         check(Number.isNaN(cancelled) && testResult);
     },
 
+    testExpr1471(mx, keep, check) {
+        const formula = 'Cat(n)';
+        consolePrintTestExprStart(mx, 1471, formula);
+        const n = keep(new mx.Argument('n', 0));
+        const expression = keep(new mx.Expression(formula, n));
+        const indices = [0, 5, 514, 515, 516, 517, 518, 519, 520, -1];
+        // Rounded once from the corresponding exact Catalan integers.
+        const expected = [1, 42, 1.3895244766753199e305, 5.5419406453445896e305,
+                2.2103446055513624e306, 8.8157759750369e306, 3.516118741488706e307,
+                1.4023904365091493e308, NaN, NaN];
+        const failures = [];
+        let result = NaN;
+        for (let i = 0; i < indices.length; i++) {
+            n.setArgumentValue(indices[i]);
+            result = expression.calculate();
+            // Cat(5) uses the existing rounded division followed by multiplication.
+            const tolerance = i === 1 ? 2e-14 : (i >= 2 && i <= 7 ? expected[i] * 1e-12 : 0);
+            if (!(Object.is(result, expected[i]) || Math.abs(result - expected[i]) <= tolerance)) {
+                failures.push(`Cat(${indices[i]}): expected ${expected[i]}, got ${result}`);
+            }
+        }
+        const testResult = failures.length === 0 && keep(new mx.Expression('Cat(5)')).getExpressionAsLaTeX() === 'C_5';
+        consolePrintTestExprEnd(mx, result, NaN, testResult, expression);
+        if (failures.length) mx.mXparser.consolePrintln(failures.join('\n'));
+        check(testResult);
+    },
+
+    testExpr1472(mx, keep, check) {
+        const formula = 'C(1029,514)';
+        consolePrintTestExprStart(mx, 1472, formula);
+        const reference = 1.429820686498904e308;
+        const expression = keep(new mx.Expression(formula));
+        const result = expression.calculate();
+        const mirror = keep(new mx.Expression('C(1029,515)')).calculate();
+        const edge = keep(new mx.Expression('C(1030,1029)')).calculate();
+        const testResult = Math.abs(result - reference) <= reference * 1e-12
+            && Math.abs(mirror - reference) <= reference * 1e-12 && edge === 1030;
+        consolePrintTestExprEnd(mx, result, reference, testResult, expression);
+        check(testResult);
+    },
+
+    testSyn0633(mx, keep, check) {
+        const formula = 'Cat(5,6)';
+        consolePrintTestSynStart(mx, 633, formula);
+        const expression = keep(new mx.Expression(formula));
+        const syntax = expression.checkSyntax();
+        let keywordFound = false;
+        for (const word of mx.mXparser.getKeyWords('key=Cat').map(keep)) {
+            if (word.wordString === 'Cat') keywordFound = word.syntax === 'Cat(n)' && word.since === '6.2';
+        }
+        const testResult = !syntax && keywordFound;
+        consolePrintTestSynEnd(mx, syntax, false, testResult, expression);
+        check(testResult);
+    },
+
+    testApi0665(mx, keep, check) {
+        const c = 1e16;
+        // The exact value lies in [64 - 1152/c, 64]. Allow finite-series and rounding error.
+        const first = mx.SpecialFunctions.hypergeometricF(3, c - 2, c, 0.75, 220, 1e-14);
+        const second = mx.SpecialFunctions.hypergeometricF(c - 2, 3, c, 0.75, 220, 1e-14);
+        mx.mXparser.consolePrintln(`Expected approximately 64 in both orders, got ${first} and ${second}`);
+        check(Math.abs(first - 64) <= 1e-12 && Math.abs(second - 64) <= 1e-12);
+    },
+
+    testApi0666(mx, keep, check) {
+        const m = mx.mXparser;
+        const previous = m.primesCache;
+        if (previous !== null) keep(previous);
+        let testResult = true;
+        try {
+            for (const limit of [7, 8, 63, 64, 65553]) {
+                const cache = keep(new mx.PrimesCache(limit));
+                testResult = (cache.isInitSuccessful() && cache.getCacheStatus() === mx.PrimesCache.CACHING_FINISHED
+                    && cache.getMaxNumInCache() === limit
+                    && cache.primeTest(-1) === mx.PrimesCache.IS_NOT_PRIME
+                    && cache.primeTest(limit + 1) === mx.PrimesCache.NOT_IN_CACHE) && testResult;
+                let expectedCount = 0;
+                for (let n = 0; n <= limit; n++) {
+                    let prime = n >= 2;
+                    for (let divisor = 2; prime && divisor * divisor <= n; divisor++)
+                        prime = n % divisor !== 0;
+                    if (prime) expectedCount++;
+                    testResult = cache.primeTest(n) === (prime ? mx.PrimesCache.IS_PRIME : mx.PrimesCache.IS_NOT_PRIME) && testResult;
+                }
+                testResult = cache.getNumberOfPrimes() === expectedCount && testResult;
+                if (limit === 65553) {
+                    m.initPrimesCache(cache);
+                    testResult = (mx.NumberTheory.primeTest(65537n) && !mx.NumberTheory.primeTest(4295098369n)) && testResult;
+                }
+            }
+        } finally {
+            m.initPrimesCache(previous);
+        }
+        check(testResult);
+    },
+
 };
 
 for (const testId of ['testSyn0421', 'testSyn0422', 'testExpr1447', 'testExpr1448', 'testExpr1449',
@@ -1332,8 +1428,8 @@ nativeCurrentCases.testApi0651 = (mx, keep, check) => {
 Object.assign(nativeCurrentCases, {
     testApi0388(mx, keep, check) {
         const words = mx.mXparser.getKeyWords().map(keep);
-        equal(words.length, 529);
-        equal(new Set(words.map(word => word.wordTypeId + ':' + word.wordId)).size, 414);
+        equal(words.length, 530);
+        equal(new Set(words.map(word => word.wordTypeId + ':' + word.wordId)).size, 415);
         const render = text => keep(new mx.Expression(text)).getExpressionAsLaTeX();
         equal(render('sqrt(x+1)'), render('√(x+1)'));
         for (const [source, expected] of [['root(3,x)', '\\sqrt[{3}]{x}'], ['∛x', '\\sqrt[3]{x}'],

@@ -261,7 +261,7 @@ def main():
     assert catalog['public_profile']['managed_source_counts'] == origin['managed_source_counts']
     # The new feature follows managed visibility, rather than C++ public helper placement.
     inventory = json.loads((PROJECT / 'test/cancellation-api.json').read_text(encoding='utf8'))
-    assert len(inventory) == 148
+    assert len(inventory) == 149
     controls = {'isCalculationCancelled', 'cancelCalculation', 'resetCalculationCancellation',
                 'acquireCancellationTokenId', 'reserveCancellationTokenId', 'releaseCancellationTokenId'}
     declaration = re.compile(r'public\s+(?:static\s+)?\w+(?:\[\])*\s+(\w+)\s*\(([^)]*)\)')

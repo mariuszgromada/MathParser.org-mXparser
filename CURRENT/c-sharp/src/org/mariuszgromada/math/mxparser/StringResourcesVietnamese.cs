@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "Số Bell";
             FUNCTION_1_ARG_LUCAS_NUMBER = "Số Lucas";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "Số Fibonacci";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "Số Catalan";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "Số điều hòa";
             FUNCTION_1_ARG_IS_PRIME = "Kiểm tra một số có phải số nguyên tố hay không";
             FUNCTION_1_ARG_PRIME_COUNT = "Hàm đếm số nguyên tố";

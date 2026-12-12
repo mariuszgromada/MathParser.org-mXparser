@@ -920,6 +920,8 @@ namespace org::mariuszgromada::math::mxparser {
 		                                  STRING_RESOURCES->FUNCTION_1_ARG;
 		Function1Arg::FIBONACCI_NUMBER_DESC = STRING_RESOURCES->FUNCTION_1_ARG_FIBONACCI_NUMBER +
 		                                      StringInvariant::SEPARATOR + STRING_RESOURCES->FUNCTION_1_ARG;
+		Function1Arg::CATALAN_NUMBER_DESC = STRING_RESOURCES->FUNCTION_1_ARG_CATALAN_NUMBER +
+		                                      StringInvariant::SEPARATOR + STRING_RESOURCES->FUNCTION_1_ARG;
 		Function1Arg::HARMONIC_NUMBER_DESC = STRING_RESOURCES->FUNCTION_1_ARG_HARMONIC_NUMBER +
 		                                     StringInvariant::SEPARATOR + STRING_RESOURCES->FUNCTION_1_ARG;
 		Function1Arg::IS_PRIME_DESC = STRING_RESOURCES->FUNCTION_1_ARG_IS_PRIME + StringInvariant::SEPARATOR +
@@ -2120,6 +2122,8 @@ namespace org::mariuszgromada::math::mxparser {
 			UTF("Function1Arg::LUCAS_NUMBER_DESC = \"") + Function1Arg::LUCAS_NUMBER_DESC + UTF("\";"));
 		StringUtils::consolePrintln(
 			UTF("Function1Arg::FIBONACCI_NUMBER_DESC = \"") + Function1Arg::FIBONACCI_NUMBER_DESC + UTF("\";"));
+		StringUtils::consolePrintln(
+			UTF("Function1Arg::CATALAN_NUMBER_DESC = \"") + Function1Arg::CATALAN_NUMBER_DESC + UTF("\";"));
 		StringUtils::consolePrintln(
 			UTF("Function1Arg::HARMONIC_NUMBER_DESC = \"") + Function1Arg::HARMONIC_NUMBER_DESC + UTF("\";"));
 		StringUtils::consolePrintln(UTF("Function1Arg::IS_PRIME_DESC = \"") + Function1Arg::IS_PRIME_DESC + UTF("\";"));

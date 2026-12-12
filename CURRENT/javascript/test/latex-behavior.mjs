@@ -384,8 +384,8 @@ export function runLaTeXBehavior(mx, testId) {
                 aliases++;
                 release();
             }
-            equal(aliases, 529); equal(keys.size, 414);
-            if (testId === 'testApi0405') equal(contextCount, 529 * contexts.length);
+            equal(aliases, 530); equal(keys.size, 415);
+            if (testId === 'testApi0405') equal(contextCount, 530 * contexts.length);
             const udf = keep(new mx.Function('f(...) = par(1)+[npar]'));
             // Ordinary expressions intentionally lack the two UDF-only keywords;
             // exporting user functions preserves calls instead of expanding bodies.

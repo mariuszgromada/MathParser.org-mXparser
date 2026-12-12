@@ -900,13 +900,34 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	}
 
 	API_VISIBLE double MathFunctions::catalanNumber(int n) {
-		return binomCoeff(2.0 * n, CAST_LONG(n)) * div(1, n + 1.0);
+		return catalanNumberCore(n, 0);
+	}
+
+	double MathFunctions::catalanNumberCore(int n, int cancelId) {
+		// These Catalan numbers fit in double, while their central binomial coefficients overflow.
+		if (n >= 515 && n <= 519) {
+			if (!hasNumericalWork(CAST_LONG(n) - 1)) return Double::NaN;
+			double result = 1;
+			// Cancel the first factor (n+1) against the denominator before multiplying.
+			for (int i = 2; i <= n; i++) {
+				if (mXparser::isCalculationCancelled(cancelId)) return Double::NaN;
+				result *= (n + CAST_DOUBLE(i)) / i;
+			}
+			return result;
+		}
+		return binomCoeffWithCancel(2.0 * n, CAST_LONG(n), cancelId) * div(1, n + 1.0);
 	}
 
 	API_VISIBLE double MathFunctions::catalanNumber(double n) {
+		return catalanNumberWithCancel(n, 0);
+	}
+
+	API_VISIBLE double MathFunctions::catalanNumberWithCancel(double n, int cancelId) {
+		if (cancelId < 0 || cancelId > mXparser::MAX_CANCELLATION_TOKEN_ID)
+			throw std::invalid_argument("cancelId out of range");
 		if (Double::isNaN(n))
 			return Double::NaN;
-		return catalanNumber(checkedMathIntConversion(Math::round(n), "catalanNumber"));
+		return catalanNumberCore(checkedMathIntConversion(Math::round(n), "catalanNumber"), cancelId);
 	}
 
 	API_VISIBLE double MathFunctions::fibonacciNumber(int n) {

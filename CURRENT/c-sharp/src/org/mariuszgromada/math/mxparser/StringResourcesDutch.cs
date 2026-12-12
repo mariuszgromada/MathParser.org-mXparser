@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "Getal van Bell";
             FUNCTION_1_ARG_LUCAS_NUMBER = "Getal van Lucas";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "Getal van Fibonacci";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "Getal van Catalan";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "Harmonisch getal";
             FUNCTION_1_ARG_IS_PRIME = "Priemgetaltest";
             FUNCTION_1_ARG_PRIME_COUNT = "Aantal priemgetallen tot en met het opgegeven getal";

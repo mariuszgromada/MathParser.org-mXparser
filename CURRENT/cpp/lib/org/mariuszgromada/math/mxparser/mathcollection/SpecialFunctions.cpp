@@ -1553,7 +1553,8 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		// Keep its terminating b=c case and only use the new path for nonnegative series terms.
 		if (z >= 0.5 && z < 1.0 && a > 0 && a <= c && b > 0 && b < c && std::isfinite(c)) {
 			double transformedA = c - a;
-			double exponent = transformedA - b;
+			// Subtract the larger numerator first to avoid rounding away the small difference.
+			double exponent = (c - Math::max(a, b)) - Math::min(a, b);
 			// The Euler transform factors out growth near z=1 while retaining nonnegative terms.
 			if (exponent < 0)
 				return Math::pow(1.0 - z, exponent) * hypergeometricFDirectWithCancel(

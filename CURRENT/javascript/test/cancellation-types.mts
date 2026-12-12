@@ -269,6 +269,11 @@ function check(mx: MxParser) {
     mx.mathcollection.MathFunctions.generalizedHarmonicNumberWithCancel(3, 3, id);
     mx.mathcollection.MathFunctions.fibonacciNumberWithCancel(mx.int32(3), id);
     mx.mathcollection.MathFunctions.fibonacciNumberWithCancel(3, id);
+    const catalan: number = mx.mathcollection.MathFunctions.catalanNumberWithCancel(519, id);
+    const catToken: number = mx.parsertokens.Function1Arg.CATALAN_NUMBER_ID;
+    const catSince: string | null = mx.parsertokens.Function1Arg.CATALAN_NUMBER_SINCE;
+    // @ts-expect-error Catalan cancellation requires a numeric ID.
+    mx.mathcollection.MathFunctions.catalanNumberWithCancel(519, 'id');
     mx.mathcollection.MathFunctions.lucasNumberWithCancel(mx.int32(3), id);
     mx.mathcollection.MathFunctions.lucasNumberWithCancel(3, id);
     mx.mathcollection.MathFunctions.continuedFractionWithCancel([1,2,3], id);

@@ -640,6 +640,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_BELL_NUMBER = S(UTF("Число Белла"));
 		FUNCTION_1_ARG_LUCAS_NUMBER = S(UTF("Число Люка"));
 		FUNCTION_1_ARG_FIBONACCI_NUMBER = S(UTF("Число Фібоначчі"));
+		FUNCTION_1_ARG_CATALAN_NUMBER = S(UTF("Число Каталана"));
 		FUNCTION_1_ARG_HARMONIC_NUMBER = S(UTF("Гармонічне число"));
 		FUNCTION_1_ARG_IS_PRIME = S(UTF("Перевірка числа на простоту"));
 		FUNCTION_1_ARG_PRIME_COUNT = S(UTF("Кількість простих чисел, що не перевищують заданого числа"));

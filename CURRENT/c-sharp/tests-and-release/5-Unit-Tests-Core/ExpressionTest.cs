@@ -24663,6 +24663,51 @@ namespace org.mariuszgromada.math.mxparser.test {
             Assert.IsTrue(testResult, failures.ToString());
         }
 
+        [TestMethod]
+        public void testExpr1471() {
+            TestCommonTools.testExprSettingsInit();
+            String expStr = "Cat(n)";
+            TestCommonTools.consolePrintTestExprStart(1471, expStr);
+            Argument n = new Argument("n", 0);
+            Expression e = new Expression(expStr, n);
+            int[] indices = {0, 5, 514, 515, 516, 517, 518, 519, 520, -1};
+            // Rounded once from the corresponding exact Catalan integers.
+            double[] expected = {1, 42, 1.3895244766753199e305, 5.5419406453445896e305,
+                    2.2103446055513624e306, 8.8157759750369e306, 3.516118741488706e307,
+                    1.4023904365091493e308, Double.NaN, Double.NaN};
+            StringBuilder failures = new StringBuilder();
+            double result = Double.NaN;
+            for (int i = 0; i < indices.Length; i++) {
+                n.setArgumentValue(indices[i]);
+                result = e.calculate();
+                // Cat(5) uses the existing rounded division followed by multiplication.
+            checkRegressionResult(failures, "Cat(" + indices[i] + ")", expected[i], result,
+                        i == 1 ? 2e-14 : (i >= 2 && i <= 7 ? expected[i] * 1e-12 : 0));
+            }
+            bool testResult = failures.Length == 0 && "C_5" == new Expression("Cat(5)").getExpressionAsLaTeX();
+            TestCommonTools.consolePrintTestExprEnd(result, Double.NaN, testResult, e);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
+        [TestMethod]
+        public void testExpr1472() {
+            TestCommonTools.testExprSettingsInit();
+            String expStr = "C(1029,514)";
+            TestCommonTools.consolePrintTestExprStart(1472, expStr);
+            double reference = 1.429820686498904e308;
+            Expression e = new Expression(expStr);
+            double result = e.calculate();
+            StringBuilder failures = new StringBuilder();
+            checkRegressionResult(failures, expStr, reference, result, reference * 1e-12);
+            checkRegressionResult(failures, "C(1029,515)", reference,
+                    new Expression("C(1029,515)").calculate(), reference * 1e-12);
+            checkRegressionResult(failures, "C(1030,1029)", 1030,
+                    new Expression("C(1030,1029)").calculate(), 0);
+            bool testResult = failures.Length == 0;
+            TestCommonTools.consolePrintTestExprEnd(result, reference, testResult, e);
+            Assert.IsTrue(testResult, failures.ToString());
+        }
+
         private static void checkRegressionResult(StringBuilder failures, String input,
                                                   double expected, double actual, double tolerance) {
             if (!expected.Equals(actual) && !(Math.Abs(actual - expected) <= tolerance))

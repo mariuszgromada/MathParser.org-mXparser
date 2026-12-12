@@ -1232,6 +1232,28 @@
   },
   {
     "owner": "mathcollection::MathFunctions",
+    "name": "catalanNumberWithCancel",
+    "static": true,
+    "result": "double",
+    "parameters": [
+      [
+        "double",
+        "n"
+      ],
+      [
+        "int",
+        "cancelId"
+      ]
+    ],
+    "source": "CURRENT/java/src/org/mariuszgromada/math/mxparser/mathcollection/MathFunctions.java",
+    "line": 1804,
+    "exports": [
+      "api_C1_10231"
+    ],
+    "status": "UNVERIFIED"
+  },
+  {
+    "owner": "mathcollection::MathFunctions",
     "name": "lucasNumberWithCancel",
     "static": true,
     "result": "double",

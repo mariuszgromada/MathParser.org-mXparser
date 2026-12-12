@@ -874,6 +874,7 @@ namespace org.mariuszgromada.math.mxparser {
         internal const String DEFAULT_FUNCTION_1_ARG_BELL_NUMBER = "Bell number";
         internal const String DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER = "Lucas number";
         internal const String DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER = "Fibonacci number";
+        internal const String DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER = "Catalan number";
         internal const String DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER = "Harmonic number";
         internal const String DEFAULT_FUNCTION_1_ARG_IS_PRIME = "Prime number test (is number a prime?)";
         internal const String DEFAULT_FUNCTION_1_ARG_PRIME_COUNT = "Prime-counting";
@@ -1856,6 +1857,7 @@ namespace org.mariuszgromada.math.mxparser {
         public String FUNCTION_1_ARG_LUCAS_NUMBER = DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER;
         /// <summary>Default String = "Fibonacci number"</summary>
         public String FUNCTION_1_ARG_FIBONACCI_NUMBER = DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER;
+        public String FUNCTION_1_ARG_CATALAN_NUMBER = DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER;
         /// <summary>Default String = "Harmonic number"</summary>
         public String FUNCTION_1_ARG_HARMONIC_NUMBER = DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER;
         /// <summary>Default String = "Prime number test (is number a prime?)"</summary>
@@ -2707,6 +2709,7 @@ namespace org.mariuszgromada.math.mxparser {
             printCurrentVsDefault("FUNCTION_1_ARG_BELL_NUMBER", stringResources.FUNCTION_1_ARG_BELL_NUMBER, DEFAULT_FUNCTION_1_ARG_BELL_NUMBER, printDefault);
             printCurrentVsDefault("FUNCTION_1_ARG_LUCAS_NUMBER", stringResources.FUNCTION_1_ARG_LUCAS_NUMBER, DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER, printDefault);
             printCurrentVsDefault("FUNCTION_1_ARG_FIBONACCI_NUMBER", stringResources.FUNCTION_1_ARG_FIBONACCI_NUMBER, DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER, printDefault);
+            printCurrentVsDefault("FUNCTION_1_ARG_CATALAN_NUMBER", stringResources.FUNCTION_1_ARG_CATALAN_NUMBER, DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER, printDefault);
             printCurrentVsDefault("FUNCTION_1_ARG_HARMONIC_NUMBER", stringResources.FUNCTION_1_ARG_HARMONIC_NUMBER, DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER, printDefault);
             printCurrentVsDefault("FUNCTION_1_ARG_IS_PRIME", stringResources.FUNCTION_1_ARG_IS_PRIME, DEFAULT_FUNCTION_1_ARG_IS_PRIME, printDefault);
             printCurrentVsDefault("FUNCTION_1_ARG_PRIME_COUNT", stringResources.FUNCTION_1_ARG_PRIME_COUNT, DEFAULT_FUNCTION_1_ARG_PRIME_COUNT, printDefault);

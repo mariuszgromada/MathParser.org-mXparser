@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "Число Белла";
             FUNCTION_1_ARG_LUCAS_NUMBER = "Число Люка";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "Число Фибоначчи";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "Число Каталана";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "Гармоническое число";
             FUNCTION_1_ARG_IS_PRIME = "Проверка числа на простоту";
             FUNCTION_1_ARG_PRIME_COUNT = "Подсчёт простых чисел";

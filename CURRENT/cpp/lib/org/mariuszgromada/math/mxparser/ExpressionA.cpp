@@ -4009,6 +4009,8 @@ namespace org::mariuszgromada::math::mxparser {
 				break;
 			case Function1Arg::FIBONACCI_NUMBER_ID: FIBONACCI_NUMBER(pos);
 				break;
+			case Function1Arg::CATALAN_NUMBER_ID: CATALAN_NUMBER(pos);
+				break;
 			case Function1Arg::HARMONIC_NUMBER_ID: HARMONIC_NUMBER(pos);
 				break;
 			case Function1Arg::IS_PRIME_ID: IS_PRIME(pos);

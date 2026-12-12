@@ -2815,6 +2815,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_01962_set", &FieldAccess<&StringResources::FUNCTION_1_ARG_LUCAS_NUMBER>::set);
     emscripten::function("api_C1_01963_get", &FieldAccess<&StringResources::FUNCTION_1_ARG_FIBONACCI_NUMBER>::get);
     emscripten::function("api_C1_01963_set", &FieldAccess<&StringResources::FUNCTION_1_ARG_FIBONACCI_NUMBER>::set);
+    emscripten::function("api_C1_10225_get", &FieldAccess<&StringResources::FUNCTION_1_ARG_CATALAN_NUMBER>::get);
+    emscripten::function("api_C1_10225_set", &FieldAccess<&StringResources::FUNCTION_1_ARG_CATALAN_NUMBER>::set);
     emscripten::function("api_C1_01964_get", &FieldAccess<&StringResources::FUNCTION_1_ARG_HARMONIC_NUMBER>::get);
     emscripten::function("api_C1_01964_set", &FieldAccess<&StringResources::FUNCTION_1_ARG_HARMONIC_NUMBER>::set);
     emscripten::function("api_C1_01965_get", &FieldAccess<&StringResources::FUNCTION_1_ARG_IS_PRIME>::get);
@@ -6310,6 +6312,7 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_04572_get", &StaticFieldAccess<&parsertokens::Function1Arg::BELL_NUMBER_ID>::get);
     emscripten::function("api_C1_04573_get", &StaticFieldAccess<&parsertokens::Function1Arg::LUCAS_NUMBER_ID>::get);
     emscripten::function("api_C1_04574_get", &StaticFieldAccess<&parsertokens::Function1Arg::FIBONACCI_NUMBER_ID>::get);
+    emscripten::function("api_C1_10226_get", &StaticFieldAccess<&parsertokens::Function1Arg::CATALAN_NUMBER_ID>::get);
     emscripten::function("api_C1_04575_get", &StaticFieldAccess<&parsertokens::Function1Arg::HARMONIC_NUMBER_ID>::get);
     emscripten::function("api_C1_04576_get", &StaticFieldAccess<&parsertokens::Function1Arg::IS_PRIME_ID>::get);
     emscripten::function("api_C1_04577_get", &StaticFieldAccess<&parsertokens::Function1Arg::PRIME_COUNT_ID>::get);
@@ -6417,6 +6420,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_04679_get", &StaticFieldAccess<&parsertokens::Function1Arg::LUCAS_NUMBER_STR>::get);
     emscripten::function("api_C1_04680_get",
                          &StaticFieldAccess<&parsertokens::Function1Arg::FIBONACCI_NUMBER_STR>::get);
+    emscripten::function("api_C1_10227_get",
+                         &StaticFieldAccess<&parsertokens::Function1Arg::CATALAN_NUMBER_STR>::get);
     emscripten::function("api_C1_04681_get", &StaticFieldAccess<&parsertokens::Function1Arg::HARMONIC_NUMBER_STR>::get);
     emscripten::function("api_C1_04682_get", &StaticFieldAccess<&parsertokens::Function1Arg::IS_PRIME_STR>::get);
     emscripten::function("api_C1_04683_get", &StaticFieldAccess<&parsertokens::Function1Arg::PRIME_COUNT_STR>::get);
@@ -6524,6 +6529,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_04785_get", &StaticFieldAccess<&parsertokens::Function1Arg::LUCAS_NUMBER_SYN>::get);
     emscripten::function("api_C1_04786_get",
                          &StaticFieldAccess<&parsertokens::Function1Arg::FIBONACCI_NUMBER_SYN>::get);
+    emscripten::function("api_C1_10228_get",
+                         &StaticFieldAccess<&parsertokens::Function1Arg::CATALAN_NUMBER_SYN>::get);
     emscripten::function("api_C1_04787_get", &StaticFieldAccess<&parsertokens::Function1Arg::HARMONIC_NUMBER_SYN>::get);
     emscripten::function("api_C1_04788_get", &StaticFieldAccess<&parsertokens::Function1Arg::IS_PRIME_SYN>::get);
     emscripten::function("api_C1_04789_get", &StaticFieldAccess<&parsertokens::Function1Arg::PRIME_COUNT_SYN>::get);
@@ -6629,6 +6636,10 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
                          &StaticFieldAccess<&parsertokens::Function1Arg::FIBONACCI_NUMBER_DESC>::get);
     emscripten::function("api_C1_04850_set",
                          &StaticFieldAccess<&parsertokens::Function1Arg::FIBONACCI_NUMBER_DESC>::set);
+    emscripten::function("api_C1_10229_get",
+                         &StaticFieldAccess<&parsertokens::Function1Arg::CATALAN_NUMBER_DESC>::get);
+    emscripten::function("api_C1_10229_set",
+                         &StaticFieldAccess<&parsertokens::Function1Arg::CATALAN_NUMBER_DESC>::set);
     emscripten::function("api_C1_04851_get",
                          &StaticFieldAccess<&parsertokens::Function1Arg::HARMONIC_NUMBER_DESC>::get);
     emscripten::function("api_C1_04851_set",
@@ -6722,6 +6733,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_04914_get", &StaticFieldAccess<&parsertokens::Function1Arg::LUCAS_NUMBER_SINCE>::get);
     emscripten::function("api_C1_04915_get",
                          &StaticFieldAccess<&parsertokens::Function1Arg::FIBONACCI_NUMBER_SINCE>::get);
+    emscripten::function("api_C1_10230_get",
+                         &StaticFieldAccess<&parsertokens::Function1Arg::CATALAN_NUMBER_SINCE>::get);
     emscripten::function("api_C1_04916_get",
                          &StaticFieldAccess<&parsertokens::Function1Arg::HARMONIC_NUMBER_SINCE>::get);
     emscripten::function("api_C1_04917_get", &StaticFieldAccess<&parsertokens::Function1Arg::IS_PRIME_SINCE>::get);
@@ -8802,6 +8815,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
                          &StaticCall<static_cast<double (*)(int, int)>(&mathcollection::MathFunctions::fibonacciNumberWithCancel)>::call);
     emscripten::function("api_C1_10050",
                          &StaticCall<static_cast<double (*)(double, int)>(&mathcollection::MathFunctions::fibonacciNumberWithCancel)>::call);
+    emscripten::function("api_C1_10231",
+                         &StaticCall<static_cast<double (*)(double, int)>(&mathcollection::MathFunctions::catalanNumberWithCancel)>::call);
     emscripten::function("api_C1_10051",
                          &StaticCall<static_cast<double (*)(int, int)>(&mathcollection::MathFunctions::lucasNumberWithCancel)>::call);
     emscripten::function("api_C1_10052",

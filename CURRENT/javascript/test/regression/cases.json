@@ -1,6 +1,6 @@
 {
   "scope": "Public-profile regression adapted from the corresponding native-source scenarios",
-  "discovered": 2799,
+  "discovered": 2804,
   "tests": [
     {
       "cpp_id": "testNativeConsolePreconditions",
@@ -77350,6 +77350,34 @@
       "status": "MAPPED_NOT_RUN"
     },
     {
+      "cpp_id": "testApi0665",
+      "source": "CURRENT/cpp/tests/ApiTestB.cpp",
+      "line": 15476,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Api",
+        "test": "testApi0665",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testApi0666",
+      "source": "CURRENT/cpp/tests/ApiTestB.cpp",
+      "line": 15492,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Api",
+        "test": "testApi0666",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
       "cpp_id": "testExpr1447",
       "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
       "line": 24365,
@@ -77680,6 +77708,34 @@
         "style": "assertions",
         "settings": "Expr",
         "test": "testExpr1470",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testExpr1471",
+      "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
+      "line": 25109,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Expr",
+        "test": "testExpr1471",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testExpr1472",
+      "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
+      "line": 25135,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Expr",
+        "test": "testExpr1472",
         "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
         "expected_assertions": 1
       },
@@ -80969,6 +81025,20 @@
         "adaptation": "Uses a smaller configured diagnostic length limit to verify truncation and the final diagnostic marker."
       },
       "status": "MAPPED_NOT_RUN"
+    },
+    {
+      "cpp_id": "testSyn0633",
+      "source": "CURRENT/cpp/tests/SyntaxTest.cpp",
+      "line": 10307,
+      "native_assertions": 1,
+      "scenario": {
+        "style": "assertions",
+        "settings": "Syn",
+        "test": "testSyn0633",
+        "implementation": "CURRENT/javascript/test/regression/native-current-cases.mjs",
+        "expected_assertions": 1
+      },
+      "status": "MAPPED_NOT_RUN"
     }
   ],
   "not_applicable": {
@@ -82335,7 +82405,7 @@
     "testApi0421": {"start": ["API", 421, "LaTeX import: whole names, whitespace and registered units"], "end": "API"},
     "testApi0422": {"start": ["API", 422, "LaTeX import: ASCII whitespace and UTF-16 error offsets"], "end": "API"},
     "testApi0423": {"start": ["API", 423, "cancellation: legacy signatures, null, varargs and ID0"], "end": "API"},
-    "testApi0424": {"start": ["API", 424, "cancellation: all 142 public calculation entries validate ID before work"], "end": "API"},
+    "testApi0424": {"start": ["API", 424, "cancellation: all 143 public calculation entries validate ID before work"], "end": "API"},
     "testApi0425": {"start": ["API", 425, "cancellation: global OR domain, sticky state and default options"], "end": "API"},
     "testApi0427": {"start": ["API", 427, "cancellation: reserve/acquire clear only successfully claimed signals"], "end": "API"},
     "testApi0428": {"start": ["API", 428, "cancellation: exhaustion, reuse and simultaneous unique acquire"], "end": "API"},
@@ -82547,6 +82617,8 @@
     "testApi0661": {"start": ["API", 661, "A long flat MathJSON sum round-trips"], "end": "API"},
     "testApi0662": {"start": ["API", 662, "Long expressions use the work limit before grammar checking"], "end": "API"},
     "testApi0664": {"start": ["API", 664, "Hypergeometric series converges for positive arguments inside the unit disk"], "end": "API"},
+    "testApi0665": {"start": ["API", 665, "Hypergeometric Euler exponent retains the small difference in either argument order"], "end": "API"},
+    "testApi0666": {"start": ["API", 666, "Prime cache flags across byte and sieve block boundaries"], "end": "API"},
     "testSyn0429": {"start": ["Syn", 429, "(2+3"], "end": "Syn"},
     "testSyn0430": {"start": ["Syn", 430, "2*(3+4))"], "end": "Syn"},
     "testSyn0431": {"start": ["Syn", 431, "sin((pi/2)"], "end": "Syn"},

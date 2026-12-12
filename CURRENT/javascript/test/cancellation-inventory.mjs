@@ -308,7 +308,7 @@ export function runCancellationInventory(mx, inventory, observed) {
                 verified.push(label);
             } catch (error) { throw new Error(label + ': ' + error.message, {cause: error}); }
         }
-        if (verified.length !== 142) throw new Error('Canonical inventory must include 142 calculation signatures');
+        if (verified.length !== 143) throw new Error('Canonical inventory must include 143 calculation signatures');
         return {checks, canonicalCalculationSignatures: verified.length, verified};
     } finally {
         mx.mXparser.releaseCancellationTokenId(id);

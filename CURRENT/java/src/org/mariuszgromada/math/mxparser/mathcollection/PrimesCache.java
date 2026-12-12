@@ -241,6 +241,8 @@ public class PrimesCache {
 	 */
 	public static final int DEFAULT_MAX_NUM_IN_CACHE = 10000000;
 	private static final int MAX_NUM_IN_CACHE = 10 * DEFAULT_MAX_NUM_IN_CACHE;
+	// Byte-aligned and larger than sqrt(MAX_NUM_IN_CACHE), so the first block contains all sieving primes.
+	private static final int SIEVE_BLOCK_SIZE = 1 << 15;
 	/**
 	 * Empty cache status
 	 */
@@ -281,11 +283,8 @@ public class PrimesCache {
 	 * Caching process status
 	 */
 	boolean cacheStatus;
-	/**
-	 * Integers table to store number and indicate
-	 * whether they are prime or not
-	 */
-	boolean[] isPrime;
+	/** One flag per bit, with the low bit representing the first number in each byte. */
+	private byte[] primeFlags;
 	/**
 	 * Internal flag marking that primes cache initialization was successful;
 	 */
@@ -296,29 +295,41 @@ public class PrimesCache {
 	private void EratosthenesSieve() {
 		long startTime = System.currentTimeMillis();
 		try {
-			if (maxNumInCache > MAX_NUM_IN_CACHE) return;
-			isPrime = new boolean[maxNumInCache + 1];
+			if (maxNumInCache > MAX_NUM_IN_CACHE || mXparser.isCurrentCalculationCancelled()) return;
+			int size = maxNumInCache + 1;
+			primeFlags = new byte[(size + 7) >> 3];
+			byte[] blockFlags = new byte[Math.min(size, SIEVE_BLOCK_SIZE)];
 			numberOfPrimes = 0;
-			/*
-			 * Initially assume all integers are primes
-			 */
-			isPrime[0] = false;
-			isPrime[1] = false;
-			for (int i = 2; i <= maxNumInCache; i++) {
-				isPrime[i] = true;
-				if (mXparser.isCurrentCalculationCancelled()) return;
+			for (int start = 0; start < size; start += SIEVE_BLOCK_SIZE) {
+				int length = Math.min(SIEVE_BLOCK_SIZE, size - start);
+				int end = start + length;
+				for (int i = 0; i < length; i++)
+					blockFlags[i] = 1;
+				if (start == 0) {
+					blockFlags[0] = 0;
+					blockFlags[1] = 0;
+				}
+				for (int prime = 2; prime * prime < end; prime++) {
+					if (mXparser.isCurrentCalculationCancelled()) return;
+					if (start == 0 ? blockFlags[prime] == 0 : getPrimeFlag(prime) == 0) continue;
+					int firstMultiple = Math.max(prime * prime, ((start + prime - 1) / prime) * prime);
+					for (int multiple = firstMultiple - start; multiple < length; multiple += prime) {
+						blockFlags[multiple] = 0;
+						if (mXparser.isCurrentCalculationCancelled()) return;
+					}
+				}
+				for (int offset = 0; offset < length; offset += 8) {
+					if (mXparser.isCurrentCalculationCancelled()) return;
+					int packed = 0;
+					int packedLength = Math.min(8, length - offset);
+					for (int bit = 0; bit < packedLength; bit++) {
+						int flag = blockFlags[offset + bit];
+						packed |= flag << bit;
+						numberOfPrimes += flag;
+					}
+					primeFlags[(start + offset) >> 3] = (byte) packed;
+				}
 			}
-			/*
-			 * Sieve of Eratosthenes - marking non-primes
-			 */
-	        for (int i = 2; (long)i * i <= maxNumInCache; i++) {
-	        	if (mXparser.isCurrentCalculationCancelled()) return;
-	            if (isPrime[i])
-	                for (long multiple = (long)i * i; multiple <= maxNumInCache; multiple += i) {
-	                    isPrime[(int)multiple] = false;
-	                    if (mXparser.isCurrentCalculationCancelled()) return;
-	                }
-	        }
 			initSuccessful = true;
 		} catch (OutOfMemoryError e) {
 			initSuccessful = false;
@@ -327,15 +338,9 @@ public class PrimesCache {
 			computingTime = (endTime - startTime)/1000.0;
 		}
 	}
-	/**
-	 * Counting found primes
-	 */
-	private boolean countPrimes() {
-		for (int i = 0; i <= maxNumInCache; i++) {
-			if (isPrime[i]) numberOfPrimes++;
-			if (mXparser.isCurrentCalculationCancelled()) return false;
-		}
-		return true;
+	/** Tests a valid cache index without checking the cache status again. */
+	final int getPrimeFlag(int n) {
+		return (primeFlags[n >> 3] >> (n & 7)) & 1;
 	}
 	/**
 	 * Default constructor - setting prime cache for a default range if integers
@@ -347,12 +352,12 @@ public class PrimesCache {
 		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		computingTime = Double.NaN;
 		EratosthenesSieve();
-		if (initSuccessful && countPrimes()) {
+		if (initSuccessful) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			initSuccessful = false;
 			this.maxNumInCache = 0;
 			numberOfPrimes = 0;
+			primeFlags = null;
 		}
 	}
 	/**
@@ -368,12 +373,12 @@ public class PrimesCache {
 		cacheStatus = CACHE_EMPTY;
 		computingTime = Double.NaN;
 		EratosthenesSieve();
-		if (initSuccessful && countPrimes()) {
+		if (initSuccessful) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			initSuccessful = false;
 			this.maxNumInCache = 0;
 			numberOfPrimes = 0;
+			primeFlags = null;
 		}
 	}
 	/**
@@ -412,10 +417,7 @@ public class PrimesCache {
 	public int primeTest(int n) {
 		if (n <= 1) return IS_NOT_PRIME;
 		if ( (n <= maxNumInCache) && (cacheStatus == CACHING_FINISHED) )
-			if (isPrime[n])
-				return IS_PRIME;
-			else
-				return IS_NOT_PRIME;
+			return getPrimeFlag(n);
 		else
 			return NOT_IN_CACHE;
 	}
@@ -428,12 +430,5 @@ public class PrimesCache {
 	 */
 	public boolean isInitSuccessful() {
 		return initSuccessful;
-	}
-	/**
-	 * Gets underlying primes cache boolean table
-	 * @return Underlying primes cache boolean table
-	 */
-	boolean[] getPrimes() {
-		return isPrime;
 	}
 }

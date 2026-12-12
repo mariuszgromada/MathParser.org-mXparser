@@ -336,6 +336,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	API_VISIBLE StringPtr Function1Arg::PARAM_STR = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_STUDENT_T_STR = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_CHI2_STR = nullptr;
+	API_VISIBLE StringPtr Function1Arg::CATALAN_NUMBER_STR = nullptr;
 	/*
 	 * UnaryFunction - syntax.
 	 */
@@ -445,6 +446,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	API_VISIBLE StringPtr Function1Arg::PARAM_SYN = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_STUDENT_T_SYN = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_CHI2_SYN = nullptr;
+	API_VISIBLE StringPtr Function1Arg::CATALAN_NUMBER_SYN = nullptr;
 	/*
 	 * UnaryFunction - tokens description.
 	 */
@@ -512,6 +514,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	API_VISIBLE StringPtr Function1Arg::PARAM_DESC = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_STUDENT_T_DESC = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_CHI2_DESC = nullptr;
+	API_VISIBLE StringPtr Function1Arg::CATALAN_NUMBER_DESC = nullptr;
 	/*
 	 * UnaryFunction - tokens description.
 	 */
@@ -580,6 +583,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 	API_VISIBLE StringPtr Function1Arg::PARAM_SINCE = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_STUDENT_T_SINCE = nullptr;
 	API_VISIBLE StringPtr Function1Arg::RND_CHI2_SINCE = nullptr;
+	API_VISIBLE StringPtr Function1Arg::CATALAN_NUMBER_SINCE = nullptr;
 
 	STATIC_VARS_INITI_CPP(Function1Arg,
 
@@ -698,6 +702,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		PARAM_STR = S(UTF("par"));
 		RND_STUDENT_T_STR = S(UTF("rStud"));
 		RND_CHI2_STR = S(UTF("rChi2"));
+		CATALAN_NUMBER_STR = S(UTF("Cat"));
 		/*
 		* UnaryFunction - syntax.
 		*/
@@ -807,6 +812,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		PARAM_SYN = SyntaxStringBuilder::unaryFunctionI(PARAM_STR);
 		RND_STUDENT_T_SYN = SyntaxStringBuilder::unaryFunctionV(RND_STUDENT_T_STR);
 		RND_CHI2_SYN = SyntaxStringBuilder::unaryFunctionK(RND_CHI2_STR);
+		CATALAN_NUMBER_SYN = SyntaxStringBuilder::unaryFunctionN(CATALAN_NUMBER_STR);
 		/*
 		* UnaryFunction - tokens description.
 		*/
@@ -874,6 +880,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		INIT_WITH_NA(PARAM_DESC);
 		INIT_WITH_NA(RND_STUDENT_T_DESC);
 		INIT_WITH_NA(RND_CHI2_DESC);
+		INIT_WITH_NA(CATALAN_NUMBER_DESC);
 		/*
 		* UnaryFunction - tokens description.
 		*/
@@ -942,5 +949,6 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		PARAM_SINCE = mXparser::NAMEv42;
 		RND_STUDENT_T_SINCE = mXparser::NAMEv50;
 		RND_CHI2_SINCE = mXparser::NAMEv50;
+		CATALAN_NUMBER_SINCE = mXparser::NAMEv62;
 	);
 } // namespace org::mariuszgromada::math::mxparser::parsertokens

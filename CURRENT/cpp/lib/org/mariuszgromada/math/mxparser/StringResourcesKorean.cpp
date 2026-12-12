@@ -640,6 +640,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_BELL_NUMBER = S(UTF("벨 수"));
 		FUNCTION_1_ARG_LUCAS_NUMBER = S(UTF("뤼카 수"));
 		FUNCTION_1_ARG_FIBONACCI_NUMBER = S(UTF("피보나치 수"));
+		FUNCTION_1_ARG_CATALAN_NUMBER = S(UTF("카탈랑 수"));
 		FUNCTION_1_ARG_HARMONIC_NUMBER = S(UTF("조화수"));
 		FUNCTION_1_ARG_IS_PRIME = S(UTF("소수 판정"));
 		FUNCTION_1_ARG_PRIME_COUNT = S(UTF("소수 개수 세기"));

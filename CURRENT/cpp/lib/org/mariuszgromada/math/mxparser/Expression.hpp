@@ -2750,6 +2750,7 @@ namespace org::mariuszgromada::math::mxparser {
 		void BELL_NUMBER(int pos);
 		void LUCAS_NUMBER(int pos);
 		void FIBONACCI_NUMBER(int pos);
+		void CATALAN_NUMBER(int pos);
 		void HARMONIC_NUMBER(int pos);
 		void IS_PRIME(int pos);
 		void PRIME_COUNT(int pos);

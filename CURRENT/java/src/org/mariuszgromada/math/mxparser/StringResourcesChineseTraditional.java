@@ -650,6 +650,7 @@ class StringResourcesChineseTraditional extends StringResources {
         FUNCTION_1_ARG_BELL_NUMBER = "貝爾數";
         FUNCTION_1_ARG_LUCAS_NUMBER = "盧卡斯數";
         FUNCTION_1_ARG_FIBONACCI_NUMBER = "費波那契數";
+        FUNCTION_1_ARG_CATALAN_NUMBER = "卡塔蘭數";
         FUNCTION_1_ARG_HARMONIC_NUMBER = "調和數";
         FUNCTION_1_ARG_IS_PRIME = "質數判定";
         FUNCTION_1_ARG_PRIME_COUNT = "質數計數函數";

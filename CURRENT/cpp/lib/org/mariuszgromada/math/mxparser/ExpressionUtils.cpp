@@ -742,6 +742,9 @@ namespace org::mariuszgromada::math::mxparser {
 			addKeyWord(Function1Arg::FIBONACCI_NUMBER_STR, Function1Arg::FIBONACCI_NUMBER_DESC,
 			           Function1Arg::FIBONACCI_NUMBER_ID, Function1Arg::FIBONACCI_NUMBER_SYN,
 			           Function1Arg::FIBONACCI_NUMBER_SINCE, Function1Arg::TYPE_ID, keyWordsList);
+			addKeyWord(Function1Arg::CATALAN_NUMBER_STR, Function1Arg::CATALAN_NUMBER_DESC,
+			           Function1Arg::CATALAN_NUMBER_ID, Function1Arg::CATALAN_NUMBER_SYN,
+			           Function1Arg::CATALAN_NUMBER_SINCE, Function1Arg::TYPE_ID, keyWordsList);
 			addKeyWord(Function1Arg::LUCAS_NUMBER_STR, Function1Arg::LUCAS_NUMBER_DESC, Function1Arg::LUCAS_NUMBER_ID,
 			           Function1Arg::LUCAS_NUMBER_SYN, Function1Arg::LUCAS_NUMBER_SINCE, Function1Arg::TYPE_ID,
 			           keyWordsList);

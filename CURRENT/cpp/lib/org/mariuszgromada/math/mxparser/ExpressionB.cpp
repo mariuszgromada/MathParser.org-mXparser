@@ -1264,6 +1264,11 @@ namespace org::mariuszgromada::math::mxparser {
 		f1SetDecreaseRemove(pos, MathFunctions::fibonacciNumberWithCancel(n, activeCancelId));
 	}
 
+	API_VISIBLE void Expression::CATALAN_NUMBER(int pos) {
+		double n = getTokenValue(pos + 1);
+		f1SetDecreaseRemove(pos, MathFunctions::catalanNumberWithCancel(n, activeCancelId));
+	}
+
 	/**
 	 * \brief Harmonic numbers
 	 * \param pos                 the token position

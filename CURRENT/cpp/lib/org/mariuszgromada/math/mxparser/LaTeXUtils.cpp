@@ -445,6 +445,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::BELL_NUMBER_ID, Text(UTF("")), Text(UTF("B_{@+1}")), Style::TEMPLATE, 1);
 		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::LUCAS_NUMBER_ID, Text(UTF("")), Text(UTF("L_{@+1}")), Style::TEMPLATE, 1);
 		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::FIBONACCI_NUMBER_ID, Text(UTF("")), Text(UTF("F_{@+1}")), Style::TEMPLATE, 1);
+		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::CATALAN_NUMBER_ID, Text(UTF("")), Text(UTF("C_{@+1}")), Style::TEMPLATE, 1);
 		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::HARMONIC_NUMBER_ID, Text(UTF("")), Text(UTF("H_{@+1}")), Style::TEMPLATE, 1);
 		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::IS_PRIME_ID, Text(UTF("")), Text(UTF("\\mathbf{1}_{\\mathbb{P}}(@+1)")), Style::TEMPLATE, 1);
 		registerRule(rules, Function1Arg::TYPE_ID, Function1Arg::PRIME_COUNT_ID, Text(UTF("")), Text(UTF("\\pi(@+1)")), Style::TEMPLATE, 1);

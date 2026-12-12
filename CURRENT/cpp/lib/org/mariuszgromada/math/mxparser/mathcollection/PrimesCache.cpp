@@ -224,6 +224,7 @@
 #include "org/mariuszgromada/math/mxparser/wrapper/Integer.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/SystemUtils.hpp"
+#include <algorithm>
 
 namespace org::mariuszgromada::math::mxparser::mathcollection {
 	using namespace org::mariuszgromada::math::mxparser::wrapper;
@@ -233,29 +234,40 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		if (maxNumInCache > MAX_NUM_IN_CACHE) return;
 		Long startTime = SystemUtils::currentTimeMillis();
 		try {
+			if (mXparser::isCurrentCalculationCancelled()) return;
 			int size = maxNumInCache + 1;
-			isPrime = new_Array<bool>(size);
+			primeFlags = new_Array<std::uint8_t>((size + 7) >> 3);
+			auto blockFlags = new_Array<std::uint8_t>(std::min(size, SIEVE_BLOCK_SIZE));
 			numberOfPrimes = 0;
-			/*
-			 * Initially assume all integers are primes
-			 */
-			auto a = (*isPrime)(0);
-			(*isPrime)(0) = false;
-			(*isPrime)(1) = false;
-			for (int i = 2; i <= maxNumInCache; i++) {
-				(*isPrime)(i) = true;
-				if (mXparser::isCurrentCalculationCancelled()) return;
-			}
-			/*
-			 * Sieve of Eratosthenes - marking non-primes
-			 */
-			for (int i = 2; CAST_LONG(i) * i <= maxNumInCache; i++) {
-				if (mXparser::isCurrentCalculationCancelled()) return;
-				if ((*isPrime)(i))
-					for (Long multiple = CAST_LONG(i) * i; multiple <= maxNumInCache; multiple += i) {
-						(*isPrime)(CAST_INT(multiple)) = false;
+			for (int start = 0; start < size; start += SIEVE_BLOCK_SIZE) {
+				int length = std::min(SIEVE_BLOCK_SIZE, size - start);
+				int end = start + length;
+				for (int i = 0; i < length; i++)
+					(*blockFlags)(i) = 1;
+				if (start == 0) {
+					(*blockFlags)(0) = 0;
+					(*blockFlags)(1) = 0;
+				}
+				for (int prime = 2; prime * prime < end; prime++) {
+					if (mXparser::isCurrentCalculationCancelled()) return;
+					if (start == 0 ? (*blockFlags)(prime) == 0 : getPrimeFlag(prime) == 0) continue;
+					int firstMultiple = std::max(prime * prime, ((start + prime - 1) / prime) * prime);
+					for (int multiple = firstMultiple - start; multiple < length; multiple += prime) {
+						(*blockFlags)(multiple) = 0;
 						if (mXparser::isCurrentCalculationCancelled()) return;
 					}
+				}
+				for (int offset = 0; offset < length; offset += 8) {
+					if (mXparser::isCurrentCalculationCancelled()) return;
+					int packed = 0;
+					int packedLength = std::min(8, length - offset);
+					for (int bit = 0; bit < packedLength; bit++) {
+						int flag = (*blockFlags)(offset + bit);
+						packed |= flag << bit;
+						numberOfPrimes += flag;
+					}
+					(*primeFlags)((start + offset) >> 3) = static_cast<std::uint8_t>(packed);
+				}
 			}
 			initSuccessful = true;
 			Long endTime = SystemUtils::currentTimeMillis();
@@ -267,29 +279,18 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		}
 	}
 
-	/**
-	 * \brief Counting found primes
-	 */
-	API_VISIBLE bool PrimesCache::countPrimes() {
-		for (int i = 0; i <= maxNumInCache; i++) {
-			if ((*isPrime)(i)) numberOfPrimes++;
-			if (mXparser::isCurrentCalculationCancelled()) return false;
-		}
-		return true;
-	}
-
 	API_VISIBLE PrimesCache::PrimesCache() {
 		initSuccessful = false;
 		cacheStatus = CACHE_EMPTY;
 		maxNumInCache = DEFAULT_MAX_NUM_IN_CACHE;
 		EratosthenesSieve();
 		computingTime = Double::NaN;
-		if (initSuccessful && countPrimes()) {
+		if (initSuccessful) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			initSuccessful = false;
 			this->maxNumInCache = 0;
 			numberOfPrimes = 0;
+			primeFlags = nullptr;
 		}
 	}
 
@@ -299,12 +300,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		cacheStatus = CACHE_EMPTY;
 		computingTime = Double::NaN;
 		EratosthenesSieve();
-		if (initSuccessful && countPrimes()) {
+		if (initSuccessful) {
 			cacheStatus = CACHING_FINISHED;
 		} else {
-			initSuccessful = false;
 			this->maxNumInCache = 0;
 			numberOfPrimes = 0;
+			primeFlags = nullptr;
 		}
 	}
 
@@ -327,10 +328,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 	API_VISIBLE int PrimesCache::primeTest(int n) const {
 		if (n <= 1) return IS_NOT_PRIME;
 		if ((n <= maxNumInCache) && (cacheStatus == CACHING_FINISHED))
-			if ((*isPrime)(n))
-				return IS_PRIME;
-			else
-				return IS_NOT_PRIME;
+			return getPrimeFlag(n);
 		else
 			return NOT_IN_CACHE;
 	}
@@ -339,11 +337,4 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		return initSuccessful;
 	}
 
-	/**
-	 * \brief Gets underlying primes cache bool table
-	 * \return Underlying primes cache bool table
-	 */
-	API_VISIBLE ArrayPtr<bool> PrimesCache::getPrimes() {
-		return isPrime;
-	}
 } // org::mariuszgromada::math::mxparser::mathcollection

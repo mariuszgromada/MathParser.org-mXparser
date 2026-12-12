@@ -1069,7 +1069,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 					 * is in cache the cache answer will be returned
 					 */
 					if ( n <= cache->maxNumInCache )
-						return (*cache->isPrime)(CAST_INT(n)) ? 1 : 0;
+						return cache->getPrimeFlag(CAST_INT(n));
 					else {
 						/*
 						 * If number is bigger than maximum stored in cache
@@ -1087,7 +1087,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 								if (block == 0) return -1;
 								nextWorkCheck += 2L * block;
 							}
-							if ((*cache->isPrime)(CAST_INT(i)))
+							if (cache->getPrimeFlag(CAST_INT(i)) != 0)
 								if (n % i == 0) return 0;
 							if (mXparser::isCalculationCancelled(cancelId)) return 0;
 						}

@@ -974,6 +974,7 @@ public class StringResources {
     static final String DEFAULT_FUNCTION_1_ARG_BELL_NUMBER = "Bell number";
     static final String DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER = "Lucas number";
     static final String DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER = "Fibonacci number";
+    static final String DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER = "Catalan number";
     static final String DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER = "Harmonic number";
     static final String DEFAULT_FUNCTION_1_ARG_IS_PRIME = "Prime number test (is number a prime?)";
     static final String DEFAULT_FUNCTION_1_ARG_PRIME_COUNT = "Prime-counting";
@@ -2628,6 +2629,7 @@ public class StringResources {
      * Default String = "Fibonacci number"
      */
     public String FUNCTION_1_ARG_FIBONACCI_NUMBER = DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER;
+    public String FUNCTION_1_ARG_CATALAN_NUMBER = DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER;
     /**
      * Default String = "Harmonic number"
      */
@@ -3885,6 +3887,7 @@ public class StringResources {
         printCurrentVsDefault("FUNCTION_1_ARG_BELL_NUMBER", stringResources.FUNCTION_1_ARG_BELL_NUMBER, DEFAULT_FUNCTION_1_ARG_BELL_NUMBER, printDefault);
         printCurrentVsDefault("FUNCTION_1_ARG_LUCAS_NUMBER", stringResources.FUNCTION_1_ARG_LUCAS_NUMBER, DEFAULT_FUNCTION_1_ARG_LUCAS_NUMBER, printDefault);
         printCurrentVsDefault("FUNCTION_1_ARG_FIBONACCI_NUMBER", stringResources.FUNCTION_1_ARG_FIBONACCI_NUMBER, DEFAULT_FUNCTION_1_ARG_FIBONACCI_NUMBER, printDefault);
+        printCurrentVsDefault("FUNCTION_1_ARG_CATALAN_NUMBER", stringResources.FUNCTION_1_ARG_CATALAN_NUMBER, DEFAULT_FUNCTION_1_ARG_CATALAN_NUMBER, printDefault);
         printCurrentVsDefault("FUNCTION_1_ARG_HARMONIC_NUMBER", stringResources.FUNCTION_1_ARG_HARMONIC_NUMBER, DEFAULT_FUNCTION_1_ARG_HARMONIC_NUMBER, printDefault);
         printCurrentVsDefault("FUNCTION_1_ARG_IS_PRIME", stringResources.FUNCTION_1_ARG_IS_PRIME, DEFAULT_FUNCTION_1_ARG_IS_PRIME, printDefault);
         printCurrentVsDefault("FUNCTION_1_ARG_PRIME_COUNT", stringResources.FUNCTION_1_ARG_PRIME_COUNT, DEFAULT_FUNCTION_1_ARG_PRIME_COUNT, printDefault);

@@ -7219,8 +7219,8 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
         Set<Long> actual;
         for (KeyWordPtr kw : *keywords) actual.add(latexTokenKey(kw->wordTypeId, kw->wordId));
         // The two additional UDF-context keys are not in the public ordinary-expression vocabulary.
-        latexEquals(529, keywords->size());
-        latexEquals(414, actual.size());
+        latexEquals(530, keywords->size());
+        latexEquals(415, actual.size());
         latexEquals(latexExport(Text(UTF("sqrt(x+1)"))), latexExport(Text(UTF("√(x+1)"))));
         latexEquals(Text(UTF("\\sqrt[{3}]{x}")), latexExport(Text(UTF("root(3,x)"))));
         latexEquals(Text(UTF("\\sqrt[3]{x}")), latexExport(Text(UTF("∛x"))));
@@ -7817,8 +7817,8 @@ struct LatexRandomRestore { ~LatexRandomRestore() { mXparser::resetCancelCurrent
                 rows++;
             }
         }
-        latexEquals(414, seen.size());
-        latexEquals(529 * contexts.size(), rows);
+        latexEquals(415, seen.size());
+        latexEquals(530 * contexts.size(), rows);
         testResult = true;
         TestCommonTools::consolePrintTestApiEnd(testResult);
         latexTrue(testResult);
@@ -8375,7 +8375,7 @@ namespace {
     TEST_CASE("testApi0424", "[API]") {
         TestCommonTools::testApiSettingsInit();
         bool testResult = false;
-        std::string testDescr = "cancellation: all 142 public calculation entries validate ID before work";
+        std::string testDescr = "cancellation: all 143 public calculation entries validate ID before work";
         TestCommonTools::consolePrintTestApiStart(424, testDescr);
         {
         auto expression = new_Expression("2+2"); auto dependent = new_Argument("a",4);
@@ -8420,6 +8420,7 @@ namespace {
             [&](int invalid) { double p0{}; int p1{}; (void)MathFunctions::generalizedHarmonicNumberWithCancel(p0, p1, invalid); },
             [&](int invalid) { double p0{}; double p1{}; (void)MathFunctions::generalizedHarmonicNumberWithCancel(p0, p1, invalid); },
             [&](int invalid) { int p0{}; (void)MathFunctions::fibonacciNumberWithCancel(p0, invalid); },
+            [&](int invalid) { double p0{}; (void)MathFunctions::catalanNumberWithCancel(p0, invalid); },
             [&](int invalid) { double p0{}; (void)MathFunctions::fibonacciNumberWithCancel(p0, invalid); },
             [&](int invalid) { int p0{}; (void)MathFunctions::lucasNumberWithCancel(p0, invalid); },
             [&](int invalid) { double p0{}; (void)MathFunctions::lucasNumberWithCancel(p0, invalid); },
@@ -8524,7 +8525,7 @@ namespace {
             [&](int invalid) {  (void)dependent->getArgumentValueWithCancel(invalid); },
             [&](int invalid) {  (void)function->calculateWithCancel(invalid); }
         };
-        cancelEquals(142,static_cast<int>(canonicalEntries.size()));
+        cancelEquals(143,static_cast<int>(canonicalEntries.size()));
         for (auto &entry : canonicalEntries) for (int invalid : std::vector<int>{-1,32768,(std::numeric_limits<int>::min)(),(std::numeric_limits<int>::max)()})
             cancelThrows<std::invalid_argument>([&] { entry(invalid); });
         std::vector<std::function<void(int)>> nativeEntries = {
@@ -15468,6 +15469,60 @@ TEST_CASE("testApi0664", "[API]") {
     double cancelled = SpecialFunctions::hypergeometricF(1, 1, 2, 0.75, 60, 1e-14);
     mXparser::resetCancelCurrentCalculationFlag();
     testResult &= Double::isNaN(cancelled);
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0665", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Hypergeometric Euler exponent retains the small difference in either argument order";
+    TestCommonTools::consolePrintTestApiStart(665, testDescr);
+    double c = 1e16;
+    // The exact value lies in [64 - 1152/c, 64]. Allow finite-series and rounding error.
+    double first = SpecialFunctions::hypergeometricF(3, c - 2, c, 0.75, 220, 1e-14);
+    double second = SpecialFunctions::hypergeometricF(c - 2, 3, c, 0.75, 220, 1e-14);
+    bool testResult = std::abs(first - 64) <= 1e-12 && std::abs(second - 64) <= 1e-12;
+    std::ostringstream result;
+    result << "Expected approximately 64 in both orders, got " << first << " and " << second;
+    mXparser::consolePrintln(result.str());
+    TestCommonTools::consolePrintTestApiEnd(testResult);
+    CHECK(testResult);
+}
+
+TEST_CASE("testApi0666", "[API]") {
+    TestCommonTools::testApiSettingsInit();
+    std::string testDescr = "Prime cache flags across byte and sieve block boundaries";
+    TestCommonTools::consolePrintTestApiStart(666, testDescr);
+
+    bool testResult = true;
+    auto previousCache = mXparser::primesCache;
+    try {
+        for (int limit : {7, 8, 63, 64, 65553}) {
+            auto cache = new_PrimesCache(limit);
+            testResult &= cache->isInitSuccessful() && cache->getCacheStatus() == PrimesCache::CACHING_FINISHED
+                    && cache->getMaxNumInCache() == limit
+                    && cache->primeTest(-1) == PrimesCache::IS_NOT_PRIME
+                    && cache->primeTest(limit + 1) == PrimesCache::NOT_IN_CACHE;
+            int expectedCount = 0;
+            for (int n = 0; n <= limit; n++) {
+                bool prime = n >= 2;
+                for (int divisor = 2; prime && divisor * divisor <= n; divisor++)
+                    prime = n % divisor != 0;
+                if (prime) expectedCount++;
+                testResult &= cache->primeTest(n) == (prime ? PrimesCache::IS_PRIME : PrimesCache::IS_NOT_PRIME);
+            }
+            testResult &= cache->getNumberOfPrimes() == expectedCount;
+            if (limit == 65553) {
+                mXparser::initPrimesCache(cache);
+                testResult &= NumberTheory::primeTest(CAST_LONG(65537)) && !NumberTheory::primeTest(CAST_LONG(4295098369LL));
+            }
+        }
+    } catch (...) {
+        mXparser::initPrimesCache(previousCache);
+        throw;
+    }
+    mXparser::initPrimesCache(previousCache);
+
     TestCommonTools::consolePrintTestApiEnd(testResult);
     CHECK(testResult);
 }

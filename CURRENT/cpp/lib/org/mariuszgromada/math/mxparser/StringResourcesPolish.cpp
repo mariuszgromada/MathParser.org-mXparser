@@ -618,6 +618,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_BELL_NUMBER = S(UTF("Liczba Bella"));
 		FUNCTION_1_ARG_LUCAS_NUMBER = S(UTF("Liczba Lucasa"));
 		FUNCTION_1_ARG_FIBONACCI_NUMBER = S(UTF("Liczba Fibonacciego"));
+		FUNCTION_1_ARG_CATALAN_NUMBER = S(UTF("Liczba Catalana"));
 		FUNCTION_1_ARG_HARMONIC_NUMBER = S(UTF("Liczba harmoniczna"));
 		FUNCTION_1_ARG_IS_PRIME = S(UTF("Test liczby pierwszej (czy liczba jest pierwsza?)"));
 		FUNCTION_1_ARG_PRIME_COUNT = S(UTF("Liczenie liczb pierwszych"));

@@ -10255,6 +10255,23 @@ public final class SyntaxTest {
         Assertions.assertTrue(testResult);
     }
 
+    @Test
+    public void testSyn0633() {
+        TestCommonTools.testSynSettingsInit();
+        String expStr = "Cat(5,6)";
+        TestCommonTools.consolePrintTestSynStart(633, expStr);
+        Expression e = new Expression(expStr);
+        boolean syn = e.checkSyntax();
+        boolean keywordFound = false;
+        for (org.mariuszgromada.math.mxparser.parsertokens.KeyWord keyword : mXparser.getKeyWords("key=Cat")) {
+            if ("Cat".equals(keyword.wordString))
+                keywordFound = "Cat(n)".equals(keyword.syntax) && "6.2".equals(keyword.since);
+        }
+        boolean testResult = !syn && keywordFound;
+        TestCommonTools.consolePrintTestSynEnd(syn, false, testResult, e);
+        Assertions.assertTrue(testResult);
+    }
+
     private static void addSyntaxCorpusDefinitions(Expression e) {
         e.addDefinitions(new Argument("_x", 2), new Argument("alpha_2", 3), new Argument("rate2", 4),
                 new Constant("Offset2", 5), new Function("mix_2(a,b)=a+2*b"),

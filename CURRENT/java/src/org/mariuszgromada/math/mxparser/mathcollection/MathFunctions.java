@@ -1762,7 +1762,22 @@ public final class MathFunctions {
 	 * @return     Catalan numbers
 	 */
 	public static double catalanNumber(int n) {
-		return binomCoeff(2.0 * n, n) * div(1, n + 1.0);
+		return catalanNumberCore(n, 0);
+	}
+
+	private static double catalanNumberCore(int n, int cancelId) {
+		// These Catalan numbers fit in double, while their central binomial coefficients overflow.
+		if (n >= 515 && n <= 519) {
+			if (!hasNumericalWork(n - 1L)) return Double.NaN;
+			double result = 1;
+			// Cancel the first factor (n+1) against the denominator before multiplying.
+			for (int i = 2; i <= n; i++) {
+				if (mXparser.isCalculationCancelled(cancelId)) return Double.NaN;
+				result *= (n + (double)i) / i;
+			}
+			return result;
+		}
+		return binomCoeffWithCancel(2.0 * n, n, cancelId) * div(1, n + 1.0);
 	}
 	/**
 	 * Catalan numbers
@@ -1773,9 +1788,25 @@ public final class MathFunctions {
 	 *             otherwise returns Double.NaN.
 	 */
 	public static double catalanNumber(double n) {
+		return catalanNumberWithCancel(n, 0);
+	}
+
+	/**
+	 * Catalan number at the rounded index, with cooperative cancellation.
+	 *
+	 * @param n the index to round
+	 * @param cancelId cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID
+	 * @return the Catalan number, or Double.NaN for an invalid index or interrupted calculation
+	 * @throws IllegalArgumentException if cancelId is outside the supported range
+	 * @since 6.2
+	 * @see #catalanNumber(double)
+	 */
+	public static double catalanNumberWithCancel(double n, int cancelId) {
+		if (cancelId < 0 || cancelId > mXparser.MAX_CANCELLATION_TOKEN_ID)
+			throw new IllegalArgumentException("cancelId out of range");
 		if (!isInIntRange(n))
 			return Double.NaN;
-		return catalanNumber( (int)Math.round(n) );
+		return catalanNumberCore((int)Math.round(n), cancelId);
 	}
 	/**
 	 * Fibonacci numbers

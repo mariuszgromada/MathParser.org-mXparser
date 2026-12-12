@@ -604,6 +604,7 @@ namespace org::mariuszgromada::math::mxparser {
 		FUNCTION_1_ARG_BELL_NUMBER = S(UTF("贝尔数"));
 		FUNCTION_1_ARG_LUCAS_NUMBER = S(UTF("卢卡斯数"));
 		FUNCTION_1_ARG_FIBONACCI_NUMBER = S(UTF("斐波那契数"));
+		FUNCTION_1_ARG_CATALAN_NUMBER = S(UTF("卡塔兰数"));
 		FUNCTION_1_ARG_HARMONIC_NUMBER = S(UTF("调和数"));
 		FUNCTION_1_ARG_IS_PRIME = S(UTF("质数测试（是否为质数？）"));
 		FUNCTION_1_ARG_PRIME_COUNT = S(UTF("质数计数"));

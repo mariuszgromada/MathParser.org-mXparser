@@ -1138,6 +1138,12 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		 */
 		static double catalanNumber(double n);
 		/**
+		 * \brief Catalan number at the rounded index, with cooperative cancellation.
+		 * \param n The index to round.
+		 * \param cancelId Cancellation domain in 0..MAX_CANCELLATION_TOKEN_ID.
+		 */
+		static double catalanNumberWithCancel(double n, int cancelId);
+		/**
 		 * \brief Fibonacci numbers
 		 * \param n                   the n function parameter
 		 * \return if n &gt;= 0 returns fibonacci numbers,
@@ -2171,6 +2177,7 @@ namespace org::mariuszgromada::math::mxparser::mathcollection {
 		static double combinatorialNumberWithCancel(CombinatorialNumber kind, int n, int k, int cancelId);
 		static double factorialCoreWithCancel(int n, int cancelId);
 		static double binomCoeffCoreWithCancel(double n, Long k, int cancelId);
+		static double catalanNumberCore(int n, int cancelId);
 		static double fibonacciNumberWithCancel(int n, int recursionCall, int cancelId);
 		static double lucasNumberWithCancel(int n, int recursionCall, int cancelId);
 		static double continuedPolynomialWithCancel(int n, const ArrayPtr<double> &x, int cancelId);

@@ -11165,8 +11165,8 @@ public final class ApiTest {
         Set<Long> actual = new HashSet<>();
         for (KeyWord kw : keywords) actual.add(latexTokenKey(kw.wordTypeId, kw.wordId));
         // The two additional UDF-context keys are not in the public ordinary-expression vocabulary.
-        Assertions.assertEquals(529, keywords.size());
-        Assertions.assertEquals(414, actual.size());
+        Assertions.assertEquals(530, keywords.size());
+        Assertions.assertEquals(415, actual.size());
         Assertions.assertEquals(latexExport("sqrt(x+1)"), latexExport("√(x+1)"));
         Assertions.assertEquals("\\sqrt[{3}]{x}", latexExport("root(3,x)"));
         Assertions.assertEquals("\\sqrt[3]{x}", latexExport("∛x"));
@@ -11736,8 +11736,8 @@ public final class ApiTest {
                 rows++;
             }
         }
-        Assertions.assertEquals(414, seen.size());
-        Assertions.assertEquals(529 * contexts.length, rows);
+        Assertions.assertEquals(415, seen.size());
+        Assertions.assertEquals(530 * contexts.length, rows);
         testResult = true;
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
@@ -12258,7 +12258,7 @@ public final class ApiTest {
     public void testApi0424() throws Exception {
         TestCommonTools.testApiSettingsInit();
         boolean testResult = false;
-        String testDescr = "cancellation: all 142 public calculation entries validate ID before work";
+        String testDescr = "cancellation: all 143 public calculation entries validate ID before work";
         TestCommonTools.consolePrintTestApiStart(424, testDescr);
         Class<?>[] classes = {Expression.class, Argument.class, Function.class, RecursiveArgument.class,
             BooleanAlgebra.class, Calculus.class, MathFunctions.class, NumberTheory.class,
@@ -12281,7 +12281,7 @@ public final class ApiTest {
                 Assertions.assertTrue(failure.getCause() instanceof IllegalArgumentException, method.toString());
             }
         }
-        Assertions.assertEquals(142, count);
+        Assertions.assertEquals(143, count);
         // Invalid IDs must be rejected before evaluating user callbacks or dependent parameters.
         CancelGateState callback = new CancelGateState();
         Function gate = new Function("gate", new CancelGate(callback));
@@ -18658,4 +18658,57 @@ public final class ApiTest {
         TestCommonTools.consolePrintTestApiEnd(testResult);
         Assertions.assertTrue(testResult);
     }
+
+    @Test
+    public void testApi0665() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Hypergeometric Euler exponent retains the small difference in either argument order";
+        TestCommonTools.consolePrintTestApiStart(665, testDescr);
+        double c = 1e16;
+        // The exact value lies in [64 - 1152/c, 64]. Allow finite-series and rounding error.
+        double first = SpecialFunctions.hypergeometricF(3, c - 2, c, 0.75, 220, 1e-14);
+        double second = SpecialFunctions.hypergeometricF(c - 2, 3, c, 0.75, 220, 1e-14);
+        boolean testResult = Math.abs(first - 64) <= 1e-12 && Math.abs(second - 64) <= 1e-12;
+        mXparser.consolePrintln("Expected approximately 64 in both orders, got " + first + " and " + second);
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
+    @Test
+    public void testApi0666() {
+        TestCommonTools.testApiSettingsInit();
+        String testDescr = "Prime cache flags across byte and sieve block boundaries";
+        TestCommonTools.consolePrintTestApiStart(666, testDescr);
+
+        boolean testResult = true;
+        PrimesCache previousCache = mXparser.primesCache;
+        try {
+            for (int limit : new int[]{7, 8, 63, 64, 65553}) {
+                PrimesCache cache = new PrimesCache(limit);
+                testResult &= cache.isInitSuccessful() && cache.getCacheStatus() == PrimesCache.CACHING_FINISHED
+                        && cache.getMaxNumInCache() == limit
+                        && cache.primeTest(-1) == PrimesCache.IS_NOT_PRIME
+                        && cache.primeTest(limit + 1) == PrimesCache.NOT_IN_CACHE;
+                int expectedCount = 0;
+                for (int n = 0; n <= limit; n++) {
+                    boolean prime = n >= 2;
+                    for (int divisor = 2; prime && divisor * divisor <= n; divisor++)
+                        prime = n % divisor != 0;
+                    if (prime) expectedCount++;
+                    testResult &= cache.primeTest(n) == (prime ? PrimesCache.IS_PRIME : PrimesCache.IS_NOT_PRIME);
+                }
+                testResult &= cache.getNumberOfPrimes() == expectedCount;
+                if (limit == 65553) {
+                    mXparser.initPrimesCache(cache);
+                    testResult &= NumberTheory.primeTest(65537L) && !NumberTheory.primeTest(4295098369L);
+                }
+            }
+        } finally {
+            mXparser.initPrimesCache(previousCache);
+        }
+
+        TestCommonTools.consolePrintTestApiEnd(testResult);
+        Assertions.assertTrue(testResult);
+    }
+
 }

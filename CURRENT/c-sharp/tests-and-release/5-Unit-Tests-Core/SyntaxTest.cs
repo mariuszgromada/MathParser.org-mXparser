@@ -10263,6 +10263,23 @@ namespace org.mariuszgromada.math.mxparser.test {
         Assert.IsTrue(testResult);
     }
 
+    [TestMethod]
+    public void testSyn0633() {
+        TestCommonTools.testSynSettingsInit();
+        String expStr = "Cat(5,6)";
+        TestCommonTools.consolePrintTestSynStart(633, expStr);
+        Expression e = new Expression(expStr);
+        bool syn = e.checkSyntax();
+        bool keywordFound = false;
+        foreach (org.mariuszgromada.math.mxparser.parsertokens.KeyWord keyword in mXparser.getKeyWords("key=Cat")) {
+            if ("Cat" == keyword.wordString)
+                keywordFound = "Cat(n)" == keyword.syntax && "6.2" == keyword.since;
+        }
+        bool testResult = !syn && keywordFound;
+        TestCommonTools.consolePrintTestSynEnd(syn, false, testResult, e);
+        Assert.IsTrue(testResult);
+    }
+
     private static void addSyntaxCorpusDefinitions(Expression e) {
         e.addDefinitions(new Argument("_x", 2), new Argument("alpha_2", 3), new Argument("rate2", 4),
                 new Constant("Offset2", 5), new Function("mix_2(a,b)=a+2*b"),

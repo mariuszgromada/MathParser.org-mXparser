@@ -645,6 +645,7 @@ namespace org.mariuszgromada.math.mxparser {
             FUNCTION_1_ARG_BELL_NUMBER = "عدد بيل";
             FUNCTION_1_ARG_LUCAS_NUMBER = "عدد لوكاس";
             FUNCTION_1_ARG_FIBONACCI_NUMBER = "عدد فيبوناتشي";
+            FUNCTION_1_ARG_CATALAN_NUMBER = "عدد كاتالان";
             FUNCTION_1_ARG_HARMONIC_NUMBER = "عدد توافقي";
             FUNCTION_1_ARG_IS_PRIME = "اختبار أولية العدد";
             FUNCTION_1_ARG_PRIME_COUNT = "عدد الأعداد الأولية التي لا تتجاوز العدد المعطى";
