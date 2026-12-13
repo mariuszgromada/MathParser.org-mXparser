@@ -372,7 +372,7 @@ public final class Function1Arg {
 	public static final int RND_STUDENT_T_ID			= 64;
 	/** The token identifier for the "rChi2" keyword. */
 	public static final int RND_CHI2_ID					= 65;
-	/** The identifier for the "Cat" keyword. */
+	/** The identifier for the "Catalan" keyword. */
 	public static final int CATALAN_NUMBER_ID			= 66;
 	/*
 	 * UnaryFunction - tokens key words.
@@ -589,8 +589,8 @@ public final class Function1Arg {
 	public static final String RND_STUDENT_T_STR		= "rStud";
 	/** The parser spelling for the "rChi2" keyword. */
 	public static final String RND_CHI2_STR				= "rChi2";
-	/** The spelling for the "Cat" keyword. */
-	public static final String CATALAN_NUMBER_STR			= "Cat";
+	/** The spelling for the "Catalan" keyword. */
+	public static final String CATALAN_NUMBER_STR			= "Catalan";
 	/*
 	 * UnaryFunction - syntax.
 	 */
@@ -806,7 +806,7 @@ public final class Function1Arg {
 	public static final String RND_STUDENT_T_SYN		= SyntaxStringBuilder.unaryFunctionV(RND_STUDENT_T_STR);
 	/** The usage syntax displayed in help for the "rChi2" keyword. */
 	public static final String RND_CHI2_SYN				= SyntaxStringBuilder.unaryFunctionK(RND_CHI2_STR);
-	/** The help syntax for the "Cat" keyword. */
+	/** The help syntax for the "Catalan" keyword. */
 	public static final String CATALAN_NUMBER_SYN			= SyntaxStringBuilder.unaryFunctionN(CATALAN_NUMBER_STR);
 	/*
 	 * UnaryFunction - tokens description.
@@ -939,7 +939,7 @@ public final class Function1Arg {
 	public static String RND_STUDENT_T_DESC = ParserSymbol.NA;
 	/** The localized description displayed in help for the "rChi2" keyword. */
 	public static String RND_CHI2_DESC = ParserSymbol.NA;
-	/** The localized description for the "Cat" keyword. */
+	/** The localized description for the "Catalan" keyword. */
 	public static String CATALAN_NUMBER_DESC = ParserSymbol.NA;
 	/*
 	 * UnaryFunction - tokens description.
@@ -1074,6 +1074,6 @@ public final class Function1Arg {
 	public static final String RND_STUDENT_T_SINCE		= mXparser.NAMEv50;
 	/** The version in which the "rChi2" keyword was introduced. */
 	public static final String RND_CHI2_SINCE			= mXparser.NAMEv50;
-	/** The first version for the "Cat" keyword. */
+	/** The first version for the "Catalan" keyword. */
 	public static final String CATALAN_NUMBER_SINCE		= mXparser.NAMEv62;
 }

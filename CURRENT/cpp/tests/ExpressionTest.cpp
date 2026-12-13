@@ -25108,7 +25108,7 @@ TEST_CASE("testExpr1470", "[Expression]") {
 
 TEST_CASE("testExpr1471", "[Expression]") {
     TestCommonTools::testExprSettingsInit();
-    std::string expStr = "Cat(n)";
+    std::string expStr = "Catalan(n)";
     TestCommonTools::consolePrintTestExprStart(1471, expStr);
     ArgumentPtr n = new_Argument("n", 0);
     ExpressionPtr e = new_Expression(expStr, n);
@@ -25122,11 +25122,11 @@ TEST_CASE("testExpr1471", "[Expression]") {
     for (size_t i = 0; i < std::size(indices); i++) {
         n->setArgumentValue(indices[i]);
         result = e->calculate();
-        // Cat(5) uses the existing rounded division followed by multiplication.
-        checkRegressionResult(failures, "Cat(" + std::to_string(indices[i]) + ")", expected[i], result,
+        // Catalan(5) uses the existing rounded division followed by multiplication.
+        checkRegressionResult(failures, "Catalan(" + std::to_string(indices[i]) + ")", expected[i], result,
                 i == 1 ? 2e-14 : (i >= 2 && i <= 7 ? expected[i] * 1e-12 : 0));
     }
-    bool testResult = failures.str().empty() && *new_Expression("Cat(5)")->getExpressionAsLaTeX() == UTF("C_5");
+    bool testResult = failures.str().empty() && *new_Expression("Catalan(5)")->getExpressionAsLaTeX() == UTF("C_5");
     TestCommonTools::consolePrintTestExprEnd(result, Double::NaN, testResult, e);
     INFO(failures.str());
     REQUIRE(testResult);

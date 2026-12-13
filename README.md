@@ -874,7 +874,7 @@ Build technology within the context of business strategy. Discover fundamental d
 
 The full built-in syntax catalog is included below, with number formats, operators, functions, constants, units, and parser symbols. For a navigable online reference, also see the [Math Collection](https://mathparser.org/mxparser-math-collection/operators/).
 
-`Cat(n)` evaluates the Catalan number, for example `Cat(5) = 42`. Applications with a user-defined function named `Cat` can rename it or enable `mXparser.setToOverrideBuiltinTokens()` to give the user definition precedence. That option applies to all built-in tokens.
+`Catalan(n)` evaluates the Catalan number, for example `Catalan(5) = 42`.
 
 ### Number format
 |Key word|Category|Description|Example|Since|
@@ -1065,7 +1065,7 @@ The full built-in syntax catalog is included below, with number formats, operato
 |Bell|Unary function|Bell(n)|1.0|Bell number - Unary function|
 |Luc|Unary function|Luc(n)|1.0|Lucas number - Unary function|
 |Fib|Unary function|Fib(n)|1.0|Fibonacci number - Unary function|
-|Cat|Unary function|Cat(n)|6.2|Catalan number - Unary function|
+|Catalan|Unary function|Catalan(n)|6.2|Catalan number - Unary function|
 |harm|Unary function|harm(n)|1.0|Harmonic number - Unary function|
 |ispr|Unary function|ispr(n)|2.3|Prime number test (is number a prime?) - Unary function|
 |Pi|Unary function|Pi(n)|2.3|Prime-counting π(n) - Unary function|

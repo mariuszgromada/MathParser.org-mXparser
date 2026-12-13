@@ -988,7 +988,7 @@ export const nativeCurrentCases = {
     },
 
     testExpr1471(mx, keep, check) {
-        const formula = 'Cat(n)';
+        const formula = 'Catalan(n)';
         consolePrintTestExprStart(mx, 1471, formula);
         const n = keep(new mx.Argument('n', 0));
         const expression = keep(new mx.Expression(formula, n));
@@ -1002,13 +1002,13 @@ export const nativeCurrentCases = {
         for (let i = 0; i < indices.length; i++) {
             n.setArgumentValue(indices[i]);
             result = expression.calculate();
-            // Cat(5) uses the existing rounded division followed by multiplication.
+            // Catalan(5) uses the existing rounded division followed by multiplication.
             const tolerance = i === 1 ? 2e-14 : (i >= 2 && i <= 7 ? expected[i] * 1e-12 : 0);
             if (!(Object.is(result, expected[i]) || Math.abs(result - expected[i]) <= tolerance)) {
-                failures.push(`Cat(${indices[i]}): expected ${expected[i]}, got ${result}`);
+                failures.push(`Catalan(${indices[i]}): expected ${expected[i]}, got ${result}`);
             }
         }
-        const testResult = failures.length === 0 && keep(new mx.Expression('Cat(5)')).getExpressionAsLaTeX() === 'C_5';
+        const testResult = failures.length === 0 && keep(new mx.Expression('Catalan(5)')).getExpressionAsLaTeX() === 'C_5';
         consolePrintTestExprEnd(mx, result, NaN, testResult, expression);
         if (failures.length) mx.mXparser.consolePrintln(failures.join('\n'));
         check(testResult);
@@ -1029,13 +1029,13 @@ export const nativeCurrentCases = {
     },
 
     testSyn0633(mx, keep, check) {
-        const formula = 'Cat(5,6)';
+        const formula = 'Catalan(5,6)';
         consolePrintTestSynStart(mx, 633, formula);
         const expression = keep(new mx.Expression(formula));
         const syntax = expression.checkSyntax();
         let keywordFound = false;
-        for (const word of mx.mXparser.getKeyWords('key=Cat').map(keep)) {
-            if (word.wordString === 'Cat') keywordFound = word.syntax === 'Cat(n)' && word.since === '6.2';
+        for (const word of mx.mXparser.getKeyWords('key=Catalan').map(keep)) {
+            if (word.wordString === 'Catalan') keywordFound = word.syntax === 'Catalan(n)' && word.since === '6.2';
         }
         const testResult = !syntax && keywordFound;
         consolePrintTestSynEnd(mx, syntax, false, testResult, expression);

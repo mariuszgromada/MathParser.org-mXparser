@@ -368,7 +368,7 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		public const int RND_STUDENT_T_ID			= 64;
 		/// <summary>The token identifier for the "rChi2" keyword.</summary>
 		public const int RND_CHI2_ID				= 65;
-		/// <summary>The identifier for the "Cat" keyword.</summary>
+		/// <summary>The identifier for the "Catalan" keyword.</summary>
 		public const int CATALAN_NUMBER_ID			= 66;
 		/*
 		 * UnaryFunction - tokens key words.
@@ -585,8 +585,8 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		public const String RND_STUDENT_T_STR		= "rStud";
 		/// <summary>The parser spelling for the "rChi2" keyword.</summary>
 		public const String RND_CHI2_STR			= "rChi2";
-		/// <summary>The spelling for the "Cat" keyword.</summary>
-		public const String CATALAN_NUMBER_STR		= "Cat";
+		/// <summary>The spelling for the "Catalan" keyword.</summary>
+		public const String CATALAN_NUMBER_STR		= "Catalan";
 		/*
 		 * UnaryFunction - syntax.
 		 */
@@ -802,7 +802,7 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		public static readonly String RND_STUDENT_T_SYN		= SyntaxStringBuilder.unaryFunctionV(RND_STUDENT_T_STR);
 		/// <summary>The usage syntax displayed in help for the "rChi2" keyword.</summary>
 		public static readonly String RND_CHI2_SYN			= SyntaxStringBuilder.unaryFunctionK(RND_CHI2_STR);
-		/// <summary>The help syntax for the "Cat" keyword.</summary>
+		/// <summary>The help syntax for the "Catalan" keyword.</summary>
 		public static readonly String CATALAN_NUMBER_SYN = SyntaxStringBuilder.unaryFunctionN(CATALAN_NUMBER_STR);
         /*
 		 * UnaryFunction - tokens description.
@@ -935,7 +935,7 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
         public static String RND_STUDENT_T_DESC = ParserSymbol.NA;
         /// <summary>The localized description displayed in help for the "rChi2" keyword.</summary>
         public static String RND_CHI2_DESC = ParserSymbol.NA;
-		/// <summary>The localized description for the "Cat" keyword.</summary>
+		/// <summary>The localized description for the "Catalan" keyword.</summary>
         public static String CATALAN_NUMBER_DESC = ParserSymbol.NA;
         /*
 		 * UnaryFunction - tokens description.
@@ -1070,7 +1070,7 @@ namespace org.mariuszgromada.math.mxparser.parsertokens {
 		public const String RND_STUDENT_T_SINCE		= mXparser.NAMEv50;
 		/// <summary>The version in which the "rChi2" keyword was introduced.</summary>
 		public const String RND_CHI2_SINCE			= mXparser.NAMEv50;
-		/// <summary>The first version for the "Cat" keyword.</summary>
+		/// <summary>The first version for the "Catalan" keyword.</summary>
 		public const String CATALAN_NUMBER_SINCE	= mXparser.NAMEv62;
 	}
 }

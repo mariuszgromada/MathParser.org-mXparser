@@ -702,7 +702,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		PARAM_STR = S(UTF("par"));
 		RND_STUDENT_T_STR = S(UTF("rStud"));
 		RND_CHI2_STR = S(UTF("rChi2"));
-		CATALAN_NUMBER_STR = S(UTF("Cat"));
+		CATALAN_NUMBER_STR = S(UTF("Catalan"));
 		/*
 		* UnaryFunction - syntax.
 		*/

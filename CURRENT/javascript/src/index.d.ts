@@ -18407,7 +18407,7 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_ID": number;
     /** The token identifier for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_ID": number;
-    /** The token identifier for the "Cat" keyword. */
+    /** The token identifier for the "Catalan" keyword. */
     readonly "CATALAN_NUMBER_ID": number;
     /** The token identifier for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_ID": number;
@@ -18621,7 +18621,7 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_STR": string | null;
     /** The parser spelling for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_STR": string | null;
-    /** The parser spelling for the "Cat" keyword. */
+    /** The parser spelling for the "Catalan" keyword. */
     readonly "CATALAN_NUMBER_STR": string | null;
     /** The parser spelling for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_STR": string | null;
@@ -18835,7 +18835,7 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_SYN": string | null;
     /** The usage syntax displayed in help for the "Fib" keyword. */
     readonly "FIBONACCI_NUMBER_SYN": string | null;
-    /** The usage syntax displayed in help for the "Cat" keyword. */
+    /** The usage syntax displayed in help for the "Catalan" keyword. */
     readonly "CATALAN_NUMBER_SYN": string | null;
     /** The usage syntax displayed in help for the "harm" keyword. */
     readonly "HARMONIC_NUMBER_SYN": string | null;
@@ -18965,7 +18965,7 @@ export interface parsertokens_Function1ArgStatics {
     "LUCAS_NUMBER_DESC": string | null;
     /** The localized description displayed in help for the "Fib" keyword. */
     "FIBONACCI_NUMBER_DESC": string | null;
-    /** The localized description displayed in help for the "Cat" keyword. */
+    /** The localized description displayed in help for the "Catalan" keyword. */
     "CATALAN_NUMBER_DESC": string | null;
     /** The localized description displayed in help for the "harm" keyword. */
     "HARMONIC_NUMBER_DESC": string | null;
@@ -19097,7 +19097,7 @@ export interface parsertokens_Function1ArgStatics {
     readonly "LUCAS_NUMBER_SINCE": string | null;
     /** The version in which the "Fib" keyword was introduced. */
     readonly "FIBONACCI_NUMBER_SINCE": string | null;
-    /** The version in which the "Cat" keyword was introduced. */
+    /** The version in which the "Catalan" keyword was introduced. */
     readonly "CATALAN_NUMBER_SINCE": string | null;
     /** The version in which the "harm" keyword was introduced. */
     readonly "HARMONIC_NUMBER_SINCE": string | null;

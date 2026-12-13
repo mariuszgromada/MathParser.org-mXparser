@@ -24666,7 +24666,7 @@ namespace org.mariuszgromada.math.mxparser.test {
         [TestMethod]
         public void testExpr1471() {
             TestCommonTools.testExprSettingsInit();
-            String expStr = "Cat(n)";
+            String expStr = "Catalan(n)";
             TestCommonTools.consolePrintTestExprStart(1471, expStr);
             Argument n = new Argument("n", 0);
             Expression e = new Expression(expStr, n);
@@ -24680,11 +24680,11 @@ namespace org.mariuszgromada.math.mxparser.test {
             for (int i = 0; i < indices.Length; i++) {
                 n.setArgumentValue(indices[i]);
                 result = e.calculate();
-                // Cat(5) uses the existing rounded division followed by multiplication.
-            checkRegressionResult(failures, "Cat(" + indices[i] + ")", expected[i], result,
+                // Catalan(5) uses the existing rounded division followed by multiplication.
+            checkRegressionResult(failures, "Catalan(" + indices[i] + ")", expected[i], result,
                         i == 1 ? 2e-14 : (i >= 2 && i <= 7 ? expected[i] * 1e-12 : 0));
             }
-            bool testResult = failures.Length == 0 && "C_5" == new Expression("Cat(5)").getExpressionAsLaTeX();
+            bool testResult = failures.Length == 0 && "C_5" == new Expression("Catalan(5)").getExpressionAsLaTeX();
             TestCommonTools.consolePrintTestExprEnd(result, Double.NaN, testResult, e);
             Assert.IsTrue(testResult, failures.ToString());
         }

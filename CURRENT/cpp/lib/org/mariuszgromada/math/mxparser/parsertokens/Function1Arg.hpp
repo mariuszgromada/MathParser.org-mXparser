@@ -360,7 +360,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		static constexpr int RND_STUDENT_T_ID = 64;
 		/** The token identifier for the "rChi2" keyword. */
 		static constexpr int RND_CHI2_ID = 65;
-		/** The identifier for the "Cat" keyword. */
+		/** The identifier for the "Catalan" keyword. */
 		static constexpr int CATALAN_NUMBER_ID = 66;
 
 		/*
@@ -578,7 +578,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		static StringPtr RND_STUDENT_T_STR;
 		/** The parser spelling for the "rChi2" keyword. */
 		static StringPtr RND_CHI2_STR;
-		/** The spelling for the "Cat" keyword. */
+		/** The spelling for the "Catalan" keyword. */
 		static StringPtr CATALAN_NUMBER_STR;
 		/*
 		 * UnaryFunction - syntax.
@@ -795,7 +795,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		static StringPtr RND_STUDENT_T_SYN;
 		/** The usage syntax displayed in help for the "rChi2" keyword. */
 		static StringPtr RND_CHI2_SYN;
-		/** The help syntax for the "Cat" keyword. */
+		/** The help syntax for the "Catalan" keyword. */
 		static StringPtr CATALAN_NUMBER_SYN;
 		/*
 		 * UnaryFunction - tokens description.
@@ -928,7 +928,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		static StringPtr RND_STUDENT_T_DESC;
 		/** The localized description displayed in help for the "rChi2" keyword. */
 		static StringPtr RND_CHI2_DESC;
-		/** The localized description for the "Cat" keyword. */
+		/** The localized description for the "Catalan" keyword. */
 		static StringPtr CATALAN_NUMBER_DESC;
 		/*
 		 * UnaryFunction - tokens description.
@@ -1063,7 +1063,7 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 		static StringPtr RND_STUDENT_T_SINCE;
 		/** The version in which the "rChi2" keyword was introduced. */
 		static StringPtr RND_CHI2_SINCE;
-		/** The first version for the "Cat" keyword. */
+		/** The first version for the "Catalan" keyword. */
 		static StringPtr CATALAN_NUMBER_SINCE;
 
 		STATIC_VARS_INITI_H;

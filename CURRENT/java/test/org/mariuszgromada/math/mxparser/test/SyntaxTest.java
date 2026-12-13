@@ -10258,14 +10258,14 @@ public final class SyntaxTest {
     @Test
     public void testSyn0633() {
         TestCommonTools.testSynSettingsInit();
-        String expStr = "Cat(5,6)";
+        String expStr = "Catalan(5,6)";
         TestCommonTools.consolePrintTestSynStart(633, expStr);
         Expression e = new Expression(expStr);
         boolean syn = e.checkSyntax();
         boolean keywordFound = false;
-        for (org.mariuszgromada.math.mxparser.parsertokens.KeyWord keyword : mXparser.getKeyWords("key=Cat")) {
-            if ("Cat".equals(keyword.wordString))
-                keywordFound = "Cat(n)".equals(keyword.syntax) && "6.2".equals(keyword.since);
+        for (org.mariuszgromada.math.mxparser.parsertokens.KeyWord keyword : mXparser.getKeyWords("key=Catalan")) {
+            if ("Catalan".equals(keyword.wordString))
+                keywordFound = "Catalan(n)".equals(keyword.syntax) && "6.2".equals(keyword.since);
         }
         boolean testResult = !syn && keywordFound;
         TestCommonTools.consolePrintTestSynEnd(syn, false, testResult, e);

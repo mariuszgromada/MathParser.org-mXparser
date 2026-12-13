@@ -10266,14 +10266,14 @@ namespace org.mariuszgromada.math.mxparser.test {
     [TestMethod]
     public void testSyn0633() {
         TestCommonTools.testSynSettingsInit();
-        String expStr = "Cat(5,6)";
+        String expStr = "Catalan(5,6)";
         TestCommonTools.consolePrintTestSynStart(633, expStr);
         Expression e = new Expression(expStr);
         bool syn = e.checkSyntax();
         bool keywordFound = false;
-        foreach (org.mariuszgromada.math.mxparser.parsertokens.KeyWord keyword in mXparser.getKeyWords("key=Cat")) {
-            if ("Cat" == keyword.wordString)
-                keywordFound = "Cat(n)" == keyword.syntax && "6.2" == keyword.since;
+        foreach (org.mariuszgromada.math.mxparser.parsertokens.KeyWord keyword in mXparser.getKeyWords("key=Catalan")) {
+            if ("Catalan" == keyword.wordString)
+                keywordFound = "Catalan(n)" == keyword.syntax && "6.2" == keyword.since;
         }
         bool testResult = !syn && keywordFound;
         TestCommonTools.consolePrintTestSynEnd(syn, false, testResult, e);
