@@ -1,0 +1,1547 @@
+test	expression	fix	prepared	checkLexSyntax
+testExpr0000		true		false
+testExpr0001	2+1	true	2+1	true
+testExpr0002	1-2	true	1-2	true
+testExpr0003	2*5	true	2*5	true
+testExpr0004	20/4	true	20/4	true
+testExpr0005	-2+22	true	-2+22	true
+testExpr0006	3-(-5)	true	3-(-5)	true
+testExpr0007	+5-(+7)	true	5-(+7)	true
+testExpr0008	-5+(-7)	true	-5+(-7)	true
+testExpr0009	-2*(3-5)+7	true	-2*(3-5)+7	true
+testExpr0010	5.5*(2-3 + (5.3-7.89)/2)/2	true	5.5*(2-3 +(5.3-7.89)/2)/2	true
+testExpr0011	2-(32-4)/(23+(4)/(5))-(2-4)*(4+6-98.2)+4	true	2-(32-4)/(23+(4)/(5))-(2-4)*(4+6-98.2)+4	true
+testExpr0012	2^3	true	2^3	true
+testExpr0013	2^(-3)	true	2^(-3)	true
+testExpr0014	2^0.7	true	2^0.7	true
+testExpr0015	4^3^2	true	4^3^2	true
+testExpr0016	(4^3)^2	true	(4^3)^2	true
+testExpr0017	0.9^0.8^0.7^0.6^0.5	true	0.9^0.8^0.7^0.6^0.5	true
+testExpr0018	2=2	true	2=2	true
+testExpr0019	2=3	true	2=3	true
+testExpr0020	2<>3	true	2<>3	true
+testExpr0021	2<>2	true	2<>2	true
+testExpr0022	3>2	true	3>2	true
+testExpr0023	2>2	true	2>2	true
+testExpr0024	3>2	true	3>2	true
+testExpr0025	2<3	true	2<3	true
+testExpr0026	2<2	true	2<2	true
+testExpr0027	3<2	true	3<2	true
+testExpr0028	2>=2	true	2>=2	true
+testExpr0029	3>=2	true	3>=2	true
+testExpr0030	1>=2	true	1>=2	true
+testExpr0031	1<=2	true	1<=2	true
+testExpr0032	1<=1	true	1<=1	true
+testExpr0033	1<=0	true	1<=0	true
+testExpr0034	1 & 1	true	1 &1	true
+testExpr0035	1 & -1	true	1 &-1	true
+testExpr0036	1 & 0	true	1 &0	true
+testExpr0037	0 & 1	true	0 &1	true
+testExpr0038	0 & 0	true	0 &0	true
+testExpr0039	1 | -1	true	1 |-1	true
+testExpr0040	0 | -1	true	0 |-1	true
+testExpr0041	1 | 0	true	1 |0	true
+testExpr0042	0 | 0	true	0 |0	true
+testExpr0043	3>2 | 2>3	true	3>2 |2>3	true
+testExpr0044	3>5 | 2>3	true	3>5 |2>3	true
+testExpr0045	not((3>4) & (2>=2))	true	not((3>4)&(2>=2))	true
+testExpr0046	not(-5)	true	not(-5)	true
+testExpr0047	not(0)	true	not(0)	true
+testExpr0048	if(0,1,2)	true	if(0,1,2)	true
+testExpr0049	if(5,1,2)	true	if(5,1,2)	true
+testExpr0050	sum(n,1,10,n)	true	sum(n,1,10,n)	true
+testExpr0051	prod(n,1,5,n)	true	prod(n,1,5,n)	true
+testExpr0052	sin(x)-sum(n,0,10,(-1)^n*(x^(2*n+1))/(2*n+1)!)	true	sin(x)-sum(n,0,10,(-1)^n*(x^(2*n+1))/(2*n+1)!)	true
+testExpr0053	pi-2*sum(x,-1,1,d*sqrt(1-x^2),d)	true	pi-2*sum(x,-1,1,d*sqrt(1-x^2),d)	true
+testExpr0054	1 - ( sin(x)^2+cos(x)^2 )	true	1 -(sin(x)^2+cos(x)^2 )	true
+testExpr0055	1 - ( sec(x)^2 - tan(x)^2 )	true	1 -(sec(x)^2 -tan(x)^2 )	true
+testExpr0056	1 - ( cosec(x)^2 - ctan(x)^2 )	true	1 -(cosec(x)^2 -ctan(x)^2 )	true
+testExpr0057	1 - ( cosec(x)^2 - ctan(x)^2 )	true	1 -(cosec(x)^2 -ctan(x)^2 )	true
+testExpr0058	1 - ( csc(x)^2 - ctg(x)^2 )	true	1 -(csc(x)^2 -ctg(x)^2 )	true
+testExpr0059	1 - ( sec(x)^2 - tg(x)^2 )	true	1 -(sec(x)^2 -tg(x)^2 )	true
+testExpr0060	tan(x) - sin(x)/cos(x)	true	tan(x)-sin(x)/cos(x)	true
+testExpr0061	sin(x+y) - (sin(x)*cos(y)+cos(x)*sin(y))	true	sin(x+y)-(sin(x)*cos(y)+cos(x)*sin(y))	true
+testExpr0062	sin(x-y) - (sin(x)*cos(y)-cos(x)*sin(y))	true	sin(x-y)-(sin(x)*cos(y)-cos(x)*sin(y))	true
+testExpr0063	cos(x+y) - (cos(x)*cos(y)-sin(x)*sin(y))	true	cos(x+y)-(cos(x)*cos(y)-sin(x)*sin(y))	true
+testExpr0064	cos(x-y) - (cos(x)*cos(y)+sin(x)*sin(y))	true	cos(x-y)-(cos(x)*cos(y)+sin(x)*sin(y))	true
+testExpr0065	tg(x+y) - (tg(x)+tg(y)) / (1 - tg(x)*tg(y))	true	tg(x+y)-(tg(x)+tg(y))/(1 -tg(x)*tg(y))	true
+testExpr0066	tg(x-y) - (tg(x)-tg(y)) / (1 + tg(x)*tg(y))	true	tg(x-y)-(tg(x)-tg(y))/(1 +tg(x)*tg(y))	true
+testExpr0067	ctg(x+y) - (ctg(x)*ctg(y)-1) / (ctg(y)+ctg(x))	true	ctg(x+y)-(ctg(x)*ctg(y)-1)/(ctg(y)+ctg(x))	true
+testExpr0068	sin(n*x) - sum(i,0,n,(-1)^i*C(n,2*i+1)*(cos(x)^(n-2*i-1))*(sin(x)^(2*i+1))) 	true	sin(n*x)-sum(i,0,n,(-1)^i*C(n,2*i+1)*(cos(x)^(n-2*i-1))*(sin(x)^(2*i+1)))	true
+testExpr0069	n*2^(n-1) - sum(i,1,n,i*C(n,i))	true	n*2^(n-1)-sum(i,1,n,i*C(n,i))	true
+testExpr0070	prod(i,2,6,1+1/i)	true	prod(i,2,6,1+1/i)	true
+testExpr0071	prod(i,1,6,10)	true	prod(i,1,6,10)	true
+testExpr0072	prod(i,1,6,i,0.5)	true	prod(i,1,6,i,0.5)	true
+testExpr0073	sum(n,1,5,prod(i,1,n,n*i))	true	sum(n,1,5,prod(i,1,n,n*i))	true
+testExpr0074	sum(n,0,5,fib(n))	true	sum(n,0,5,fib(n))	true
+testExpr0075	5!-fact(5)	true	5!-fact(5)	true
+testExpr0076	cos(x)-der(sin(x),x)	true	cos(x)-der(sin(x),x)	true
+testExpr0077	-sin(x+y)-der(der(sin(x+y),x),y)	true	-sin(x+y)-der(der(sin(x+y),x),y)	true
+testExpr0078	cos(x*y)-x*y*sin(x*y)-der(der(sin(x*y),x),y)	true	cos(x*y)-x*y*sin(x*y)-der(der(sin(x*y),x),y)	true
+testExpr0079	C(n,2)	true	C(n,2)	true
+testExpr0080	der+(abs(x),x)	true	der+(abs(x),x)	true
+testExpr0081	der-(abs(x),x)	true	der-(abs(x),x)	true
+testExpr0082	cos(x)-der(sum(n,0,10,(-1)^n*(x^(2*n+1))/(2*n+1)!),x)	true	cos(x)-der(sum(n,0,10,(-1)^n*(x^(2*n+1))/(2*n+1)!),x)	true
+testExpr0083	C(n,k) - ( C(n-1,k-1)+C(n-1,k) )	true	C(n,k)-(C(n-1,k-1)+C(n-1,k))	true
+testExpr0084	C(n,k) - prod(i,1,k,n-i+1) / prod(i,1,k,i)	true	C(n,k)-prod(i,1,k,n-i+1)/prod(i,1,k,i)	true
+testExpr0085	C(n,k) - prod(i,1,k,(n-i+1)/i)	true	C(n,k)-prod(i,1,k,(n-i+1)/i)	true
+testExpr0086	C(n,k) - C(n,n-k)	true	C(n,k)-C(n,n-k)	true
+testExpr0087	C(n,0)+C(n,n)+C(0,0)	true	C(n,0)+C(n,n)+C(0,0)	true
+testExpr0088	C(n,k+1)-C(n,k)*(n-k)/(k+1)	true	C(n,k+1)-C(n,k)*(n-k)/(k+1)	true
+testExpr0089	2^n-sum(k,0,n,C(n,k))	true	2^n-sum(k,0,n,C(n,k))	true
+testExpr0090	C(2*n,n)-sum(k,0,n,C(n,k)^2)	true	C(2*n,n)-sum(k,0,n,C(n,k)^2)	true
+testExpr0091	sum(k,0,n,(-1)^k*C(n,k))	true	sum(k,0,n,(-1)^k*C(n,k))	true
+testExpr0092	C(r+s,m+n)-sum(k,0,n,C(r,m+k)*C(s,n-k))	true	C(r+s,m+n)-sum(k,0,n,C(r,m+k)*C(s,n-k))	true
+testExpr0093	C(n,k)-(n/k)*C(n-1,k-1)	true	C(n,k)-(n/k)*C(n-1,k-1)	true
+testExpr0094	(n-k)*C(n,k)-n*C(n-1,k)	true	(n-k)*C(n,k)-n*C(n-1,k)	true
+testExpr0095	C(n,k) <= n^k/k!	true	C(n,k)<=n^k/k!	true
+testExpr0096	C(n,k) <= (n*e/k)^k	true	C(n,k)<=(n*e/k)^k	true
+testExpr0097	C(n,k) >= (n/k)^k	true	C(n,k)>=(n/k)^k	true
+testExpr0098	sin(3)-sin(2)-int(cos(x),x,2,3)	true	sin(3)-sin(2)-int(cos(x),x,2,3)	true
+testExpr0099	2*i+sum(i,1,10,i)	true	2*i+sum(i,1,10,i)	true
+testExpr0100	sin(x)-sin(x-1)-int(cos(x),x,2,3)	true	sin(x)-sin(x-1)-int(cos(x),x,2,3)	true
+testExpr0101	sin(x)+cos(y)-mg(x,y)	true	sin(x)+cos(y)-mg(x,y)	true
+testExpr0102	der(sin(x)+cos(y),x)-der(mg(x,y),x)	true	der(sin(x)+cos(y),x)-der(mg(x,y),x)	true
+testExpr0103	g(x)	true	g(x)	true
+testExpr0104	der( f(x)*g(x), x) - ( der(f(x), x)*g(x) + f(x)*der(g(x), x) )	true	der(f(x)*g(x),x)-(der(f(x),x)*g(x)+f(x)*der(g(x),x))	true
+testExpr0105	der( f(x)/g(x), x) - ( der(f(x), x)*g(x) - f(x)*der(g(x), x) )/g(x)^2	true	der(f(x)/g(x),x)-(der(f(x),x)*g(x)-f(x)*der(g(x),x))/g(x)^2	true
+testExpr0106	der( int(f(t), t, 0, x), x) - f(x)	true	der(int(f(t),t,0,x),x)-f(x)	true
+testExpr0107	der(f(x)+g(x), x) - ( der(f(x), x) + der(g(x),x) )	true	der(f(x)+g(x),x)-(der(f(x),x)+der(g(x),x))	true
+testExpr0108	der(a*f(x)+b*g(x), x) - ( a*der(f(x), x) + b*der(g(x),x) )	true	der(a*f(x)+b*g(x),x)-(a*der(f(x),x)+b*der(g(x),x))	true
+testExpr0109	der(f(x)*g(x)*h(x), x) - ( der(f(x), x)*g(x)*h(x) + f(x)*der(g(x), x)*h(x) + f(x)*g(x)*der(h(x), x))	true	der(f(x)*g(x)*h(x),x)-(der(f(x),x)*g(x)*h(x)+f(x)*der(g(x),x)*h(x)+f(x)*g(x)*der(h(x),x))	true
+testExpr0110	der(ln(f(x)), x) - der(f(x), x) / f(x)	true	der(ln(f(x)),x)-der(f(x),x)/f(x)	true
+testExpr0111	der( f(x)^a, x) - a*f(x)^(a-1)*der(f(x), x)	true	der(f(x)^a,x)-a*f(x)^(a-1)*der(f(x),x)	true
+testExpr0112	der( f(x)^g(x), x) - f(x)^g(x)*( der(f(x), x)*g(x)/f(x) + der(g(x), x)*ln(f(x)) )	true	der(f(x)^g(x),x)-f(x)^g(x)*(der(f(x),x)*g(x)/f(x)+der(g(x),x)*ln(f(x)))	true
+testExpr0113	int(f(x)*g(x),x,a,b) - ( h(b)*g(b)-h(a)*g(a) - int( h(x)*der(g(x),x), x, a, b) )	true	int(f(x)*g(x),x,a,b)-(h(b)*g(b)-h(a)*g(a)-int(h(x)*der(g(x),x),x,a,b))	true
+testExpr0114	der( f(g(x)), x) - der( f(t), t)*der( g(x), x)	true	der(f(g(x)),x)-der(f(t),t)*der(g(x),x)	true
+testExpr0115	sum(i,0,10,fact1(i)-fact2(i))	true	sum(i,0,10,fact1(i)-fact2(i))	true
+testExpr0116	sum(i,0,10,fib1(i)-fib2(i))	true	sum(i,0,10,fib1(i)-fib2(i))	true
+testExpr0117	C(10,5)-Cnk(10,5)	true	C(10,5)-Cnk(10,5)	true
+testExpr0118	sum(i,1,10,(fib1(i) = fib2(i)) & (fib2(i) = fib3(i)) )	true	sum(i,1,10,(fib1(i)=fib2(i))&(fib2(i)=fib3(i)))	true
+testExpr0119	H(0,x) + H(1,x) + H(2,x) + H(3,x) - ( (1) + (2*x) + (4*x^2-2) + (8*x^3-12*x) )	true	H(0,x)+H(1,x)+H(2,x)+H(3,x)-((1)+(2*x)+(4*x^2-2)+(8*x^3-12*x))	true
+testExpr0120	der( H(k,x), x) - 2*k*H(k-1,x)	true	der(H(k,x),x)-2*k*H(k-1,x)	true
+testExpr0121	T(k,x) - ( (x + sqrt(x^2-1))^k + (x - sqrt(x^2-1))^k)/2	true	T(k,x)-((x +sqrt(x^2-1))^k +(x -sqrt(x^2-1))^k)/2	true
+testExpr0122	T1(k,3)-T2(k,3) + T1(k,-3)-T2(k,-3) + T1(k,-0.5)-T2(k,-0.5) + T1(k,0.5)-T2(k,0.5)	true	T1(k,3)-T2(k,3)+T1(k,-3)-T2(k,-3)+T1(k,-0.5)-T2(k,-0.5)+T1(k,0.5)-T2(k,0.5)	true
+testExpr0123	pi+e+[gam]+[phi]+[PN]+[B*]+[F'd]+[F'a]+[C2]+[M1]+[B2]+[B4]+[BN'L]+[Kat]+[K*]+[K.]+[B'L]+[RS'm]+[EB'e]+[Bern]+[GKW'l]+[HSM's]+[lm]+[Cah]+[Ll]+[AG]+[L*]+[L.]+[Dz3]+[A3n]+[Bh]+[Pt]+[L2]+[Nv]+[Ks]+[Kh]+[FR]+[La]+[P2]+[Om]+[MRB]+[li2]+[EG]	true	pi+e+[gam]+[phi]+[PN]+[B*]+[F'd]+[F'a]+[C2]+[M1]+[B2]+[B4]+[BN'L]+[Kat]+[K*]+[K.]+[B'L]+[RS'm]+[EB'e]+[Bern]+[GKW'l]+[HSM's]+[lm]+[Cah]+[Ll]+[AG]+[L*]+[L.]+[Dz3]+[A3n]+[Bh]+[Pt]+[L2]+[Nv]+[Ks]+[Kh]+[FR]+[La]+[P2]+[Om]+[MRB]+[li2]+[EG]	true
+testExpr0124	der( H(k,x), x) - 2*k*H(k-1,x)	true	der(H(k,x),x)-2*k*H(k-1,x)	true
+testExpr0125	2==2	true	2==2	true
+testExpr0126	2 != 3	true	2 !=3	true
+testExpr0127	2 ~= 3	true	2 ~=3	true
+testExpr0128	1 && 1	true	1 &&1	true
+testExpr0129	1 || -1	true	1 ||-1	true
+testExpr0130	~1	true	~1	true
+testExpr0131	2+~(1-1)!	true	2+~(1-1)!	true
+testExpr0132	if( int(2*x,x,0,pi) > 0 , 1, 2)	true	if(int(2*x,x,0,pi)>0 ,1,2)	true
+testExpr0133	if( -int(2*x,x,0,pi) > 0 , 1, 2)	true	if(-int(2*x,x,0,pi)>0 ,1,2)	true
+testExpr0134	sum(n, 0, 10, if ( if( sin(n*pi/2) > 0, 1, 2) >= 2, 4, 2) )	true	sum(n,0,10,if (if(sin(n*pi/2)>0,1,2)>=2,4,2))	true
+testExpr0135	sin(0)	true	sin(0)	true
+testExpr0136	cos(0) - 1	true	cos(0)-1	true
+testExpr0137	tan(0) - 0	true	tan(0)-0	true
+testExpr0138	tg(0) - 0	true	tg(0)-0	true
+testExpr0139	ctan(pi/2) - 0	true	ctan(pi/2)-0	true
+testExpr0140	ctg(pi/2) - 0	true	ctg(pi/2)-0	true
+testExpr0141	cot(pi/2) - 0	true	cot(pi/2)-0	true
+testExpr0142	sec(0) - 1	true	sec(0)-1	true
+testExpr0143	cosec(pi/2) - 1	true	cosec(pi/2)-1	true
+testExpr0144	csc(pi/2) - 1	true	csc(pi/2)-1	true
+testExpr0145	asin(0.5) - pi/6	true	asin(0.5)-pi/6	true
+testExpr0146	arsin(0) - 0	true	arsin(0)-0	true
+testExpr0147	arcsin(1) - pi/2	true	arcsin(1)-pi/2	true
+testExpr0148	acos(0) - pi/2	true	acos(0)-pi/2	true
+testExpr0149	arcos(0.5) - pi/3	true	arcos(0.5)-pi/3	true
+testExpr0150	arccos(-1) - pi	true	arccos(-1)-pi	true
+testExpr0151	atan(0) - 0	true	atan(0)-0	true
+testExpr0152	arctan(1) - pi/4	true	arctan(1)-pi/4	true
+testExpr0153	atg(1) - pi/4	true	atg(1)-pi/4	true
+testExpr0154	arctg(1) - pi/4	true	arctg(1)-pi/4	true
+testExpr0155	actan(0) - pi/2	true	actan(0)-pi/2	true
+testExpr0156	arcctan(1) - pi/4	true	arcctan(1)-pi/4	true
+testExpr0157	actg(1) - pi/4	true	actg(1)-pi/4	true
+testExpr0158	arcctg(1) - pi/4	true	arcctg(1)-pi/4	true
+testExpr0159	acot(1) - pi/4	true	acot(1)-pi/4	true
+testExpr0160	arccot(1) - pi/4	true	arccot(1)-pi/4	true
+testExpr0161	ln(e) - 1	true	ln(e)-1	true
+testExpr0162	ln(e^2) - 2	true	ln(e^2)-2	true
+testExpr0163	log2(8) - 3	true	log2(8)-3	true
+testExpr0164	log10(1000) - 3	true	log10(1000)-3	true
+testExpr0165	rad(180) - pi	true	rad(180)-pi	true
+testExpr0166	exp(2) - e^2	true	exp(2)-e^2	true
+testExpr0167	sqrt(25) - 5	true	sqrt(25)-5	true
+testExpr0168	sinh(ln([phi])) - 0.5	true	sinh(ln([phi]))-0.5	true
+testExpr0169	cosh(ln([phi])) - 0.5*sqrt(5)	true	cosh(ln([phi]))-0.5*sqrt(5)	true
+testExpr0170	tanh(ln([phi])) - 1/sqrt(5)	true	tanh(ln([phi]))-1/sqrt(5)	true
+testExpr0171	tgh(ln([phi])) - 1/sqrt(5)	true	tgh(ln([phi]))-1/sqrt(5)	true
+testExpr0172	ctanh(ln([phi])) - sqrt(5)	true	ctanh(ln([phi]))-sqrt(5)	true
+testExpr0173	coth(ln([phi])) - sqrt(5)	true	coth(ln([phi]))-sqrt(5)	true
+testExpr0174	ctgh(ln([phi])) - sqrt(5)	true	ctgh(ln([phi]))-sqrt(5)	true
+testExpr0175	sech(ln([phi])) - 1/(0.5*sqrt(5))	true	sech(ln([phi]))-1/(0.5*sqrt(5))	true
+testExpr0176	csch(ln([phi])) - 2	true	csch(ln([phi]))-2	true
+testExpr0177	cosech(ln([phi])) - 2	true	cosech(ln([phi]))-2	true
+testExpr0178	deg(pi) - 180	true	deg(pi)-180	true
+testExpr0179	abs(-1) - 1	true	abs(-1)-1	true
+testExpr0180	sgn(1) - 1	true	sgn(1)-1	true
+testExpr0181	sgn(0) - 0	true	sgn(0)-0	true
+testExpr0182	floor(1.2) - 1	true	floor(1.2)-1	true
+testExpr0183	floor(1.9) - 1	true	floor(1.9)-1	true
+testExpr0184	floor(-1.9) - (-2)	true	floor(-1.9)-(-2)	true
+testExpr0185	ceil(1.2) - 2	true	ceil(1.2)-2	true
+testExpr0186	ceil(1.9) - 2	true	ceil(1.9)-2	true
+testExpr0187	ceil(-1.2) - (-1)	true	ceil(-1.2)-(-1)	true
+testExpr0188	asinh(0.5) - ln([phi])	true	asinh(0.5)-ln([phi])	true
+testExpr0189	arsinh(0.5) - ln([phi])	true	arsinh(0.5)-ln([phi])	true
+testExpr0190	acosh(0.5*sqrt(5)) - ln([phi])	true	acosh(0.5*sqrt(5))-ln([phi])	true
+testExpr0191	arcosh(0.5*sqrt(5)) - ln([phi])	true	arcosh(0.5*sqrt(5))-ln([phi])	true
+testExpr0192	arccosh(0.5*sqrt(5)) - ln([phi])	true	arccosh(0.5*sqrt(5))-ln([phi])	true
+testExpr0193	atanh(1/sqrt(5)) - ln([phi])	true	atanh(1/sqrt(5))-ln([phi])	true
+testExpr0194	arctanh(1/sqrt(5)) - ln([phi])	true	arctanh(1/sqrt(5))-ln([phi])	true
+testExpr0195	atgh(1/sqrt(5)) - ln([phi])	true	atgh(1/sqrt(5))-ln([phi])	true
+testExpr0196	arctgh(1/sqrt(5)) - ln([phi])	true	arctgh(1/sqrt(5))-ln([phi])	true
+testExpr0197	actanh(sqrt(5)) - ln([phi])	true	actanh(sqrt(5))-ln([phi])	true
+testExpr0198	arcctanh(sqrt(5)) - ln([phi])	true	arcctanh(sqrt(5))-ln([phi])	true
+testExpr0199	acoth(sqrt(5)) - ln([phi])	true	acoth(sqrt(5))-ln([phi])	true
+testExpr0200	arcoth(sqrt(5)) - ln([phi])	true	arcoth(sqrt(5))-ln([phi])	true
+testExpr0201	arccoth(sqrt(5)) - ln([phi])	true	arccoth(sqrt(5))-ln([phi])	true
+testExpr0202	actgh(sqrt(5)) - ln([phi])	true	actgh(sqrt(5))-ln([phi])	true
+testExpr0203	arcctgh(sqrt(5)) - ln([phi])	true	arcctgh(sqrt(5))-ln([phi])	true
+testExpr0204	asech(1/(0.5*sqrt(5))) - ln([phi])	true	asech(1/(0.5*sqrt(5)))-ln([phi])	true
+testExpr0205	arsech(1/(0.5*sqrt(5))) - ln([phi])	true	arsech(1/(0.5*sqrt(5)))-ln([phi])	true
+testExpr0206	arcsech(1/(0.5*sqrt(5))) - ln([phi])	true	arcsech(1/(0.5*sqrt(5)))-ln([phi])	true
+testExpr0207	acsch(2) - ln([phi])	true	acsch(2)-ln([phi])	true
+testExpr0208	arcsch(2) - ln([phi])	true	arcsch(2)-ln([phi])	true
+testExpr0209	arccsch(2) - ln([phi])	true	arccsch(2)-ln([phi])	true
+testExpr0210	acosech(2) - ln([phi])	true	acosech(2)-ln([phi])	true
+testExpr0211	arcosech(2) - ln([phi])	true	arcosech(2)-ln([phi])	true
+testExpr0212	arccosech(2) - ln([phi])	true	arccosech(2)-ln([phi])	true
+testExpr0213	log(2,8) - 3	true	log(2,8)-3	true
+testExpr0214	min(2,3) - 2	true	min(2,3)-2	true
+testExpr0215	max(2,3) - 3	true	max(2,3)-3	true
+testExpr0216	mod(10,6) - 4	true	mod(10,6)-4	true
+testExpr0217	if(1,2,3) - 2	true	if(1,2,3)-2	true
+testExpr0218	if(0,2,3) - 3	true	if(0,2,3)-3	true
+testExpr0219	iff(1, 2) - 2	true	iff(1,2)-2	true
+testExpr0220	iff(0, 2)	true	iff(0,2)	true
+testExpr0221	iff(0, 2, 1, 2) - 2	true	iff(0,2,1,2)-2	true
+testExpr0222	iff(0, 2, 1, 2, 3, 4) - 2	true	iff(0,2,1,2,3,4)-2	true
+testExpr0223	iff(0, 2, 1, 2, 0, 4) - 2	true	iff(0,2,1,2,0,4)-2	true
+testExpr0224	iff(0, 2, 0, 2, 1, 4) - 4	true	iff(0,2,0,2,1,4)-4	true
+testExpr0225	iff(0, 2, 0, 2, 0, 4)	true	iff(0,2,0,2,0,4)	true
+testExpr0226	Sinc(x) - prod(n, 1, 16, cos(x / 2^n) )	true	Sinc(x)-prod(n,1,16,cos(x /2^n))	true
+testExpr0227	sinc(x) - prod(n, 1, 100, (1 - x^2 / n^2) )	true	sinc(x)-prod(n,1,100,(1 -x^2 /n^2))	true
+testExpr0228	Sa(x) - prod(n, 1, 100, (1 - x^2 / n^2) )	true	Sa(x)-prod(n,1,100,(1 -x^2 /n^2))	true
+testExpr0229	Bell(n) - sum(k, 0, n, Stirl2(n,k) )	true	Bell(n)-sum(k,0,n,Stirl2(n,k))	true
+testExpr0230	Worp(n, k) - k! * Stirl2(n+1, k+1)	true	Worp(n,k)-k! *Stirl2(n+1,k+1)	true
+testExpr0231	Bern(n,0) - sum(k, 0, n, ( (-1)^k )* ( Worp(n, k) / ( k+1 ) ) )	true	Bern(n,0)-sum(k,0,n,((-1)^k )*(Worp(n,k)/(k+1 )))	true
+testExpr0232	sum(p, k, n, Stirl1(n, p) * C(p,k)) - Stirl1(n+1, k+1)	true	sum(p,k,n,Stirl1(n,p)*C(p,k))-Stirl1(n+1,k+1)	true
+testExpr0233	chi(1, 0, 2) + CHi(1, 0, 2) + Chi(1, 0, 2) + cHi(1, 0, 2) + chi(0, 0, 2) + CHi(0, 0, 2) + Chi(0, 0, 2) + cHi(0, 0, 2) + chi(2, 0, 2) + CHi(2, 0, 2) + Chi(2, 0, 2) + cHi(2, 0, 2)	true	chi(1,0,2)+CHi(1,0,2)+Chi(1,0,2)+cHi(1,0,2)+chi(0,0,2)+CHi(0,0,2)+Chi(0,0,2)+cHi(0,0,2)+chi(2,0,2)+CHi(2,0,2)+Chi(2,0,2)+cHi(2,0,2)	true
+testExpr0234	2 + 10#7 + 3	true	2 +10#7 +3	true
+testExpr0235	int( chi(t, 0, x), t, 0, x) - x	true	int(chi(t,0,x),t,0,x)-x	true
+testExpr0236	int( CHi(t, 0, x), t, 0, x) - x	true	int(CHi(t,0,x),t,0,x)-x	true
+testExpr0237	int( Chi(t, 0, x), t, 0, x) - x	true	int(Chi(t,0,x),t,0,x)-x	true
+testExpr0238	int( cHi(t, 0, x), t, 0, x) - x	true	int(cHi(t,0,x),t,0,x)-x	true
+testExpr0239	ConFrac(1,2,3,5,6,7) - ConPol(1,2,3,4,5,6,7) / ConPol(2,3,4,5,6,7)	true	ConFrac(1,2,3,5,6,7)-ConPol(1,2,3,4,5,6,7)/ConPol(2,3,4,5,6,7)	true
+testExpr0240	min(1,2,3,4,5,-5,343,3)	true	min(1,2,3,4,5,-5,343,3)	true
+testExpr0241	max(1,2,3,4,5,-5,343,3)	true	max(1,2,3,4,5,-5,343,3)	true
+testExpr0242	ConPol(x,x,x,x,x,x) - sum(k, 0, 6, C(6-k, k) * x^(6-2*k))	true	ConPol(x,x,x,x,x,x)-sum(k,0,6,C(6-k,k)*x^(6-2*k))	true
+testExpr0243	Euler(n,m) -  sum(k,0,m, C(n+1,k)*((m+1-k)^n)*(-1)^k)	true	Euler(n,m)-sum(k,0,m,C(n+1,k)*((m+1-k)^n)*(-1)^k)	true
+testExpr0244	diff(f(x), x) - ( f(x+1)-f(x) )	true	diff(f(x),x)-(f(x+1)-f(x))	true
+testExpr0245	diff(f(x), x, h/2) - ( f(x+h/2)-f(x) )	true	diff(f(x),x,h/2)-(f(x+h/2)-f(x))	true
+testExpr0246	difb(f(x), x) - ( f(x)-f(x-1) )	true	difb(f(x),x)-(f(x)-f(x-1))	true
+testExpr0247	difb(f(x), x, h/2) - ( f(x)-f(x-h/2) )	true	difb(f(x),x,h/2)-(f(x)-f(x-h/2))	true
+testExpr0248	Fib(i)	true	Fib(i)	true
+testExpr0248	fib(i)	true	fib(i)	true
+testExpr0249	sum(i,0,10,Luc(i) - luc(i))	true	sum(i,0,10,Luc(i)-luc(i))	true
+testExpr0250	sum(i,1,10,harm(i)) - sum(i,1,10,sum(k,1,i,1/k))	true	sum(i,1,10,harm(i))-sum(i,1,10,sum(k,1,i,1/k))	true
+testExpr0251	p --> q	true	p -->q	true
+testExpr0252	p <-- q	true	p <--q	true
+testExpr0253	p <-- q	true	p <--q	true
+testExpr0254	p <-> q	true	p <->q	true
+testExpr0255	p (+) q	true	p (+)q	true
+testExpr0256	p /\ q	true	p /\q	true
+testExpr0257	p \/ q	true	p \/q	true
+testExpr0258	p ~& q	true	p ~&q	true
+testExpr0259	p ~&& q	true	p ~&&q	true
+testExpr0260	p ~/\ q	true	p ~/\q	true
+testExpr0261	p ~| q	true	p ~|q	true
+testExpr0262	p ~|| q	true	p ~||q	true
+testExpr0263	p ~\/ q	true	p ~\/q	true
+testExpr0264	(p /\ q) \/ (~p) \/ (~q)	true	(p /\q)\/(~p)\/(~q)	true
+testExpr0265	(p --> q) <-> (~q --> ~p)	true	(p -->q)<->(~q -->~p)	true
+testExpr0266	( (p --> q) /\ (q --> r) ) --> (p --> r)	true	((p -->q)/\(q -->r))-->(p -->r)	true
+testExpr0267	( (p \/ q) /\ (p --> r) /\ (q --> r) ) --> r	true	((p \/q)/\(p -->r)/\(q -->r))-->r	true
+testExpr0268	~(p /\ q) <-> (~p \/ ~q)	true	~(p /\q)<->(~p \/~q)	true
+testExpr0269	gcd(1)	true	gcd(1)	true
+testExpr0270	gcd(12,9)	true	gcd(12,9)	true
+testExpr0271	gcd(12,6,18)	true	gcd(12,6,18)	true
+testExpr0272	lcm(1)	true	lcm(1)	true
+testExpr0273	lcm(12,9)	true	lcm(12,9)	true
+testExpr0274	lcm(12,6,18)	true	lcm(12,6,18)	true
+testExpr0275	sum(i,1,10,harm(i)) - sum(i,1,10,Harm(1,i))	true	sum(i,1,10,harm(i))-sum(i,1,10,Harm(1,i))	true
+testExpr0276	1/4*2	true	1/4*2	true
+testExpr0277	n1_geq_2(0)	true	n1_geq_2(0)	true
+testExpr0278	n2_geq_2(0)	true	n2_geq_2(0)	true
+testExpr0279	n1_geq_2(0) - n2_geq_2(0)	true	n1_geq_2(0)-n2_geq_2(0)	true
+testExpr0280	sum(i, 1, 20, IsPrime(i) )	true	sum(i,1,20,IsPrime(i))	true
+testExpr0281	abs( sin(0.5)-s(0.5))+abs( cos(0.7)-c(0.7) )	true	abs(sin(0.5)-s(0.5))+abs(cos(0.7)-c(0.7))	true
+testExpr0282	f1(1,2)-f2(1,2)	true	f1(1,2)-f2(1,2)	true
+testExpr0283	2*a	true	2*a	true
+testExpr0284	a	true	a	true
+testExpr0285	fib(10)	true	fib(10)	true
+testExpr0286	fib(10)	true	fib(10)	true
+testExpr0287	5^2 * 7^3 * 11^1 * 67^1 * 49201^1	true	5^2 *7^3 *11^1 *67^1 *49201^1	true
+testExpr0288	71^1 * 218549^1 * 6195547^1	true	71^1 *218549^1 *6195547^1	true
+testExpr0289	min(3,4)+max(-2,-1)	true	min(3,4)+max(-2,-1)	true
+testExpr0290	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0291	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0292	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0293	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0294	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0295	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0296	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0297	sum(i, 0, 1000, ispr(i) )	true	sum(i,0,1000,ispr(i))	true
+testExpr0298	Pi(1000)	true	Pi(1000)	true
+testExpr0299	Pi(1000)	true	Pi(1000)	true
+testExpr0300	Pi(1000)	true	Pi(1000)	true
+testExpr0301	Pi(1000)	true	Pi(1000)	true
+testExpr0302	Pi(1000)	true	Pi(1000)	true
+testExpr0303	Pi(1000)	true	Pi(1000)	true
+testExpr0304	Pi(1000)	true	Pi(1000)	true
+testExpr0305	Pi(1000)	true	Pi(1000)	true
+testExpr0306	Ei( ln([RS'm]) )	true	Ei(ln([RS'm]))	true
+testExpr0307	-e*Ei(-1) - [EG]	true	-e*Ei(-1)-[EG]	true
+testExpr0308	abs( Ei(-1)  / (0.219383934395520274 * 10^0 ) ) + abs( Ei(-4)  / (0.377935240984890648 * 10^-2 ) ) + abs( Ei(-6)  / (0.360082452162658659 * 10^-3 ) ) + abs( Ei(-8)  / (0.376656228439249018 * 10^-4 ) ) + abs( Ei(-11) / (0.140030030424744178 * 10^-5 ) ) + abs( Ei(-16) / (0.664048724944104278 * 10^-8 ) ) + abs( Ei(-21) / (0.345320126714675627 * 10^-10 ) ) + abs( Ei(-26) / (0.189468588567497824 * 10^-12 ) ) + abs( Ei(-31) / (0.107676703861623826 * 10^-14 ) ) + abs( Ei(-36) / (0.627333900976224159 * 10^-17 ) ) + abs( Ei(-41) / (0.372316677645997772 * 10^-19 ) ) + abs( Ei(-46) / (0.224153175974429975 * 10^-21 ) ) + abs( Ei(-50) / (0.378326402955045902 * 10^-23 ) ) + abs( Ei(1)  / (0.189511781635593676 * 10^1 ) ) + abs( Ei(4)  / (0.196308744700562200 * 10^2 ) ) + abs( Ei(6)  / (0.859897621424392048 * 10^2 ) ) + abs( Ei(8)  / (0.440379899534838269 * 10^3 ) ) + abs( Ei(11) / (0.607140637409861151 * 10^4 ) ) + abs( Ei(16) / (0.595560998670837002 * 10^6 ) ) + abs( Ei(21) / (0.661271863554849213 * 10^8 ) ) + abs( Ei(26) / (0.784294099189818637 * 10^10 ) ) + abs( Ei(31) / (0.969455575968393966 * 10^12 ) ) + abs( Ei(36) / (0.123285207991209769 * 10^15 ) ) + abs( Ei(41) / (0.160066491432450411 * 10^17 ) ) + abs( Ei(46) / (0.211134238864782419 * 10^19 ) ) + abs( Ei(50) / (0.105856368971316910 * 10^21 ) ) - 26	true	abs(Ei(-1)/(0.219383934395520274 *10^0 ))+abs(Ei(-4)/(0.377935240984890648 *10^-2 ))+abs(Ei(-6)/(0.360082452162658659 *10^-3 ))+abs(Ei(-8)/(0.376656228439249018 *10^-4 ))+abs(Ei(-11)/(0.140030030424744178 *10^-5 ))+abs(Ei(-16)/(0.664048724944104278 *10^-8 ))+abs(Ei(-21)/(0.345320126714675627 *10^-10 ))+abs(Ei(-26)/(0.189468588567497824 *10^-12 ))+abs(Ei(-31)/(0.107676703861623826 *10^-14 ))+abs(Ei(-36)/(0.627333900976224159 *10^-17 ))+abs(Ei(-41)/(0.372316677645997772 *10^-19 ))+abs(Ei(-46)/(0.224153175974429975 *10^-21 ))+abs(Ei(-50)/(0.378326402955045902 *10^-23 ))+abs(Ei(1)/(0.189511781635593676 *10^1 ))+abs(Ei(4)/(0.196308744700562200 *10^2 ))+abs(Ei(6)/(0.859897621424392048 *10^2 ))+abs(Ei(8)/(0.440379899534838269 *10^3 ))+abs(Ei(11)/(0.607140637409861151 *10^4 ))+abs(Ei(16)/(0.595560998670837002 *10^6 ))+abs(Ei(21)/(0.661271863554849213 *10^8 ))+abs(Ei(26)/(0.784294099189818637 *10^10 ))+abs(Ei(31)/(0.969455575968393966 *10^12 ))+abs(Ei(36)/(0.123285207991209769 *10^15 ))+abs(Ei(41)/(0.160066491432450411 *10^17 ))+abs(Ei(46)/(0.211134238864782419 *10^19 ))+abs(Ei(50)/(0.105856368971316910 *10^21 ))-26	true
+testExpr0309	sum(x; -11; 11; [gam] + ln(abs(x)) + sum(k, 1, 50, x^k / (k*k!)) - Ei(x), 2)	true	sum(x;-11;11;[gam]+ln(abs(x))+sum(k,1,50,x^k /(k*k!))-Ei(x),2)	true
+testExpr0310	Li(0) + [li2]	true	Li(0)+[li2]	true
+testExpr0311	Pi(10000000) / Li(10000000)	true	Pi(10000000)/Li(10000000)	true
+testExpr0312	( ( x / ln(x) ) * sum(k, 0, 20, k! / ln(x)^k ) ) / li(x)	true	((x /ln(x))*sum(k,0,20,k! /ln(x)^k ))/li(x)	true
+testExpr0313	fefe(2) + fefe(3)	true	fefe(2)+fefe(3)	true
+testExpr0314	add(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)	true	add(1,2,3,4,5,6,7,8,9,10)	true
+testExpr0315	multi(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)	true	multi(1,2,3,4,5,6,7,8,9,10)	true
+testExpr0316	mean(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)	true	mean(1,2,3,4,5,6,7,8,9,10)	true
+testExpr0317	var(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)	true	var(1,2,3,4,5,6,7,8,9,10)	true
+testExpr0318	std(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)	true	std(1,2,3,4,5,6,7,8,9,10)	true
+testExpr0319	avg(i, 1, 10, i)	true	avg(i,1,10,i)	true
+testExpr0320	vari(i, 1, 10, i)	true	vari(i,1,10,i)	true
+testExpr0321	stdi(i, 1, 10, i)	true	stdi(i,1,10,i)	true
+testExpr0322	mini(i, -10, 10, i)	true	mini(i,-10,10,i)	true
+testExpr0323	maxi(i, -10, 10, i)	true	maxi(i,-10,10,i)	true
+testExpr0324	maxi(i, 1, 100000, [Uni])	true	maxi(i,1,100000,[Uni])	true
+testExpr0325	mini(i, 1, 100000, [Uni])	true	mini(i,1,100000,[Uni])	true
+testExpr0326	avg(i, 1, 100000, [Uni])	true	avg(i,1,100000,[Uni])	true
+testExpr0327	vari(i, 1, 100000, [Uni])	true	vari(i,1,100000,[Uni])	true
+testExpr0328	stdi(i, 1, 100000, [Uni])	true	stdi(i,1,100000,[Uni])	true
+testExpr0329	maxi(i, 1, 100000, [Int1])	true	maxi(i,1,100000,[Int1])	true
+testExpr0330	mini(i, 1, 100000, [Int1])	true	mini(i,1,100000,[Int1])	true
+testExpr0331	avg(i, 1, 100000, [Int1])	true	avg(i,1,100000,[Int1])	true
+testExpr0332	vari(i, 1, 100000, [Int1])	true	vari(i,1,100000,[Int1])	true
+testExpr0333	stdi(i, 1, 100000, [Int1])	true	stdi(i,1,100000,[Int1])	true
+testExpr0334	maxi(i, 1, 100000, [Int2])	true	maxi(i,1,100000,[Int2])	true
+testExpr0335	mini(i, 1, 100000, [Int2])	true	mini(i,1,100000,[Int2])	true
+testExpr0336	maxi(i, 1, 1000000, [Int3])	true	maxi(i,1,1000000,[Int3])	true
+testExpr0337	mini(i, 1, 1000000, [Int3])	true	mini(i,1,1000000,[Int3])	true
+testExpr0338	maxi(i, 1, 10000000, [Int4])	true	maxi(i,1,10000000,[Int4])	true
+testExpr0339	mini(i, 1, 10000000, [Int4])	true	mini(i,1,10000000,[Int4])	true
+testExpr0340	maxi(i, 1, 10000000, [Int5])	true	maxi(i,1,10000000,[Int5])	true
+testExpr0341	mini(i, 1, 10000000, [Int5])	true	mini(i,1,10000000,[Int5])	true
+testExpr0342	maxi(i, 1, 10000000, [Int6])	true	maxi(i,1,10000000,[Int6])	true
+testExpr0343	mini(i, 1, 10000000, [Int6])	true	mini(i,1,10000000,[Int6])	true
+testExpr0344	maxi(i, 1, 10000000, [Int7])	true	maxi(i,1,10000000,[Int7])	true
+testExpr0345	mini(i, 1, 10000000, [Int7])	true	mini(i,1,10000000,[Int7])	true
+testExpr0346	maxi(i, 1, 10000000, [Int8])	true	maxi(i,1,10000000,[Int8])	true
+testExpr0347	mini(i, 1, 10000000, [Int8])	true	mini(i,1,10000000,[Int8])	true
+testExpr0348	maxi(i, 1, 10000000, [Int9])	true	maxi(i,1,10000000,[Int9])	true
+testExpr0349	mini(i, 1, 10000000, [Int9])	true	mini(i,1,10000000,[Int9])	true
+testExpr0350	maxi(i, 1, 10000000, [Int])	true	maxi(i,1,10000000,[Int])	true
+testExpr0351	mini(i, 1, 10000000, [Int])	true	mini(i,1,10000000,[Int])	true
+testExpr0352	maxi(i, 1, 100000, [nat1])	true	maxi(i,1,100000,[nat1])	true
+testExpr0353	mini(i, 1, 100000, [nat1])	true	mini(i,1,100000,[nat1])	true
+testExpr0354	maxi(i, 1, 100000, [nat2])	true	maxi(i,1,100000,[nat2])	true
+testExpr0355	mini(i, 1, 100000, [nat2])	true	mini(i,1,100000,[nat2])	true
+testExpr0356	maxi(i, 1, 100000, [nat3])	true	maxi(i,1,100000,[nat3])	true
+testExpr0357	mini(i, 1, 100000, [nat3])	true	mini(i,1,100000,[nat3])	true
+testExpr0358	maxi(i, 1, 1000000, [nat3])	true	maxi(i,1,1000000,[nat3])	true
+testExpr0359	mini(i, 1, 1000000, [nat3])	true	mini(i,1,1000000,[nat3])	true
+testExpr0360	maxi(i, 1, 10000000, [nat4])	true	maxi(i,1,10000000,[nat4])	true
+testExpr0361	mini(i, 1, 10000000, [nat4])	true	mini(i,1,10000000,[nat4])	true
+testExpr0362	maxi(i, 1, 10000000, [nat5])	true	maxi(i,1,10000000,[nat5])	true
+testExpr0363	mini(i, 1, 10000000, [nat5])	true	mini(i,1,10000000,[nat5])	true
+testExpr0364	maxi(i, 1, 10000000, [nat6])	true	maxi(i,1,10000000,[nat6])	true
+testExpr0365	mini(i, 1, 10000000, [nat6])	true	mini(i,1,10000000,[nat6])	true
+testExpr0366	maxi(i, 1, 10000000, [nat7])	true	maxi(i,1,10000000,[nat7])	true
+testExpr0367	mini(i, 1, 10000000, [nat7])	true	mini(i,1,10000000,[nat7])	true
+testExpr0368	maxi(i, 1, 10000000, [nat8])	true	maxi(i,1,10000000,[nat8])	true
+testExpr0369	mini(i, 1, 10000000, [nat8])	true	mini(i,1,10000000,[nat8])	true
+testExpr0370	maxi(i, 1, 10000000, [nat9])	true	maxi(i,1,10000000,[nat9])	true
+testExpr0371	mini(i, 1, 10000000, [nat9])	true	mini(i,1,10000000,[nat9])	true
+testExpr0372	maxi(i, 1, 10000000, [nat])	true	maxi(i,1,10000000,[nat])	true
+testExpr0373	mini(i, 1, 10000000, [nat])	true	mini(i,1,10000000,[nat])	true
+testExpr0374	maxi(i, 1, 100000, [Nat1])	true	maxi(i,1,100000,[Nat1])	true
+testExpr0375	mini(i, 1, 100000, [Nat1])	true	mini(i,1,100000,[Nat1])	true
+testExpr0376	maxi(i, 1, 100000, [Nat2])	true	maxi(i,1,100000,[Nat2])	true
+testExpr0377	mini(i, 1, 100000, [Nat2])	true	mini(i,1,100000,[Nat2])	true
+testExpr0378	maxi(i, 1, 100000, [Nat3])	true	maxi(i,1,100000,[Nat3])	true
+testExpr0379	mini(i, 1, 100000, [Nat3])	true	mini(i,1,100000,[Nat3])	true
+testExpr0380	maxi(i, 1, 1000000, [Nat3])	true	maxi(i,1,1000000,[Nat3])	true
+testExpr0381	mini(i, 1, 1000000, [Nat3])	true	mini(i,1,1000000,[Nat3])	true
+testExpr0382	maxi(i, 1, 10000000, [Nat4])	true	maxi(i,1,10000000,[Nat4])	true
+testExpr0383	mini(i, 1, 10000000, [Nat4])	true	mini(i,1,10000000,[Nat4])	true
+testExpr0384	maxi(i, 1, 10000000, [Nat5])	true	maxi(i,1,10000000,[Nat5])	true
+testExpr0385	mini(i, 1, 10000000, [Nat5])	true	mini(i,1,10000000,[Nat5])	true
+testExpr0386	maxi(i, 1, 10000000, [Nat6])	true	maxi(i,1,10000000,[Nat6])	true
+testExpr0387	mini(i, 1, 10000000, [Nat6])	true	mini(i,1,10000000,[Nat6])	true
+testExpr0388	maxi(i, 1, 10000000, [Nat7])	true	maxi(i,1,10000000,[Nat7])	true
+testExpr0389	mini(i, 1, 10000000, [Nat7])	true	mini(i,1,10000000,[Nat7])	true
+testExpr0390	maxi(i, 1, 10000000, [Nat8])	true	maxi(i,1,10000000,[Nat8])	true
+testExpr0391	mini(i, 1, 10000000, [Nat8])	true	mini(i,1,10000000,[Nat8])	true
+testExpr0392	maxi(i, 1, 10000000, [Nat9])	true	maxi(i,1,10000000,[Nat9])	true
+testExpr0393	mini(i, 1, 10000000, [Nat9])	true	mini(i,1,10000000,[Nat9])	true
+testExpr0394	maxi(i, 1, 10000000, [Nat])	true	maxi(i,1,10000000,[Nat])	true
+testExpr0395	mini(i, 1, 10000000, [Nat])	true	mini(i,1,10000000,[Nat])	true
+testExpr0396	int( pUni(x, -1, 3), x, -1, 3)	true	int(pUni(x,-1,3),x,-1,3)	true
+testExpr0397	der( cUni(x, -1, 3), x) - pUni(x, -1, 3)	true	der(cUni(x,-1,3),x)-pUni(x,-1,3)	true
+testExpr0398	x - qUni( cUni(x, -1, 3), -1, 3)	true	x -qUni(cUni(x,-1,3),-1,3)	true
+testExpr0399	mini(i, 1, 1000000, rUni(-1, 3) )	true	mini(i,1,1000000,rUni(-1,3))	true
+testExpr0400	maxi(i, 1, 1000000, rUni(-1, 3) )	true	maxi(i,1,1000000,rUni(-1,3))	true
+testExpr0401	mini(i, 1, 1000000, pUni( rUni(-10, 10), -1, 3) )	true	mini(i,1,1000000,pUni(rUni(-10,10),-1,3))	true
+testExpr0402	maxi(i, 1, 1000000, pUni( rUni(-10, 10), -1, 3) )	true	maxi(i,1,1000000,pUni(rUni(-10,10),-1,3))	true
+testExpr0403	mini(i, 1, 1000000, cUni( rUni(-10, 10), -1, 3) )	true	mini(i,1,1000000,cUni(rUni(-10,10),-1,3))	true
+testExpr0404	maxi(i, 1, 1000000, cUni( rUni(-10, 10), -1, 3) )	true	maxi(i,1,1000000,cUni(rUni(-10,10),-1,3))	true
+testExpr0405	cUni( min(x, y), -1, 3) <= cUni( max(x, y), -1, 3)	true	cUni(min(x,y),-1,3)<=cUni(max(x,y),-1,3)	true
+testExpr0406	round(2.2, 0)	true	round(2.2,0)	true
+testExpr0407	round(2.6, 0)	true	round(2.6,0)	true
+testExpr0408	round(2.66, 1)	true	round(2.66,1)	true
+testExpr0409	round(2.123456, 5)	true	round(2.123456,5)	true
+testExpr0410	avg(i, 1, 1000000, [Nor])	true	avg(i,1,1000000,[Nor])	true
+testExpr0411	stdi(i, 1, 1000000, [Nor])	true	stdi(i,1,1000000,[Nor])	true
+testExpr0412	vari(i, 1, 1000000, [Nor])	true	vari(i,1,1000000,[Nor])	true
+testExpr0413	avg(i, 1, 1000000, rNor(1,5) )	true	avg(i,1,1000000,rNor(1,5))	true
+testExpr0414	stdi(i, 1, 1000000, rNor(3,3) )	true	stdi(i,1,1000000,rNor(3,3))	true
+testExpr0415	vari(i, 1, 1000000, rNor(-10, 5) )	true	vari(i,1,1000000,rNor(-10,5))	true
+testExpr0416	int( pNor(x, 0, 1), x, -10, 0.5) - cNor( 0.5, 0, 1)	true	int(pNor(x,0,1),x,-10,0.5)-cNor(0.5,0,1)	true
+testExpr0417	der( cNor(x, 1, 2), x) - pNor(x, 1, 2)	true	der(cNor(x,1,2),x)-pNor(x,1,2)	true
+testExpr0418	int( pNor(x, 1, 2), x, 0.5, 1.5) - ( cNor(1.5, 1, 2) - cNor(0.5, 1, 2) )	true	int(pNor(x,1,2),x,0.5,1.5)-(cNor(1.5,1,2)-cNor(0.5,1,2))	true
+testExpr0419	pNor(x, 0, 1) - pNor(-x, 0, 1)	true	pNor(x,0,1)-pNor(-x,0,1)	true
+testExpr0420	cNor(2-x, 2, 2) - ( 1 - cNor(2+x, 2, 2) )	true	cNor(2-x,2,2)-(1 -cNor(2+x,2,2))	true
+testExpr0421	qNor(0.5, -4, 5) + 4	true	qNor(0.5,-4,5)+4	true
+testExpr0422	cNor( min(x, y), -1, 3) <= cNor( max(x, y), -1, 3)	true	cNor(min(x,y),-1,3)<=cNor(max(x,y),-1,3)	true
+testExpr0423	290933.27886809571646 - sum(x, 0.01, 10, Ei(x), 0.01)	true	290933.27886809571646 -sum(x,0.01,10,Ei(x),0.01)	true
+testExpr0424	-97.065869924036363159 - sum(x, -10, -0.01, Ei(x), 0.01)	true	-97.065869924036363159 -sum(x,-10,-0.01,Ei(x),0.01)	true
+testExpr0425	144.17558195220803441 - sum(x, 0, 2, erf(x), 0.01)	true	144.17558195220803441 -sum(x,0,2,erf(x),0.01)	true
+testExpr0426	-144.17558195220797757 - sum(x, -2, 0, erf(x), 0.01)	true	-144.17558195220797757 -sum(x,-2,0,erf(x),0.01)	true
+testExpr0427	56.824418047792065067 - sum(x, 0, 2, erfc(x), 0.01)	true	56.824418047792065067 -sum(x,0,2,erfc(x),0.01)	true
+testExpr0428	345.17558195220811967 - sum(x, -2, 0, erfc(x), 0.01)	true	345.17558195220811967 -sum(x,-2,0,erfc(x),0.01)	true
+testExpr0429	42.417037259662720317 - sum(x, 0, 0.9, erfInv(x), 0.01)	true	42.417037259662720317 -sum(x,0,0.9,erfInv(x),0.01)	true
+testExpr0430	-42.417037259662699000 - sum(x, -0.9, 0, erfInv(x), 0.01)	true	-42.417037259662699000 -sum(x,-0.9,0,erfInv(x),0.01)	true
+testExpr0431	55.303894660741931943 - sum(x, 0.01, 1, erfcInv(x), 0.01)	true	55.303894660741931943 -sum(x,0.01,1,erfcInv(x),0.01)	true
+testExpr0432	-55.303894660741946154 - sum(x, 1, 1.99, erfcInv(x), 0.01)	true	-55.303894660741946154 -sum(x,1,1.99,erfcInv(x),0.01)	true
+testExpr0433	round(2.125, 2)	true	round(2.125,2)	true
+testExpr0434	round(2.135, 2)	true	round(2.135,2)	true
+testExpr0435	round(2.145, 2)	true	round(2.145,2)	true
+testExpr0436	round(3.125, 2)	true	round(3.125,2)	true
+testExpr0437	round(3.135, 2)	true	round(3.135,2)	true
+testExpr0438	round(3.145, 2)	true	round(3.145,2)	true
+testExpr0439	rList(1)	true	rList(1)	true
+testExpr0440	rList(1, 1, 1, 1, 1, 1)	true	rList(1,1,1,1,1,1)	true
+testExpr0441	mini(i, 1, 10000, rList(3, 2, 7, 6, 10, 15, 12) )	true	mini(i,1,10000,rList(3,2,7,6,10,15,12))	true
+testExpr0442	maxi(i, 1, 10000, rList(3, 2, 7, 6, 10, 15, 12) )	true	maxi(i,1,10000,rList(3,2,7,6,10,15,12))	true
+testExpr0443	0.1+0.1+0.1 <> 0.3	true	0.1+0.1+0.1 <>0.3	true
+testExpr0444	0.1+0.1+0.1 = 0.3	true	0.1+0.1+0.1 =0.3	true
+testExpr0445	0.1+0.1+0.1 = 0.3	true	0.1+0.1+0.1 =0.3	true
+testExpr0446	2 < 3	true	2 <3	true
+testExpr0447	2.5 < 3	true	2.5 <3	true
+testExpr0448	2.7 < 3	true	2.7 <3	true
+testExpr0449	3 < 3	true	3 <3	true
+testExpr0450	3.2 < 3	true	3.2 <3	true
+testExpr0451	3.5 < 3	true	3.5 <3	true
+testExpr0452	4 < 3	true	4 <3	true
+testExpr0453	2 <= 3	true	2 <=3	true
+testExpr0454	2.5 <= 3	true	2.5 <=3	true
+testExpr0455	2.7 <= 3	true	2.7 <=3	true
+testExpr0456	3 <= 3	true	3 <=3	true
+testExpr0457	3.2 <= 3	true	3.2 <=3	true
+testExpr0458	3.5 <= 3	true	3.5 <=3	true
+testExpr0459	4 <= 3	true	4 <=3	true
+testExpr0460	2 > 3	true	2 >3	true
+testExpr0461	2.5 > 3	true	2.5 >3	true
+testExpr0462	2.7 > 3	true	2.7 >3	true
+testExpr0463	3 > 3	true	3 >3	true
+testExpr0464	3.2 > 3	true	3.2 >3	true
+testExpr0465	3.5 > 3	true	3.5 >3	true
+testExpr0466	4 > 3	true	4 >3	true
+testExpr0467	2 >= 3	true	2 >=3	true
+testExpr0468	2.5 >= 3	true	2.5 >=3	true
+testExpr0469	2.7 >= 3	true	2.7 >=3	true
+testExpr0470	3 >= 3	true	3 >=3	true
+testExpr0471	3.2 >= 3	true	3.2 >=3	true
+testExpr0472	3.5 >= 3	true	3.5 >=3	true
+testExpr0473	4 >= 3	true	4 >=3	true
+testExpr0474	2 = 3	true	2 =3	true
+testExpr0475	2.5 = 3	true	2.5 =3	true
+testExpr0476	2.7 = 3	true	2.7 =3	true
+testExpr0477	3 = 3	true	3 =3	true
+testExpr0478	3.2 = 3	true	3.2 =3	true
+testExpr0479	3.5 = 3	true	3.5 =3	true
+testExpr0480	4 = 3	true	4 =3	true
+testExpr0481	2 <> 3	true	2 <>3	true
+testExpr0482	2.5 <> 3	true	2.5 <>3	true
+testExpr0483	2.7 <> 3	true	2.7 <>3	true
+testExpr0484	3 <> 3	true	3 <>3	true
+testExpr0485	3.2 <> 3	true	3.2 <>3	true
+testExpr0486	3.5 <> 3	true	3.5 <>3	true
+testExpr0487	4 <> 3	true	4 <>3	true
+testExpr0488	2 < 3	true	2 <3	true
+testExpr0489	3 < 3	true	3 <3	true
+testExpr0490	4 < 3	true	4 <3	true
+testExpr0491	2 <= 3	true	2 <=3	true
+testExpr0492	3 <= 3	true	3 <=3	true
+testExpr0493	4 <= 3	true	4 <=3	true
+testExpr0494	2 > 3	true	2 >3	true
+testExpr0495	3 > 3	true	3 >3	true
+testExpr0496	4 > 3	true	4 >3	true
+testExpr0497	2 >= 3	true	2 >=3	true
+testExpr0498	3 >= 3	true	3 >=3	true
+testExpr0499	4 >= 3	true	4 >=3	true
+testExpr0500	2 = 3	true	2 =3	true
+testExpr0501	3 = 3	true	3 =3	true
+testExpr0502	4 = 3	true	4 =3	true
+testExpr0503	2 <> 3	true	2 <>3	true
+testExpr0504	3 <> 3	true	3 <>3	true
+testExpr0505	4 <> 3	true	4 <>3	true
+testExpr0506	ulp(0.1)	true	ulp(0.1)	true
+testExpr0507	sum(i, 1, 3, 0.1) = 0.3	true	sum(i,1,3,0.1)=0.3	true
+testExpr0508	if(a=6,-b,15)	true	if(a=6,-b,15)	true
+testExpr0509	5!^2	true	5!^2	true
+testExpr0510	5!-3	true	5!-3	true
+testExpr0511	5!+3	true	5!+3	true
+testExpr0512	10/5-(5!)	true	10/5-(5!)	true
+testExpr0513	10/5+(5!)	true	10/5+(5!)	true
+testExpr0514	10/5+5!	true	10/5+5!	true
+testExpr0515	1<-2	true	1<-2	true
+testExpr0516	1e1	true	1e1	true
+testExpr0517	100*[%]-1000*[%%]	true	100*[%]-1000*[%%]	true
+testExpr0518	[Y]-[sept]+( [Y]/[Z]-1000 )	true	[Y]-[sept]+([Y]/[Z]-1000 )	true
+testExpr0519	[Z]-[sext]+( [Z]/[E]-1000 )	true	[Z]-[sext]+([Z]/[E]-1000 )	true
+testExpr0520	[E]-[quint]+( [E]/[P]-1000 )	true	[E]-[quint]+([E]/[P]-1000 )	true
+testExpr0521	[P]-[quad]+( [P]/[T]-1000 )	true	[P]-[quad]+([P]/[T]-1000 )	true
+testExpr0522	[T]-[tril]+( [T]/[G]-1000 )	true	[T]-[tril]+([T]/[G]-1000 )	true
+testExpr0523	[G]-[bil]+( [G]/[M]-1000 )	true	[G]-[bil]+([G]/[M]-1000 )	true
+testExpr0524	[M]-[mil]+( [M]/[k]-1000 )	true	[M]-[mil]+([M]/[k]-1000 )	true
+testExpr0525	[k]-[th]+( [k]/[hecto]-10 )	true	[k]-[th]+([k]/[hecto]-10 )	true
+testExpr0526	[hecto]-[hund]+( [hecto]/[deca]-10 )	true	[hecto]-[hund]+([hecto]/[deca]-10 )	true
+testExpr0527	[deca]-[ten]+( [deca]-10 )	true	[deca]-[ten]+([deca]-10 )	true
+testExpr0528	[deci]^2-[%]	true	[deci]^2-[%]	true
+testExpr0529	[deci]/[centi]-10	true	[deci]/[centi]-10	true
+testExpr0530	[centi]/[milli]-10	true	[centi]/[milli]-10	true
+testExpr0531	[milli]/[mic]-1000	true	[milli]/[mic]-1000	true
+testExpr0532	[mic]/[n]-1000	true	[mic]/[n]-1000	true
+testExpr0533	[n]/[p]-1000	true	[n]/[p]-1000	true
+testExpr0534	[p]/[f]-1000	true	[p]/[f]-1000	true
+testExpr0535	[f]/[a]-1000	true	[f]/[a]-1000	true
+testExpr0536	[a]/[z]-1000	true	[a]/[z]-1000	true
+testExpr0537	[z]/[y]-1000	true	[z]/[y]-1000	true
+testExpr0538	1000*[m]-[km]+(10*[mm]-[cm])	true	1000*[m]-[km]+(10*[mm]-[cm])	true
+testExpr0539	([inch]-2.54*[cm])+([ft]-0.3048*[m])+([yd]-0.9144*[m])+([mile]-1.609344*[km])+([nmi]-1.852*[km])	true	([inch]-2.54*[cm])+([ft]-0.3048*[m])+([yd]-0.9144*[m])+([mile]-1.609344*[km])+([nmi]-1.852*[km])	true
+testExpr0540	[m2]-100*[cm]*100*[cm]+[m2]-10000*[cm2]	true	[m2]-100*[cm]*100*[cm]+[m2]-10000*[cm2]	true
+testExpr0541	[cm2]-10*[mm]*10*[mm]+[cm2]-100*[mm2]	true	[cm2]-10*[mm]*10*[mm]+[cm2]-100*[mm2]	true
+testExpr0542	[are]-10*[m]*10*[m]	true	[are]-10*[m]*10*[m]	true
+testExpr0543	[ha]-100*[m]*100*[m]+[ha]-100*[are]	true	[ha]-100*[m]*100*[m]+[ha]-100*[are]	true
+testExpr0544	[acre]-66*[ft]*660*[ft]	true	[acre]-66*[ft]*660*[ft]	true
+testExpr0545	[km2]-100*[ha]	true	[km2]-100*[ha]	true
+testExpr0546	[cm3]-10*[mm]*10*[mm]*10*[mm]+[cm3]-1000*[mm3]	true	[cm3]-10*[mm]*10*[mm]*10*[mm]+[cm3]-1000*[mm3]	true
+testExpr0547	[m3]-1000*[l]+[m3]-[m]*[m]*[m]	true	[m3]-1000*[l]+[m3]-[m]*[m]*[m]	true
+testExpr0548	[km3]-[bil]*[m3]	true	[km3]-[bil]*[m3]	true
+testExpr0549	[l]-[th]*[ml]	true	[l]-[th]*[ml]	true
+testExpr0550	[gall]-3.78541178*[l]	true	[gall]-3.78541178*[l]	true
+testExpr0551	[pint]-473.176473*[ml]	true	[pint]-473.176473*[ml]	true
+testExpr0552	[min]-60*[s]+[h]-60*[min]	true	[min]-60*[s]+[h]-60*[min]	true
+testExpr0553	[day]-24*[h]+[week]-7*[day]	true	[day]-24*[h]+[week]-7*[day]	true
+testExpr0554	[yearj]-365.25*[day]	true	[yearj]-365.25*[day]	true
+testExpr0555	[kg]-1000*[gr]+[kg]-100*[dag]	true	[kg]-1000*[gr]+[kg]-100*[dag]	true
+testExpr0556	[dag]-10*[gr]	true	[dag]-10*[gr]	true
+testExpr0557	[gr]-[th]*[mg]	true	[gr]-[th]*[mg]	true
+testExpr0558	[t]-1000*[kg]	true	[t]-1000*[kg]	true
+testExpr0559	[oz]-28.3495231*[gr]+[lb]-453.59237*[gr]	true	[oz]-28.3495231*[gr]+[lb]-453.59237*[gr]	true
+testExpr0560	[b]-1+[kb]/[b]-1024	true	[b]-1+[kb]/[b]-1024	true
+testExpr0561	( [Mb]/[kb]-1024 ) + ( [Gb]/[Mb]-1024 )	true	([Mb]/[kb]-1024 )+([Gb]/[Mb]-1024 )	true
+testExpr0562	( [Tb]/[Gb]-1024 ) + ( [Pb]/[Tb]-1024 )	true	([Tb]/[Gb]-1024 )+([Pb]/[Tb]-1024 )	true
+testExpr0563	( [Eb]/[Pb]-1024 ) + ( [Zb]/[Eb]-1024 )	true	([Eb]/[Pb]-1024 )+([Zb]/[Eb]-1024 )	true
+testExpr0564	[Yb]/[Zb]-1024	true	[Yb]/[Zb]-1024	true
+testExpr0565	[B]-8*[b]+[kB]/[B]-1024	true	[B]-8*[b]+[kB]/[B]-1024	true
+testExpr0566	( [MB]/[kB]-1024 ) + ( [GB]/[MB]-1024 )	true	([MB]/[kB]-1024 )+([GB]/[MB]-1024 )	true
+testExpr0567	( [TB]/[GB]-1024 ) + ( [PB]/[TB]-1024 )	true	([TB]/[GB]-1024 )+([PB]/[TB]-1024 )	true
+testExpr0568	( [EB]/[PB]-1024 ) + ( [ZB]/[EB]-1024 )	true	([EB]/[PB]-1024 )+([ZB]/[EB]-1024 )	true
+testExpr0569	[YB]/[ZB]-1024	true	[YB]/[ZB]-1024	true
+testExpr0570	[J] - ( [kg]*[m2] ) / ( [s]*[s] )	true	[J]-([kg]*[m2])/([s]*[s])	true
+testExpr0571	[eV]-1.60217662*[a]*[deci]*[J]	true	[eV]-1.60217662*[a]*[deci]*[J]	true
+testExpr0572	( [keV]/[eV]-1000 ) + ( [MeV]/[keV]-1000 ) + ( [GeV]/[MeV]-1000 ) + ( [TeV]/[GeV]-1000 )	true	([keV]/[eV]-1000 )+([MeV]/[keV]-1000 )+([GeV]/[MeV]-1000 )+([TeV]/[GeV]-1000 )	true
+testExpr0573	[m/s] - ([m]/[s])	true	[m/s]-([m]/[s])	true
+testExpr0574	[km/h] - ([km]/[h])	true	[km/h]-([km]/[h])	true
+testExpr0575	[mi/h] - ([mile]/[h])	true	[mi/h]-([mile]/[h])	true
+testExpr0576	[knot] - 0.514444444*[m/s]	true	[knot]-0.514444444*[m/s]	true
+testExpr0577	[m/s2]-[m]/([s]^2)	true	[m/s2]-[m]/([s]^2)	true
+testExpr0578	[km/h2]-[km]/[h]^2	true	[km/h2]-[km]/[h]^2	true
+testExpr0579	[mi/h2]-[mile]/[h]^2	true	[mi/h2]-[mile]/[h]^2	true
+testExpr0580	2*pi*[rad]-360*[deg]	true	2*pi*[rad]-360*[deg]	true
+testExpr0581	( [deg]/[']-60 ) + ( [']/[''] - 60 )	true	([deg]/[']-60 )+([']/['']-60 )	true
+testExpr0582	[c] - 299792458*[m]/[s]	true	[c]-299792458*[m]/[s]	true
+testExpr0583	[hP] - [h-]*2*pi	true	[hP]-[h-]*2*pi	true
+testExpr0584	( [lP] - 1.616229*[y]*[p]*10*[m]) + ( [mP] - 2.176470*[n]*10*[kg] ) + ( [tP] - 5.39116*[y]*[z]*10*[s] )	true	([lP]-1.616229*[y]*[p]*10*[m])+([mP]-2.176470*[n]*10*[kg])+([tP]-5.39116*[y]*[z]*10*[s])	true
+testExpr0585	[ly]-[c]*[yearj]	true	[ly]-[c]*[yearj]	true
+testExpr0586	[pc]/(3.08567758*[P]*10*[m])-1	true	[pc]/(3.08567758*[P]*10*[m])-1	true
+testExpr0587	[kpc]/[pc]-1000	true	[kpc]/[pc]-1000	true
+testExpr0588	( [Earth-R-eq]-[Earth-R-po] ) / ( 6378.1370*[km]-6356.7523*[km] ) - 1	true	([Earth-R-eq]-[Earth-R-po])/(6378.1370*[km]-6356.7523*[km])-1	true
+testExpr0589	( ( [G.] * [Earth-M] ) / [Earth-R]^2 ) / [g] - 1	true	(([G.]*[Earth-M])/[Earth-R]^2 )/[g]-1	true
+testExpr0590	( ( [G.] * [Solar-M] ) / [Solar-R]^2 ) / ( 28.2*[g] ) - 1	true	(([G.]*[Solar-M])/[Solar-R]^2 )/(28.2*[g])-1	true
+testExpr0591	( ( [G.] * [Mercury-M] ) / [Mercury-R]^2 ) / ( 0.38*[g] ) - 1	true	(([G.]*[Mercury-M])/[Mercury-R]^2 )/(0.38*[g])-1	true
+testExpr0592	( ( [G.] * [Venus-M] ) / [Venus-R]^2 ) / ( 0.904*[g] ) - 1	true	(([G.]*[Venus-M])/[Venus-R]^2 )/(0.904*[g])-1	true
+testExpr0593	( ( [G.] * [Moon-M] ) / [Moon-R]^2 ) / ( 0.1654*[g] ) - 1	true	(([G.]*[Moon-M])/[Moon-R]^2 )/(0.1654*[g])-1	true
+testExpr0594	( ( [G.] * [Mars-M] ) / [Mars-R]^2 ) / ( 0.376*[g] ) - 1	true	(([G.]*[Mars-M])/[Mars-R]^2 )/(0.376*[g])-1	true
+testExpr0595	( ( [G.] * [Jupiter-M] ) / [Jupiter-R]^2 ) / ( 2.527876492*[g] ) - 1	true	(([G.]*[Jupiter-M])/[Jupiter-R]^2 )/(2.527876492*[g])-1	true
+testExpr0596	( ( [G.] * [Saturn-M] ) / [Saturn-R]^2 ) / ( 1.065*[g] ) - 1	true	(([G.]*[Saturn-M])/[Saturn-R]^2 )/(1.065*[g])-1	true
+testExpr0597	( ( [G.] * [Uranus-M] ) / [Uranus-R]^2 ) / ( 0.886*[g] ) - 1	true	(([G.]*[Uranus-M])/[Uranus-R]^2 )/(0.886*[g])-1	true
+testExpr0598	( ( [G.] * [Neptune-M] ) / [Neptune-R]^2 ) / ( 1.14*[g] ) - 1	true	(([G.]*[Neptune-M])/[Neptune-R]^2 )/(1.14*[g])-1	true
+testExpr0599	[Earth-D]/[au]-1	true	[Earth-D]/[au]-1	true
+testExpr0600	[Mercury-D] / ( 57909050*[km] )-1	true	[Mercury-D]/(57909050*[km])-1	true
+testExpr0601	[Venus-D] / ( 108208000*[km] )-1	true	[Venus-D]/(108208000*[km])-1	true
+testExpr0602	[Mars-D] / ( 1.523679*[au] )-1	true	[Mars-D]/(1.523679*[au])-1	true
+testExpr0603	[Jupiter-D] / ( 5.20260*[au] )-1	true	[Jupiter-D]/(5.20260*[au])-1	true
+testExpr0604	[Saturn-D] / ( 1.429*[bil]*[km] )-1	true	[Saturn-D]/(1.429*[bil]*[km])-1	true
+testExpr0605	[Uranus-D] / ( 19.2184*[au] )-1	true	[Uranus-D]/(19.2184*[au])-1	true
+testExpr0606	[Neptune-D] / ( 30.110387*[au] )-1	true	[Neptune-D]/(30.110387*[au])-1	true
+testExpr0607	@~100	true	@~100	true
+testExpr0608	-100 @^ 2	true	-100 @^2	true
+testExpr0609	-100 @| 2	true	-100 @|2	true
+testExpr0610	-100 @& 2	true	-100 @&2	true
+testExpr0611	-100 @>> 4	true	-100 @>>4	true
+testExpr0612	-100 @<< 4	true	-100 @<<4	true
+testExpr0613	pi+1.23e-10	true	pi+1.23e-10	true
+testExpr0614	sin(pi+1.23e-10)+e^1.1e1	true	sin(pi+1.23e-10)+e^1.1e1	true
+testExpr0615	2e-2+2E+2+3.1e4	true	2e-2+2E+2+3.1e4	true
+testExpr0616	123.34344e-16*0.00001E-2	true	123.34344e-16*0.00001E-2	true
+testExpr0617	-123.34344e-16*(-0.00001E-2)	true	-123.34344e-16*(-0.00001E-2)	true
+testExpr0618	5*6-ff(5,6)	true	5*6-ff(5,6)	true
+testExpr0619	solve(2*x-4, x, -10, 10)	true	solve(2*x-4,x,-10,10)	true
+testExpr0620	solve( der(sin(x), x), x, 0, pi )	true	solve(der(sin(x),x),x,0,pi )	true
+testExpr0621	solve( sin(x), x, -pi-1, 1 )	true	solve(sin(x),x,-pi-1,1 )	true
+testExpr0622	if( [true] && ([false] || ([false] && [true])) = [false], 1, 0)	true	if([true]&&([false]||([false]&&[true]))=[false],1,0)	true
+testExpr0623	if( isNaN(3/0) = [true], 1, 0)	true	if(isNaN(3/0)=[true],1,0)	true
+testExpr0624	if( isNaN(3/1) = [false], 1, 0)	true	if(isNaN(3/1)=[false],1,0)	true
+testExpr0625	if( isNaN([NaN]) = [true], 1, 0)	true	if(isNaN([NaN])=[true],1,0)	true
+testExpr0626	coalesce( 1, 2, 3 )	true	coalesce(1,2,3 )	true
+testExpr0627	coalesce( [NaN], 2, 3)	true	coalesce([NaN],2,3)	true
+testExpr0628	coalesce( [NaN], [NaN], 3, 5, 6)	true	coalesce([NaN],[NaN],3,5,6)	true
+testExpr0629	coalesce( [NaN], 3/0, [NaN], 5, 6)	true	coalesce([NaN],3/0,[NaN],5,6)	true
+testExpr0630	coalesce( [NaN], 3/0, [NaN], 5/0, 6)	true	coalesce([NaN],3/0,[NaN],5/0,6)	true
+testExpr0631	if( isNaN( coalesce( [NaN], 3/0, [NaN], 5/0, [NaN]) ) = [true], 1, 0)	true	if(isNaN(coalesce([NaN],3/0,[NaN],5/0,[NaN]))=[true],1,0)	true
+testExpr0632	x+y	true	x+y	true
+testExpr0633	f(1)+g(1)	true	f(1)+g(1)	true
+testExpr0634	f(10)	true	f(10)	true
+testExpr0635	x-3	true	x-3	true
+testExpr0636	2*sin(x)+2*x-3*y+f(x)-g(y)	true	2*sin(x)+2*x-3*y+f(x)-g(y)	true
+testExpr0637	00000001	true	00000001	true
+testExpr0638	-00000001	true	-00000001	true
+testExpr0639	+00000001	true	00000001	true
+testExpr0640	00000001.001	true	00000001.001	true
+testExpr0641	-00000001.0002	true	-00000001.0002	true
+testExpr0642	+00000001.123	true	00000001.123	true
+testExpr0643	00000001.001e001	true	00000001.001e001	true
+testExpr0644	-00000001.0002e0002	true	-00000001.0002e0002	true
+testExpr0645	+00000001.123e004	true	00000001.123e004	true
+testExpr0646	00000001.001e+001	true	00000001.001e+001	true
+testExpr0647	-00000001.0002e+0002	true	-00000001.0002e+0002	true
+testExpr0648	+00000001.123e+004	true	00000001.123e+004	true
+testExpr0649	00000001.001e-001	true	00000001.001e-001	true
+testExpr0650	-00000001.0002e-0002	true	-00000001.0002e-0002	true
+testExpr0651	+00000001.123e-004	true	00000001.123e-004	true
+testExpr0652	+000001.001e+0000000	true	000001.001e+0000000	true
+testExpr0653	00000001-(-00000001)+(+00000001)-00000001.001-(-00000001.0002)-(+00000001.123)+00000001.001e001+(-00000001.0002e0002)-(+00000001.123e004)-00000001.001e+001+00000001.0002e+0002+(+00000001.123e+004)-00000001.001e-001-(-00000001.0002e-0002)-(+00000001.123e-004)-(+00000001.123e-004)-(+000001.001e+0000000)	true	00000001-(-00000001)+(+00000001)-00000001.001-(-00000001.0002)-(+00000001.123)+00000001.001e001+(-00000001.0002e0002)-(+00000001.123e004)-00000001.001e+001+00000001.0002e+0002+(+00000001.123e+004)-00000001.001e-001-(-00000001.0002e-0002)-(+00000001.123e-004)-(+00000001.123e-004)-(+000001.001e+0000000)	true
+testExpr0654	2%	true	2%	true
+testExpr0655	-2%	true	-2%	true
+testExpr0656	100%+2%	true	100%+2%	true
+testExpr0657	100%-2%	true	100%-2%	true
+testExpr0658	((1%)%)%	true	((1%)%)%	true
+testExpr0659	2!+(3!)%	true	2!+(3!)%	true
+testExpr0660	2*[%]-2%	true	2*[%]-2%	true
+testExpr0661	sin(e,pi)	true	sin(e,pi)	true
+testExpr0662	or( [false] )	true	or([false])	true
+testExpr0663	or( [true] )	true	or([true])	true
+testExpr0664	or( [NaN] )	true	or([NaN])	true
+testExpr0665	or( [false], 0 )	true	or([false],0 )	true
+testExpr0666	or( [false], [NaN] )	true	or([false],[NaN])	true
+testExpr0667	or( [false], 0, 0, 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	or([false],0,0,0,0,[false],0,0,0,0,0,0 )	true
+testExpr0668	or( [false], 0, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 1 )	true	or([false],0,[NaN],0,0,[false],0,0,0,0,0,1 )	true
+testExpr0669	or( 1, 0, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	or(1,0,[NaN],0,0,[false],0,0,0,0,0,0 )	true
+testExpr0670	or( 0, 1, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	or(0,1,[NaN],0,0,[false],0,0,0,0,0,0 )	true
+testExpr0671	or( 1, 2, 3, 4, [true], -10, -0.5, 2, 0.01 )	true	or(1,2,3,4,[true],-10,-0.5,2,0.01 )	true
+testExpr0672	and( [false] )	true	and([false])	true
+testExpr0673	and( [true] )	true	and([true])	true
+testExpr0674	and( [NaN] )	true	and([NaN])	true
+testExpr0675	and( [false], 0 )	true	and([false],0 )	true
+testExpr0676	and( [false], [NaN] )	true	and([false],[NaN])	true
+testExpr0677	and( [false], 0, 0, 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	and([false],0,0,0,0,[false],0,0,0,0,0,0 )	true
+testExpr0678	and( [false], 0, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 1 )	true	and([false],0,[NaN],0,0,[false],0,0,0,0,0,1 )	true
+testExpr0679	and( 1, 0, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	and(1,0,[NaN],0,0,[false],0,0,0,0,0,0 )	true
+testExpr0680	and( 0, 1, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	and(0,1,[NaN],0,0,[false],0,0,0,0,0,0 )	true
+testExpr0681	and( 1, 2, 3, 4, [true], -10, -0.5, 2, 0.01 )	true	and(1,2,3,4,[true],-10,-0.5,2,0.01 )	true
+testExpr0682	xor( [false] )	true	xor([false])	true
+testExpr0683	xor( [true] )	true	xor([true])	true
+testExpr0684	xor( [NaN] )	true	xor([NaN])	true
+testExpr0685	xor( [false], 0 )	true	xor([false],0 )	true
+testExpr0686	xor( [false], [NaN] )	true	xor([false],[NaN])	true
+testExpr0687	xor( [false], 0, 0, 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	xor([false],0,0,0,0,[false],0,0,0,0,0,0 )	true
+testExpr0688	xor( [false], 0, [NaN], 0, 0, [false], 0, 0, 0, 0, 0, 1 )	true	xor([false],0,[NaN],0,0,[false],0,0,0,0,0,1 )	true
+testExpr0689	xor( 1, 0, [false], 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	xor(1,0,[false],0,0,[false],0,0,0,0,0,0 )	true
+testExpr0690	xor( 0, 1, 1, 0, 0, [false], 0, 0, 0, 0, 0, 0 )	true	xor(0,1,1,0,0,[false],0,0,0,0,0,0 )	true
+testExpr0691	xor( 1, 2, 3, 4, [true], -10, -0.5, 2, 0.01 )	true	xor(1,2,3,4,[true],-10,-0.5,2,0.01 )	true
+testExpr0692	-b1.+0+b1.-2*B1.	true	-b1.+0+b1.-2*B1.	true
+testExpr0693	(-b1.111+3)-B1.111+3	true	(-b1.111+3)-B1.111+3	true
+testExpr0694	(-b2.101+5)-B2.00101+5	true	(-b2.101+5)-B2.00101+5	true
+testExpr0695	(-b3.121+16)-B3.00121+16	true	(-b3.121+16)-B3.00121+16	true
+testExpr0696	(-b4.123+27)-B4.00123+27	true	(-b4.123+27)-B4.00123+27	true
+testExpr0697	(-b5.341+96)-B5.00341+96	true	(-b5.341+96)-B5.00341+96	true
+testExpr0698	(-b6.352+140)-B6.00352+140	true	(-b6.352+140)-B6.00352+140	true
+testExpr0699	(-b7.256+139)-B7.00256+139	true	(-b7.256+139)-B7.00256+139	true
+testExpr0700	(-b8.376+254)-B8.00376+254	true	(-b8.376+254)-B8.00376+254	true
+testExpr0701	(-o.376+254)-O.00376+254	true	(-o.376+254)-O.00376+254	true
+testExpr0702	(-b.101+5)-B.00101+5	true	(-b.101+5)-B.00101+5	true
+testExpr0703	(-b9.821+667)-B9.00821+667	true	(-b9.821+667)-B9.00821+667	true
+testExpr0704	(-b10.394+394)-B10.00394+394	true	(-b10.394+394)-B10.00394+394	true
+testExpr0705	(-b11.3A7+480)-B11.003a7+480	true	(-b11.3A7+480)-B11.003a7+480	true
+testExpr0706	(-b12.A5B+1511)-B12.00a5b+1511	true	(-b12.A5B+1511)-B12.00a5b+1511	true
+testExpr0707	(-b13.ACB+1857)-B13.00acb+1857	true	(-b13.ACB+1857)-B13.00acb+1857	true
+testExpr0708	(-b14.2AD+545)-B14.002ad+545	true	(-b14.2AD+545)-B14.002ad+545	true
+testExpr0709	(-b15.BE4+2689)-B15.00be4+2689	true	(-b15.BE4+2689)-B15.00be4+2689	true
+testExpr0710	(-b16.FA2+4002)-B16.00fa2+4002	true	(-b16.FA2+4002)-B16.00fa2+4002	true
+testExpr0711	(-h.FA2+4002)-H.00fa2+4002	true	(-h.FA2+4002)-H.00fa2+4002	true
+testExpr0712	(-b17.AG6+3168)-B17.00ag6+3168	true	(-b17.AG6+3168)-B17.00ag6+3168	true
+testExpr0713	(-b18.FGH+5165)-B18.00fgh+5165	true	(-b18.FGH+5165)-B18.00fgh+5165	true
+testExpr0714	(-b19.2I3+1067)-B19.002i3+1067	true	(-b19.2I3+1067)-B19.002i3+1067	true
+testExpr0715	(-b20.9CJ+3859)-B20.009cj+3859	true	(-b20.9CJ+3859)-B20.009cj+3859	true
+testExpr0716	(-b21.K5F+8940)-B21.00k5f+8940	true	(-b21.K5F+8940)-B21.00k5f+8940	true
+testExpr0717	(-b22.FL5+7727)-B22.00fl5+7727	true	(-b22.FL5+7727)-B22.00fl5+7727	true
+testExpr0718	(-b23.1AM+781)-B23.001am+781	true	(-b23.1AM+781)-B23.001am+781	true
+testExpr0719	(-b24.5ND+3445)-B24.005nd+3445	true	(-b24.5ND+3445)-B24.005nd+3445	true
+testExpr0720	(-b25.5ND5C+2320762)-B25.005nd5c+2320762	true	(-b25.5ND5C+2320762)-B25.005nd5c+2320762	true
+testExpr0721	(-b26.3KPB5+1739639)-B26.003kpb5+1739639	true	(-b26.3KPB5+1739639)-B26.003kpb5+1739639	true
+testExpr0722	(-b27.IQH67+10090258)-B27.00iqh67+10090258	true	(-b27.IQH67+10090258)-B27.00iqh67+10090258	true
+testExpr0723	(-b28.RKHB2+17048390)-B28.00rkhb2+17048390	true	(-b28.RKHB2+17048390)-B28.00rkhb2+17048390	true
+testExpr0724	(-b29.8BIFS+5942128)-B29.008bifs+5942128	true	(-b29.8BIFS+5942128)-B29.008bifs+5942128	true
+testExpr0725	(-b30.2TGJB+2417981)-B30.002tgjb+2417981	true	(-b30.2TGJB+2417981)-B30.002tgjb+2417981	true
+testExpr0726	(-b31.6PUC0+6315103)-B31.006puc0+6315103	true	(-b31.6PUC0+6315103)-B31.006puc0+6315103	true
+testExpr0727	(-b32.C0PV0+12609504)-B32.00c0pv0+12609504	true	(-b32.C0PV0+12609504)-B32.00c0pv0+12609504	true
+testExpr0728	(-b33.V000W+36763583)-B33.00v000w+36763583	true	(-b33.V000W+36763583)-B33.00v000w+36763583	true
+testExpr0729	(-b34.NP2XW+31721794)-B34.00np2xw+31721794	true	(-b34.NP2XW+31721794)-B34.00np2xw+31721794	true
+testExpr0730	(-b35.120Y0+1587565)-B35.00120y0+1587565	true	(-b35.120Y0+1587565)-B35.00120y0+1587565	true
+testExpr0731	(-b36.ZZZZZ+60466175)-B36.00zzzzz+60466175	true	(-b36.ZZZZZ+60466175)-B36.00zzzzz+60466175	true
+testExpr0732	base(1)-0	true	base(1)-0	true
+testExpr0733	base(1,1)-1	true	base(1,1)-1	true
+testExpr0734	base(1,1,1,1,1,1,1,1,1,1,1)-10	true	base(1,1,1,1,1,1,1,1,1,1,1)-10	true
+testExpr0735	base(2,0,0,1)-1	true	base(2,0,0,1)-1	true
+testExpr0736	base(2,1,0,1)-5	true	base(2,1,0,1)-5	true
+testExpr0737	base(10,1,2,3,4,5,6,7,8,9,0)-1234567890	true	base(10,1,2,3,4,5,6,7,8,9,0)-1234567890	true
+testExpr0738	base(35,b35.0,b35.0,b35.1,b35.2,b35.0,b35.y,b35.0)-B35.00120y0	true	base(35,b35.0,b35.0,b35.1,b35.2,b35.0,b35.y,b35.0)-B35.00120y0	true
+testExpr0739	isNaN( base(-1,0,1,2) ) - [true]	true	isNaN(base(-1,0,1,2))-[true]	true
+testExpr0740	isNaN( base(1,0,1) ) - [true]	true	isNaN(base(1,0,1))-[true]	true
+testExpr0741	isNaN( base(2) ) - [true]	true	isNaN(base(2))-[true]	true
+testExpr0742	isNaN( base(2,2,1) ) - [true]	true	isNaN(base(2,2,1))-[true]	true
+testExpr0743	isNaN( base(2,-1,1) ) - [true]	true	isNaN(base(2,-1,1))-[true]	true
+testExpr0744	( ndig10(-10)-2 ) + ( ndig10(1234)-4 ) + ( ndig10(0)-1 )	true	(ndig10(-10)-2 )+(ndig10(1234)-4 )+(ndig10(0)-1 )	true
+testExpr0745	sum(i, -1000000, 1000000, ndig10(i) - floor( log10( abs(i) ) ) - 1, 3)	true	sum(i,-1000000,1000000,ndig10(i)-floor(log10(abs(i)))-1,3)	true
+testExpr0746	isNaN( ndig10( [NaN] ) ) - [true]	true	isNaN(ndig10([NaN]))-[true]	true
+testExpr0747	sum( i, -1000000, 1000000, ndig10(i) - ndig(i, 10) )	true	sum(i,-1000000,1000000,ndig10(i)-ndig(i,10))	true
+testExpr0748	(ndig(5, 2) - 3) + (ndig(-5, 2) - 3) + (ndig( b35.124abcdefg,  35) - 10) + (ndig(0, 1) - 0) + (ndig(123, 1) - 123)	true	(ndig(5,2)-3)+(ndig(-5,2)-3)+(ndig(b35.124abcdefg,35)-10)+(ndig(0,1)-0)+(ndig(123,1)-123)	true
+testExpr0749	( isNaN( ndig( [NaN], 10) ) - [true] ) + ( isNaN( ndig( 100, [NaN]) ) - [true] ) + ( isNaN( ndig( 10, -10) ) - [true] ) + ( isNaN( ndig( 10, 0) ) - [true] )	true	(isNaN(ndig([NaN],10))-[true])+(isNaN(ndig(100,[NaN]))-[true])+(isNaN(ndig(10,-10))-[true])+(isNaN(ndig(10,0))-[true])	true
+testExpr0750	( dig10(1234567890, 1) - 1 ) + ( dig10(1234567890, 2) - 2 ) + ( dig10(1234567890, 3) - 3 ) + ( dig10(1234567890, 4) - 4 ) + ( dig10(1234567890, 5) - 5 ) + ( dig10(1234567890, 6) - 6 ) + ( dig10(1234567890, 7) - 7 ) + ( dig10(1234567890, 8) - 8 ) + ( dig10(1234567890, 9) - 9 ) + ( dig10(1234567890, 10) - 0 )	true	(dig10(1234567890,1)-1 )+(dig10(1234567890,2)-2 )+(dig10(1234567890,3)-3 )+(dig10(1234567890,4)-4 )+(dig10(1234567890,5)-5 )+(dig10(1234567890,6)-6 )+(dig10(1234567890,7)-7 )+(dig10(1234567890,8)-8 )+(dig10(1234567890,9)-9 )+(dig10(1234567890,10)-0 )	true
+testExpr0751	( dig(1234567890, 1, 10) - 1 ) + ( dig(1234567890, 2, 10) - 2 ) + ( dig(1234567890, 3, 10) - 3 ) + ( dig(1234567890, 4, 10) - 4 ) + ( dig(1234567890, 5, 10) - 5 ) + ( dig(1234567890, 6, 10) - 6 ) + ( dig(1234567890, 7, 10) - 7 ) + ( dig(1234567890, 8, 10) - 8 ) + ( dig(1234567890, 9, 10) - 9 ) + ( dig(1234567890, 10, 10) - 0 )	true	(dig(1234567890,1,10)-1 )+(dig(1234567890,2,10)-2 )+(dig(1234567890,3,10)-3 )+(dig(1234567890,4,10)-4 )+(dig(1234567890,5,10)-5 )+(dig(1234567890,6,10)-6 )+(dig(1234567890,7,10)-7 )+(dig(1234567890,8,10)-8 )+(dig(1234567890,9,10)-9 )+(dig(1234567890,10,10)-0 )	true
+testExpr0752	( dig10(1234567890, 0) - 0 ) + ( dig10(1234567890, -1) - 9 ) + ( dig10(1234567890, -2) - 8 ) + ( dig10(1234567890, -3) - 7 ) + ( dig10(1234567890, -4) - 6 ) + ( dig10(1234567890, -5) - 5 ) + ( dig10(1234567890, -6) - 4 ) + ( dig10(1234567890, -7) - 3 ) + ( dig10(1234567890, -8) - 2 ) + ( dig10(1234567890, -9) - 1 ) + ( dig10(1234567890, -10) - 0 ) + ( dig10(1234567890, -11) - 0 )	true	(dig10(1234567890,0)-0 )+(dig10(1234567890,-1)-9 )+(dig10(1234567890,-2)-8 )+(dig10(1234567890,-3)-7 )+(dig10(1234567890,-4)-6 )+(dig10(1234567890,-5)-5 )+(dig10(1234567890,-6)-4 )+(dig10(1234567890,-7)-3 )+(dig10(1234567890,-8)-2 )+(dig10(1234567890,-9)-1 )+(dig10(1234567890,-10)-0 )+(dig10(1234567890,-11)-0 )	true
+testExpr0753	( dig(1234567890, 0, 10) - 0 ) + ( dig(1234567890, -1, 10) - 9 ) + ( dig(1234567890, -2, 10) - 8 ) + ( dig(1234567890, -3, 10) - 7 ) + ( dig(1234567890, -4, 10) - 6 ) + ( dig(1234567890, -5, 10) - 5 ) + ( dig(1234567890, -6, 10) - 4 ) + ( dig(1234567890, -7, 10) - 3 ) + ( dig(1234567890, -8, 10) - 2 ) + ( dig(1234567890, -9, 10) - 1 ) + ( dig(1234567890, -10, 10) - 0 ) + ( dig(1234567890, -11, 10) - 0 )	true	(dig(1234567890,0,10)-0 )+(dig(1234567890,-1,10)-9 )+(dig(1234567890,-2,10)-8 )+(dig(1234567890,-3,10)-7 )+(dig(1234567890,-4,10)-6 )+(dig(1234567890,-5,10)-5 )+(dig(1234567890,-6,10)-4 )+(dig(1234567890,-7,10)-3 )+(dig(1234567890,-8,10)-2 )+(dig(1234567890,-9,10)-1 )+(dig(1234567890,-10,10)-0 )+(dig(1234567890,-11,10)-0 )	true
+testExpr0754	( dig(b35.124abcdefg, 0, 35) - b35.g ) + ( dig(b35.124abcdefg, -1, 35) - b35.f ) + ( dig(b35.124abcdefg, 1, 35) - 1 ) + ( dig(b35.124abcdefg, 2, 35) - 2 ) + ( dig(b35.124abcdefg, 3, 35) - 4 )	true	(dig(b35.124abcdefg,0,35)-b35.g )+(dig(b35.124abcdefg,-1,35)-b35.f )+(dig(b35.124abcdefg,1,35)-1 )+(dig(b35.124abcdefg,2,35)-2 )+(dig(b35.124abcdefg,3,35)-4 )	true
+testExpr0755	( dig(b1.11111, 1, 1) - 1 ) + ( dig(b1.11111, 2, 1) - 1 ) + ( dig(b1.11111, 3, 1) - 1 ) + ( dig(b1.11111, 4, 1) - 1 ) + ( dig(b1.11111, 5, 1) - 1 )	true	(dig(b1.11111,1,1)-1 )+(dig(b1.11111,2,1)-1 )+(dig(b1.11111,3,1)-1 )+(dig(b1.11111,4,1)-1 )+(dig(b1.11111,5,1)-1 )	true
+testExpr0756	( dig(b1.11111, 0, 1) - 1 ) + ( dig(b1.11111, -1, 1) - 1 ) + ( dig(b1.11111, -2, 1) - 1 ) + ( dig(b1.11111, -3, 1) - 1 ) + ( dig(b1.11111, -4, 1) - 1 )	true	(dig(b1.11111,0,1)-1 )+(dig(b1.11111,-1,1)-1 )+(dig(b1.11111,-2,1)-1 )+(dig(b1.11111,-3,1)-1 )+(dig(b1.11111,-4,1)-1 )	true
+testExpr0757	( dig(b2.10101, 1, 2) - 1 ) + ( dig(b2.10101, 2, 2) - 0 ) + ( dig(b2.10101, 3, 2) - 1 ) + ( dig(b2.10101, 4, 2) - 0 ) + ( dig(b2.10101, 5, 2) - 1 )	true	(dig(b2.10101,1,2)-1 )+(dig(b2.10101,2,2)-0 )+(dig(b2.10101,3,2)-1 )+(dig(b2.10101,4,2)-0 )+(dig(b2.10101,5,2)-1 )	true
+testExpr0758	( dig(b2.10101, 0, 2) - 1 ) + ( dig(b2.10101, -1, 2) - 0 ) + ( dig(b2.10101, -2, 2) - 1 ) + ( dig(b2.10101, -3, 2) - 0 ) + ( dig(b2.10101, -4, 2) - 1 ) + ( dig(b2.10101, -5, 2) - 0 ) + ( dig(b2.10101, -6, 2) - 0 )	true	(dig(b2.10101,0,2)-1 )+(dig(b2.10101,-1,2)-0 )+(dig(b2.10101,-2,2)-1 )+(dig(b2.10101,-3,2)-0 )+(dig(b2.10101,-4,2)-1 )+(dig(b2.10101,-5,2)-0 )+(dig(b2.10101,-6,2)-0 )	true
+testExpr0759	sum(d, 1, ndig10(123456789), dig10(123456789, d) ) - sum(d, 1, ndig10(123456789), d)	true	sum(d,1,ndig10(123456789),dig10(123456789,d))-sum(d,1,ndig10(123456789),d)	true
+testExpr0760	sum(d, -2*ndig10(123456789), 0, dig10(123456789, d) ) - sum(d, 1, ndig10(123456789), d)	true	sum(d,-2*ndig10(123456789),0,dig10(123456789,d))-sum(d,1,ndig10(123456789),d)	true
+testExpr0761	sum(d, 1, ndig(123456789, 10), dig(123456789, d, 10) ) - sum(d, 1, ndig(123456789, 10), d)	true	sum(d,1,ndig(123456789,10),dig(123456789,d,10))-sum(d,1,ndig(123456789,10),d)	true
+testExpr0762	sum(d, -2*ndig(123456789, 10), 0, dig(123456789, d, 10) ) - sum(d, 1, ndig(123456789, 10), d)	true	sum(d,-2*ndig(123456789,10),0,dig(123456789,d,10))-sum(d,1,ndig(123456789,10),d)	true
+testExpr0763	sum(p, 1, ndig(1234, 1), dig(1234, p, 1) ) - 1234	true	sum(p,1,ndig(1234,1),dig(1234,p,1))-1234	true
+testExpr0764	sum(p, -ndig(1234, 1)+1, 0, dig(1234, p, 1) ) - 1234	true	sum(p,-ndig(1234,1)+1,0,dig(1234,p,1))-1234	true
+testExpr0765	( isNaN( dig10( [NaN], 2 ) ) - [true] ) + ( isNaN( dig10( 10, [NaN] ) ) - [true] ) + ( isNaN( dig10( 10, 20 ) ) - [true] )	true	(isNaN(dig10([NaN],2 ))-[true])+(isNaN(dig10(10,[NaN]))-[true])+(isNaN(dig10(10,20 ))-[true])	true
+testExpr0766	( isNaN( dig( 0, 2, 1 ) ) - [true] ) + ( isNaN( dig( 10, -20, 1 ) ) - [true] )	true	(isNaN(dig(0,2,1 ))-[true])+(isNaN(dig(10,-20,1 ))-[true])	true
+testExpr0767	( isNaN( dig( 100, 1, 0 ) ) - [true] )	true	(isNaN(dig(100,1,0 ))-[true])	true
+testExpr0768	( med(1)-1 ) + ( med(1,2)-1.5 ) + ( med(2,1)-1.5 ) + ( med(2,3,1)-2 ) + ( med(1,2,3)-2 ) + ( med(1,2,3,4)-2.5 ) + ( med(2,3,1,4)-2.5 ) + ( med(1,2,2,3)-2 ) + ( med(5,4,3,2,1)-3 ) + ( med(-5,-4,-3,-2,-1)+3 )	true	(med(1)-1 )+(med(1,2)-1.5 )+(med(2,1)-1.5 )+(med(2,3,1)-2 )+(med(1,2,3)-2 )+(med(1,2,3,4)-2.5 )+(med(2,3,1,4)-2.5 )+(med(1,2,2,3)-2 )+(med(5,4,3,2,1)-3 )+(med(-5,-4,-3,-2,-1)+3 )	true
+testExpr0769	isNaN( med(1,2,[NaN] ) ) - [true]	true	isNaN(med(1,2,[NaN]))-[true]	true
+testExpr0770	( mode(-1)+1 ) + ( mode(1)-1 )	true	(mode(-1)+1 )+(mode(1)-1 )	true
+testExpr0771	( mode(1,2)-1 ) + ( mode(2,1)-2 )	true	(mode(1,2)-1 )+(mode(2,1)-2 )	true
+testExpr0772	( mode(1,2,3)-1 ) + ( mode(2,1,3)-2 ) + ( mode(3,2,1)-3 )	true	(mode(1,2,3)-1 )+(mode(2,1,3)-2 )+(mode(3,2,1)-3 )	true
+testExpr0773	mode(1,1,1,1,1,1)-1	true	mode(1,1,1,1,1,1)-1	true
+testExpr0774	mode(1,2,1,2,1,2,1,2)-1	true	mode(1,2,1,2,1,2,1,2)-1	true
+testExpr0775	mode(1,2,1,2,1,2,1,2,2)-2	true	mode(1,2,1,2,1,2,1,2,2)-2	true
+testExpr0776	mode(2,3,1,4,7,5,6,5,8,9)-5	true	mode(2,3,1,4,7,5,6,5,8,9)-5	true
+testExpr0777	mode(2,3,1,4,7,5,6,5,8,9,4)-4	true	mode(2,3,1,4,7,5,6,5,8,9,4)-4	true
+testExpr0778	isNaN( mode(1,2,[NaN] ) ) - [true]	true	isNaN(mode(1,2,[NaN]))-[true]	true
+testExpr0779	( ndist(1) - 1 ) + ( ndist(1, 2) - 2 ) + ( ndist(1,2,3) - 3 ) + ( ndist(1,1,2) - 2 ) + ( ndist(1,2,1,2) - 2 )	true	(ndist(1)-1 )+(ndist(1,2)-2 )+(ndist(1,2,3)-3 )+(ndist(1,1,2)-2 )+(ndist(1,2,1,2)-2 )	true
+testExpr0780	ndist(1, 2, 1.000001, 1.0001, 3) - 4	true	ndist(1,2,1.000001,1.0001,3)-4	true
+testExpr0781	isNaN( ndist(1,2,3,[NaN]) ) - [true]	true	isNaN(ndist(1,2,3,[NaN]))-[true]	true
+testExpr0782	( argmin(1) - 1 ) + ( argmin(1,2) - 1 ) + ( argmin(2,1) - 2 ) + ( argmin(2,2,2,1,3,-1) - 6 ) + ( argmin(1,2,3,-6,2,3,2) - 4 )	true	(argmin(1)-1 )+(argmin(1,2)-1 )+(argmin(2,1)-2 )+(argmin(2,2,2,1,3,-1)-6 )+(argmin(1,2,3,-6,2,3,2)-4 )	true
+testExpr0783	( argmax(-1) - 1 ) + ( argmax(1,2) - 2 ) + ( argmax(2,1) - 1 ) + ( argmax(-1,2,3,2,5) - 5 ) + ( argmax(2,4,1,2,3,10,8,1) - 6 )	true	(argmax(-1)-1 )+(argmax(1,2)-2 )+(argmax(2,1)-1 )+(argmax(-1,2,3,2,5)-5 )+(argmax(2,4,1,2,3,10,8,1)-6 )	true
+testExpr0784	argmax(4, 2, 4.000001, 3) - 1	true	argmax(4,2,4.000001,3)-1	true
+testExpr0785	argmin(2, 1.000001, 3, 1) - 2	true	argmin(2,1.000001,3,1)-2	true
+testExpr0786	isNaN( argmin(1,2,3,[NaN]) ) - [true]	true	isNaN(argmin(1,2,3,[NaN]))-[true]	true
+testExpr0787	isNaN( argmax(1,2,3,[NaN]) ) - [true]	true	isNaN(argmax(1,2,3,[NaN]))-[true]	true
+testExpr0788	2^3 - 8	true	2^3 -8	true
+testExpr0789	-2^3 + 8	true	-2^3 +8	true
+testExpr0790	8^(1/3) - 2	true	8^(1/3)-2	true
+testExpr0791	-8^(1/3) + 2	true	-8^(1/3)+2	true
+testExpr0792	125^(1/3) - 5	true	125^(1/3)-5	true
+testExpr0793	-125^(1/3) + 5	true	-125^(1/3)+5	true
+testExpr0794	128^(1/7) - 2	true	128^(1/7)-2	true
+testExpr0795	-128^(1/7) + 2	true	-128^(1/7)+2	true
+testExpr0796	128^0 - 1	true	128^0 -1	true
+testExpr0797	-128^0 - 1	true	-128^0 -1	true
+testExpr0798	(1/125)^(-1/3) - 5	true	(1/125)^(-1/3)-5	true
+testExpr0799	(-1/125)^(-1/3) + 5	true	(-1/125)^(-1/3)+5	true
+testExpr0800	( nfact(74) - 2 ) + ( factval(74, 1) - 2 ) + ( factval(74, 2) - 37 ) + ( factexp(74, 1) - 1 ) + ( factexp(74, 2) - 1 )	true	(nfact(74)-2 )+(factval(74,1)-2 )+(factval(74,2)-37 )+(factexp(74,1)-1 )+(factexp(74,2)-1 )	true
+testExpr0801	( nfact(5632) - 2 ) + ( factval(5632, 1) - 2 ) + ( factval(5632, 2) - 11 ) + ( factexp(5632, 1) - 9 ) + ( factexp(5632, 2) - 1 )	true	(nfact(5632)-2 )+(factval(5632,1)-2 )+(factval(5632,2)-11 )+(factexp(5632,1)-9 )+(factexp(5632,2)-1 )	true
+testExpr0802	( factval(123456789, 0) - 1 ) + ( factval(123456789, -1) - 1 ) + ( factval(123456789, 4) - 1 ) + ( factval(123456789, 5) - 1 )	true	(factval(123456789,0)-1 )+(factval(123456789,-1)-1 )+(factval(123456789,4)-1 )+(factval(123456789,5)-1 )	true
+testExpr0803	( factexp(123456789, 0) - 0 ) + ( factexp(123456789, -1) - 0 ) + ( factexp(123456789, 4) - 0 ) + ( factexp(123456789, 5) - 0 )	true	(factexp(123456789,0)-0 )+(factexp(123456789,-1)-0 )+(factexp(123456789,4)-0 )+(factexp(123456789,5)-0 )	true
+testExpr0804	( factval(123456789, 1) - 3 ) + ( factval(123456789, 2) - 3607 ) + ( factval(123456789, 3) - 3803 )	true	(factval(123456789,1)-3 )+(factval(123456789,2)-3607 )+(factval(123456789,3)-3803 )	true
+testExpr0805	( factexp(123456789, 1) - 2 ) + ( factexp(123456789, 2) - 1 ) + ( factexp(123456789, 3) - 1 )	true	(factexp(123456789,1)-2 )+(factexp(123456789,2)-1 )+(factexp(123456789,3)-1 )	true
+testExpr0806	nfact(123456789) - 3	true	nfact(123456789)-3	true
+testExpr0807	( nfact(0) - 0 ) + ( isNaN( factval(0,1) ) - [true] ) + ( isNaN( factexp(0,1) ) - [true] )	true	(nfact(0)-0 )+(isNaN(factval(0,1))-[true])+(isNaN(factexp(0,1))-[true])	true
+testExpr0808	( isNaN( nfact([NaN]) ) - [true] ) + ( isNaN( factval([NaN],1) ) - [true] ) + ( isNaN( factexp([NaN],1) ) - [true] )	true	(isNaN(nfact([NaN]))-[true])+(isNaN(factval([NaN],1))-[true])+(isNaN(factexp([NaN],1))-[true])	true
+testExpr0809	( isNaN( factval(10,[NaN]) ) - [true] ) + ( isNaN( factexp(10,[NaN]) ) - [true] )	true	(isNaN(factval(10,[NaN]))-[true])+(isNaN(factexp(10,[NaN]))-[true])	true
+testExpr0810	sum(n, -100000, 100000,  sgn(n)*prod( id, -10, nfact(n) + 10, factval(n, id)^factexp(n, id) ) - n , 3 )	true	sum(n,-100000,100000,sgn(n)*prod(id,-10,nfact(n)+10,factval(n,id)^factexp(n,id))-n ,3 )	true
+testExpr0811	( root(7,128) - 2 ) + ( root(7,-128) + 2 )	true	(root(7,128)-2 )+(root(7,-128)+2 )	true
+testExpr0812	( root(3,125) - 5 ) + ( root(3,-125) + 5 )	true	(root(3,125)-5 )+(root(3,-125)+5 )	true
+testExpr0813	( root(3,8) - 2 ) + ( root(3,-8) + 2 )	true	(root(3,8)-2 )+(root(3,-8)+2 )	true
+testExpr0814	( root(1,1) - 1 ) + ( root(1,2) - 2 ) + ( root(1,0) - 0) + ( root(1,-2) +2 )	true	(root(1,1)-1 )+(root(1,2)-2 )+(root(1,0)-0)+(root(1,-2)+2 )	true
+testExpr0815	( root(0,1) - 1 ) + ( root(0,0) - 0 )	true	(root(0,1)-1 )+(root(0,0)-0 )	true
+testExpr0816	( isNaN( root(-2,3) ) - [true]  ) + ( isNaN( root(4,-10) ) - [true]  )	true	(isNaN(root(-2,3))-[true])+(isNaN(root(4,-10))-[true])	true
+testExpr0817	( isNaN( root([NaN],3) ) - [true]  ) + ( isNaN( root(3,[NaN]) ) - [true]  )	true	(isNaN(root([NaN],3))-[true])+(isNaN(root(3,[NaN]))-[true])	true
+testExpr0818	der( sin(x), x, 0 )	true	der(sin(x),x,0 )	true
+testExpr0819	der+( sin(x), x, 0 )	true	der+(sin(x),x,0 )	true
+testExpr0820	der-( sin(x), x, 0 )	true	der-(sin(x),x,0 )	true
+testExpr0821	der( sin(x), x, x )	true	der(sin(x),x,x )	true
+testExpr0822	der( sin(x), x, 2*x )	true	der(sin(x),x,2*x )	true
+testExpr0823	pi-arcsec(x)-arcsec(-x)	true	pi-arcsec(x)-arcsec(-x)	true
+testExpr0824	arccsc(-x)+arccsc(x)	true	arccsc(-x)+arccsc(x)	true
+testExpr0825	der( arcsec(x), x ) - 1 / ( x^2 * sqrt(1 - 1 / x^2) )	true	der(arcsec(x),x )-1 /(x^2 *sqrt(1 -1 /x^2))	true
+testExpr0826	der( arcsec(x), x ) - 1 / ( abs(x) * sqrt(x^2 - 1) )	true	der(arcsec(x),x )-1 /(abs(x)*sqrt(x^2 -1))	true
+testExpr0827	der( arccsc(x), x ) + 1 / ( x^2 * sqrt(1 - 1 / x^2) )	true	der(arccsc(x),x )+1 /(x^2 *sqrt(1 -1 /x^2))	true
+testExpr0828	der( arccsc(x), x ) + 1 / ( abs(x) * sqrt(x^2 - 1) )	true	der(arccsc(x),x )+1 /(abs(x)*sqrt(x^2 -1))	true
+testExpr0829	Ackermann(3,4)	true	Ackermann(3,4)	true
+testExpr0830	Tetration(sqrt(2),80)	true	Tetration(sqrt(2),80)	true
+testExpr0831	Gamma(x+1)-x*Gamma(x)	true	Gamma(x+1)-x*Gamma(x)	true
+testExpr0832	Gamma(x+1)-x*Gamma(x)	true	Gamma(x+1)-x*Gamma(x)	true
+testExpr0833	Gamma(x)*Gamma(x+1/2) - ( sqrt(pi) / 2^(2*x-1) ) * Gamma(2*x)	true	Gamma(x)*Gamma(x+1/2)-(sqrt(pi)/2^(2*x-1))*Gamma(2*x)	true
+testExpr0834	Gamma(x)*Gamma(1-x) - pi / sin(pi * x)	true	Gamma(x)*Gamma(1-x)-pi /sin(pi *x)	true
+testExpr0835	Gamma(x+1/2)*Gamma(1/2-x) - pi / cos(pi * x)	true	Gamma(x+1/2)*Gamma(1/2-x)-pi /cos(pi *x)	true
+testExpr0836	Gamma(x+1/2)*Gamma(1/2-x) - pi / cos(pi * x)	true	Gamma(x+1/2)*Gamma(1/2-x)-pi /cos(pi *x)	true
+testExpr0837	Gamma(-3/2) - 4/3 *sqrt(pi)	true	Gamma(-3/2)-4/3 *sqrt(pi)	true
+testExpr0838	Gamma(-1/2) + 2 *sqrt(pi)	true	Gamma(-1/2)+2 *sqrt(pi)	true
+testExpr0839	Gamma(1/2) - sqrt(pi)	true	Gamma(1/2)-sqrt(pi)	true
+testExpr0840	Gamma(3/2) - sqrt(pi)/2	true	Gamma(3/2)-sqrt(pi)/2	true
+testExpr0841	Gamma(5/2) - 3/4 * sqrt(pi)	true	Gamma(5/2)-3/4 *sqrt(pi)	true
+testExpr0842	Gamma(7/2) - 15/8 * sqrt(pi)	true	Gamma(7/2)-15/8 *sqrt(pi)	true
+testExpr0843	sum(n, 1, 10, Gamma(n) - (n-1)! )	true	sum(n,1,10,Gamma(n)-(n-1)! )	true
+testExpr0844	sum(n, -100, 0, isNaN( Gamma(n) ) )	true	sum(n,-100,0,isNaN(Gamma(n)))	true
+testExpr0845	der( Gamma(x), x, x0 ) - ( -[gam] + sum(n, 0, 10000000, 1/(n+1) - 1/(n+x0) ) ) * Gamma(x0)	true	der(Gamma(x),x,x0 )-(-[gam]+sum(n,0,10000000,1/(n+1)-1/(n+x0)))*Gamma(x0)	true
+testExpr0846	V(1,1) + V(1,2)	true	V(1,1)+V(1,2)	true
+testExpr0847	avg( i, 1, 100000, uniSum(0,0) ) - e	true	avg(i,1,100000,uniSum(0,0))-e	true
+testExpr0848	sqrt( 6 / (sum( i, 1, n, if( gcd( [Nat], [Nat] ) = 1, 1, 0) ) / n) ) - pi	true	sqrt(6 /(sum(i,1,n,if(gcd([Nat],[Nat])=1,1,0))/n))-pi	true
+testExpr0849	root( 3, 7 + sqrt(50) ) + root( 3, 7 - sqrt(50) )	true	root(3,7 +sqrt(50))+root(3,7 -sqrt(50))	true
+testExpr0850	root( 3, 7 + root(2,50) ) + root( 3, 7 - root(2,50) )	true	root(3,7 +root(2,50))+root(3,7 -root(2,50))	true
+testExpr0851	(7 + sqrt(50))^(1/3) + (7 - sqrt(50))^(1/3)	true	(7 +sqrt(50))^(1/3)+(7 -sqrt(50))^(1/3)	true
+testExpr0852	(7 + 50^(1/2))^(1/3) + (7 - 50^(1/2))^(1/3)	true	(7 +50^(1/2))^(1/3)+(7 -50^(1/2))^(1/3)	true
+testExpr0853	(EN1 - e) + (EN2 - (e^2 - e)) + (EN3 - (e^3 - 2*e^2 + e/2)) + (EN4 - (e^4 - 3*e^3 + 2*e^2 - e/6)) + (EN5 - (e^5 - 4*e^4 + 9/2 * e^3 - 4/3 * e^2 + e/24))	true	(EN1 -e)+(EN2 -(e^2 -e))+(EN3 -(e^3 -2*e^2 +e/2))+(EN4 -(e^4 -3*e^3 +2*e^2 -e/6))+(EN5 -(e^5 -4*e^4 +9/2 *e^3 -4/3 *e^2 +e/24))	true
+testExpr0854	stdi(i, 1, 100000, X)	true	stdi(i,1,100000,X)	true
+testExpr0855	sum(x, -3, 3, pNor(x, 0, 1) - f(x, 30), 0.1)	true	sum(x,-3,3,pNor(x,0,1)-f(x,30),0.1)	true
+testExpr0856	sum(x, -20.05, 20.05, sin(x)/x - prod(k,1, 10000 , 1 - (x/(k*pi))^2 ) , 0.1)	true	sum(x,-20.05,20.05,sin(x)/x -prod(k,1,10000 ,1 -(x/(k*pi))^2 ),0.1)	true
+testExpr0857	sum(x, 1, 3, sqrt(x) - f(x,2,50) , 0.001)	true	sum(x,1,3,sqrt(x)-f(x,2,50),0.001)	true
+testExpr0858	sin(90)	true	sin(90)	true
+testExpr0859	asin(-1)	true	asin(-1)	true
+testExpr0860	cos(90)	true	cos(90)	true
+testExpr0861	acos(0)	true	acos(0)	true
+testExpr0862	tan(-45)	true	tan(-45)	true
+testExpr0863	atan(1)	true	atan(1)	true
+testExpr0864	ctan(45)	true	ctan(45)	true
+testExpr0865	actan(1)	true	actan(1)	true
+testExpr0866	sec(60)	true	sec(60)	true
+testExpr0867	arcsec(2)	true	arcsec(2)	true
+testExpr0868	csc(30)	true	csc(30)	true
+testExpr0869	arccsc(2)	true	arccsc(2)	true
+testExpr0870	Sinc(90)	true	Sinc(90)	true
+testExpr0871	gcd(3333333333333330.0,10000000000000000.0)	true	gcd(3333333333333330.0,10000000000000000.0)	true
+testExpr0872	gcd(58333333333333, 100000000000000)	true	gcd(58333333333333,100000000000000)	true
+testExpr0873	2.0+2.0/3.0	true	2.0+2.0/3.0	true
+testExpr0873	2+2/3	true	2+2/3	true
+testExpr0874	-2.0-2.0/3.0	true	-2.0-2.0/3.0	true
+testExpr0874	-2-2/3	true	-2-2/3	true
+testExpr0875	17.0/3.0	true	17.0/3.0	true
+testExpr0875	5+2/3	true	5+2/3	true
+testExpr0876	-17.0/3.0	true	-17.0/3.0	true
+testExpr0876	-5-2/3	true	-5-2/3	true
+testExpr0877	(1_2 - 1/2) + (-1_3 + 1/3)	true	(1_2 -1/2)+(-1_3 +1/3)	true
+testExpr0878	(11_3 - 11/3) + (-11_3 + 11/3)	true	(11_3 -11/3)+(-11_3 +11/3)	true
+testExpr0879	(123121_71 - 123121/71) + (-123121_71 + 123121/71)	true	(123121_71 -123121/71)+(-123121_71 +123121/71)	true
+testExpr0880	( 1_1_2 - (1+1/2) ) + (-1_1_2 + (1+1/2) )	true	(1_1_2 -(1+1/2))+(-1_1_2 +(1+1/2))	true
+testExpr0881	( 110_5_2 - (110+5/2) ) + (-110_5_2 + (110+5/2) )	true	(110_5_2 -(110+5/2))+(-110_5_2 +(110+5/2))	true
+testExpr0882	( 1234_12345_123456 - (1234+12345/123456) ) + (-1234_12345_123456 + (1234+12345/123456) )	true	(1234_12345_123456 -(1234+12345/123456))+(-1234_12345_123456 +(1234+12345/123456))	true
+testExpr0883	0_0_1 - 0_0_2	true	0_0_1 -0_0_2	true
+testExpr0884	0_1 - 0_234	true	0_1 -0_234	true
+testExpr0885	isNaN(0_0_0) - [true]	true	isNaN(0_0_0)-[true]	true
+testExpr0886	isNaN(1_2_0) - [true]	true	isNaN(1_2_0)-[true]	true
+testExpr0887	isNaN(1_0_0) - [true]	true	isNaN(1_0_0)-[true]	true
+testExpr0888	isNaN(0_2_0) - [true]	true	isNaN(0_2_0)-[true]	true
+testExpr0889	isNaN(1_0) - [true]	true	isNaN(1_0)-[true]	true
+testExpr0890	isNaN(0_0) - [true]	true	isNaN(0_0)-[true]	true
+testExpr0891	isNaN(100_0) - [true]	true	isNaN(100_0)-[true]	true
+testExpr0892	2^0 - 2^^0	true	2^0 -2^^0	true
+testExpr0893	2^1 - 2^^1	true	2^1 -2^^1	true
+testExpr0894	2^2 - 2^^2	true	2^2 -2^^2	true
+testExpr0895	2^2^2 - 2^^3	true	2^2^2 -2^^3	true
+testExpr0896	2^2^2^2 - 2^^4	true	2^2^2^2 -2^^4	true
+testExpr0897	(e^(-e))^^100000000 - 1/e	true	(e^(-e))^^100000000 -1/e	true
+testExpr0898	(e^(1/e))^^10000000 - e	true	(e^(1/e))^^10000000 -e	true
+testExpr0899	sqrt(2)^^100 - 2	true	sqrt(2)^^100 -2	true
+testExpr0900	( (-1)^^10 + 1 ) + ( (-1)^^0 - 1 )	true	((-1)^^10 +1 )+((-1)^^0 -1 )	true
+testExpr0901	0^^1234	true	0^^1234	true
+testExpr0902	(-2)^^(2) - 1_4	true	(-2)^^(2)-1_4	true
+testExpr0903	sum( x, e^(-e), e^(1/e), LambW0( -ln(x) ) / (-ln(x) ) - solve(y - x^y, y, 1/e, e) , 0.001 )	true	sum(x,e^(-e),e^(1/e),LambW0(-ln(x))/(-ln(x))-solve(y -x^y,y,1/e,e),0.001 )	true
+testExpr0904	sum(x, -1/e + 0.1, 100, der( 0.5 * ( 1 + LambW0(x) )^2 , x, x) - LambW0(x)/x, 0.01)	true	sum(x,-1/e +0.1,100,der(0.5 *(1 +LambW0(x))^2 ,x,x)-LambW0(x)/x,0.01)	true
+testExpr0905	sum(x, -1/e, 100, e^LambW0(x) - x / LambW0(x), 0.01)	true	sum(x,-1/e,100,e^LambW0(x)-x /LambW0(x),0.01)	true
+testExpr0906	sum(x, -1/e, -0.01, e^LambW1(x) - x / LambW1(x), 0.01)	true	sum(x,-1/e,-0.01,e^LambW1(x)-x /LambW1(x),0.01)	true
+testExpr0907	int( LambW0(x), x, 0, e) - e + 1	true	int(LambW0(x),x,0,e)-e +1	true
+testExpr0908	sum(x, -0.3, 0.3, LambW0(x) - sum(n, 1, 100, ( ( (-n)^(n-1) ) / n! ) * x^n ) , 0.001)	true	sum(x,-0.3,0.3,LambW0(x)-sum(n,1,100,(((-n)^(n-1))/n! )*x^n ),0.001)	true
+testExpr0909	sum(x, 0, 200, LambW0(x * e^x) - x, 0.001)	true	sum(x,0,200,LambW0(x *e^x)-x,0.001)	true
+testExpr0910	sum(x, -1, 0, LambW0(x * e^x) - x, 0.001)	true	sum(x,-1,0,LambW0(x *e^x)-x,0.001)	true
+testExpr0911	avg(x, -10, -1, abs(x - LambW1(x * e^x))/abs(x), 0.001)	true	avg(x,-10,-1,abs(x -LambW1(x *e^x))/abs(x),0.001)	true
+testExpr0912	sum(x, 0.01, 200, ln( LambW0(x) ) - ln(x) + LambW0(x), 0.001)	true	sum(x,0.01,200,ln(LambW0(x))-ln(x)+LambW0(x),0.001)	true
+testExpr0913	sum(x, 0.01, 200, LambW0( (n*x^n) / LambW0(x)^(n-1) ) - n*LambW0(x), 0.001)	true	sum(x,0.01,200,LambW0((n*x^n)/LambW0(x)^(n-1))-n*LambW0(x),0.001)	true
+testExpr0914	LambW0(x) + LambW0(y) - LambW0( x*y*( 1/LambW0(x) + 1/LambW0(y) ) )	true	LambW0(x)+LambW0(y)-LambW0(x*y*(1/LambW0(x)+1/LambW0(y)))	true
+testExpr0915	int( LambW0(2 * cot(x)^2) * sec(x)^2, x, 0.001182, pi-0.008 ) - 4*sqrt(pi)	true	int(LambW0(2 *cot(x)^2)*sec(x)^2,x,0.001182,pi-0.008 )-4*sqrt(pi)	true
+testExpr0916	int( LambW0( 1/x^2  ), x, 0.0000000804, 300 )/sqrt(2*pi)-1	true	int(LambW0(1/x^2 ),x,0.0000000804,300 )/sqrt(2*pi)-1	true
+testExpr0917	sum(x, 1/e, e, LambW0(-ln(x)/x) + ln(x), 0.001)	true	sum(x,1/e,e,LambW0(-ln(x)/x)+ln(x),0.001)	true
+testExpr0918	( LambW0(-1/e) + 1 ) + ( LambW0(0) - 0 ) + ( LambW0(1) - [Om] ) + ( LambW0(1) + ln( LambW0(1) )  ) + ( LambW0(e) - 1 ) + ( LambW0(-ln(sqrt(2))) + 2*ln(sqrt(2)) )	true	(LambW0(-1/e)+1 )+(LambW0(0)-0 )+(LambW0(1)-[Om])+(LambW0(1)+ln(LambW0(1)))+(LambW0(e)-1 )+(LambW0(-ln(sqrt(2)))+2*ln(sqrt(2)))	true
+testExpr0919	LambW1(-1/e) + 1	true	LambW1(-1/e)+1	true
+testExpr0920	der( LambW0(x), x, 0) - 1	true	der(LambW0(x),x,0)-1	true
+testExpr0921	int( LambW0(x)/( x*sqrt(x) ), x, 0.01 , 240000) - 2*sqrt(2*pi)	true	int(LambW0(x)/(x*sqrt(x)),x,0.01 ,240000)-2*sqrt(2*pi)	true
+testExpr0922	sum(x, 0.001, 6, x^x - ( e^LambW0( ln(x^x) ) )^( e^LambW0( ln(x^x) ) ), 0.001)	true	sum(x,0.001,6,x^x -(e^LambW0(ln(x^x)))^(e^LambW0(ln(x^x))),0.001)	true
+testExpr0923	( isNaN( LambW0(-10) ) - [true] ) + ( isNaN( LambW1(-10) ) - [true] ) + ( isNaN( LambW1(10) ) - [true] )	true	(isNaN(LambW0(-10))-[true])+(isNaN(LambW1(-10))-[true])+(isNaN(LambW1(10))-[true])	true
+testExpr0924	( isNaN( 2^^[NaN] ) - [true] ) + ( isNaN( [NaN]^^2 ) - [true] ) + ( isNaN( 2^^(-1) ) - [true] ) + ( isNaN( 0^^0 ) - [true] )	true	(isNaN(2^^[NaN])-[true])+(isNaN([NaN]^^2 )-[true])+(isNaN(2^^(-1))-[true])+(isNaN(0^^0 )-[true])	true
+testExpr0925	sum(x, 1, 10, sgnGamma(x)) + sum(x, 0.5, 9.5, sgnGamma(x)) - 20	true	sum(x,1,10,sgnGamma(x))+sum(x,0.5,9.5,sgnGamma(x))-20	true
+testExpr0926	sum(x, -99, 0, isNaN( sgnGamma(x) ) )	true	sum(x,-99,0,isNaN(sgnGamma(x)))	true
+testExpr0927	sum(x, -98.5, -0.5, sgnGamma(x), 2) + 50 + sum(x, -99.5, -1.5, sgnGamma(x), 2) - 50	true	sum(x,-98.5,-0.5,sgnGamma(x),2)+50 +sum(x,-99.5,-1.5,sgnGamma(x),2)-50	true
+testExpr0928	sum(x, 0.5, 50, logGamma(x) - ( -[gam]*x - ln(x) + sum(k, 1, 10000+x^3, x/k - ln(1 + x/k) ) ), 0.5)	true	sum(x,0.5,50,logGamma(x)-(-[gam]*x -ln(x)+sum(k,1,10000+x^3,x/k -ln(1 +x/k))),0.5)	true
+testExpr0929	sum(x, -99, 0, isNaN( logGamma(x) ) )	true	sum(x,-99,0,isNaN(logGamma(x)))	true
+testExpr0930	sum(s, -50.5, -50.5, sum(x, 0.5, 50.5, GammaL(s,x) + GammaU(s,x) - Gamma(s) ) )	true	sum(s,-50.5,-50.5,sum(x,0.5,50.5,GammaL(s,x)+GammaU(s,x)-Gamma(s)))	true
+testExpr0931	( sum(x, 0.1, 1, Gamma(x), 0.001) - 2114.212208108448 ) / 2114.212208108448	true	(sum(x,0.1,1,Gamma(x),0.001)-2114.212208108448 )/2114.212208108448	true
+testExpr0932	( sum(x, 1.1, 2, Gamma(x), 0.001) - 826.2989620272716 ) / 826.2989620272716	true	(sum(x,1.1,2,Gamma(x),0.001)-826.2989620272716 )/826.2989620272716	true
+testExpr0933	( sum(x, 2.1, 3, Gamma(x), 0.001) - 1284.551346724549 ) / 1284.551346724549	true	(sum(x,2.1,3,Gamma(x),0.001)-1284.551346724549 )/1284.551346724549	true
+testExpr0934	( sum(x, 3.1, 4, Gamma(x), 0.001) - 3338.776475304076 ) / 3338.776475304076	true	(sum(x,3.1,4,Gamma(x),0.001)-3338.776475304076 )/3338.776475304076	true
+testExpr0935	( sum(x, 4.1, 5, Gamma(x), 0.001) - 12102.99996568467 ) / 12102.99996568467	true	(sum(x,4.1,5,Gamma(x),0.001)-12102.99996568467 )/12102.99996568467	true
+testExpr0936	( sum(x, 5.1, 6, Gamma(x), 0.001) - 56192.71972868672 ) / 56192.71972868672	true	(sum(x,5.1,6,Gamma(x),0.001)-56192.71972868672 )/56192.71972868672	true
+testExpr0937	( sum(x, 6.1, 7, Gamma(x), 0.001) - 317850.3398689155 ) / 317850.3398689155	true	(sum(x,6.1,7,Gamma(x),0.001)-317850.3398689155 )/317850.3398689155	true
+testExpr0938	( sum(x, 7.1, 8, Gamma(x), 0.001) - 2119192.458453365 ) / 2119192.458453365	true	(sum(x,7.1,8,Gamma(x),0.001)-2119192.458453365 )/2119192.458453365	true
+testExpr0939	( sum(x, 8.1, 9, Gamma(x), 0.001) - 1.626741828826147E7 ) / 1.626741828826147E7	true	(sum(x,8.1,9,Gamma(x),0.001)-1.626741828826147E7 )/1.626741828826147E7	true
+testExpr0940	( sum(x, 9.1, 10, Gamma(x), 0.001) - 1.412638999378844E8 ) / 1.412638999378844E8	true	(sum(x,9.1,10,Gamma(x),0.001)-1.412638999378844E8 )/1.412638999378844E8	true
+testExpr0941	( sum(x, 10.1, 20, Gamma(x), 0.1) - 4.758039372588876E17 ) / 4.758039372588876E17	true	(sum(x,10.1,20,Gamma(x),0.1)-4.758039372588876E17 )/4.758039372588876E17	true
+testExpr0942	( sum(x, 20.1, 100, Gamma(x), 0.1) - 2.532008062312612E156 ) / 2.532008062312612E156	true	(sum(x,20.1,100,Gamma(x),0.1)-2.532008062312612E156 )/2.532008062312612E156	true
+testExpr0943	( sum(x, -0.9, -0.1, Gamma(x), 0.001) - (-4033.861662372823) ) / (-4033.861662372823)	true	(sum(x,-0.9,-0.1,Gamma(x),0.001)-(-4033.861662372823))/(-4033.861662372823)	true
+testExpr0944	( sum(x, -1.9, -1.1, Gamma(x), 0.001) - 2779.242455572773 ) / 2779.242455572773	true	(sum(x,-1.9,-1.1,Gamma(x),0.001)-2779.242455572773 )/2779.242455572773	true
+testExpr0945	( sum(x, -2.9, -2.1, Gamma(x), 0.001) - (-1146.484828532192) ) / (-1146.484828532192)	true	(sum(x,-2.9,-2.1,Gamma(x),0.001)-(-1146.484828532192))/(-1146.484828532192)	true
+testExpr0946	( sum(x, -3.9, -3.1, Gamma(x), 0.001) - 336.6702016774144 ) / 336.6702016774144	true	(sum(x,-3.9,-3.1,Gamma(x),0.001)-336.6702016774144 )/336.6702016774144	true
+testExpr0947	( sum(x, -4.9, -4.1, Gamma(x), 0.001) - (-76.66832811614711) ) / (-76.66832811614711)	true	(sum(x,-4.9,-4.1,Gamma(x),0.001)-(-76.66832811614711))/(-76.66832811614711)	true
+testExpr0948	( sum(x, -5.9, -5.1, Gamma(x), 0.001) - 14.25043511683485 ) / 14.25043511683485	true	(sum(x,-5.9,-5.1,Gamma(x),0.001)-14.25043511683485 )/14.25043511683485	true
+testExpr0949	( sum(x, -6.9, -6.1, Gamma(x), 0.001) - (-2.236810549400713) ) / (-2.236810549400713)	true	(sum(x,-6.9,-6.1,Gamma(x),0.001)-(-2.236810549400713))/(-2.236810549400713)	true
+testExpr0950	( sum(x, -7.9, -7.1, Gamma(x), 0.001) - 0.3037861166613209 ) / 0.3037861166613209	true	(sum(x,-7.9,-7.1,Gamma(x),0.001)-0.3037861166613209 )/0.3037861166613209	true
+testExpr0951	( sum(x, -8.9, -8.1, Gamma(x), 0.001) - (-0.03635359758623678) ) / (-0.03635359758623678)	true	(sum(x,-8.9,-8.1,Gamma(x),0.001)-(-0.03635359758623678))/(-0.03635359758623678)	true
+testExpr0952	( sum(x, -9.9, -9.1, Gamma(x), 0.001) - 0.003887845100640342 ) / 0.003887845100640342	true	(sum(x,-9.9,-9.1,Gamma(x),0.001)-0.003887845100640342 )/0.003887845100640342	true
+testExpr0953	( sum(x, -30.95, -10.05, Gamma(x), 0.1) - (-8.376548071082549E-6) ) / (-8.376548071082549E-6)	true	(sum(x,-30.95,-10.05,Gamma(x),0.1)-(-8.376548071082549E-6))/(-8.376548071082549E-6)	true
+testExpr0954	sum(x, -90.95, 100.05, abs(ln(abs(Gamma(x))) - logGamma(x)), 0.1)	true	sum(x,-90.95,100.05,abs(ln(abs(Gamma(x)))-logGamma(x)),0.1)	true
+testExpr0955	( sum(x, 0.1, 2, sum(s, 0.1, 1, GammaU(s, x), 0.001), 0.1) - 6870.775811214982 ) / 6870.775811214982	true	(sum(x,0.1,2,sum(s,0.1,1,GammaU(s,x),0.001),0.1)-6870.775811214982 )/6870.775811214982	true
+testExpr0956	( sum(x, 0.1, 2, sum(s, 1.1, 2, GammaU(s, x), 0.001), 0.1) - 9785.880306439629 ) / 9785.880306439629	true	(sum(x,0.1,2,sum(s,1.1,2,GammaU(s,x),0.001),0.1)-9785.880306439629 )/9785.880306439629	true
+testExpr0957	( sum(x, 0.1, 2, sum(s, 2.1, 3, GammaU(s, x), 0.001), 0.1) - 21205.70354995280 ) / 21205.70354995280	true	(sum(x,0.1,2,sum(s,2.1,3,GammaU(s,x),0.001),0.1)-21205.70354995280 )/21205.70354995280	true
+testExpr0958	( sum(x, 0.1, 2, sum(s, 3.1, 4, GammaU(s, x), 0.001), 0.1) - 62496.08447233523 ) / 62496.08447233523	true	(sum(x,0.1,2,sum(s,3.1,4,GammaU(s,x),0.001),0.1)-62496.08447233523 )/62496.08447233523	true
+testExpr0959	( sum(x, 0.1, 2, sum(s, 4.1, 5, GammaU(s, x), 0.001), 0.1) - 237127.0905587526 ) / 237127.0905587526	true	(sum(x,0.1,2,sum(s,4.1,5,GammaU(s,x),0.001),0.1)-237127.0905587526 )/237127.0905587526	true
+testExpr0960	( sum(x, 0.1, 2, sum(s, 5.1, 6, GammaU(s, x), 0.1), 0.1) - 12659.04924160019 ) / 12659.04924160019	true	(sum(x,0.1,2,sum(s,5.1,6,GammaU(s,x),0.1),0.1)-12659.04924160019 )/12659.04924160019	true
+testExpr0961	( sum(x, 0.1, 2, sum(s, 6.1, 7, GammaU(s, x), 0.1), 0.1) - 72192.46327984912 ) / 72192.46327984912	true	(sum(x,0.1,2,sum(s,6.1,7,GammaU(s,x),0.1),0.1)-72192.46327984912 )/72192.46327984912	true
+testExpr0962	( sum(x, 0.1, 2, sum(s, 7.1, 8, GammaU(s, x), 0.1), 0.1) - 483608.0262675140 ) / 483608.0262675140	true	(sum(x,0.1,2,sum(s,7.1,8,GammaU(s,x),0.1),0.1)-483608.0262675140 )/483608.0262675140	true
+testExpr0963	( sum(x, 0.1, 2, sum(s, -0.9, -0.1, GammaU(s, x), 0.001), 0.1) - 8224.880733100714 ) / 8224.880733100714	true	(sum(x,0.1,2,sum(s,-0.9,-0.1,GammaU(s,x),0.001),0.1)-8224.880733100714 )/8224.880733100714	true
+testExpr0964	( sum(x, 0.1, 2, sum(s, -1.9, -1.1, GammaU(s, x), 0.001), 0.1) - 23629.12458493255 ) / 23629.12458493255	true	(sum(x,0.1,2,sum(s,-1.9,-1.1,GammaU(s,x),0.001),0.1)-23629.12458493255 )/23629.12458493255	true
+testExpr0965	( sum(x, 0.1, 2, sum(s, -2.9, -2.1, GammaU(s, x), 0.001), 0.1) - 117364.35585450924 ) / 117364.35585450924	true	(sum(x,0.1,2,sum(s,-2.9,-2.1,GammaU(s,x),0.001),0.1)-117364.35585450924 )/117364.35585450924	true
+testExpr0966	( sum(x, 0.1, 2, sum(s, -3.9, -3.1, GammaU(s, x), 0.001), 0.1) - 771195.4772567508 ) / 771195.4772567508	true	(sum(x,0.1,2,sum(s,-3.9,-3.1,GammaU(s,x),0.001),0.1)-771195.4772567508 )/771195.4772567508	true
+testExpr0967	( sum(x, 0.1, 2, sum(s, -4.9, -4.1, GammaU(s, x), 0.001), 0.1) - 5800247.185711337 ) / 5800247.185711337	true	(sum(x,0.1,2,sum(s,-4.9,-4.1,GammaU(s,x),0.001),0.1)-5800247.185711337 )/5800247.185711337	true
+testExpr0968	( sum(x, 0.1, 2, sum(s, -5.9, -5.1, GammaU(s, x), 0.001), 0.1) - 4.685905102859140E7 ) / 4.685905102859140E7	true	(sum(x,0.1,2,sum(s,-5.9,-5.1,GammaU(s,x),0.001),0.1)-4.685905102859140E7 )/4.685905102859140E7	true
+testExpr0969	( sum(x, 0.1, 2, sum(s, -6.9, -6.1, GammaU(s, x), 0.001), 0.1) - 3.949477860591464E8 ) / 3.949477860591464E8	true	(sum(x,0.1,2,sum(s,-6.9,-6.1,GammaU(s,x),0.001),0.1)-3.949477860591464E8 )/3.949477860591464E8	true
+testExpr0970	( sum(x, 0.1, 2, sum(s, -7.9, -7.1, GammaU(s, x), 0.001), 0.1) - 3.421898375421077E9 ) / 3.421898375421077E9	true	(sum(x,0.1,2,sum(s,-7.9,-7.1,GammaU(s,x),0.001),0.1)-3.421898375421077E9 )/3.421898375421077E9	true
+testExpr0971	( sum(x, 0.1, 2, sum(s, 0.1, 1, GammaL(s, x), 0.001), 0.1) - 35413.46835095401 ) / 35413.46835095401	true	(sum(x,0.1,2,sum(s,0.1,1,GammaL(s,x),0.001),0.1)-35413.46835095401 )/35413.46835095401	true
+testExpr0972	( sum(x, 0.1, 2, sum(s, 1.1, 2, GammaL(s, x), 0.001), 0.1) - 6740.098934105806 ) / 6740.098934105806	true	(sum(x,0.1,2,sum(s,1.1,2,GammaL(s,x),0.001),0.1)-6740.098934105806 )/6740.098934105806	true
+testExpr0973	( sum(x, 0.1, 2, sum(s, 2.1, 3, GammaL(s, x), 0.001), 0.1) - 4485.323384538212 ) / 4485.323384538212	true	(sum(x,0.1,2,sum(s,2.1,3,GammaL(s,x),0.001),0.1)-4485.323384538212 )/4485.323384538212	true
+testExpr0974	( sum(x, 0.1, 2, sum(s, 3.1, 4, GammaL(s, x), 0.001), 0.1) - 4279.445033746266 ) / 4279.445033746266	true	(sum(x,0.1,2,sum(s,3.1,4,GammaL(s,x),0.001),0.1)-4279.445033746266 )/4279.445033746266	true
+testExpr0975	( sum(x, 0.1, 2, sum(s, 4.1, 5, GammaL(s, x), 0.001), 0.1) - 4932.908754940856 ) / 4932.908754940856	true	(sum(x,0.1,2,sum(s,4.1,5,GammaL(s,x),0.001),0.1)-4932.908754940856 )/4932.908754940856	true
+testExpr0976	( sum(x, 0.1, 2, sum(s, 5.1, 6, GammaL(s, x), 0.1), 0.1) - 71.00936681198708 ) / 71.00936681198708	true	(sum(x,0.1,2,sum(s,5.1,6,GammaL(s,x),0.1),0.1)-71.00936681198708 )/71.00936681198708	true
+testExpr0977	( sum(x, 0.1, 2, sum(s, 6.1, 7, GammaL(s, x), 0.1), 0.1) - 99.53718099344381 ) / 99.53718099344381	true	(sum(x,0.1,2,sum(s,6.1,7,GammaL(s,x),0.1),0.1)-99.53718099344381 )/99.53718099344381	true
+testExpr0978	( sum(x, 0.1, 2, sum(s, 7.1, 8, GammaL(s, x), 0.1), 0.1) - 147.6273237932475 ) / 147.6273237932475	true	(sum(x,0.1,2,sum(s,7.1,8,GammaL(s,x),0.1),0.1)-147.6273237932475 )/147.6273237932475	true
+testExpr0979	( sum(x, 0.1, 2, sum(s, -0.9, -0.1, GammaL(s, x), 0.001), 0.1) - (-88902.11398055719) ) / (-88902.11398055719)	true	(sum(x,0.1,2,sum(s,-0.9,-0.1,GammaL(s,x),0.001),0.1)-(-88902.11398055719))/(-88902.11398055719)	true
+testExpr0980	( sum(x, 0.1, 2, sum(s, -1.9, -1.1, GammaL(s, x), 0.001), 0.1) - 31955.72452652288 ) / 31955.72452652288	true	(sum(x,0.1,2,sum(s,-1.9,-1.1,GammaL(s,x),0.001),0.1)-31955.72452652288 )/31955.72452652288	true
+testExpr0981	( sum(x, 0.1, 2, sum(s, -2.9, -2.1, GammaL(s, x), 0.001), 0.1) - (-140294.05242515303) ) / (-140294.05242515303)	true	(sum(x,0.1,2,sum(s,-2.9,-2.1,GammaL(s,x),0.001),0.1)-(-140294.05242515303))/(-140294.05242515303)	true
+testExpr0982	( sum(x, 0.1, 2, sum(s, -3.9, -3.1, GammaL(s, x), 0.001), 0.1) - (-764462.0732232045) ) / (-764462.0732232045)	true	(sum(x,0.1,2,sum(s,-3.9,-3.1,GammaL(s,x),0.001),0.1)-(-764462.0732232045))/(-764462.0732232045)	true
+testExpr0983	( sum(x, 0.1, 2, sum(s, -4.9, -4.1, GammaL(s, x), 0.001), 0.1) - (-5.801780552273669E6) ) / (-5.801780552273669E6)	true	(sum(x,0.1,2,sum(s,-4.9,-4.1,GammaL(s,x),0.001),0.1)-(-5.801780552273669E6))/(-5.801780552273669E6)	true
+testExpr0984	( sum(x, 0.1, 2, sum(s, -5.9, -5.1, GammaL(s, x), 0.001), 0.1) - (-4.685876601988902E7) ) / (-4.685876601988902E7)	true	(sum(x,0.1,2,sum(s,-5.9,-5.1,GammaL(s,x),0.001),0.1)-(-4.685876601988902E7))/(-4.685876601988902E7)	true
+testExpr0985	( sum(x, 0.1, 2, sum(s, -6.9, -6.1, GammaL(s, x), 0.001), 0.1) - (-3.949478307953569E8) ) / (-3.949478307953569E8)	true	(sum(x,0.1,2,sum(s,-6.9,-6.1,GammaL(s,x),0.001),0.1)-(-3.949478307953569E8))/(-3.949478307953569E8)	true
+testExpr0986	( sum(x, 0.1, 2, sum(s, -7.9, -7.1, GammaL(s, x), 0.001), 0.1) - (-3.421898369345358E9) ) / (-3.421898369345358E9)	true	(sum(x,0.1,2,sum(s,-7.9,-7.1,GammaL(s,x),0.001),0.1)-(-3.421898369345358E9))/(-3.421898369345358E9)	true
+testExpr0987	sum(x, -2.95, 2.95, GammaU(0,x) - ( -Ei(-x) ), 0.1)	true	sum(x,-2.95,2.95,GammaU(0,x)-(-Ei(-x)),0.1)	true
+testExpr0988	sum(s, -2.95, 2.95, GammaL(s,0), 0.1)	true	sum(s,-2.95,2.95,GammaL(s,0),0.1)	true
+testExpr0989	sum(s, -2.95, 2.95, GammaU(s,0) - Gamma(s), 0.1)	true	sum(s,-2.95,2.95,GammaU(s,0)-Gamma(s),0.1)	true
+testExpr0990	sum(s, 1, 5, sum(x, 0.5, 3.5, GammaU(s, x) - ((s-1)!) * e^(-x) * sum(k, 0, s-1, x^k / k! ) , 0.01) )	true	sum(s,1,5,sum(x,0.5,3.5,GammaU(s,x)-((s-1)!)*e^(-x)*sum(k,0,s-1,x^k /k! ),0.01))	true
+testExpr0991	sum(x, -5, 5, GammaU(1,x) - e^(-x), 0.01)	true	sum(x,-5,5,GammaU(1,x)-e^(-x),0.01)	true
+testExpr0992	sum(x, -5, 5, GammaL(1,x) - ( 1 - e^(-x) ), 0.01)	true	sum(x,-5,5,GammaL(1,x)-(1 -e^(-x)),0.01)	true
+testExpr0993	sum(x, 0.1, 8, GammaU(0.5, x) - sqrt(pi) * erfc( sqrt(x) ), 0.01)	true	sum(x,0.1,8,GammaU(0.5,x)-sqrt(pi)*erfc(sqrt(x)),0.01)	true
+testExpr0994	sum(x, 0.1, 8, GammaL(0.5, x) - sqrt(pi) * erf( sqrt(x) ), 0.01)	true	sum(x,0.1,8,GammaL(0.5,x)-sqrt(pi)*erf(sqrt(x)),0.01)	true
+testExpr0995	( sum(x, 0.1, 2, sum(s, 0.1, 1, GammaRegU(s, x), 0.001), 0.1) - 4128.619249122392 ) / 4128.619249122392	true	(sum(x,0.1,2,sum(s,0.1,1,GammaRegU(s,x),0.001),0.1)-4128.619249122392 )/4128.619249122392	true
+testExpr0996	( sum(x, 0.1, 2, sum(s, 1.1, 2, GammaRegU(s, x), 0.001), 0.1) - 10648.33231753313 ) / 10648.33231753313	true	(sum(x,0.1,2,sum(s,1.1,2,GammaRegU(s,x),0.001),0.1)-10648.33231753313 )/10648.33231753313	true
+testExpr0997	( sum(x, 0.1, 2, sum(s, 2.1, 3, GammaRegU(s, x), 0.001), 0.1) - 14732.67120032403 ) / 14732.67120032403	true	(sum(x,0.1,2,sum(s,2.1,3,GammaRegU(s,x),0.001),0.1)-14732.67120032403 )/14732.67120032403	true
+testExpr0998	( sum(x, 0.1, 2, sum(s, 3.1, 4, GammaRegU(s, x), 0.001), 0.1) - 16769.95611832584 ) / 16769.95611832584	true	(sum(x,0.1,2,sum(s,3.1,4,GammaRegU(s,x),0.001),0.1)-16769.95611832584 )/16769.95611832584	true
+testExpr0999	( sum(x, 0.1, 2, sum(s, 4.1, 5, GammaRegU(s, x), 0.001), 0.1) - 17609.29585783721 ) / 17609.29585783721	true	(sum(x,0.1,2,sum(s,4.1,5,GammaRegU(s,x),0.001),0.1)-17609.29585783721 )/17609.29585783721	true
+testExpr1000	( sum(x, 0.1, 2, sum(s, 5.1, 6, GammaRegU(s, x), 0.1), 0.1) - 198.6732618854221 ) / 198.6732618854221	true	(sum(x,0.1,2,sum(s,5.1,6,GammaRegU(s,x),0.1),0.1)-198.6732618854221 )/198.6732618854221	true
+testExpr1001	( sum(x, 0.1, 2, sum(s, 6.1, 7, GammaRegU(s, x), 0.1), 0.1) - 199.6608252491266 ) / 199.6608252491266	true	(sum(x,0.1,2,sum(s,6.1,7,GammaRegU(s,x),0.1),0.1)-199.6608252491266 )/199.6608252491266	true
+testExpr1002	( sum(x, 0.1, 2, sum(s, 7.1, 8, GammaRegU(s, x), 0.1), 0.1) - 199.9222940005033 ) / 199.9222940005033	true	(sum(x,0.1,2,sum(s,7.1,8,GammaRegU(s,x),0.1),0.1)-199.9222940005033 )/199.9222940005033	true
+testExpr1003	( sum(x, 0.1, 2, sum(s, -0.9, -0.1, GammaRegU(s, x), 0.001), 0.1) - (-1776.380588210588) ) / (-1776.380588210588)	true	(sum(x,0.1,2,sum(s,-0.9,-0.1,GammaRegU(s,x),0.001),0.1)-(-1776.380588210588))/(-1776.380588210588)	true
+testExpr1004	( sum(x, 0.1, 2, sum(s, -1.9, -1.1, GammaRegU(s, x), 0.001), 0.1) - 7890.923829786565 ) / 7890.923829786565	true	(sum(x,0.1,2,sum(s,-1.9,-1.1,GammaRegU(s,x),0.001),0.1)-7890.923829786565 )/7890.923829786565	true
+testExpr1005	( sum(x, 0.1, 2, sum(s, -2.9, -2.1, GammaRegU(s, x), 0.001), 0.1) - (-102249.9066253191) ) / (-102249.9066253191)	true	(sum(x,0.1,2,sum(s,-2.9,-2.1,GammaRegU(s,x),0.001),0.1)-(-102249.9066253191))/(-102249.9066253191)	true
+testExpr1006	( sum(x, 0.1, 2, sum(s, -3.9, -3.1, GammaRegU(s, x), 0.001), 0.1) - 2.440576583013389E6 ) / 2.440576583013389E6	true	(sum(x,0.1,2,sum(s,-3.9,-3.1,GammaRegU(s,x),0.001),0.1)-2.440576583013389E6 )/2.440576583013389E6	true
+testExpr1007	( sum(x, 0.1, 2, sum(s, -4.9, -4.1, GammaRegU(s, x), 0.001), 0.1) - (-8.522034351730967E7) ) / (-8.522034351730967E7)	true	(sum(x,0.1,2,sum(s,-4.9,-4.1,GammaRegU(s,x),0.001),0.1)-(-8.522034351730967E7))/(-8.522034351730967E7)	true
+testExpr1008	( sum(x, 0.1, 2, sum(s, -5.9, -5.1, GammaRegU(s, x), 0.001), 0.1) - 3.889240488572830E9 ) / 3.889240488572830E9	true	(sum(x,0.1,2,sum(s,-5.9,-5.1,GammaRegU(s,x),0.001),0.1)-3.889240488572830E9 )/3.889240488572830E9	true
+testExpr1009	( sum(x, 0.1, 2, sum(s, -6.9, -6.1, GammaRegU(s, x), 0.001), 0.1) - (-2.181166295073751E11) ) / (-2.181166295073751E11)	true	(sum(x,0.1,2,sum(s,-6.9,-6.1,GammaRegU(s,x),0.001),0.1)-(-2.181166295073751E11))/(-2.181166295073751E11)	true
+testExpr1010	( sum(x, 0.1, 2, sum(s, -7.9, -7.1, GammaRegU(s, x), 0.001), 0.1) - 1.447213822212101E13 ) / 1.447213822212101E13	true	(sum(x,0.1,2,sum(s,-7.9,-7.1,GammaRegU(s,x),0.001),0.1)-1.447213822212101E13 )/1.447213822212101E13	true
+testExpr1011	( sum(x, 0.1, 2, sum(s, 0.1, 1, GammaRegL(s, x), 0.001), 0.1) - 13891.38075087760 ) / 13891.38075087760	true	(sum(x,0.1,2,sum(s,0.1,1,GammaRegL(s,x),0.001),0.1)-13891.38075087760 )/13891.38075087760	true
+testExpr1012	( sum(x, 0.1, 2, sum(s, 1.1, 2, GammaRegL(s, x), 0.001), 0.1) - 7371.667682466868 ) / 7371.667682466868	true	(sum(x,0.1,2,sum(s,1.1,2,GammaRegL(s,x),0.001),0.1)-7371.667682466868 )/7371.667682466868	true
+testExpr1013	( sum(x, 0.1, 2, sum(s, 2.1, 3, GammaRegL(s, x), 0.001), 0.1) - 3287.328799675970 ) / 3287.328799675970	true	(sum(x,0.1,2,sum(s,2.1,3,GammaRegL(s,x),0.001),0.1)-3287.328799675970 )/3287.328799675970	true
+testExpr1014	( sum(x, 0.1, 2, sum(s, 3.1, 4, GammaRegL(s, x), 0.001), 0.1) - 1250.043881674157 ) / 1250.043881674157	true	(sum(x,0.1,2,sum(s,3.1,4,GammaRegL(s,x),0.001),0.1)-1250.043881674157 )/1250.043881674157	true
+testExpr1015	( sum(x, 0.1, 2, sum(s, 4.1, 5, GammaRegL(s, x), 0.001), 0.1) - 410.7041421627869 ) / 410.7041421627869	true	(sum(x,0.1,2,sum(s,4.1,5,GammaRegL(s,x),0.001),0.1)-410.7041421627869 )/410.7041421627869	true
+testExpr1016	( sum(x, 0.1, 2, sum(s, 5.1, 6, GammaRegL(s, x), 0.1), 0.1) - 1.326738114577891 ) / 1.326738114577891	true	(sum(x,0.1,2,sum(s,5.1,6,GammaRegL(s,x),0.1),0.1)-1.326738114577891 )/1.326738114577891	true
+testExpr1017	( sum(x, 0.1, 2, sum(s, 6.1, 7, GammaRegL(s, x), 0.1), 0.1) - 0.3391747508734272 ) / 0.3391747508734272	true	(sum(x,0.1,2,sum(s,6.1,7,GammaRegL(s,x),0.1),0.1)-0.3391747508734272 )/0.3391747508734272	true
+testExpr1018	( sum(x, 0.1, 2, sum(s, 7.1, 8, GammaRegL(s, x), 0.1), 0.1) - 0.07770599949669701 ) / 0.07770599949669701	true	(sum(x,0.1,2,sum(s,7.1,8,GammaRegL(s,x),0.1),0.1)-0.07770599949669701 )/0.07770599949669701	true
+testExpr1019	( sum(x, 0.1, 2, sum(s, -0.9, -0.1, GammaRegL(s, x), 0.001), 0.1) - 17796.38058821059 ) / 17796.38058821059	true	(sum(x,0.1,2,sum(s,-0.9,-0.1,GammaRegL(s,x),0.001),0.1)-17796.38058821059 )/17796.38058821059	true
+testExpr1020	( sum(x, 0.1, 2, sum(s, -1.9, -1.1, GammaRegL(s, x), 0.001), 0.1) - 8129.076170213447 ) / 8129.076170213447	true	(sum(x,0.1,2,sum(s,-1.9,-1.1,GammaRegL(s,x),0.001),0.1)-8129.076170213447 )/8129.076170213447	true
+testExpr1021	( sum(x, 0.1, 2, sum(s, -2.9, -2.1, GammaRegL(s, x), 0.001), 0.1) - 118269.9066253191 ) / 118269.9066253191	true	(sum(x,0.1,2,sum(s,-2.9,-2.1,GammaRegL(s,x),0.001),0.1)-118269.9066253191 )/118269.9066253191	true
+testExpr1022	( sum(x, 0.1, 2, sum(s, -3.9, -3.1, GammaRegL(s, x), 0.001), 0.1) - (-2.424556583013388E6) ) / (-2.424556583013388E6)	true	(sum(x,0.1,2,sum(s,-3.9,-3.1,GammaRegL(s,x),0.001),0.1)-(-2.424556583013388E6))/(-2.424556583013388E6)	true
+testExpr1023	( sum(x, 0.1, 2, sum(s, -4.9, -4.1, GammaRegL(s, x), 0.001), 0.1) - 8.523636351730967E7 ) / 8.523636351730967E7	true	(sum(x,0.1,2,sum(s,-4.9,-4.1,GammaRegL(s,x),0.001),0.1)-8.523636351730967E7 )/8.523636351730967E7	true
+testExpr1024	( sum(x, 0.1, 2, sum(s, -5.9, -5.1, GammaRegL(s, x), 0.001), 0.1) - (-3.889224468572830E9) ) / (-3.889224468572830E9)	true	(sum(x,0.1,2,sum(s,-5.9,-5.1,GammaRegL(s,x),0.001),0.1)-(-3.889224468572830E9))/(-3.889224468572830E9)	true
+testExpr1025	( sum(x, 0.1, 2, sum(s, -6.9, -6.1, GammaRegL(s, x), 0.001), 0.1) - 2.181166455273751E11 ) / 2.181166455273751E11	true	(sum(x,0.1,2,sum(s,-6.9,-6.1,GammaRegL(s,x),0.001),0.1)-2.181166455273751E11 )/2.181166455273751E11	true
+testExpr1026	( sum(x, 0.1, 2, sum(s, -7.9, -7.1, GammaRegL(s, x), 0.001), 0.1) - (-1.447213820610101E13) ) / (-1.447213820610101E13)	true	(sum(x,0.1,2,sum(s,-7.9,-7.1,GammaRegL(s,x),0.001),0.1)-(-1.447213820610101E13))/(-1.447213820610101E13)	true
+testExpr1027	sum(x, -2.95, 2.95, GammaRegU(0,x) - ( -Ei(-x) )/[gam], 0.1)	true	sum(x,-2.95,2.95,GammaRegU(0,x)-(-Ei(-x))/[gam],0.1)	true
+testExpr1028	sum(s, -2.95, 2.95, GammaRegL(s,0), 0.1)	true	sum(s,-2.95,2.95,GammaRegL(s,0),0.1)	true
+testExpr1029	sum(s, -2.95, 2.95, GammaRegU(s,0) - 1, 0.1)	true	sum(s,-2.95,2.95,GammaRegU(s,0)-1,0.1)	true
+testExpr1030	sum(s, 1, 5, sum(x, 0.5, 3.5, GammaRegU(s, x) - ((s-1)!) * e^(-x) * sum(k, 0, s-1, x^k / k! ) / Gamma(s) , 0.01) )	true	sum(s,1,5,sum(x,0.5,3.5,GammaRegU(s,x)-((s-1)!)*e^(-x)*sum(k,0,s-1,x^k /k! )/Gamma(s),0.01))	true
+testExpr1031	sum(x, -5, 5, GammaRegU(1,x) - e^(-x), 0.01)	true	sum(x,-5,5,GammaRegU(1,x)-e^(-x),0.01)	true
+testExpr1032	sum(x, -5, 5, GammaRegL(1,x) - ( 1 - e^(-x) ), 0.01)	true	sum(x,-5,5,GammaRegL(1,x)-(1 -e^(-x)),0.01)	true
+testExpr1033	sum(x, 0.1, 8, GammaRegU(0.5, x) - erfc( sqrt(x) ), 0.01)	true	sum(x,0.1,8,GammaRegU(0.5,x)-erfc(sqrt(x)),0.01)	true
+testExpr1034	sum(x, 0.1, 8, GammaRegL(0.5, x) - erf( sqrt(x) ), 0.01)	true	sum(x,0.1,8,GammaRegL(0.5,x)-erf(sqrt(x)),0.01)	true
+testExpr1035	( sum(x, 0.01, 0.5, diGamma(x), 0.001) - (-4079.209360654330) ) / (-4079.209360654330)	true	(sum(x,0.01,0.5,diGamma(x),0.001)-(-4079.209360654330))/(-4079.209360654330)	true
+testExpr1036	( sum(x, 0.5, 1, diGamma(x), 0.001) - (-573.6355799257133) ) / (-573.6355799257133)	true	(sum(x,0.5,1,diGamma(x),0.001)-(-573.6355799257133))/(-573.6355799257133)	true
+testExpr1037	( sum(x, 1, 2, diGamma(x), 0.001) - (-0.07729899822650133) ) / (-0.07729899822650133)	true	(sum(x,1,2,diGamma(x),0.001)-(-0.07729899822650133))/(-0.07729899822650133)	true
+testExpr1038	( sum(x, 2, 3, diGamma(x), 0.001) - 693.8199440617115 ) / 693.8199440617115	true	(sum(x,2,3,diGamma(x),0.001)-693.8199440617115 )/693.8199440617115	true
+testExpr1039	( sum(x, 3, 4, diGamma(x), 0.001) - 1099.701730410615 ) / 1099.701730410615	true	(sum(x,3,4,diGamma(x),0.001)-1099.701730410615 )/1099.701730410615	true
+testExpr1040	( sum(x, 4, 5, diGamma(x), 0.001) - 1387.675473579989 ) / 1387.675473579989	true	(sum(x,4,5,diGamma(x),0.001)-1387.675473579989 )/1387.675473579989	true
+testExpr1041	( sum(x, 5, 6, diGamma(x), 0.001) - 1611.044026769199 ) / 1611.044026769199	true	(sum(x,5,6,diGamma(x),0.001)-1611.044026769199 )/1611.044026769199	true
+testExpr1042	( sum(x, 6, 7, diGamma(x), 0.001) - 1793.548917915007 ) / 1793.548917915007	true	(sum(x,6,7,diGamma(x),0.001)-1793.548917915007 )/1793.548917915007	true
+testExpr1043	( sum(x, 7, 8, diGamma(x), 0.001) - 1947.854360261161 ) / 1947.854360261161	true	(sum(x,7,8,diGamma(x),0.001)-1947.854360261161 )/1947.854360261161	true
+testExpr1044	( sum(x, 8, 9, diGamma(x), 0.001) - 2081.519681855709 ) / 2081.519681855709	true	(sum(x,8,9,diGamma(x),0.001)-2081.519681855709 )/2081.519681855709	true
+testExpr1045	( sum(x, 9, 10, diGamma(x), 0.001) - 2199.420773340920 ) / 2199.420773340920	true	(sum(x,9,10,diGamma(x),0.001)-2199.420773340920 )/2199.420773340920	true
+testExpr1046	( sum(x, 10, 100, diGamma(x), 0.01) - 34636.66366690680 ) / 34636.66366690680	true	(sum(x,10,100,diGamma(x),0.01)-34636.66366690680 )/34636.66366690680	true
+testExpr1047	( sum(x, 100, 1000, diGamma(x), 0.1) - 55466.61581150640 ) / 55466.61581150640	true	(sum(x,100,1000,diGamma(x),0.1)-55466.61581150640 )/55466.61581150640	true
+testExpr1048	( sum(x, -0.99, -0.01, diGamma(x), 0.001) - 1.422412463589325 ) / 1.422412463589325	true	(sum(x,-0.99,-0.01,diGamma(x),0.001)-1.422412463589325 )/1.422412463589325	true
+testExpr1049	( sum(x, -1.99, -1.01, diGamma(x), 0.001) - 680.3530867812680 ) / 680.3530867812680	true	(sum(x,-1.99,-1.01,diGamma(x),0.001)-680.3530867812680 )/680.3530867812680	true
+testExpr1050	( sum(x, -2.99, -2.01, diGamma(x), 0.001) - 1077.907743717255 ) / 1077.907743717255	true	(sum(x,-2.99,-2.01,diGamma(x),0.001)-1077.907743717255 )/1077.907743717255	true
+testExpr1051	( sum(x, -3.99, -3.01, diGamma(x), 0.001) - 1360.050326061623 ) / 1360.050326061623	true	(sum(x,-3.99,-3.01,diGamma(x),0.001)-1360.050326061623 )/1360.050326061623	true
+testExpr1052	( sum(x, -4.99, -4.01, diGamma(x), 0.001) - 1578.919885022366 ) / 1578.919885022366	true	(sum(x,-4.99,-4.01,diGamma(x),0.001)-1578.919885022366 )/1578.919885022366	true
+testExpr1053	( sum(x, -5.99, -5.01, diGamma(x), 0.001) - 1757.758655903731 ) / 1757.758655903731	true	(sum(x,-5.99,-5.01,diGamma(x),0.001)-1757.758655903731 )/1757.758655903731	true
+testExpr1054	( sum(x, -6.99, -6.01, diGamma(x), 0.001) - 1908.969189637675 ) / 1908.969189637675	true	(sum(x,-6.99,-6.01,diGamma(x),0.001)-1908.969189637675 )/1908.969189637675	true
+testExpr1055	( sum(x, -7.99, -7.01, diGamma(x), 0.001) - 2039.956153658795 ) / 2039.956153658795	true	(sum(x,-7.99,-7.01,diGamma(x),0.001)-2039.956153658795 )/2039.956153658795	true
+testExpr1056	( sum(x, -8.99, -8.01, diGamma(x), 0.001) - 2155.496280654945 ) / 2155.496280654945	true	(sum(x,-8.99,-8.01,diGamma(x),0.001)-2155.496280654945 )/2155.496280654945	true
+testExpr1057	( sum(x, -9.99, -9.01, diGamma(x), 0.001) - 2258.851345832401 ) / 2258.851345832401	true	(sum(x,-9.99,-9.01,diGamma(x),0.001)-2258.851345832401 )/2258.851345832401	true
+testExpr1058	( sum(x, -10.99, -10.01, diGamma(x), 0.001) - 2352.347967017835 ) / 2352.347967017835	true	(sum(x,-10.99,-10.01,diGamma(x),0.001)-2352.347967017835 )/2352.347967017835	true
+testExpr1059	sum(x0, 0.1, 2, diGamma(x0) - der( Gamma(x), x, x0) / Gamma(x0), 0.1)	true	sum(x0,0.1,2,diGamma(x0)-der(Gamma(x),x,x0)/Gamma(x0),0.1)	true
+testExpr1060	sum(x, 0.01, 0.99, diGamma(1-x)-diGamma(x) - pi * cot(pi*x), 0.01)	true	sum(x,0.01,0.99,diGamma(1-x)-diGamma(x)-pi *cot(pi*x),0.01)	true
+testExpr1061	sum(x, 0.01, 0.99, diGamma(x+1)-diGamma(x) - 1/x, 0.01)	true	sum(x,0.01,0.99,diGamma(x+1)-diGamma(x)-1/x,0.01)	true
+testExpr1062	sum(x, 0.01, 0.99, diGamma(x+1) - ( -[gam] + sum(k, 1, 10000, 1/k - 1/(x+k) ) ), 0.01)	true	sum(x,0.01,0.99,diGamma(x+1)-(-[gam]+sum(k,1,10000,1/k -1/(x+k))),0.01)	true
+testExpr1063	sum(x, 0.01, 0.99, sum(N, 1, 10, diGamma(x+N) - diGamma(x) - sum(k, 0, N-1, 1/(x+k)) ), 0.01)	true	sum(x,0.01,0.99,sum(N,1,10,diGamma(x+N)-diGamma(x)-sum(k,0,N-1,1/(x+k))),0.01)	true
+testExpr1064	sum(m, 3, 20, sum(r, 1, m-1, diGamma(r/m) - ( -[gam] - ln(2*m) - (pi/2)*cot( r * pi/m ) + 2 * sum(n, 1, floor( (m-1)/2 ), cos(2*pi*n*r / m) * ln( sin(pi*n / m) ) ) ) ) )	true	sum(m,3,20,sum(r,1,m-1,diGamma(r/m)-(-[gam]-ln(2*m)-(pi/2)*cot(r *pi/m )+2 *sum(n,1,floor((m-1)/2 ),cos(2*pi*n*r /m)*ln(sin(pi*n /m))))))	true
+testExpr1065	sum(n, 1, 10, 1) - 10	true	sum(n,1,10,1)-10	true
+testExpr1066	sum(n, 10, 1, 1) - 10	true	sum(n,10,1,1)-10	true
+testExpr1067	sum(n, 10, 10, 1) - 1	true	sum(n,10,10,1)-1	true
+testExpr1068	prod(n, 1, 10, 2) - 2^10	true	prod(n,1,10,2)-2^10	true
+testExpr1069	prod(n, 10, 1, 2) - 2^10	true	prod(n,10,1,2)-2^10	true
+testExpr1070	prod(n, 10, 10, 2) - 2	true	prod(n,10,10,2)-2	true
+testExpr1071	avg(n, 1, 10, n) - 5.5	true	avg(n,1,10,n)-5.5	true
+testExpr1072	avg(n, 10, 1, n) - 5.5	true	avg(n,10,1,n)-5.5	true
+testExpr1073	avg(n, 10, 10, 1) - 1	true	avg(n,10,10,1)-1	true
+testExpr1074	f(1) - (1 + 1 + 1 + 1) + f(2) - (1 + 2 + 2 + 1)	true	f(1)-(1 +1 +1 +1)+f(2)-(1 +2 +2 +1)	true
+testExpr1075	f(1, 2) - (2 + 1 + 2 + 2 + 1 + 2) + f(-2,-1) - (2 + (-2) + (-1) + (-1) + (-2) + 2)	true	f(1,2)-(2 +1 +2 +2 +1 +2)+f(-2,-1)-(2 +(-2)+(-1)+(-1)+(-2)+2)	true
+testExpr1076	f(1,2,3,4,5) - 5!	true	f(1,2,3,4,5)-5!	true
+testExpr1077	f(1,2,3,4,5) - 5!	true	f(1,2,3,4,5)-5!	true
+testExpr1078	f(1,2,3,4,5) - 5!	true	f(1,2,3,4,5)-5!	true
+testExpr1079	( f(1) - 1 ) + ( f(-1) + 1 ) + ( f(1,2,3,4,5) - 5 ) + ( f(1,2,6,10,4,5) - 10 ) + ( f(20, 1,2,3,4,5) - 20 )	true	(f(1)-1 )+(f(-1)+1 )+(f(1,2,3,4,5)-5 )+(f(1,2,6,10,4,5)-10 )+(f(20,1,2,3,4,5)-20 )	true
+testExpr1080	(f(1)-2)+(f(1,2)-12)+(f(1,2,3)-36)+(f(1,2,3,4)-80)+(f(1,2,3,4,5)-150)+(f(1,2,3,4,5,6)-252)+(f(1,2,3,4,5,6,7)-392)+(f(1,2,3,4,5,6,7,8)-576)	true	(f(1)-2)+(f(1,2)-12)+(f(1,2,3)-36)+(f(1,2,3,4)-80)+(f(1,2,3,4,5)-150)+(f(1,2,3,4,5,6)-252)+(f(1,2,3,4,5,6,7)-392)+(f(1,2,3,4,5,6,7,8)-576)	true
+testExpr1081	f(1,2,3,4,5) - 1*2*3*4*5 + f(1,2,3,4,5,6) - 1*2*3*4*5 + f(1,2,3) - 1*2*3 + f(5,4,3,2,1) - 5*4*3*2*1	true	f(1,2,3,4,5)-1*2*3*4*5 +f(1,2,3,4,5,6)-1*2*3*4*5 +f(1,2,3)-1*2*3 +f(5,4,3,2,1)-5*4*3*2*1	true
+testExpr1082	( sumv(1) - add(1) ) + ( sumv(1,2) - add(1,2) ) + ( sumv(1,2,3) - add(1,2,3) )	true	(sumv(1)-add(1))+(sumv(1,2)-add(1,2))+(sumv(1,2,3)-add(1,2,3))	true
+testExpr1083	( multiv(1) - multi(1) ) + ( multiv(1,2) - multi(1,2) ) + ( multiv(1,2,3) - multi(1,2,3) )	true	(multiv(1)-multi(1))+(multiv(1,2)-multi(1,2))+(multiv(1,2,3)-multi(1,2,3))	true
+testExpr1084	( meanv(1) - mean(1) ) + ( meanv(1,2) - mean(1,2) ) + ( meanv(1,2,3) - mean(1,2,3) )	true	(meanv(1)-mean(1))+(meanv(1,2)-mean(1,2))+(meanv(1,2,3)-mean(1,2,3))	true
+testExpr1085	( varv(1) - var(1) ) + ( varv(1,2) - var(1,2) ) + ( varv(1,2,3) - var(1,2,3) )	true	(varv(1)-var(1))+(varv(1,2)-var(1,2))+(varv(1,2,3)-var(1,2,3))	true
+testExpr1086	( stdv(1) - std(1) ) + ( stdv(1,2) - std(1,2) ) + ( stdv(1,2,3) - std(1,2,3) )	true	(stdv(1)-std(1))+(stdv(1,2)-std(1,2))+(stdv(1,2,3)-std(1,2,3))	true
+testExpr1087	( minv(1) - min(1) ) + ( minv(1,2) - min(1,2) ) + ( minv(1,2,3) - min(1,2,3) )	true	(minv(1)-min(1))+(minv(1,2)-min(1,2))+(minv(1,2,3)-min(1,2,3))	true
+testExpr1088	( maxv(1) - max(1) ) + ( maxv(1,2) - max(1,2) ) + ( maxv(1,2,3) - max(1,2,3) )	true	(maxv(1)-max(1))+(maxv(1,2)-max(1,2))+(maxv(1,2,3)-max(1,2,3))	true
+testExpr1089	( fx(1) - add(1) ) + ( fx(1,2) - add(1,2) ) + ( fx(1,2,3) - add(1,2,3) ) + ( fx(1,2,3,4) - add(1,2,3,4) ) +  ( fx(1,2,3,4,5) - add(1,2,3,4,5) )	true	(fx(1)-add(1))+(fx(1,2)-add(1,2))+(fx(1,2,3)-add(1,2,3))+(fx(1,2,3,4)-add(1,2,3,4))+(fx(1,2,3,4,5)-add(1,2,3,4,5))	true
+testExpr1090	1 + 1e-14	true	1 +1e-14	true
+testExpr1091	-1 - 1e-14	true	-1 -1e-14	true
+testExpr1092	1 + 1e-14	true	1 +1e-14	true
+testExpr1093	-1 - 1e-14	true	-1 -1e-14	true
+testExpr1094	sum(n, -10, 10, sum(k, 0, abs(n), C(n,k) ) ) - sum(n, -10, 10, sum(k, 0, abs(n), nCk(n,k) ) )	true	sum(n,-10,10,sum(k,0,abs(n),C(n,k)))-sum(n,-10,10,sum(k,0,abs(n),nCk(n,k)))	true
+testExpr1095	sum(n, -10, 10, sum(k, 0, abs(n), nPk(n,k) ) ) - sum(n, -10, 10, sum(k, 0, abs(n), nCk(n,k) * k! ) )	true	sum(n,-10,10,sum(k,0,abs(n),nPk(n,k)))-sum(n,-10,10,sum(k,0,abs(n),nCk(n,k)*k! ))	true
+testExpr1096	( sum(y, 0.1, 10, sum(x, 0.1, 1, Beta(x,y), 0.01) , 0.01) - 156045.8382688423 ) / 156045.8382688423	true	(sum(y,0.1,10,sum(x,0.1,1,Beta(x,y),0.01),0.01)-156045.8382688423 )/156045.8382688423	true
+testExpr1097	( sum(y, 0.1, 10, sum(x, 1, 2, Beta(x,y), 0.01) , 0.01) - 32015.62331640863 ) / 32015.62331640863	true	(sum(y,0.1,10,sum(x,1,2,Beta(x,y),0.01),0.01)-32015.62331640863 )/32015.62331640863	true
+testExpr1098	( sum(y, 0.1, 10, sum(x, 2, 3, Beta(x,y), 0.01) , 0.01) - 20432.57249276379 ) / 20432.57249276379	true	(sum(y,0.1,10,sum(x,2,3,Beta(x,y),0.01),0.01)-20432.57249276379 )/20432.57249276379	true
+testExpr1099	( sum(y, 0.1, 10, sum(x, 3, 4, Beta(x,y), 0.01) , 0.01) - 16648.09228879020 ) / 16648.09228879020	true	(sum(y,0.1,10,sum(x,3,4,Beta(x,y),0.01),0.01)-16648.09228879020 )/16648.09228879020	true
+testExpr1100	( sum(y, 0.1, 10, sum(x, 4, 5, Beta(x,y), 0.01) , 0.01) - 14709.95317941022 ) / 14709.95317941022	true	(sum(y,0.1,10,sum(x,4,5,Beta(x,y),0.01),0.01)-14709.95317941022 )/14709.95317941022	true
+testExpr1101	( sum(y, 0.1, 10, sum(x, 5, 6, Beta(x,y), 0.01) , 0.01) - 13491.02099096915 ) / 13491.02099096915	true	(sum(y,0.1,10,sum(x,5,6,Beta(x,y),0.01),0.01)-13491.02099096915 )/13491.02099096915	true
+testExpr1102	( sum(y, 0.1, 10, sum(x, 6, 7, Beta(x,y), 0.01) , 0.01) - 12632.76303747905 ) / 12632.76303747905	true	(sum(y,0.1,10,sum(x,6,7,Beta(x,y),0.01),0.01)-12632.76303747905 )/12632.76303747905	true
+testExpr1103	( sum(y, 0.1, 10, sum(x, 7, 8, Beta(x,y), 0.01) , 0.01) - 11984.64820297520 ) / 11984.64820297520	true	(sum(y,0.1,10,sum(x,7,8,Beta(x,y),0.01),0.01)-11984.64820297520 )/11984.64820297520	true
+testExpr1104	( sum(y, 0.1, 10, sum(x, 8, 9, Beta(x,y), 0.01) , 0.01) - 11471.56326266911 ) / 11471.56326266911	true	(sum(y,0.1,10,sum(x,8,9,Beta(x,y),0.01),0.01)-11471.56326266911 )/11471.56326266911	true
+testExpr1105	( sum(y, 0.1, 10, sum(x, 9, 10, Beta(x,y), 0.01) , 0.01) - 11051.38593753202 ) / 11051.38593753202	true	(sum(y,0.1,10,sum(x,9,10,Beta(x,y),0.01),0.01)-11051.38593753202 )/11051.38593753202	true
+testExpr1106	( sum(y, 10, 100, sum(x, 10, 100, Beta(x,y), 0.1) , 0.1) - 0.0002504318934669270 ) / 0.0002504318934669270	true	(sum(y,10,100,sum(x,10,100,Beta(x,y),0.1),0.1)-0.0002504318934669270 )/0.0002504318934669270	true
+testExpr1107	( isNaN( Beta(-1, 10 ) ) - [true] ) + ( isNaN( Beta(10, -1 ) ) - [true] )	true	(isNaN(Beta(-1,10 ))-[true])+(isNaN(Beta(10,-1 ))-[true])	true
+testExpr1108	( isNaN( Beta(0, 10 ) ) - [true] ) + ( isNaN( Beta(10, 0 ) ) - [true] )	true	(isNaN(Beta(0,10 ))-[true])+(isNaN(Beta(10,0 ))-[true])	true
+testExpr1109	( isNaN( Beta([NaN], 10 ) ) - [true] ) + ( isNaN( Beta(10, [NaN] ) ) - [true] )	true	(isNaN(Beta([NaN],10 ))-[true])+(isNaN(Beta(10,[NaN]))-[true])	true
+testExpr1110	sum(x, 1, 10,  sum(y, 1, 10, der( Beta(x, y), x, x) - Beta(x,y) * ( diGamma(x) - diGamma(x+y) ) , 0.1), 0.1)	true	sum(x,1,10,sum(y,1,10,der(Beta(x,y),x,x)-Beta(x,y)*(diGamma(x)-diGamma(x+y)),0.1),0.1)	true
+testExpr1111	( sum(y, 0.1, 10, sum(x, 0.1, 10, logBeta(x,y), 0.1) , 0.1) - (-52463.38489346371) ) / (-52463.38489346371)	true	(sum(y,0.1,10,sum(x,0.1,10,logBeta(x,y),0.1),0.1)-(-52463.38489346371))/(-52463.38489346371)	true
+testExpr1112	( sum(y, 10, 30, sum(x, 10, 30, logBeta(x,y), 0.1) , 0.1) - (-1.092606400417545E6) ) / (-1.092606400417545E6)	true	(sum(y,10,30,sum(x,10,30,logBeta(x,y),0.1),0.1)-(-1.092606400417545E6))/(-1.092606400417545E6)	true
+testExpr1113	( sum(y, 30, 60, sum(x, 30, 60, logBeta(x,y), 0.1) , 0.1) - (-5.631010749308205E6) ) / (-5.631010749308205E6)	true	(sum(y,30,60,sum(x,30,60,logBeta(x,y),0.1),0.1)-(-5.631010749308205E6))/(-5.631010749308205E6)	true
+testExpr1114	( sum(y, 60, 100, sum(x, 60, 100, logBeta(x,y), 0.1) , 0.1) - (-1.784485348348011E7) ) / (-1.784485348348011E7)	true	(sum(y,60,100,sum(x,60,100,logBeta(x,y),0.1),0.1)-(-1.784485348348011E7))/(-1.784485348348011E7)	true
+testExpr1115	( sum(b, 0.1, 1, sum(a, 0.1, 1, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 196515.9203818563 ) / 196515.9203818563	true	(sum(b,0.1,1,sum(a,0.1,1,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-196515.9203818563 )/196515.9203818563	true
+testExpr1116	( sum(b, 1, 2, sum(a, 1, 2, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 24722.41740481695 ) / 24722.41740481695	true	(sum(b,1,2,sum(a,1,2,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-24722.41740481695 )/24722.41740481695	true
+testExpr1117	( sum(b, 2, 3, sum(a, 2, 3, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 4464.859252111892 ) / 4464.859252111892	true	(sum(b,2,3,sum(a,2,3,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-4464.859252111892 )/4464.859252111892	true
+testExpr1118	( sum(b, 3, 4, sum(a, 3, 4, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 918.5527313884891 ) / 918.5527313884891	true	(sum(b,3,4,sum(a,3,4,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-918.5527313884891 )/918.5527313884891	true
+testExpr1119	( sum(b, 4, 5, sum(a, 4, 5, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 199.6846597371872 ) / 199.6846597371872	true	(sum(b,4,5,sum(a,4,5,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-199.6846597371872 )/199.6846597371872	true
+testExpr1120	( sum(b, 5, 6, sum(a, 5, 6, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 44.76264323950131 ) / 44.76264323950131	true	(sum(b,5,6,sum(a,5,6,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-44.76264323950131 )/44.76264323950131	true
+testExpr1121	( sum(b, 6, 7, sum(a, 6, 7, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 10.23292155881704 ) / 10.23292155881704	true	(sum(b,6,7,sum(a,6,7,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-10.23292155881704 )/10.23292155881704	true
+testExpr1122	( sum(b, 7, 8, sum(a, 7, 8, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 2.371353239618641 ) / 2.371353239618641	true	(sum(b,7,8,sum(a,7,8,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-2.371353239618641 )/2.371353239618641	true
+testExpr1123	( sum(b, 8, 9, sum(a, 8, 9, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 0.5550610613543622 ) / 0.5550610613543622	true	(sum(b,8,9,sum(a,8,9,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-0.5550610613543622 )/0.5550610613543622	true
+testExpr1124	( sum(b, 9, 10, sum(a, 9, 10, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.01) , 0.01) - 0.1309235541230968 ) / 0.1309235541230968	true	(sum(b,9,10,sum(a,9,10,sum(x,0,1,BetaInc(x,a,b),0.1),0.01),0.01)-0.1309235541230968 )/0.1309235541230968	true
+testExpr1125	( sum(b, 10, 80, sum(a, 10, 80, sum(x, 0, 1, BetaInc(x, a, b) ,0.1) , 0.25) , 0.25) - 0.0002449250611436628 ) / 0.0002449250611436628	true	(sum(b,10,80,sum(a,10,80,sum(x,0,1,BetaInc(x,a,b),0.1),0.25),0.25)-0.0002449250611436628 )/0.0002449250611436628	true
+testExpr1126	sum(b, 1, 10, sum(a, 1, 10, sum(x, 0.1, 0.9, der( BetaInc(x, a, b), x, x ) - ( (1-x)^(b-1) ) * ( x^(a-1) ) ,0.1) , 0.1) , 0.1)	true	sum(b,1,10,sum(a,1,10,sum(x,0.1,0.9,der(BetaInc(x,a,b),x,x )-((1-x)^(b-1))*(x^(a-1)),0.1),0.1),0.1)	true
+testExpr1127	sum(b, 0.1, 10, sum(a, 0.1, 10, BetaInc(1, a, b) - Beta(a,b) , 0.1) , 0.1)	true	sum(b,0.1,10,sum(a,0.1,10,BetaInc(1,a,b)-Beta(a,b),0.1),0.1)	true
+testExpr1128	sum(b, 0.1, 10, sum(a, 0.1, 10, BetaInc(0, a, b) , 0.1) , 0.1)	true	sum(b,0.1,10,sum(a,0.1,10,BetaInc(0,a,b),0.1),0.1)	true
+testExpr1129	( isNaN( BetaInc(-1,1,1) ) - [true] ) + ( isNaN( BetaInc(2,1,1) ) - [true] ) + ( isNaN( BetaInc( [NaN] ,1,1) ) - [true] ) + ( isNaN( BetaInc(0.5, [NaN], 1) ) - [true] ) + ( isNaN( BetaInc(0.5, 1 , [NaN]) ) - [true] )	true	(isNaN(BetaInc(-1,1,1))-[true])+(isNaN(BetaInc(2,1,1))-[true])+(isNaN(BetaInc([NaN],1,1))-[true])+(isNaN(BetaInc(0.5,[NaN],1))-[true])+(isNaN(BetaInc(0.5,1 ,[NaN]))-[true])	true
+testExpr1130	( isNaN( BetaInc(0.5,-1,1) ) - [true] ) + ( isNaN( BetaInc(0.5,1,-1) ) - [true] )	true	(isNaN(BetaInc(0.5,-1,1))-[true])+(isNaN(BetaInc(0.5,1,-1))-[true])	true
+testExpr1131	sum(b, 0.1, 10, sum(a, 0.1, 10, BetaI(1, a, b) - 1 , 0.1) , 0.1)	true	sum(b,0.1,10,sum(a,0.1,10,BetaI(1,a,b)-1 ,0.1),0.1)	true
+testExpr1132	sum(b, 0.1, 10, sum(a, 0.1, 10, BetaI(0, a, b) , 0.1) , 0.1)	true	sum(b,0.1,10,sum(a,0.1,10,BetaI(0,a,b),0.1),0.1)	true
+testExpr1133	( isNaN( BetaI(-1,0,1) ) - [true] ) + ( isNaN( BetaI(2,1,0) ) - [true] ) + ( isNaN( BetaI( [NaN] ,1,1) ) - [true] ) + ( isNaN( BetaI(0.5, [NaN], 1) ) - [true] ) + ( isNaN( BetaI(0.5, 1 , [NaN]) ) - [true] )	true	(isNaN(BetaI(-1,0,1))-[true])+(isNaN(BetaI(2,1,0))-[true])+(isNaN(BetaI([NaN],1,1))-[true])+(isNaN(BetaI(0.5,[NaN],1))-[true])+(isNaN(BetaI(0.5,1 ,[NaN]))-[true])	true
+testExpr1134	( isNaN( BetaI(0.5,-1,1) ) - [true] ) + ( isNaN( BetaI(0.5,1,-1) ) - [true] )	true	(isNaN(BetaI(0.5,-1,1))-[true])+(isNaN(BetaI(0.5,1,-1))-[true])	true
+testExpr1135	sum(b, 0.1, 80, sum(a, 0.1, 80, sum(x, 0, 1, BetaI(x, a, b) * Beta(a,b) - BetaInc(x,a,b) ,0.1) , 0.25) , 0.25)	true	sum(b,0.1,80,sum(a,0.1,80,sum(x,0,1,BetaI(x,a,b)*Beta(a,b)-BetaInc(x,a,b),0.1),0.25),0.25)	true
+testExpr1136	sum(b, 0.1, 80, sum(a, 0.1, 80, sum(x, 0, 1, BetaI(x, a, b) - BetaReg(x,a,b) ,0.1) , 0.25) , 0.25)	true	sum(b,0.1,80,sum(a,0.1,80,sum(x,0,1,BetaI(x,a,b)-BetaReg(x,a,b),0.1),0.25),0.25)	true
+testExpr1137	5! = 120	true	5! =120	true
+testExpr1138	5! == 120	true	5! ==120	true
+testExpr1139	5!=5	true	5!=5	true
+testExpr1140	5 != 5	true	5 !=5	true
+testExpr1141	.2-0.2	true	.2-0.2	true
+testExpr1142	-.2+0.2	true	-.2+0.2	true
+testExpr1143	0.2-.2	true	0.2-.2	true
+testExpr1144	-0.2+.2	true	-0.2+.2	true
+testExpr1145	4^.5	true	4^.5	true
+testExpr1146	4^(-.5)	true	4^(-.5)	true
+testExpr1147	2+0.2+.4	true	2+0.2+.4	true
+testExpr1148	2+.4+0.2	true	2+.4+0.2	true
+testExpr1149	.4+2+0.2	true	.4+2+0.2	true
+testExpr1150	2+0.2-.2	true	2+0.2-.2	true
+testExpr1151	2-.2+0.2	true	2-.2+0.2	true
+testExpr1152	-.2+2+0.2	true	-.2+2+0.2	true
+testExpr1153	12+.2e-1	true	12+.2e-1	true
+testExpr1154	12+.2e+1	true	12+.2e+1	true
+testExpr1155	+ 5	true	5	true
+testExpr1156	- 5	true	-5	true
+testExpr1157	+sqrt(1)	true	sqrt(1)	true
+testExpr1158	-sqrt(1)	true	-sqrt(1)	true
+testExpr1159	sin(+(1.2))	true	sin(+(1.2))	true
+testExpr1160	+(1)	true	(1)	true
+testExpr1161	-(1)	true	-(1)	true
+testExpr1162	2 * [xyz]	true	2 *[xyz]	true
+testExpr1163	2 * [abc]	true	2 *[abc]	true
+testExpr1164	sin(0) + sin(2*pi) + sin(-2*pi) + sin(4*pi) + sin(-4*pi)	true	sin(0)+sin(2*pi)+sin(-2*pi)+sin(4*pi)+sin(-4*pi)	true
+testExpr1165	cos(0) + cos(2*pi) + cos(-2*pi) + cos(4*pi) + cos(-4*pi)	true	cos(0)+cos(2*pi)+cos(-2*pi)+cos(4*pi)+cos(-4*pi)	true
+testExpr1166	tan(0) + tan(2*pi) + tan(-2*pi) + tan(4*pi) + tan(-4*pi)	true	tan(0)+tan(2*pi)+tan(-2*pi)+tan(4*pi)+tan(-4*pi)	true
+testExpr1167	sec(0) + sec(2*pi) + sec(-2*pi) + sec(4*pi) + sec(-4*pi)	true	sec(0)+sec(2*pi)+sec(-2*pi)+sec(4*pi)+sec(-4*pi)	true
+testExpr1168	sin(0) + sin(2*pi) + sin(-2*pi) + sin(4*pi) + sin(-4*pi)	true	sin(0)+sin(2*pi)+sin(-2*pi)+sin(4*pi)+sin(-4*pi)	true
+testExpr1169	cos(0) + cos(2*pi) + cos(-2*pi) + cos(4*pi) + cos(-4*pi)	true	cos(0)+cos(2*pi)+cos(-2*pi)+cos(4*pi)+cos(-4*pi)	true
+testExpr1170	tan(0) + tan(2*pi) + tan(-2*pi) + tan(4*pi) + tan(-4*pi)	true	tan(0)+tan(2*pi)+tan(-2*pi)+tan(4*pi)+tan(-4*pi)	true
+testExpr1171	sec(0) + sec(2*pi) + sec(-2*pi) + sec(4*pi) + sec(-4*pi)	true	sec(0)+sec(2*pi)+sec(-2*pi)+sec(4*pi)+sec(-4*pi)	true
+testExpr1172	isNaN(ctan(0)) + isNaN(ctan(2*pi)) + isNaN(ctan(-2*pi)) + isNaN(ctan(4*pi)) + isNaN(ctan(-4*pi))	true	isNaN(ctan(0))+isNaN(ctan(2*pi))+isNaN(ctan(-2*pi))+isNaN(ctan(4*pi))+isNaN(ctan(-4*pi))	true
+testExpr1173	isNaN(csc(0)) + isNaN(csc(2*pi)) + isNaN(csc(-2*pi)) + isNaN(csc(4*pi)) + isNaN(csc(-4*pi))	true	isNaN(csc(0))+isNaN(csc(2*pi))+isNaN(csc(-2*pi))+isNaN(csc(4*pi))+isNaN(csc(-4*pi))	true
+testExpr1174	sin((1/6)*pi) + sin((13/6)*pi) + sin((-11/6)*pi) + sin((25/6)*pi) + sin((-23/6)*pi)	true	sin((1/6)*pi)+sin((13/6)*pi)+sin((-11/6)*pi)+sin((25/6)*pi)+sin((-23/6)*pi)	true
+testExpr1175	cos((1/6)*pi) + cos((13/6)*pi) + cos((-11/6)*pi) + cos((25/6)*pi) + cos((-23/6)*pi)	true	cos((1/6)*pi)+cos((13/6)*pi)+cos((-11/6)*pi)+cos((25/6)*pi)+cos((-23/6)*pi)	true
+testExpr1176	tan((1/6)*pi) + tan((13/6)*pi) + tan((-11/6)*pi) + tan((25/6)*pi) + tan((-23/6)*pi)	true	tan((1/6)*pi)+tan((13/6)*pi)+tan((-11/6)*pi)+tan((25/6)*pi)+tan((-23/6)*pi)	true
+testExpr1177	ctan((1/6)*pi) + ctan((13/6)*pi) + ctan((-11/6)*pi) + ctan((25/6)*pi) + ctan((-23/6)*pi)	true	ctan((1/6)*pi)+ctan((13/6)*pi)+ctan((-11/6)*pi)+ctan((25/6)*pi)+ctan((-23/6)*pi)	true
+testExpr1178	sec((1/6)*pi) + sec((13/6)*pi) + sec((-11/6)*pi) + sec((25/6)*pi) + sec((-23/6)*pi)	true	sec((1/6)*pi)+sec((13/6)*pi)+sec((-11/6)*pi)+sec((25/6)*pi)+sec((-23/6)*pi)	true
+testExpr1179	csc((1/6)*pi) + csc((13/6)*pi) + csc((-11/6)*pi) + csc((25/6)*pi) + csc((-23/6)*pi)	true	csc((1/6)*pi)+csc((13/6)*pi)+csc((-11/6)*pi)+csc((25/6)*pi)+csc((-23/6)*pi)	true
+testExpr1180	sin((1/6)*pi) + sin((13/6)*pi) + sin((-11/6)*pi) + sin((25/6)*pi) + sin((-23/6)*pi)	true	sin((1/6)*pi)+sin((13/6)*pi)+sin((-11/6)*pi)+sin((25/6)*pi)+sin((-23/6)*pi)	true
+testExpr1181	cos((1/6)*pi) + cos((13/6)*pi) + cos((-11/6)*pi) + cos((25/6)*pi) + cos((-23/6)*pi)	true	cos((1/6)*pi)+cos((13/6)*pi)+cos((-11/6)*pi)+cos((25/6)*pi)+cos((-23/6)*pi)	true
+testExpr1182	tan((1/6)*pi) + tan((13/6)*pi) + tan((-11/6)*pi) + tan((25/6)*pi) + tan((-23/6)*pi)	true	tan((1/6)*pi)+tan((13/6)*pi)+tan((-11/6)*pi)+tan((25/6)*pi)+tan((-23/6)*pi)	true
+testExpr1183	ctan((1/6)*pi) + ctan((13/6)*pi) + ctan((-11/6)*pi) + ctan((25/6)*pi) + ctan((-23/6)*pi)	true	ctan((1/6)*pi)+ctan((13/6)*pi)+ctan((-11/6)*pi)+ctan((25/6)*pi)+ctan((-23/6)*pi)	true
+testExpr1184	sec((1/6)*pi) + sec((13/6)*pi) + sec((-11/6)*pi) + sec((25/6)*pi) + sec((-23/6)*pi)	true	sec((1/6)*pi)+sec((13/6)*pi)+sec((-11/6)*pi)+sec((25/6)*pi)+sec((-23/6)*pi)	true
+testExpr1185	csc((1/6)*pi) + csc((13/6)*pi) + csc((-11/6)*pi) + csc((25/6)*pi) + csc((-23/6)*pi)	true	csc((1/6)*pi)+csc((13/6)*pi)+csc((-11/6)*pi)+csc((25/6)*pi)+csc((-23/6)*pi)	true
+testExpr1186	sin(asin(sin(asin(sin(asin(sin((1/6)*pi)))))))	true	sin(asin(sin(asin(sin(asin(sin((1/6)*pi)))))))	true
+testExpr1187	cos(acos(cos(acos(cos(acos(cos((1/6)*pi)))))))	true	cos(acos(cos(acos(cos(acos(cos((1/6)*pi)))))))	true
+testExpr1188	tan(atan(tan(atan(tan(atan(tan((1/6)*pi)))))))	true	tan(atan(tan(atan(tan(atan(tan((1/6)*pi)))))))	true
+testExpr1189	ctan(actan(ctan(actan(ctan(actan(ctan((1/6)*pi)))))))	true	ctan(actan(ctan(actan(ctan(actan(ctan((1/6)*pi)))))))	true
+testExpr1190	sec(arcsec(sec(arcsec(sec(arcsec(sec((1/6)*pi)))))))	true	sec(arcsec(sec(arcsec(sec(arcsec(sec((1/6)*pi)))))))	true
+testExpr1191	csc(arccsc(csc(arccsc(csc(arccsc(csc((1/6)*pi)))))))	true	csc(arccsc(csc(arccsc(csc(arccsc(csc((1/6)*pi)))))))	true
+testExpr1192	asin(sin(asin(sin(30))))	true	asin(sin(asin(sin(30))))	true
+testExpr1193	acos(cos(acos(cos(30))))	true	acos(cos(acos(cos(30))))	true
+testExpr1194	atan(tan(atan(tan(30))))	true	atan(tan(atan(tan(30))))	true
+testExpr1195	actan(ctan(actan(ctan(30))))	true	actan(ctan(actan(ctan(30))))	true
+testExpr1196	arcsec(sec(arcsec(sec(30))))	true	arcsec(sec(arcsec(sec(30))))	true
+testExpr1197	arccsc(csc(arccsc(csc(30))))	true	arccsc(csc(arccsc(csc(30))))	true
+testExpr1198	asin(sin(31)) + acos(cos(32)) + atan(tan(33)) + actan(ctan(34)) + arcsec(sec(35)) + arccsc(csc(36))	true	asin(sin(31))+acos(cos(32))+atan(tan(33))+actan(ctan(34))+arcsec(sec(35))+arccsc(csc(36))	true
+testExpr1199	0.1 + 0.1 + 0.1	true	0.1 +0.1 +0.1	true
+testExpr1200	2.5 - 2.3	true	2.5 -2.3	true
+testExpr1201	2.53 + 2.0	true	2.53 +2.0	true
+testExpr1202	2.53 * 2.675	true	2.53 *2.675	true
+testExpr1203	-2.53 * 2.675	true	-2.53 *2.675	true
+testExpr1204	5.55 / 5	true	5.55 /5	true
+testExpr1205	-5.55 / 5	true	-5.55 /5	true
+testExpr1206	6.2^2	true	6.2^2	true
+testExpr1207	-6.2^3	true	-6.2^3	true
+testExpr1208	(1/6.2)^(-2)	true	(1/6.2)^(-2)	true
+testExpr1209	(1/6.2)^(-3)	true	(1/6.2)^(-3)	true
+testExpr1210	(-1/6.2)^(-3)	true	(-1/6.2)^(-3)	true
+testExpr1211	sum(i, 1, 1000, 0.1)	true	sum(i,1,1000,0.1)	true
+testExpr1212	sum(i, 1, 1000, -0.1)	true	sum(i,1,1000,-0.1)	true
+testExpr1213	sum(i, -1000, -1, 0.1)	true	sum(i,-1000,-1,0.1)	true
+testExpr1214	sum(i, -1000, -1, -0.1)	true	sum(i,-1000,-1,-0.1)	true
+testExpr1215	prod(i, 1, 3, 0.1)	true	prod(i,1,3,0.1)	true
+testExpr1216	prod(i, 1, 3, -0.1)	true	prod(i,1,3,-0.1)	true
+testExpr1217	prod(i, -3, -1, 0.1)	true	prod(i,-3,-1,0.1)	true
+testExpr1218	prod(i, -3, -1, -0.1)	true	prod(i,-3,-1,-0.1)	true
+testExpr1219	prod(i, 1, 2, 6.2)	true	prod(i,1,2,6.2)	true
+testExpr1220	prod(i, 1, 3, 6.2)	true	prod(i,1,3,6.2)	true
+testExpr1221	add(0.1, 0.1, 0.1)	true	add(0.1,0.1,0.1)	true
+testExpr1222	add(-0.1, -0.1, -0.1)	true	add(-0.1,-0.1,-0.1)	true
+testExpr1223	multi(0.1, 0.1, 0.1)	true	multi(0.1,0.1,0.1)	true
+testExpr1224	multi(-0.1, -0.1, -0.1)	true	multi(-0.1,-0.1,-0.1)	true
+testExpr1225	(0 & 1) | (1 & 1) | 1 & 0	true	(0 &1)|(1 &1)|1 &0	true
+testExpr1226	1 | 0 & 0	true	1 |0 &0	true
+testExpr1227	1 | ~1 --> ~0 & 1	true	1 |~1 -->~0 &1	true
+testExpr1228	x + 4 * - 2	true	x +4 *-2	true
+testExpr1229	x + 4* - 2	true	x +4*-2	true
+testExpr1230	x + 4*- 2	true	x +4*-2	true
+testExpr1231	x + 4*-2	true	x +4*-2	true
+testExpr1232	x + 4  *    -      2	true	x +4 *-2	true
+testExpr1233	x + x + x + x	true	x +x +x +x	true
+testExpr1234	2(3) - 2*(3)	true	2(3)-2*(3)	true
+testExpr1235	(3)2 - (3)*2	true	(3)2 -(3)*2	true
+testExpr1236	2(3)2 - 2*(3)*2	true	2(3)2 -2*(3)*2	true
+testExpr1237	4×2	true	4×2	true
+testExpr1238	4⨉2	true	4⨉2	true
+testExpr1239	4∙2	true	4∙2	true
+testExpr1240	4÷2	true	4÷2	true
+testExpr1241	10+¬1	true	10+¬1	true
+testExpr1242	1∧0	true	1∧0	true
+testExpr1243	1∨0	true	1∨0	true
+testExpr1244	(1~∧1) + (1¬&1) + (1¬&&1) + (1¬/\1) + (1¬∧1) + (1⊼1)	true	(1~∧1)+(1¬&1)+(1¬&&1)+(1¬/\1)+(1¬∧1)+(1⊼1)	true
+testExpr1245	(0~∨0) + (0¬|0) + (0¬||0) + (0¬\/0) + (0¬∨0) + (0⊽0)	true	(0~∨0)+(0¬|0)+(0¬||0)+(0¬\/0)+(0¬∨0)+(0⊽0)	true
+testExpr1246	(0⊻0) + (0⊻1) + (1⊻0) + (1⊻1)	true	(0⊻0)+(0⊻1)+(1⊻0)+(1⊻1)	true
+testExpr1247	(0⇍1) + (1⇍1)	true	(0⇍1)+(1⇍1)	true
+testExpr1248	(0⇐0) + (0⇐1) + (1⇐0)	true	(0⇐0)+(0⇐1)+(1⇐0)	true
+testExpr1249	(0⇒0) + (0⇒1) + (1⇒0)	true	(0⇒0)+(0⇒1)+(1⇒0)	true
+testExpr1250	(1⇏0) + (1⇏1)	true	(1⇏0)+(1⇏1)	true
+testExpr1251	(0⇔0) + (1⇔1)	true	(0⇔0)+(1⇔1)	true
+testExpr1252	(1≠2)+(1≠1)	true	(1≠2)+(1≠1)	true
+testExpr1253	(1≤2)+(1≤1)+(2≤1)	true	(1≤2)+(1≤1)+(2≤1)	true
+testExpr1254	(1⋜2)+(1⋜1)+(2⋜1)	true	(1⋜2)+(1⋜1)+(2⋜1)	true
+testExpr1255	(2≥1)+(2≥2)+(1≥2)	true	(2≥1)+(2≥2)+(1≥2)	true
+testExpr1256	(2⋝1)+(2⋝2)+(1⋝2)	true	(2⋝1)+(2⋝2)+(1⋝2)	true
+testExpr1257	√4+√(6+3)+√16*2	true	√4+√(6+3)+√16*2	true
+testExpr1258	∛1+∛(6+2)+∛27*2	true	∛1+∛(6+2)+∛27*2	true
+testExpr1259	∜1+∜(14+2)+∜81*2	true	∜1+∜(14+2)+∜81*2	true
+testExpr1260	pi+π+ℼ	true	pi+π+ℼ	true
+testExpr1261	e+ℯ+ⅇ	true	e+ℯ+ⅇ	true
+testExpr1262	∑(i, 1, 10, i) + Σ(i, 11, 20, i)	true	∑(i,1,10,i)+Σ(i,11,20,i)	true
+testExpr1263	∏(i, 1, 3, i) + ℿ(i, 4, 6, i) + Π(i, 7, 9, i)	true	∏(i,1,3,i)+ℿ(i,4,6,i)+Π(i,7,9,i)	true
+testExpr1264	2*∫( √abs(x^2-1), x, -1, 1)	true	2*∫(√abs(x^2-1),x,-1,1)	true
+testExpr1265	∂(x^2, x, 2)	true	∂(x^2,x,2)	true
+testExpr1266	∂+( abs(x), x, 0)	true	∂+(abs(x),x,0)	true
+testExpr1267	∂-( abs(x), x, 0)	true	∂-(abs(x),x,0)	true
+testExpr1268	∆(x^2, x) + Δ(x^2, x)	true	∆(x^2,x)+Δ(x^2,x)	true
+testExpr1269	∇(x^2, x)	true	∇(x^2,x)	true
+testExpr1270	α+β+γ+δ+ε	true	α+β+γ+δ+ε	true
+testExpr1271	ζ+η+θ+ι+κ	true	ζ+η+θ+ι+κ	true
+testExpr1272	λ+μ+ν+ξ+ο	true	λ+μ+ν+ξ+ο	true
+testExpr1273	π+ρ+ς+σ+τ	true	π+ρ+ς+σ+τ	true
+testExpr1274	υ+φ+χ+ψ+ω	true	υ+φ+χ+ψ+ω	true
+testExpr1275	Α+Β+Γ+Δ+Ε	true	Α+Β+Γ+Δ+Ε	true
+testExpr1276	Ζ+Η+Θ+Ι+Κ	true	Ζ+Η+Θ+Ι+Κ	true
+testExpr1277	Λ+Μ+Ν+Ξ+Ο	true	Λ+Μ+Ν+Ξ+Ο	true
+testExpr1278	Π+Ρ+Σ+Τ+Υ	true	Π+Ρ+Σ+Τ+Υ	true
+testExpr1279	Φ+Χ+Ψ+Ω+∑	true	Φ+Χ+Ψ+Ω+∑	true
+testExpr1280	∏+ℿ+∆+∇+∫	true	∏+ℿ+∆+∇+∫	true
+testExpr1281	ℼ+ℇ+ⅇ+ℯ+∂	true	ℼ+ℇ+ⅇ+ℯ+∂	true
+testExpr1282	α(1,2,3,4)	true	α(1,2,3,4)	true
+testExpr1283	α(1,2,3,4) + β(1,2,3,4)	true	α(1,2,3,4)+β(1,2,3,4)	true
+testExpr1284	ζ(1,2,3,4) + η(1,2,3,4)	true	ζ(1,2,3,4)+η(1,2,3,4)	true
+testExpr1285	λ(1,2,3,4) + μ(1,2,3,4)	true	λ(1,2,3,4)+μ(1,2,3,4)	true
+testExpr1286	π(1,2,3,4) + ρ(1,2,3,4)	true	π(1,2,3,4)+ρ(1,2,3,4)	true
+testExpr1287	υ(1,2,3,4) + φ(1,2,3,4)	true	υ(1,2,3,4)+φ(1,2,3,4)	true
+testExpr1288	Α(1,2,3,4) + Β(1,2,3,4)	true	Α(1,2,3,4)+Β(1,2,3,4)	true
+testExpr1289	Ζ(1,2,3,4) + Η(1,2,3,4)	true	Ζ(1,2,3,4)+Η(1,2,3,4)	true
+testExpr1290	Λ(1,2,3,4) + Μ(1,2,3,4)	true	Λ(1,2,3,4)+Μ(1,2,3,4)	true
+testExpr1291	Π(1,2,3,4) + Ρ(1,2,3,4)	true	Π(1,2,3,4)+Ρ(1,2,3,4)	true
+testExpr1292	Φ(1,2,3,4) + Χ(1,2,3,4)	true	Φ(1,2,3,4)+Χ(1,2,3,4)	true
+testExpr1293	∏(1,2,3,4) + ℿ(1,2,3,4)	true	∏(1,2,3,4)+ℿ(1,2,3,4)	true
+testExpr1294	ℼ(1,2,3,4) + ℇ(1,2,3,4)	true	ℼ(1,2,3,4)+ℇ(1,2,3,4)	true
+testExpr1295	[α]+[β]+[γ]+[δ]+[ε]+[ζ]+[η]+[θ]+[ι]+[κ]+[λ]+[μ]+[ν]+[ξ]+[ο]+[π]+[ρ]+[ς]+[σ]+[τ]+[υ]+[φ]+[χ]+[ψ]+[ω]+[Α]+[Β]+[Γ]+[Δ]+[Ε]+[Ζ]+[Η]+[Θ]+[Ι]+[Κ]+[Λ]+[Μ]+[Ν]+[Ξ]+[Ο]+[Π]+[Ρ]+[Σ]+[Τ]+[Υ]+[Φ]+[Χ]+[Ψ]+[Ω]+[∑]+[∏]+[ℿ]+[∆]+[∇]+[∫]+[ℼ]+[ℇ]+[ⅇ]+[ℯ]+[∂]	true	[α]+[β]+[γ]+[δ]+[ε]+[ζ]+[η]+[θ]+[ι]+[κ]+[λ]+[μ]+[ν]+[ξ]+[ο]+[π]+[ρ]+[ς]+[σ]+[τ]+[υ]+[φ]+[χ]+[ψ]+[ω]+[Α]+[Β]+[Γ]+[Δ]+[Ε]+[Ζ]+[Η]+[Θ]+[Ι]+[Κ]+[Λ]+[Μ]+[Ν]+[Ξ]+[Ο]+[Π]+[Ρ]+[Σ]+[Τ]+[Υ]+[Φ]+[Χ]+[Ψ]+[Ω]+[∑]+[∏]+[ℿ]+[∆]+[∇]+[∫]+[ℼ]+[ℇ]+[ⅇ]+[ℯ]+[∂]	true
+testExpr1296	√√16	true	√√16	true
+testExpr1297	√√√256	true	√√√256	true
+testExpr1298	∛∛-19683	true	∛∛-19683	true
+testExpr1299	∛∛∛-7625597484987	true	∛∛∛-7625597484987	true
+testExpr1300	pi+pi√pi	true	pi+pi√pi	true
+testExpr1301	pi+pi√pipi	true	pi+pi√pipi	true
+testExpr1302	pi+pi∛pi	true	pi+pi∛pi	true
+testExpr1303	pi+pi∛pipi	true	pi+pi∛pipi	true
+testExpr1304	pi+pi∜pi	true	pi+pi∜pi	true
+testExpr1305	pi+pi∜pipi	true	pi+pi∜pipi	true
+testExpr1306	∜∜65536	true	∜∜65536	true
+testExpr1307	∜∜∜445.791568452592	true	∜∜∜445.791568452592	true
+testExpr1308	pi√pi	true	pi√pi	true
+testExpr1309	2pi√pi	true	2pi√pi	true
+testExpr1310	2pi√√pi	true	2pi√√pi	true
+testExpr1311	2pi√√2pi	true	2pi√√2pi	true
+testExpr1312	lg(100)	true	lg(100)	true
+testExpr1313	sum(x, -10, 10, pStud(x, 1), 0.02)	true	sum(x,-10,10,pStud(x,1),0.02)	true
+testExpr1314	sum(x, -10, 10, pStud(x, 2), 0.02)	true	sum(x,-10,10,pStud(x,2),0.02)	true
+testExpr1315	sum(x, -10, 10, pStud(x, 3), 0.02)	true	sum(x,-10,10,pStud(x,3),0.02)	true
+testExpr1316	sum(x, -10, 10, pStud(x, 4), 0.02)	true	sum(x,-10,10,pStud(x,4),0.02)	true
+testExpr1317	sum(x, -10, 10, pStud(x, 5), 0.02)	true	sum(x,-10,10,pStud(x,5),0.02)	true
+testExpr1318	sum(x, -10, 10, pStud(x, 7), 0.02)	true	sum(x,-10,10,pStud(x,7),0.02)	true
+testExpr1319	sum(x, -10, 10, pStud(x, 10), 0.02)	true	sum(x,-10,10,pStud(x,10),0.02)	true
+testExpr1320	sum(x, -10, 10, pStud(x, 3.5), 0.02)	true	sum(x,-10,10,pStud(x,3.5),0.02)	true
+testExpr1321	sum(x, -4, 2, cStud(x, 1), 0.02)	true	sum(x,-4,2,cStud(x,1),0.02)	true
+testExpr1322	sum(x, -4, 2, cStud(x, 2), 0.02)	true	sum(x,-4,2,cStud(x,2),0.02)	true
+testExpr1323	sum(x, -4, 2, cStud(x, 3), 0.02)	true	sum(x,-4,2,cStud(x,3),0.02)	true
+testExpr1324	sum(x, -4, 2, cStud(x, 4), 0.02)	true	sum(x,-4,2,cStud(x,4),0.02)	true
+testExpr1325	sum(x, -4, 2, cStud(x, 5), 0.02)	true	sum(x,-4,2,cStud(x,5),0.02)	true
+testExpr1326	sum(x, -4, 2, cStud(x, 7), 0.02)	true	sum(x,-4,2,cStud(x,7),0.02)	true
+testExpr1327	sum(x, -4, 2, cStud(x, 10), 0.02)	true	sum(x,-4,2,cStud(x,10),0.02)	true
+testExpr1328	sum(x, -4, 2, cStud(x, 3.5), 0.02)	true	sum(x,-4,2,cStud(x,3.5),0.02)	true
+testExpr1329	sum(v, 2, 10, int( pStud(x, v), x, -3, 1) - ( cStud(1, v) - cStud(-3, v)), 0.5)	true	sum(v,2,10,int(pStud(x,v),x,-3,1)-(cStud(1,v)-cStud(-3,v)),0.5)	true
+testExpr1330	sum(x, -4, 2, cStud(x, 6), 0.02)	true	sum(x,-4,2,cStud(x,6),0.02)	true
+testExpr1331	sum(x, -10, 10, pStud(x, 6), 0.02)	true	sum(x,-10,10,pStud(x,6),0.02)	true
+testExpr1332	sum(p, 0.01, 0.3, qStud(p, 1), 0.01)	true	sum(p,0.01,0.3,qStud(p,1),0.01)	true
+testExpr1333	sum(p, 0.31, 0.6, qStud(p, 2), 0.01)	true	sum(p,0.31,0.6,qStud(p,2),0.01)	true
+testExpr1334	sum(p, 0.61, 0.99, qStud(p, 3), 0.01)	true	sum(p,0.61,0.99,qStud(p,3),0.01)	true
+testExpr1335	sum(p, 0.01, 0.3, qStud(p, 4), 0.01)	true	sum(p,0.01,0.3,qStud(p,4),0.01)	true
+testExpr1336	sum(p, 0.31, 0.6, qStud(p, 5), 0.01)	true	sum(p,0.31,0.6,qStud(p,5),0.01)	true
+testExpr1337	sum(p, 0.61, 0.99, qStud(p, 6), 0.01)	true	sum(p,0.61,0.99,qStud(p,6),0.01)	true
+testExpr1338	sum(p, 0.01, 0.3, qStud(p, 7), 0.01)	true	sum(p,0.01,0.3,qStud(p,7),0.01)	true
+testExpr1339	sum(p, 0.31, 0.6, qStud(p, 10), 0.01)	true	sum(p,0.31,0.6,qStud(p,10),0.01)	true
+testExpr1340	sum(p, 0.61, 0.99, qStud(p, 3.5), 0.01)	true	sum(p,0.61,0.99,qStud(p,3.5),0.01)	true
+testExpr1341	avg(i, 1, 200000, rStud(10))	true	avg(i,1,200000,rStud(10))	true
+testExpr1342	vari(i, 1, 200000, rStud(10))	true	vari(i,1,200000,rStud(10))	true
+testExpr1343	sum(x, 0.1, 10, pChi2(x, 1), 0.02)	true	sum(x,0.1,10,pChi2(x,1),0.02)	true
+testExpr1344	sum(x, 0.1, 10, pChi2(x, 2), 0.02)	true	sum(x,0.1,10,pChi2(x,2),0.02)	true
+testExpr1345	sum(x, 0.1, 10, pChi2(x, 3), 0.02)	true	sum(x,0.1,10,pChi2(x,3),0.02)	true
+testExpr1346	sum(x, 0.1, 10, pChi2(x, 10), 0.02)	true	sum(x,0.1,10,pChi2(x,10),0.02)	true
+testExpr1347	sum(x, 0.1, 10, cChi2(x, 1), 0.02)	true	sum(x,0.1,10,cChi2(x,1),0.02)	true
+testExpr1348	sum(x, 0.1, 10, cChi2(x, 2), 0.02)	true	sum(x,0.1,10,cChi2(x,2),0.02)	true
+testExpr1349	sum(x, 0.1, 10, cChi2(x, 3), 0.02)	true	sum(x,0.1,10,cChi2(x,3),0.02)	true
+testExpr1350	sum(x, 0.1, 10, cChi2(x, 10), 0.02)	true	sum(x,0.1,10,cChi2(x,10),0.02)	true
+testExpr1351	sum(p, 0.1, 0.9, qChi2(p, 1), 0.02)	true	sum(p,0.1,0.9,qChi2(p,1),0.02)	true
+testExpr1352	sum(p, 0.1, 0.9, qChi2(p, 2), 0.02)	true	sum(p,0.1,0.9,qChi2(p,2),0.02)	true
+testExpr1353	sum(p, 0.1, 0.9, qChi2(p, 3), 0.02)	true	sum(p,0.1,0.9,qChi2(p,3),0.02)	true
+testExpr1354	sum(p, 0.1, 0.9, qChi2(p, 10), 0.02)	true	sum(p,0.1,0.9,qChi2(p,10),0.02)	true
+testExpr1355	avg(i, 1, 100000, rChi2(10))	true	avg(i,1,100000,rChi2(10))	true
+testExpr1356	1^1!^2^^2!^^2!^^92^B32.252cerf^9292	true	1^1!^2^^2!^^2!^^92^B32.252cerf^9292	true
+testExpr1357	6^^6^^2.116^B18.08	true	6^^6^^2.116^B18.08	true
+testExpr1358	3!<=3^2^9^92^9~&2	true	3!<=3^2^9^92^9~&2	true
+testExpr1359	2^2^^2^2^^2^2^^2222∛2^9^92^92^^0=2^9^92^9^2^2^9^92^92^^0=222^22^^2^9^9<--2^92^^0<2^9^92^9^2^2^9^92^92^^0=2^9^92^92	true	2^2^^2^2^^2^2^^2222∛2^9^92^92^^0=2^9^92^9^2^2^9^92^92^^0=222^22^^2^9^9<--2^92^^0<2^9^92^9^2^2^9^92^92^^0=2^9^92^92	true
+testExpr1360	Bell(999999*9999999)	true	Bell(999999*9999999)	true
+testExpr1361	0.035%	true	0.035%	true
+testExpr1362	asin(sin(30.5))	true	asin(sin(30.5))	true
+testExpr1363	acos(cos(30.5))	true	acos(cos(30.5))	true
+testExpr1364	atan(tan(30.5))	true	atan(tan(30.5))	true
+testExpr1365	actan(ctan(30.5))	true	actan(ctan(30.5))	true
+testExpr1366	arcsec(sec(30.5))	true	arcsec(sec(30.5))	true
+testExpr1367	arccsc(csc(30.5))	true	arccsc(csc(30.5))	true
+testExpr1368	sum(d2, 1, 101, sum(d1, 1, 101, sum(x, 0.1, 5, pFSned(x, d1, d2), 0.02), 1 ), 1)	true	sum(d2,1,101,sum(d1,1,101,sum(x,0.1,5,pFSned(x,d1,d2),0.02),1 ),1)	true
+testExpr1369	der(cFSned(x, d1, d2), x, x0) - pFSned(x0, d1, d2)	true	der(cFSned(x,d1,d2),x,x0)-pFSned(x0,d1,d2)	true
+testExpr1370	sum(d2, 1, 101, sum(d1, 1, 101, sum(x, 0.2, 5, der( cFSned(x, d1, d2), x, x) - pFSned(x, d1, d2), 0.2)))	true	sum(d2,1,101,sum(d1,1,101,sum(x,0.2,5,der(cFSned(x,d1,d2),x,x)-pFSned(x,d1,d2),0.2)))	true
+testExpr1371	qFSned( cFSned(x0, d1, d2), d1, d2) - x0	true	qFSned(cFSned(x0,d1,d2),d1,d2)-x0	true
+testExpr1372	cFSned( qFSned(p, d1, d2), d1, d2) - p	true	cFSned(qFSned(p,d1,d2),d1,d2)-p	true
+testExpr1373	sum(d2, 1, 101, sum(d1, 1, 101, sum(x, 0.1, 5, cFSned(x, d1, d2), 0.02), 1 ), 1)	true	sum(d2,1,101,sum(d1,1,101,sum(x,0.1,5,cFSned(x,d1,d2),0.02),1 ),1)	true
+testExpr1374	sum(d1, 1, 100, sum(d2, 1, 100, sum(p, 0.01, 0.99, cFSned( qFSned(p, d1, d2), d1, d2) , 0.01) ) )	true	sum(d1,1,100,sum(d2,1,100,sum(p,0.01,0.99,cFSned(qFSned(p,d1,d2),d1,d2),0.01)))	true
+testExpr1375	int( pFSned(x, d1, d2), x, a, b ) - ( cFSned(b, d1, d2) - cFSned(a, d1, d2) )	true	int(pFSned(x,d1,d2),x,a,b )-(cFSned(b,d1,d2)-cFSned(a,d1,d2))	true
+testExpr1376	sum(d2, 1, 101, sum(d1, 1, 101, sum(p, 0.01, 0.99, qFSned(p, d1, d2), 0.01), 1 ), 1)	true	sum(d2,1,101,sum(d1,1,101,sum(p,0.01,0.99,qFSned(p,d1,d2),0.01),1 ),1)	true
+testExpr1377	avg(i, 1, 1000000, rFSned(d1, d2)) - m	true	avg(i,1,1000000,rFSned(d1,d2))-m	true
+testExpr1378	vari(i, 1, 1000000, rFSned(d1, d2)) - v	true	vari(i,1,1000000,rFSned(d1,d2))-v	true
+testExpr1379	dig(314159265, 271828183, 161803399)	true	dig(314159265,271828183,161803399)	true
+testExpr1380	x	true	x	true
+testExpr1381	x	true	x	true
+testExpr1382	+(2)	false	+(2)	true
+testExpr1383	-(2)	false	-(2)	true
+testExpr1384	if( abs( 10*x^9 - der(x^10, x, 0.0000002, 20000) ) < abs( 10*x^9 - der(x^10, x) ) ; 1; 0)	true	if(abs(10*x^9 -der(x^10,x,0.0000002,20000))<abs(10*x^9 -der(x^10,x));1;0)	true
+testExpr1385	if( abs( 10*x^9 - der(x^10, x, 0.1, 2) ) > abs( 10*x^9 - der(x^10, x) ) ; 1; 0)	true	if(abs(10*x^9 -der(x^10,x,0.1,2))>abs(10*x^9 -der(x^10,x));1;0)	true
+testExpr1386	if( abs( 10*2^9 - der(x^10, x, 2, 0.0000002, 20000) ) < abs( 10*2^9 - der(x^10, x, 2) ) ; 1; 0)	true	if(abs(10*2^9 -der(x^10,x,2,0.0000002,20000))<abs(10*2^9 -der(x^10,x,2));1;0)	true
+testExpr1387	if( abs( 10*2^9 - der(x^10, x, 2, 0.1, 2) ) > abs( 10*2^9 - der(x^10, x, 2) ) ; 1; 0)	true	if(abs(10*2^9 -der(x^10,x,2,0.1,2))>abs(10*2^9 -der(x^10,x,2));1;0)	true
+testExpr1388	KDelta(0,0)	true	KDelta(0,0)	true
+testExpr1389	KDelta(0,1)	true	KDelta(0,1)	true
+testExpr1390	sum(i, 1, 100, sum(j, 1, 100, KDelta(i,j)*i*j ) ) - sum(k, 1, 100, k^2)	true	sum(i,1,100,sum(j,1,100,KDelta(i,j)*i*j ))-sum(k,1,100,k^2)	true
+testExpr1391	EulerPol(0, x) - 1	true	EulerPol(0,x)-1	true
+testExpr1392	EulerPol(1, x) - (x - 1_2)	true	EulerPol(1,x)-(x -1_2)	true
+testExpr1393	EulerPol(2, x) - (x^2 - x)	true	EulerPol(2,x)-(x^2 -x)	true
+testExpr1394	EulerPol(3, x) - (x^3 - 3_2x^2 + 1_4)	true	EulerPol(3,x)-(x^3 -3_2x^2 +1_4)	true
+testExpr1395	EulerPol(4, x) - (x^4 - 2x^3 + x)	true	EulerPol(4,x)-(x^4 -2x^3 +x)	true
+testExpr1396	EulerPol(5, x) - (x^5 - 5_2x^4 + 5_2x^2 - 1_2)	true	EulerPol(5,x)-(x^5 -5_2x^4 +5_2x^2 -1_2)	true
+testExpr1397	EulerPol(6, x) - (x^6 - 3x^5 + 5x^3 - 3x)	true	EulerPol(6,x)-(x^6 -3x^5 +5x^3 -3x)	true
+testExpr1398	EulerPol(n, x + y) - sum(k, 0, n, C(n,k) EulerPol(n-k, x) y^k )	true	EulerPol(n,x +y)-sum(k,0,n,C(n,k)EulerPol(n-k,x)y^k )	true
+testExpr1399	der(EulerPol(n, x), x)  - n*EulerPol(n-1, x)	true	der(EulerPol(n,x),x)-n*EulerPol(n-1,x)	true
+testExpr1400	EulerPol(n, x+1) + EulerPol(n, x) - 2x^n	true	EulerPol(n,x+1)+EulerPol(n,x)-2x^n	true
+testExpr1401	(2 + 6 - (13 * 24 + 5 / (123 - 364 + 23))) - (2 + 6 - (13 * 24 + 5 / (123 - 364 + 23))) + (2 + 6 - (13 * 24 + 5 / (123 - 364 + 23))) * 345 * ((897 - 323)/ 23)	true	(2 +6 -(13 *24 +5 /(123 -364 +23)))-(2 +6 -(13 *24 +5 /(123 -364 +23)))+(2 +6 -(13 *24 +5 /(123 -364 +23)))*345 *((897 -323)/23)	true
+testExpr1402	f(x,y)+z+(x*y)/z	true	f(x,y)+z+(x*y)/z	true
+testExpr1403	0.0000004566969933 / 36370.51937825058	true	0.0000004566969933 /36370.51937825058	true
+testExpr1404	4:2	true	4:2	true
+testExpr1405	4:-2	true	4:-2	true
+testExpr1406	4:-2/2*3	true	4:-2/2*3	true
+testExpr1407	7\3	true	7\3	true
+testExpr1408	7\-3	true	7\-3	true
+testExpr1409	-7\3	true	-7\3	true
+testExpr1410	-7\-3	true	-7\-3	true
+testExpr1411	2*pi\pi	true	2*pi\pi	true
+testExpr1412	3pi\pi	true	3pi\pi	true
+testExpr1413	(4pi)\(2pi)	true	(4pi)\(2pi)	true
+testExpr1414	7\3*2:4	true	7\3*2:4	true
+testExpr1415	b.1101@~&b.1001	true	b.1101@~&b.1001	true
+testExpr1416	b.1101@~|b.1001	true	b.1101@~|b.1001	true
+testExpr1417	b.1101@~^b.1001	true	b.1101@~^b.1001	true
+testExpr1418	(b.1101@~^b.1001)+(b.1101@~&b.1001)+(b.1101@~|b.1001)	true	(b.1101@~^b.1001)+(b.1101@~&b.1001)+(b.1101@~|b.1001)	true
+testExpr1419	tan(x)	true	tan(x)	true
+testExpr1420	cos(x)	true	cos(x)	true
+testExpr1421	tan(x)	true	tan(x)	true
+testExpr1422	cos(x)	true	cos(x)	true
+testExpr1423	h(0)	true	h(0)	true
+testExpr1424	f(0)	true	f(0)	true
+testExpr1425	dern(x, 1, x)	true	dern(x,1,x)	true
+testExpr1426	dern(x, 1, x)	true	dern(x,1,x)	true
+testExpr1427	dern(x^2, 2, x)	true	dern(x^2,2,x)	true
+testExpr1428	dern(x^2, 2, x)	true	dern(x^2,2,x)	true
+testExpr1429	dern(x^3, 2, x)	true	dern(x^3,2,x)	true
+testExpr1430	dern(x^3, 2, x)	true	dern(x^3,2,x)	true
+testExpr1431	dern(x^3, 2, x)	true	dern(x^3,2,x)	true
+testExpr1432	dern(x^3, 3, x)	true	dern(x^3,3,x)	true
+testExpr1433	dern(x^3, 3, x)	true	dern(x^3,3,x)	true
+testExpr1434	dern(x^4, 3, x)	true	dern(x^4,3,x)	true
+testExpr1435	dern(x^4, 3, x)	true	dern(x^4,3,x)	true
+testExpr1436	dern(x^4, 3, x)	true	dern(x^4,3,x)	true
+testExpr1437	dern(x^5, 3, x)	true	dern(x^5,3,x)	true
+testExpr1438	dern(x^5, 3, x)	true	dern(x^5,3,x)	true
+testExpr1439	dern(x^6, 3, x)	true	dern(x^6,3,x)	true
+testExpr1440	dern(x^6, 3, x)	true	dern(x^6,3,x)	true
+testExpr1441	sin(0)+cos(0)	true	sin(0)+cos(0)	true
+testExpr1442	sin(0)+cos(0)	true	sin(0)+cos(0)	true
+testExpr1443	sin(0)+cos(0)	true	sin(0)+cos(0)	true
+testExpr1444	f(2)	true	f(2)	true
+testExpr1445	sin(0)+x	true	sin(0)+x	true
+testExpr1446	2+3	true	2+3	true
+testExpr1447	1??2	true	1??2	true
+testExpr1447	[NaN]??2	true	[NaN]??2	true
+testExpr1447	0??9	true	0??9	true
+testExpr1447	-3??9	true	-3??9	true
+testExpr1447	[NaN]??[NaN]	true	[NaN]??[NaN]	true
+testExpr1447	0/0??7	true	0/0??7	true
+testExpr1447	1+2??9	true	1+2??9	true
+testExpr1447	[NaN]??2+3*4	true	[NaN]??2+3*4	true
+testExpr1447	1??2+3	true	1??2+3	true
+testExpr1447	(1??2)+3	true	(1??2)+3	true
+testExpr1447	[NaN]??[NaN]??5	true	[NaN]??[NaN]??5	true
+testExpr1447	2^3??9	true	2^3??9	true
+testExpr1447	1<2??9	true	1<2??9	true
+testExpr1447	0|1??9	true	0|1??9	true
+testExpr1447	2@|1??9	true	2@|1??9	true
+testExpr1447	min(9,[NaN]??3)	true	min(9,[NaN]??3)	true
+testExpr1447	atan2(1??2,1)	true	atan2(1??2,1)	true
+testExpr1447	2(1??9)	true	2(1??9)	true
+testExpr1447	sum(i,1,3,i??9)	true	sum(i,1,3,i??9)	true
+testExpr1447	if(0,1??2,7)	true	if(0,1??2,7)	true
+testExpr1447	iff(0,1??2,1,8)	true	iff(0,1??2,1,8)	true
+testExpr1447	(0/0??2)*(3??4)	true	(0/0??2)*(3??4)	true
+testExpr1447	1??sum(i,1,3,i)	true	1??sum(i,1,3,i)	true
+testExpr1447	[NaN]??if(1,8,9)	true	[NaN]??if(1,8,9)	true
+testExpr1447	[NaN]??2;3	true	[NaN]??2;3	false
+testExpr1448	tick(1)??tick(2)	true	tick(1)??tick(2)	true
+testExpr1448	1??(tick(2)+tick(3))	true	1??(tick(2)+tick(3))	true
+testExpr1448	1??sum(i,1,3,tick(i))	true	1??sum(i,1,3,tick(i))	true
+testExpr1448	1??if(tick(1),tick(2),tick(3))	true	1??if(tick(1),tick(2),tick(3))	true
+testExpr1448	1??([NaN]??tick(2))	true	1??([NaN]??tick(2))	true
+testExpr1448	1??d	true	1??d	true
+testExpr1448	if(0,tick(1)??tick(2),1)	true	if(0,tick(1)??tick(2),1)	true
+testExpr1448	tick([NaN])??tick(2)??tick(3)	true	tick([NaN])??tick(2)??tick(3)	true
+testExpr1449	x??y+1	true	x??y+1	true
+testExpr1449	(x??y)+2	true	(x??y)+2	true
+testExpr1450	atan2(1,1)	true	atan2(1,1)	true
+testExpr1450	atan2(1,-1)	true	atan2(1,-1)	true
+testExpr1450	atan2(-1,-1)	true	atan2(-1,-1)	true
+testExpr1450	atan2(-1,1)	true	atan2(-1,1)	true
+testExpr1450	atan2(1,0)	true	atan2(1,0)	true
+testExpr1450	atan2(-1,0)	true	atan2(-1,0)	true
+testExpr1450	atan2(0,-1)	true	atan2(0,-1)	true
+testExpr1450	atan2(0,1)	true	atan2(0,1)	true
+testExpr1450	atan2([NaN],1)	true	atan2([NaN],1)	true
+testExpr1450	atan2(1,[NaN])	true	atan2(1,[NaN])	true
+testExpr1450	atan2(1+1,2)	true	atan2(1+1,2)	true
+testExpr1450	2atan2(1,1)	true	2atan2(1,1)	true
+testExpr1450	atan2(1,1)??9	true	atan2(1,1)??9	true
+testExpr1451	atan2(y,x)	true	atan2(y,x)	true
+testExpr1452	floor((0.7+0.1)*10)??0	true	floor((0.7+0.1)*10)??0	true
+testExpr1452	floor((0.7+0.1)*10)	true	floor((0.7+0.1)*10)	true
+testExpr1452	if(1,floor((0.7+0.1)*10),0)	true	if(1,floor((0.7+0.1)*10),0)	true
+testExpr1452	[NaN]??floor((0.7+0.1)*10)	true	[NaN]??floor((0.7+0.1)*10)	true
+testExpr1452	sum(i,1,2,floor((0.7+0.1)*10))	true	sum(i,1,2,floor((0.7+0.1)*10))	true
+testExpr1452	sum(i,1,2,(floor((0.7+0.1)*10))??0)	true	sum(i,1,2,(floor((0.7+0.1)*10))??0)	true
+testExpr1452	(1e-16+0)/1e-16	true	(1e-16+0)/1e-16	true
+testExpr1452	((1e-16+0)??0)/1e-16	true	((1e-16+0)??0)/1e-16	true
+testExpr1452	(([NaN]??(1e-16+0))??0)/1e-16	true	(([NaN]??(1e-16+0))??0)/1e-16	true
+testExpr1452	selected??0	true	selected??0	true
+testExpr1452	[NaN]??selected	true	[NaN]??selected	true
+testExpr1452	[NaN]??selected??0	true	[NaN]??selected??0	true
+testExpr1452	(selected??0)??0	true	(selected??0)??0	true
+testExpr1452	coalesce(selected,0)	true	coalesce(selected,0)	true
+testExpr1452	coalesce([NaN],selected)	true	coalesce([NaN],selected)	true
+testExpr1452	min(selected,selected)	true	min(selected,selected)	true
+testExpr1452	max(selected,selected)	true	max(selected,selected)	true
+testExpr1453	f(1,2,3,4)+med(3,2,1)+gcd(12,18,30)+add(1,2,3,4)	true	f(1,2,3,4)+med(3,2,1)+gcd(12,18,30)+add(1,2,3,4)	true
+testExpr1454	10+iff(x,1+2,y,3+4,z,5+6)+20	true	10+iff(x,1+2,y,3+4,z,5+6)+20	true
+testExpr1455	if(x,1+2,3+4)+5	true	if(x,1+2,3+4)+5	true
+testExpr1456	x+9007199254740992-9007199254740992+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2	true	x+9007199254740992-9007199254740992+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2+2-2	true
+testExpr1457	x+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))	true	x+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))	true
+testExpr1457	x+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))-(-2)^3	true	x+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))+((2*3+4)*(5-3)+(1+2-4))-(-2)^3	true
+testExpr1458	sum(i,1,16,i*x)+int(t,t,0,1)+i	true	sum(i,1,16,i*x)+int(t,t,0,1)+i	true
+testExpr1459	sum(i,1,10000,i)	true	sum(i,1,10000,i)	true
+testExpr1459	sum(i,1,3,0.1)	true	sum(i,1,3,0.1)	true
+testExpr1459	sum(i,4,1,if(i>1,i,0.125),-1)	true	sum(i,4,1,if(i>1,i,0.125),-1)	true
+testExpr1459	sum(i,1,137,67108864)	true	sum(i,1,137,67108864)	true
+testExpr1459	prod(i,1,6,i)	true	prod(i,1,6,i)	true
+testExpr1459	prod(i,1,3,if(i<3,-2,0.125))	true	prod(i,1,3,if(i<3,-2,0.125))	true
+testExpr1459	prod(i,1,3,if(i<3,67108864,2))	true	prod(i,1,3,if(i<3,67108864,2))	true
+testExpr1459	prod(i,1,3,if(i<3,-2,0))	true	prod(i,1,3,if(i<3,-2,0))	true
+testExpr1459	prod(i,1,3,if(i<3,-2,[NaN]))	true	prod(i,1,3,if(i<3,-2,[NaN]))	true
+testExpr1460	speed*[km/h]>=limit*[m/s]	true	speed*[km/h]>=limit*[m/s]	true
+testExpr1461	solve(2*x-4,x,lo,hi)	true	solve(2*x-4,x,lo,hi)	true
+testExpr1462	GammaU(-1,x)	true	GammaU(-1,x)	true
+testExpr1463	BetaInc(0.5,a,b)	true	BetaInc(0.5,a,b)	true
+testExpr1464	sum(i,5,end,i,step)	true	sum(i,5,end,i,step)	true
+testExpr1464	prod(i,5,end,i,step)	true	prod(i,5,end,i,step)	true
+testExpr1465	qStud(p,10)	true	qStud(p,10)	true
+testExpr1465	cStud(qStud(p,10),10)	true	cStud(qStud(p,10),10)	true
+testExpr1466	((qty#5)=0) & (qty>=10) & (qty<25)	true	((qty#5)=0)&(qty>=10)&(qty<25)	true
+testExpr1467	qChi2(p,k)	true	qChi2(p,k)	true
+testExpr1467	qFSned(p,d1,d2)	true	qFSned(p,d1,d2)	true
+testBellNumberInputBounds	Bell(2^32)	true	Bell(2^32)	true

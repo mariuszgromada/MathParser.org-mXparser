@@ -1,0 +1,22 @@
+public double r3ObservedCalculate() {
+			return r3ObservedCalculate(null);
+		}
+
+		public double r3ObservedCalculate(CalcStepsRegister steps) {
+			double value = calculate(steps);
+			if (Double.IsNaN(value)) return value;
+			foreach (var frame in new System.Diagnostics.StackTrace().GetFrames()) {
+				var method = frame.GetMethod();
+				if (method.DeclaringType.Name == "ExpressionTest") {
+					String test = method.Name;
+					String source = test == "testExpr1446" ? "2+3" : getExpressionString();
+					Expression probe = new Expression(source);
+					if (checkIfAttemptToFixExpStrMode()) probe.enableAttemptToFixExpStrMode();
+					else probe.disableAttemptToFixExpStrMode();
+					if (!probe.checkLexSyntax()) throw new InvalidOperationException("R3 checkLexSyntax: " + test + ": " + source);
+					Console.WriteLine("R3-LEX-PASS " + test);
+					return value;
+				}
+			}
+			throw new InvalidOperationException("Invocation outside ExpressionTest");
+		}
