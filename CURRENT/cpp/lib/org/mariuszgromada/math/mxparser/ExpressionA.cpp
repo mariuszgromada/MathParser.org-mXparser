@@ -256,9 +256,7 @@
 #include "org/mariuszgromada/math/mxparser/parsertokens/Unit.hpp"
 #include "org/mariuszgromada/math/mxparser/RecursiveArgument.hpp"
 #include "org/mariuszgromada/math/mxparser/StringInvariant.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerTokenManager.hpp"
+#include "org/mariuszgromada/math/mxparser/SyntaxChecker.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Math.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/PtrsSet.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/SystemUtils.hpp"
@@ -311,9 +309,6 @@ namespace org::mariuszgromada::math::mxparser::parsertokens {
 }
 
 namespace org::mariuszgromada::math::mxparser::syntaxchecker {
-	const SyntaxCheckerTokenManager *exchangePooledExpressionSyntaxTokenManager(
-			const SyntaxCheckerTokenManager *manager) noexcept;
-
 	namespace {
 		bool syntaxNestingTooDeep(const StringPtr &text, int maxSyntaxNestingDepth) {
 			std::size_t length = text->length();
@@ -334,94 +329,27 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 			return false;
 		}
 
-		thread_local bool tokenCacheClosed = false;
+		class GrammarValidation {
+			SyntaxChecker parser;
 
-		struct TokenBlockCache {
-			std::array<void *, 32> blocks{};
-			std::size_t count = 0;
-
-			~TokenBlockCache() {
-				tokenCacheClosed = true;
-				while (count != 0) ::operator delete(blocks[--count]);
-			}
-		};
-
-		TokenBlockCache *tokenBlockCache() {
-			if (tokenCacheClosed) return nullptr;
-			static thread_local TokenBlockCache cache;
-			return &cache;
-		}
-
-		class RecycledSyntaxToken final : public JavaCCToken {
-		public:
-			RecycledSyntaxToken(int kind, const JJString &image) : JavaCCToken(kind, image) {}
-
-			void *operator new(std::size_t size) {
-				TokenBlockCache *cache = tokenBlockCache();
-				if (cache != nullptr && cache->count != 0) return cache->blocks[--cache->count];
-				return ::operator new(size);
-			}
-
-			void operator delete(void *block) noexcept {
-				TokenBlockCache *cache = tokenBlockCache();
-				if (cache != nullptr && cache->count < cache->blocks.size())
-					cache->blocks[cache->count++] = block;
-				else
-					::operator delete(block);
-			}
-		};
-
-		class ScopedExpressionSyntaxTokenPool {
-			const SyntaxCheckerTokenManager *previous;
-		public:
-			explicit ScopedExpressionSyntaxTokenPool(const SyntaxCheckerTokenManager *manager)
-				: previous(exchangePooledExpressionSyntaxTokenManager(manager)) {}
-
-			~ScopedExpressionSyntaxTokenPool() { exchangePooledExpressionSyntaxTokenManager(previous); }
-		};
-	}
-
-	JavaCCToken *newPooledExpressionSyntaxToken(int kind, const JJString &image) {
-		return new RecycledSyntaxToken(kind, image);
-	}
-
-	namespace {
-		class ExpressionGrammarValidation {
 		public:
 			const int shortSyntaxBufferSize;
-			const CharStreamPtr stream;
-			SyntaxCheckerTokenManagerPtr tokenManager;
-			const SyntaxCheckerPtr parser;
 			std::optional<String> acceptedText;
 
-			ExpressionGrammarValidation(const StringPtr &text, int shortSyntaxBufferSize)
-				: shortSyntaxBufferSize(shortSyntaxBufferSize),
-				  stream(shortSyntaxBufferSize > 0 ? std::make_shared<CharStream>(*text, 0, 0, shortSyntaxBufferSize)
-				                    : new_CharStream(text)),
-				  tokenManager(new_SyntaxCheckerTokenManager(stream)),
-				  parser(new_SyntaxChecker(tokenManager)) {}
+			explicit GrammarValidation(int shortSyntaxBufferSize) : shortSyntaxBufferSize(shortSyntaxBufferSize) {}
 
-			void reset(const StringPtr &text) {
-				acceptedText.reset();
-				stream->ReInit(*text, 0, 0, shortSyntaxBufferSize);
-				tokenManager->ReInit(stream.get(), 0);
-				parser->ReInit(tokenManager.get());
-			}
-
-			bool check(const StringPtr &text) {
-				if (acceptedText && *acceptedText == *text) return true;
-				if (shortSyntaxBufferSize == 0) return parser->checkSyntax();
-				ScopedExpressionSyntaxTokenPool pool(tokenManager.get());
-				if (!parser->checkSyntax()) return false;
-				acceptedText = *text;
-				return true;
+			SyntaxResult check(const StringPtr &text) {
+				if (acceptedText && *acceptedText == *text) return {};
+				SyntaxResult result = parser.validate(*text);
+				if (result.status == SyntaxResult::Status::OK && shortSyntaxBufferSize > 0) acceptedText = *text;
+				return result;
 			}
 		};
 
 		thread_local bool grammarValidationClosed = false;
 
 		struct GrammarValidationSlot {
-			std::unique_ptr<ExpressionGrammarValidation> context;
+			std::unique_ptr<GrammarValidation> context;
 
 			~GrammarValidationSlot() { grammarValidationClosed = true; }
 		};
@@ -431,18 +359,17 @@ namespace org::mariuszgromada::math::mxparser::syntaxchecker {
 			return slot;
 		}
 
-		std::unique_ptr<ExpressionGrammarValidation> prepareGrammarValidation(const StringPtr &text, int maxSyntaxNestingDepth, int shortSyntaxBufferSize) {
+		std::unique_ptr<GrammarValidation> prepareGrammarValidation(const StringPtr &text, int maxSyntaxNestingDepth, int shortSyntaxBufferSize) {
 			std::size_t length = text->size();
 			// Short input cannot contain enough opening parentheses to exceed the limit.
 			if (length > static_cast<std::size_t>(maxSyntaxNestingDepth) && syntaxNestingTooDeep(text, maxSyntaxNestingDepth)) return nullptr;
-			// Leave one slot free for EOF; larger inputs keep the normal growable stream.
 			if (grammarValidationClosed || length == 0 || length >= static_cast<std::size_t>(shortSyntaxBufferSize))
-				return std::make_unique<ExpressionGrammarValidation>(text, 0);
+				return std::make_unique<GrammarValidation>(0);
 			auto &cached = grammarValidationSlot().context;
 			if (!cached || cached->shortSyntaxBufferSize != shortSyntaxBufferSize)
-				return std::make_unique<ExpressionGrammarValidation>(text, shortSyntaxBufferSize);
+				return std::make_unique<GrammarValidation>(shortSyntaxBufferSize);
 			auto validation = std::move(cached);
-			if (!validation->acceptedText || *validation->acceptedText != *text) validation->reset(text);
+			if (validation->acceptedText && *validation->acceptedText != *text) validation->acceptedText.reset();
 			return validation;
 		}
 	}
@@ -1988,12 +1915,11 @@ namespace org::mariuszgromada::math::mxparser {
 			syntax = SYNTAX_ERROR;
 			registerSyntaxDepthError(StringInvariant::EMPTY);
 		} else {
-			syntax = validation->check(expressionStringCleaned);
+			const auto result = validation->check(expressionStringCleaned);
+			syntax = result.status == syntaxchecker::SyntaxResult::Status::OK;
 			if (syntax && validation->shortSyntaxBufferSize > 0)
 				syntaxchecker::grammarValidationSlot().context = std::move(validation);
-			if (!syntax)
-				registerSyntaxLexicalError(StringInvariant::EMPTY, validation->parser->errorMessages,
-				                           validation->tokenManager->errorMessages);
+			if (!syntax) registerGrammarError(StringInvariant::EMPTY, result);
 		}
 
 		errorMessage = StringModel::addErrorMassage(errorMessage, StringInvariant::EMPTY,
@@ -2085,46 +2011,18 @@ namespace org::mariuszgromada::math::mxparser {
 		recursionCallPending = false;
 	}
 
-	API_VISIBLE void Expression::registerSyntaxLexicalErrorFromParserErrorMessage(const StringPtr &recursionInfoLevel,
-	                                                                  const ErrorMessagePtr &parserErrorMessege) {
-		int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
-		if (maxLength > 0 && errorMessage->length() >= static_cast<std::size_t>(maxLength))
-			return;
-		StringPtr errMsgToAdd;
-		switch (parserErrorMessege->errorType) {
-			case ErrorMessage::ErrorType::UnexpectedToken:
-				errMsgToAdd = StringModel::buildErrorMessageFromUnexpectedTokenError(parserErrorMessege);
-				break;
-			case ErrorMessage::ErrorType::ParseError:
-				errMsgToAdd = StringModel::buildErrorMessageFromParseError(parserErrorMessege);
-				break;
-			case ErrorMessage::ErrorType::OtherError:
-				errMsgToAdd = StringModel::buildErrorMessageFromOtherError(parserErrorMessege);
-				break;
-			case ErrorMessage::ErrorType::LexicalErrorDetails:
-				errMsgToAdd = StringModel::buildErrorMessageFromLexicalErrorDetails(parserErrorMessege);
-				break;
-			case ErrorMessage::ErrorType::LexicalErrorGeneral:
-				errMsgToAdd = StringModel::buildErrorMessageFromLexicalErrorGeneral(parserErrorMessege);
-				break;
-			case ErrorMessage::ErrorType::Null:
-				errMsgToAdd = StringModel::getStringResources()->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED;
-				break;
+	int Expression::registerGrammarError(const StringPtr &recursionInfoLevel, const syntaxchecker::SyntaxResult &result) {
+		if (result.status == syntaxchecker::SyntaxResult::Status::DEPTH_LIMIT) {
+			registerSyntaxDepthError(recursionInfoLevel);
+			return SYNTAX_CHECK_DEPTH_ERROR;
 		}
-		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel, errMsgToAdd);
-	}
-
-	API_VISIBLE void Expression::registerSyntaxLexicalError(const StringPtr &recursionInfoLevel,
-	                                            const VectorPtr<ErrorMessagePtr> &syntaxCheckerErrorMessages,
-	                                            const VectorPtr<ErrorMessagePtr> &tokenMmanagerErrorMessages) {
-		for (const ErrorMessagePtr& errMsg : *syntaxCheckerErrorMessages)
-			registerSyntaxLexicalErrorFromParserErrorMessage(recursionInfoLevel, errMsg);
-
-		for (const ErrorMessagePtr& errMsg : *tokenMmanagerErrorMessages)
-			registerSyntaxLexicalErrorFromParserErrorMessage(recursionInfoLevel, errMsg);
-
+		int maxLength = mXparser::ERROR_MESSAGE_MAXIMUM_LENGTH.load(std::memory_order_relaxed);
+		if (maxLength <= 0 || errorMessage->length() < static_cast<std::size_t>(maxLength))
+			errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
+			                                           StringModel::buildErrorMessageFromGrammarResult(expressionStringCleaned, result));
 		errorMessage = StringModel::addErrorMassage(errorMessage, recursionInfoLevel,
-		                                            StringModel::getStringResources()->LEXICAL_ERROR_HAS_BEEN_FOUND);
+		                                           StringModel::getStringResources()->LEXICAL_ERROR_HAS_BEEN_FOUND);
+		return SYNTAX_CHECK_ERROR;
 	}
 
 	void Expression::registerSyntaxDepthError(const StringPtr &recursionInfoLevel) {
@@ -2873,11 +2771,16 @@ namespace org::mariuszgromada::math::mxparser {
 		}
 		std::size_t sourceLength = expressionStringCleaned->size();
 		if (sourceLength >= 256 && !reserveTokenizationWork(sourceLength)) return registerTokenizationStopped(recursionInfoLevel);
-		syntax = validation->check(expressionStringCleaned);
-		if (syntax && validation->shortSyntaxBufferSize > 0)
+		const auto result = validation->check(expressionStringCleaned);
+		if (result.status != syntaxchecker::SyntaxResult::Status::OK) {
+			int error = registerGrammarError(recursionInfoLevel, result);
+			registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+			return error;
+		}
+		if (validation->shortSyntaxBufferSize > 0)
 			syntaxchecker::grammarValidationSlot().context = std::move(validation);
 
-		if (syntax) {
+		{
 			if (isFullyCompiled) markAsNotFullyCompiled();
 			if (!tokenizeExpressionString(builtinTokens, true)) return registerTokenizationStopped(recursionInfoLevel);
 
@@ -2919,8 +2822,6 @@ namespace org::mariuszgromada::math::mxparser {
 
 				performSyntaxStackPopIfEndOfSectionLevel(token, syntaxStack);
 			}
-		} else {
-			registerSyntaxLexicalError(recursionInfoLevel, validation->parser->errorMessages, validation->tokenManager->errorMessages);
 		}
 		registerFinalSyntax(recursionInfoLevel, syntax && dependencyStatus == SYNTAX_CHECK_OK);
 		// A chain of bounded child reports can otherwise discard its original depth error.

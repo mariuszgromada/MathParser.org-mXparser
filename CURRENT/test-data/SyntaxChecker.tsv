@@ -1,0 +1,7 @@
+input	OK or start16,end16,encountered,expected (-1 absent; token kinds follow the grammar)
+(1	2,2,0,90
+1+	1,2,93,0
+1++2	0,1,48,-1
+𝑥	0,1,132,-1
+1=1	OK
+	OK

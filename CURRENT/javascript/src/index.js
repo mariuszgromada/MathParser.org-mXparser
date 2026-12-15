@@ -340,7 +340,7 @@ export async function initMxParser(options = {}) {
     const handle = Symbol('native Embind handle'), constructing = Symbol('internal constructor'),
         elementDescriptor = Symbol('native list element type'), vectorKind = Symbol('native vector kind');
     const classes = {}, mx = {},
-        owners = {...(catalog.objects.ErrorMessage ? {syntaxchecker: Object.create(null)} : {}), '': mx};
+        owners = {'': mx};
     // Immutable value construction, not a native object/handle/ownership system.
     mx.LongDouble = Object.freeze({
         /**
@@ -432,8 +432,6 @@ export async function initMxParser(options = {}) {
         ...Object.values(catalog.ptrs_sets ?? {}).map(item => native[item.native]),
         ...Object.values(catalog.native_unordered_maps ?? {}).map(item => native[item.native]),
         ...Object.values(catalog.native_unordered_sets ?? {}).map(item => native[item.native]),
-        ...(catalog.lexer_rounds_array ? [native[catalog.lexer_rounds_array.native]] : []),
-        ...(catalog.parse_exception_arrays ? [native.NativeParseIntArray, native.NativeParseSequenceArray, native.NativeParseImageArray] : []),
         ...new Set(catalog.emitted.filter(item => item.result?.kind === 'fixed_array').map(item => native['Native' + item.result.element.name + 'Array']))];
 
     function recordNativeFailure(error) {
@@ -495,11 +493,6 @@ export async function initMxParser(options = {}) {
         throw error;
     }
 
-    function validateBorrowedLexerHandlerHandle(self) {
-        if (catalog.borrowed_parser_tokens?.validate && self instanceof classes.JavaCCToken) call(() => native[catalog.borrowed_parser_tokens.validate](self[handle]));
-        if (catalog.borrowed_lexer_handler?.get && self instanceof classes.TokenManagerErrorHandler) call(() => native[catalog.borrowed_lexer_handler.validate](self[handle]));
-    }
-
     /**
      * Owning Embind handle to a native C++ object. Release each handle with delete(); cloneHandle() retains an
      * alias, while native clone methods copy objects.
@@ -538,7 +531,6 @@ export async function initMxParser(options = {}) {
          */
         cloneHandle() {
             if (this.isDeleted()) throw new TypeError('Cannot copy a deleted native handle');
-            validateBorrowedLexerHandlerHandle(this);
             return wrap(call(() => this[handle].clone()), {kind: 'handle', name: 'PrimitiveElement'});
         }
 
@@ -551,8 +543,6 @@ export async function initMxParser(options = {}) {
         isAliasOf(other) {
             if (!(other instanceof NativeHandle)) return false;
             if (this.isDeleted() || other.isDeleted()) throw new TypeError('Cannot compare deleted native handles');
-            validateBorrowedLexerHandlerHandle(this);
-            validateBorrowedLexerHandlerHandle(other);
             const family = aliasFamilies.find(constructor => this[handle] instanceof constructor);
             if (!family || !(other[handle] instanceof family)) return false;
             return call(() => this[handle].nativeAliasOf(other[handle]));
@@ -569,25 +559,6 @@ export async function initMxParser(options = {}) {
         if (selectedNullList(value, type)) return null;
         if (value === null && type.nullable) return null;
         switch (type.kind) {
-            case 'parse_row':
-            case 'parse_table':
-            case 'parse_images': {
-                const name = {
-                    parse_row: 'NativeParseIntArray',
-                    parse_table: 'NativeParseSequenceArray',
-                    parse_images: 'NativeParseImageArray'
-                }[type.kind];
-                if (value instanceof NativeFixedArrayHandle && value[handle] instanceof native[name]) {
-                    if (value.isDeleted()) throw new TypeError('Cannot use a deleted native ParseException array');
-                    return value[handle];
-                }
-                const element = type.kind === 'parse_table' ? {
-                    kind: 'parse_row',
-                    nullable: true
-                } : type.kind === 'parse_row' ? {kind: 'int', native: 'int'} : {kind: 'string'};
-                if (Array.isArray(value) && value.length <= 2147483647) return Array.from(value, item => unwrap(item, element));
-                break;
-            }
             case 'any':
                 return value;
             case 'extension':
@@ -721,13 +692,6 @@ export async function initMxParser(options = {}) {
         }
         if (type.kind === 'vector') return new NativeVectorHandle(constructing, value, type.element, type.tag);
         if (type.kind === 'list') return new NativeListHandle(constructing, value, type.element);
-        if (['parse_row', 'parse_table', 'parse_images'].includes(type.kind)) {
-            const element = type.kind === 'parse_table' ? {
-                kind: 'parse_row',
-                nullable: true
-            } : type.kind === 'parse_row' ? {kind: 'int', native: 'int'} : {kind: 'string'};
-            return new NativeFixedArrayHandle(constructing, value, element);
-        }
         if (type.kind === 'fixed_array') return new NativeFixedArrayHandle(constructing, value, type.element);
         if (type.kind === 'handle') {
             let name = type.name;
@@ -1653,7 +1617,6 @@ export async function initMxParser(options = {}) {
                 return (isArray || ArrayBuffer.isView(value)) && Array.from(value).every(v => managedValueMatches(v, type.element));
             }
             case 'handle': {
-                if (type.name === 'ReaderStream' && typeof value === 'string') return true; // Existing native text/reader naturalization.
                 if (type.name === 'ArgumentExtension') return interfaceMatches(value, ['getArgumentValue', 'clone']) || value?.[nullExtensionKind] === 'ArgumentExtension';
                 if (type.name === 'FunctionExtension') return interfaceMatches(value, extensionInterfaceMethods.FunctionExtension) || value?.[nullExtensionKind] === 'FunctionExtension';
                 if (type.name === 'FunctionExtensionVariadic') return interfaceMatches(value, extensionInterfaceMethods.FunctionExtensionVariadic) || value?.[nullExtensionKind] === 'FunctionExtensionVariadic';
@@ -1665,7 +1628,6 @@ export async function initMxParser(options = {}) {
     }
 
     function managedDescriptorMatches(nativeType, publicType) {
-        if (nativeType.kind === 'parse_row' && publicType.kind === 'array') return publicType.element.kind === 'int';
         if (nativeType.kind === publicType.kind) return nativeType.kind === 'handle' ? nativeType.name === publicType.name : nativeType.kind === 'array' ? managedDescriptorMatches(nativeType.element, publicType.element) : true;
         if (['array', 'list', 'fixed_array'].includes(nativeType.kind) && publicType.kind === 'array') return managedDescriptorMatches(nativeType.element, publicType.element);
         return nativeType.kind === 'handle' && publicType.kind === 'handle' && typeof classes[publicType.name] === 'function' && typeof classes[nativeType.name] === 'function' && classes[nativeType.name].prototype instanceof classes[publicType.name];
@@ -1693,7 +1655,6 @@ export async function initMxParser(options = {}) {
     function managedConstructorGuard(name, args) {
         if (managedProfile.transport_classes.includes(name)) return;
         if (!managedProfile.public_classes.includes(name)) throw new TypeError('This native implementation class has no public Java/C# constructor');
-        if (name === 'CharStream') return; // Existing exact native reader/text constructors.
         const families = managedProfile.constructors[name] ?? [];
         if (!families.some(s => managedSignatureMatches(args, s))) throw new TypeError('Arguments do not match a public Java/C# constructor of ' + name);
     }
@@ -2032,34 +1993,6 @@ export async function initMxParser(options = {}) {
     // delegate to its existing overload. Normalize only their argument container.
     const listPacks = new Map([['addDefinitions', 0], ['removeDefinitions', 0], ['addArguments', 0],
         ['addConstants', 0], ['addFunctions', 0], ['defineArguments', 0], ['defineFunction', 2]]);
-    if (catalog.lexer_rounds_array) Object.defineProperty(classes.SyntaxCheckerTokenManager.prototype, 'jjrounds', {
-        enumerable: true, get() {
-            if (!(this instanceof classes.SyntaxCheckerTokenManager) || this.isDeleted()) throw new TypeError('Native lexer rounds require a live manager');
-            return new NativeFixedArrayHandle(constructing, call(() => native.native_lexer_rounds_view(this[handle])), {kind: 'int'});
-        }
-    });
-    if (catalog.borrowed_lexer_handler?.get) Object.defineProperty(classes.SyntaxCheckerTokenManager.prototype, 'errorHandler', {
-        enumerable: true, get() {
-            if (!(this instanceof classes.SyntaxCheckerTokenManager) || this.isDeleted()) throw new TypeError('Native lexer handler requires a live manager');
-            return wrap(call(() => native[catalog.borrowed_lexer_handler.get](this[handle])), {
-                kind: 'handle',
-                name: 'TokenManagerErrorHandler',
-                nullable: true
-            });
-        }
-    });
-    for (const field of catalog.syntax_dependency_fields ?? []) Object.defineProperty(classes[field.owner].prototype, field.name, {
-        enumerable: true, get() {
-            if (!(this instanceof classes[field.owner]) || this.isDeleted()) throw new TypeError('Native dependency field requires a live ' + field.owner);
-            return wrap(call(() => native[field.get](this[handle])), field.result);
-        }
-    });
-    for (const field of catalog.borrowed_parser_tokens?.fields ?? []) Object.defineProperty(classes[field.owner].prototype, field.name, {
-        enumerable: true, get() {
-            if (!(this instanceof classes[field.owner]) || this.isDeleted()) throw new TypeError('Native borrowed field requires a live ' + field.owner);
-            return wrap(call(() => native[field.get](this[handle])), field.result);
-        }
-    });
     for (const item of catalog.emitted) {
         if (item.managed_adapter) continue;
         const owner = owners[item.owner] ??= Object.create(null);
@@ -2781,57 +2714,6 @@ export async function initMxParser(options = {}) {
             }
         });
     }
-    if (catalog.reader_buffer_read) Object.defineProperty(classes.ReaderStream.prototype, 'read', {
-        value: function (...args) {
-            if (args.length !== 3) throw new TypeError('ReaderStream.read requires buffer, offset and length');
-            const self = unwrap(this, {kind: 'handle', name: 'ReaderStream', nullable: false}), buffer = args[0];
-            if (buffer !== null && !(buffer instanceof Uint32Array)) throw new TypeError('Native ReaderStream buffer must be Uint32Array or null');
-            const offset = unwrap(args[1] instanceof Int32Value ? args[1].value : args[1], {
-                kind: 'int',
-                native: 'int'
-            }), length = unwrap(args[2], {kind: 'int', native: 'size_t'});
-            return call(() => native.native_ReaderStream_read(self, buffer, offset, length));
-        }
-    });
-
-    function throwLexerStateFailure(failure) {
-        if (failure === null) return;
-        const error = new Error(failure.message);
-        error.name = 'TokenMgrError';
-        error.errorCode = failure.errorCode;
-        error.nativeMessageCodeUnits = Object.freeze(failure.messageCodeUnits);
-        throw error;
-    }
-
-    if (catalog.syntax_lexer_state) Object.defineProperty(classes.SyntaxCheckerTokenManager.prototype, 'SwitchTo', {
-        value: function (...args) {
-            if (args.length !== 1) throw new TypeError('SyntaxCheckerTokenManager.SwitchTo requires one lexical state');
-            const self = unwrap(this, {kind: 'handle', name: 'SyntaxCheckerTokenManager', nullable: false}),
-                state = unwrap(args[0] instanceof Int32Value ? args[0].value : args[0], {kind: 'int', native: 'int'});
-            throwLexerStateFailure(call(() => native.native_SyntaxCheckerTokenManager_SwitchTo(self, state)));
-        }
-    });
-    for (const [owner, item] of Object.entries(catalog.syntax_reinit ?? {})) Object.defineProperty(classes[owner].prototype, 'ReInit', {
-        value: function (...args) {
-            const manager = owner === 'SyntaxCheckerTokenManager';
-            if (args.length < 1 || args.length > (manager ? 2 : 1)) throw new TypeError(`${owner}.ReInit requires ${manager ? 'one or two' : 'one'} parameters`);
-            const self = unwrap(this, {kind: 'handle', name: owner, nullable: false}),
-                dependency = unwrap(args[0], {kind: 'handle', name: item.dependency, nullable: true});
-            if (!manager) {
-                call(() => native.native_SyntaxChecker_ReInit(self, dependency));
-                return;
-            }
-            const state = args.length === 2 ? unwrap(args[1], {kind: 'int', native: 'int'}) : 0;
-            const failure = call(() => native.native_SyntaxCheckerTokenManager_ReInit(self, dependency, state));
-            if (failure !== null) {
-                const error = new Error(failure.message);
-                error.name = 'TokenMgrError';
-                error.errorCode = failure.errorCode;
-                error.nativeMessageCodeUnits = Object.freeze(failure.messageCodeUnits);
-                throw error;
-            }
-        }
-    });
     Object.defineProperty(classes["Token"].prototype, "isUnaryLeftOperator", {
         value: function (...args) {
             if (args.length) throw new TypeError("Managed instance accessor takes no arguments");
@@ -2940,26 +2822,6 @@ export async function initMxParser(options = {}) {
                 name: "Token",
                 nullable: false
             })])), {"kind": "handle", "name": "Token", "nullable": true});
-        }
-    });
-    Object.defineProperty(classes["JavaCCToken"].prototype, "getValue", {
-        value: function (...args) {
-            if (args.length) throw new TypeError("Managed instance accessor takes no arguments");
-            return wrap(call(() => (unwrap(this, {
-                kind: 'handle',
-                name: "JavaCCToken",
-                nullable: false
-            }), native["api_C1_06494"]([]))), {"kind": "null_pointer"});
-        }
-    });
-    Object.defineProperty(classes["CharStream"].prototype, "getTabSize", {
-        value: function (...args) {
-            if (args.length) throw new TypeError("Managed instance accessor takes no arguments");
-            return wrap(call(() => native["api_C1_06389"](unwrap(this, {
-                kind: 'handle',
-                name: "CharStream",
-                nullable: false
-            }), [0])), {"kind": "int", "native": "int"});
         }
     });
     const publicPaths = new Set(managedProfile.infrastructure_roots);

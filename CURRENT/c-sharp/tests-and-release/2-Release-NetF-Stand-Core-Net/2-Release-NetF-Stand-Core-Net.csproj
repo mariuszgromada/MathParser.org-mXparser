@@ -316,13 +316,7 @@ CONTACT
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\parsertokens\Unit.cs" Link="src\org\mariuszgromada\math\mxparser\parsertokens\Unit.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\PrimitiveElement.cs" Link="src\org\mariuszgromada\math\mxparser\PrimitiveElement.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\RecursiveArgument.cs" Link="src\org\mariuszgromada\math\mxparser\RecursiveArgument.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\ParseException.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\ParseException.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\SimpleCharStream.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\SimpleCharStream.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\SyntaxChecker.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\SyntaxChecker.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\SyntaxCheckerConstants.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\SyntaxCheckerConstants.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\SyntaxCheckerTokenManager.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\SyntaxCheckerTokenManager.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\Token.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\Token.cs" />
-    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\syntaxchecker\TokenMgrError.cs" Link="src\org\mariuszgromada\math\mxparser\syntaxchecker\TokenMgrError.cs" />
+    <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\SyntaxChecker.cs" Link="src\org\mariuszgromada\math\mxparser\SyntaxChecker.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\SerializationUtils.cs" Link="src\org\mariuszgromada\math\mxparser\SerializationUtils.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringInvariant.cs" Link="src\org\mariuszgromada\math\mxparser\StringInvariant.cs" />
     <Compile Include="..\..\src\org\mariuszgromada\math\mxparser\StringModel.cs" Link="src\org\mariuszgromada\math\mxparser\StringModel.cs" />
@@ -350,7 +344,6 @@ CONTACT
   </ItemGroup>
   <ItemGroup>
     <Folder Include="src\org\mariuszgromada\math\mxparser\mathcollection\" />
-    <Folder Include="src\org\mariuszgromada\math\mxparser\syntaxchecker\" />
     <Folder Include="src\org\mariuszgromada\math\mxparser\parsertokens\" />
   </ItemGroup>
   <ItemGroup>

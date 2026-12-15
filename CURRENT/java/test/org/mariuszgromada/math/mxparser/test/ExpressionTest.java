@@ -23889,6 +23889,7 @@ public final class ExpressionTest {
         TestCommonTools.testExprSettingsInit();
         String expStr = "Internal prevalidated tokens must not be tokenized again";
         TestCommonTools.consolePrintTestExprStart(1446, expStr);
+        Assertions.assertTrue(new Expression("2+3").checkLexSyntax());
         Expression tokenSource = new Expression("2+3");
         tokenSource.checkSyntax();
         java.lang.reflect.Constructor<Expression> constructor = Expression.class.getDeclaredConstructor(
@@ -23926,6 +23927,10 @@ public final class ExpressionTest {
             value = testExp.calculate();
             reg = expected[i];
             ok &= Double.isNaN(reg) ? Double.isNaN(value) : Math.abs(value-reg) <= 1e-12;
+            if (!Double.isNaN(reg) || "[NaN]??[NaN]".equals(inputs[i]))
+                Assertions.assertTrue(new Expression(inputs[i]).checkLexSyntax(), inputs[i]);
+            if ("[NaN]??2;3".equals(inputs[i]))
+                Assertions.assertFalse(new Expression(inputs[i]).checkLexSyntax(), inputs[i]);
         }
         testResult = ok;
         TestCommonTools.consolePrintTestExprEnd(value, reg, testResult, testExp);

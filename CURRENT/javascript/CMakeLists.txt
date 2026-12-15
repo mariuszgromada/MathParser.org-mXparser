@@ -328,3 +328,21 @@ else ()
     target_link_options(mxparser_js PRIVATE -O3 -Wl,--stack-first -sSTACK_OVERFLOW_CHECK=1)
 endif ()
 set_target_properties(mxparser_js PROPERTIES OUTPUT_NAME "mxparser-native" SUFFIX ".mjs")
+
+set(syntax_checker_cases "${CMAKE_CURRENT_LIST_DIR}/../test-data/SyntaxChecker.tsv")
+add_executable(SyntaxCheckerTest EXCLUDE_FROM_ALL "${MXP_CPP}/tests/SyntaxCheckerTest.cpp")
+target_link_libraries(SyntaxCheckerTest PRIVATE mxparser_wasm_engine)
+set_target_properties(SyntaxCheckerTest PROPERTIES SUFFIX ".mjs")
+# An Emscripten ES module exports its factory. Invoke it for the test CLI.
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/syntax-checker-entry.js"
+        CONTENT "await runSyntaxChecker();\n")
+target_link_options(SyntaxCheckerTest PRIVATE
+        -fwasm-exceptions -sENVIRONMENT=node -sEXIT_RUNTIME=1 -sEXPORT_NAME=runSyntaxChecker
+        "SHELL:--embed-file \"${syntax_checker_cases}@/SyntaxChecker.tsv\""
+        --extern-post-js "${CMAKE_CURRENT_BINARY_DIR}/syntax-checker-entry.js")
+set_property(TARGET SyntaxCheckerTest APPEND PROPERTY LINK_DEPENDS
+        "${syntax_checker_cases}" "${CMAKE_CURRENT_BINARY_DIR}/syntax-checker-entry.js")
+add_custom_target(check_syntax_checker
+        COMMAND SyntaxCheckerTest /SyntaxChecker.tsv
+        DEPENDS SyntaxCheckerTest
+        VERBATIM)

@@ -269,6 +269,13 @@ message(STATUS "CMAKE_CXX_FLAGS for TestsRun: ${CMAKE_CXX_FLAGS}")
 include(Catch)
 catch_discover_tests(UnitTests)
 
+add_executable(SyntaxCheckerTest SyntaxCheckerTest.cpp)
+mxparser_link(SyntaxCheckerTest)
+add_custom_target(check_syntax_checker
+        COMMAND SyntaxCheckerTest "${CMAKE_CURRENT_SOURCE_DIR}/../../test-data/SyntaxChecker.tsv"
+        DEPENDS SyntaxCheckerTest
+        VERBATIM)
+
 add_executable(FuzzTest EXCLUDE_FROM_ALL
 		FuzzTest.cpp
 		FuzzTestJson.cpp

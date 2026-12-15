@@ -249,6 +249,30 @@ CONTACT
             }, printErr() {
             }
         });
+        equal(Object.hasOwn(mx, 'syntaxchecker'), false);
+        for (const name of ['CharStream', 'JavaCCToken', 'ParseException', 'ReaderStream', 'SyntaxChecker',
+            'SyntaxCheckerTokenManager', 'TokenMgrError']) equal(Object.hasOwn(mx, name), false);
+        equal(mx.Token, mx.parsertokens.Token);
+        const resources = keep(mx.StringModel.getStringResources());
+        const invalid = keep(new mx.Expression('1++2'));
+        invalid.disableAttemptToFixExpStrMode();
+        equal(invalid.checkLexSyntax(), false);
+        equal(invalid.checkSyntax(), false);
+        equal(invalid.getErrorMessage().includes(`${resources.ENCOUNTERED} "1" ${resources.AT_INDEX} 1`), true);
+        invalid.setExpressionString('(1');
+        equal(invalid.checkLexSyntax(), false);
+        const eofDiagnostic = invalid.getErrorMessage().split('\n').find(line => line.includes(`${resources.WAS_EXPECTING} ")" ${resources.AT_INDEX} 2`));
+        equal(eofDiagnostic?.includes('"<EOF>"'), true);
+        invalid.setExpressionString('𝑥');
+        equal(invalid.checkLexSyntax(), false);
+        equal(invalid.getErrorMessage().includes('\\ud835'), true);
+        invalid.setExpressionString('2+3');
+        equal(invalid.checkLexSyntax(), true);
+        equal(invalid.checkSyntax(), true);
+        equal(invalid.calculate(), 5);
+        const initialTokens = invalid.getCopyOfInitialTokens().map(keep);
+        equal(initialTokens.map(token => token.tokenStr).join(''), '2+3');
+        equal(initialTokens.every(token => token instanceof mx.Token), true);
         const x = keep(new mx.Argument('x', 2));
         const expression = keep(new mx.Expression('x^2+1', x));
         equal(expression.calculate(), 5);

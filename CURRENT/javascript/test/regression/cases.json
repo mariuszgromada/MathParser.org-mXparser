@@ -5493,122 +5493,83 @@
     {
       "cpp_id": "testApi0381",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 6972,
-      "native_assertions": 10,
-      "status": "UNMAPPED",
-      "reason": "Public subset actually executed on both Nodes; original native weak predicates require explicit scope review. Not a complete W2 case.",
-      "partial_public_counterpart": {
-        "completeW2Case": false,
-        "evidence": "docs/ai/tasks/javascript-wasm-full-port/evidence/native-renewal16-composed-20261103T055718Z",
-        "fixture": "CURRENT/javascript/test/native-renewal16-cases.mjs",
-        "line": 11996,
-        "native_weak_predicates": 1,
-        "original_predicates": 10,
-        "public_predicates": 9,
-        "review_required": true,
-        "source": "CURRENT/cpp/tests/ApiTest.cpp"
-      }
+      "line": 6975,
+      "native_assertions": 3,
+      "status": "MAPPED_NOT_RUN",
+      "scenario": {"style": "assertions", "settings": "Api", "test": "testApi0381", "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs", "expected_assertions": 3},
+      "adaptation": "Check syntax again after changing a valid expression."
     },
     {
       "cpp_id": "testApi0382",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 6991,
-      "native_assertions": 10,
-      "status": "UNMAPPED",
-      "reason": "Public subset actually executed on both Nodes; original native weak predicates require explicit scope review. Not a complete W2 case.",
-      "partial_public_counterpart": {
-        "completeW2Case": false,
-        "evidence": "docs/ai/tasks/javascript-wasm-full-port/evidence/native-renewal16-composed-20261103T055718Z",
-        "fixture": "CURRENT/javascript/test/native-renewal16-cases.mjs",
-        "line": 12015,
-        "native_weak_predicates": 1,
-        "original_predicates": 10,
-        "public_predicates": 9,
-        "review_required": true,
-        "source": "CURRENT/cpp/tests/ApiTest.cpp"
-      }
+      "line": 6986,
+      "native_assertions": 3,
+      "status": "MAPPED_NOT_RUN",
+      "scenario": {"style": "assertions", "settings": "Api", "test": "testApi0382", "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs", "expected_assertions": 3},
+      "adaptation": "Check recovery after replacing an invalid expression."
     },
     {
       "cpp_id": "testApi0383",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 7012,
-      "native_assertions": 6,
+      "line": 6999,
+      "native_assertions": 4,
       "scenario": {
         "style": "assertions",
         "settings": "Api",
         "test": "testApi0383",
         "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs",
-        "expected_assertions": 1019
+        "expected_assertions": 4
       },
-      "status": "MAPPED_NOT_RUN"
+      "status": "MAPPED_NOT_RUN",
+      "adaptation": "Check the escaped Unicode character, position, and UTF-8 round trip."
     },
     {
       "cpp_id": "testApi0384",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 7032,
-      "native_assertions": 6,
+      "line": 7011,
+      "native_assertions": 2,
       "scenario": {
         "style": "assertions",
         "settings": "Api",
         "test": "testApi0384",
         "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs",
-        "expected_assertions": 99
+        "expected_assertions": 8
       },
-      "status": "MAPPED_NOT_RUN"
+      "status": "MAPPED_NOT_RUN",
+      "adaptation": "Check the end-of-input message after four whitespace variations."
     },
     {
       "cpp_id": "testApi0385",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 7060,
-      "native_assertions": 27,
-      "status": "UNMAPPED",
-      "reason": "Public subset actually executed on both Nodes; original native weak predicates require explicit scope review. Not a complete W2 case.",
-      "partial_public_counterpart": {
-        "completeW2Case": false,
-        "evidence": "D:\\Codex\\MathParser.org-mXparser\\docs\\ai\\tasks\\javascript-wasm-full-port\\evidence\\native-completion4-public-runtime-20261103T223224Z",
-        "fixture": "CURRENT/javascript/test/native-completion4-cases.mjs",
-        "line": 12084,
-        "native_private_or_protected_predicates": 8,
-        "original_predicates": 7128,
-        "public_predicates": 7120,
-        "review_required": true,
-        "scope": "Original generated protected/private position arrays or saved-call state remain native;all original full W1/native2298 tests passed. No whole pure-public W2 case PASS inferred.",
-        "source": "CURRENT/cpp/tests/ApiTest.cpp"
-      }
+      "line": 7022,
+      "native_assertions": 6,
+      "status": "MAPPED_NOT_RUN",
+      "scenario": {"style": "assertions", "settings": "Api", "test": "testApi0385", "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs", "expected_assertions": 6},
+      "adaptation": "Check end-of-input positions for long and short inputs."
     },
     {
       "cpp_id": "testApi0386",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 7112,
-      "native_assertions": 5,
-      "status": "UNMAPPED",
-      "reason": "Public subset actually executed on both Nodes; original native weak predicates require explicit scope review. Not a complete W2 case.",
-      "partial_public_counterpart": {
-        "completeW2Case": false,
-        "evidence": "D:\\Codex\\MathParser.org-mXparser\\docs\\ai\\tasks\\javascript-wasm-full-port\\evidence\\native-completion4-public-runtime-20261103T223224Z",
-        "fixture": "CURRENT/javascript/test/native-completion4-cases.mjs",
-        "line": 12136,
-        "native_private_or_protected_predicates": 16,
-        "original_predicates": 40,
-        "public_predicates": 24,
-        "review_required": true,
-        "scope": "Original generated protected/private position arrays or saved-call state remain native;all original full W1/native2298 tests passed. No whole pure-public W2 case PASS inferred.",
-        "source": "CURRENT/cpp/tests/ApiTest.cpp"
-      }
+      "line": 7039,
+      "native_assertions": 4,
+      "status": "MAPPED_NOT_RUN",
+      "scenario": {"style": "assertions", "settings": "Api", "test": "testApi0386", "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs", "expected_assertions": 32},
+      "adaptation": "Check the encountered-token message and recovery across repeated calls."
     },
     {
       "cpp_id": "testApi0387",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 7139,
-      "native_assertions": 10,
+      "line": 7056,
+      "native_assertions": 3,
       "scenario": {
         "style": "assertions",
         "settings": "Api",
         "test": "testApi0387",
         "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs",
-        "expected_assertions": 227
+        "expected_assertions": 96
       },
-      "status": "MAPPED_NOT_RUN"
+      "status": "MAPPED_NOT_RUN",
+      "adaptation": "Keep the earlier error message when the expression text changes."
     },
     {
       "cpp_id": "testBellNumberInputBounds",
@@ -61451,16 +61412,17 @@
     {
       "cpp_id": "testExpr1446",
       "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
-      "line": 24307,
+      "line": 24325,
       "native_assertions": 1,
       "scenario": {
         "style": "assertions",
         "settings": "Expr",
         "test": "testExpr1446",
         "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs",
-        "expected_assertions": 1
+        "expected_assertions": 3
       },
-      "status": "MAPPED_NOT_RUN"
+      "status": "MAPPED_NOT_RUN",
+      "adaptation": "The internal prevalidated-token constructor is private. Check its source text, public tokens, and repeated calculation."
     },
     {
       "cpp_id": "testOwnershipNativeGraphs",
@@ -74650,10 +74612,11 @@
     {
       "cpp_id": "testSyntaxCheckerAdaptation",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 9282,
-      "native_assertions": 49,
-      "scenario": null,
-      "status": "NOT_APPLICABLE"
+      "line": 9185,
+      "native_assertions": 10,
+      "scenario": {"style": "assertions", "settings": "Api", "test": "testSyntaxCheckerAdaptation", "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs", "expected_assertions": 85},
+      "status": "MAPPED_NOT_RUN",
+      "adaptation": "Check syntax diagnostics, Unicode, and recovery through Expression."
     },
     {
       "cpp_id": "testApi0455",
@@ -76498,10 +76461,11 @@
     {
       "cpp_id": "testApi0599",
       "source": "CURRENT/cpp/tests/ApiTestB.cpp",
-      "line": 14256,
-      "native_assertions": 1,
-      "scenario": null,
-      "status": "NOT_APPLICABLE"
+      "line": 14055,
+      "native_assertions": 4,
+      "scenario": {"style": "assertions", "settings": "Api", "test": "testApi0599", "implementation": "CURRENT/javascript/test/regression/native-new-cases.mjs", "expected_assertions": 4},
+      "status": "MAPPED_NOT_RUN",
+      "adaptation": "Check end-of-input and supplementary Unicode diagnostics."
     },
     {
       "cpp_id": "testApi0600",
@@ -77380,7 +77344,7 @@
     {
       "cpp_id": "testExpr1447",
       "source": "CURRENT/cpp/tests/ExpressionTest.cpp",
-      "line": 24365,
+      "line": 24366,
       "native_assertions": 1,
       "scenario": {
         "style": "assertions",
@@ -81042,7 +81006,6 @@
     }
   ],
   "not_applicable": {
-    "testApi0599": "Direct endOfInput/readChar-at-EOF and raw Unicode writer checks use native syntax checker helpers outside the JS binding.",
     "testApi0601": "Replaces native internal keyword-list cache fields. Java/C# and the JS interface expose keyword queries, not these C++ storage fields.",
     "testApi0600": "Replaces a writable native C++ parser regexp. The corresponding Java and C# constants and JS binding field are read-only.",
     "testApi0400": "Exercises parallel conversion on one native process. The supported WASM host uses separate module instances for its Workers.",
@@ -81050,7 +81013,6 @@
     "testApi0426": "Exercises native cross-thread atomic publication on one cancellation registry. Each WASM module has its own registry.",
     "testApi0431": "Requires globally cancelling multiple native threads in one engine instance. WASM Worker modules have separate global cancellation flags.",
     "testApi0432": "Requires native threads to run the legacy and token calculations side by side in one engine instance. WASM Workers use separate engines.",
-    "testSyntaxCheckerAdaptation": "Exercises native protected parser state, raw error-handler callbacks and JavaCC token ownership. The public JS/WASM API does not expose these internal operations.",
     "testApi0576": "Exercises the native two-dimensional allocation and C++ dereferenced pointer comparison and removal helpers.",
     "testApi0582": "Tests the native raw UTF-8 byte converter. The JS binding accepts JavaScript strings through its managed boundary.",
     "testApi0589": "Races native release calls on the same cancellation registry. Each WASM module has a separate registry.",
@@ -81068,10 +81030,6 @@
     "testOwnershipRemoveReaddAndDeserialize": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
     "testNativeMathConversionPreconditions": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
     "testApi0375": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
-    "testApi0381": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
-    "testApi0382": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
-    "testApi0385": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
-    "testApi0386": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
     "testOwnershipNativeGraphs": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
     "testVariadicRuntimeCollections": "C++ VariadicProcessor runtime collection implementation, excluded from the managed public profile.",
     "testOwnershipFailedDeserialization": "Original case inspects native weak_ptr/destructor lifetime, which cannot be observed through the public JS API; equivalent public lifetime operations are exercised by interop/extended tests and instrumented binding validation.",
@@ -81087,8 +81045,6 @@
     "testApi0377": "Tests C++ StringBuilder/VariadicProcessor mutable implementation buffers, excluded from the managed public profile.",
     "testApi0378": "Direct C++ ExpressionUtils helper is not public in Java/C#; equivalent public help rendering and null-label recovery are covered by extended tests.",
     "testApi0380": "Original conjunction mutates C++ VariadicProcessor internal globals; public dependency and null-list behavior are covered independently.",
-    "testApi0383": "Tests C++ byte-vector syntaxchecker.addUnicodeEscapes helper, excluded from the managed public profile; public Unicode parsing is covered independently.",
-    "testExpr1446": "Invokes internal pre-tokenized Expression constructor absent from the managed public profile.",
     "testUnicode0000": "Tests native UTF8toUTF16/UTF16toUTF8 conversion utilities, not part of the managed public profile; JS Unicode transport/parsing is covered by extended tests and tutorial.",
     "testUnicode0001": "Tests native UTF8toUTF16/UTF16toUTF8 conversion utilities, not part of the managed public profile; JS Unicode transport/parsing is covered by extended tests and tutorial.",
     "testUnicode0002": "Tests native UTF8toUTF16/UTF16toUTF8 conversion utilities, not part of the managed public profile; JS Unicode transport/parsing is covered by extended tests and tutorial.",
@@ -81143,8 +81099,8 @@
     "testApi0374": {"start": ["API", 374, "Gamma recurrence without representable progress"], "end": "API"},
     "testApi0376": {"start": ["API", 376, "Other numeral base conversion from int and double digit parameters"], "end": "API"},
     "testApi0379": {"start": ["API", 379, "C++ recursive argument wide-value definition factory matches StringPtr with empty and nonempty packs"], "end": "API"},
-    "testApi0384": {"start": ["API", 384, "C++ character stream positional adjustment follows Java increment order"], "end": "API"},
-    "testApi0387": {"start": ["API", 387, "C++ parse exception constructor safely preserves borrowed native inputs"], "end": "API"},
+    "testApi0384": {"start": ["API", 384, "C++ syntax diagnostics preserve prepared positions across line endings"], "end": "API"},
+    "testApi0387": {"start": ["API", 387, "Expression keeps the previous syntax message after changing text"], "end": "API"},
     "testExpr0000": {"suite": "Expression", "message": "Empty expression string ...... ", "end": "Expr"},
     "testExpr0001": {"start": ["Expr", 1, "2+1"], "before": 1, "end": "Expr"},
     "testExpr0002": {"start": ["Expr", 2, "1-2"], "before": 1, "end": "Expr"},
@@ -82818,6 +82774,12 @@
     "testSyn0625": {"start": ["Syn", 625, "∂-(x^3,x,2)"], "end": "Syn"},
     "testSyn0626": {"start": ["Syn", 626, "∑(k,1,4,k^2)"], "end": "Syn"},
     "testSyn0627": {"start": ["Syn", 627, "∏(k,1,3,k+1)"], "end": "Syn"},
-    "testSyn0628": {"start": ["Syn", 628, "solve(t^2-2,t,1,2)"], "end": "Syn"}
+    "testSyn0628": {"start": ["Syn", 628, "solve(t^2-2,t,1,2)"], "end": "Syn"},
+    "testApi0381": {"start": ["API", 381, "Expression checks syntax again after changing text"], "end": "API"},
+    "testApi0382": {"start": ["API", 382, "Expression checks syntax after replacing invalid text"], "end": "API"},
+    "testApi0383": {"start": ["API", 383, "C++ Unicode syntax diagnostics preserve valid UTF-8"], "end": "API"},
+    "testApi0385": {"start": ["API", 385, "Expression reports syntax positions for long and short inputs"], "end": "API"},
+    "testApi0386": {"start": ["API", 386, "Expression reports syntax errors across repeated checks"], "end": "API"},
+    "testApi0599": {"start": ["API", 599, "Expression reports end-of-input and supplementary Unicode diagnostics"], "end": "API"}
   }
 }

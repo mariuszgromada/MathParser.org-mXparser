@@ -672,25 +672,7 @@ add_library(MathParserOrgMxParser SHARED
 		org/mariuszgromada/math/mxparser/StringResourcesVietnamese.hpp
 		org/mariuszgromada/math/mxparser/StringUtils.cpp
 		org/mariuszgromada/math/mxparser/StringUtils.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/ErrorHandler.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/ErrorHandler.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/ErrorMessage.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/ErrorMessage.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/JavaCC.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/JavaCCToken.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/JavaCCToken.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/ParseException.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/ParseException.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerConstants.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerTokenManager.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerTokenManager.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/TokenManager.hpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/TokenMgrError.cpp
-		org/mariuszgromada/math/mxparser/syntaxchecker/TokenMgrError.hpp
+		org/mariuszgromada/math/mxparser/SyntaxChecker.hpp
 		org/mariuszgromada/math/mxparser/Tutorial.cpp
 		org/mariuszgromada/math/mxparser/Tutorial.hpp
 		org/mariuszgromada/math/mxparser/wrapper/Array.hpp

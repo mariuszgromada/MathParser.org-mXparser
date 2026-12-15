@@ -224,9 +224,6 @@
 #include <sstream>
 #include "Miscellaneous.hpp"
 #include "org/mariuszgromada/math/mxparser.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerTokenManager.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"
@@ -6977,192 +6974,97 @@ TEST_CASE("testApi0380", "[API]") {
 
 TEST_CASE("testApi0381", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    TestCommonTools::consolePrintTestApiStart(381, "C++ character stream buffer cleanup is repeatable");
-    auto stream = syntaxchecker::new_CharStream(S("ab"));
-    const std::weak_ptr<syntaxchecker::CharStream> observer = stream;
-    CHECK(stream->BeginToken() == UTF('a'));
-    CHECK_NOTHROW(stream->DeleteBuffers());
-    CHECK_NOTHROW(stream->DeleteBuffers());
-    CHECK_NOTHROW(stream->ReInit(UTF("xy"), 1, 1));
-    CHECK(stream->BeginToken() == UTF('x'));
-    CHECK(stream->readChar() == UTF('y'));
-    CHECK(stream->endOfInput());
-    CHECK_NOTHROW(stream->DeleteBuffers());
-    CHECK_NOTHROW(stream.reset());
-    CHECK(observer.expired());
+    TestCommonTools::consolePrintTestApiStart(381, "Expression checks syntax again after changing text");
+    auto expression = new_Expression(UTF("ab"));
+    CHECK(expression->checkLexSyntax());
+    expression->setExpressionString(UTF("xy"));
+    CHECK(expression->checkLexSyntax());
+    CHECK(expression->checkLexSyntax());
     TestCommonTools::consolePrintTestApiEnd(true);
 }
-
 
 TEST_CASE("testApi0382", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    TestCommonTools::consolePrintTestApiStart(382, "C++ syntax checker cleanup is repeatable");
-    const auto stream = syntaxchecker::new_CharStream(S("1+2"));
-    auto manager = syntaxchecker::new_SyntaxCheckerTokenManager(stream);
-    auto parser = syntaxchecker::new_SyntaxChecker(manager);
-    const std::weak_ptr<syntaxchecker::SyntaxChecker> observer = parser;
-    CHECK(parser->checkSyntax());
-    CHECK_NOTHROW(parser->clear());
-    CHECK_NOTHROW(parser->clear());
-    CHECK_NOTHROW(stream->ReInit(UTF("2+3"), 1, 1));
-    CHECK_NOTHROW(manager->ReInit(stream.get()));
-    CHECK_NOTHROW(parser->ReInit(manager.get()));
-    CHECK(parser->checkSyntax());
-    CHECK_NOTHROW(parser->clear());
-    CHECK_NOTHROW(parser.reset());
-    CHECK(observer.expired());
+    TestCommonTools::consolePrintTestApiStart(382, "Expression checks syntax after replacing invalid text");
+    auto expression = new_Expression(UTF("1+2"));
+    expression->disableAttemptToFixExpStrMode();
+    CHECK(expression->checkLexSyntax());
+    expression->setExpressionString(UTF("1+"));
+    CHECK_FALSE(expression->checkLexSyntax());
+    expression->setExpressionString(UTF("2+3"));
+    CHECK(expression->checkLexSyntax());
     TestCommonTools::consolePrintTestApiEnd(true);
 }
-
 
 TEST_CASE("testApi0383", "[API]") {
     TestCommonTools::testApiSettingsInit();
     TestCommonTools::consolePrintTestApiStart(383, "C++ Unicode syntax diagnostics preserve valid UTF-8");
-    for (int code = 0x80; code < 0xff; code++) {
-        const String text(1, static_cast<Char>(code));
-        const auto escaped = syntaxchecker::addUnicodeEscapes(text);
-        CHECK_NOTHROW(UTF8toUTF16(escaped));
-        CHECK(escaped.size() == 6);
-        for (const unsigned char byte : escaped) CHECK(byte < 0x80);
-    }
-    CHECK(syntaxchecker::addUnicodeEscapes(UTF("\u00ac")) == "\\u00ac");
-    const auto stream = syntaxchecker::new_CharStream(S(UTF("\u00ac")));
-    auto manager = syntaxchecker::new_SyntaxCheckerTokenManager(stream);
-    const auto parser = syntaxchecker::new_SyntaxChecker(manager);
-    CHECK_FALSE(parser->checkSyntax());
-    CHECK(parser->errorMessages->size() > 0);
+    auto expression = new_Expression(UTF("\u00ac"));
+    CHECK_FALSE(expression->checkLexSyntax());
+    const auto message = expression->getErrorMessage();
+    CHECK(message->find(UTF("at index 1")) != String::npos);
+    CHECK(message->find(UTF("\\u00ac")) != String::npos);
+    CHECK(UTF8toUTF16(UTF16toUTF8(*message)) == *message);
     TestCommonTools::consolePrintTestApiEnd(true);
 }
-
 
 TEST_CASE("testApi0384", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    TestCommonTools::consolePrintTestApiStart(384, "C++ character stream positional adjustment follows Java increment order");
-    const String inputs[] = {UTF("abcdefgh"), UTF("a\nbc\nxyz"), UTF("ab\r\ncdef")};
-    const int expected[3][8][2] = {
-        {{11, 20}, {10, 21}, {10, 22}, {10, 23}, {10, 24}, {10, 25}, {10, 26}, {10, 27}},
-        {{13, 20}, {10, 21}, {11, 1}, {11, 2}, {11, 3}, {12, 1}, {12, 2}, {12, 3}},
-        {{12, 20}, {10, 21}, {10, 22}, {10, 23}, {11, 1}, {11, 2}, {11, 3}, {11, 4}}
-    };
-    for (int mode = 0; mode < 3; mode++) {
-        syntaxchecker::CharStream stream(inputs[mode], 1, 1, 8);
-        CHECK(stream.BeginToken() == inputs[mode][0]);
-        for (int index = 1; index < 8; index++) CHECK(stream.readChar() == inputs[mode][index]);
-        // Initialize every position cell before adjustment can wrap the ring.
-        CHECK_NOTHROW(stream.adjustBeginLineColumn(10, 20));
-        stream.backup(8);
-        for (int index = 0; index < 8; index++) {
-            CHECK(stream.readChar() == inputs[mode][index]);
-            CHECK(stream.getEndLine() == expected[mode][index][0]);
-            CHECK(stream.getEndColumn() == expected[mode][index][1]);
-        }
+    TestCommonTools::consolePrintTestApiStart(384, "C++ syntax diagnostics preserve prepared positions across line endings");
+    for (const String text : {UTF("(1\n2"), UTF("(1\r2"), UTF("(1\r\n2"), UTF("(1\t2")}) {
+        auto expression = new_Expression(text);
+        CHECK_FALSE(expression->checkLexSyntax());
+        CHECK(expression->getErrorMessage()->find(UTF("Was expecting \")\" at index 4 but got \"<EOF>\"")) != String::npos);
     }
     TestCommonTools::consolePrintTestApiEnd(true);
 }
-
-
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/ParseException.hpp"
 
 TEST_CASE("testApi0385", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    TestCommonTools::consolePrintTestApiStart(385, "C++ character stream initializes newly allocated position cells");
-    class PositionStream : public syntaxchecker::CharStream {
-    public:
-        using syntaxchecker::CharStream::CharStream;
-        int capacity() const { return bufsize; }
-        int position() const { return bufpos; }
-        bool zeroPositionsFrom(int first) const {
-            for (int i = first; i < bufsize; i++)
-                if (bufline[i] != 0 || bufcolumn[i] != 0) return false;
-            return true;
-        }
-    };
-    PositionStream partial(String(UTF("abcdefgh")), 1, 1, 8);
-    CHECK(partial.zeroPositionsFrom(0));
-    CHECK(partial.BeginToken() == UTF('a'));
-    CHECK(partial.readChar() == UTF('b'));
-    CHECK(partial.readChar() == UTF('c'));
-    CHECK_NOTHROW(partial.adjustBeginLineColumn(10, 20));
-    CHECK(partial.getBeginLine() == 10);
-    CHECK(partial.getBeginColumn() == 20);
-    CHECK(partial.getEndLine() == 10);
-    CHECK(partial.getEndColumn() == 22);
-    partial.ReInit(UTF("xy"), 2, 3, 8);
-    CHECK(partial.zeroPositionsFrom(0));
-    CHECK(partial.BeginToken() == UTF('x'));
-    CHECK(partial.getEndLine() == 2);
-    CHECK(partial.getEndColumn() == 3);
-
+    TestCommonTools::consolePrintTestApiStart(385, "Expression reports syntax positions for long and short inputs");
     const String input(10000, UTF('x'));
-    PositionStream expanded(input, 1, 1, 8);
-    CHECK(expanded.BeginToken() == UTF('x'));
-    for (int i = 1; i <= 8; i++) CHECK(expanded.readChar() == UTF('x'));
-    CHECK(expanded.capacity() == 2056);
-    CHECK(expanded.position() == 8);
-    CHECK(expanded.getEndColumn() == 9);
-    CHECK(expanded.zeroPositionsFrom(9));
-
-    PositionStream wrapped(input, 1, 1, 4096);
-    for (int i = 0; i < 3000; i++) CHECK(wrapped.BeginToken() == UTF('x'));
-    CHECK(wrapped.BeginToken() == UTF('x'));
-    for (int i = 1; i <= 4096; i++) CHECK(wrapped.readChar() == UTF('x'));
-    CHECK(wrapped.capacity() == 6144);
-    CHECK(wrapped.position() == 4096);
-    CHECK(wrapped.getBeginColumn() == 3001);
-    CHECK(wrapped.getEndColumn() == 7097);
-    CHECK(wrapped.zeroPositionsFrom(4097));
+    auto expression = new_Expression(input);
+    CHECK(expression->checkLexSyntax());
+    expression->setExpressionString(UTF('(') + input);
+    CHECK_FALSE(expression->checkLexSyntax());
+    CHECK(expression->getErrorMessage()->find(UTF("at index 10001")) != String::npos);
+    expression->setExpressionString(UTF("(1"));
+    CHECK_FALSE(expression->checkLexSyntax());
+    CHECK(expression->getErrorMessage()->find(UTF("Was expecting \")\" at index 2 but got \"<EOF>\"")) != String::npos);
+    expression->setExpressionString(UTF("xy"));
+    CHECK(expression->checkLexSyntax());
     TestCommonTools::consolePrintTestApiEnd(true);
 }
-
 
 TEST_CASE("testApi0386", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    TestCommonTools::consolePrintTestApiStart(386, "C++ syntax checker reinitialization releases saved lookahead calls");
-    const auto stream = syntaxchecker::new_CharStream(S("1+2"));
-    auto manager = syntaxchecker::new_SyntaxCheckerTokenManager(stream);
-    const auto parser = syntaxchecker::new_SyntaxChecker(manager);
+    TestCommonTools::consolePrintTestApiStart(386, "Expression reports syntax errors across repeated checks");
+    auto expression = new_Expression(UTF(""));
+    expression->disableAttemptToFixExpStrMode();
     for (int iteration = 0; iteration < 8; iteration++) {
-        stream->ReInit(UTF("1+2"), 1, 1);
-        manager->ReInit(stream.get());
-        parser->ReInit(manager.get());
-        CHECK_NOTHROW(parser->jj_2_1(2));
-        for (int repetition = 0; repetition < 3; repetition++) {
-            parser->jj_save(0, 3);
-            parser->jj_save(153, 3);
-            parser->jj_save(154, 3);
-        }
-        stream->ReInit(UTF("3+4"), 1, 1);
-        manager->ReInit(stream.get());
-        CHECK_NOTHROW(parser->ReInit(manager.get()));
-        CHECK(parser->token->kind == 0);
-        CHECK_NOTHROW(parser->jj_rescan_token());
-        CHECK(parser->checkSyntax());
+        expression->setExpressionString(UTF("f(1,2)+3"));
+        CHECK(expression->checkLexSyntax());
+        expression->setExpressionString(UTF("1++2"));
+        CHECK_FALSE(expression->checkLexSyntax());
+        CHECK(expression->getErrorMessage()->find(UTF("Encountered \"1\" at index 1 while parsing.")) != String::npos);
+        expression->setExpressionString(UTF("3+4"));
+        CHECK(expression->checkLexSyntax());
     }
     TestCommonTools::consolePrintTestApiEnd(true);
 }
 
-
 TEST_CASE("testApi0387", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    TestCommonTools::consolePrintTestApiStart(387, "C++ parse exception constructor safely preserves borrowed native inputs");
-    int row[] = {1, 0};
-    int *expected[] = {row};
-    syntaxchecker::JJString images[] = {UTF("<EOF>"), UTF("token")};
-    syntaxchecker::JavaCCToken current(0, UTF("current")), unexpected(1, UTF("unexpected"));
-    current.next = &unexpected;
+    TestCommonTools::consolePrintTestApiStart(387, "Expression keeps the previous syntax message after changing text");
+    auto expression = new_Expression(UTF(""));
     for (int iteration = 0; iteration < 32; iteration++) {
-        const syntaxchecker::ParseException exception(current, expected, images);
-        CHECK(exception.currentToken.kind == 0);
-        CHECK(exception.currentToken.image == UTF("current"));
-        CHECK(exception.currentToken.next == &unexpected);
-        CHECK(exception.expectedTokenSequences == expected);
-        CHECK(exception.tokenImage == images);
-        CHECK(exception.expectedTokenSequences[0][0] == 1);
-        CHECK(exception.tokenImage[1] == UTF("token"));
+        expression->setExpressionString(UTF("[x"));
+        CHECK_FALSE(expression->checkLexSyntax());
+        const auto previous = expression->getErrorMessage();
+        expression->setExpressionString(UTF("1+2"));
+        CHECK(expression->checkLexSyntax());
+        CHECK(previous->find(UTF("Was expecting \"]\" at index 2 but got \"<EOF>\"")) != String::npos);
     }
-    CHECK(current.next == &unexpected);
-    CHECK(unexpected.image == UTF("unexpected"));
-    CHECK(row[0] == 1);
     TestCommonTools::consolePrintTestApiEnd(true);
 }
 
@@ -9279,139 +9181,35 @@ namespace {
 
 
 
-// Maintainer's functional adaptation check; intentionally unnumbered.
+// Diagnostics and recovery through the public Expression API.
 TEST_CASE("testSyntaxCheckerAdaptation", "[API]") {
-    using namespace org::mariuszgromada::math::mxparser::syntaxchecker;
-    using ErrorType = ErrorMessage::ErrorType;
     TestCommonTools::testApiSettingsInit();
-    bool testResult = false;
-    std::cout << "Syntax checker adaptation: C++ ownership, diagnostics and stream reuse" << std::endl;
+    std::cout << "Expression syntax diagnostics and recovery" << std::endl;
 
-    // CPP-04/09/13: every factory overload feeds the real wide-character parser.
-    StringPtr sharedText = S(UTF("1+2"));
-    std::vector<CharStreamPtr> streams = {
-        new_CharStream(sharedText), new_CharStream(String(UTF("1+2"))),
-        new_CharStream(std::string("1+2")), new_CharStream(UTF("1+2")), new_CharStream("1+2")
-    };
-    for (const CharStreamPtr &stream : streams) {
-        auto manager = new_SyntaxCheckerTokenManager(stream);
-        auto parser = new_SyntaxChecker(manager);
-        REQUIRE(parser->checkSyntax());
-        REQUIRE(parser->errorMessages->empty());
-        REQUIRE(manager->errorMessages->empty());
-    }
-    auto utf8Stream = new_CharStream(std::string("\xcf\x80"));
-    REQUIRE(utf8Stream->BeginToken() == L'\u03c0');
-    auto decimalStream = new_CharStream(UTF("2.5"));
-    auto decimalManager = new_SyntaxCheckerTokenManager(decimalStream);
-    std::unique_ptr<JavaCCToken> decimal(decimalManager->getNextToken());
-    REQUIRE(decimal->kind == DECIMAL_NUMBER);
-    REQUIRE(decimal->image == UTF("2.5"));
-    REQUIRE(decimal->beginLine == 0);
-    REQUIRE(decimal->beginColumn == 0);
-
-    // CPP-06: each of the three independent error sources must make syntax false.
-    struct ParserWithErrorFlag : SyntaxChecker {
-        explicit ParserWithErrorFlag(TokenManager *manager) : SyntaxChecker(manager) {}
-        void markError() { hasError = true; }
-    };
-    auto flagStream = new_CharStream(UTF("1+2"));
-    auto flagManager = new_SyntaxCheckerTokenManager(flagStream);
-    ParserWithErrorFlag flagged(flagManager.get());
-    flagged.markError();
-    REQUIRE_FALSE(flagged.checkSyntax());
-    REQUIRE(flagged.errorMessages->empty());
-    REQUIRE(flagManager->errorMessages->empty());
-
-    auto errorStream = new_CharStream(UTF("1+2"));
-    auto errorManager = new_SyntaxCheckerTokenManager(errorStream);
-    auto errorParser = new_SyntaxChecker(errorManager);
-    ErrorHandler parserHandler;
-    parserHandler.handleOtherError(UTF("parser-only error"), errorParser.get());
-    REQUIRE(errorParser->errorMessages->size() == 1);
-    REQUIRE(errorParser->errorMessages->at(0)->errorType == ErrorType::OtherError);
-    REQUIRE(errorParser->errorMessages->at(0)->error == UTF("parser-only error"));
-    REQUIRE(errorManager->errorMessages->empty());
-    REQUIRE_FALSE(errorParser->checkSyntax());
-
-    auto lexicalStream = new_CharStream(UTF("1+2"));
-    auto lexicalManager = new_SyntaxCheckerTokenManager(lexicalStream);
-    auto lexicalParser = new_SyntaxChecker(lexicalManager);
-    TokenManagerErrorHandler lexicalHandler;
-    lexicalHandler.lexicalError(UTF("lexer-only error"), lexicalManager.get());
-    REQUIRE(lexicalParser->errorMessages->empty());
-    REQUIRE(lexicalManager->errorMessages->size() == 1);
-    REQUIRE(lexicalManager->errorMessages->at(0)->errorType == ErrorType::LexicalErrorGeneral);
-    REQUIRE(lexicalManager->errorMessages->at(0)->error == UTF("lexer-only error"));
-    REQUIRE_FALSE(lexicalParser->checkSyntax());
-
-    // CPP-07/08/16: callbacks preserve error type, position, escaping and narrow fixEOF.
-    JavaCCToken unexpected(UNICODE_NAME, UTF("\u03c0"));
-    unexpected.beginLine = 7;
-    unexpected.beginColumn = 9;
-    parserHandler.handleUnexpectedToken(_EOF, UTF("EOF"), &unexpected, errorParser.get());
-    ErrorMessagePtr message = errorParser->errorMessages->back();
-    REQUIRE(message->errorType == ErrorType::UnexpectedToken);
-    REQUIRE(message->encounteredOrExpecting == UTF("EOL"));
-    REQUIRE(message->butGotOrWhileParsingOrAfter == UTF("\\u03c0"));
-    REQUIRE(message->atLine == 7);
-    REQUIRE(message->atColumn == 9);
-    unexpected.image = UTF("<EOF>");
-    parserHandler.handleUnexpectedToken(_EOF, UTF("<EOF>"), &unexpected, errorParser.get());
-    message = errorParser->errorMessages->back();
-    REQUIRE(message->encounteredOrExpecting == UTF("<EOF>"));
-    REQUIRE(message->butGotOrWhileParsingOrAfter == UTF("<EOF>"));
-    parserHandler.handleParseError(nullptr, &unexpected, "expression", errorParser.get());
-    message = errorParser->errorMessages->back();
-    REQUIRE(message->errorType == ErrorType::ParseError);
-    REQUIRE(message->encounteredOrExpecting == UTF("<EOF>"));
-    REQUIRE(message->butGotOrWhileParsingOrAfter == UTF("expression"));
-    REQUIRE(parserHandler.getErrorCount() == 3);
-    lexicalHandler.lexicalError(true, 0, 4, 5, UTF("prefix"), L'\u00e9', lexicalManager.get());
-    message = lexicalManager->errorMessages->back();
-    REQUIRE(message->errorType == ErrorType::LexicalErrorDetails);
-    REQUIRE(message->EOFSeen);
-    REQUIRE(message->atLine == 4);
-    REQUIRE(message->atColumn == 5);
-    REQUIRE(message->encounteredOrExpecting == UTF("\u00e9"));
-    REQUIRE(message->butGotOrWhileParsingOrAfter == UTF("prefix"));
-    REQUIRE(addUnicodeEscapes(JJString(1, L'\x7f')) == std::string(1, '\x7f'));
-    REQUIRE(addUnicodeEscapes(UTF("\u0080\u00e9\u03c0")) == "\\u0080\\u00e9\\u03c0");
-
-    // CPP-10/11: tiny buffers must grow and preserve adjusted positions across a newline.
-    String text = String(5000, L'a') + UTF("\t\nb");
-    CharStream chars(text, 0, 0, 8);
-    chars.BeginToken();
-    for (size_t i = 1; i < text.size(); ++i) chars.readChar();
-    chars.adjustBeginLineColumn(7, 9);
-    REQUIRE(chars.getBeginLine() == 7);
-    REQUIRE(chars.getBeginColumn() == 9);
-    REQUIRE(chars.getEndLine() == 8);
-    REQUIRE(chars.getEndColumn() == 1);
-
-    // CPP-12: keep dependencies alive during repeated valid parses, ReInit and clear.
-    auto reuseStream = new_CharStream(UTF("f(1,2)+3"));
-    auto reuseManager = new_SyntaxCheckerTokenManager(reuseStream);
-    auto reuseParser = new_SyntaxChecker(reuseManager);
+    auto expression = new_Expression(UTF(""));
     for (int round = 0; round < 16; ++round) {
-        REQUIRE(reuseParser->checkSyntax());
-        auto nextStream = new_CharStream(round % 2 == 0 ? UTF("1+2") : UTF("f(1,2)+3"));
-        reuseManager->ReInit(nextStream.get());
-        reuseParser->ReInit(reuseManager.get());
-        reuseStream = nextStream;
+        expression->setExpressionString(UTF("f(1,2)+3"));
+        REQUIRE(expression->checkLexSyntax());
+        expression->setExpressionString(UTF("\u03c0"));
+        REQUIRE(expression->checkLexSyntax());
+        expression->setExpressionString(UTF("(1"));
+        REQUIRE_FALSE(expression->checkLexSyntax());
+        REQUIRE(expression->getErrorMessage()->find(UTF("Was expecting \")\" at index 2 but got \"<EOF>\"")) != String::npos);
+        expression->setExpressionString(UTF("2.5"));
+        REQUIRE(expression->checkLexSyntax());
     }
-    REQUIRE(reuseParser->checkSyntax());
-    reuseParser->clear();
-    reuseParser->clear();
 
-    // A real malformed expression must also be rejected through the public integration.
+    expression->setExpressionString(UTF('(') + String(5000, UTF('a')) + UTF("\t\nb"));
+    REQUIRE_FALSE(expression->checkLexSyntax());
+
     mXparser::disableAttemptToFixExpStrMode();
     auto malformed = new_Expression("1+");
     REQUIRE_FALSE(malformed->checkLexSyntax());
     REQUIRE_FALSE(malformed->getErrorMessage()->empty());
-    testResult = true;
-    TestCommonTools::consolePrintTestApiEnd(testResult);
-    REQUIRE(testResult);
+    malformed->setExpressionString("1+1");
+    REQUIRE(malformed->checkLexSyntax());
+    REQUIRE(malformed->calculate() == 2);
+    TestCommonTools::consolePrintTestApiEnd(true);
 }
 
 TEST_CASE("testApi0455", "[API]") {
@@ -14256,21 +14054,14 @@ TEST_CASE("testApi0598", "[API]") {
 
 TEST_CASE("testApi0599", "[API]") {
     TestCommonTools::testApiSettingsInit();
-    bool testResult = false;
-    std::string testDescr = "Native syntax checker retains its position at end of input";
-    TestCommonTools::consolePrintTestApiStart(599, testDescr);
-
-    syntaxchecker::CharStream stream(String(UTF("x")), 1, 1, 8);
-    testResult = stream.BeginToken() == UTF('x') && stream.endOfInput()
-            && stream.readChar() == 0 && stream.readChar() == 0 && stream.getEndColumn() == 1;
-    stream.ReInit(String(), 1, 1, 8);
-    testResult &= stream.endOfInput() && stream.BeginToken() == 0 && stream.GetImage().empty();
-
-    const String supplementary = UTF8toUTF16("\xF0\xAA\x80\x80");
-    testResult &= syntaxchecker::addUnicodeEscapes(supplementary) == "\\ud868\\udc00";
-
-    TestCommonTools::consolePrintTestApiEnd(testResult);
-    REQUIRE(testResult);
+    TestCommonTools::consolePrintTestApiStart(599, "Expression reports end-of-input and supplementary Unicode diagnostics");
+    auto expression = new_Expression(UTF("(x"));
+    CHECK_FALSE(expression->checkLexSyntax());
+    CHECK(expression->getErrorMessage()->find(UTF("Was expecting \")\" at index 2 but got \"<EOF>\"")) != String::npos);
+    expression->setExpressionString(UTF8toUTF16("\xF0\xAA\x80\x80"));
+    CHECK_FALSE(expression->checkLexSyntax());
+    CHECK(expression->getErrorMessage()->find(UTF("\\ud868")) != String::npos);
+    TestCommonTools::consolePrintTestApiEnd(true);
 }
 
 TEST_CASE("testApi0600", "[API]") {

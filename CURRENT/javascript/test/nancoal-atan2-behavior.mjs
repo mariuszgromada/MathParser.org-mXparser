@@ -287,6 +287,10 @@ export function runNaNAtan2Behavior(mx, testId) {
                 received = expression.calculate();
                 near(received, expected[i], input);
             });
+            const syntaxProbe = keep(new mx.Expression('[NaN]??[NaN]'));
+            eq(syntaxProbe.checkLexSyntax(), true);
+            syntaxProbe.setExpressionString('[NaN]??2;3');
+            eq(syntaxProbe.checkLexSyntax(), false);
             consolePrintTestExprEnd(mx, received, expected.at(-1), true, expression);
         });
         scenario('testExpr1448', () => {

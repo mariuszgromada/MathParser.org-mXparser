@@ -219,7 +219,6 @@ package org.mariuszgromada.math.mxparser;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
-import java.io.StringReader;
 import java.io.Serializable;
 import java.lang.ref.WeakReference;
 import java.util.*;
@@ -249,11 +248,6 @@ import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
 import org.mariuszgromada.math.mxparser.parsertokens.RandomVariable;
 import org.mariuszgromada.math.mxparser.parsertokens.Token;
 import org.mariuszgromada.math.mxparser.parsertokens.Unit;
-import org.mariuszgromada.math.mxparser.syntaxchecker.ParseException;
-import org.mariuszgromada.math.mxparser.syntaxchecker.SimpleCharStream;
-import org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker;
-import org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxCheckerTokenManager;
-import org.mariuszgromada.math.mxparser.syntaxchecker.TokenMgrError;
 
 /**
  * Expression - base class for real expression definition.
@@ -5082,7 +5076,11 @@ public class Expression extends PrimitiveElement implements Serializable {
 			registerSyntaxDepthError(StringInvariant.EMPTY);
 		} else {
 			try {
-				validation.check(expressionStringCleaned);
+				SyntaxChecker.Result result = validation.check(expressionStringCleaned);
+				if (result.status != SyntaxChecker.Status.OK) {
+					syntax = SYNTAX_ERROR;
+					registerGrammarError(StringInvariant.EMPTY, result);
+				}
 			} catch (Throwable e) {
 				syntax = SYNTAX_ERROR;
 				registerSyntaxLexicalError(StringInvariant.EMPTY, e);
@@ -5120,42 +5118,23 @@ public class Expression extends PrimitiveElement implements Serializable {
 	private static final ThreadLocal<WeakReference<GrammarValidation>> grammarValidation = new ThreadLocal<>();
 
 	private static final class GrammarValidation {
-		private final SimpleCharStream shortStream;
-		private final SyntaxCheckerTokenManager tokenManager;
-		private final SyntaxChecker parser;
+		private final SyntaxChecker parser = new SyntaxChecker();
 		private final WeakReference<GrammarValidation> cachedReference;
 		private final int shortSyntaxBufferSize;
 		private String acceptedText;
 
-		private GrammarValidation(String text, int shortSyntaxBufferSize) {
+		private GrammarValidation(int shortSyntaxBufferSize) {
 			this.shortSyntaxBufferSize = shortSyntaxBufferSize;
-			StringReader reader = new StringReader(text);
-			if (shortSyntaxBufferSize > 0) {
-				shortStream = new SimpleCharStream(reader, 1, 1, shortSyntaxBufferSize);
-				tokenManager = new SyntaxCheckerTokenManager(shortStream);
-				parser = new SyntaxChecker(tokenManager);
-				cachedReference = new WeakReference<>(this);
-			} else {
-				shortStream = null;
-				tokenManager = null;
-				parser = new SyntaxChecker(reader);
-				cachedReference = null;
-			}
+			cachedReference = shortSyntaxBufferSize > 0 ? new WeakReference<>(this) : null;
 		}
 
-		private void reset(String text) {
-			acceptedText = null;
-			shortStream.ReInit(new StringReader(text), 1, 1, shortSyntaxBufferSize);
-			tokenManager.ReInit(shortStream);
-			parser.ReInit(tokenManager);
-		}
-
-		private void check(String text) throws ParseException {
-			if (!text.equals(acceptedText)) parser.checkSyntax();
-			if (cachedReference != null) {
+		private SyntaxChecker.Result check(String text) {
+			SyntaxChecker.Result result = text.equals(acceptedText) ? SyntaxChecker.OK : parser.validate(text);
+			if (result.status == SyntaxChecker.Status.OK && cachedReference != null) {
 				acceptedText = text;
 				grammarValidation.set(cachedReference);
 			}
+			return result;
 		}
 	}
 
@@ -5164,14 +5143,13 @@ public class Expression extends PrimitiveElement implements Serializable {
 		// Short input cannot contain enough opening parentheses to exceed the limit.
 		if (length > maxSyntaxNestingDepth && syntaxNestingTooDeep(text, maxSyntaxNestingDepth)) return null;
 		int shortSyntaxBufferSize = mXparser.SHORT_SYNTAX_BUFFER_SIZE;
-		// Leave one slot free for EOF; larger inputs keep the normal growable stream.
-		if (length >= shortSyntaxBufferSize) return new GrammarValidation(text, 0);
+		if (length >= shortSyntaxBufferSize) return new GrammarValidation(0);
 		WeakReference<GrammarValidation> reference = grammarValidation.get();
 		GrammarValidation validation = reference == null ? null : reference.get();
 		if (validation == null || validation.shortSyntaxBufferSize != shortSyntaxBufferSize)
-			return new GrammarValidation(text, shortSyntaxBufferSize);
+			return new GrammarValidation(shortSyntaxBufferSize);
 		grammarValidation.set(null);
-		if (!text.equals(validation.acceptedText)) validation.reset(text);
+		if (!text.equals(validation.acceptedText)) validation.acceptedText = null;
 		return validation;
 	}
 
@@ -5258,6 +5236,16 @@ public class Expression extends PrimitiveElement implements Serializable {
 	}
 	private void registerSyntaxLexicalError(String recursionInfoLevel, Throwable e) {
 		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.buildErrorMessageFromException(e));
+	}
+	private int registerGrammarError(String recursionInfoLevel, SyntaxChecker.Result result) {
+		if (result.status == SyntaxChecker.Status.DEPTH_LIMIT) {
+			registerSyntaxDepthError(recursionInfoLevel);
+			return SYNTAX_CHECK_DEPTH_ERROR;
+		}
+		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
+				StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE
+						+ StringModel.buildErrorMessageFromGrammarResult(expressionStringCleaned, result));
+		return SYNTAX_CHECK_ERROR;
 	}
 	private void registerSyntaxDepthError(String recursionInfoLevel) {
 		errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
@@ -5804,7 +5792,12 @@ public class Expression extends PrimitiveElement implements Serializable {
 			try {
 				int sourceLength = expressionStringCleaned.length();
 				if (sourceLength >= 256 && !reserveTokenizationWork(sourceLength)) return registerTokenizationStopped(recursionInfoLevel);
-				validation.check(expressionStringCleaned);
+				SyntaxChecker.Result result = validation.check(expressionStringCleaned);
+				if (result.status != SyntaxChecker.Status.OK) {
+					int error = registerGrammarError(recursionInfoLevel, result);
+					registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+					return error;
+				}
 				if (isFullyCompiled) markAsNotFullyCompiled();
 				if (!tokenizeExpressionString(builtinTokens, true)) return registerTokenizationStopped(recursionInfoLevel);
 
@@ -5837,7 +5830,7 @@ public class Expression extends PrimitiveElement implements Serializable {
 
 					performSyntaxStackPopIfEndOfSectionLevel(token, syntaxStack);
 				}
-			} catch (Exception | TokenMgrError e) {
+			} catch (Exception e) {
 				registerSyntaxLexicalError(recursionInfoLevel, e);
 				syntax = SYNTAX_ERROR;
 			}

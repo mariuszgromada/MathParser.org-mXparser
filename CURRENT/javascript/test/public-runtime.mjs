@@ -565,15 +565,13 @@ try {
     eq(copy !== null, true);
     eq(copy.isAliasOf(token), false);
     eq(copy.tokenTypeId, token.tokenTypeId);
-    const lexical = keep(new mx.JavaCCToken(1, 'x'));
-    eq(lexical.getValue(), null);
-    eq(mx.JavaCCToken.getValue, undefined);
     eq(mx.BooleanAlgebra.and(1, 1), 1);
     eq(mx.BooleanAlgebra.or(0, 1), 1);
     eq(mx.BooleanAlgebra.not(1), 0);
     eq(mx.BooleanAlgebra.NULL, 2);
-    eq(mx.syntaxchecker.EOF, 0);
-    eq(mx.syntaxchecker.DECIMAL, 48);
+    eq(mx.Token, mx.parsertokens.Token);
+    for (const name of ['syntaxchecker', 'CharStream', 'JavaCCToken', 'ParseException', 'ReaderStream',
+        'SyntaxChecker', 'SyntaxCheckerTokenManager', 'TokenMgrError']) eq(Object.hasOwn(mx, name), false);
     current = 'native vector and archive path domains';
     const resized = keep(new mx.Vector('int', -3));
     eq(resized.size(), 0);
@@ -599,33 +597,22 @@ try {
         archive.disableBinarySerialization();
     }
 
-    current = 'native cleanup and borrowed cache getters';
-    const stream = keep(new mx.CharStream('ab', 1, 1));
-    eq(stream.getTabSize(), 1);
-    stream.setTabSize(0);
-    eq(stream.getTabSize(), 1);
-    stream.setTabSize(-3);
-    eq(stream.getTabSize(), 1);
-    stream.setTabSize(8);
-    eq(stream.getTabSize(), 8);
-    reject(() => stream.getTabSize(1));
-    eq(stream.DeleteBuffers, undefined);
-    stream.Done();
-    stream.ReInit('1+2', 1, 1);
-    const manager = keep(new mx.SyntaxCheckerTokenManager(stream)), parser = keep(new mx.SyntaxChecker(manager));
-    eq(parser.jj_nt, null);
-    eq(parser.jj_input_stream, undefined);
-    eq(manager.jjrounds, undefined);
-    eq(parser.checkSyntax(), true);
-    keep(parser.jj_nt);
-    eq(typeof keep(parser.token_source).getNextToken, 'function');
-    current = 'original native array alias views';
-    const p = keep(new mx.ParseException(lexical, [[1, 2], []], ['a', 'b'])), table = keep(p.expectedTokenSequences),
-        images = keep(p.tokenImage), q = keep(new mx.ParseException(lexical, table, images)),
-        other = keep(q.expectedTokenSequences), row = keep(table.get(0)), otherRow = keep(other.get(0));
-    row.set(0, 7);
-    eq(otherRow.get(0), 7);
-    eq(images.get(1), 'b');
+    current = 'public syntax diagnostics and application tokens';
+    const syntax = keep(new mx.Expression('1++2'));
+    syntax.disableAttemptToFixExpStrMode();
+    eq(syntax.checkLexSyntax(), false);
+    eq(syntax.checkSyntax(), false);
+    eq(syntax.getErrorMessage().includes('"1"'), true);
+    syntax.setExpressionString('(1');
+    eq(syntax.checkLexSyntax(), false);
+    eq(syntax.getErrorMessage().includes('<EOF>'), true);
+    syntax.setExpressionString('2+3');
+    eq(syntax.checkLexSyntax(), true);
+    eq(syntax.checkSyntax(), true);
+    eq(syntax.calculate(), 5);
+    const tokens = syntax.getCopyOfInitialTokens().map(keep);
+    eq(tokens.map(token => token.tokenStr), ['2', '+', '3']);
+    eq(tokens.every(token => token instanceof mx.parsertokens.Token), true);
     current = 'allowed native random/collection/serialization transport';
     const random = keep(new mx.Random());
     random.setSeed(7);

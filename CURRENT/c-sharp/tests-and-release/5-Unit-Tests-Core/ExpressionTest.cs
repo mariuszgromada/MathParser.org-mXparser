@@ -23916,6 +23916,7 @@ namespace org.mariuszgromada.math.mxparser.test {
 			String expStr = "Internal prevalidated tokens must not be tokenized again";
 			TestCommonTools.consolePrintTestExprStart(1446, expStr);
 			Expression tokenSource = new Expression("2+3");
+			Assert.IsTrue(tokenSource.checkLexSyntax());
 			tokenSource.checkSyntax();
 			Type[] signature = {
 				typeof(String),
@@ -23962,6 +23963,10 @@ namespace org.mariuszgromada.math.mxparser.test {
             testExp = new Expression(inputs[i]);
             value = testExp.calculate();
             reg = expected[i];
+            if (!Double.IsNaN(reg) || inputs[i] == "[NaN]??[NaN]") {
+                Assert.IsTrue(new Expression(inputs[i]).checkLexSyntax(), inputs[i]);
+            }
+            if (inputs[i] == "[NaN]??2;3") Assert.IsFalse(new Expression(inputs[i]).checkLexSyntax());
             ok &= Double.IsNaN(reg) ? Double.IsNaN(value) : Math.Abs(value-reg) <= 1e-12;
         }
         testResult = ok;

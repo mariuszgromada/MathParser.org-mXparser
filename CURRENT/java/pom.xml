@@ -277,6 +277,14 @@ CONTACT
 	<build>
 		<sourceDirectory>${project.basedir}/src</sourceDirectory>
 		<testSourceDirectory>${project.basedir}/test</testSourceDirectory>
+		<testResources>
+			<testResource>
+				<directory>${project.basedir}/../test-data</directory>
+				<includes>
+					<include>SyntaxChecker.tsv</include>
+				</includes>
+			</testResource>
+		</testResources>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -311,9 +319,6 @@ CONTACT
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
 				<version>3.10.1</version>
-				<configuration>
-					<excludePackageNames>org.mariuszgromada.math.mxparser.syntaxchecker</excludePackageNames>
-				</configuration>
 				<executions>
 					<execution>
 						<id>attach-javadocs</id>
@@ -346,6 +351,7 @@ CONTACT
 					<argLine>-Dfile.encoding=UTF-8</argLine>
 					<includes>
 						<include>SyntaxTest.java</include>
+						<include>SyntaxCheckerTest.java</include>
 						<include>ApiTest.java</include>
 						<include>ExpressionTest.java</include>
 						<include>PerformanceTest.java</include>

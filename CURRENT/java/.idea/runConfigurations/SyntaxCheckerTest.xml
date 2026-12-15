@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="SyntaxCheckerTest" type="JUnit" factoryName="JUnit">
+    <module name="MathParser.org-mXparser" />
+    <option name="PACKAGE_NAME" value="org.mariuszgromada.math.mxparser" />
+    <option name="MAIN_CLASS_NAME" value="org.mariuszgromada.math.mxparser.SyntaxCheckerTest" />
+    <option name="TEST_OBJECT" value="class" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

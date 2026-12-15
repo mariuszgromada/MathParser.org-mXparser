@@ -216,57 +216,80 @@
  * - online store: https://payhip.com/infima
  */
 
-// Explicit public counterparts of the four appended original native cases.
-// Protected/private generated state checks stay in original native W1/ASan.
+// Public expression counterparts for the native validator integration tests.
 export const nativeCompletionCases={
  testApi0384(mx,keep,check){
-  const inputs=['abcdefgh','a\nbc\nxyz','ab\r\ncdef'];
-  const expected=[[[11,20],[10,21],[10,22],[10,23],[10,24],[10,25],[10,26],[10,27]],[[13,20],[10,21],[11,1],[11,2],[11,3],[12,1],[12,2],[12,3]],[[12,20],[10,21],[10,22],[10,23],[11,1],[11,2],[11,3],[11,4]]];
-  for(let mode=0;mode<3;mode++){
-   const stream=keep(new mx.CharStream(inputs[mode],1,1,8));check(stream.BeginToken()===inputs[mode][0]);
-   for(let index=1;index<8;index++)check(stream.readChar()===inputs[mode][index]);
-   stream.adjustBeginLineColumn(10,20);check(true);stream.backup(8);
-   for(let index=0;index<8;index++){check(stream.readChar()===inputs[mode][index]);check(stream.getEndLine()===expected[mode][index][0]);check(stream.getEndColumn()===expected[mode][index][1]);}
+  for(const text of ['(1\n2','(1\r2','(1\r\n2','(1\t2']){
+   const expression=keep(new mx.Expression(text));
+   check(!expression.checkLexSyntax());
+   check(expression.getErrorMessage().includes('Was expecting ")" at index 4 but got "<EOF>"'));
   }
  },
  testApi0385(mx,keep,check){
-  const partial=keep(new mx.CharStream('abcdefgh',1,1,8));
-  check(partial.BeginToken()==='a');check(partial.readChar()==='b');check(partial.readChar()==='c');
-  partial.adjustBeginLineColumn(10,20);check(true);check(partial.getBeginLine()===10);check(partial.getBeginColumn()===20);check(partial.getEndLine()===10);check(partial.getEndColumn()===22);
-  partial.ReInit('xy',2,3,8);check(partial.BeginToken()==='x');check(partial.getEndLine()===2);check(partial.getEndColumn()===3);
-  const input='x'.repeat(10000),expanded=keep(new mx.CharStream(input,1,1,8));check(expanded.BeginToken()==='x');
-  for(let i=1;i<=8;i++)check(expanded.readChar()==='x');check(expanded.getEndColumn()===9);
-  const wrapped=keep(new mx.CharStream(input,1,1,4096));for(let i=0;i<3000;i++)check(wrapped.BeginToken()==='x');
-  check(wrapped.BeginToken()==='x');for(let i=1;i<=4096;i++)check(wrapped.readChar()==='x');
-  check(wrapped.getBeginColumn()===3001);check(wrapped.getEndColumn()===7097);
+  const input='x'.repeat(10000),expression=keep(new mx.Expression(input));
+  check(expression.checkLexSyntax());
+  expression.setExpressionString('('+input);
+  check(!expression.checkLexSyntax());
+  check(expression.getErrorMessage().includes('at index 10001'));
+  expression.setExpressionString('(1');
+  check(!expression.checkLexSyntax());
+  check(expression.getErrorMessage().includes('Was expecting ")" at index 2 but got "<EOF>"'));
+  expression.setExpressionString('xy');
+  check(expression.checkLexSyntax());
  },
  testApi0386(mx,keep,check){
-  const stream=keep(new mx.CharStream('1+2',0,0)),manager=keep(new mx.SyntaxCheckerTokenManager(stream)),parser=keep(new mx.SyntaxChecker(manager));
+  const expression=keep(new mx.Expression(''));
+  expression.disableAttemptToFixExpStrMode();
   for(let iteration=0;iteration<8;iteration++){
-   stream.ReInit('1+2',1,1);manager.ReInit(stream);parser.ReInit(manager);
-   // Original existing C++ lookahead entry populates native saved calls.
-   // Direct private jj_save/index154 state is checked by original native case.
-   parser.jj_2_1(2);
-   stream.ReInit('3+4',1,1);manager.ReInit(stream);parser.ReInit(manager);check(true);
-   const token=keep(parser.token);check(token.kind===0);check(parser.checkSyntax());
+   expression.setExpressionString('f(1,2)+3');
+   check(expression.checkLexSyntax());
+   expression.setExpressionString('1++2');
+   check(!expression.checkLexSyntax());
+   check(expression.getErrorMessage().includes('Encountered "1" at index 1 while parsing.'));
+   expression.setExpressionString('3+4');
+   check(expression.checkLexSyntax());
   }
  },
  testApi0387(mx,keep,check){
-  const stream=keep(new mx.CharStream('1+2',0,0)),manager=keep(new mx.SyntaxCheckerTokenManager(stream)),parser=keep(new mx.SyntaxChecker(manager));
-  const current=keep(parser.getToken(0)),unexpected=keep(parser.getToken(1));current.kind=0;current.image='current';unexpected.kind=1;unexpected.image='unexpected';
-  const allocation=keep(new mx.ParseException());allocation.expectedTokenSequences=[[1,0]];allocation.tokenImage=['<EOF>','token'];
-  const expected=keep(allocation.expectedTokenSequences),images=keep(allocation.tokenImage),row=keep(expected.get(0));
+  const expression=keep(new mx.Expression(''));
   for(let iteration=0;iteration<32;iteration++){
-   const exception=new mx.ParseException(current,expected,images),token=exception.currentToken,linked=token.next,sequences=exception.expectedTokenSequences,tokenImages=exception.tokenImage,first=sequences.get(0);
-   try{check(token.kind===0);check(token.image==='current');check(linked.isAliasOf(unexpected));check(sequences.isAliasOf(expected));check(tokenImages.isAliasOf(images));check(first.get(0)===1);check(tokenImages.get(1)==='token');}
-   finally{for(const value of[first,tokenImages,sequences,linked,token,exception])value.delete();}
+   expression.setExpressionString('[x');
+   check(!expression.checkLexSyntax());
+   const previous=expression.getErrorMessage();
+   expression.setExpressionString('1+2');
+   check(expression.checkLexSyntax());
+   check(previous.includes('Was expecting "]" at index 2 but got "<EOF>"'));
   }
-  const next=keep(current.next);check(next.isAliasOf(unexpected));check(unexpected.image==='unexpected');check(row.get(0)===1);
+ },
+ testApi0599(mx,keep,check){
+  const expression=keep(new mx.Expression('(x'));
+  check(!expression.checkLexSyntax());
+  check(expression.getErrorMessage().includes('Was expecting ")" at index 2 but got "<EOF>"'));
+  expression.setExpressionString(String.fromCodePoint(0x2a000));
+  check(!expression.checkLexSyntax());
+  check(expression.getErrorMessage().includes('\\ud868'));
+ },
+ testSyntaxCheckerAdaptation(mx,keep,check){
+  const expression=keep(new mx.Expression(''));
+  for(let round=0;round<16;round++){
+   expression.setExpressionString('f(1,2)+3');
+   check(expression.checkLexSyntax());
+   expression.setExpressionString('π');
+   check(expression.checkLexSyntax());
+   expression.setExpressionString('(1');
+   check(!expression.checkLexSyntax());
+   check(expression.getErrorMessage().includes('Was expecting ")" at index 2 but got "<EOF>"'));
+   expression.setExpressionString('2.5');
+   check(expression.checkLexSyntax());
+  }
+  expression.setExpressionString('('+'a'.repeat(5000)+'\t\nb');
+  check(!expression.checkLexSyntax());
+  mx.mXparser.disableAttemptToFixExpStrMode();
+  const malformed=keep(new mx.Expression('1+'));
+  check(!malformed.checkLexSyntax());
+  check(malformed.getErrorMessage().length>0);
+  malformed.setExpressionString('1+1');
+  check(malformed.checkLexSyntax());
+  check(malformed.calculate()===2);
  }
-};
-export const nativeCompletionAccounting={
- testApi0384:{original:99,public:99,nativeOnly:0},
- testApi0385:{original:7128,public:7120,nativeOnly:8,reason:'Original protected position-array initialization/capacity/buffer-index introspection;actual original native regression retained.'},
- testApi0386:{original:40,public:24,nativeOnly:16,reason:'Generated lookahead/rescan private in managed ports and direct private saved-call state;actual original native regression retained.'},
- testApi0387:{original:227,public:227,nativeOnly:0}
 };

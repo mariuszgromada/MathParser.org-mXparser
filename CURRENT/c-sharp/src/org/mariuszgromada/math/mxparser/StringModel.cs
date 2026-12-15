@@ -216,9 +216,7 @@
  * - online store: https://payhip.com/infima
  */
 using org.mariuszgromada.math.mxparser.parsertokens;
-using org.mariuszgromada.math.mxparser.syntaxchecker;
 using System;
-using System.Text;
 
 namespace org.mariuszgromada.math.mxparser {
     /// <summary>A class containing definitions of text strings that are with respect to the user's language.</summary>
@@ -1326,91 +1324,46 @@ namespace org.mariuszgromada.math.mxparser {
                     ;
         }
 
-        private static String buildErrorMessageFromParseException(ParseException pe) {
-            if (pe.currentToken == null)
-                return StringUtils.trimNotNull(pe.Message);
-
-            if (pe.currentToken.next == null)
-                return StringUtils.trimNotNull(pe.Message);
-
-            if (pe.currentToken.next.image == null)
-                return StringUtils.trimNotNull(pe.Message);
-
-            if (pe.expectedTokenSequences == null)
-                return StringUtils.trimNotNull(pe.Message);
-
-            if (pe.expectedTokenSequences.Length == 0)
-                return StringUtils.trimNotNull(pe.Message);
-
-            if (pe.tokenImage == null)
-                return StringUtils.trimNotNull(pe.Message);
-
-            String errorMessage = STRING_RESOURCES.ENCOUNTERED
-                    + StringInvariant.SPACE
-                    + StringUtils.surroundQuoteAddSpace(pe.currentToken.next.image)
-                    + STRING_RESOURCES.AT_INDEX
-                    + StringInvariant.SPACE
-                    + pe.currentToken.next.beginColumn
-                    + StringInvariant.DOT
-                    + StringInvariant.SPACE
-                    ;
-
-            bool[] expectedTokenAdded = new bool[pe.tokenImage.Length];
-            int numberOfExpectedTokensAdded = 0;
-            StringBuilder expectedTokens = new StringBuilder();
-
-            for (int i = 0; i < pe.expectedTokenSequences.Length; i++) {
-                int numberOfTokensInSequence = pe.expectedTokenSequences[i].Length;
-                if (numberOfTokensInSequence > 0) {
-                    int expectedTokenIndex = (int)pe.expectedTokenSequences[i][0];
-                    if (!expectedTokenAdded[expectedTokenIndex]) {
-                        if (numberOfExpectedTokensAdded == mXparser.ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS) {
-                            expectedTokens.Append(StringInvariant.AND_CONTINUE);
-                            numberOfExpectedTokensAdded++;
-                            break;
-                        }
-                        String expectedTokenImage = pe.tokenImage[expectedTokenIndex];
-                        expectedTokens.Append(StringInvariant.NEW_LINE);
-                        expectedTokens.Append(StringInvariant.TAB_AS_SPACES);
-                        expectedTokens.Append(expectedTokenImage);
-                        if (pe.expectedTokenSequences[i][numberOfTokensInSequence - 1] != 0) {
-                            expectedTokens.Append(StringInvariant.SPACE);
-                            expectedTokens.Append(StringInvariant.DOTS);
-                        }
-                        expectedTokenAdded[expectedTokenIndex] = true;
-                        numberOfExpectedTokensAdded++;
-                    }
-                }
-                if (numberOfExpectedTokensAdded > mXparser.ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS)
-                    break;
+        internal static String buildErrorMessageFromGrammarResult(String text, SyntaxChecker.Result result) {
+            switch (result.status) {
+                case SyntaxChecker.Status.SYNTAX:
+                    int last = result.encountered == 0 ? result.start16 - 1 : result.start16;
+                    int column = grammarColumn(text, last);
+                    String encountered = STRING_RESOURCES.ENCOUNTERED + StringInvariant.SPACE
+                            + StringUtils.surroundQuoteAddSpace(text.Substring(result.start16, result.end16 - result.start16))
+                            + STRING_RESOURCES.AT_INDEX + StringInvariant.SPACE + column + StringInvariant.DOT;
+                    if (!result.hasExpected) return encountered;
+                    return encountered
+                            + StringInvariant.SPACE + STRING_RESOURCES.WAS_EXPECTING + StringInvariant.COLON_SPACE
+                            + StringInvariant.NEW_LINE + StringInvariant.TAB_AS_SPACES
+                            + (result.expected == 0 ? "<EOL>" : result.expectedImage() + StringInvariant.SPACE + StringInvariant.DOTS);
+                case SyntaxChecker.Status.LEXICAL:
+                    return STRING_RESOURCES.UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
+                            + StringInvariant.SPACE + STRING_RESOURCES.ERROR + StringInvariant.COLON_SPACE
+                            + STRING_RESOURCES.AT_INDEX + StringInvariant.SPACE + result.offset16
+                            + StringInvariant.COLON_SPACE + StringUtils.surroundQuoteAddSpace(result.unit.ToString()).Trim();
+                default:
+                    return STRING_RESOURCES.UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED + StringInvariant.SPACE + result.status;
             }
-
-            if (numberOfExpectedTokensAdded > 1)
-                errorMessage += STRING_RESOURCES.WAS_EXPECTING_ONE_OF + StringInvariant.COLON_SPACE + expectedTokens;
-            else
-                errorMessage += STRING_RESOURCES.WAS_EXPECTING + StringInvariant.COLON_SPACE + expectedTokens;
-
-            return errorMessage;
         }
 
-        private static String buildErrorMessageFromTokenMgrError(TokenMgrError tme) {
-            return STRING_RESOURCES.UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
-                    + StringInvariant.SPACE
-                    + STRING_RESOURCES.ERROR
-                    + StringInvariant.COLON_SPACE
-                    + StringUtils.trimNotNull(tme.Message)
-                    ;
+        // The C# char stream used 8-column tab stops and advanced a line on the next character.
+        private static int grammarColumn(String text, int last) {
+            int column = 0;
+            char previous = '\0';
+            for (int i = 0; i <= last; i++) {
+                char current = text[i];
+                if (previous == '\n' || previous == '\r' && current != '\n') column = 1;
+                else column++;
+                if (current == '\t') column += 7 - (column - 1) % 8;
+                previous = current;
+            }
+            return column;
         }
 
         internal static String buildErrorMessageFromException(Exception e) {
             if (e == null)
                 return STRING_RESOURCES.NULL_OBJECT_PROVIDED;
-
-            if (e is ParseException)
-                    return buildErrorMessageFromParseException((ParseException) e);
-
-            if (e is TokenMgrError)
-                return buildErrorMessageFromTokenMgrError((TokenMgrError) e);
 
             return STRING_RESOURCES.UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
                     + StringInvariant.SPACE

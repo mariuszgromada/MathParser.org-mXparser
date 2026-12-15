@@ -24328,6 +24328,7 @@ TEST_CASE("testExpr1446", "[Expression]") {
     TestCommonTools::consolePrintTestExprStart(1446, expStr);
     const StringPtr tokenSourceText = S(UTF("2+3"));
     ExpressionPtr tokenSource = new_Expression(tokenSourceText);
+    REQUIRE(tokenSource->checkLexSyntax());
     tokenSource->checkSyntax();
     const StringPtr description = S(expStr);
     const ListPtr<TokenPtr> initialTokens = tokenSource->getCopyOfInitialTokens();
@@ -24383,6 +24384,10 @@ TEST_CASE("testExpr1447", "[Expression]") {
         reg = expected[i];
         ok &= Double::isNaN(reg) ? Double::isNaN(value) : std::abs(value-reg) <= 1e-12;
     }
+    auto syntaxProbe = new_Expression("[NaN]??[NaN]");
+    CHECK(syntaxProbe->checkLexSyntax());
+    syntaxProbe->setExpressionString("[NaN]??2;3");
+    CHECK_FALSE(syntaxProbe->checkLexSyntax());
     testResult = ok;
     TestCommonTools::consolePrintTestExprEnd(value, reg, testResult, testExp);
     CHECK(testResult);

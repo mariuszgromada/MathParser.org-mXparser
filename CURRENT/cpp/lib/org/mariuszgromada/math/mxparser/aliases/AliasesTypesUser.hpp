@@ -333,19 +333,7 @@ namespace org::mariuszgromada::math::mxparser {
 	}
 
 	namespace syntaxchecker {
-		class CharStream;
-		class SyntaxChecker;
-		class SyntaxCheckerTokenManager;
-		class TokenMgrError;
-		class ParseException;
-		class SyntaxChecker;
-
-		using CharStreamPtr = std::shared_ptr<CharStream>;
-		using SyntaxCheckerPtr = std::shared_ptr<SyntaxChecker>;
-		using SyntaxCheckerTokenManagerPtr = std::shared_ptr<SyntaxCheckerTokenManager>;
-		using TokenMgrErrorPtr = std::shared_ptr<TokenMgrError>;
-		using ParseExceptionPtr = std::shared_ptr<ParseException>;
-		using SyntaxCheckerPtr = std::shared_ptr<SyntaxChecker>;
+		struct SyntaxResult;
 	}
 
 	namespace stringutils {

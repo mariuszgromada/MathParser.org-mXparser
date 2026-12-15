@@ -233,10 +233,6 @@ namespace mx_binding {
         return constant;
     }
 
-    inline syntaxchecker::ErrorMessagePtr constructHelperErrorMessage(val) {
-        return std::make_shared<syntaxchecker::ErrorMessage>();
-    }
-
     template<StringResourcesPtr(*Factory)()>
     StringResourcesPtr resourceFactoryWithNewLine() {
         requireResourceNewLine();

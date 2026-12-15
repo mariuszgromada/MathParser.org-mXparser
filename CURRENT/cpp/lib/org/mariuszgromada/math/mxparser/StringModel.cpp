@@ -241,7 +241,7 @@
 #include "org/mariuszgromada/math/mxparser/StringInvariant.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResources.hpp"
 #include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/ParseException.hpp"
+#include "org/mariuszgromada/math/mxparser/SyntaxChecker.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/Array.hpp"
 
 namespace org::mariuszgromada::math::mxparser {
@@ -2514,63 +2514,66 @@ namespace org::mariuszgromada::math::mxparser {
 		       + StringInvariant::DOT;
 	}
 
-	API_VISIBLE StringPtr StringModel::buildErrorMessageFromParseError(const ErrorMessagePtr &parseError) {
-		return getStringResources()->ENCOUNTERED
-		       + StringInvariant::SPACE
-		       + StringUtils::surroundQuoteAddSpace(S(parseError->encounteredOrExpecting))
-		       + getStringResources()->AT_INDEX
-		       + StringInvariant::SPACE
-		       + StringUtils::toString(parseError->atColumn)
-		       + StringInvariant::SPACE
-		       + getStringResources()->WHILE_PARSING
-		       //+ StringInvariant::SPACE
-		       //+ StringUtils::surroundQuote(S(parseError->butGotOrWhileParsingOrAfter))
-		       + StringInvariant::DOT;
+	namespace {
+		// Use the original ASCII spelling for non-ASCII UTF-16 units, including unmatched surrogates.
+		StringPtr grammarFragment(std::u16string_view text) {
+			constexpr Char hex[] = UTF("0123456789abcdef");
+			String fragment;
+			for (char16_t unit : text) {
+				if (unit < 0x80) {
+					fragment.push_back(static_cast<Char>(unit));
+				} else {
+					fragment.append(UTF("\\u"));
+					for (int shift = 12; shift >= 0; shift -= 4) fragment.push_back(hex[(unit >> shift) & 0x0f]);
+				}
+			}
+			return S(fragment);
+		}
+
+		// JavaCC advanced the line when it read the character after the line break.
+		std::size_t grammarColumn(std::u16string_view text, std::size_t through) {
+			std::size_t column = 0;
+			char16_t previous = '\0';
+			for (char16_t current : text.substr(0, through)) {
+				if (previous == '\n' || (previous == '\r' && current != '\n')) column = 1;
+				else column++;
+				previous = current;
+			}
+			return column == 0 ? 1 : column;
+		}
 	}
 
-	API_VISIBLE StringPtr StringModel::buildErrorMessageFromUnexpectedTokenError(const ErrorMessagePtr &unexpectedToken) {
-		return getStringResources()->WAS_EXPECTING
-		       + StringInvariant::SPACE
-		       + StringUtils::surroundQuoteAddSpace(S(unexpectedToken->encounteredOrExpecting))
-		       + getStringResources()->AT_INDEX
-		       + StringInvariant::SPACE
-		       + StringUtils::toString(unexpectedToken->atColumn)
-		       + StringInvariant::SPACE
-		       + getStringResources()->BUT_GOT
-		       + StringInvariant::SPACE
-		       + StringUtils::surroundQuote(S(unexpectedToken->butGotOrWhileParsingOrAfter))
-		       + StringInvariant::DOT;
-	}
-
-	API_VISIBLE StringPtr StringModel::buildErrorMessageFromOtherError(const ErrorMessagePtr &otherError) {
-		return getStringResources()->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
-		       + StringInvariant::NEW_LINE
-		       + getStringResources()->ERROR
-		       + StringInvariant::COLON_SPACE
-		       + StringUtils::trimNotNull(S(otherError->error));
-	}
-
-	API_VISIBLE StringPtr StringModel::buildErrorMessageFromLexicalErrorDetails(const ErrorMessagePtr &lexicalErrorDetails) {
-		return getStringResources()->LEXICAL_ERROR
-		       + StringInvariant::SPACE
-		       + getStringResources()->AT_INDEX
-		       + StringInvariant::COLON
-		       + StringInvariant::DOT
-		       + StringInvariant::SPACE
-		       + getStringResources()->ENCOUNTERED
-		       + StringInvariant::SPACE
-		       + StringUtils::surroundQuoteAddSpace(S(lexicalErrorDetails->encounteredOrExpecting))
-		       + getStringResources()->AFTER
-		       + StringInvariant::SPACE
-		       + StringUtils::surroundQuote(S(lexicalErrorDetails->butGotOrWhileParsingOrAfter));
-	}
-
-	API_VISIBLE StringPtr StringModel::buildErrorMessageFromLexicalErrorGeneral(const ErrorMessagePtr &lexicalErrorGeneral) {
-		return getStringResources()->UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
-		       + StringInvariant::NEW_LINE
-		       + getStringResources()->ERROR
-		       + StringInvariant::COLON_SPACE
-		       + StringUtils::trimNotNull(S(lexicalErrorGeneral->error));
+	API_VISIBLE StringPtr StringModel::buildErrorMessageFromGrammarResult(const StringPtr &text, const SyntaxResult &result) {
+		const auto resources = getStringResources();
+		switch (result.status) {
+			case SyntaxResult::Status::SYNTAX: {
+				std::u16string units;
+				SyntaxChecker::utf16(*text, units);
+				const bool eof = result.encountered == 0;
+				const auto index = grammarColumn(units, eof ? result.start16 : result.start16 + 1);
+				const auto encountered = eof ? S(UTF("<EOF>")) : grammarFragment(std::u16string_view(units).substr(result.start16, result.end16 - result.start16));
+				const auto position = resources->AT_INDEX + StringInvariant::SPACE + StringUtils::toString(index) + StringInvariant::SPACE;
+				if (result.expected) {
+					std::wstring_view image = SyntaxChecker::tokenImage(*result.expected);
+					if (image.front() == UTF('"')) image = image.substr(1, image.size() - 2);
+					const auto expected = *result.expected == 0 ? S(UTF("EOL")) : S(String(image));
+					return resources->WAS_EXPECTING + StringInvariant::SPACE + StringUtils::surroundQuoteAddSpace(expected)
+					       + position + resources->BUT_GOT + StringInvariant::SPACE + StringUtils::surroundQuote(encountered) + StringInvariant::DOT;
+				}
+				return resources->ENCOUNTERED + StringInvariant::SPACE + StringUtils::surroundQuoteAddSpace(encountered)
+				       + position + resources->WHILE_PARSING + StringInvariant::DOT;
+			}
+			case SyntaxResult::Status::LEXICAL: {
+				std::u16string units;
+				SyntaxChecker::utf16(*text, units);
+				return resources->LEXICAL_ERROR + StringInvariant::SPACE + resources->AT_INDEX + StringInvariant::SPACE
+				       + StringUtils::toString(grammarColumn(units, result.offset16 + 1)) + StringInvariant::SPACE
+				       + resources->ENCOUNTERED + StringInvariant::SPACE
+				       + StringUtils::surroundQuote(grammarFragment(std::u16string_view(&result.unit, 1))) + StringInvariant::DOT;
+			}
+			default:
+				return resources->UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED;
+		}
 	}
 
 	API_VISIBLE StringPtr StringModel::buildErrorMessageFromException(const std::exception &e) {

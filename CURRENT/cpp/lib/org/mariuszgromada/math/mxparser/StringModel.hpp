@@ -228,7 +228,6 @@
 #include "org/mariuszgromada/math/mxparser/mXparser.hpp"
 #include "org/mariuszgromada/math/mxparser/StringResources.hpp"
 #include "org/mariuszgromada/math/mxparser/StringUtils.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/ErrorMessage.hpp"
 
 namespace org::mariuszgromada::math::mxparser {
 	USING_FRIENDS_NAMESPACES;
@@ -305,11 +304,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		// ***********************************************************
 
-		static StringPtr buildErrorMessageFromParseError(const ErrorMessagePtr &parseError);
-		static StringPtr buildErrorMessageFromUnexpectedTokenError(const ErrorMessagePtr &unexpectedToken);
-		static StringPtr buildErrorMessageFromOtherError(const ErrorMessagePtr &otherError);
-		static StringPtr buildErrorMessageFromLexicalErrorDetails(const ErrorMessagePtr &lexicalErrorDetails);
-		static StringPtr buildErrorMessageFromLexicalErrorGeneral(const ErrorMessagePtr &lexicalErrorGeneral);
+		static StringPtr buildErrorMessageFromGrammarResult(const StringPtr &text, const syntaxchecker::SyntaxResult &result);
 		static StringPtr buildErrorMessageFromException(const std::exception &e);
 
 		// ***********************************************************

@@ -243,6 +243,7 @@ CONTACT
   
   <ItemGroup>
     <ProjectReference Include="..\8-Lib-Test\8-Lib-Test.csproj" />
+    <EmbeddedResource Include="..\..\..\test-data\SyntaxChecker.tsv" LogicalName="SyntaxChecker.tsv" />
   </ItemGroup>
 
 </Project>

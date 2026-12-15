@@ -218,36 +218,20 @@
 
 // Initially generated during the full port; maintained as reviewed source in this public project.
 // See docs/MAINTENANCE.md. Mathematical implementation stays in CURRENT/cpp.
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/TokenMgrError.hpp"
 #include "org/mariuszgromada/math/mxparser/CalcStepRecord.hpp"
 #include "BindingConstructors.hpp"
 #include "BindingCString.hpp"
-#include "BindingParserBorrowedTokens.hpp"
-#include "BindingLexerState.hpp"
-#include "BindingLexerStdio.hpp"
-#include "BindingSyntaxDependencyFields.hpp"
-#include "BindingTokenManagerBase.hpp"
-#include "BindingReaderBuffer.hpp"
-#include "BindingOwnedLexer.hpp"
 #include "BindingLicense.hpp"
 #include "BindingStringStream.hpp"
 #include "BindingStdString.hpp"
 #include "BindingStdLocale.hpp"
-#include "BindingSyntaxReInit.hpp"
 #include "BindingNativeVector.hpp"
-#include "BindingErrorHandlers.hpp"
-#include "BindingSyntaxScan.hpp"
-#include "BindingSyntaxGrammar.hpp"
-#include "BindingSyntaxLookahead.hpp"
-#include "BindingSyntaxFactories.hpp"
-#include "BindingCharStream.hpp"
 #include "BindingSerialization.hpp"
 #include "BindingVariadicProcessor.hpp"
 #include "BindingVariadicPack.hpp"
 #include "BindingElementAtTheEnd.hpp"
 #include "BindingNativeArray.hpp"
 #include "BindingExtensionFactories.hpp"
-#include "BindingOwnedSyntax.hpp"
 #include "BindingLaTeX.hpp"
 #include "BindingMathJSON.hpp"
 using namespace mx_binding;
@@ -366,14 +350,6 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("ctor_StdStringStream", &constructStdStringStream);
     emscripten::function("native_stringStream_str", &stdStringStreamValue);
     emscripten::function("ctor_License", &constructLicense);
-    emscripten::function("native_ReaderStream_read", &readNativeReaderBuffer);
-    emscripten::function("native_syntax_parser_token_source", &syntaxParserTokenSource);
-    emscripten::function("native_validate_parser_token", &validateBorrowedParserToken);
-    emscripten::function("native_java_token_next", &javaTokenNext);
-    emscripten::function("native_java_token_special", &javaTokenSpecial);
-    emscripten::function("native_parser_current_token", &parserCurrentToken);
-    emscripten::function("native_parser_cached_next_token", &parserCachedNextToken);
-    registerParseExceptionArrayViews();
     emscripten::class_<PrimitiveElement>("NativePrimitiveElement").smart_ptr<std::shared_ptr<
         PrimitiveElement> >("PrimitiveElementPtr").function("nativeAliasOf",
                                                             emscripten::optional_override(
@@ -607,87 +583,6 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
         "NativeVariadicProcessorExpression");
     emscripten::class_<wrapper::VariadicProcessorUdfs, emscripten::base<wrapper::VariadicProcessor> >(
         "NativeVariadicProcessorUdfs");
-    emscripten::class_<syntaxchecker::ErrorMessage>("NativeErrorMessage").smart_ptr<std::shared_ptr<
-        syntaxchecker::ErrorMessage> >("ErrorMessagePtr").function("nativeAliasOf",
-                                                                   emscripten::optional_override(
-                                                                       [](const syntaxchecker::ErrorMessage &self,
-                                                                          const syntaxchecker::ErrorMessage &other) {
-                                                                           return &self == &other;
-                                                                       }));
-    emscripten::class_<syntaxchecker::JavaCCToken>("NativeJavaCCToken").smart_ptr<std::shared_ptr<
-        syntaxchecker::JavaCCToken> >("JavaCCTokenPtr").function("nativeAliasOf",
-                                                                 emscripten::optional_override(
-                                                                     [](const syntaxchecker::JavaCCToken &self,
-                                                                        const syntaxchecker::JavaCCToken &other) {
-                                                                         return &self == &other;
-                                                                     }));
-    emscripten::class_<syntaxchecker::TokenMgrError>("NativeTokenMgrError").smart_ptr<std::shared_ptr<
-        syntaxchecker::TokenMgrError> >("TokenMgrErrorPtr").function("nativeAliasOf",
-                                                                     emscripten::optional_override(
-                                                                         [](const syntaxchecker::TokenMgrError &self,
-                                                                            const syntaxchecker::TokenMgrError &other) {
-                                                                             return &self == &other;
-                                                                         }));
-    emscripten::class_<syntaxchecker::ParseException>("NativeParseException").smart_ptr<std::shared_ptr<
-        syntaxchecker::ParseException> >("ParseExceptionPtr").function("nativeAliasOf",
-                                                                       emscripten::optional_override(
-                                                                           [](const syntaxchecker::ParseException &self,
-                                                                              const syntaxchecker::ParseException &
-                                                                              other) {
-                                                                               return &self == &other;
-                                                                           }));
-    emscripten::class_<syntaxchecker::ErrorHandler>("NativeErrorHandler").smart_ptr<std::shared_ptr<
-        syntaxchecker::ErrorHandler> >("ErrorHandlerPtr").function("nativeAliasOf",
-                                                                   emscripten::optional_override(
-                                                                       [](const syntaxchecker::ErrorHandler &self,
-                                                                          const syntaxchecker::ErrorHandler &other) {
-                                                                           return &self == &other;
-                                                                       }));
-    emscripten::class_<syntaxchecker::ReaderStream>("NativeReaderStream").smart_ptr<std::shared_ptr<
-        syntaxchecker::ReaderStream> >("ReaderStreamPtr").function("nativeAliasOf",
-                                                                   emscripten::optional_override(
-                                                                       [](const syntaxchecker::ReaderStream &self,
-                                                                          const syntaxchecker::ReaderStream &other) {
-                                                                           return &self == &other;
-                                                                       }));
-    emscripten::class_<syntaxchecker::JJCalls>("NativeJJCalls").smart_ptr<std::shared_ptr<
-        syntaxchecker::JJCalls> >("JJCallsPtr").function("nativeAliasOf",
-                                                         emscripten::optional_override(
-                                                             [](const syntaxchecker::JJCalls &self,
-                                                                const syntaxchecker::JJCalls &other) {
-                                                                 return &self == &other;
-                                                             }));
-    emscripten::class_<syntaxchecker::CharStream>("NativeCharStream").smart_ptr<std::shared_ptr<
-        syntaxchecker::CharStream> >("CharStreamPtr").function("nativeAliasOf",
-                                                               emscripten::optional_override(
-                                                                   [](const syntaxchecker::CharStream &self,
-                                                                      const syntaxchecker::CharStream &other) {
-                                                                       return &self == &other;
-                                                                   }));
-    emscripten::class_<syntaxchecker::TokenManager>("NativeTokenManager").smart_ptr<std::shared_ptr<
-        syntaxchecker::TokenManager> >("TokenManagerPtr").function("nativeAliasOf",
-                                                                   emscripten::optional_override(
-                                                                       [](const syntaxchecker::TokenManager &self,
-                                                                          const syntaxchecker::TokenManager &other) {
-                                                                           return &self == &other;
-                                                                       }));
-    emscripten::class_<syntaxchecker::SyntaxCheckerTokenManager, emscripten::base<
-        syntaxchecker::TokenManager> >("NativeSyntaxCheckerTokenManager").smart_ptr<std::shared_ptr<
-        syntaxchecker::SyntaxCheckerTokenManager> >("SyntaxCheckerTokenManagerPtr");
-    emscripten::class_<syntaxchecker::SyntaxChecker>("NativeSyntaxChecker").smart_ptr<std::shared_ptr<
-        syntaxchecker::SyntaxChecker> >("SyntaxCheckerPtr").function("nativeAliasOf",
-                                                                     emscripten::optional_override(
-                                                                         [](const syntaxchecker::SyntaxChecker &self,
-                                                                            const syntaxchecker::SyntaxChecker &other) {
-                                                                             return &self == &other;
-                                                                         }));
-    emscripten::class_<syntaxchecker::TokenManagerErrorHandler>("NativeTokenManagerErrorHandler").smart_ptr<
-        std::shared_ptr<syntaxchecker::TokenManagerErrorHandler> >("TokenManagerErrorHandlerPtr").function(
-        "nativeAliasOf",
-        emscripten::optional_override([](const syntaxchecker::TokenManagerErrorHandler &self,
-                                         const syntaxchecker::TokenManagerErrorHandler &other) {
-            return &self == &other;
-        }));
     emscripten::class_<std::locale>("NativeStdLocale").smart_ptr<std::shared_ptr<std::locale> >("StdLocalePtr").
             function("nativeAliasOf",
                      emscripten::optional_override([](const std::locale &self, const std::locale &other) {
@@ -791,8 +686,6 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
                                               "NativeArrayPointer_RecursiveArgumentPtrPtr",
                                               "ctor_NativeArray_RecursiveArgumentPtr",
                                               "to_NativeArray_RecursiveArgumentPtr");
-    emscripten::function("native_SyntaxChecker_ReInit", &reinitSyntaxChecker);
-    emscripten::function("native_SyntaxCheckerTokenManager_ReInit", &reinitSyntaxManager);
     registerLiveList<PrimitiveElementPtr, true>("NativePrimitiveElementList", "PrimitiveElementListPtr");
     emscripten::function("ctor_List_PrimitiveElementPtr", &constructList<PrimitiveElementPtr>);
     emscripten::function("factory_Stack_PrimitiveElementPtr", &wrapper::new_Stack<PrimitiveElementPtr>);
@@ -874,7 +767,6 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("pack_Function_removeFunctions", &removeDefinitionPack<Function, Function, 2>);
     emscripten::function("serialize_root", &mx_binding::serialize);
     emscripten::function("deserialize_root", &mx_binding::deserialize);
-    emscripten::function("native_SyntaxCheckerTokenManager_SwitchTo", &switchLexerState);
     emscripten::function("ctor_FunctionParameter", &constructHelperFunctionParameter);
     emscripten::function("ctor_IterativeOperatorParameters", &constructHelperIterativeOperatorParameters);
     emscripten::function("ctor_ArgumentParameter", &constructHelperArgumentParameter);
@@ -904,145 +796,8 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("ctor_VariadicProcessorConstant", &constructHelperVariadicProcessorConstant);
     emscripten::function("ctor_VariadicProcessorExpression", &constructHelperVariadicProcessorExpression);
     emscripten::function("ctor_VariadicProcessorUdfs", &constructHelperVariadicProcessorUdfs);
-    emscripten::function("ctor_ErrorMessage", &constructHelperErrorMessage);
-    emscripten::function("ctor_JavaCCToken", &constructHelperJavaCCToken);
-    emscripten::function("ctor_TokenMgrError", &constructHelperTokenMgrError);
-    emscripten::function("ctor_ParseException", &constructHelperParseException);
-    emscripten::function("ctor_ErrorHandler", &constructHelperErrorHandler);
-    emscripten::function("ctor_ReaderStream", &constructHelperReaderStream);
-    emscripten::function("ctor_JJCalls", &constructHelperJJCalls);
-    emscripten::function("ctor_CharStream", &constructHelperCharStream);
-    emscripten::function("ctor_TokenManager", &constructHelperTokenManager);
-    emscripten::function("ctor_SyntaxCheckerTokenManager", &constructLexerStateManager);
-    emscripten::function("ctor_SyntaxChecker", &constructHelperSyntaxChecker);
-    emscripten::function("ctor_TokenManagerErrorHandler", &constructHelperTokenManagerErrorHandler);
     emscripten::function("processor_pack", &processorPack);
     emscripten::function("processor_element", &processorOneElement);
-    emscripten::function("api_C1_06882_get", &StaticFieldAccess<&syntaxchecker::_EOF>::get);
-    emscripten::function("api_C1_06883_get", &StaticFieldAccess<&syntaxchecker::WHITESPACE>::get);
-    emscripten::function("api_C1_06884_get", &StaticFieldAccess<&syntaxchecker::LETTER>::get);
-    emscripten::function("api_C1_06885_get", &StaticFieldAccess<&syntaxchecker::DIGIT>::get);
-    emscripten::function("api_C1_06886_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B1>::get);
-    emscripten::function("api_C1_06887_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B2>::get);
-    emscripten::function("api_C1_06888_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B3>::get);
-    emscripten::function("api_C1_06889_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B4>::get);
-    emscripten::function("api_C1_06890_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B5>::get);
-    emscripten::function("api_C1_06891_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B6>::get);
-    emscripten::function("api_C1_06892_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B7>::get);
-    emscripten::function("api_C1_06893_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B8>::get);
-    emscripten::function("api_C1_06894_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B9>::get);
-    emscripten::function("api_C1_06895_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B10>::get);
-    emscripten::function("api_C1_06896_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B11>::get);
-    emscripten::function("api_C1_06897_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B12>::get);
-    emscripten::function("api_C1_06898_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B13>::get);
-    emscripten::function("api_C1_06899_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B14>::get);
-    emscripten::function("api_C1_06900_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B15>::get);
-    emscripten::function("api_C1_06901_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B16>::get);
-    emscripten::function("api_C1_06902_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B17>::get);
-    emscripten::function("api_C1_06903_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B18>::get);
-    emscripten::function("api_C1_06904_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B19>::get);
-    emscripten::function("api_C1_06905_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B20>::get);
-    emscripten::function("api_C1_06906_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B21>::get);
-    emscripten::function("api_C1_06907_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B22>::get);
-    emscripten::function("api_C1_06908_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B23>::get);
-    emscripten::function("api_C1_06909_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B24>::get);
-    emscripten::function("api_C1_06910_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B25>::get);
-    emscripten::function("api_C1_06911_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B26>::get);
-    emscripten::function("api_C1_06912_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B27>::get);
-    emscripten::function("api_C1_06913_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B28>::get);
-    emscripten::function("api_C1_06914_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B29>::get);
-    emscripten::function("api_C1_06915_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B30>::get);
-    emscripten::function("api_C1_06916_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B31>::get);
-    emscripten::function("api_C1_06917_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B32>::get);
-    emscripten::function("api_C1_06918_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B33>::get);
-    emscripten::function("api_C1_06919_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B34>::get);
-    emscripten::function("api_C1_06920_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B35>::get);
-    emscripten::function("api_C1_06921_get", &StaticFieldAccess<&syntaxchecker::DIGIT_B36>::get);
-    emscripten::function("api_C1_06922_get", &StaticFieldAccess<&syntaxchecker::LETTERS>::get);
-    emscripten::function("api_C1_06923_get", &StaticFieldAccess<&syntaxchecker::INTEGER>::get);
-    emscripten::function("api_C1_06924_get", &StaticFieldAccess<&syntaxchecker::DEC_FRACT>::get);
-    emscripten::function("api_C1_06925_get", &StaticFieldAccess<&syntaxchecker::DEC_FRACT_OR_INT>::get);
-    emscripten::function("api_C1_06926_get", &StaticFieldAccess<&syntaxchecker::DECIMAL_NUMBER>::get);
-    emscripten::function("api_C1_06927_get", &StaticFieldAccess<&syntaxchecker::BASE1>::get);
-    emscripten::function("api_C1_06928_get", &StaticFieldAccess<&syntaxchecker::BASE2>::get);
-    emscripten::function("api_C1_06929_get", &StaticFieldAccess<&syntaxchecker::BASE3>::get);
-    emscripten::function("api_C1_06930_get", &StaticFieldAccess<&syntaxchecker::BASE4>::get);
-    emscripten::function("api_C1_06931_get", &StaticFieldAccess<&syntaxchecker::BASE5>::get);
-    emscripten::function("api_C1_06932_get", &StaticFieldAccess<&syntaxchecker::BASE6>::get);
-    emscripten::function("api_C1_06933_get", &StaticFieldAccess<&syntaxchecker::BASE7>::get);
-    emscripten::function("api_C1_06934_get", &StaticFieldAccess<&syntaxchecker::BASE8>::get);
-    emscripten::function("api_C1_06935_get", &StaticFieldAccess<&syntaxchecker::BASE9>::get);
-    emscripten::function("api_C1_06936_get", &StaticFieldAccess<&syntaxchecker::BASE10>::get);
-    emscripten::function("api_C1_06937_get", &StaticFieldAccess<&syntaxchecker::BASE11>::get);
-    emscripten::function("api_C1_06938_get", &StaticFieldAccess<&syntaxchecker::BASE12>::get);
-    emscripten::function("api_C1_06939_get", &StaticFieldAccess<&syntaxchecker::BASE13>::get);
-    emscripten::function("api_C1_06940_get", &StaticFieldAccess<&syntaxchecker::BASE14>::get);
-    emscripten::function("api_C1_06941_get", &StaticFieldAccess<&syntaxchecker::BASE15>::get);
-    emscripten::function("api_C1_06942_get", &StaticFieldAccess<&syntaxchecker::BASE16>::get);
-    emscripten::function("api_C1_06943_get", &StaticFieldAccess<&syntaxchecker::BASE17>::get);
-    emscripten::function("api_C1_06944_get", &StaticFieldAccess<&syntaxchecker::BASE18>::get);
-    emscripten::function("api_C1_06945_get", &StaticFieldAccess<&syntaxchecker::BASE19>::get);
-    emscripten::function("api_C1_06946_get", &StaticFieldAccess<&syntaxchecker::BASE20>::get);
-    emscripten::function("api_C1_06947_get", &StaticFieldAccess<&syntaxchecker::BASE21>::get);
-    emscripten::function("api_C1_06948_get", &StaticFieldAccess<&syntaxchecker::BASE22>::get);
-    emscripten::function("api_C1_06949_get", &StaticFieldAccess<&syntaxchecker::BASE23>::get);
-    emscripten::function("api_C1_06950_get", &StaticFieldAccess<&syntaxchecker::BASE24>::get);
-    emscripten::function("api_C1_06951_get", &StaticFieldAccess<&syntaxchecker::BASE25>::get);
-    emscripten::function("api_C1_06952_get", &StaticFieldAccess<&syntaxchecker::BASE26>::get);
-    emscripten::function("api_C1_06953_get", &StaticFieldAccess<&syntaxchecker::BASE27>::get);
-    emscripten::function("api_C1_06954_get", &StaticFieldAccess<&syntaxchecker::BASE28>::get);
-    emscripten::function("api_C1_06955_get", &StaticFieldAccess<&syntaxchecker::BASE29>::get);
-    emscripten::function("api_C1_06956_get", &StaticFieldAccess<&syntaxchecker::BASE30>::get);
-    emscripten::function("api_C1_06957_get", &StaticFieldAccess<&syntaxchecker::BASE31>::get);
-    emscripten::function("api_C1_06958_get", &StaticFieldAccess<&syntaxchecker::BASE32>::get);
-    emscripten::function("api_C1_06959_get", &StaticFieldAccess<&syntaxchecker::BASE33>::get);
-    emscripten::function("api_C1_06960_get", &StaticFieldAccess<&syntaxchecker::BASE34>::get);
-    emscripten::function("api_C1_06961_get", &StaticFieldAccess<&syntaxchecker::BASE35>::get);
-    emscripten::function("api_C1_06962_get", &StaticFieldAccess<&syntaxchecker::BASE36>::get);
-    emscripten::function("api_C1_06963_get", &StaticFieldAccess<&syntaxchecker::BINARY>::get);
-    emscripten::function("api_C1_06964_get", &StaticFieldAccess<&syntaxchecker::OCTAL>::get);
-    emscripten::function("api_C1_06965_get", &StaticFieldAccess<&syntaxchecker::HEXADECIMAL>::get);
-    emscripten::function("api_C1_06966_get", &StaticFieldAccess<&syntaxchecker::FRACTION>::get);
-    emscripten::function("api_C1_06967_get", &StaticFieldAccess<&syntaxchecker::LEFT_PAR>::get);
-    emscripten::function("api_C1_06968_get", &StaticFieldAccess<&syntaxchecker::RIGHT_PAR>::get);
-    emscripten::function("api_C1_06969_get", &StaticFieldAccess<&syntaxchecker::COMMA>::get);
-    emscripten::function("api_C1_06970_get", &StaticFieldAccess<&syntaxchecker::SEMICOLON>::get);
-    emscripten::function("api_C1_06971_get", &StaticFieldAccess<&syntaxchecker::PLUS>::get);
-    emscripten::function("api_C1_06972_get", &StaticFieldAccess<&syntaxchecker::MINUS>::get);
-    emscripten::function("api_C1_06973_get", &StaticFieldAccess<&syntaxchecker::MULTIPLY>::get);
-    emscripten::function("api_C1_06974_get", &StaticFieldAccess<&syntaxchecker::DIV>::get);
-    emscripten::function("api_C1_06975_get", &StaticFieldAccess<&syntaxchecker::POWER>::get);
-    emscripten::function("api_C1_06976_get", &StaticFieldAccess<&syntaxchecker::TETRATION>::get);
-    emscripten::function("api_C1_06977_get", &StaticFieldAccess<&syntaxchecker::MODULO>::get);
-    emscripten::function("api_C1_06978_get", &StaticFieldAccess<&syntaxchecker::FACTORIAL>::get);
-    emscripten::function("api_C1_06979_get", &StaticFieldAccess<&syntaxchecker::PERCENTAGE>::get);
-    emscripten::function("api_C1_06980_get", &StaticFieldAccess<&syntaxchecker::EQ>::get);
-    emscripten::function("api_C1_06981_get", &StaticFieldAccess<&syntaxchecker::NEQ>::get);
-    emscripten::function("api_C1_06982_get", &StaticFieldAccess<&syntaxchecker::LT>::get);
-    emscripten::function("api_C1_06983_get", &StaticFieldAccess<&syntaxchecker::LEQ>::get);
-    emscripten::function("api_C1_06984_get", &StaticFieldAccess<&syntaxchecker::GT>::get);
-    emscripten::function("api_C1_06985_get", &StaticFieldAccess<&syntaxchecker::GEQ>::get);
-    emscripten::function("api_C1_06986_get", &StaticFieldAccess<&syntaxchecker::OR>::get);
-    emscripten::function("api_C1_06987_get", &StaticFieldAccess<&syntaxchecker::AND>::get);
-    emscripten::function("api_C1_06988_get", &StaticFieldAccess<&syntaxchecker::NOT>::get);
-    emscripten::function("api_C1_06989_get", &StaticFieldAccess<&syntaxchecker::UNICODE_ROOT>::get);
-    emscripten::function("api_C1_06990_get", &StaticFieldAccess<&syntaxchecker::BITNOT>::get);
-    emscripten::function("api_C1_06991_get", &StaticFieldAccess<&syntaxchecker::IMP>::get);
-    emscripten::function("api_C1_06992_get", &StaticFieldAccess<&syntaxchecker::CIMP>::get);
-    emscripten::function("api_C1_06993_get", &StaticFieldAccess<&syntaxchecker::NIMP>::get);
-    emscripten::function("api_C1_06994_get", &StaticFieldAccess<&syntaxchecker::CNIMP>::get);
-    emscripten::function("api_C1_06995_get", &StaticFieldAccess<&syntaxchecker::NAND>::get);
-    emscripten::function("api_C1_06996_get", &StaticFieldAccess<&syntaxchecker::EQV>::get);
-    emscripten::function("api_C1_06997_get", &StaticFieldAccess<&syntaxchecker::NOR>::get);
-    emscripten::function("api_C1_06998_get", &StaticFieldAccess<&syntaxchecker::BITWISE>::get);
-    emscripten::function("api_C1_06999_get", &StaticFieldAccess<&syntaxchecker::XOR>::get);
-    emscripten::function("api_C1_07000_get", &StaticFieldAccess<&syntaxchecker::IDENTIFIER>::get);
-    emscripten::function("api_C1_07001_get", &StaticFieldAccess<&syntaxchecker::LEFT_OR_RIGHT_DER>::get);
-    emscripten::function("api_C1_07002_get", &StaticFieldAccess<&syntaxchecker::UNICODE_NAME>::get);
-    emscripten::function("api_C1_07003_get", &StaticFieldAccess<&syntaxchecker::OTHER_CHAR>::get);
-    emscripten::function("api_C1_07004_get", &StaticFieldAccess<&syntaxchecker::INVALID_TOKEN>::get);
-    emscripten::function("api_C1_07005_get", &StaticFieldAccess<&syntaxchecker::UNEXPECTED_CHAR>::get);
-    emscripten::function("api_C1_07006_get", &StaticFieldAccess<&syntaxchecker::DEFAULT>::get);
     emscripten::function("api_C1_00051",
                          &MemberCall<static_cast<void (Argument::*)(const ListPtr<PrimitiveElementPtr> &)>(&
                              Argument::addDefinitions)>::call);
@@ -8441,18 +8196,6 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_06380_get", &StaticFieldAccess<&parsertokens::Unit::DEGREE_ARC_SINCE>::get);
     emscripten::function("api_C1_06381_get", &StaticFieldAccess<&parsertokens::Unit::MINUTE_ARC_SINCE>::get);
     emscripten::function("api_C1_06382_get", &StaticFieldAccess<&parsertokens::Unit::SECOND_ARC_SINCE>::get);
-    emscripten::function("api_C1_07204_get", +[]() {
-        return static_cast<int>(org::mariuszgromada::math::mxparser::syntaxchecker::LexerErrors::LEXICAL_ERROR);
-    });
-    emscripten::function("api_C1_07205_get", +[]() {
-        return static_cast<int>(org::mariuszgromada::math::mxparser::syntaxchecker::LexerErrors::STATIC_LEXER_ERROR);
-    });
-    emscripten::function("api_C1_07206_get", +[]() {
-        return static_cast<int>(org::mariuszgromada::math::mxparser::syntaxchecker::LexerErrors::INVALID_LEXICAL_STATE);
-    });
-    emscripten::function("api_C1_07207_get", +[]() {
-        return static_cast<int>(org::mariuszgromada::math::mxparser::syntaxchecker::LexerErrors::LOOP_DETECTED);
-    });
     emscripten::function("api_C1_02994",
                          &StaticCall<static_cast<double (*)(double, const Array<double> &)>(&
                              mathcollection::Evaluate::polynomial)>::call);
@@ -8482,7 +8225,6 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_02201",
                          &StaticCall<static_cast<bool (*)(const StringPtr &, const StringPtr &)>(&
                              stringutils::StringUtils::regexMatch)>::call);
-    emscripten::function("api_C1_07139_get", &ImmutableWideArrayStaticFieldAccess<&syntaxchecker::tokenImage>::get);
     emscripten::function("api_C1_03183",
                          &NumericPackCall<static_cast<double(*)(const ListPtr<double> &)>(&
                              mathcollection::NumberTheory::min)>::call);
@@ -8525,190 +8267,7 @@ EMSCRIPTEN_BINDINGS (mxparser_public_bindings) {
     emscripten::function("api_C1_03579",
                          &NumericPackCall<static_cast<double(*)(const ListPtr<double> &)>(&
                              mathcollection::Statistics::mode)>::call);
-    emscripten::function("api_C1_06486_get", &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::kind>::get);
-    emscripten::function("api_C1_06486_set", &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::kind>::set);
-    emscripten::function("api_C1_06487_get",
-                         &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::beginLine>::get);
-    emscripten::function("api_C1_06487_set",
-                         &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::beginLine>::set);
-    emscripten::function("api_C1_06488_get",
-                         &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::beginColumn>::get);
-    emscripten::function("api_C1_06488_set",
-                         &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::beginColumn>::set);
-    emscripten::function("api_C1_06489_get", &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::endLine>::get);
-    emscripten::function("api_C1_06489_set", &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::endLine>::set);
-    emscripten::function("api_C1_06490_get",
-                         &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::endColumn>::get);
-    emscripten::function("api_C1_06490_set",
-                         &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::endColumn>::set);
-    emscripten::function("api_C1_06491_get", &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::image>::get);
-    emscripten::function("api_C1_06491_set", &BorrowedJavaTokenFieldAccess<&syntaxchecker::JavaCCToken::image>::set);
-    emscripten::function("api_C1_06494",
-                         &NullPointerStaticCall<static_cast<void * (*)()>(&
-                             syntaxchecker::JavaCCToken::getValue)>::call);
-    emscripten::function("api_C1_06499",
-                         &BorrowedJavaTokenMemberCall<static_cast<const String & (syntaxchecker::JavaCCToken::*)()>(&
-                             syntaxchecker::JavaCCToken::toString)>::call);
-    emscripten::function("api_C1_06500",
-                         &OwnedJavaTokenFactoryCall<static_cast<syntaxchecker::JavaCCToken * (*)(int, const String &)>(&
-                             syntaxchecker::JavaCCToken::newToken)>::call);
-    emscripten::function("api_C1_06501",
-                         &OwnedJavaTokenFactoryCall<static_cast<syntaxchecker::JavaCCToken * (*)(int)>(&
-                             syntaxchecker::JavaCCToken::newToken)>::call);
-    emscripten::function("api_C1_06506_get",
-                         &EmbeddedJavaTokenFieldAccess<&syntaxchecker::ParseException::currentToken>::get);
-    emscripten::function("api_C1_06506_set",
-                         &EmbeddedJavaTokenFieldAccess<&syntaxchecker::ParseException::currentToken>::set);
-    emscripten::function("api_C1_07211",
-                         &MemberCall<static_cast<String (syntaxchecker::TokenMgrError::*)()>(&
-                             syntaxchecker::TokenMgrError::getMessage)>::call);
     emscripten::function("api_C1_00871", &FunctionSetPrefixPackCall<0>::call);
-    emscripten::function("api_C1_06388",
-                         &MemberCall<static_cast<void (CharStream::*)(int)>(&
-                             syntaxchecker::CharStream::setTabSize)>::call);
-    emscripten::function("api_C1_06389",
-                         &MemberCall<static_cast<int (CharStream::*)(int) const>(&
-                             syntaxchecker::CharStream::getTabSize)>::call);
-    emscripten::function("api_C1_06390",
-                         &MemberCall<static_cast<int (CharStream::*)()>(&syntaxchecker::CharStream::getColumn)>::call);
-    emscripten::function("api_C1_06391",
-                         &MemberCall<static_cast<int (CharStream::*)()>(&syntaxchecker::CharStream::getLine)>::call);
-    emscripten::function("api_C1_06392",
-                         &MemberCall<static_cast<int (CharStream::*)()>(&
-                             syntaxchecker::CharStream::getEndColumn)>::call);
-    emscripten::function("api_C1_06393",
-                         &MemberCall<static_cast<int (CharStream::*)()>(&syntaxchecker::CharStream::getEndLine)>::call);
-    emscripten::function("api_C1_06394",
-                         &MemberCall<static_cast<int (CharStream::*)()>(&
-                             syntaxchecker::CharStream::getBeginColumn)>::call);
-    emscripten::function("api_C1_06395",
-                         &MemberCall<static_cast<int (CharStream::*)()>(&
-                             syntaxchecker::CharStream::getBeginLine)>::call);
-    emscripten::function("api_C1_06398",
-                         &MemberCall<static_cast<void (CharStream::*)(int)>(&syntaxchecker::CharStream::backup)>::call);
-    emscripten::function("api_C1_06399",
-                         &MemberCall<static_cast<syntaxchecker::JJChar (CharStream::*)()>(&
-                             syntaxchecker::CharStream::BeginToken)>::call);
-    emscripten::function("api_C1_06400",
-                         &MemberCall<static_cast<syntaxchecker::JJChar (CharStream::*)()>(&
-                             syntaxchecker::CharStream::readChar)>::call);
-    emscripten::function("api_C1_06403",
-                         &MemberCall<static_cast<syntaxchecker::JJString (CharStream::*)()>(&
-                             syntaxchecker::CharStream::GetImage)>::call);
-    emscripten::function("api_C1_06404",
-                         &MemberCall<static_cast<syntaxchecker::JJString (CharStream::*)(int)>(&
-                             syntaxchecker::CharStream::GetSuffix)>::call);
-    emscripten::function("api_C1_06418",
-                         &CharStreamTextReInitCall<static_cast<void (CharStream::*)(
-                             const syntaxchecker::JJString &, int, int,
-                             int)>(&syntaxchecker::CharStream::ReInit)>::call);
-    emscripten::function("api_C1_06419",
-                         &CharStreamTextReInitCall<static_cast<void (CharStream::*)(
-                             const syntaxchecker::JJString &, int, int)>(&syntaxchecker::CharStream::ReInit)>::call);
-    emscripten::function("api_C1_06405",
-                         &MemberCall<static_cast<void (CharStream::*)()>(&
-                             syntaxchecker::CharStream::DeleteBuffers)>::call);
-    emscripten::function("api_C1_06876",
-                         &MemberCall<static_cast<bool (BoundSyntaxChecker::*)() const>(&
-                             syntaxchecker::SyntaxChecker::trace_enabled)>::call);
-    emscripten::function("api_C1_06877",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::enable_tracing)>::call);
-    emscripten::function("api_C1_06878",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::disable_tracing)>::call);
-    emscripten::function("api_C1_06518",
-                         &MemberCall<static_cast<bool (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::checkSyntax)>::call);
-    emscripten::function("api_C1_06519",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::start)>::call);
-    emscripten::function("api_C1_06520",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::expression)>::call);
-    emscripten::function("api_C1_06521",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::binaryExpression)>::call);
-    emscripten::function("api_C1_06522",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::unaryRigthExpression)>::call);
-    emscripten::function("api_C1_06523",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::unaryLeftExpression)>::call);
-    emscripten::function("api_C1_06524",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::binaryOperator)>::call);
-    emscripten::function("api_C1_06525",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::unaryRigthOperator)>::call);
-    emscripten::function("api_C1_06526",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::unaryLeftOperator)>::call);
-    emscripten::function("api_C1_06527",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::itemExpression)>::call);
-    emscripten::function("api_C1_06528",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::bracketedExpressionOptionalImpliedMultiplication)>::call);
-    emscripten::function("api_C1_06529",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::bracketedExpression)>::call);
-    emscripten::function("api_C1_06530",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::itemOrFunctionOptionalImpliedMultiplication)>::call);
-    emscripten::function("api_C1_06531",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::itemOrFunctionImpliedMultiplication)>::call);
-    emscripten::function("api_C1_06532",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::itemOrFunction)>::call);
-    emscripten::function("api_C1_06533",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::otherBaseNumber)>::call);
-    emscripten::function("api_C1_06534",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::itemName)>::call);
-    emscripten::function("api_C1_06535",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::unitOrSpecialConstant)>::call);
-    emscripten::function("api_C1_06536",
-                         &MemberCall<static_cast<void (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::argumentList)>::call);
-    emscripten::function("api_C1_07178",
-                         &OwnedJavaTokenFactoryCall<static_cast<syntaxchecker::JavaCCToken * (BoundSyntaxManager::*)()>(
-                             &syntaxchecker::SyntaxCheckerTokenManager::getNextToken)>::call);
-    emscripten::function("api_C1_06415",
-                         &CharStreamReaderReInitCall<static_cast<void (NativeCharStream::*)(
-                             syntaxchecker::ReaderStream *, int, int, int)>(&syntaxchecker::CharStream::ReInit)>::call);
-    emscripten::function("api_C1_06416",
-                         &CharStreamReaderReInitCall<static_cast<void (NativeCharStream::*)(
-                             syntaxchecker::ReaderStream *, int, int)>(&syntaxchecker::CharStream::ReInit)>::call);
-    emscripten::function("api_C1_06417",
-                         &CharStreamReaderReInitCall<static_cast<void (NativeCharStream::*)(
-                             syntaxchecker::ReaderStream *)>(&syntaxchecker::CharStream::ReInit)>::call);
-    emscripten::function("api_C1_07200", &TokenManagerOwnedCall::call);
-    emscripten::function("api_C1_06873",
-                         &BorrowedParserTokenCall<static_cast<JavaToken * (BoundSyntaxChecker::*)()>(&
-                             syntaxchecker::SyntaxChecker::getNextToken)>::call);
-    emscripten::function("api_C1_06874",
-                         &BorrowedParserTokenCall<static_cast<JavaToken * (BoundSyntaxChecker::*)(int) const>(&
-                             syntaxchecker::SyntaxChecker::getToken)>::call);
-    emscripten::function("api_C1_07142_get", &lexerDebugStreamGet);
-    emscripten::function("api_C1_07142_set", &lexerDebugStreamSet);
-    emscripten::function("api_C1_07143", &lexerDebugStreamCall);
-    emscripten::function("api_C1_06420",
-                         &MemberCall<static_cast<void (CharStream::*)(int, int)>(&
-                             syntaxchecker::CharStream::adjustBeginLineColumn)>::call);
-    emscripten::function("api_C1_06507_get",
-                         &ParseExceptionArrayMemberFieldAccess<&
-                             syntaxchecker::ParseException::expectedTokenSequences>::get);
-    emscripten::function("api_C1_06507_set",
-                         &ParseExceptionArrayMemberFieldAccess<&
-                             syntaxchecker::ParseException::expectedTokenSequences>::set);
-    emscripten::function("api_C1_06508_get",
-                         &ParseExceptionArrayMemberFieldAccess<&syntaxchecker::ParseException::tokenImage>::get);
-    emscripten::function("api_C1_06508_set",
-                         &ParseExceptionArrayMemberFieldAccess<&syntaxchecker::ParseException::tokenImage>::set);
     // Per-calculation cancellation: Java/C# public entries only; original transport IDs stay stable.
     emscripten::function("api_C1_10001",
                          &MemberCall<static_cast<double (Argument::*)(const CalcStepsRegisterPtr &, int)>(&Argument::getArgumentValueWithCancel)>::call);

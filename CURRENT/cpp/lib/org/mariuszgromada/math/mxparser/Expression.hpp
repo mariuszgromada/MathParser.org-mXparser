@@ -2902,11 +2902,7 @@ namespace org::mariuszgromada::math::mxparser {
 		void registerFinalSyntaxAlreadyCheckedNorErrors(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntaxFunctionWithBodyExtNoErrors(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntaxExpressionStringIsEmpty(const StringPtr &recursionInfoLevel);
-		void registerSyntaxLexicalError(const StringPtr &recursionInfoLevel,
-		                                const VectorPtr<ErrorMessagePtr> &syntaxCheckerErrorMessages,
-		                                const VectorPtr<ErrorMessagePtr> &tokenMmanagerErrorMessages);
-		void registerSyntaxLexicalErrorFromParserErrorMessage(const StringPtr &recursionInfoLevel,
-		                                                      const ErrorMessagePtr &parserErrorMessege);
+		int registerGrammarError(const StringPtr &recursionInfoLevel, const syntaxchecker::SyntaxResult &result);
 		void registerSyntaxDepthError(const StringPtr &recursionInfoLevel);
 		int registerTokenizationStopped(const StringPtr &recursionInfoLevel);
 		void registerFinalSyntax(const StringPtr &recursionInfoLevel, bool syntax);

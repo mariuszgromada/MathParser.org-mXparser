@@ -217,7 +217,7 @@
  */
 
 #pragma once
-#include "BindingOwnedSyntax.hpp"
+#include "BindingConstructors.hpp"
 #include <limits>
 
 namespace mx_binding {

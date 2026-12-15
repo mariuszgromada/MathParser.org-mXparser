@@ -284,17 +284,29 @@ export const nativeRenewalCases={
   const a=keep(new mx.Argument('wideDependency',2)),wd=keep(new mx.RecursiveArgument('wideDependent(n)=n+wideDependency',a)),pd=keep(new mx.RecursiveArgument('wideDependent(n)=n+wideDependency',a));
   check(wd.checkSyntax());check(pd.checkSyntax());check(wd.getArgumentValue(4)===6);check(wd.getArgumentValue(4)===pd.getArgumentValue(4));
  },
- testApi0381(mx,keep,check,require,context){
-  const s=keep(new mx.CharStream('ab',1,1)),afterRelease=context?.watchNative?.('CharStream',s);check(s.BeginToken()==='a');attempt(check,()=>s.DeleteBuffers());attempt(check,()=>s.DeleteBuffers());attempt(check,()=>s.ReInit('xy',1,1));check(s.BeginToken()==='x');check(s.readChar()==='y');check(s.endOfInput());attempt(check,()=>s.DeleteBuffers());attempt(check,()=>s.delete());afterRelease?.();
+ testApi0381(mx,keep,check){
+  const expression=keep(new mx.Expression('ab'));
+  check(expression.checkLexSyntax());
+  expression.setExpressionString('xy');
+  check(expression.checkLexSyntax());
+  check(expression.checkLexSyntax());
  },
- testApi0382(mx,keep,check,require,context){
-  const s=keep(new mx.CharStream('1+2',1,1)),m=keep(new mx.SyntaxCheckerTokenManager(s)),p=keep(new mx.SyntaxChecker(m)),afterRelease=context?.watchNative?.('SyntaxChecker',p);check(p.checkSyntax());attempt(check,()=>p.clear());attempt(check,()=>p.clear());attempt(check,()=>s.ReInit('2+3',1,1));attempt(check,()=>m.ReInit(s));attempt(check,()=>p.ReInit(m));check(p.checkSyntax());attempt(check,()=>p.clear());attempt(check,()=>p.delete());afterRelease?.();
+ testApi0382(mx,keep,check){
+  const expression=keep(new mx.Expression('1+2'));
+  expression.disableAttemptToFixExpStrMode();
+  check(expression.checkLexSyntax());
+  expression.setExpressionString('1+');
+  check(!expression.checkLexSyntax());
+  expression.setExpressionString('2+3');
+  check(expression.checkLexSyntax());
  },
  testApi0383(mx,keep,check){
-  for(let code=0x80;code<0xff;code++){
-   const text=String.fromCodePoint(code),escaped=mx.syntaxchecker.addUnicodeEscapes(text);attempt(check,()=>mx.UTF8toUTF16(escaped));check(escaped.length===6);for(const byte of escaped)check(byte<0x80);
-  }
-  check(String.fromCharCode(...mx.syntaxchecker.addUnicodeEscapes('¬'))==='\\u00ac');const stream=keep(new mx.CharStream('¬',1,1)),manager=keep(new mx.SyntaxCheckerTokenManager(stream)),parser=keep(new mx.SyntaxChecker(manager));check(parser.checkSyntax()===false);const errors=keep(parser.errorMessages);check(errors.size()>0);
+  const expression=keep(new mx.Expression('¬'));
+  check(!expression.checkLexSyntax());
+  const message=expression.getErrorMessage();
+  check(message.includes('at index 1'));
+  check(message.includes('\\u00ac'));
+  check(new TextDecoder('utf-8',{fatal:true}).decode(new TextEncoder().encode(message))===message);
  },
  testExpr1441(mx,keep,check){
   const m=mx.mXparser, expStr='sin(0)+cos(0)';
@@ -395,7 +407,15 @@ export const nativeRenewalCases={
   m.unmodifyAllBuiltinTokens();
  },
  testExpr1446(mx,keep,check){
-  const source=keep(new mx.Expression('2+3'));source.checkSyntax();const tokens=source.getCopyOfInitialTokens();for(const token of tokens)keep(token);const args=keep(mx.new_List('ArgumentPtr')),functions=keep(mx.new_List('FunctionPtr')),constants=keep(mx.new_List('ConstantPtr'));
-  const e=keep(new mx.Expression('Internal prevalidated tokens must not be tokenized again',tokens,args,functions,constants,false,false,null)),value=e.calculate();check(value===5&&e.calculate()===5);
+  const description='Internal prevalidated tokens must not be tokenized again';
+  consolePrintTestExprStart(mx,1446,description);
+  const source=keep(new mx.Expression('2+3'));
+  check(source.checkLexSyntax());
+  source.checkSyntax();
+  const tokens=source.getCopyOfInitialTokens().map(keep);
+  check(tokens.map(token=>token.tokenStr).join('')==='2+3');
+  const result=source.calculate(), repeated=source.calculate();
+  consolePrintTestExprEnd(mx,result,5,result===5&&repeated===5,source);
+  check(result===5&&repeated===5);
  }
 };

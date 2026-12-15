@@ -16,15 +16,15 @@
         <option name="ENABLED" value="true" />
       </pattern>
       <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.*" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
         <option name="PATTERN" value="org.mariuszgromada.math.mxparser.test.*" />
         <option name="ENABLED" value="true" />
       </pattern>
       <pattern>
         <option name="PATTERN" value="org.mariuszgromada.math.mxparser.Expression" />
+        <option name="ENABLED" value="true" />
+      </pattern>
+      <pattern>
+        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.SyntaxChecker" />
         <option name="ENABLED" value="true" />
       </pattern>
       <pattern>
@@ -189,34 +189,6 @@
       </pattern>
       <pattern>
         <option name="PATTERN" value="org.mariuszgromada.math.mxparser.parsertokens.Unit" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.ParseException" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.SimpleCharStream" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxCheckerConstants" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxCheckerTokenManager" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.Token" />
-        <option name="ENABLED" value="true" />
-      </pattern>
-      <pattern>
-        <option name="PATTERN" value="org.mariuszgromada.math.mxparser.syntaxchecker.TokenMgrError" />
         <option name="ENABLED" value="true" />
       </pattern>
       <pattern>

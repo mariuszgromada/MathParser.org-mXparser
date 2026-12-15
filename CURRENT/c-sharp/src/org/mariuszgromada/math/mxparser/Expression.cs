@@ -216,7 +216,6 @@
  * - online store: https://payhip.com/infima
  */
 using System;
-using System.IO;
 using System.Text;
 using System.Globalization;
 using System.Collections.Generic;
@@ -4075,7 +4074,12 @@ namespace org.mariuszgromada.math.mxparser {
                 registerSyntaxDepthError(StringInvariant.EMPTY);
             } else {
 				try {
-					validation.check(expressionStringCleaned);
+					String checkedText;
+					SyntaxChecker.Result result = validation.check(expressionStringCleaned, out checkedText);
+					if (result.status != SyntaxChecker.Status.OK) {
+						syntax = SYNTAX_ERROR;
+						registerGrammarError(StringInvariant.EMPTY, checkedText, result);
+					}
 				} catch (Exception e) {
 					syntax = SYNTAX_ERROR;
 					registerSyntaxLexicalError(StringInvariant.EMPTY, e);
@@ -4113,53 +4117,43 @@ namespace org.mariuszgromada.math.mxparser {
 		private static WeakReference grammarValidation;
 
 		private sealed class GrammarValidation {
-			private readonly syntaxchecker.SimpleCharStream shortStream;
-			private readonly syntaxchecker.SyntaxCheckerTokenManager tokenManager;
-			private readonly syntaxchecker.SyntaxChecker parser;
+			private readonly SyntaxChecker parser = new SyntaxChecker();
 			private readonly WeakReference cachedReference;
 			internal readonly int shortSyntaxBufferSize;
 			internal String acceptedText;
 
-			internal GrammarValidation(String text, int shortSyntaxBufferSize) {
+			internal GrammarValidation(int shortSyntaxBufferSize) {
 				this.shortSyntaxBufferSize = shortSyntaxBufferSize;
-				TextReader reader = createGrammarReader(text);
-				if (shortSyntaxBufferSize > 0) {
-					shortStream = new syntaxchecker.SimpleCharStream(reader, 1, 1, shortSyntaxBufferSize);
-					tokenManager = new syntaxchecker.SyntaxCheckerTokenManager(shortStream);
-					parser = new syntaxchecker.SyntaxChecker(tokenManager);
-					cachedReference = new WeakReference(this);
-				} else {
-					shortStream = null;
-					tokenManager = null;
-					parser = new syntaxchecker.SyntaxChecker(reader);
-					cachedReference = null;
-				}
+				cachedReference = shortSyntaxBufferSize > 0 ? new WeakReference(this) : null;
 			}
 
-			internal void reset(String text) {
-				acceptedText = null;
-				shortStream.ReInitForExpression(createGrammarReader(text), shortSyntaxBufferSize);
-				tokenManager.ReInit(shortStream);
-				parser.ReInit(tokenManager);
-			}
-
-			internal void check(String text) {
-				if (!text.Equals(acceptedText, StringComparison.Ordinal)) parser.checkSyntax();
-				if (cachedReference != null) {
+			internal SyntaxChecker.Result check(String text, out String checkedText) {
+				bool cached = text.Equals(acceptedText, StringComparison.Ordinal);
+				checkedText = cached ? text : prepareGrammarText(text);
+				SyntaxChecker.Result result = cached ? SyntaxChecker.OK : parser.Validate(checkedText);
+				if (result.status == SyntaxChecker.Status.OK && cachedReference != null) {
 					acceptedText = text;
 					grammarValidation = cachedReference;
 				}
+				return result;
 			}
 		}
 
-		private static TextReader createGrammarReader(String text) {
-			// Preserve StreamReader's leading BOM handling and UTF-8 replacement of invalid UTF-16.
-			if (text.Length != 0 && text[0] == '\uFEFF')
-				return new StreamReader(new MemoryStream(Encoding.UTF8.GetBytes(text)));
-			foreach (char symbol in text)
-				if (Char.IsSurrogate(symbol))
-					return new StreamReader(new MemoryStream(Encoding.UTF8.GetBytes(text)));
-			return new StringReader(text);
+		private static String prepareGrammarText(String text) {
+			// Match the old StreamReader's leading BOM and UTF-8 replacement of unpaired surrogates.
+			int start = text.Length != 0 && text[0] == '\uFEFF' ? 1 : 0;
+			char[] characters = null;
+			for (int i = start; i < text.Length; i++) {
+				if (!Char.IsSurrogate(text[i])) continue;
+				if (Char.IsSurrogatePair(text, i)) {
+					i++;
+					continue;
+				}
+				if (characters == null) characters = text.ToCharArray();
+				characters[i] = '\uFFFD';
+			}
+			if (characters != null) return new String(characters, start, text.Length - start);
+			return start == 0 ? text : text.Substring(start);
 		}
 
 		private static GrammarValidation prepareGrammarValidation(String text, int maxSyntaxNestingDepth) {
@@ -4167,14 +4161,13 @@ namespace org.mariuszgromada.math.mxparser {
 			// Short input cannot contain enough opening parentheses to exceed the limit.
 			if (length > maxSyntaxNestingDepth && syntaxNestingTooDeep(text, maxSyntaxNestingDepth)) return null;
 			int shortSyntaxBufferSize = mXparser.SHORT_SYNTAX_BUFFER_SIZE;
-			// Leave one slot free for EOF; larger inputs keep the normal growable stream.
-			if (length >= shortSyntaxBufferSize) return new GrammarValidation(text, 0);
+			if (length >= shortSyntaxBufferSize) return new GrammarValidation(0);
 			WeakReference reference = grammarValidation;
 			GrammarValidation validation = reference == null ? null : (GrammarValidation)reference.Target;
 			if (validation == null || validation.shortSyntaxBufferSize != shortSyntaxBufferSize)
-				return new GrammarValidation(text, shortSyntaxBufferSize);
+				return new GrammarValidation(shortSyntaxBufferSize);
 			grammarValidation = null;
-			if (!text.Equals(validation.acceptedText, StringComparison.Ordinal)) validation.reset(text);
+			if (!text.Equals(validation.acceptedText, StringComparison.Ordinal)) validation.acceptedText = null;
 			return validation;
 		}
 
@@ -4245,6 +4238,16 @@ namespace org.mariuszgromada.math.mxparser {
 		}
 		private void registerSyntaxLexicalError(String recursionInfoLevel, Exception e) {
 			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel, StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE + StringModel.buildErrorMessageFromException(e));
+		}
+		private int registerGrammarError(String recursionInfoLevel, String text, SyntaxChecker.Result result) {
+			if (result.status == SyntaxChecker.Status.DEPTH_LIMIT) {
+				registerSyntaxDepthError(recursionInfoLevel);
+				return SYNTAX_CHECK_DEPTH_ERROR;
+			}
+			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
+					StringModel.STRING_RESOURCES.LEXICAL_ERROR_HAS_BEEN_FOUND + StringInvariant.SPACE
+							+ StringModel.buildErrorMessageFromGrammarResult(text, result));
+			return SYNTAX_CHECK_ERROR;
 		}
 		private void registerSyntaxDepthError(String recursionInfoLevel) {
 			errorMessage = StringModel.addErrorMassage(errorMessage, recursionInfoLevel,
@@ -4792,7 +4795,13 @@ namespace org.mariuszgromada.math.mxparser {
 				try {
 					int sourceLength = expressionStringCleaned.Length;
 					if (sourceLength >= 256 && !reserveTokenizationWork(sourceLength)) return registerTokenizationStopped(recursionInfoLevel);
-					validation.check(expressionStringCleaned);
+					String checkedText;
+					SyntaxChecker.Result result = validation.check(expressionStringCleaned, out checkedText);
+					if (result.status != SyntaxChecker.Status.OK) {
+						int error = registerGrammarError(recursionInfoLevel, checkedText, result);
+						registerFinalSyntax(recursionInfoLevel, SYNTAX_ERROR);
+						return error;
+					}
 					if (isFullyCompiled) markAsNotFullyCompiled();
 					if (!tokenizeExpressionString(builtinTokens, true)) return registerTokenizationStopped(recursionInfoLevel);
 

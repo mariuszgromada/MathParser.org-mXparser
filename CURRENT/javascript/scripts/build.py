@@ -221,6 +221,7 @@ from pathlib import Path
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -285,6 +286,15 @@ def main():
     subprocess.run(configure, env=env, cwd=PROJECT, check=True)
     subprocess.run([cmake, '--build', str(build), '--target', 'mxparser_js', '--parallel', str(args.jobs)],
                    env=env, cwd=PROJECT, check=True)
+    if not args.asan:
+        checker = subprocess.run([cmake, '--build', str(build), '--target', 'check_syntax_checker'],
+                                 env=env, cwd=PROJECT, stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
+        test_log = build / 'syntax-checker.log'
+        test_log.write_text(checker.stdout, encoding='utf-8')
+        print(checker.stdout, end='', flush=True)
+        if checker.returncode or len(re.findall(r'^SyntaxChecker: [1-9][0-9]* cases passed$', checker.stdout, re.M)) != 1:
+            raise RuntimeError(f'SyntaxChecker test failed or no cases ran. See {test_log}')
     dist.mkdir(parents=True, exist_ok=True)
     for name in ('mxparser-native.mjs', 'mxparser-native.wasm'):
         shutil.copy2(build / name, dist / name)

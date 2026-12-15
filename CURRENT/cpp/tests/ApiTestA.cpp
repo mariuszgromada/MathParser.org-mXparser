@@ -220,9 +220,6 @@
 #include <cstring>
 #include "Miscellaneous.hpp"
 #include "org/mariuszgromada/math/mxparser.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxChecker.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerTokenManager.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/CharStream.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesFunctionsStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesStd.hpp"
 #include "org/mariuszgromada/math/mxparser/aliases/AliasesTypesUser.hpp"

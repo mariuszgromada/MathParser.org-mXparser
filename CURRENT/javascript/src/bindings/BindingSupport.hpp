@@ -221,7 +221,6 @@
 #pragma once
 #include "org/mariuszgromada/math/mxparser.hpp"
 #include "org/mariuszgromada/math/mxparser/wrapper/BigDecimal.hpp"
-#include "org/mariuszgromada/math/mxparser/syntaxchecker/SyntaxCheckerConstants.hpp"
 #pragma push_macro("null")
 #undef null
 #include <emscripten/bind.h>

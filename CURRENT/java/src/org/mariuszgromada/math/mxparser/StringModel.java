@@ -218,8 +218,6 @@
 package org.mariuszgromada.math.mxparser;
 
 import org.mariuszgromada.math.mxparser.parsertokens.*;
-import org.mariuszgromada.math.mxparser.syntaxchecker.ParseException;
-import org.mariuszgromada.math.mxparser.syntaxchecker.TokenMgrError;
 
 /**
  * A class containing definitions of text strings that are with respect to the user's language.
@@ -1353,91 +1351,53 @@ public final class StringModel {
                 ;
     }
 
-    private static String buildErrorMessageFromParseException(ParseException pe) {
-        if (pe.currentToken == null)
-            return StringUtils.trimNotNull(pe.getMessage());
-
-        if (pe.currentToken.next == null)
-            return StringUtils.trimNotNull(pe.getMessage());
-
-        if (pe.currentToken.next.image == null)
-            return StringUtils.trimNotNull(pe.getMessage());
-
-        if (pe.expectedTokenSequences == null)
-            return StringUtils.trimNotNull(pe.getMessage());
-
-        if (pe.expectedTokenSequences.length == 0)
-            return StringUtils.trimNotNull(pe.getMessage());
-
-        if (pe.tokenImage == null)
-            return StringUtils.trimNotNull(pe.getMessage());
-
-        String errorMessage = STRING_RESOURCES.ENCOUNTERED
-                + StringInvariant.SPACE
-                + StringUtils.surroundQuoteAddSpace(pe.currentToken.next.image)
-                + STRING_RESOURCES.AT_INDEX
-                + StringInvariant.SPACE
-                + pe.currentToken.next.beginColumn
-                + StringInvariant.DOT
-                + StringInvariant.SPACE
-                ;
-
-        boolean[] expectedTokenAdded = new boolean[pe.tokenImage.length];
-        int numberOfExpectedTokensAdded = 0;
-        StringBuilder expectedTokens = new StringBuilder();
-
-        for (int i = 0; i < pe.expectedTokenSequences.length; i++) {
-            int numberOfTokensInSequence = pe.expectedTokenSequences[i].length;
-            if (numberOfTokensInSequence > 0) {
-                int expectedTokenIndex = pe.expectedTokenSequences[i][0];
-                if (!expectedTokenAdded[expectedTokenIndex]) {
-                    if (numberOfExpectedTokensAdded == mXparser.ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS) {
-                        expectedTokens.append(StringInvariant.AND_CONTINUE);
-                        numberOfExpectedTokensAdded++;
-                        break;
-                    }
-                    String expectedTokenImage = pe.tokenImage[expectedTokenIndex];
-                    expectedTokens.append(StringInvariant.NEW_LINE);
-                    expectedTokens.append(StringInvariant.TAB_AS_SPACES);
-                    expectedTokens.append(expectedTokenImage);
-                    if (pe.expectedTokenSequences[i][numberOfTokensInSequence - 1] != 0) {
-                        expectedTokens.append(StringInvariant.SPACE);
-                        expectedTokens.append(StringInvariant.DOTS);
-                    }
-                    expectedTokenAdded[expectedTokenIndex] = true;
-                    numberOfExpectedTokensAdded++;
+    static String buildErrorMessageFromGrammarResult(String text, SyntaxChecker.Result result) {
+        switch (result.status) {
+            case SYNTAX:
+                int last = result.encountered == 0 ? result.start16 - 1 : result.start16;
+                long position = grammarPosition(text, last);
+                int line = (int) (position >>> 32);
+                int column = (int) position;
+                if (!result.hasExpected) {
+                    return "Encountered \"\" at line " + line + ", column " + column + ".";
                 }
-            }
-            if (numberOfExpectedTokensAdded > mXparser.ERROR_MESSAGE_MAXIMUM_NUMBER_OF_EXPECTED_TOKENS)
-                break;
+                return STRING_RESOURCES.ENCOUNTERED + StringInvariant.SPACE
+                        + StringUtils.surroundQuoteAddSpace(text.substring(result.start16, result.end16))
+                        + STRING_RESOURCES.AT_INDEX + StringInvariant.SPACE + column + StringInvariant.DOT
+                        + StringInvariant.SPACE + STRING_RESOURCES.WAS_EXPECTING + StringInvariant.COLON_SPACE
+                        + StringInvariant.NEW_LINE + StringInvariant.TAB_AS_SPACES
+                        + (result.expected == 0 ? "<EOL>" : result.expectedImage() + StringInvariant.SPACE + StringInvariant.DOTS);
+            case LEXICAL:
+                return STRING_RESOURCES.UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
+                        + StringInvariant.SPACE + STRING_RESOURCES.ERROR + StringInvariant.COLON_SPACE
+                        + STRING_RESOURCES.AT_INDEX + StringInvariant.SPACE + result.offset16
+                        + StringInvariant.COLON_SPACE + StringUtils.surroundQuoteAddSpace(String.valueOf(result.unit)).trim();
+            default:
+                return STRING_RESOURCES.UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED + StringInvariant.SPACE + result.status;
         }
-
-        if (numberOfExpectedTokensAdded > 1)
-            errorMessage += STRING_RESOURCES.WAS_EXPECTING_ONE_OF + StringInvariant.COLON_SPACE + expectedTokens;
-        else
-            errorMessage += STRING_RESOURCES.WAS_EXPECTING + StringInvariant.COLON_SPACE + expectedTokens;
-
-        return errorMessage;
     }
 
-    private static String buildErrorMessageFromTokenMgrError(TokenMgrError tme) {
-        return STRING_RESOURCES.UNEXPECTED_TOKEN_MANAGER_ERROR_WAS_ENCOUNTERED
-                + StringInvariant.SPACE
-                + STRING_RESOURCES.ERROR
-                + StringInvariant.COLON_SPACE
-                + StringUtils.trimNotNull(tme.getMessage())
-                ;
+    // JavaCC advanced the line when it read the character after the line break.
+    private static long grammarPosition(String text, int last) {
+        int line = 1;
+        int column = 0;
+        char previous = '\0';
+        for (int i = 0; i <= last; i++) {
+            char current = text.charAt(i);
+            if (previous == '\n' || previous == '\r' && current != '\n') {
+                line++;
+                column = 1;
+            } else {
+                column++;
+            }
+            previous = current;
+        }
+        return ((long) line << 32) | column;
     }
 
     static String buildErrorMessageFromException(Throwable e) {
         if (e == null)
             return STRING_RESOURCES.NULL_OBJECT_PROVIDED;
-
-        if (e instanceof ParseException)
-                return buildErrorMessageFromParseException((ParseException) e);
-
-        if (e instanceof TokenMgrError)
-            return buildErrorMessageFromTokenMgrError((TokenMgrError) e);
 
         return STRING_RESOURCES.UNEXPECTED_EXCEPTION_WAS_ENCOUNTERED
                 + StringInvariant.SPACE

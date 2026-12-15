@@ -13031,33 +13031,18 @@ public final class ApiTest {
     }
 
 
-    /** Maintainer's functional adaptation check; intentionally unnumbered. */
+    /** End-of-input diagnostics through the public Expression API. */
     @Test
-    public void testSyntaxCheckerAdaptation() throws Exception {
+    public void testSyntaxCheckerAdaptation() {
         TestCommonTools.testApiSettingsInit();
         boolean testResult = false;
-        mXparser.consolePrintln("Syntax checker adaptation: Java end-of-input diagnostics");
+        mXparser.consolePrintln("Expression end-of-input diagnostics");
 
-        // J-01 changes the diagnostic label, not the EOF token or parsing rules.
-        org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker valid =
-                new org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker(
-                        new java.io.StringReader("1+2"));
-        valid.checkSyntax();
-        Assertions.assertEquals(0, valid.getNextToken().kind);
-
-        org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker incomplete =
-                new org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker(
-                        new java.io.StringReader("1+"));
-        org.mariuszgromada.math.mxparser.syntaxchecker.ParseException error =
-                Assertions.assertThrows(org.mariuszgromada.math.mxparser.syntaxchecker.ParseException.class,
-                        incomplete::checkSyntax);
-        Assertions.assertTrue(error.getMessage().contains("<EOL>"), error.getMessage());
-        Assertions.assertFalse(error.getMessage().contains("<EOF>"), error.getMessage());
-
-        org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker empty =
-                new org.mariuszgromada.math.mxparser.syntaxchecker.SyntaxChecker(
-                        new java.io.StringReader(""));
-        Assertions.assertEquals(0, empty.getNextToken().kind);
+        Expression incomplete = new Expression("1+");
+        incomplete.disableAttemptToFixExpStrMode();
+        Assertions.assertFalse(incomplete.checkLexSyntax());
+        Assertions.assertTrue(incomplete.getErrorMessage().contains("<EOL>"), incomplete.getErrorMessage());
+        Assertions.assertFalse(incomplete.getErrorMessage().contains("<EOF>"), incomplete.getErrorMessage());
 
         // Native parser failures must remain consumable by mXparser's public API.
         Expression unexpectedClosingBracket = new Expression("1)");

@@ -216,7 +216,7 @@
  * - online store: https://payhip.com/infima
  */
 
-import {initMxParser, type JavaCCToken, type Token, type Expression} from '@mathparser.org/mxparser';
+import {initMxParser, type Token, type Expression} from '@mathparser.org/mxparser';
 
 const mx = await initMxParser();
 mx.mXparser.setMaxAllowedEvaluationDepth(32);
@@ -366,25 +366,29 @@ const token: Token = new mx.Token();
 const isNumber: boolean = token.isNumber(), copy: Token | null = token.clone();
 void isNumber;
 copy?.delete();
-const lexical: JavaCCToken = new mx.JavaCCToken(1, 'x');
-const value: null = lexical.getValue();
-void value;
-const stream = new mx.CharStream('ab', 1, 1);
-const tab: number = stream.getTabSize();
-stream.Done();
-stream.ReInit('xy', 1, 1);
-void tab;
 mx.BooleanAlgebra.and(1, 0);
 mx.BooleanAlgebra.or(1, 0);
 mx.BooleanAlgebra.not(1);
-const eof: number = mx.syntaxchecker.EOF;
-void eof;
-const manager = new mx.SyntaxCheckerTokenManager(stream), parser = new mx.SyntaxChecker(manager);
-const cache: JavaCCToken | null = parser.jj_nt;
-void cache;
-const exception = new mx.ParseException(lexical, [[1, 2], []], ['a', 'b']);
-exception.expectedTokenSequences = [[2]];
-exception.tokenImage = ['c'];
+const applicationTokens: Array<Token | null> | null = e.getCopyOfInitialTokens();
+applicationTokens?.forEach(item => item?.delete());
+const nativeToken: Token = new mx.parsertokens.Token();
+nativeToken.delete();
+// @ts-expect-error retired JavaCC component
+mx.syntaxchecker;
+// @ts-expect-error retired JavaCC token alias
+mx.JavaCCToken;
+// @ts-expect-error retired character stream alias
+mx.CharStream;
+// @ts-expect-error retired reader stream alias
+mx.ReaderStream;
+// @ts-expect-error retired syntax checker alias
+mx.SyntaxChecker;
+// @ts-expect-error retired token manager alias
+mx.SyntaxCheckerTokenManager;
+// @ts-expect-error retired parse exception alias
+mx.ParseException;
+// @ts-expect-error retired lexer error alias
+mx.TokenMgrError;
 // @ts-expect-error C++-only engine implementation class
 mx.CloneCache;
 // @ts-expect-error C++ processor implementation class
@@ -411,32 +415,15 @@ f.calculate(new mx.Constant('c', 1));
 f.calculate(1, x);
 // @ts-expect-error instance token operation naturalized from native explicit-self helper
 mx.Token.isNumber(token);
-// @ts-expect-error instance token attribute accessor
-mx.JavaCCToken.getValue();
-// @ts-expect-error managed cleanup name in restricted profile
-stream.DeleteBuffers();
-// @ts-expect-error native unused dummy parameter is absent
-stream.getTabSize(1);
 // @ts-expect-error C++ implementation helper is not public in managed source
 e.showKeyWords();
 // @ts-expect-error C++ implementation constant
 mx.Expression.NOT_FOUND;
-// @ts-expect-error private native lexer array
-manager.jjrounds;
-// @ts-expect-error private managed parser input field
-parser.jj_input_stream;
-// @ts-expect-error raw cache pointer assignment is not a safe native ownership operation
-parser.jj_nt = null;
 // @ts-expect-error private C++ serializable helper selector
 mx.SerializationUtils.deserializeFromBytes(new Uint8Array(), 'List<CompiledElementPtr>');
 // @ts-expect-error private C++ collection element kind
 mx.new_List('CompiledElementPtr');
-parser.delete();
-manager.delete();
-stream.delete();
-lexical.delete();
 token.delete();
-exception.delete();
 f.delete();
 e.delete();
 x.delete();
