@@ -1,5 +1,5 @@
 /*
- * @(#)StringResourcesPortuguese.cs        6.2.0    2026-12-05
+ * @(#)StringResourcesPortuguese.cs        6.2.1    2026-12-05
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -231,7 +231,7 @@ namespace org.mariuszgromada.math.mxparser {
     ///                 <a href="https://scalarmath.org/">ScalarMath.org - a powerful math engine and math scripting language</a><br/>
     ///                 <a href="https://play.google.com/store/apps/details?id=org.mathparser.scalar.lite">Scalar Lite</a><br/>
     ///                 <a href="https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro">Scalar Pro</a><br/>
-    ///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
+    ///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.1</para></remarks>
     internal class StringResourcesPortuguese : StringResources {
         internal StringResourcesPortuguese() {
             USER_LANGUAGE = "Português";

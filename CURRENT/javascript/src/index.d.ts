@@ -1,5 +1,5 @@
 /*
- * @(#)index.d.ts        6.2.0    2026-12-03
+ * @(#)index.d.ts        6.2.1    2026-12-03
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -241,7 +241,7 @@ declare const nativeHandleMarker: unique symbol;
 /**
  * Owning Embind handle to a native C++ object. Release each handle with delete(); cloneHandle() retains an
  * alias, while native clone methods copy objects.
- * @version 6.2.0
+ * @version 6.2.1
  */
 declare class NativeHandleBase {
     protected constructor();
@@ -774,7 +774,7 @@ export interface NullExtension<Kind extends string> {
 
 /**
  * Base for synchronous user-defined argument callbacks. Implement getArgumentValue() and clone().
- * @version 6.2.0
+ * @version 6.2.1
  */
 declare abstract class ArgumentExtensionBase {
     readonly [nativeHandleMarker]?: never;
@@ -799,7 +799,7 @@ declare abstract class ArgumentExtensionBase {
 /**
  * Base for synchronous fixed-arity function callbacks. Implement the native parameter, calculation and clone
  * methods.
- * @version 6.2.0
+ * @version 6.2.1
  */
 declare abstract class FunctionExtensionBase {
     readonly [nativeHandleMarker]?: never;
@@ -843,7 +843,7 @@ declare abstract class FunctionExtensionBase {
 
 /**
  * Base for synchronous variadic function callbacks. The parameter list is borrowed during calculate().
- * @version 6.2.0
+ * @version 6.2.1
  */
 declare abstract class FunctionExtensionVariadicBase {
     readonly [nativeHandleMarker]?: never;
@@ -21904,7 +21904,7 @@ export interface LaTeXStatics {
 
 /**
  * Public API of one initialized C++/WASM module. Constructors and returned handles belong to this module.
- * @version 6.2.0
+ * @version 6.2.1
  */
 export interface MxParser {
     readonly LaTeX: LaTeXStatics;

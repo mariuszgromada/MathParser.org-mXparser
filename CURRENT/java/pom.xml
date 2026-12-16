@@ -1,5 +1,5 @@
 ﻿<!--
-@(#)pom.xml        6.2.0    2026-12-02
+@(#)pom.xml        6.2.1    2026-12-02
 
 MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
 The most up-to-date license is available at the below link:
@@ -220,10 +220,10 @@ CONTACT
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>org.mariuszgromada.math</groupId>
 	<artifactId>MathParser.org-mXparser</artifactId>
-	<version>6.2.0</version>
+	<version>6.2.1</version>
 	<packaging>jar</packaging>
 	<name>MathParser.org-mXparser - Mathematical Expression Parser and Formula Evaluator</name>
-	<description>mXparser parses and evaluates mathematical expressions for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly. It supports user-defined arguments and functions, units, numerical calculus, and LaTeX and MathJSON exchange. Version 6.2.0 (Sagitara) adds per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</description>
+	<description>mXparser parses and evaluates mathematical expressions for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly. It supports user-defined arguments and functions, units, numerical calculus, and LaTeX and MathJSON exchange. The 6.2 release series (Scorpia) adds per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</description>
 	<url>https://mathparser.org/</url>
 	<developers>
 		<developer>

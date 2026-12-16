@@ -1,7 +1,7 @@
 # mXparser for JavaScript and TypeScript
 
 `@mathparser.org/mxparser` is the only official npm package for
-MathParser.org-mXparser 6.2.0.
+MathParser.org-mXparser.
 
 MathParser.org-mXparser is a mathematical expression parser and formula
 evaluator for Java, Android, .NET, and C++17, with JavaScript and TypeScript
@@ -12,7 +12,13 @@ operators, constants, and units, and supports user-defined arguments, constants,
 and functions. Its mathematical tools include summation, numerical derivatives
 and integrals, equation solving, and probability distributions.
 
-## 6.2.0 — Sagitara
+## 6.2.1 — Scorpia
+
+6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime.
+
+The legacy `mx.syntaxchecker` namespace and associated exports such as `CharStream` and `ParseException` are removed from JavaScript and TypeScript. Use `Expression.checkLexSyntax()`, `Expression.checkSyntax()`, and `Expression.getErrorMessage()` to validate expressions and read diagnostics.
+
+### Highlights of the 6.2 series
 
 - **JavaScript and TypeScript.** The C++17 engine runs through WebAssembly in
   modern browsers and in Node.js. The ESM

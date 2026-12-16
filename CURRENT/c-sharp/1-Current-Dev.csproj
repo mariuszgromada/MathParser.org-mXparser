@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-@(#)1-Current-Dev.csproj        6.2.0    2026-12-03
+@(#)1-Current-Dev.csproj        6.2.1    2026-12-03
 
 MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
 The most up-to-date license is available at the below link:
@@ -241,7 +241,7 @@ CONTACT
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
     <ApplicationRevision>0</ApplicationRevision>
-    <ApplicationVersion>6.2.0.0</ApplicationVersion>
+    <ApplicationVersion>6.2.1.0</ApplicationVersion>
     <UseApplicationTrust>false</UseApplicationTrust>
     <BootstrapperEnabled>true</BootstrapperEnabled>
   </PropertyGroup>

@@ -1,5 +1,5 @@
 <!--
-@(#)8-Lib-Test.csproj        6.2.0    2026-12-03
+@(#)8-Lib-Test.csproj        6.2.1    2026-12-03
 
 MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
 The most up-to-date license is available at the below link:
@@ -223,7 +223,7 @@ CONTACT
     <TargetFrameworks Condition="'$(SerializationTestMatrix)' == 'true'">$(TargetFrameworks);net7.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <AssemblyName>MathParser.org-mXparser</AssemblyName>
     <RootNamespace>mxparser</RootNamespace>
-    <Version>6.2.0</Version>
+    <Version>6.2.1</Version>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,5 +1,5 @@
 ﻿/*
- * @(#)AssemblyInfo.cs        6.2.0    2026-11-13
+ * @(#)AssemblyInfo.cs        6.2.1    2026-11-13
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -246,6 +246,6 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("6.2.0.0")]
-[assembly: AssemblyFileVersion("6.2.0.0")]
-[assembly: AssemblyInformationalVersion("6.2.0")]
+[assembly: AssemblyVersion("6.2.1.0")]
+[assembly: AssemblyFileVersion("6.2.1.0")]
+[assembly: AssemblyInformationalVersion("6.2.1")]

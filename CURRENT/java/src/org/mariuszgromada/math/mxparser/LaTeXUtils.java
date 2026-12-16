@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXUtils.java        6.2.0    2026-12-04
+ * @(#)LaTeXUtils.java        6.2.1    2026-12-04
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -247,7 +247,7 @@ import java.util.regex.Pattern;
 
 /** Internal, on-demand mathematical presentation of the runtime token stream.
  *
- * @version        6.2.0
+ * @version        6.2.1
  */
 final class LaTeXUtils {
 	private LaTeXUtils() { }
@@ -264,7 +264,7 @@ final class LaTeXUtils {
 	private static final Map<String, String> UNICODE_NAMES = makeUnicodeNames();
 	private static final Map<String, String> GREEK_SYMBOLS = invertUnicodeNames();
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private enum Style {
 		TEMPLATE, OPERATOR, LITERAL, DELIMITER, DIRECT_FUNCTION, NAMED_FUNCTION,
 		CASES_IF, CASES_IFF, CONTINUED_FRACTION, LIST_SUM, LIST_PRODUCT, MEAN,
@@ -272,12 +272,12 @@ final class LaTeXUtils {
 		NTH_DERIVATIVE, DIFFERENCE, SOLVE, NORMAL
 	}
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private static final class Slot {
 		final int number;
 		Slot(int number) { this.number = number; }
 	}
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private static final class Rule {
 		final String symbol;
 		final Object[] template;
@@ -894,7 +894,7 @@ final class LaTeXUtils {
 		return n.token.tokenTypeId == BinaryRelation.TYPE_ID ? RELATION : LOGICAL;
 	}
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private static final class Visit {
 		final Node node;
 		final boolean forceCall;
@@ -922,7 +922,7 @@ final class LaTeXUtils {
 	/** Iterative emission keeps long flat expressions off the Java call stack and
 	 * writes each generated fragment once to the bounded final buffer.
 	 *
-	 * @version        6.2.0
+	 * @version        6.2.1
 	 */
 	private static final class Renderer {
 		private final ArrayDeque<Object> pending = new ArrayDeque<>();
@@ -1321,7 +1321,7 @@ final class LaTeXUtils {
 	 * library. The same character/32-bit-integer algorithm ports to C# and C++.
 	 * Excessive exponents remain unclassified and use explicit symbolic ranges.
 	 *
-	 * @version        6.2.0
+	 * @version        6.2.1
 	 */
 	private static final class DecimalLiteral {
 		final int sign, order;
@@ -1455,10 +1455,10 @@ final class LaTeXUtils {
 		return Collections.unmodifiableMap(names);
 	}
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	enum Form { ATOM, CALL, PREFIX, POSTFIX, BINARY }
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	static final class Node {
 		final Token token;
 		final int index;
@@ -1472,7 +1472,7 @@ final class LaTeXUtils {
 		}
 	}
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private static final class Part {
 		final Token token;
 		final int index;
@@ -1487,7 +1487,7 @@ final class LaTeXUtils {
 		}
 	}
 
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private static final class Scope {
 		final Token call;
 		final int index;
@@ -1610,7 +1610,7 @@ final class LaTeXUtils {
 	 * ready fragments first, the last pending power, then first position in
 	 * each remaining group. A conventional precedence-only parser is insufficient
 	 * for signs and for mXparser's power/postfix/remainder ordering. */
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private static final class Candidate {
 		final Part part;
 		final int version;
@@ -1731,7 +1731,7 @@ final class LaTeXUtils {
 
 	/* Source order in Expression.calculateFirstAndFullyCompile. Keep this catalogue
 	 * and the independent operator-combination audit together when that method changes. */
-	/** @version        6.2.0 */
+	/** @version        6.2.1 */
 	private enum Binding {
 		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT, POWER_SIGN,
 		BIT_COMPLEMENT, PRODUCT, SUM, NOT_EQUAL, EQUAL, LESS, GREATER,

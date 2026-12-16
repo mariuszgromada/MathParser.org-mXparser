@@ -1,5 +1,5 @@
 <!--
-@(#)2-Release-NetF-Stand-Core-Net.csproj        6.2.0    2026-12-03
+@(#)2-Release-NetF-Stand-Core-Net.csproj        6.2.1    2026-12-03
 
 MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
 The most up-to-date license is available at the below link:
@@ -224,9 +224,9 @@ CONTACT
     <AssemblyTitle>$(Title)</AssemblyTitle>
     <RootNamespace>mxparser</RootNamespace>
     <PackageId>MathParser.org-mXparser</PackageId>
-    <Version>6.2.0</Version>
-    <AssemblyVersion>6.2.0.0</AssemblyVersion>
-    <FileVersion>6.2.0.0</FileVersion>
+    <Version>6.2.1</Version>
+    <AssemblyVersion>6.2.1.0</AssemblyVersion>
+    <FileVersion>6.2.1.0</FileVersion>
     <Authors>Mariusz Gromada</Authors>
     <Company>Mariusz Gromada - MathParser.org</Company>
     <Product>MathParser.org-mXparser</Product>
@@ -237,12 +237,7 @@ CONTACT
     <PackageIconUrl></PackageIconUrl>
     <RepositoryUrl>https://github.com/mariuszgromada/MathParser.org-mXparser</RepositoryUrl>
     <RepositoryType>GIT</RepositoryType>
-    <PackageReleaseNotes>6.2.0 Sagitara is a substantial feature release.
-- JavaScript and TypeScript support through WebAssembly uses the native C++17 engine.
-- LaTeX and MathJSON exchange, per-calculation cancellation, NaN fallback with ??, and atan2.
-- NuGet includes separate DLLs built for net7.0, net9.0, net10.0, and net11.0. Restored SerializationUtils on .NET 7 and later with the versioned MXPS format.
-- Added 11 localizations and improved locale matching and diagnostics.
-- Faster parsing and repeated evaluation, stronger resource controls, and nine new global settings.</PackageReleaseNotes>
+    <PackageReleaseNotes>6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime. The legacy public syntaxchecker namespace has been removed. Use Expression.checkLexSyntax(), Expression.checkSyntax(), and Expression.getErrorMessage().</PackageReleaseNotes>
     <PackageTags>Math Mathematics Mathematical Expression Expressions Parser Formula Evaluator Calculator Units Solve Probability Integration Derivative Calculus Recursion Operator Logic Condition Bitwise Custom</PackageTags>
   </PropertyGroup>
   <PropertyGroup>

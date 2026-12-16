@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXUtils.hpp        6.2.0    2026-11-29
+ * @(#)LaTeXUtils.hpp        6.2.1    2026-11-29
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -234,7 +234,7 @@ namespace org::mariuszgromada::math::mxparser::latex_detail {
 using namespace stringutils;
 using namespace wrapper;
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 class Text {
     Ptr<const String> value;
@@ -292,7 +292,7 @@ inline std::logic_error logicError(const Text& message) { return std::logic_erro
 inline std::invalid_argument invalidArgument(const Text& message) { return std::invalid_argument(UTF16toUTF8(message.str())); }
 inline bool operator==(const StringPtr& a, const Text& b) { return Text(a).equals(b); }
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 class TextBuilder {
     String value;
@@ -313,7 +313,7 @@ public:
     TextBuilder& append(const std::any& text) { return append(std::any_cast<Text>(text)); }
 };
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 class Pattern {
     std::wregex expression;
@@ -322,15 +322,15 @@ public:
     bool matches(const Text& source) const { return std::regex_match(source.str(), expression); }
 };
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 template<class T> struct Hash : std::hash<T> { };
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 template<> struct Hash<Text> { size_t operator()(const Text& t) const { return std::hash<String>{}(t.str()); } };
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 template<class K, class V> class Map {
     std::unordered_map<K, V, Hash<K>> values;
@@ -342,7 +342,7 @@ public:
     V put(const K& key, const V& value) { V previous = get(key); values[key] = value; return previous; }
 };
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 template<class T> class Set {
     std::unordered_set<T, Hash<T>> values;
@@ -352,7 +352,7 @@ public:
     bool contains(const T& value) const { return values.find(value) != values.end(); }
 };
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 template<class T> class Stack {
     StackPtr<T> values = new_Stack<T>();
@@ -373,7 +373,7 @@ inline bool isLetter(Char c) { return c >= UTF('a') && c <= UTF('z') || c >= UTF
 // Reference-counted trees can be very deep. Flatten only their destruction,
 // using nonowning links after refcount zero, with no allocation or GC/registry.
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 template<class T> struct IterativeDelete {
     void operator()(T* node) const noexcept {
@@ -389,7 +389,7 @@ template<class T> struct IterativeDelete {
 namespace org::mariuszgromada::math::mxparser {
 /**
  * Internal formatting of the runtime token stream.
- * \version 6.2.0
+ * \version 6.2.1
  */
 class LaTeXUtils final {
     LaTeXUtils() = delete;

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-@(#)mXparser.nuspec        6.2.0    2026-11-28
+@(#)mXparser.nuspec        6.2.1    2026-11-28
 
 MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
 The most up-to-date license is available at the below link:
@@ -220,7 +220,7 @@ CONTACT
 <package xmlns="http://schemas.microsoft.com/packaging/2010/07/nuspec.xsd">
   <metadata>
     <id>MathParser.org-mXparser</id>
-    <version>6.2.0</version>
+    <version>6.2.1</version>
     <title>MathParser.org-mXparser - Mathematical Expression Parser and Formula Evaluator</title>
     <authors>Mariusz Gromada</authors>
     <owners>Mariusz Gromada</owners>
@@ -228,13 +228,8 @@ CONTACT
     <iconUrl>https://mathparser.org/wp-content/uploads/2024/09/mxparser-logo-700.png</iconUrl>
 	<icon>images\icon.png</icon>
     <description>mXparser parses and evaluates mathematical expressions for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly. It supports user-defined arguments and functions, units, numerical calculus, and LaTeX and MathJSON exchange.</description>
-    <summary>Version 6.2.0 (Sagitara) brings the native C++17 engine to JavaScript and TypeScript through WebAssembly. It adds LaTeX and MathJSON exchange, per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. The NuGet package includes separate DLLs built for .NET 7, 9, 10, and 11. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</summary>
-    <releaseNotes>6.2.0 Sagitara is a substantial feature release.
-- JavaScript and TypeScript support through WebAssembly uses the native C++17 engine.
-- LaTeX and MathJSON exchange, per-calculation cancellation, NaN fallback with ??, and atan2.
-- NuGet includes separate DLLs built for net7.0, net9.0, net10.0, and net11.0. Restored SerializationUtils on .NET 7 and later with the versioned MXPS format.
-- Added 11 localizations and improved locale matching and diagnostics.
-- Faster parsing and repeated evaluation, stronger resource controls, and nine new global settings.</releaseNotes>
+    <summary>The 6.2 release series (Scorpia) brings the native C++17 engine to JavaScript and TypeScript through WebAssembly. Features include LaTeX and MathJSON exchange, per-calculation cancellation, the NaN-coalescing operator, atan2, restored serialization on .NET 7 and later, and 11 new localizations. The NuGet package includes separate DLLs built for .NET 7, 9, 10, and 11. It improves parsing and repeated evaluation performance and adds nine global settings for resource control and parser configuration.</summary>
+    <releaseNotes>6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime. The legacy public syntaxchecker namespace has been removed. Use Expression.checkLexSyntax(), Expression.checkSyntax(), and Expression.getErrorMessage().</releaseNotes>
     <copyright>Copyright © 2010 - 2026 Mariusz Gromada - MathParser.org</copyright>
     <tags>Math Mathematics Mathematical Expression Expressions Parser Formula Evaluator Calculator Units Solve Probability Integration Derivative Calculus Recursion Operator Logic Condition Bitwise Custom MONO .NET Core Standard PCL Xamarin Android iOS Unary Binary Ternary Quaternary Quinary Senary Septenary Octal Nonary Decimal Undecimal Duodecimal Tridecimal Tetradecimal Pentadecimal Hexadecimal Base_N </tags>
 	<license type="file">LICENSE.txt</license>

@@ -4,7 +4,7 @@
 
 **A mathematical expression parser and evaluator for Java, Kotlin, Android, C#/.NET, and C++17, with JavaScript and TypeScript support through WebAssembly.**
 
-**Latest release · 6.2.0 Scorpia** · [npm](https://www.npmjs.com/package/@mathparser.org/mxparser/v/6.2.0) · [NuGet](https://www.nuget.org/packages/MathParser.org-mXparser/6.2.0) · [Maven Central](https://central.sonatype.com/artifact/org.mariuszgromada.math/MathParser.org-mXparser/6.2.0)
+**Latest published release · 6.2.0 Scorpia** · [npm](https://www.npmjs.com/package/@mathparser.org/mxparser/v/6.2.0) · [NuGet](https://www.nuget.org/packages/MathParser.org-mXparser/6.2.0) · [Maven Central](https://central.sonatype.com/artifact/org.mariuszgromada.math/MathParser.org-mXparser/6.2.0)
 
 **More than 8,000,000 downloads.** Easy to integrate, powerful enough for complex mathematical expressions, and designed for both straightforward calculations and highly customizable mathematical models.
 
@@ -77,24 +77,24 @@ For user-defined arguments, functions, recursion, numerical calculus, and many m
 
 ## Installation
 
-The commands below target mXparser 6.2.0.
+Use the commands below once mXparser 6.2.1 is published. For the current release, substitute `6.2.0`.
 
 ### NuGet: Package Manager
 
 ```powershell
-Install-Package MathParser.org-mXparser -Version 6.2.0
+Install-Package MathParser.org-mXparser -Version 6.2.1
 ```
 
 ### NuGet: .NET CLI
 
 ```bash
-dotnet add package MathParser.org-mXparser --version 6.2.0
+dotnet add package MathParser.org-mXparser --version 6.2.1
 ```
 
 ### NuGet: PackageReference
 
 ```xml
-<PackageReference Include="MathParser.org-mXparser" Version="6.2.0"/>
+<PackageReference Include="MathParser.org-mXparser" Version="6.2.1"/>
 ```
 
 ### Maven: pom.xml
@@ -103,20 +103,20 @@ dotnet add package MathParser.org-mXparser --version 6.2.0
 <dependency>
     <groupId>org.mariuszgromada.math</groupId>
     <artifactId>MathParser.org-mXparser</artifactId>
-    <version>6.2.0</version>
+    <version>6.2.1</version>
 </dependency>
 ```
 
 ### Gradle: Groovy DSL
 
 ```groovy
-implementation 'org.mariuszgromada.math:MathParser.org-mXparser:6.2.0'
+implementation 'org.mariuszgromada.math:MathParser.org-mXparser:6.2.1'
 ```
 
 ### Gradle: Kotlin DSL
 
 ```kotlin
-implementation("org.mariuszgromada.math:MathParser.org-mXparser:6.2.0")
+implementation("org.mariuszgromada.math:MathParser.org-mXparser:6.2.1")
 ```
 
 ### C++: CMake / FetchContent
@@ -126,7 +126,7 @@ include(FetchContent)
 FetchContent_Declare(
    MathParserOrgMxParser
    GIT_REPOSITORY https://github.com/mariuszgromada/MathParser.org-mXparser.git
-   GIT_TAG v.6.2.0
+   GIT_TAG v.6.2.1
    SOURCE_SUBDIR CURRENT/cpp/lib
 )
 FetchContent_MakeAvailable(MathParserOrgMxParser)
@@ -136,7 +136,7 @@ mxparser_link(YourExecutable)
 ### npm: JavaScript and TypeScript
 
 ```bash
-npm install "@mathparser.org/mxparser@6.2.0"
+npm install "@mathparser.org/mxparser@6.2.1"
 ```
 
 See the [WebAssembly npm package overview](CURRENT/javascript/README.md).
@@ -163,6 +163,16 @@ The [release history](#releases) records compatibility information for earlier r
 - **Reuse and persistence.** Precompiled expressions, thread-safe cloning, and opt-in binary serialization for trusted data.
 
 ## Releases
+
+### v.6.2.1 — Scorpia
+
+6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime.
+
+- Java and C# replace the legacy public JavaCC `syntaxchecker` package and namespace.
+- C++ replaces the legacy `syntaxchecker` headers and `StringModel` diagnostic helpers.
+- JavaScript and TypeScript remove `mx.syntaxchecker` and related exports such as `CharStream` and `ParseException`.
+
+For expression validation, use `Expression.checkLexSyntax()`, `Expression.checkSyntax()`, and `Expression.getErrorMessage()` or their equivalents on the target platform.
 
 ### v.6.2.0 (2026-12-05) — Scorpia
 

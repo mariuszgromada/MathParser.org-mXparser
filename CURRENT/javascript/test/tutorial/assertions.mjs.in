@@ -1,5 +1,5 @@
 /*
- * @(#)assertions.mjs.in        6.2.0    2026-11-11
+ * @(#)assertions.mjs.in        6.2.1    2026-11-11
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -227,6 +227,12 @@ const reference=JSON.parse(gunzipSync(readFileSync(new URL(REFERENCE))).toString
 const {native,licenseNative}=reference;
 const report={scope:'Every executable fence in the final public tutorial',status:'RUNNING',executed:0,passed:0,failed:0,examples:[]};
 let current,scriptEvents=[],scriptModes=[],nativeEvents=[],nativeVerboseOutput,initializedModule,settingsBefore=0;
+function expectedConsole(bytes) {
+    if (bytes === null) return null;
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes));
+    // The archived C++ reference was captured with the 6.2.0 default prefix.
+    return text.replace(/^\[mXparser-v\.6\.2\.0\] /gm, () => `[mXparser-v.${initializedModule.mXparser.VERSION}] `);
+}
 const nativeOutput=text=>{nativeEvents.push([text]);};
 const initMxParser=async(options={})=>{initializedModule=await initialize({...options,print:nativeOutput,printErr:nativeOutput});return initializedModule;};
 function captureTutorialValues(values){
@@ -371,7 +377,7 @@ function finish(settingsAfter=0){
      assert.deepEqual(scriptEvents.filter(row=>row[0]==='trace').map(row=>row[1]),wantedTrace,'Original hierarchical display');
      assert.ok(nativeEvents.length>0,'Native register actually printed');
      const normalizeTime=value=>{let matches=0;const result=value.replace(/(Computing time = )([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)( s\.)/g,(_,left,seconds,right)=>{matches++;assert.ok(Number.isFinite(Number(seconds))&&Number(seconds)>=0);return left+'<elapsed>'+right;});assert.equal(matches,1,'Exactly one native elapsed-time field');return result;};
-     assert.equal(normalizeTime(initializedModule.mXparser.getConsoleOutput()),normalizeTime(text(expected.console)),'Complete native step console except actual elapsed seconds');
+     assert.equal(normalizeTime(initializedModule.mXparser.getConsoleOutput()),normalizeTime(expectedConsole(expected.console)),'Complete native step console except actual elapsed seconds');
    }
  }
  if(current.nativeCanonical){
@@ -394,7 +400,7 @@ function finish(settingsAfter=0){
    const modified=references.filter(row=>row.kind==='builtin_table');
    assert.deepEqual(scriptEvents.filter(row=>row[0]==='modified').map(row=>row[1]),modified.map(row=>row.values.map(cells=>cells.map(text))),'Complete original nullable modification cells');
    const help=references.filter(row=>row.kind==='builtin_help');
-   assert.deepEqual(scriptEvents.filter(row=>row[0]==='help').map(row=>row[1]),help.map(row=>text(row.bytes)),'Original and explicitly corrected native help queries');
+   assert.deepEqual(scriptEvents.filter(row=>row[0]==='help').map(row=>row[1]),help.map(row=>expectedConsole(row.bytes)),'Original and explicitly corrected native help queries');
    if(help.length)assert.ok(nativeEvents.length>0,'Native modified help emitted output');
    const flags=references.filter(row=>row.kind==='builtin_flag');
    assert.deepEqual(scriptEvents.filter(row=>row[0]==='override').map(row=>row[1]),flags.map(row=>Boolean(row.value)),'Original override mode');
@@ -406,7 +412,7 @@ function finish(settingsAfter=0){
  if(current.nativeVerbose){
    const rows=references.filter(row=>row.kind==='console');assert.equal(rows.length,1);
    assert.ok(nativeEvents.length>0,'Verbose engine actually emitted output');
-   assert.equal(nativeVerboseOutput,new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(rows[0].bytes)),'Complete original native verbose trace');
+   assert.equal(nativeVerboseOutput,expectedConsole(rows[0].bytes),'Complete original native verbose trace');
  }
  if(current.nativeText){
    assert.equal(references.length,1);assert.equal(references[0].kind,'text');
@@ -417,7 +423,7 @@ function finish(settingsAfter=0){
  if(current.nativeConsole){
    assert.equal(references.length,1);assert.equal(references[0].kind,'console');
    assert.ok(nativeEvents.length>0,'Native console actually emitted output');
-   assert.equal(initializedModule.mXparser.getConsoleOutput(),new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(references[0].bytes)),'Complete original native console buffer');
+   assert.equal(initializedModule.mXparser.getConsoleOutput(),expectedConsole(references[0].bytes),'Complete original native console buffer');
  }
  if(current.nativeSyntax){
    assert.equal(references.length,1);const expected=references[0];

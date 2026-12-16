@@ -1,5 +1,5 @@
 /*
- * @(#)mXparser.cpp        6.2.0    2026-12-05
+ * @(#)mXparser.cpp        6.2.1    2026-12-05
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -416,7 +416,7 @@ namespace org::mariuszgromada::math::mxparser {
 
 		VERSION = StringUtils::toString(VERSION_MAJOR) + UTF(".") +
 		StringUtils::toString(VERSION_MINOR) + UTF(".") + StringUtils::toString(VERSION_PATCH);
-		VERSION_CODE_NAME = S(UTF("Sagitara"));
+		VERSION_CODE_NAME = S(UTF("Scorpia"));
 		VERSION_NAME = VERSION + UTF(" ") + VERSION_CODE_NAME;
 
 		/*

@@ -39,7 +39,21 @@ Related projects
 
 Release history
 ---------------
-v.6.2.0 — Sagitara
+v.6.2.1 — Scorpia
+
+     6.2.1 updates the syntax validator and standardizes the Scorpia name
+     across the 6.2 series. Version 6.2.0 reported Sagitara at runtime.
+
+     The Java package and C# namespace syntaxchecker were replaced. C++
+     removes the old syntaxchecker headers and StringModel diagnostic
+     helpers. JavaScript and TypeScript remove mx.syntaxchecker and
+     related exports such as CharStream and ParseException.
+
+     For expression validation, use Expression.checkLexSyntax(),
+     Expression.checkSyntax(), and Expression.getErrorMessage() or
+     their equivalents on the target platform.
+
+v.6.2.0 — Scorpia
 
      mXparser 6.2.0 is a substantial feature release that brings the
      native C++17 engine to JavaScript and TypeScript through WebAssembly.

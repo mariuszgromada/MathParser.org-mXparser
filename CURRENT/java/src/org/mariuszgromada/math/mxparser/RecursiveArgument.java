@@ -1,5 +1,5 @@
 /*
- * @(#)RecursiveArgument.java        6.2.0    2026-12-04
+ * @(#)RecursiveArgument.java        6.2.1    2026-12-04
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -261,7 +261,7 @@ import org.mariuszgromada.math.mxparser.parsertokens.ParserSymbol;
  *                 <a href="https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro" target="_blank">Scalar Pro</a><br>
  *                 <a href="https://mathspace.pl" target="_blank">MathSpace.pl</a><br>
  *
- * @version        6.2.0
+ * @version        6.2.1
  *
  * @see Argument
  * @see Expression

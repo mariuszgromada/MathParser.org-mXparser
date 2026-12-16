@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXUtils.cs        6.2.0    2026-12-04
+ * @(#)LaTeXUtils.cs        6.2.1    2026-12-04
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -226,7 +226,7 @@ namespace org.mariuszgromada.math.mxparser {
 
 
 /// <summary>Internal, on-demand mathematical presentation of the runtime token stream.</summary>
-/// <remarks><para>Version: 6.2.0</para></remarks>
+/// <remarks><para>Version: 6.2.1</para></remarks>
 internal sealed class LaTeXUtils {
 	private LaTeXUtils() { }
 	private const int MAX_TOKENS = 100000;
@@ -242,7 +242,7 @@ internal sealed class LaTeXUtils {
 	private static readonly FrozenMap<String, String> UNICODE_NAMES = makeUnicodeNames();
 	private static readonly FrozenMap<String, String> GREEK_SYMBOLS = invertUnicodeNames();
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private enum Style {
 		TEMPLATE, OPERATOR, LITERAL, DELIMITER, DIRECT_FUNCTION, NAMED_FUNCTION,
 		CASES_IF, CASES_IFF, CONTINUED_FRACTION, LIST_SUM, LIST_PRODUCT, MEAN,
@@ -250,12 +250,12 @@ internal sealed class LaTeXUtils {
 		NTH_DERIVATIVE, DIFFERENCE, SOLVE, NORMAL
 	}
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Slot {
 		internal readonly int number;
 		internal Slot(int number) { this.number = number; }
 	}
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Rule {
 		internal readonly String symbol;
 		internal readonly object[] template;
@@ -873,7 +873,7 @@ internal sealed class LaTeXUtils {
 		return n.token.tokenTypeId == BinaryRelation.TYPE_ID ? RELATION : LOGICAL;
 	}
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Visit {
 		internal readonly Node node;
 		internal readonly bool forceCall;
@@ -900,7 +900,7 @@ internal sealed class LaTeXUtils {
 
 	/// <summary>Iterative emission keeps long flat expressions off the Java call stack and
 	/// writes each generated fragment once to the bounded final buffer.</summary>
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Renderer {
 		private readonly Stack<object> pending = new Stack<object>();
 		private readonly StringBuilder result = new StringBuilder();
@@ -1297,7 +1297,7 @@ internal sealed class LaTeXUtils {
 	/// <summary>Decimal spelling metadata only: no floating evaluation or arbitrary-precision
 	/// library. The same character/32-bit-integer algorithm ports to C# and C++.
 	/// Excessive exponents remain unclassified and use explicit symbolic ranges.</summary>
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class DecimalLiteral {
 		internal readonly int sign, order;
 		internal readonly String digits;
@@ -1430,10 +1430,10 @@ internal sealed class LaTeXUtils {
 		return new FrozenMap<String, String>(names);
 	}
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	internal enum Form { ATOM, CALL, PREFIX, POSTFIX, BINARY }
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	internal sealed class Node {
 		internal readonly Token token;
 		internal readonly int index;
@@ -1447,7 +1447,7 @@ internal sealed class LaTeXUtils {
 		}
 	}
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Part {
 		internal readonly Token token;
 		internal readonly int index;
@@ -1462,7 +1462,7 @@ internal sealed class LaTeXUtils {
 		}
 	}
 
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Scope {
 		internal readonly Token call;
 		internal readonly int index;
@@ -1584,7 +1584,7 @@ internal sealed class LaTeXUtils {
 	 * ready fragments first, the last pending power, then first position in
 	 * each remaining group. A conventional precedence-only parser is insufficient
 	 * for signs and for mXparser's power/postfix/remainder ordering. */
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class Candidate {
 		internal readonly Part part;
 		internal readonly int version;
@@ -1705,7 +1705,7 @@ internal sealed class LaTeXUtils {
 
 	/* Source order in Expression.calculateFirstAndFullyCompile. Keep this catalogue
 	 * and the independent operator-combination audit together when that method changes. */
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private enum Binding {
 		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT, POWER_SIGN,
 		BIT_COMPLEMENT, PRODUCT, SUM, NOT_EQUAL, EQUAL, LESS, GREATER,
@@ -1752,7 +1752,7 @@ internal sealed class LaTeXUtils {
 
 	// Minimal runtime adapters for .NET targets predating ReadOnlyDictionary/PriorityQueue.
 	// The registry owns a copy and exposes only lookup; no mutable dictionary escapes.
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class FrozenMap<K, V> where V : class {
 		private readonly Dictionary<K, V> values;
 		internal FrozenMap(Dictionary<K, V> values) { this.values = new Dictionary<K, V>(values); }
@@ -1761,7 +1761,7 @@ internal sealed class LaTeXUtils {
 
 		internal V get(K key) { V value; return values.TryGetValue(key, out value) ? value : null; }
 	}
-	/// <remarks><para>Version: 6.2.0</para></remarks>
+	/// <remarks><para>Version: 6.2.1</para></remarks>
 	private sealed class CandidateQueue {
 		private readonly List<Candidate> heap = new List<Candidate>();
 		private readonly Comparison<Candidate> comparison;

@@ -1,5 +1,5 @@
 /*
- * @(#)LaTeXUtils.cpp        6.2.0    2026-12-04
+ * @(#)LaTeXUtils.cpp        6.2.1    2026-12-04
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -251,7 +251,7 @@ namespace org::mariuszgromada::math::mxparser {
 using namespace parsertokens; using namespace wrapper; using namespace latex_detail;
 namespace {
 /**
- * \version 6.2.0
+ * \version 6.2.1
  */
 class ExporterImplementation {
 public:
@@ -270,7 +270,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	static const Map<Text, Text>& UNICODE_NAMES() { static const auto value = makeUnicodeNames(); return value; }
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	enum class Style {
 		TEMPLATE, OPERATOR, LITERAL, DELIMITER, DIRECT_FUNCTION, NAMED_FUNCTION,
@@ -280,7 +280,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	};
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Slot {
 		const int number;
@@ -288,7 +288,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		}
 	};
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Rule {
 		const Text symbol;
@@ -904,7 +904,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	}
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Visit {
 		const NodePtr node = nullptr;
@@ -929,7 +929,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	/**
 	 * \brief Iterative emission keeps long flat expressions off the Java call stack and
 	 * writes each generated fragment once to the bounded final buffer.
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Renderer {
 		Stack<object> pending;
@@ -1328,7 +1328,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	 * \brief Decimal spelling metadata only: no floating evaluation or arbitrary-precision
 	 * library. The same character/32-bit-integer algorithm ports to C# and C++.
 	 * Excessive exponents remain unclassified and use explicit symbolic ranges.
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct DecimalLiteral {
 		const int sign, order;
@@ -1462,12 +1462,12 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	}
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	enum class Form { ATOM, CALL, PREFIX, POSTFIX, BINARY };
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Node {
         Node* deleteNext = nullptr;
@@ -1480,7 +1480,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	};
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Part {
 		const TokenPtr token;
@@ -1494,7 +1494,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	};
 
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Scope {
 		const TokenPtr call;
@@ -1610,7 +1610,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	 * each remaining group. A conventional precedence-only parser is insufficient
 	 * for signs and for mXparser's power/postfix/remainder ordering. */
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	struct Candidate {
 		Part* const part;
@@ -1620,12 +1620,12 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 		}
 	};
     /**
-     * \version 6.2.0
+     * \version 6.2.1
      */
     class CandidateQueue {
         using Comparator = std::function<int(const CandidatePtr&, const CandidatePtr&)>;
         /**
-         * \version 6.2.0
+         * \version 6.2.1
          */
         struct Later { Comparator compare; bool operator()(const CandidatePtr& a, const CandidatePtr& b) const { return compare(a, b) > 0; } };
         std::priority_queue<CandidatePtr, std::vector<CandidatePtr>, Later> queue;
@@ -1748,7 +1748,7 @@ using NodePtr = Ptr<Node>; using RulePtr = Ptr<const Rule>; using VisitPtr = Ptr
 	/* Source order in Expression.calculateFirstAndFullyCompile. Keep this catalogue
 	 * and the independent operator-combination audit together when that method changes. */
 	/**
-	 * \version 6.2.0
+	 * \version 6.2.1
 	 */
 	enum class Binding {
 		TETRATION, POWER, FACTORIAL, PERCENT, REMAINDER, NEGATION, ROOT, POWER_SIGN,

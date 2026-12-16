@@ -1,5 +1,5 @@
 /*
- * @(#)mXparser.cs        6.2.0    2026-12-03
+ * @(#)mXparser.cs        6.2.1    2026-12-03
  *
  * MathParser.org-mXparser DUAL LICENSE AGREEMENT as of date 2024-05-19
  * The most up-to-date license is available at the below link:
@@ -241,7 +241,7 @@ namespace org.mariuszgromada.math.mxparser {
 	///                 <a href="https://scalarmath.org/">ScalarMath.org - a powerful math engine and math scripting language</a><br/>
 	///                 <a href="https://play.google.com/store/apps/details?id=org.mathparser.scalar.lite">Scalar Lite</a><br/>
 	///                 <a href="https://play.google.com/store/apps/details?id=org.mathparser.scalar.pro">Scalar Pro</a><br/>
-	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.0</para></remarks>
+	///                 <a href="https://mathspace.pl">MathSpace.pl</a><br/></para><para>Version: 6.2.1</para></remarks>
 	[CLSCompliant(true)]
 	public sealed class mXparser {
 		/// <summary>mXparser version</summary>
@@ -249,11 +249,11 @@ namespace org.mariuszgromada.math.mxparser {
 		/// <summary>The minor version number of this build.</summary>
 		public const int VERSION_MINOR = 2;
 		/// <summary>The patch version number of this build.</summary>
-		public const int VERSION_PATCH = 0;
+		public const int VERSION_PATCH = 1;
 		/// <summary>The version of this build, in major.minor.patch form.</summary>
 		public static readonly String VERSION = VERSION_MAJOR + "." + VERSION_MINOR + "." + VERSION_PATCH;
 		/// <summary>The code name of this release.</summary>
-		public const String VERSION_CODE_NAME = "Sagitara";
+		public const String VERSION_CODE_NAME = "Scorpia";
 		/// <summary>The version of this build followed by its release code name.</summary>
 		public static readonly String VERSION_NAME = VERSION + " " + VERSION_CODE_NAME;
 #if NET48
