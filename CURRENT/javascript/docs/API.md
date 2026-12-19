@@ -221,7 +221,7 @@ CONTACT
 This binding exposes the reviewed public Java/C# API where implemented by the
 native C++ engine. C++ implementation helpers, private managed members and
 native-only copy/move facilities are not public JavaScript APIs. `Random`,
-`IRandom` and `ReaderStream` provide the necessary native transport interfaces.
+and `IRandom` provide the necessary native random number interfaces.
 
 ## Ownership
 
@@ -289,12 +289,6 @@ JavaScript `console.log` is a separate host console operation.
 
 ## Native differences
 
-- `CharStream` initially uses the C++ tab size of 1; use `setTabSize(8)` if needed.
-- `ParseException` retains native token value-copy and formatting behavior.
-- Native stdio selectors replace managed `PrintStream` objects.
-- `SyntaxChecker.jj_nt` is read-only: it exposes the actual borrowed cached token,
-  but arbitrary raw-pointer assignment is not supported. Other borrowed syntax
-  views retain their ownership and generation restrictions.
 - Managed platform/encoding APIs with no native counterpart are not simulated.
 - Synchronous calculations block their JavaScript execution thread. This public
   build uses no pthreads and requires no cross-origin isolation. Applications may

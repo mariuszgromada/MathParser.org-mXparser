@@ -166,13 +166,14 @@ The [release history](#releases) records compatibility information for earlier r
 
 ### v.6.2.1 — Scorpia
 
-6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime.
+This maintenance release standardizes the Scorpia name across the 6.2 series. The default resource limits were verified with 3D trajectories of up to 100,000 points, large sample arrays, and nested summations.
 
-- Java and C# replace the legacy public JavaCC `syntaxchecker` package and namespace.
-- C++ replaces the legacy `syntaxchecker` headers and `StringModel` diagnostic helpers.
-- JavaScript and TypeScript remove `mx.syntaxchecker` and related exports such as `CharStream` and `ParseException`.
+- Binomial coefficients for nonnegative integers can recover finite results when intermediate products overflow.
+- The Gauss hypergeometric function uses a convergent expansion for `0.5 ≤ z < 1`, `0 < a ≤ c` and `0 < b < c` with finite `c`. The direct series or Euler transform is chosen to keep the series terms nonnegative. Accuracy near 1 depends on the parameters and iteration limit.
 
-For expression validation, use `Expression.checkLexSyntax()`, `Expression.checkSyntax()`, and `Expression.getErrorMessage()` or their equivalents on the target platform.
+- JavaCC syntax checking now runs through internal validators in the current ports. Code using the former public `syntaxchecker` component directly can use `Expression.checkLexSyntax()`, `Expression.checkSyntax()` and `Expression.getErrorMessage()` (or their equivalents on the target platform).
+
+Java binary archives are tied to the originating patch version. Read trusted 6.2.0 archives with 6.2.0 before upgrading.
 
 ### v.6.2.0 (2026-12-05) — Scorpia
 

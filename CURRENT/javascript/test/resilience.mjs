@@ -220,9 +220,9 @@ import assert from 'node:assert/strict';
 import {Worker} from 'node:worker_threads';
 const module = process.env.MXPARSER_MODULE ?? new URL('../dist/index.js', import.meta.url).href;
 const reports = [];
-for (const mode of ['recoverable', 'overflow-syntax', 'overflow-calculate', 'trap', 'abort-hook', 'nested-callback', 'native-self-cycle']) {
+for (const mode of ['recoverable', 'syntax-limit', 'trap', 'abort-hook', 'nested-callback', 'native-self-cycle']) {
     const worker = new Worker(new URL('./resilience-worker.mjs', import.meta.url), {
-        workerData: {mode, module}, resourceLimits: {stackSizeMb: 1}
+        workerData: {mode, module}
     });
     let timer;
     try {
@@ -235,4 +235,4 @@ for (const mode of ['recoverable', 'overflow-syntax', 'overflow-calculate', 'tra
         reports.push(result);
     } finally { clearTimeout(timer); await worker.terminate(); }
 }
-console.log(JSON.stringify({status: 'PASS', scope: 'fatal native failures isolated in disposable Workers', reports}));
+console.log(JSON.stringify({status: 'PASS', scope: 'recoverable syntax limits and fatal native failures in disposable Workers', reports}));

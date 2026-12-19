@@ -237,7 +237,7 @@ CONTACT
     <PackageIconUrl></PackageIconUrl>
     <RepositoryUrl>https://github.com/mariuszgromada/MathParser.org-mXparser</RepositoryUrl>
     <RepositoryType>GIT</RepositoryType>
-    <PackageReleaseNotes>6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime. The legacy public syntaxchecker namespace has been removed. Use Expression.checkLexSyntax(), Expression.checkSyntax(), and Expression.getErrorMessage().</PackageReleaseNotes>
+    <PackageReleaseNotes>6.2.1 Scorpia is a maintenance release in the 6.2 series. The existing resource defaults were verified with 3D trajectories, nested summations, and large sample batches. This update also corrects cases of intermediate binomial coefficient overflow and divergent Gauss hypergeometric evaluation.</PackageReleaseNotes>
     <PackageTags>Math Mathematics Mathematical Expression Expressions Parser Formula Evaluator Calculator Units Solve Probability Integration Derivative Calculus Recursion Operator Logic Condition Bitwise Custom</PackageTags>
   </PropertyGroup>
   <PropertyGroup>

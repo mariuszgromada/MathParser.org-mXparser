@@ -222,6 +222,18 @@ The synchronous API runs native C++ in the calling JavaScript thread. Successful
 regression tests do not establish a resource bound for arbitrary input. The stock
 binding deliberately preserves the native expression language and algorithms.
 
+## Evaluation work and sampling
+
+Each top-level `calculate()` call starts a work budget of 600 million units
+by default. Nested evaluations share that budget. If an application calculates
+`x(t)`, `y(t)` and `z(t)` separately for each point, each coordinate call starts
+its own budget, including when reusing the expressions and changing `t`.
+
+`mXparser.getFunctionValues()` uses one budget for the full array and defaults
+to at most one million samples. `sum()` streams the terms and uses the work
+budget. The work counter measures engine operations. A request that issues
+many calls needs its own time and workload limits.
+
 ## Untrusted input
 
 Validate input types and apply an application-specific length limit before native
@@ -257,10 +269,9 @@ is required. The example is application policy, not a universal safe-input limit
 
 ## Stack overflow, traps and aborts
 
-Deep syntax nesting can overflow the host JavaScript/WebAssembly call stack.
-The configured user-function recursion limit does not bound every grammar stack.
-The threshold varies by runtime, Worker stack budget and input; no fixed number
-of parentheses is guaranteed safe.
+Expression syntax checking enforces configurable nesting and dependency limits.
+A formula rejected by these limits reports a syntax diagnostic. Actual host
+stack failures depend on the runtime, Worker stack budget and operation.
 
 A foreign stack exception may leave native allocations/state unrecoverable.
 Restoring a stack pointer does not prove successful C++ destruction. After a

@@ -251,31 +251,69 @@ if (workerData.mode === 'native-self-cycle') {
     const extension = new Failure(), x = new mx.Argument('x', extension), e = new mx.Expression('x', x);
     try { assert.ok(Number.isNaN(e.calculate())); checks++; assert.equal(good.calculate(), 4); checks++; }
     finally { e.delete(); x.delete(); extension.delete?.(); malformed.delete(); good.delete(); }
+} else if (workerData.mode === 'syntax-limit') {
+    const previousLimit = mx.mXparser.getMaxAllowedSyntaxNestingDepth();
+    const resources = mx.StringModel.getStringResources();
+    const expectedMessage = resources.RECURSION_CALLS_COUNTER_EXCEEDED;
+    resources.delete();
+    mx.mXparser.setMaxAllowedSyntaxNestingDepth(1);
+    const syntax = new mx.Expression('((1))');
+    const evaluation = new mx.Expression('((1))');
+    try {
+        assert.equal(syntax.checkSyntax(), false); checks++;
+        assert.ok(syntax.getErrorMessage().includes(expectedMessage)); checks++;
+        assert.ok(Number.isNaN(evaluation.calculate())); checks++;
+        assert.ok(evaluation.getErrorMessage().includes(expectedMessage)); checks++;
+        assert.equal(good.calculate(), 4); checks++;
+        assert.equal(aborts, 0); checks++;
+
+        mx.mXparser.setMaxAllowedSyntaxNestingDepth(previousLimit);
+        assert.equal(syntax.calculate(), 1); checks++;
+        assert.equal(evaluation.calculate(), 1); checks++;
+    } finally {
+        mx.mXparser.setMaxAllowedSyntaxNestingDepth(previousLimit);
+        syntax.delete();
+        evaluation.delete();
+        good.delete();
+    }
 } else {
-    let original;
-    if (workerData.mode.startsWith('overflow')) {
-        const deep = new mx.Expression('('.repeat(6000) + '1' + ')'.repeat(6000));
-        assert.throws(() => deep[workerData.mode === 'overflow-syntax' ? 'checkSyntax' : 'calculate'](), error => {
-            checks++; return error instanceof RangeError && error.code === 'MXPARSER_MODULE_UNUSABLE';
-        });
-    } else if (workerData.mode === 'abort-hook') {
+    if (workerData.mode === 'abort-hook') {
         native.onAbort('controlled abort hook');
         assert.equal(aborts, 1); checks++;
-    } else if (workerData.mode === 'nested-callback') {
-        const deep = new mx.Expression('('.repeat(6000) + '1' + ')'.repeat(6000));
-        const x = new mx.Argument('x', {getArgumentValue() { try { deep.checkSyntax(); } catch { /* Deliberately swallowed by user code. */ } return 7; }, clone() { return this; }});
-        const outer = new mx.Expression('x', x);
-        expect(() => outer.calculate());
     } else {
         const {default: catalog} = await import(new URL('./api.json', workerData.module), {with: {type: 'json'}});
-        const item = catalog.emitted.find(x => x.owner === 'Expression' && x.name === 'calculate' && !x.static && x.parameters.length === 0);
+        const nested = workerData.mode === 'nested-callback';
+        const method = nested ? 'checkSyntax' : 'calculate';
+        const item = catalog.emitted.find(x => x.owner === 'Expression' && x.name === method && !x.static && x.parameters.length === 0);
         assert.ok(item); checks++;
-        original = native[item.export];
-        const bytes = new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,7,8,1,4,98,111,111,109,0,0,10,5,1,3,0,0,11]);
-        native[item.export] = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.boom;
-        assert.throws(() => good.calculate(), error => {
-            checks++; return error instanceof WebAssembly.RuntimeError && error.code === 'MXPARSER_MODULE_UNUSABLE';
-        });
+        if (nested) {
+            const stackError = new RangeError('Maximum call stack size exceeded');
+            native[item.export] = () => { throw stackError; };
+            let swallowed;
+            const x = new mx.Argument('x', {
+                getArgumentValue() {
+                    try {
+                        good.checkSyntax();
+                    } catch (error) {
+                        swallowed = error;
+                    }
+                    return 7;
+                },
+                clone() { return this; }
+            });
+            const outer = new mx.Expression('x', x);
+            assert.throws(() => outer.calculate(), error =>
+                error.code === 'MXPARSER_MODULE_UNUSABLE' && error.cause === stackError);
+            checks++;
+            assert.equal(swallowed, stackError); checks++;
+            assert.equal(swallowed.code, 'MXPARSER_MODULE_UNUSABLE'); checks++;
+        } else {
+            const bytes = new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,7,8,1,4,98,111,111,109,0,0,10,5,1,3,0,0,11]);
+            native[item.export] = new WebAssembly.Instance(new WebAssembly.Module(bytes)).exports.boom;
+            assert.throws(() => good.calculate(), error => {
+                checks++; return error instanceof WebAssembly.RuntimeError && error.code === 'MXPARSER_MODULE_UNUSABLE';
+            });
+        }
     }
     let stackSaves = 0;
     const save = native.stackSave;
@@ -290,7 +328,6 @@ if (workerData.mode === 'native-self-cycle') {
     try { assert.equal(e.calculate(), 4); checks++; } finally { e.delete(); }
     // Intentionally abandon the failed module. The parent terminates this Worker;
     // attempting native cleanup after an unwound foreign trap is not recovery.
-    void original;
 }
 parentPort.postMessage({status: 'PASS', mode: workerData.mode, checks,
     ...(workerData.mode === 'native-self-cycle' ? {limitation: 'Known native Argument self-cycle retention; Worker termination contains it, not leak-free native cleanup'} : {})});

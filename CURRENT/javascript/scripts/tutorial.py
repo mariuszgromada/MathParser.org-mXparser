@@ -320,6 +320,7 @@ def main():
     template = (PROJECT / 'test/tutorial/assertions.mjs.in').read_text(encoding='utf8')
     template = template.replace('BLOCKS', json.dumps([{k: v for k, v in item.items() if k != 'code'} for item in items], ensure_ascii=False))
     template = template.replace('REFERENCE', json.dumps((PROJECT / 'test/tutorial/native-reference.json.gz').as_uri()))
+    template = template.replace('LICENSE_FILE_URL', json.dumps((PROJECT / 'LICENSE.txt').as_uri()))
     template = template.replace("const report=", 'const reportDirectory=' + json.dumps(target.as_uri() + '/') + ';\nconst report=')
     code = [template, 'try{']
     for item in items:

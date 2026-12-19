@@ -12,17 +12,22 @@ operators, constants, and units, and supports user-defined arguments, constants,
 and functions. Its mathematical tools include summation, numerical derivatives
 and integrals, equation solving, and probability distributions.
 
+## Syntax validation API change
+
+The `mx.syntaxchecker` namespace and its JavaCC aliases have been removed from
+JavaScript and TypeScript. Use `Expression.checkLexSyntax()`,
+`Expression.checkSyntax()` and `Expression.getErrorMessage()` for validation.
+`Expression.getCopyOfInitialTokens()` returns application tokens available as
+`mx.Token` and `mx.parsertokens.Token`.
+
 ## 6.2.1 — Scorpia
 
-6.2.1 updates the syntax validator and standardizes the Scorpia name across the 6.2 series. Version 6.2.0 reported the name Sagitara at runtime.
-
-The legacy `mx.syntaxchecker` namespace and associated exports such as `CharStream` and `ParseException` are removed from JavaScript and TypeScript. Use `Expression.checkLexSyntax()`, `Expression.checkSyntax()`, and `Expression.getErrorMessage()` to validate expressions and read diagnostics.
+Version 6.2.1 is a maintenance release in the Scorpia series. It corrects cases of intermediate binomial coefficient overflow and divergent Gauss hypergeometric evaluation in the engine.
 
 ### Highlights of the 6.2 series
 
 - **JavaScript and TypeScript.** The C++17 engine runs through WebAssembly in
-  modern browsers and in Node.js. The ESM
-  package includes TypeScript declarations.
+  modern browsers and in Node.js. The ESM package includes TypeScript declarations.
 - **Formula exchange.** LaTeX import and export, plus MathJSON for expressions,
   definitions, and programs.
 - **Per-calculation cancellation.** Independent cancellation of individual

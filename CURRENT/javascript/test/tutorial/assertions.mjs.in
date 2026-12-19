@@ -423,7 +423,14 @@ function finish(settingsAfter=0){
  if(current.nativeConsole){
    assert.equal(references.length,1);assert.equal(references[0].kind,'console');
    assert.ok(nativeEvents.length>0,'Native console actually emitted output');
-   assert.equal(initializedModule.mXparser.getConsoleOutput(),expectedConsole(references[0].bytes),'Complete original native console buffer');
+   let expected = expectedConsole(references[0].bytes);
+   if (current.id === 'C2-example-262') {
+       const copyright = readFileSync(new URL(LICENSE_FILE_URL), 'utf8').split(/\r?\n/)
+           .find(line => line.startsWith('AUTHOR: Copyright '));
+       assert.ok(copyright, 'The package license contains its current copyright line');
+       expected = expected.replace('AUTHOR: Copyright 2010 - 2024 Mariusz Gromada - All rights reserved', copyright);
+   }
+   assert.equal(initializedModule.mXparser.getConsoleOutput(),expected,'Complete original native console buffer');
  }
  if(current.nativeSyntax){
    assert.equal(references.length,1);const expected=references[0];

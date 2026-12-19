@@ -41,17 +41,15 @@ Release history
 ---------------
 v.6.2.1 — Scorpia
 
-     6.2.1 updates the syntax validator and standardizes the Scorpia name
-     across the 6.2 series. Version 6.2.0 reported Sagitara at runtime.
+     This maintenance release standardizes the Scorpia name across the
+     6.2 series. The default resource limits were verified with large
+     3D trajectories, sample arrays, and nested summations.
 
-     The Java package and C# namespace syntaxchecker were replaced. C++
-     removes the old syntaxchecker headers and StringModel diagnostic
-     helpers. JavaScript and TypeScript remove mx.syntaxchecker and
-     related exports such as CharStream and ParseException.
-
-     For expression validation, use Expression.checkLexSyntax(),
-     Expression.checkSyntax(), and Expression.getErrorMessage() or
-     their equivalents on the target platform.
+     * Recovers finite binomial coefficients for nonnegative integers
+       when intermediate products overflow.
+     * Uses a convergent Gauss hypergeometric expansion for 0.5 <= z < 1,
+       0 < a <= c and 0 < b < c with finite c. The direct series or Euler
+       transform is chosen to keep the series terms nonnegative.
 
 v.6.2.0 — Scorpia
 
